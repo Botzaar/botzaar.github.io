@@ -182,7 +182,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 <div class="sec"><h3>PROJECTS DONE BY YOUR BOTS <em>DEMO DATA</em></h3><div class="pj"><a href="https://example.com/demo/reel" target="_blank" rel="noopener">Weekly reel edit and publish</a><small>Done by Leo and Mia, demo link</small></div><div class="pj"><a href="https://example.com/demo/numbers" target="_blank" rel="noopener">Daily numbers report</a><small>Done by Finn, demo link</small></div><div class="pj"><a href="https://example.com/demo/inbox" target="_blank" rel="noopener">Inbox triage and replies</a><small>Done by Emma, demo link</small></div><div class="pj"><a href="https://example.com/demo/sound" target="_blank" rel="noopener">Finger-pick sound update</a><small>Done by Max, demo link</small></div><div class="pj"><a href="https://example.com/demo/characters" target="_blank" rel="noopener">New character sheet</a><small>Done by Ruby, demo link</small></div><div class="em" style="color:#8fa0c8;font-size:10px;margin-top:8px">Sample items and demo links (they go to a placeholder page). Real achievements and projects will come from your bots once it is connected.</div></div>
 <div style="text-align:center;color:#5d6a8c;font-size:10px;padding:18px 0 4px">&copy; Botzaar 2026 &nbsp;&middot;&nbsp; <a href="#" id="lkPriv" style="color:#8fa0c8;text-decoration:underline">Privacy</a> &nbsp;&middot;&nbsp; <a href="#" id="lkConn" style="color:#8fa0c8;text-decoration:underline">How to connect</a></div></div><div id="ppBar">Profile</div><button id="ppBack">&larr; Back</button></div>
 <script>
-var BUILD='2026-11-30 13:35 EET';
+var BUILD='2026-11-30 14:55 EET';
 (function(){var K='femo-dbg',L=[];try{L=JSON.parse(sessionStorage.getItem(K)||'[]');}catch(e){}
 function paint(){var t='BUILD v0.7 '+BUILD+' | '+L.slice(-5).join(' | ');var e=document.getElementById('fsdbg');if(e)e.textContent=t;var v=document.getElementById('verdbg');if(v)v.textContent=L.slice(-6).join('\n');}
 window.__dbgPaint=paint;
@@ -1002,7 +1002,9 @@ document.getElementById('tEdit').onclick=function(){setMode('edit');};
 /* ===== map pointers: tap, drag object, pan, pinch ===== */
 var ptrs={},gest=null;
 function objHitAt(x,y){var w=toWorld(x,y),c=Math.floor(w[0]),r=Math.floor(w[1]);for(var k=0;k<3;k++){var o=(c+k>=0&&r+k>=0&&c+k<W&&r+k<W)?occ[(r+k)*W+c+k]:null;if(o)return {o:o,c:c,r:r};}return null;}
-function lp(e){var b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top];}
+var panTx=0,panTy=0;function lp(e){var b=cv.getBoundingClientRect();return [e.clientX-(b.left-panTx),e.clientY-(b.top-panTy)];}
+// while a finger pans in play mode the canvas bitmap is only moved with a CSS transform (no redraw per move); one real redraw happens on release
+function commitPan(){if(panTx||panTy){PX+=panTx;PY+=panTy;panTx=0;panTy=0;cv.style.transform='';clampView();render();}else if(cv.style.transform)cv.style.transform='';}
 function clearLP(){if(gest&&gest.timer){clearTimeout(gest.timer);gest.timer=0;}}
 function startSingle(e){
   var p=lp(e);
@@ -1024,7 +1026,7 @@ cv.addEventListener('pointerdown',function(e){
   var ids=Object.keys(ptrs);
   if(ids.length===1){startSingle(e);}
   else if(ids.length===2){
-    drag=null;var a=ptrs[ids[0]],b=ptrs[ids[1]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    commitPan();drag=null;var a=ptrs[ids[0]],b=ptrs[ids[1]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
     gest={t:'pinch',d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z0:TS,w0:toWorld(mx,my),moved:true};draw();
   }
 });
@@ -1039,7 +1041,7 @@ cv.addEventListener('pointermove',function(e){
   var dx=p[0]-gest.x,dy=p[1]-gest.y;
   if(!gest.moved&&Math.abs(dx)+Math.abs(dy)<6)return;
   gest.moved=true;clearLP();
-  if(gest.t==='pan'){PX=gest.px+dx;PY=gest.py+dy;clampView();draw();}
+  if(gest.t==='pan'){if(playing){panTx=gest.px+dx-PX;panTy=gest.py+dy-PY;cv.style.transform='translate3d('+panTx+'px,'+panTy+'px,0)';}else{PX=gest.px+dx;PY=gest.py+dy;clampView();draw();}}
   else if(gest.t==='room'){
     var wq=toWorld(p[0],p[1]),dc=Math.floor(wq[0])-gest.tc,dr=Math.floor(wq[1])-gest.tr;
     var nsc=Math.round((selRoom.sc*SQ+dc)/SQ),nsr=Math.round((selRoom.sr*SQ+dr)/SQ);
@@ -1056,7 +1058,7 @@ cv.addEventListener('pointermove',function(e){
 });
 function release(e,cancel){
   if(!ptrs[e.pointerId])return;var p=ptrs[e.pointerId];delete ptrs[e.pointerId];
-  var g=gest;clearLP();
+  var g=gest;clearLP();commitPan();
   if(Object.keys(ptrs).length>0){ // pinch ended, continue as pan with the remaining finger
     var rid=Object.keys(ptrs)[0];gest={t:'pan',x:ptrs[rid][0],y:ptrs[rid][1],px:PX,py:PY,moved:true};return;}
   gest=null;if(!g)return;
@@ -1598,7 +1600,7 @@ document.getElementById('iaCopy').onclick=function(){var b=this;try{navigator.cl
 var _acSet=acSet;acSet=function(t,e){_acSet(t,e);var g=document.getElementById('gSt');if(g&&!gateOff)g.innerHTML=t;};
 var gateOff=false;(function(){var g=document.getElementById('gate'),sp=document.createElement('div');sp.style.cssText='flex:1 0 24px';g.appendChild(sp);})();
 function gateHide(){gateOff=true;apiNew=null;try{localStorage.removeItem('femo-reconn');}catch(e){}document.getElementById('gate').style.display='none';}
-var gP=2;function gateState(){if(gateOff)return;var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
+var gP=0;function gateState(){if(gateOff)return;var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
   if(!cUser){s1.style.display='';s2.style.display='none';b.disabled=false;b.textContent='Sign in / Sign up with Google';return;}
   var skip=false;try{skip=localStorage.getItem('femo-ia-skip')==='1';}catch(e){}
   if(!apiChecked){s1.style.display='';s2.style.display='none';b.disabled=true;b.textContent='Opening your office...';return;}
@@ -1612,14 +1614,14 @@ var gP=2;function gateState(){if(gateOff)return;var s1=document.getElementById('
   if(gG.parentNode&&(gC.compareDocumentPosition(gG)&2)){gG.parentNode.insertBefore(gC,gG);}
   if(kf.nextSibling!==gCK)kf.parentNode.insertBefore(gCK,kf.nextSibling);
   var gGo=document.getElementById('gGo');gGo.style.display='';gGo.textContent='Enter my office';if(gG.nextSibling!==gGo)gG.parentNode.insertBefore(gGo,gG.nextSibling);gGo.disabled=false;gGo.style.opacity='1';
-  var step=(apiTok||gP===3)?3:1;var gNx=document.getElementById('gNext');if(!gNx){gNx=document.createElement('button');gNx.id='gNext';gNx.style.cssText=gG.style.cssText;gNx.style.cssText='width:100%;margin-top:30px;padding:13px;border-radius:12px;border:1px solid #5da9ff;background:#1f3358;color:#fff;font:inherit;font-size:14px;font-weight:bold';gNx.textContent='Generate API key';gNx.onclick=function(){gP=3;gateState();};gC.parentNode.insertBefore(gNx,gC.nextSibling);}if(gC.nextSibling!==gNx)gC.parentNode.insertBefore(gNx,gC.nextSibling);if(gCK.nextSibling!==gGo)gCK.parentNode.insertBefore(gGo,gCK.nextSibling);
+  var step=(gP===3||(gP!==2&&apiTok))?3:1;var gBk=document.getElementById('gBack');if(!gBk){gBk=document.createElement('button');gBk.id='gBack';gBk.textContent='Back to the message';gBk.style.cssText='width:100%;margin-top:14px;padding:11px;border-radius:12px;border:1px solid #3a4468;background:transparent;color:#aeb9d6;font:inherit;font-size:13px';gBk.onclick=function(){gP=2;gateState();};var gGo0=document.getElementById('gGo');gGo0.parentNode.insertBefore(gBk,gGo0.nextSibling);}var gNx=document.getElementById('gNext');if(!gNx){gNx=document.createElement('button');gNx.id='gNext';gNx.style.cssText=gG.style.cssText;gNx.style.cssText='width:100%;margin-top:30px;padding:13px;border-radius:12px;border:1px solid #5da9ff;background:#1f3358;color:#fff;font:inherit;font-size:14px;font-weight:bold';gNx.textContent='Generate API key';gNx.onclick=function(){gP=3;gateState();try{document.getElementById('gate').scrollTop=0;}catch(e){}};gC.parentNode.insertBefore(gNx,gC.nextSibling);}if(gC.nextSibling!==gNx)gC.parentNode.insertBefore(gNx,gC.nextSibling);if(gCK.nextSibling!==gGo)gCK.parentNode.insertBefore(gGo,gCK.nextSibling);
   k.style.display='block';k.style.whiteSpace='pre-wrap';k.style.textAlign='left';k.style.fontSize='11px';k.style.maxHeight='none';k.style.width='100%';k.textContent=assistMsg();
   gC.style.display='';gC.textContent='Copy message for my Instinct';gC.disabled=false;gC.style.opacity='1';
   if(step===1){
     gT.innerHTML='<b style="color:#fff">Step 2 of 3.</b> Tick the box, copy this message and send it to your Instinct, then go on to generate your API key.';
-    gN.style.display=hc?'none':'';k.style.display='block';gC.style.display='';gNx.style.display='';gNx.disabled=!(hc||document.getElementById('gChk').checked);gNx.style.opacity=gNx.disabled?'0.5':'1';gG.style.display='none';gGo.style.display='none';kf.style.display='none';gCK.style.display='none';}
+    gBk.style.display='none';gN.style.display=hc?'none':'';k.style.display='block';gC.style.display='';gNx.style.display='';gNx.disabled=!(hc||document.getElementById('gChk').checked);gNx.style.opacity=gNx.disabled?'0.5':'1';gG.style.display='none';gGo.style.display='none';kf.style.display='none';gCK.style.display='none';}
   else{
-    gN.style.display='none';k.style.display='none';gC.style.display='none';gNx.style.display='none';gG.style.display='';gGo.style.display='';gG.textContent=apiTok?'Generate a new API key':'Generate API key';gG.disabled=false;
+    gBk.style.display='block';gN.style.display='none';k.style.display='none';gC.style.display='none';gNx.style.display='none';gG.style.display='';gGo.style.display='';gG.textContent=apiTok?'Generate a new API key':'Generate API key';gG.disabled=false;
     if(apiTok){kf.style.display='block';kf.innerHTML='<div style="font-size:10px;color:#8fa0c8;margin-bottom:4px">Your API key (tied to your Botzaar account)</div>'+apiTok;gCK.style.display='block';gCK.textContent='Copy API key';
       gT.innerHTML='<b style="color:#fff">Step 3 of 3.</b> Your key is ready. Copy it and enter it in the secure link your Instinct sends you, not in the chat. Then press Enter my office, or wait: the office opens by itself on the first event. Making a new key stops the old one.';}
     else{kf.style.display='none';gCK.style.display='none';gT.innerHTML='<b style="color:#fff">Step 3 of 3.</b> Press Generate API key. You can press it again any time: a new key replaces the old one. Without a first event the office stays offline with all bots sleeping.';}}
@@ -1643,4 +1645,4 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
 </body>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             </html>
+    </html>
