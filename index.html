@@ -202,7 +202,7 @@ var BOSSG=false;try{BOSSG=localStorage.getItem('femo-bossfig')==='girl';}catch(e
 var atlas=new Image(), atlasReady=false; atlas.onload=function(){try{var cz=document.createElement('canvas');cz.width=atlas.width;cz.height=atlas.height;var cx=cz.getContext('2d');cx.drawImage(atlas,0,0);
     var im=cx.getImageData(560,1260,280,420),dd=im.data;for(var i=0;i<dd.length;i+=4){if(dd[i+3]<10)continue;var r=dd[i],g=dd[i+1],b=dd[i+2];if(b>150&&b>g+35&&r>g+5&&b>=r){var l=(r+g+b)/3;dd[i]=l*0.26;dd[i+1]=l*0.32;dd[i+2]=l*0.62;}}
     cx.putImageData(im,840,1680);atlas=cz;}catch(e){}
-  atlasReady=true;buildTools();updateSw();draw();}; atlas.src='sprites.png';
+  atlasReady=true;buildTools();updateSw();draw();}; atlas.src='1-sprites.png';
 /* ===== real drawing code, copied unchanged from the office (app.js) ===== */
 function shade(hex, f) {
   const n = parseInt(hex.slice(1), 16);
@@ -1383,7 +1383,7 @@ function dashRender(){
   dashMap();
 }
 function dashShow(){if(!homeDef){realMode=curMode;curMode='def';homeDef=true;undo.length=0;selObj=null;selRoom=null;menu=false;load();}dashOn=true;document.getElementById('dash').style.display='flex';var mw=document.querySelector('#dash .mw'),st=document.getElementById('stage');if(st.parentNode!==mw)mw.insertBefore(st,mw.firstChild);if(!playing)enterPlay();size();home();setTimeout(function(){size();home();},120);
-  if(!SJload){SJload=true;try{fetch('status.json?x='+Date.now()).then(function(r){return r.json();}).then(function(j){SJ=j;if(dashOn)dashRender();}).catch(function(){});}catch(e){}}
+  if(!SJload){SJload=true;try{fetch('2-status.json?x='+Date.now()).then(function(r){return r.json();}).then(function(j){SJ=j;if(dashOn)dashRender();}).catch(function(){});}catch(e){}}
   dashRender();clearInterval(dashT);dashT=setInterval(dashRender,1000);clearInterval(dashMapT);dashMapT=setInterval(dashMap,120);}
 function dashHide(){dashOn=false;document.getElementById('dash').style.display='none';var mn=document.getElementById('main'),st=document.getElementById('stage');if(st.parentNode!==mn)mn.appendChild(st);clearInterval(dashT);clearInterval(dashMapT);size();draw();}
 function openView(){dashGo();}
@@ -1596,4 +1596,4 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
 </body>
-</html>
+    </html>
