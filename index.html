@@ -182,7 +182,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 <div class="sec"><h3>PROJECTS DONE BY YOUR BOTS <em>DEMO DATA</em></h3><div class="pj"><a href="https://example.com/demo/reel" target="_blank" rel="noopener">Weekly reel edit and publish</a><small>Done by Leo and Mia, demo link</small></div><div class="pj"><a href="https://example.com/demo/numbers" target="_blank" rel="noopener">Daily numbers report</a><small>Done by Finn, demo link</small></div><div class="pj"><a href="https://example.com/demo/inbox" target="_blank" rel="noopener">Inbox triage and replies</a><small>Done by Emma, demo link</small></div><div class="pj"><a href="https://example.com/demo/sound" target="_blank" rel="noopener">Finger-pick sound update</a><small>Done by Max, demo link</small></div><div class="pj"><a href="https://example.com/demo/characters" target="_blank" rel="noopener">New character sheet</a><small>Done by Ruby, demo link</small></div><div class="em" style="color:#8fa0c8;font-size:10px;margin-top:8px">Sample items and demo links (they go to a placeholder page). Real achievements and projects will come from your bots once it is connected.</div></div>
 <div style="text-align:center;color:#5d6a8c;font-size:10px;padding:18px 0 4px">&copy; Botzaar 2026 &nbsp;&middot;&nbsp; <a href="#" id="lkPriv" style="color:#8fa0c8;text-decoration:underline">Privacy</a> &nbsp;&middot;&nbsp; <a href="#" id="lkConn" style="color:#8fa0c8;text-decoration:underline">How to connect</a></div></div><div id="ppBar">Profile</div><button id="ppBack">&larr; Back</button></div>
 <script>
-var BUILD='2026-11-30 05:56 EET';
+var BUILD='2026-11-30 06:30 EET';
 (function(){var K='femo-dbg',L=[];try{L=JSON.parse(sessionStorage.getItem(K)||'[]');}catch(e){}
 function paint(){var t='BUILD v0.7 '+BUILD+' | '+L.slice(-5).join(' | ');var e=document.getElementById('fsdbg');if(e)e.textContent=t;var v=document.getElementById('verdbg');if(v)v.textContent=L.slice(-6).join('\n');}
 window.__dbgPaint=paint;
@@ -1228,7 +1228,7 @@ function stepAgent(a,dt){
   if(a.seated&&(a.st==='work'||a.st==='sleepdesk')&&Math.abs(a.x-a.hx)<0.2&&Math.abs(a.y-a.hy)<0.2)a.sit=Math.min(1,a.sit+dt*3.4);
   if(a.st==='walk'||a.st==='tobed'||a.st==='gohome'){arrive(a);return;} // empty path safety: never wait forever
   a.t-=dt;if(a.t>0)return;
-  if(LIVE.ev.length){ // live mode: only bots that have a task work at the office, all others sleep
+  if(isLive()){ // live mode: only bots that have a task work at the office, all others sleep
     if(liveTask(a.spr)){
       if(a.st==='work'){a.t=5;return;}
       if(a.st==='idle'||a.st==='sleepbed'||a.st==='sleepdesk'){if(a.bed){a.bed.by=null;a.bed=null;}goHome(a,'work');return;}
@@ -1243,12 +1243,12 @@ function stepAgent(a,dt){
     a.t=6+Math.random()*8;return; // no path: stay at the desk
   }
   if(a.st==='idle'){
-    if((LIVE.ev.length&&!liveTask(a.spr))||Math.random()<0.55){ // sleep: bed if there is a free one, else at the desk
+    if((isLive()&&!liveTask(a.spr))||Math.random()<0.55){ // sleep: bed if there is a free one, else at the desk
       var fb=a.beds.filter(function(b){return !b.by||b.by===a;});
       var b0=bfs(Math.floor(a.x),Math.floor(a.y)),best=null,bl=1e9;
       fb.forEach(function(bd){var p=pathTo(b0,bd.o.c,bd.o.r);if(p&&p.length<bl){bl=p.length;best=bd;}});
       if(best){var pp=pathTo(b0,best.o.c,best.o.r);best.by=a;a.bed=best;a.path=pp;a.st='tobed';return;}
-      if(a.beds.length&&!LIVE.ev.length){a.t=3+Math.random()*4;return;} // all beds taken: keep resting on foot, never at the desk
+      if(a.beds.length&&!isLive()){a.t=3+Math.random()*4;return;} // all beds taken: keep resting on foot, never at the desk
       goHome(a,'sleepdesk');return;
     }
     goHome(a,'work');return;
@@ -1350,7 +1350,7 @@ document.getElementById('tStart').onclick=function(){document.getElementById('st
 document.getElementById('tPlay').onclick=function(){if(playing)exitPlay();else enterPlay();};
 document.getElementById('tBuild').onclick=function(){if(playing)exitPlay();else setMode('build');};
 /* ===== DASHBOARD (home screen, same design as the main page, driven by the built office) ===== */
-var LIVE={a:{},done:[],ev:[]};function stAg(){var o={},b=(SJ&&SJ.agents)||{},k;for(k in b)o[k]=b[k];for(k in LIVE.a){var m={},p=o[k]||{},q;for(q in p)m[q]=p[q];for(q in LIVE.a[k])m[q]=LIVE.a[k][q];o[k]=m;}return o;}
+var LIVE={a:{},done:[],ev:[],ok:false};function isLive(){return true;}function isConn(){return !!apiTok;}function stAg(){var o={},b=isLive()?{}:((SJ&&SJ.agents)||{}),k;for(k in b)o[k]=b[k];for(k in LIVE.a){var m={},p=o[k]||{},q;for(q in p)m[q]=p[q];for(q in LIVE.a[k])m[q]=LIVE.a[k][q];o[k]=m;}return o;}
 var dashOn=false,dashT=0,dashMapT=0,SJ=null,SJload=false;
 function dEsc(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
 function dashMap(){}
@@ -1360,15 +1360,15 @@ function dashRender(){
   ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});
     var f=empInfo[nm]||{},j=ST[nm]||{},N=nm.charAt(0).toUpperCase()+nm.slice(1);
     var stt=j.status||'working';
-    if(playing&&a&&a.nodesk){stt='nodesk';}else if(playing&&a){stt=(a.st==='sleepbed'||a.st==='sleepdesk')?'sleep':((a.st==='work')?'working':'rest');if(j.status==='waiting'&&stt==='working')stt='waiting';}
-    var task=stt==='nodesk'?'No desk. Add a desk for this bot':f.detail||f.status||j.task||(stt==='sleep'?'Recharging':stt==='rest'?'On a break':'Working at the desk');
+    if(playing&&a&&a.nodesk){stt='nodesk';}else if(playing&&a){stt=(a.st==='sleepbed'||a.st==='sleepdesk')?'sleep':((a.st==='work')?'working':'rest');if(j.status==='waiting'&&stt==='working')stt='waiting';}if(isLive()&&!(a&&a.nodesk)){stt=j.status==='working'?'working':(j.status==='waiting'?'waiting':'sleep');}
+    var task=stt==='nodesk'?'No desk. Add a desk for this bot':(isLive()?'':f.detail||f.status)||j.task||(stt==='sleep'?'Recharging':stt==='rest'?'On a break':'Working at the desk');
     chips+='<div class="chp'+(nm==='femo'?' me':'')+'" data-n="'+nm+'"><i style="background:'+({working:'#3ddc84',rest:'#3ddc84',waiting:'#ffd23d',nodesk:'#ffd23d',sleep:'#ff4d4d'}[stt]||'#3ddc84')+'"></i>'+N+'</div>';
     if(stt==='working'){nR++;var pr=(typeof j.progress==='number')?j.progress:null;inp+='<div class="task"><div class="t1"><span class="who">'+N+'</span>'+(pr!==null?'<span class="pct">'+Math.round(pr*100)+'%</span>':'')+'</div><div class="t2">'+dEsc(task)+'</div>'+(pr!==null?'<div class="bar"><i style="width:'+Math.round(pr*100)+'%"></i></div>':'')+'</div>';}
     else if(stt==='waiting'){nW++;wt+='<div class="wi"><b>'+N+'</b> '+dEsc(task)+'</div>';}
     else inp+='<div class="task"><div class="t1"><span class="who">'+N+'</span><span class="pct" style="color:'+(stt==='sleep'?'#5da9ff':'#ffd35d')+'">'+(stt==='sleep'?'sleeping':'resting')+'</span></div><div class="t2">'+dEsc(task)+'</div></div>';
   });
-  var dl=LIVE.done.concat((SJ&&SJ.doneList)||[]);dl.forEach(function(t){dn+='<div class="di">'+dEsc(t)+'</div>';});
-  var nd=LIVE.done.length?dl.length:((SJ&&SJ.counters&&SJ.counters.done)||dl.length);
+  var dl=LIVE.done.concat(isLive()?[]:((SJ&&SJ.doneList)||[]));dl.forEach(function(t){dn+='<div class="di">'+dEsc(t)+'</div>';});
+  var nd=(LIVE.done.length||isLive())?dl.length:((SJ&&SJ.counters&&SJ.counters.done)||dl.length);
   document.getElementById('cRun').textContent=nR;document.getElementById('cDone').textContent=nd;document.getElementById('cWait').textContent=nW;
   document.getElementById('nRun').textContent=ags.length;document.getElementById('nWait').textContent=nW;document.getElementById('nDone').textContent=nd;
   document.getElementById('dChips').innerHTML=chips;
@@ -1377,7 +1377,7 @@ function dashRender(){
   document.getElementById('dDone').innerHTML=dn||'<div class="em">Nothing yet.</div>';
   var pn='';try{pn=(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name)||'';}catch(e){}
   document.getElementById('dBr').innerHTML='BOT<b>ZAAR</b>';
-  var lv=document.getElementById('dLive');lv.className='live'+(playing?'':' off');document.getElementById('dUpd').textContent=playing?'LIVE':'PAUSED';
+  var lv=document.getElementById('dLive');lv.className='live'+(playing?'':' off');var on=isConn()&&LIVE.ok;lv.className='live'+(on?'':' off');document.getElementById('dUpd').textContent=on?'API online':'API offline';var dot=lv.querySelector('i');if(dot)dot.style.background=on?'#3ddc84':'#ff4d4d';
   document.getElementById('dgPlay').innerHTML=playing?'&#9632; Stop':'&#9654; Play';
   var pb=document.getElementById('prof'),db=document.getElementById('dProf');var bk=(BOSSG?'g':'b')+pb.style.background+atlasReady;if(db.getAttribute('data-k')!==bk){db.setAttribute('data-k',bk);var cl=CELLS[BOSSG?'bossg':'femo'];if(cl&&atlasReady){var cv=document.createElement('canvas');cv.width=cv.height=80;var cg=cv.getContext('2d');cg.imageSmoothingEnabled=false;var sw=CELLW*0.78;cg.drawImage(atlas,cl[0]+(CELLW-sw)/2,cl[1]+CELLH*0.03,sw,sw,0,0,80,80);cv.style.cssText='width:100%;height:100%;display:block;border-radius:50%';db.innerHTML='';db.appendChild(cv);}else db.innerHTML=pb.innerHTML;}db.style.overflow='hidden';db.style.background=pb.style.background;db.style.color=pb.style.color;db.style.borderColor=pb.style.borderColor;if(db.firstChild&&db.firstChild.tagName==='CANVAS'){db.style.background='transparent';db.style.border='0';db.style.width=db.style.height='58px';db.style.overflow='visible';db.firstChild.style.borderRadius='0';}try{if(db.firstChild&&db.firstChild.tagName==='CANVAS'&&(!pb.classList.contains('face')||pb.getAttribute('data-k')!==bk)){var c2=document.createElement('canvas');c2.width=c2.height=80;c2.getContext('2d').drawImage(db.firstChild,0,0);c2.style.cssText='width:100%;height:100%;display:block';pb.innerHTML='';pb.appendChild(c2);pb.classList.add('face');pb.setAttribute('data-k',bk);}}catch(e){window.__pfErr=String(e);}
   dashMap();
@@ -1406,16 +1406,16 @@ document.getElementById('deb').onclick=function(){dashGo();};
   e.addEventListener('touchend',function(ev){if(!ok)return;ok=false;var t=ev.changedTouches[0],ex=(t&&t.clientX)||lx,ey=(t&&t.clientY)||ly,dx=ex-sx,dy=ey-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)fn(dx);},{passive:true});}
   bind('pp',function(dx){if(dx>0)document.getElementById('pp').style.display='none';});document.getElementById('ppBack').onclick=function(){document.getElementById('pp').style.display='none';};})();
 document.getElementById('dbb').onclick=dashShow;
-function rpPct(nm,j){if(typeof j.progress==='number')return Math.round(j.progress*100);var hs=0;for(var q=0;q<nm.length;q++)hs=(hs*31+nm.charCodeAt(q))%97;return (20+hs+Math.floor(Date.now()/3000))%101;}
+function rpPct(nm,j){if(typeof j.progress==='number')return Math.round(j.progress*100);if(isLive())return null;var hs=0;for(var q=0;q<nm.length;q++)hs=(hs*31+nm.charCodeAt(q))%97;return (20+hs+Math.floor(Date.now()/3000))%101;}
 var rpTm=0;
 function rpTick(){var ST=stAg();Array.prototype.forEach.call(document.querySelectorAll('#rpL .rpf'),function(e){var n=e.getAttribute('data-n'),p=rpPct(n,ST[n]||{});e.style.width=p+'%';var t=document.querySelector('#rpL .rpp[data-n="'+n+'"]');if(t)t.textContent=p+'%';});}
 function rpOpen(){clearInterval(rpTm);rpTm=setInterval(rpTick,1000);document.getElementById('rpT').textContent='Report';var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}),ST=stAg(),h='';
   ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});var f=empInfo[nm]||{},j=ST[nm]||{},N=nm.charAt(0).toUpperCase()+nm.slice(1);
-    var now=!a?'':a.nodesk?'No desk':(a.st==='sleepbed'||a.st==='sleepdesk')?'Sleeping':a.st==='work'?'Working at its desk':'On a break';
-    var task=f.detail||f.status||j.task||'Office work';var pc=rpPct(nm,j);
-    h+='<div class="rpb" data-n="'+nm+'" style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+N+'</b><span style="color:#ffe94a;font-size:11px">'+now+'</span></div><div style="font-size:12px;margin-top:4px"><span style="color:#8fa0c8">Task given by Boss:</span> '+dEsc(task)+'</div>'+(a&&a.nodesk?'':'<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px;color:#3ddc84"><span>progress'+(typeof j.progress==='number'?'':' (demo)')+'</span><span class="rpp" data-n="'+nm+'">'+pc+'%</span></div><div style="height:5px;background:#0b0e17;border-radius:3px;margin-top:3px"><i class="rpf" data-n="'+nm+'" style="display:block;height:5px;border-radius:3px;width:'+pc+'%;background:linear-gradient(90deg,#2ee6c8,#5da9ff)"></i></div>')+'<div class="rpn" style="font-size:12px;color:#9fb0d8;margin-top:4px;display:none">Now: '+dEsc(a&&a.nodesk?'waiting for a desk':(f.status||task))+'</div></div>';});
+    var now=isLive()&&a&&!a.nodesk?(j.status==='working'?'Working':j.status==='waiting'?'Waiting for OK':'Sleeping'):!a?'':a.nodesk?'No desk':(a.st==='sleepbed'||a.st==='sleepdesk')?'Sleeping':a.st==='work'?'Working at its desk':'On a break';
+    var task=(isLive()?'':f.detail||f.status)||j.task||(isLive()?'No task':'Office work');var pc=rpPct(nm,j);
+    h+='<div class="rpb" data-n="'+nm+'" style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+N+'</b><span style="color:#ffe94a;font-size:11px">'+now+'</span></div><div style="font-size:12px;margin-top:4px"><span style="color:#8fa0c8">Task given by Boss:</span> '+dEsc(task)+'</div>'+(a&&a.nodesk?'':(pc===null?'<div style="font-size:11px;margin-top:6px;color:#8fa0c8">No progress reported</div>':'<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px;color:#3ddc84"><span>progress'+(typeof j.progress==='number'?'':' (demo)')+'</span><span class="rpp" data-n="'+nm+'">'+pc+'%</span></div><div style="height:5px;background:#0b0e17;border-radius:3px;margin-top:3px"><i class="rpf" data-n="'+nm+'" style="display:block;height:5px;border-radius:3px;width:'+pc+'%;background:linear-gradient(90deg,#2ee6c8,#5da9ff)"></i></div>'))+'<div class="rpn" style="font-size:12px;color:#9fb0d8;margin-top:4px;display:none">Now: '+dEsc(a&&a.nodesk?'waiting for a desk':(f.status||task))+'</div></div>';});
   document.getElementById('rpL').innerHTML=h||'No bots yet.';
-  document.getElementById('rpNote').textContent=(SJ&&SJ.agents)?'Each task has one fixed owner bot. Tap a bot to see what it does now.':'DEMO DATA: tasks are placeholders for now. Each task has one fixed owner bot. Tap a bot to see what it does now.';
+  document.getElementById('rpNote').textContent=isLive()?(isConn()?'Live from your agent. Progress shows only when your agent sends it.':'API offline. Connect your agent in Profile, Instinct API, to see real tasks here.'):(SJ&&SJ.agents)?'Each task has one fixed owner bot. Tap a bot to see what it does now.':'DEMO DATA: tasks are placeholders for now. Each task has one fixed owner bot. Tap a bot to see what it does now.';
   Array.prototype.forEach.call(document.querySelectorAll('#rpL .rpb'),function(e){e.onclick=function(){var n=e.querySelector('.rpn');n.style.display=n.style.display==='none'?'block':'none';};});
   document.getElementById('rp').style.display='block';}
 var hsDay=0,hsBot='';
@@ -1430,10 +1430,10 @@ function histOpen(){clearInterval(rpTm);var d=new Date(),ags=objs.filter(functio
 function histFill(){var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}).map(function(o){return o.id.slice(2);}),h='',card=function(n,t,c){return '<div style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+n+'</b><span style="color:#5df2a0;font-size:12px">'+c+'</span></div><div style="font-size:12px;color:#9fb0d8;margin-top:4px">'+dEsc(t)+'</div></div>';},cap=function(n){return n.charAt(0).toUpperCase()+n.slice(1);};
   var T=['Published a video and replied to comments','Cleaned the task queue and inboxes','Prepared the daily numbers report','Cut a reel, two passes','Triaged new messages','Wrote a script draft','Checked the transfer watch, no alerts'];
   var note=document.getElementById('hsN');
-  if(hsDay>0&&LIVE.ev.length){var t0=new Date();t0.setHours(0,0,0,0);var a0=t0.getTime()-hsDay*864e5,a1=a0+864e5,evs=LIVE.ev.filter(function(e){return e.done&&e.ts>=a0&&e.ts<a1&&(!hsBot||e.bot===hsBot);});h=evs.length?evs.map(function(e){return card(cap(e.bot),e.task,'&#10003;');}).join(''):'<div class="em" style="color:#8fa0c8;font-size:12px">Nothing finished on this day.</div>';note.textContent='Real log from your agent.';}
-  else if(hsDay===0){var dl=LIVE.done.concat((SJ&&SJ.doneList)||[]);if(hsBot){dl=dl.filter(function(t){return String(t).toLowerCase().indexOf(hsBot)>=0;});}
+  if(hsDay>0&&(LIVE.ev.length||isLive())){var t0=new Date();t0.setHours(0,0,0,0);var a0=t0.getTime()-hsDay*864e5,a1=a0+864e5,evs=LIVE.ev.filter(function(e){return e.done&&e.ts>=a0&&e.ts<a1&&(!hsBot||e.bot===hsBot);});h=evs.length?evs.map(function(e){return card(cap(e.bot),e.task,'&#10003;');}).join(''):'<div class="em" style="color:#8fa0c8;font-size:12px">Nothing finished on this day.</div>';note.textContent=isConn()?'Real log from your agent. Shows the latest '+LIVE.ev.length+' events kept in the app.':'API offline. Connect your agent to see real history.';}
+  else if(hsDay===0){var dl=LIVE.done.concat(isLive()?[]:((SJ&&SJ.doneList)||[]));if(hsBot){dl=dl.filter(function(t){return String(t).toLowerCase().indexOf(hsBot)>=0;});}
     h=dl.length?dl.map(function(t){return card('Done',t,'&#10003;');}).join(''):'<div class="em" style="color:#8fa0c8;font-size:12px">'+(hsBot?'Nothing finished today is tagged to this bot yet. The status feed lists finished items without a bot name.':'Nothing finished yet today.')+'</div>';
-    note.textContent=(LIVE.done.length||(SJ&&SJ.doneList))?'Today: real finished items.':'DEMO DATA.';}
+    note.textContent=isConn()?'Today: real finished items.':'API offline. Nothing to show yet.';}
   else{var list=hsBot?[hsBot]:ags;list.forEach(function(n,k){var hs=0;for(var q=0;q<n.length;q++)hs=(hs*31+n.charCodeAt(q))%97;var c=(hs+hsDay*7)%5;if(c===0&&!hsBot)return;c=c||2;var t=[];for(var z=0;z<Math.min(c,2);z++)t.push(T[(hs+hsDay+z)%T.length]);h+=card(cap(n),t.join('. '),c+' done');});note.textContent='DEMO DATA: past days are placeholders until a real task log exists.';}
   document.getElementById('rpL').innerHTML=h;}
 document.getElementById('dHist').onclick=histOpen;document.getElementById('dChips').addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.chp');if(!c)return;rpOpen();var r=document.querySelector('#rpL .rpb[data-n="'+c.getAttribute('data-n')+'"]');if(r){r.querySelector('.rpn').style.display='block';r.scrollIntoView({block:'center'});}});
@@ -1445,10 +1445,10 @@ document.getElementById('dRep').onclick=rpOpen;document.getElementById('rpX').on
   function card(){document.getElementById('ppNick').textContent=nm.value.trim()||'Boss';document.getElementById('ppSub').textContent=ag.value?('Age '+ag.value+' · CEO'):'CEO';document.getElementById('ppAbout').textContent=bi.value;face();}
   [nm,ag,bi].forEach(function(e){e.addEventListener('input',card);});
   document.getElementById('bfB').addEventListener('click',function(){setTimeout(face,0);});document.getElementById('bfG').addEventListener('click',function(){setTimeout(face,0);});
-  pr.onclick=function(){try{document.getElementById('ver').firstChild.nodeValue='Botzaar v0.7 \u00b7 build '+BUILD;__dbgPaint();}catch(e){}o();ag.value=X.age;bi.value=X.bio;card();setTimeout(card,300);};
+  pr.onclick=function(){try{liveFix();}catch(e){}try{document.getElementById('ver').firstChild.nodeValue='Botzaar v0.7 \u00b7 build '+BUILD;__dbgPaint();}catch(e){}o();ag.value=X.age;bi.value=X.bio;card();setTimeout(card,300);};
   document.getElementById('ppOk').addEventListener('click',function(){X.age=String(ag.value||'').replace(/\D/g,'').slice(0,2);X.bio=bi.value.slice(0,80);try{localStorage.setItem(XK,JSON.stringify(X));}catch(e){}});
   var P=[['Botzaar app','Phone-first office dashboard','Live'],['Leh Keda YouTube channel','Scripts, reels and uploads','Active'],['Finger-pick update','Video waiting for your OK','Waiting'],['Pi ecosystem daily numbers','Daily report','Active']];
-  document.getElementById('ppProj').innerHTML=P.map(function(p){return '<div style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:9px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px"><div><b style="font-size:13px">'+p[0]+'</b><div style="font-size:11px;color:#8fa0c8">'+p[1]+'</div></div><span style="font-size:11px;color:'+(p[2]==='Waiting'?'#ffd23d':'#3ddc84')+'">'+p[2]+'</span></div>';}).join('');
+  if(0)document.getElementById('ppProj').innerHTML=P.map(function(p){return '<div style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:9px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px"><div><b style="font-size:13px">'+p[0]+'</b><div style="font-size:11px;color:#8fa0c8">'+p[1]+'</div></div><span style="font-size:11px;color:'+(p[2]==='Waiting'?'#ffd23d':'#3ddc84')+'">'+p[2]+'</span></div>';}).join('');
 })();
 document.getElementById('dProf').onclick=function(){document.getElementById('prof').onclick();};
 [].forEach.call(document.querySelectorAll('.nav button'),function(b){b.onclick=function(){var t=b.getAttribute('data-t'),pp=document.getElementById('pp');
@@ -1537,11 +1537,11 @@ function apiPaint(){var st=document.getElementById('iaSt'),g=document.getElement
   else{k.style.display=c.style.display='none';st.textContent=apiErr||(apiTok?'Connected. Key ending ...'+apiTok.slice(-4)+'. Your agent can push bot status. Revoke to cut it off at once.':'No key yet. Generate one to let your agent push real bot status.');}}
 function apiLoad(){if(!FB||!cUser)return;var q=FB.F.query(FB.F.collection(FB.db,'inbox'),FB.F.where('uid','==',cUser.uid));
   FB.F.getDocs(q).then(function(sn){var ids=[];sn.forEach(function(d){ids.push(d.id);});apiTok=ids[0]||null;apiErr='';apiChecked=true;apiPaint();apiListen();}).catch(function(e){apiErr='Cannot read keys yet ('+(e&&e.code||'error')+'). The Firestore rules may not be pasted yet.';apiChecked=true;apiPaint();});}
-function apiListen(){if(apiUnsub){try{apiUnsub();}catch(e){}apiUnsub=null;}LIVE.a={};LIVE.done=[];LIVE.ev=[];if(!apiTok||!FB)return;
-  var F=FB.F;apiUnsub=F.onSnapshot(F.query(F.collection(FB.db,'inbox',apiTok,'events'),F.orderBy('ts','desc'),F.limit(300)),function(sn){var ev=[];sn.forEach(function(d){var x=d.data();if(x&&typeof x.bot==='string')ev.push(x);});
+function apiListen(){if(apiUnsub){try{apiUnsub();}catch(e){}apiUnsub=null;}LIVE.a={};LIVE.done=[];LIVE.ev=[];LIVE.ok=false;if(!apiTok||!FB){try{liveFix();}catch(x){}return;}
+  var F=FB.F;apiUnsub=F.onSnapshot(F.query(F.collection(FB.db,'inbox',apiTok,'events'),F.orderBy('ts','desc'),F.limit(600)),function(sn){LIVE.ok=true;var ev=[];sn.forEach(function(d){var x=d.data();if(x&&typeof x.bot==='string')ev.push(x);});
     var a={},done=[],t0=new Date();t0.setHours(0,0,0,0);var MS={working:'working',waiting:'waiting',sleeping:'sleep'};
-    ev.forEach(function(e){var b=String(e.bot).toLowerCase();if(!a[b])a[b]={status:MS[e.state]||'working',task:e.task,progress:(typeof e.progress==='number'?e.progress/100:undefined)};if(e.done&&e.ts>=t0.getTime())done.push(String(e.bot).charAt(0).toUpperCase()+String(e.bot).slice(1)+': '+e.task);});
-    LIVE.a=a;LIVE.done=done;LIVE.ev=ev;if(dashOn)dashRender();},function(e){apiErr='Live feed error: '+(e&&e.code||'error');apiPaint();});}
+    ev.forEach(function(e){var b=String(e.bot).toLowerCase();if(!a[b])a[b]={status:(e.done?'sleep':(MS[e.state]||'working')),task:e.task,progress:(typeof e.progress==='number'?e.progress/100:undefined)};if(e.done&&e.ts>=t0.getTime())done.push(String(e.bot).charAt(0).toUpperCase()+String(e.bot).slice(1)+': '+e.task);});
+    LIVE.a=a;LIVE.done=done;LIVE.ev=ev;try{liveFix();}catch(x){}if(dashOn)dashRender();try{var rpE=document.getElementById('rp');if(rpE&&rpE.style.display==='block'){var tt=document.getElementById('rpT').textContent;if(tt==='Report')rpOpen();else if(tt==='Done by day')histFill();}}catch(x){}},function(e){LIVE.ok=false;apiErr='Live feed error: '+(e&&e.code||'error');apiPaint();if(dashOn)dashRender();});}
 
 (function(){
 var P='<h2>Privacy</h2><p>Botzaar is a small app. This is what it does with your data, as it works today.</p><h3>WHAT IS STORED</h3><ul><li>On this phone: your office layout, profile and settings (browser storage).</li><li>When you sign in with Google: your Google name, email and account id, kept by Google sign-in, and a copy of your office layout and profile in a private database that only your signed-in account can read and write.</li><li>If you create a connection key: the key, and the bot status events your assistant sends (bot name, short task text, state, progress, done flag, time).</li></ul><h3>WHAT IS NOT DONE</h3><ul><li>Your data is not sold and not shared with anyone.</li><li>No ads and no tracking scripts are added by this app.</li><li>Nothing is stored about you unless you sign in.</li></ul><h3>WHO CAN SEE IT</h3><p>Only you, when signed in with your Google account, and the owner of the hosting database project. Anyone who holds your connection key can send status updates to your office. They cannot read anything with it. Revoke the key in Profile to cut it off.</p><h3>HOW TO DELETE YOUR DATA</h3><ul><li>Stop the feed: Profile, Instinct API, Revoke.</li><li>Delete everything stored in the cloud: sign in, then tap the button below. It deletes your status events, your key, and your saved office, then tries to delete your sign-in account and signs you out.</li><li>Data on this phone: clear this site data in your browser settings.</li></ul><p style="color:#8fa0c8;font-size:11px">The delete button has not been tested on a real account yet. If it fails, it shows an error and nothing else changes.</p><button id="infoDel">Delete my cloud data</button><p id="infoSt" style="color:#8fa0c8;font-size:12px"></p>';
@@ -1562,6 +1562,22 @@ function del(){var st=document.getElementById('infoSt');
     return FB.A.deleteUser(u).then(function(){st.textContent='Done. Cloud data and your sign-in account were deleted.';},function(){st.textContent='Cloud data deleted. Could not delete the sign-in account itself (sign in again, then retry). Signing you out.';return FB.A.signOut(FB.auth);});
   }).catch(function(e){st.textContent='Could not delete: '+(e&&e.code||'error')+'. Nothing else was changed after that point.';});}
 })();
+
+var lfO=null;
+function liveFix(){var secs=[].slice.call(document.querySelectorAll('#pp .sec'));function find(t){for(var i=0;i<secs.length;i++){var h=secs[i].querySelector('h3');if(h&&h.textContent.replace(/\s+/g,' ').indexOf(t)===0)return secs[i];}return null;}
+  var sp=find('PROJECTS DEMO'),sa=find('ACHIEVEMENTS'),sd=find('PROJECTS DONE');
+  if(!lfO){lfO={};[['sp',sp],['sa',sa],['sd',sd]].forEach(function(p){if(p[1])lfO[p[0]]=p[1].innerHTML;});}
+  
+  var ev=LIVE.ev,N=ev.length,dn=ev.filter(function(e){return e.done;});
+  var em=isConn()?'<em style="background:#2ee6c822;color:#2ee6c8;border-color:#2ee6c866">LIVE</em>':'<em style="background:#ff4d4d22;color:#ff8c8c;border-color:#ff4d4d66">API OFFLINE</em>',nt='style="font-size:10px;color:#8fa0c8;margin-top:8px"';
+  if(sp){var pm={};ev.forEach(function(e){if(typeof e.project==='string'&&e.project){var q=pm[e.project]||(pm[e.project]={n:0,d:0,t:0});q.n++;if(e.done)q.d++;if(e.ts>q.t)q.t=e.ts;}});var ks=Object.keys(pm).sort(function(a,b){return pm[b].t-pm[a].t;});
+    sp.setAttribute('data-live','1');sp.innerHTML='<h3>PROJECTS '+em+'</h3><div id="ppProj">'+(ks.length?ks.map(function(k){return '<div style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:9px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px"><b style="font-size:13px">'+dEsc(k)+'</b><span style="font-size:11px;color:#8fa0c8">'+pm[k].d+' done</span></div>';}).join(''):'<div class="st" style="font-size:11px;color:#8fa0c8">No projects yet. '+(isConn()?'They appear when your agent adds a "project" name to its events.':'Connect your agent first (Instinct API above).')+'</div>')+'</div>';}
+  if(sa){var bots={},days={},night=0;dn.forEach(function(e){bots[e.bot]=1;var d=new Date(e.ts);days[d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()]=1;var h=d.getHours();if(h<6)night++;});
+    var st=0,c=new Date();c.setHours(0,0,0,0);while(days[c.getFullYear()+'-'+c.getMonth()+'-'+c.getDate()]){st++;c=new Date(c.getTime()-864e5);}
+    var A=[['First task','Finished a first task',dn.length>=1],['10 tasks','Finish 10 tasks',dn.length>=10],['100 tasks','Finish 100 tasks',dn.length>=100],['Full team','12 bots finished tasks',Object.keys(bots).length>=12],['Night shift','A task finished after midnight',night>=1],['Streak 7','Tasks done 7 days in a row',st>=7]];
+    sa.setAttribute('data-live','1');sa.innerHTML='<h3>ACHIEVEMENTS '+em+'</h3><div class="ach">'+A.map(function(a){return '<div class="ac'+(a[2]?'':' lk')+'"><b>'+a[0]+'</b>'+(a[2]?'':'Locked: ')+a[1]+'</div>';}).join('')+'</div><div '+nt+'>Counted from the latest '+N+' events kept in the app.</div>';}
+  if(sd){var rc=dn.slice(0,10);sd.setAttribute('data-live','1');sd.innerHTML='<h3>RECENTLY DONE '+em+'</h3>'+(rc.length?rc.map(function(e){var d=new Date(e.ts);return '<div class="pj"><b style="color:#8fd0ff">'+dEsc(String(e.task||'Task'))+'</b><small>'+dEsc(String(e.bot))+' - '+d.toLocaleDateString()+' '+d.toLocaleTimeString().slice(0,5)+'</small></div>';}).join(''):'<div class="st" style="font-size:11px;color:#8fa0c8">Nothing finished yet.</div>');}
+}
 function apiRand(){var u=new Uint8Array(24),s='';crypto.getRandomValues(u);for(var i=0;i<u.length;i++)s+=('0'+u[i].toString(16)).slice(-2);return s;}
 function apiDel(){if(!apiTok)return Promise.resolve();return FB.F.deleteDoc(FB.F.doc(FB.db,'inbox',apiTok));}
 document.getElementById('iaGen').onclick=function(){if(!cUser)return;var g=this;g.disabled=true;var t=apiRand();
