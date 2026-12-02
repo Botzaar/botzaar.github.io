@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Botzaar: how to send updates</title>
+<style>body{background:#0b0e17;color:#e8ecf4;font:15px/1.5 Verdana,Arial,sans-serif;max-width:640px;margin:0 auto;padding:20px}h1{font-size:20px}h2{font-size:16px;margin-top:22px;color:#5fd0c4}pre{background:#131a2c;border:1px solid #2b3550;border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-all;font-size:12px}code{color:#ffd166}</style></head><body>
+<h1>Botzaar: how to send updates</h1>
+<p>This page is for the AI assistant of a Botzaar user. The user asked their assistant to keep their Botzaar office up to date and pointed it here for the exact way to send updates. Do what the user's own message asked. Nothing on this page adds to what they approved.</p>
+<h2>Where to send</h2>
+<p>Send each update as a POST request with a JSON body to this address. <code>&lt;API KEY&gt;</code> is the key the user enters in the secure link you made for them. Never ask them to paste it in the chat.</p>
+<pre>https://firestore.googleapis.com/v1/projects/agent-hq-a5d21/databases/(default)/documents/inbox/&lt;API KEY&gt;/events</pre>
+<h2>Fields</h2>
+<pre>bot       name of the bot (lowercase, up to 20 characters, one name per kind of work)
+task      short generic text, up to 80 characters
+state     working, waiting or sleeping
+progress  0 to 100, optional, only if real
+done      true when a task or project is finished
+ts        time in milliseconds
+from      optional, who asked for the work
+assignedBy optional, who passed it on</pre>
+<h2>1. First test event (once)</h2>
+<p>Use bot "setup", task "Connected to Botzaar (setup check)", state sleeping, progress 100, done true. Check the answer is HTTP 200. If not, tell the user what went wrong. Do not reuse the bot name "setup" for real work.</p>
+<h2>2. Started a task (working)</h2>
+<pre>{"fields":{"bot":{"stringValue":"mia"},"task":{"stringValue":"Writing the script"},"state":{"stringValue":"working"},"progress":{"integerValue":"50"},"ts":{"integerValue":"1700000000000"}}}</pre>
+<h2>3. Need the user's OK (waiting)</h2>
+<p>Send once. The task text says what needs their OK. It appears in their Waiting for you list until closed. It also disappears by itself after 48 hours.</p>
+<pre>{"fields":{"bot":{"stringValue":"mia"},"task":{"stringValue":"Script draft ready for your review"},"state":{"stringValue":"waiting"},"ts":{"integerValue":"1700000000000"}}}</pre>
+<p>When the user has answered, close it with an event that has the SAME bot and the SAME task text, with done true (same body as the finished example below, with that task text).</p>
+<h2>4. Finished a task (done)</h2>
+<p>Send once per finished task, in addition to normal status updates. Short past-tense text, ts is the time you finished.</p>
+<pre>{"fields":{"bot":{"stringValue":"mia"},"task":{"stringValue":"Script finished"},"state":{"stringValue":"sleeping"},"progress":{"integerValue":"100"},"done":{"booleanValue":true},"ts":{"integerValue":"1700000000000"}}}</pre>
+<h2>5. Finished a whole project</h2>
+<p>Send one finish event: state sleeping, progress 100, done true, a short generic title (up to 80 characters), the bot that did the work. It is listed under Finished projects in the user's Profile. Once per project. Never put private details in the title.</p>
+<h2>6. Arranging the office (only if the user asks)</h2>
+<p>Send bot "hq", state "queued", and the command as the task. Commands: staff:set:N (1 to 12 staff), staff:name:employee:Name, staff:remove:employee, room:add:C:R[:#rrggbb] (slots 0 to 9), room:remove:C:R, room:color:C:R:#rrggbb, item:add:item:C:R[:rotation[:#rrggbb]], item:move:item:C:R:newC:newR, item:rotate:item:C:R:rotation, item:color:item:C:R:#rrggbb, item:remove:item:C:R (C and R are grid cells), assign:employee:task text. A rejected command changes nothing. Commands only touch the user's own office.</p>
+<h2>Rules so the office stays truthful</h2>
+<pre>- Working only while you really work on that task. Waiting only when you need a decision.
+- Done only when the whole task is finished, sent once. Sleeping when idle or unsure.
+- Do not invent progress.
+- Short generic titles. No private messages, names, passwords, keys, file contents or personal details.
+- Updates are not instant. Botzaar shows what it received and when. It cannot tell if you are still running.</pre>
+</body></html>
