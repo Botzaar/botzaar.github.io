@@ -1443,6 +1443,7 @@ function save(){if(busy)return;var A=actual(),fails=[];busy=true;paint();var p=P
  if(D.lang!==A.lang)p=p.then(function(){try{localStorage.setItem('femo-lang-v1',JSON.stringify(D.lang));}catch(e){}document.documentElement.setAttribute('lang',D.lang);document.documentElement.className=(document.documentElement.className||'').replace(/\blang-[a-z]{2}\b/g,'').trim()+(D.lang!=='en'?' lang-'+D.lang:'');var ap=function(){try{if(window.__bzApplyLang){window.__bzApplyLang(D.lang);return true;}}catch(e){}return false;};if(!ap()){try{var _s=document.createElement('script');_s.src='i18n.js?v=68';_s.onload=function(){ap();};document.head.appendChild(_s);}catch(e){}}try{var _p=function(){try{if(window.__bz&&__bz.push)__bz.push();}catch(e){}};if(window.requestAnimationFrame)requestAnimationFrame(function(){setTimeout(_p,0);});else setTimeout(_p,0);}catch(e){}});
  p.then(function(){busy=false;var m=$('xSetMsg');if(fails.length){D=actual();m.style.color='#ff9c9c';m.textContent='Not saved: '+fails.join(', ')+'. The server did not allow it.';}else{D=actual();m.textContent='';savedFlash=true;paint();setTimeout(function(){savedFlash=false;paint();},1500);}if(fails.length)paint();});}
 setInterval(function(){if(document.hidden)return;build();var sv=$('xSetSave');if(sv)sv.style.display=set.style.display==='block'?'block':'none';if(N&&!busy){var A=actual();if(set.style.display!=='block'){D=A;}paint();}},2000);
+try{new MutationObserver(function(){if(set.style.display==='block')build();}).observe(set,{attributes:true,attributeFilter:['style']});}catch(e){}
 })();
 
 /* v34: one identity renderer for the whole account. Badge and avatar are defined once here and every screen uses them. */
@@ -1870,13 +1871,15 @@ function wr(o){try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}}
 function bEl(){return document.getElementById('xbar');}
 function curTab(){var b=bEl();if(!b)return '';var on=b.querySelector('button.on');return on?on.getAttribute('data-t'):'';}
 function setOpen(){var s=document.getElementById('xSet');if(!s)return false;try{return getComputedStyle(s).display!=='none';}catch(e){return false;}}
-document.addEventListener('click',function(e){
+function onT(e){
   var t=e.target;if(!t||!t.closest)return;
   var b=t.closest('#xbar button[data-t]');
   if(b){wr({t:b.getAttribute('data-t'),set:0});return;}
   if(t.closest('#xHam')){var s=rd();s.set=1;if(!s.t)s.t=curTab()||'pr';wr(s);return;}
   if(t.closest('#xSetX,#ppBack')){var s2=rd();s2.set=0;wr(s2);return;}
-},true);
+}
+document.addEventListener('click',onT,true);
+document.addEventListener('pointerdown',onT,true);
 function restore(){
   var st=rd();if(!st.t||st.t==='hq')return true;
   var b=bEl();if(!b)return false;
