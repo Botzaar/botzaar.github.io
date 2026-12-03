@@ -1409,7 +1409,7 @@ function build(){
  var ia=q('#iaSt');var iaS=ia;while(iaS&&iaS.parentNode!==set)iaS=iaS.parentNode;
  N=document.createElement('div');N.id='xSetN';
  N.innerHTML='<div class="cap">PRIVACY</div><div class="card">'
- +'<div class="row"><span>Show nickname and bio</span><button type="button" class="sw" data-k="nick" role="switch"></button></div>'
+ +'<div class="row"><span>Nickname and bio</span><div class="seg" id="xNickSeg"><button type="button" data-k="nick" data-v="0">Private</button><button type="button" data-k="nick" data-v="1">Public</button></div></div>'
  +'<div class="row"><span>Show my photo</span><button type="button" class="sw" data-k="ph" role="switch"></button></div>'
  +'<div class="row"><span>Find me by email</span><button type="button" class="sw" data-k="em" role="switch"></button></div></div>'
  +'<div class="cap">OFFICE</div><div class="card"><div class="row"><span>Home map</span><div class="seg" id="xHmSeg"><button type="button" data-v="d">Default</button><button type="button" data-v="m">My office</button></div></div></div>'
@@ -1422,7 +1422,7 @@ function build(){
  var cap=[].slice.call(N.querySelectorAll('.cap'));
  D=actual();paint();
  N.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b||busy)return;var k=b.getAttribute('data-k');
-  if(k&&!b.disabled){D[k]=!D[k];}else if(b.parentNode.id==='xHmSeg'){D.hm=b.getAttribute('data-v');}else if(b.hasAttribute('data-l')){D.lang=b.getAttribute('data-l');}else return;
+  if(k==='nick'&&b.hasAttribute('data-v')&&!b.disabled){D.nick=b.getAttribute('data-v')==='1';}else if(k&&!b.disabled){D[k]=!D[k];}else if(b.parentNode.id==='xHmSeg'){D.hm=b.getAttribute('data-v');}else if(b.hasAttribute('data-l')){D.lang=b.getAttribute('data-l');}else return;
   $('xSetMsg').textContent='';paint();});
  sv.firstChild.onclick=save;
  [].forEach.call(set.querySelectorAll('#iaRecv'),function(x){x.style.display='none';});
@@ -1431,6 +1431,7 @@ function build(){
 function paint(){if(!N)return;var A=actual(),dis={nick:q('#xPubB').disabled,ph:q('#xPhB').disabled||!/\S/.test(''),em:q('#xEmB').disabled};
  [].forEach.call(N.querySelectorAll('.sw'),function(b){var k=b.getAttribute('data-k');b.classList.toggle('on',!!D[k]);b.setAttribute('aria-checked',D[k]?'true':'false');b.disabled=(k==='nick'&&q('#xPubB').disabled)||(k==='ph'&&q('#xPhB').disabled&&false)||(k==='em'&&q('#xEmB').disabled);});
  [].forEach.call(N.querySelectorAll('#xHmSeg button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===D.hm);});
+ [].forEach.call(N.querySelectorAll('#xNickSeg button'),function(b){b.classList.toggle('on',(b.getAttribute('data-v')==='1')===!!D.nick);b.disabled=!!q('#xPubB').disabled;});
  [].forEach.call(N.querySelectorAll('#xLgG button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===D.lang);});
  var sv=$('xSetSave');if(sv){var _v=false;try{_v=getComputedStyle(set).display!=='none';}catch(e){}var _dirty=!same(A,D);if(savedFlash&&_v){sv.className='on ok';sv.firstChild.disabled=true;sv.firstChild.setAttribute('data-st','saved');sv.firstChild.textContent='\u2713 '+L('Saved');sv.firstChild.setAttribute('aria-label',L('Saved'));return;}sv.className=(_v&&_dirty)?'on':'';sv.firstChild.disabled=busy;sv.firstChild.setAttribute('data-st',busy?'saving':'save');sv.firstChild.textContent=busy?'\u22ef':L('Save');sv.firstChild.setAttribute('aria-label',L('Save'));}}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
