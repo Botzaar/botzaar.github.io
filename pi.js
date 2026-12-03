@@ -125,12 +125,14 @@ throw e;});});
 }).then(function(){set('');}).catch(function(){set('Pi sign-in did not work. Tap to try again, or use email below.',1);});
 }
 function mountGate(){
-var e=$('xAe');if(!e||e.__pi||!e.parentNode)return;e.__pi=1;
+var e=$('xAe');if(!e||e.__pi||!e.parentNode)return;
+var go=$('xAgo');if(!go)return;
+e.__pi=1;
 var c=e.parentNode;
-var b=document.createElement('button');b.className='piBtn';b.id='piGo';b.type='button';b.textContent='Continue with Pi';b.style.cssText='margin:0 0 6px';
+var b=document.createElement('button');b.className='piBtn';b.id='piGo';b.type='button';b.textContent='Continue with Pi';b.style.cssText='margin:10px 0 6px';
 var m=document.createElement('div');m.id='piGm';m.style.cssText='font-size:12px;color:#c7d2ee;line-height:1.45;margin:0 0 10px;min-height:2px';
 b.onclick=function(){if(b.disabled)return;b.disabled=true;piLogin(function(t,er){m.textContent=t;m.style.color=er?'#ff8a8a':'#c7d2ee';if(t==='' || er)b.disabled=false;}).then(function(){b.disabled=false;});};
-c.insertBefore(m,e);c.insertBefore(b,m);
+if(go.nextSibling){c.insertBefore(m,go.nextSibling);c.insertBefore(b,m);}else{c.appendChild(b);c.appendChild(m);}
 ['xAg1','xAg2'].forEach(function(i){var g=$(i);if(g)g.style.display='none';});
 }
 setInterval(mountGate,1200);
