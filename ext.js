@@ -329,7 +329,7 @@ function lbl(){var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user(
  var L=J('femo-projects-v1',[]);if(!Array.isArray(L))L=[];var np=L.filter(function(p){return p&&p.pub;}).length,t;
  if(!u||!h||!cl)t='Private profile (only on this phone)';else if(hid)t='Hidden from Members';else t='Visible to signed-in members as '+h+(np?' \u00b7 '+np+' public project'+(np>1?'s':''):'');
  var e=$('xPvl');if(e&&e.textContent!==t)e.textContent=t;
- var c=window.__bzCnt||{},f=$('xCf'),r=$('xCr'),q=$('xCp');var fc=window.__bzFolCnt;if(f)f.textContent=fc?String(fc.following):'-';if(r)r.textContent=fc?String(fc.followers):'-';if(q)q.textContent=String(L.length);}
+ var c=window.__bzCnt||{},f=$('xCf'),r=$('xCr'),q=$('xCp');if(!window.__bzFolCnt&&window.__bzFwLoad){var _nw=Date.now();if(!lbl.__fk||_nw-lbl.__fk>30000){try{var _fu=window.__bz.user&&window.__bz.user();if(_fu){lbl.__fk=_nw;window.__bzFwLoad(function(){try{lbl();}catch(e){}});}}catch(e){}}}var fc=window.__bzFolCnt;if(f)f.textContent=fc?String(fc.following):'-';if(r)r.textContent=fc?String(fc.followers):'-';if(q)q.textContent=String(L.length);}
 setInterval(function(){if(!document.hidden)lbl();},2000);lbl();
 })();
 
@@ -529,7 +529,7 @@ function paint(uid,h){cur={uid:uid,h:h};var w=document.getElementById('xFw');if(
  if(w.__h!==hh){w.__h=hh;w.innerHTML=hh;if(chg){w.classList.remove('chg');void w.offsetWidth;w.classList.add('chg');}}
  [].forEach.call(w.querySelectorAll('button'),function(b){b.onclick=function(){var k=b.getAttribute('data-f');
   if(k==='req')put(uid,h);else if(k==='fb'){acc(uid);put(uid,h);}else if(k==='cancel'||k==='unf'){if(k==='unf'){__bzConfirm('Stop following '+h+'?','Stop',function(){del(u.uid,uid);});}else{del(u.uid,uid);}}else if(k==='dec')del(uid,u.uid);};});}
-window.__bzFw={paint:paint};window.__bzFwData=function(){return {out:out,inn:inn,loaded:loaded};};
+window.__bzFw={paint:paint};window.__bzFwLoad=function(cb){load(cb);};window.__bzFwData=function(){return {out:out,inn:inn,loaded:loaded};};
 window.__bzFwActs={follow:function(uid,h){put(uid,h,true);},accept:function(uid){if(!loaded){load(function(){acc(uid,true);});return;}acc(uid,true);},drop:function(a,b){del(a,b,true);}};
 window.__bzFwSync=function(pairs){var u=me();if(!u||!loaded||!pairs)return;pairs.forEach(function(P){if(!P||!P.uid||P.uid===u.uid)return;if(P.acceptIn&&inn[P.uid]&&inn[P.uid].status==='pending')acc(P.uid,true);if(P.createOut&&!out[P.uid])put(P.uid,P.h||((inn[P.uid]||{}).h)||'',true);});};
 window.__bzFwLists=function(){var fo=[],fi=[];Object.keys(out).forEach(function(k){if(out[k].status==='accepted')fo.push({uid:k,h:out[k].h});});Object.keys(inn).forEach(function(k){if(inn[k].status==='accepted')fi.push({uid:k,h:inn[k].h});});return {following:fo,followers:fi};};
@@ -1849,7 +1849,7 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='155';
+(function(){window.__bzBuild='158';
 function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
