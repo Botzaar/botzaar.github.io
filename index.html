@@ -1814,7 +1814,7 @@ FB.F.setDoc(FB.F.doc(FB.db,'users',cUser.uid),{data:cloudCollect(),updated:Date.
 var _persist=persist;persist=function(){_persist.apply(this,arguments);cloudPush();};
 document.getElementById('ppOk').addEventListener('click',function(){setTimeout(cloudPush,50);});
 document.getElementById('acBtn').onclick=function(){var b=document.getElementById('acBtn');
-if(cUser){try{localStorage.setItem('femo-reconn','1');localStorage.removeItem('femo-entered');}catch(e){}b.disabled=true;FB.A.signOut(FB.auth).then(function(){acPaint();}).catch(function(){acPaint();});return;}
+if(cUser){try{localStorage.setItem('femo-reconn','1');localStorage.removeItem('femo-entered');}catch(e){}b.disabled=true;var _so=function(){acPaint();var _n=0;(function _wg(){if(cUser&&_n++<40){setTimeout(_wg,250);return;}gateOff=false;gForce=false;gP=0;gTouched=false;apiTok=null;apiNew=null;document.getElementById('gate').style.display='flex';gateState();})();};FB.A.signOut(FB.auth).then(_so).catch(_so);return;}
 if(!FB){b.disabled=true;acSet('Loading sign-in...');fbLoad().then(function(){acPaint();acSet('Ready. Tap Sign in / Sign up with Google again.');}).catch(function(){acPaint();acSet('Could not load sign-in. Check your connection and try again.',true);});return;}
 b.disabled=true;acSet('Opening Google...');
 var pr=new FB.A.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
@@ -1955,5 +1955,5 @@ window.__b={cel:function(b,t){bzCel(b,t);},waits:function(x){LIVE.waits=x;try{da
 })();
 window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)scrollTo(0,0);},{passive:true,capture:true});['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){if(e.scrollLeft)e.scrollLeft=0;if(e.scrollTop)e.scrollTop=0;},{passive:true});});
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=1',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=117"></script><script src="ext.js?v=155"></script><script src="pi.js?v=6"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=1',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=117"></script><script src="ext.js?v=159"></script><script src="pi.js?v=7"></script></body>
 </html>
