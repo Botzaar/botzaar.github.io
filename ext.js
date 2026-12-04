@@ -2346,12 +2346,12 @@ document.head.appendChild(st);})();
 /* v210: the Botzaar logo sits above the sign-in form, inside and outside Pi Browser. */
 (function(){
  function hideWm(){
-  if(!document.getElementById('bzWmHide')){
-   var st=document.createElement('style');st.id='bzWmHide';
-   st.textContent='#gate #gWm{display:none!important}';
-   document.head.appendChild(st);
-  }
-  var w=document.getElementById('gWm');if(w)w.style.display='none';
+  /* v227: keep the wordmark under the robot on the splash/loading screen; hide it only while the sign-in step shows its own bigger logo. */
+  var w=document.getElementById('gWm');if(!w)return;
+  var s1=document.getElementById('gS1');
+  var signin=false;
+  try{signin=!!s1&&getComputedStyle(s1).display!=='none';}catch(e){}
+  try{w.style.setProperty('display',signin?'none':'inline-block','important');}catch(e){w.style.display=signin?'none':'inline-block';}
  }
  function add(){
   hideWm();

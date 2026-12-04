@@ -1836,6 +1836,8 @@ document.getElementById('prof').addEventListener('click',function(){fbLoad().the
 try{if(localStorage.getItem('femo-cloud')==='1')setTimeout(function(){fbLoad().catch(function(){});},800);}catch(e){}
 var _acPaint=acPaint;acPaint=function(){_acPaint();apiPaint();};
 var apiTok=null,apiNew=null,apiUnsub=null,apiFor=null,apiErr='',apiChecked=false,gDone=false;
+/* v227: never leave a signed-in visitor on the splash. If the keys check has not answered in 9s, open the office anyway. */
+setTimeout(function(){try{if(typeof cUser!=='undefined'&&cUser&&!apiChecked){apiChecked=true;if(!apiErr)apiErr='Could not read your keys in time. The office is open; API status may be out of date.';try{apiPaint();}catch(e){}try{gateState();}catch(e){}}}catch(e){}},9000);
 function connPaint(){var e=document.getElementById('iaRecv');if(!e)return;if(!cUser||!apiTok){e.style.display='none';return;}var n=LIVE.ev?LIVE.ev.length:0,t=0,h=function(x){var d=new Date(x);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);};(LIVE.ev||[]).forEach(function(x){var v=validTs(x.ts);if(v>t)t=v;});
 e.style.display='block';e.innerHTML='<b>Connection</b><br>Listening for updates: '+(LIVE.ok?'yes':'not yet')+'<br>Events received: '+n+(n>=600?'+':'')+'<br>Last event received: '+(t?(h(t)+', '+agoTxt(t)):(n?'time unknown':'none yet'))+'<div style="font-size:10px;color:#8fa0c8;margin-top:6px">This shows only what Botzaar received. It cannot tell whether your assistant is still running. Updates arrive when a task starts, finishes or waits for your approval, not on a timer and not instantly. No updates while your assistant has no task for you is normal. Revoke cuts the connection at once.</div>';}
 setInterval(function(){try{connPaint();}catch(x){}},60000);
@@ -1967,5 +1969,5 @@ window.__b={cel:function(b,t){bzCel(b,t);},waits:function(x){LIVE.waits=x;try{da
 })();
 window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)scrollTo(0,0);},{passive:true,capture:true});['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){if(e.scrollLeft)e.scrollLeft=0;if(e.scrollTop)e.scrollTop=0;},{passive:true});});
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=2',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=117"></script><script src="ext.js?v=226"></script><script src="pi.js?v=8"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=2',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=117"></script><script src="ext.js?v=227"></script><script src="pi.js?v=8"></script></body>
 </html>
