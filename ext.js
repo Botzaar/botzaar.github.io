@@ -3134,3 +3134,40 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  }
  setInterval(tick,1200);tick();
 }catch(e){}})();
+/* v343: both link cards use the same pattern: "Linked with <provider> account" then the account
+   value on its own line, styled identically. The duplicate Pi status line is hidden. */
+(function(){try{
+ var Z=window.__bz;if(!Z)return;
+ var st=document.createElement('style');st.id='bzLk343';st.textContent=
+ '.bzLkT{font-size:13px;font-weight:700;color:#e8ecf4;line-height:1.3}'+
+ '.bzLkV{font-size:13px;color:#7ee2a8;margin-top:3px;line-height:1.3;word-break:break-all}';
+ document.head.appendChild(st);
+ function setIntro(el,title,val){
+  if(!el)return;
+  var want='<div class="bzLkT">'+title+'</div><div class="bzLkV">'+val+'</div>';
+  if(el.getAttribute('data-bzset')===want)return;
+  el.setAttribute('data-bzset',want);el.innerHTML=want;
+ }
+ function tick(){
+  var piBox=document.getElementById('xPiLink');
+  var pst=document.getElementById('bzPiState');
+  var pu=pst?String(pst.textContent||'').trim():'';
+  var pLinked=!!pu&&!/not linked/i.test(pu);
+  if(piBox&&pLinked){
+   var intro=piBox.querySelector('div');
+   if(intro&&intro.id!=='xPiM')setIntro(intro,'Linked with Pi account',pu.indexOf('@')===0?pu:'@'+pu);
+   var pib=document.getElementById('xPiB');if(pib)pib.style.display='none';
+   var m=document.getElementById('xGLM');if(m)m.style.display='none';
+  }
+  var gHost=document.getElementById('xGLink');
+  var u=null;try{u=Z.user&&Z.user();}catch(e){}
+  var gLinked=false,mail='';
+  try{gLinked=!!(u&&(u.providerData||[]).some(function(p){return p&&p.providerId==='google.com';}));mail=(u&&u.email)||'';}catch(e){}
+  if(gHost&&gLinked){
+   var gi=gHost.querySelector('div');
+   if(gi)setIntro(gi,'Linked with Google account',mail);
+   var gb=document.getElementById('xGB');if(gb)gb.style.display='none';
+  }
+ }
+ setInterval(tick,1200);tick();
+}catch(e){}})();
