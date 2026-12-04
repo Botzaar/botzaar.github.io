@@ -1135,7 +1135,7 @@ function postEl(p){
   :'<div class="tlB" dir="auto">'+esc(p.text)+'</div>';
  var u0=me(),mine=!!(u0&&p.uid===u0.uid),ph=mine?(rd('femo-photo-v1','')||''):'';
  var av=window.__bzId?window.__bzId.av(p.handle||p.uid||'?',26):'';
- d.innerHTML='<div class="tlH"><span class="tlAv">'+av+'</span><span class="tlN" dir="ltr">'+esc(p.handle||'member')+'</span>'+(window.__bzCeo?window.__bzCeo(p.handle):'')+' <span class="tlT">'+ago(p.ts)+'</span>'+(p.edited?' <span class="tlE2">edited</span>':'')+(function(){var u0=me();return u0&&p.uid===u0.uid?'<button type="button" class="tlM" data-a="mn" aria-label="More">•••</button>':'';})()+'</div>'
+ d.innerHTML='<div class="tlH"><span class="tlAv">'+av+'</span><span class="tlN" dir="ltr">'+(window.__bzDN&&p.handle?window.__bzDN(p.handle):esc(p.handle||'member'))+'</span>'+(window.__bzCeo?window.__bzCeo(p.handle):'')+' <span class="tlT">'+ago(p.ts)+'</span>'+(p.edited?' <span class="tlE2">edited</span>':'')+(function(){var u0=me();return u0&&p.uid===u0.uid?'<button type="button" class="tlM" data-a="mn" aria-label="More">•••</button>':'';})()+'</div>'
   +body
   +'<div class="tlR"><button type="button" data-a="lk" aria-label="Like">'+ICO.lk+'<span>0</span></button><button type="button" data-a="cm" aria-label="Comment">'+ICO.cm+'<span>0</span></button><button type="button" data-a="sh" aria-label="Share">'+ICO.sh+'<span>0</span></button></div>'
   +'<div class="tlCm"><div class="cl"></div><div class="ci"><input maxlength="300" placeholder="Write a comment"><button type="button">Send</button></div><div class="ce"></div></div>';
