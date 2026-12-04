@@ -58,6 +58,9 @@ Run all of it on the staging build first. Report the result with every prod push
 8. **Office**: employee names as saved; the list loads; a rename survives sign-out/sign-in; the sender line shows when an event carries one.
 9. **Bottom bar**: tap each tab; exactly one lit; open Find from search and tap another tab — Find closes, the tapped tab is lit.
 10. **Rollback ready**: keep the previous prod `index.html` + `ext.js` copy (e.g. `/downloads/w/prod-<build>-backup/`) and know the last good commit.
+12. **Look at your own screenshots before you report or push** (required, not optional). Open every screen you changed, take a screenshot, and read it: numbers and labels on the same line as their siblings, equal spacing, no cut or wrapped text, icon placement, RTL direction, and the same screen in Arabic and in English at 390 wide. Say in the report what you looked at and what you saw. A measurement (rects, computed styles) is not a substitute for looking; it is how you confirm what you saw.
+13. **Check the page actually renders, not only that the tab lit.** After a tap, measure the panel (width and height above zero and `checkVisibility()` true). A page inside a hidden container lights the tab and shows nothing.
+
 11. **Counters and private profiles**: as a second member, a public profile shows real numbers; a private profile shows real numbers with the projects locked (lock icon next to the project count, no names list, no projects); a member whose app has not run since the counters shipped shows `-`, never `0`.
 
 ---
