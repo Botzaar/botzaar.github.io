@@ -2532,6 +2532,16 @@ document.head.appendChild(st);})();
     var st=document.getElementById('bzPiState'),sw=document.getElementById('bzPiSw'),L=document.getElementById('bzPiLink');
     if(!st||!sw||!L||!own)return;
     try{if(sw.onclick)sw.onclick=null;}catch(e){}
+    try{
+      if(!sw.__bzMo){
+        sw.__bzMo=new MutationObserver(function(){
+          if(!own)return;
+          var want=!!(own.uid&&own.badge),has=sw.classList.contains('on');
+          if(want!==has)sw.classList.toggle('on',want);
+        });
+        sw.__bzMo.observe(sw,{attributes:true,attributeFilter:['class']});
+      }
+    }catch(e){}
     if(own.uid){
       st.textContent='@'+(own.user||own.uid);
       L.textContent='Unlink';L.setAttribute('data-a','un');sw.disabled=false;
