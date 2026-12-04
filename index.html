@@ -1828,11 +1828,13 @@ FB.A.onAuthStateChanged(FB.auth,function(u){if(!u){cUser=null;authRes=true;try{l
 ownGate(u,function(rl){if(rl){location.reload();return;}cUser=u;authRes=true;try{localStorage.setItem('femo-cloud','1');}catch(e){}acPaint();cloudSync();});});
 return FB;}).catch(function(e){fbLoading=null;throw e;});return fbLoading;}
 function cloudCollect(){var o={};CLK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v;}catch(e){}});return o;}
-var IDK=/^femo-(profile-v1|profile-extra|bossfig)$/;function cloudApply(d,legacy){var ch=false;CLK.forEach(function(k){if(legacy&&IDK.test(k))return;if(typeof d[k]==='string'){try{if(localStorage.getItem(k)!==d[k]){localStorage.setItem(k,d[k]);ch=true;}}catch(e){}}});return ch;}
+var IDK=/^femo-(profile-v1|profile-extra|bossfig|photo-v1|handle-v1|handle-st-v1|figchosen-v1|listed-v1)$/;
+function cleanProj(v){try{var a=JSON.parse(v);if(!Array.isArray(a))return v;var me=cUser&&cUser.uid;a=a.filter(function(p){return p&&(!p.uid||p.uid===me);});return JSON.stringify(a);}catch(e){return null;}}
+function cloudApply(d,legacy){var ch=false;CLK.forEach(function(k){if(typeof d[k]!=='string')return;if(legacy&&IDK.test(k))return;var v=d[k];if(k==='femo-projects-v1'){v=cleanProj(v);if(v===null)return;}try{if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);ch=true;}}catch(e){}});return ch;}
 function cloudSync(){if(!FB||!cUser||cBusy)return;cBusy=true;acSet('Syncing...');
 var ref=FB.F.doc(FB.db,'users',cUser.uid);
 FB.F.getDoc(ref).then(function(snap){
-if(snap.exists()&&snap.data().data){var ch=cloudApply(snap.data().data,snap.data().gen!==2);cBusy=false;acPaint();
+if(snap.exists()&&snap.data().data){var ch=cloudApply(snap.data().data,snap.data().gen!==2);cBusy=false;acPaint();try{cloudPush();}catch(e){}
 if(ch&&!sessionStorage.getItem('femo-cloud-reload')){sessionStorage.setItem('femo-cloud-reload','1');if(window.__bzPersist==='memory'){try{window.__bzPaintHead&&window.__bzPaintHead();}catch(e){}try{if(window.__bz&&window.__bz.show)window.__bz.show('home');}catch(e){}return;}setTimeout(function(){location.reload();},1200);return;}
 sessionStorage.removeItem('femo-cloud-reload');if(snap.data().gen!==2){try{cloudPush();}catch(e){}}}
 else{return FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).then(function(){cBusy=false;acPaint();});}
@@ -1995,7 +1997,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='298';
+   var cur='299';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2007,5 +2009,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=3')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=3',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=128"></script><script src="ext.js?v=298"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=3')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=3',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=128"></script><script src="ext.js?v=299"></script><script src="pi.js?v=12"></script></body>
 </html>
