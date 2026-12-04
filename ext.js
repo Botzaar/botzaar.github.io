@@ -2532,6 +2532,38 @@ document.head.appendChild(st);})();
   },true);
 })();
 
+/* v284: the Settings Pi block is painted from the member's own record on every open, so the link and the switch always match the account, not this device. */
+(function(){
+  var own=null,at=0,busy=false;
+  function apply(){
+    var st=document.getElementById('bzPiState'),sw=document.getElementById('bzPiSw'),L=document.getElementById('bzPiLink');
+    if(!st||!sw||!L||!own)return;
+    if(own.uid){
+      st.textContent='@'+(own.user||own.uid);
+      L.textContent='Unlink';L.setAttribute('data-a','un');sw.disabled=false;
+      if(own.badge)sw.classList.add('on');else sw.classList.remove('on');
+    }else{
+      st.textContent='Not linked';L.textContent='Link';L.setAttribute('data-a','ln');
+      sw.disabled=true;sw.classList.remove('on');
+    }
+  }
+  function pull(){
+    if(busy)return;busy=true;
+    if(!window.__bz||!window.__bz.fb){busy=false;return;}
+    window.__bz.fb().then(function(FB){
+      if(!FB.auth||!FB.auth.currentUser){own={uid:'',user:'',badge:false};return null;}
+      return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',FB.auth.currentUser.uid)).then(function(d){
+        var x=(d&&d.exists&&d.exists())?(d.data()||{}):{};
+        own={uid:String(x.piUid||''),user:String(x.piUser||''),badge:(typeof x.piBadge==='boolean')?x.piBadge:true};
+      });
+    }).catch(function(){if(!own)own={uid:'',user:'',badge:false};}).then(function(){busy=false;at=Date.now();apply();});
+  }
+  setInterval(function(){if(Date.now()-at>20000)pull();else apply();},1500);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)pull();});
+  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#bzPiSw'):null;if(t)setTimeout(pull,700);},true);
+  pull();
+})();
+
 /* v247: the badge choice follows the member's account record, so the own page shows the same badge as the public page on any device. */
 (function(){
   function mirror(){
