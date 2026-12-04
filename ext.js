@@ -226,7 +226,7 @@ function tabGo(t){if(Date.now()-tabT>600)unexpl('tabGo('+t+') with no tab tap, b
  [].forEach.call(bar.children,function(b){b.classList.toggle('on',b.getAttribute('data-t')===t);});
  if(t==='hq'){closeAll();try{if(!dashUp())Z.show();}catch(x){}}
  else if(t==='tl'){closeAll();if(window.__tlOpen)window.__tlOpen();else{var _t=$('xTl');if(_t)_t.style.display='block';}}
- else if(t==='mem'&&window.__tlFind){closeAll();if(window.__tlOpen)window.__tlOpen();window.__tlFind();[].forEach.call(bar.children,function(b){b.classList.toggle('on',b.getAttribute('data-t')==='tl');});}
+ else if(t==='mem'&&window.__tlFind){closeAll();window.__tlFind();[].forEach.call(bar.children,function(b){b.classList.toggle('on',b.getAttribute('data-t')==='mem');});}
  else if(t==='mem'||t==='bl'){closeAll();mem.style.display='block';}
  else{closeAll();try{$('prof').onclick();}catch(x){pp.style.display='flex';}}
  try{if(window.__bzSyncAlerts)window.__bzSyncAlerts();}catch(xs){}
