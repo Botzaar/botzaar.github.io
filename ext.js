@@ -2254,10 +2254,30 @@ function br(){return (window.__bz&&window.__bz.fb)?window.__bz.fb():Promise.reje
 function sv(k,v){try{localStorage.setItem('bz-pi-'+k,JSON.stringify(v))}catch(e){}}
 function M(t,err){var m=document.getElementById('bzPiMsg');if(!m)return;m.textContent=t||'';m.style.color=err?'#ff8c8c':'#7ee2a8';}
 function U(){try{return (typeof FB!=='undefined'&&FB.auth&&FB.auth.currentUser)||null}catch(e){return null}}
+/* v282: the Pi link and the badge choice are read from the member's account record, not this device,
+   so Settings, the switch and the profile badge always agree and follow the member to any device. */
+var R={loaded:false,uid:'',user:'',badge:null};
+function recLink(){if(R.loaded&&R.uid)return {uid:R.uid,username:R.user};return g('link');}
+function recBadge(){if(R.loaded&&R.uid)return (typeof R.badge==='boolean')?R.badge:true;return !!g('badge');}
+function recPull(){
+ br().then(function(FB){
+  var cu=FB.auth.currentUser;
+  if(!cu){R={loaded:false,uid:'',user:'',badge:null};paint();return null;}
+  return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid)).then(function(d){
+   var x=(d&&d.exists&&d.exists())?d.data():{};
+   R={loaded:true,uid:String(x.piUid||''),user:String(x.piUser||''),badge:(typeof x.piBadge==='boolean')?x.piBadge:null};
+   try{
+    if(R.uid)sv('link',{uid:R.uid,username:R.user});else sv('link',null);
+    if(R.uid)sv('badge',(typeof R.badge==='boolean')?R.badge:true);
+   }catch(e){}
+   paint();
+  }).catch(function(){paint();});
+ }).catch(function(){paint();});
+}
 function paint(){
- var lk=g('link'),L=document.getElementById('bzPiLink'),st=document.getElementById('bzPiState'),sw=document.getElementById('bzPiSw');
+ var lk=recLink(),L=document.getElementById('bzPiLink'),st=document.getElementById('bzPiState'),sw=document.getElementById('bzPiSw');
  if(!L||!st||!sw)return;
- if(lk&&lk.uid){st.textContent='@'+(lk.username||lk.uid);L.textContent='Unlink';L.setAttribute('data-a','un');sw.disabled=false;if(g('badge'))sw.classList.add('on');else sw.classList.remove('on');}
+ if(lk&&lk.uid){st.textContent='@'+(lk.username||lk.uid);L.textContent='Unlink';L.setAttribute('data-a','un');sw.disabled=false;if(recBadge())sw.classList.add('on');else sw.classList.remove('on');}
  else{st.textContent='Not linked';L.textContent='Link';L.setAttribute('data-a','ln');sw.disabled=true;sw.classList.remove('on');}
 }
 function writeLink(u,badge){
@@ -2276,7 +2296,8 @@ function linkPi(){
   return writeLink(u,true).then(function(ok){
    sv('link',{uid:u.uid,username:u.username});
    if(ok)sv('badge',true);
-   paint();
+   R={loaded:true,uid:String(u.uid||''),user:String(u.username||''),badge:true};
+   paint();recPull();
    M(ok?('Linked as @'+u.username+'. Badge is on.'):('Linked as @'+u.username+'. Badge waits for the server rule.'),!ok);
   });
  }).catch(function(e){
@@ -2285,15 +2306,15 @@ function linkPi(){
 }
 function unlink(){
  M('Unlinking...');
- sv('link',null);sv('badge',false);paint();
+ sv('link',null);sv('badge',false);R={loaded:true,uid:'',user:'',badge:false};paint();recPull();
  br().then(function(FB){
   var cu=FB.auth.currentUser;if(!cu){M('Unlinked on this device.',0);return;}
   return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).then(function(){M('Unlinked.');}).catch(function(){M('Unlinked on this device. Server rule still blocks the profile write.',1);});
  }).catch(function(){M('Unlinked on this device.',0);});
 }
 function toggleBadge(){
- var lk=g('link');if(!lk||!lk.uid)return;
- var on=!g('badge');sv('badge',on);paint();
+ var lk=recLink();if(!lk||!lk.uid)return;
+ var on=!recBadge();R.badge=on;sv('badge',on);paint();
  writeLink({uid:lk.uid,username:lk.username},on).then(function(ok){
   M(ok?(on?'Badge is on.':'Badge is off.'):(on?'Badge on locally. Server rule still blocks the profile write.':'Badge off locally. Server rule still blocks the profile write.'),!ok);
  });
@@ -2337,6 +2358,9 @@ function build(){
  N.appendChild(d);
  document.getElementById('bzPiLink').onclick=function(){if(this.getAttribute('data-a')==='un')unlink();else linkPi();};
  document.getElementById('bzPiSw').onclick=toggleBadge;
+ recPull();
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')recPull();});
+ setInterval(function(){if(!document.hidden)recPull();},60000);
  document.getElementById('bzPwBtn').onclick=pwBox;
  document.getElementById('bzPwGo').onclick=setPw;
  paint();
