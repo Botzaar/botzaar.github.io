@@ -668,7 +668,7 @@ if(ph){var vb=document.createElement('div');vb.id='xVer';vb.style.display='none'
  vb.innerHTML='<b>Verify your email.</b> <span id="xVt"></span> You need it for friend requests.<br><button id="xVr">Send link again</button><button id="xVc">I verified it</button><div id="xVm" style="margin-top:6px"></div>';
  $('xVr').onclick=function(){var u=Z.user&&Z.user();if(!u||Date.now()<cool)return;cool=Date.now()+60000;Z.fb().then(function(FB){return FB.A.sendEmailVerification(u);}).then(function(){$('xVm').textContent='Link sent. Check your inbox and spam.';}).catch(function(e){$('xVm').textContent=(e&&e.code==='auth/too-many-requests')?'Too many requests. Try again later.':'Could not send the link.';});};
  $('xVc').onclick=function(){var u=Z.user&&Z.user();if(!u)return;Promise.resolve(u.reload&&u.reload()).then(function(){$('xVm').textContent=u.emailVerified?'Verified. Thank you.':'Not verified yet.';tickV();}).catch(function(){$('xVm').textContent='Could not check. Try again.';});};
- function tickV(){var u=Z.user&&Z.user(),pw=!!(u&&u.providerData&&u.providerData.some(function(p){return p.providerId==='password';}));var show=!!(u&&pw&&!u.emailVerified);vb.style.display=show?'block':'none';if(show){var _em=String(u.email||'');var _m=_em;var _at=_em.indexOf('@');if(_at>0){_m=_em.slice(0,Math.min(2,_at))+'\u2022\u2022\u2022'+_em.slice(_at);}$('xVt').textContent='We sent a link to '+(_m||'your email')+'.';}}
+ function tickV(){var u=Z.user&&Z.user(),pw=!!(u&&u.providerData&&u.providerData.some(function(p){return p.providerId==='password';}));var show=!!(u&&pw&&!u.emailVerified);vb.style.display=show?'block':'none';if(show){var _em=String(u.email||'');var _m=_em;var _at=_em.indexOf('@');if(_at>0){_m=_em.slice(0,Math.min(2,_at))+'\u2022\u2022\u2022'+_em.slice(_at);}var _vAr=false;try{var _vS=localStorage.getItem('femo-lang-v1');if(_vS&&JSON.parse(_vS)==='ar')_vAr=true;}catch(e4){}if(!_vAr&&document.documentElement.getAttribute('lang')==='ar')_vAr=true;$('xVt').textContent=_vAr?'بعتنا لينك لـ '+(_m||'بريدك')+'.':'We sent a link to '+(_m||'your email')+'.';}}
  setInterval(tickV,1500);tickV();}
 })();
 
@@ -773,7 +773,7 @@ function act(fn,after){var u=me();if(!u)return;Z.fb().then(function(FB){return f
 function accept(r,skip){act(function(F,db){return F.updateDoc(F.doc(db,'friendReqs',r.id),{status:'accepted'});});if(!skip){try{if(window.__bzFwActs)window.__bzFwActs.accept(r.from);}catch(e){}}}
 function decline(r,skip){act(function(F,db){return F.updateDoc(F.doc(db,'friendReqs',r.id),{status:'declined'});});if(!skip){try{if(window.__bzFwActs)window.__bzFwActs.drop(r.from,r.to);}catch(e){}}}
 function del(r,skip){act(function(F,db){return F.deleteDoc(F.doc(db,'friendReqs',r.id));});if(!skip){try{if(window.__bzFwActs){window.__bzFwActs.drop(r.from,r.to);window.__bzFwActs.drop(r.to,r.from);}}catch(e){}}}
-function fmtT(ts){if(!ts)return 'Time unknown';try{return new Date(ts).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return new Date(ts).toString();}}
+function fmtT(ts){if(!ts)return 'Time unknown';try{var _l='en';try{var _s=localStorage.getItem('femo-lang-v1');if(_s){_l=JSON.parse(_s)||'en';}}catch(e2){}try{var _a=document.documentElement.getAttribute('lang');if(_a&&_a.length>=2)_l=_a.slice(0,2);}catch(e3){}var _lc=_l==='ar'?'ar-EG-u-nu-latn':undefined;return new Date(ts).toLocaleString(_lc,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return new Date(ts).toString();}}
 function bdg(h){return window.__bzCeo?window.__bzCeo(h):'';}
 function paint(){var u=me(),h='<h2>Alerts</h2>';
  if(!u){pane.innerHTML=h+'<div class="xnote">Sign in to see your alerts.</div>';paintBadge();return;}
@@ -793,6 +793,7 @@ function hydNe(){if(!Z.fb)return;var rows=pane.querySelectorAll('.ne');if(!rows.
    if(p.photo&&String(p.photo).indexOf('data:image/')===0){lt.innerHTML='<img alt="" src="'+p.photo+'" style="width:42px;height:42px;object-fit:cover;border-radius:50%;display:block">';}
    else if(p.robotColour&&window.__bzRobotImg){lt.innerHTML=window.__bzRobotImg(hh||'?',40,p.robotColour);}}
   function prof(uid){_nec=_nec||{};if(!_nec[uid])_nec[uid]=F.getDoc(F.doc(FB.db,'publicProfiles',uid)).then(function(d){return (d&&d.exists&&d.exists())?(d.data()||{}):null;}).catch(function(){_nec[uid]=null;return null;});return _nec[uid];}
+  [].forEach.call(rows,function(row){if(row._bzTap)return;row._bzTap=1;row.addEventListener('click',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('button'))return;var tu=row.getAttribute('data-u')||'',th=row.getAttribute('data-h')||'';if(tu&&window.__bzOpenPv){try{window.__bzOpenPv(tu,th);}catch(e){}}});});
   [].forEach.call(rows,function(row){var uid=row.getAttribute('data-u')||'',hh=row.getAttribute('data-h')||'';
    if(uid){prof(uid).then(function(p){paint(row,p,hh);});return;}
    if(!hh)return;F.getDoc(F.doc(FB.db,'handles',String(hh).toLowerCase())).then(function(d){var x=(d&&d.exists&&d.exists())?(d.data()||{}):null;if(x&&x.uid){row.setAttribute('data-u',x.uid);prof(x.uid).then(function(p){paint(row,p,hh);});}}).catch(function(){});});
@@ -893,7 +894,7 @@ function open(uid,h,x){x=x||{};var u=me();if(!u){return;}pv.style.display='block
    L.innerHTML='<div class="pc" data-p="'+esc(sid)+'">'+pcHead(p,h)+'<div class="ac"><button class="lk" data-a="like">'+HEART+'<span>...</span></button></div><div class="cm" style="display:block"></div></div>';
    loadLikes(sid);loadCm(sid);}).catch(function(){var L=$('xPvL');if(L)L.innerHTML='<div class="er">Could not load this project.</div>';});return;}
   var av=(x&&x.photo&&x.photo.indexOf('data:image/jpeg;base64,')===0)?'<img alt="" src="'+x.photo+'">':(window.__bzRobotImg?window.__bzRobotImg(h||'?',110,''):esc((h||'?').charAt(0).toUpperCase()));
- pv.innerHTML=(uid!==u.uid?'<button class="pvMn" data-a="blk" aria-label="More">&#8943;</button>':'')+'<div class="hd2"><div class="av2">'+av+'</div><div class="nm2" dir="ltr"><span class="nmx2">'+esc(String(h).toUpperCase())+(window.__bzCeo?window.__bzCeo(h):'')+'</span></div><div class="ln2" id="xPvNm">'+esc((x&&x.name)||'')+'</div><div class="bio2" id="xPvBio"></div><div class="cn2"><div><b id="xPcP">-</b><span>Projects</span></div><div><b id="xPcR">-</b><span>Followers</span></div><div><b id="xPcF">-</b><span>Following</span></div></div></div>'+(uid!==u.uid?'<div id="xFw"></div>':'')+'<h4 id="xPvH">PUBLIC PROJECTS</h4><div id="xPvL"><div class="note">Loading...</div></div><div class="note">Only projects the member chose to make public are shown. Likes and comments here are real and visible to signed-in members.</div>';
+ pv.innerHTML=(uid!==u.uid?'<button class="pvMn" data-a="blk" aria-label="More">&#8943;</button>':'')+'<div class="hd2"><div class="av2">'+av+'</div><div class="nm2" dir="ltr"><span class="nmx2">'+esc(String(h).toUpperCase())+(window.__bzCeo?window.__bzCeo(h,(x&&typeof x.piBadge==='boolean')?x.piBadge:undefined):'')+'</span></div><div class="ln2" id="xPvNm">'+esc((x&&x.name)||'')+'</div><div class="bio2" id="xPvBio"></div><div class="cn2"><div><b id="xPcP">-</b><span>Projects</span></div><div><b id="xPcR">-</b><span>Followers</span></div><div><b id="xPcF">-</b><span>Following</span></div></div></div>'+(uid!==u.uid?'<div id="xFw"></div>':'')+'<h4 id="xPvH">PUBLIC PROJECTS</h4><div id="xPvL"><div class="note">Loading...</div></div><div class="note">Only projects the member chose to make public are shown. Likes and comments here are real and visible to signed-in members.</div>';
  if(uid!==u.uid&&window.__bzFw)window.__bzFw.paint(uid,h);
  window.__bzPvPrivate=(x&&x._private)?1:0;
  try{var _cr=pv.querySelector('#xPcR'),_cf=pv.querySelector('#xPcF');
@@ -1282,7 +1283,7 @@ function prjRow(x){
  return '<div class="tlPp tlPrj" data-p="'+esc(x.__id||'')+'" data-u="'+esc(x.uid||'')+'" data-h="'+esc(x.handle||'')+'"><div class="tx"><b dir="auto">'+esc(x.title||'')+'</b><span dir="auto">by @'+esc(x.handle||'')+'</span>'+nm+'</div></div>';
 }
 function renderSearchNow(){
- var box=$('xTlSR');if(!box)return;box._sig='';box.innerHTML='';
+ var box=$('xTlSR');if(!box)return;box._sig='';box.innerHTML='';if(!box._bzTap){box._bzTap=1;box.addEventListener('click',function(ev){var r=ev.target&&ev.target.closest?ev.target.closest('.tlPp'):null;if(!r)return;var u=r.getAttribute('data-u')||'',hh=r.getAttribute('data-h')||'';if(u&&window.__bzOpenPv){try{window.__bzOpenPv(u,hh);}catch(e){}}});}
  var h=$('xTlSH');
  if(!srchPpl.length&&!srchPrj.length&&!srchRes.length){
   box.innerHTML='<div class="tlE">Nothing found for &quot;'+esc(srchQ)+'&quot;.</div>';
@@ -2449,6 +2450,60 @@ document.head.appendChild(st);})();
 '#xPv .nm2>.nmx2>.bzW svg{height:10px!important}';
 document.head.appendChild(st);})();
 
+/* v243: the Show Pi badge switch now swaps the chip beside the name. On = the Pi mark in Pi purple, off = the BOTZAAR wordmark. Same chip box and position either way, so the name stays centred on the avatar axis. */
+(function(){
+  var orig=window.__bzCeo;
+  function localOn(def){try{var b=JSON.parse(localStorage.getItem('bz-pi-badge')||'null');return b===null?def:!!b;}catch(e){return def;}}
+  window.__bzCeo=function(h,remote){
+    var hd=String(h||'').toLowerCase();
+    var chip='<span class="bzW piW" dir="ltr" role="img" aria-label="Pi"><span class="piM">\u03c0</span><span class="piT">PI</span></span>';
+    if(hd!=='femo'){
+      var mon=(typeof remote==='boolean')?remote:localOn(false);
+      return mon?chip:'';
+    }
+    if(window.__bzFounder)return orig?orig(h):'';
+    var on=(typeof remote==='boolean')?remote:localOn(true);
+    if(!on)return orig?orig(h):'';
+    return '<span class="bzW piW" dir="ltr" role="img" aria-label="Pi"><span class="piM">\u03c0</span><span class="piT">PI</span></span>';
+  };
+  var st=document.createElement('style');st.id='bzPf243';st.textContent=
+  '#xNm .bzW.piW,#xPv .bzW.piW{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;font-size:9px!important;line-height:1!important;padding:1px 4px!important;border:1px solid #7d3cff!important;background:#2a1250!important;border-radius:4px!important;display:inline-flex!important;align-items:center!important;gap:3px!important;height:14px!important;box-sizing:border-box!important}'+
+  '#xNm .bzW.piW .piM,#xPv .bzW.piW .piM{font-size:11px!important;font-weight:700!important;color:#ffffff!important;line-height:1!important}'+
+  '#xNm .bzW.piW .piT,#xPv .bzW.piW .piT{font-size:8px!important;font-weight:700!important;letter-spacing:.5px!important;color:#d9c2ff!important;line-height:1!important}';
+  document.head.appendChild(st);
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest&&e.target.closest('#bzPiSw');if(!t)return;
+    setTimeout(function(){
+      var on=t.classList.contains('on');
+      try{localStorage.setItem('bz-pi-badge',JSON.stringify(!!on));}catch(x){}
+      try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(x){}
+    },80);
+  });
+})();
 
-/* v234: the own-profile avatar was tucked under the fixed header, so its top was cut off. Give it room. */
+/* v247: the badge choice follows the member's account record, so the own page shows the same badge as the public page on any device. */
+(function(){
+  function mirror(){
+    try{
+      if(!window.__bz||!window.__bz.fb)return;
+      window.__bz.fb().then(function(FB){
+        var cu=FB.auth.currentUser;if(!cu)return;
+        FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid)).then(function(d){
+          if(!d||!d.exists||!d.exists())return;
+          var x=d.data()||{};
+          if(typeof x.piBadge!=='boolean')return;
+          var cur=null;try{cur=JSON.parse(localStorage.getItem('bz-pi-badge')||'null');}catch(e){}
+          if(cur===x.piBadge)return;
+          try{localStorage.setItem('bz-pi-badge',JSON.stringify(x.piBadge));}catch(e){}
+          try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}
+        }).catch(function(){});
+      }).catch(function(){});
+    }catch(e){}
+  }
+  mirror();
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')mirror();});
+  setTimeout(mirror,2500);
+})();
+
+/* v261: the own-profile avatar was tucked under the fixed header, so its top was cut off. Give it room. */
 (function(){try{var st=document.createElement('style');st.id='bzProfTop';st.textContent='#xHead{margin-top:14px!important}';document.head.appendChild(st);}catch(e){}})();
