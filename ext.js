@@ -637,16 +637,26 @@ try{
 gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
 var E=$('xAe'),P=$('xAp'),go=$('xAgo'),g1=$('xAg1'),g2=$('xAg2'),M=$('xAm');
 function msg(x,k){M.textContent=x;M.className='ms'+(k?' '+k:'');}
+var _fE=null,_fP=null;
+function _fd(field){return field==='p'?_fP:_fE;}
+function fmsg(field,text){var el=field==='p'?P:E;if(!el||!el.parentNode)return;var d=_fd(field);
+ if(!d){d=document.createElement('div');d.className='ms e';d.style.cssText='margin:-6px 0 10px;font-size:12px;color:#ff8a8a;text-align:left;line-height:1.35';el.parentNode.insertBefore(d,el.nextSibling);if(field==='p')_fP=d;else _fE=d;}
+ d.textContent=text;el.style.borderColor='#ff8a8a';el.style.boxShadow='0 0 0 1px #ff8a8a';}
+function fclear(){[[E,'e'],[P,'p']].forEach(function(x){var d=_fd(x[1]);if(d&&d.parentNode)d.parentNode.removeChild(d);if(x[1]==='p')_fP=null;else _fE=null;if(x[0]){x[0].style.borderColor='';x[0].style.boxShadow='';}});}
+[E,P].forEach(function(el){if(el)el.addEventListener('input',fclear);});
 function err(e){var c=e&&e.code||'';return ({'auth/invalid-email':'That email does not look right.','auth/missing-password':'Type your password.','auth/weak-password':'Password must be at least 6 characters.','auth/email-already-in-use':'That email already has an account. Tap Sign in instead.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'Wrong email or password.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/operation-not-allowed':'Email sign-in is not turned on yet. Use Google for now.','auth/user-disabled':'This account is disabled.'})[c]||'Could not sign in ('+(c||'error')+').';}
 function mood(m){mode=m;go.textContent=m==='in'?'Sign in':'Create account';$('xAmode').textContent=m==='in'?'Create account with email':'I already have an account';P.autocomplete=m==='in'?'current-password':'new-password';msg('');}
 $('xAmode').onclick=function(e){e.preventDefault();mood(mode==='in'?'up':'in');};
-go.onclick=function(){var em=E.value.trim(),pw=P.value;if(!em){msg('Type your email.','e');return;}if(!pw){msg('Type your password.','e');return;}
+go.onclick=function(){var em=E.value.trim(),pw=P.value;fclear();if(!em){fmsg('e','Type your email.');return;}if(!pw){fmsg('p','Type your password.');return;}
  go.disabled=true;msg(mode==='in'?'Signing in...':'Creating your account...');
  if(!Z.fb){go.disabled=false;msg('Sign-in is not ready. Reload the page.','e');return;}
  Z.fb().then(function(FB){var A=FB.A;
   var p=mode==='in'?A.signInWithEmailAndPassword(FB.auth,em,pw):A.createUserWithEmailAndPassword(FB.auth,em,pw).then(function(r){try{A.sendEmailVerification(r.user).catch(function(){});}catch(x){}return r;});
   return p.then(function(){P.value='';msg(mode==='up'?'Account created. We sent a verification link to your email.':'','k');go.disabled=false;});
- }).catch(function(e){P.value='';go.disabled=false;msg(err(e),'e');});};
+ }).catch(function(e){go.disabled=false;var _c=(e&&e.code)||'';fclear();msg('');
+  if(/invalid-email|email-already-in-use/.test(_c)){fmsg('e',err(e));}
+  else if(/missing-password|weak-password|wrong-password|invalid-credential|user-not-found/.test(_c)){fmsg('p',err(e));}
+  else{msg(err(e),'e');}});};
 var _afg=$('xAfg');if(_afg)_afg.onclick=function(e){e.preventDefault();var em=E.value.trim();if(!em){msg('Type your email above, then tap Forgot password.','e');return;}
  Z.fb().then(function(FB){return FB.A.sendPasswordResetEmail(FB.auth,em);}).then(function(){msg('If that email has an account, a reset link is on its way. Check your inbox and spam.','k');}).catch(function(e){var c=e&&e.code||'';msg(c==='auth/invalid-email'?'That email does not look right.':c==='auth/operation-not-allowed'?'Email sign-in is not turned on yet. Use Google for now.':'If that email has an account, a reset link is on its way. Check your inbox and spam.',c==='auth/invalid-email'||c==='auth/operation-not-allowed'?'e':'k');});};
 function viaG(b){return function(){if(gBtn.disabled)return;b.textContent='Opening Google...';gBtn.click();setTimeout(function(){g1.textContent='Sign in with Google';g2.textContent='Sign up with Google';},4500);};}
