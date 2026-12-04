@@ -1808,7 +1808,7 @@ function acSet(t,er){var e=document.getElementById('acSt');e.innerHTML=t;e.class
 function acPaint(){var b=document.getElementById('acBtn');if(cUser){acSet('Signed in as <b>'+dEsc(cUser.email||'your account')+'</b>. Your office and profile are saved to your account, on any device you sign in on.');b.textContent='Sign out';b.className='so';b.style.cssText='background:#2a1418;color:#ff8a8a;border:2px solid #ff5a5a;font-weight:bold;font-size:15px;padding:13px';}else{acSet('Not signed in. New here? Google creates your account automatically the first time you sign in.');b.textContent='Sign in / Sign up with Google';b.className='';b.style.cssText='';}b.disabled=false;}
 function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/firebasejs/13.4.0/';
 fbLoading=Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]).then(function(m){
-var app=m[0].initializeApp(FBCFG);FB={app:app,A:m[1],F:m[2],auth:m[1].getAuth(app),db:m[2].getFirestore(app)};
+var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};try{m[1].setPersistence(_au,m[1].browserLocalPersistence).catch(function(){});}catch(e){}
 FB.A.onAuthStateChanged(FB.auth,function(u){cUser=u;authRes=true;try{localStorage.setItem('femo-cloud',u?'1':'0');}catch(e){}acPaint();if(u)cloudSync();});
 return FB;}).catch(function(e){fbLoading=null;throw e;});return fbLoading;}
 function cloudCollect(){var o={};CLK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v;}catch(e){}});return o;}
