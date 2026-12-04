@@ -378,7 +378,7 @@ document.body.appendChild(g);
 var gi=$('xGi'),ge=$('xGe'),gb=$('xGb'),gn=$('xGn');
 var gnm=$('xGnm');try{var _p0=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');if(_p0&&_p0.name)gnm.value=String(_p0.name).slice(0,14);}catch(e){}
 function applyName(nm){try{var pr=$('prof'),pp=$('pp');pr.click();$('ppName').value=nm;$('ppOk').click();pp.style.display='none';}catch(e){}try{if(window.__bzSetBossName)window.__bzSetBossName(nm);}catch(e){}}
-$('xGk').onclick=function(){try{window.__bzGateBack=true;g.style.display='none';localStorage.removeItem('femo-entered');gateOff=false;gForce=true;gP=3;var gt=document.getElementById('gate');gt.style.display='flex';gateState();gt.scrollTop=0;}catch(e){window.__bzGateBack=false;g.style.display='block';}};
+$('xGk').onclick=function(){try{window.__bzGateBack=true;g.style.display='none';window.__bzGateReopen();}catch(e){window.__bzGateBack=false;g.style.display='block';}};
 gn.textContent='Your username is shown on your profile as @username. Other signed-in members can find you by it in Members search. Members who find you also see your profile photo, or your boss avatar if you have no photo (you can hide the photo in Settings). Your nickname and bio stay private unless you turn them on in Settings. Two people can only be stopped from picking the same name once the server rule is on; until then the check on this phone only covers names it can see.';
 gi.oninput=function(){var v=gi.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==gi.value)gi.value=v;ge.textContent=v.length>=3?valid(v):'';};
 var pick='';
@@ -749,7 +749,7 @@ bk.onclick=function(){var n=bkStep();
  if(n===5){var o=document.getElementById('gBack');if(o)o.onclick();}
  else if(n===4){permDone=false;mode();tick();}
  else if(n===3){chosen=false;permDone=false;try{localStorage.removeItem(CHK);}catch(x){}tick();}
- else if(n===2){bk.disabled=true;window.__bz.fb().then(function(FB){return FB.A.signOut(FB.auth);}).catch(function(){}).then(function(){bk.disabled=false;try{gTouched=false;gForce=false;}catch(e){}setTimeout(function(){try{gateState();}catch(e){}},300);});}
+ else if(n===2){bk.disabled=true;window.__bz.fb().then(function(FB){return FB.A.signOut(FB.auth);}).catch(function(){}).then(function(){bk.disabled=false;setTimeout(function(){try{window.__bzGateRefresh();}catch(e){}},300);});}
  try{var gg=document.getElementById('gate');if(gg)gg.scrollTop=0;window.scrollTo(0,0);}catch(e){}setTimeout(bkPaint,50);};
 setInterval(bkPaint,250);
 setInterval(function(){if(!document.hidden)tick();},300);
