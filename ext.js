@@ -3019,3 +3019,14 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  }
  setInterval(tidy,1200);tidy();
 }catch(e){}})();
+/* v335: the Pi badge switch that moved into ACCOUNT LINKS gets its own row styling there. */
+(function(){try{
+ var s=document.createElement('style');s.id='bzRow335';s.textContent=
+ '#xLinkSec .row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#131a2c;border:1px solid #2b3560;border-radius:12px;padding:12px;margin-top:10px;font-size:13px;color:#e8ecf4}'+
+ '#xLinkSec .row .sw{flex:none;width:46px;height:26px;border-radius:999px;border:0;background:#3a4566;position:relative;cursor:pointer;transition:background .15s}'+
+ '#xLinkSec .row .sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}'+
+ '#xLinkSec .row .sw.on{background:#5fd0c4}'+
+ '#xLinkSec .row .sw.on:after{left:23px}'+
+ '#xLinkSec .row .sw:disabled{opacity:.5}';
+ document.head.appendChild(s);
+}catch(e){}})();
