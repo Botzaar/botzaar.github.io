@@ -3072,3 +3072,10 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  var au=document.getElementById('xAu');
  if(au){var orr=au.querySelector('.or');if(orr)orr.style.display='none';}
 }catch(e){}})();
+/* v338: inside Pi Browser the step heading no longer promises Google. */
+(function(){try{
+ var pb=(/PiBrowser/i.test(navigator.userAgent||''))||(/[?&]pimode=1/.test(location.search));
+ if(!pb)return;
+ var t=document.getElementById('gS1')&&document.getElementById('gS1').firstElementChild;
+ if(t)t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with Pi, or with your email.';
+}catch(e){}})();
