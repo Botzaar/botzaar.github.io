@@ -373,9 +373,12 @@ var c2=document.createElement('style');c2.textContent=
 '#xPubB{width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:14px;font-weight:bold;margin-top:10px}#xPhB{width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:14px;font-weight:bold;margin-top:10px}#xPhB.on{background:#5fd0c4;border-color:#5fd0c4;color:#000}#xPubB.on{background:#5fd0c4;border-color:#5fd0c4;color:#000}#xEmB{width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:14px;font-weight:bold;margin-top:10px}#xEmB.on{background:#5fd0c4;border-color:#5fd0c4;color:#000}';
 document.head.appendChild(c2);
 var g=document.createElement('div');g.id='xGate';
-g.innerHTML='<div dir="ltr" style="text-align:center"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div><div style="font-size:11px;color:#8fa0c8;margin-top:18px" id="xGs">Step 6 of 6</div><div style="font-size:20px;font-weight:bold;margin:8px 0 6px" id="xGh">Choose your Boss username and avatar</div><div id="xGu"><div style="font-size:12.5px;color:#8fa0c8;line-height:1.5;margin-bottom:14px">You need both to enter your office. Username: lowercase letters, numbers and underscore, 3 to 20 characters.</div><div style="position:relative"><span class="at">@</span><input id="xGi" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="yourname"></div></div><div id="xGa"><div style="font-size:13px;font-weight:bold;margin:16px 0 8px;text-align:left">Your avatar</div><div style="display:flex;gap:12px"><button type="button" class="xfg" id="xFb"><canvas width="92" height="128"></canvas><span>Boy boss</span></button><button type="button" class="xfg" id="xFg"><canvas width="92" height="128"></canvas><span>Girl boss</span></button></div></div><div class="er" id="xGe"></div><button class="go" id="xGb">Continue</button><div class="nt" id="xGn"></div>';
+g.innerHTML='<div dir="ltr" style="text-align:center"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div><div style="font-size:11px;color:#8fa0c8;margin-top:18px" id="xGs">Step 6 of 6</div><div style="font-size:20px;font-weight:bold;margin:8px 0 6px" id="xGh">Choose your Boss username and avatar</div><div id="xGu"><div style="font-size:12.5px;color:#8fa0c8;line-height:1.5;margin-bottom:14px">Pick your Botzaar name (the name people see in the app) and a username. Username: lowercase letters, numbers and underscore, 3 to 20 characters.</div><div style="font-size:13px;font-weight:bold;margin:0 0 8px;text-align:left">Botzaar name</div><div style="position:relative;margin-bottom:14px"><input id="xGnm" maxlength="14" autocomplete="off" placeholder="Your name in Botzaar" style="padding-left:14px"></div><div style="font-size:13px;font-weight:bold;margin:0 0 8px;text-align:left">Username</div><div style="position:relative"><span class="at">@</span><input id="xGi" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="yourname"></div></div><div id="xGa"><div style="font-size:13px;font-weight:bold;margin:16px 0 8px;text-align:left">Your avatar</div><div style="display:flex;gap:12px"><button type="button" class="xfg" id="xFb"><canvas width="92" height="128"></canvas><span>Boy boss</span></button><button type="button" class="xfg" id="xFg"><canvas width="92" height="128"></canvas><span>Girl boss</span></button></div></div><div class="er" id="xGe"></div><button class="go" id="xGb">Continue</button><button type="button" id="xGk" style="width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1px solid #3a4468;background:transparent;color:#c7d0ea;font:inherit;font-size:14px;font-weight:bold">Back</button><div class="nt" id="xGn"></div>';
 document.body.appendChild(g);
 var gi=$('xGi'),ge=$('xGe'),gb=$('xGb'),gn=$('xGn');
+var gnm=$('xGnm');try{var _p0=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');if(_p0&&_p0.name)gnm.value=String(_p0.name).slice(0,14);}catch(e){}
+function applyName(nm){try{var pr=$('prof'),pp=$('pp');pr.click();$('ppName').value=nm;$('ppOk').click();pp.style.display='none';}catch(e){}try{if(window.__bzSetBossName)window.__bzSetBossName(nm);}catch(e){}}
+$('xGk').onclick=function(){try{window.__bzGateBack=true;g.style.display='none';localStorage.removeItem('femo-entered');gateOff=false;gForce=true;gP=3;var gt=document.getElementById('gate');gt.style.display='flex';gateState();gt.scrollTop=0;}catch(e){window.__bzGateBack=false;g.style.display='block';}};
 gn.textContent='Your username is shown on your profile as @username. Other signed-in members can find you by it in Members search. Members who find you also see your profile photo, or your boss avatar if you have no photo (you can hide the photo in Settings). Your nickname and bio stay private unless you turn them on in Settings. Two people can only be stopped from picking the same name once the server rule is on; until then the check on this phone only covers names it can see.';
 gi.oninput=function(){var v=gi.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==gi.value)gi.value=v;ge.textContent=v.length>=3?valid(v):'';};
 var pick='';
@@ -391,14 +394,15 @@ $('xFb').onclick=function(){setPick('boy');};$('xFg').onclick=function(){setPick
 function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'bfG':'bfB')).click();$('ppOk').click();pp.style.display='none';}catch(e){try{localStorage.setItem('femo-bossfig',v);}catch(x){}}wr(FK,1);}
 function done(){ge.textContent='';gi.value='';g.style.display='none';}
 gb.onclick=function(){if(busy)return;var needU=!handle(),needF=!figHave();
+ var nmv=gnm.value.replace(/[<>&"]/g,'').trim().slice(0,14);if(needU&&nmv.length<2){ge.textContent='Enter your Botzaar name (2 to 14 characters).';return;}
  var h=gi.value.trim().toLowerCase(),e=needU?valid(h):'';if(e){ge.textContent=e;return;}
  if(needF&&!pick){ge.textContent='Choose your avatar.';return;}
  if(!needU){if(needF)applyFig(pick);done();return;}
  busy=true;gb.disabled=true;gb.textContent='Checking...';
  claim(h,function(r){busy=false;gb.disabled=false;gb.textContent='Continue';
   if(r==='taken'){ge.textContent='That username is taken. Try another.';return;}
-  wr(HK,h);wr(SK,r==='ok'?'claimed':'local');if(needF)applyFig(pick);done();if(r==='ok')publish();});};
-function gateTick(){var need=(!handle()||!figHave())&&dashUp();
+  wr(HK,h);wr(SK,r==='ok'?'claimed':'local');if(needF)applyFig(pick);applyName(nmv);done();if(r==='ok')publish();});};
+function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}var need=(!handle()||!figHave())&&dashUp()&&!window.__bzGateBack;
  if(need&&localStorage.getItem('femo-cloud')==='1'&&!user()&&Date.now()-T0<8000)need=false;
  var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;}if(need&&g.style.display==='block'){var nu=!handle(),nf=!figHave();$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your Boss username and avatar':nu?'Choose your Boss username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';if(nf)paintF();}else if(!need&&shown)g.style.display='none';
  /* once signed in, try to reserve a name that is only saved on this phone, at most every 5 minutes */
@@ -736,6 +740,18 @@ function tick(){mode();if(s2.style.display==='none')return;
  names();
  var lbl=cur.off?'Coming soon':'Copy message for my '+cur.n;if(gc.textContent==='Copy message for my Instinct'||/^Copy message for my /.test(gc.textContent)){if(gc.textContent!==lbl)gc.textContent=lbl;}
  gc.disabled=!!cur.off;gc.style.opacity=cur.off?'.5':'1';}
+/* v306: one Back button for onboarding steps 2 to 5 (step 6 has its own below). */
+var bk=document.createElement('button');bk.type='button';bk.id='xBk';bk.textContent='Back';bk.style.cssText='display:none;width:100%;max-width:302px;margin-top:14px;padding:12px;border-radius:12px;border:1px solid #3a4468;background:transparent;color:#c7d0ea;font:inherit;font-size:14px;font-weight:bold;touch-action:manipulation';
+var gt0=document.getElementById('gate');if(gt0)gt0.appendChild(bk);
+function bkStep(){if(s2.style.display==='none')return 0;var gG2=$('gGen'),gN2=$('gNext');if(gG2&&gG2.style.display!=='none')return 5;if(s2.classList.contains('xp'))return 2;if(s2.classList.contains('xq'))return 3;if(gN2&&gN2.style.display!=='none')return 4;return 0;}
+function bkPaint(){var n=bkStep();var d=n?'block':'none';if(bk.style.display!==d)bk.style.display=d;if(bk.parentNode&&bk.parentNode.lastChild!==bk)bk.parentNode.appendChild(bk);var o=document.getElementById('gBack');if(o&&o.style.display!=='none')o.style.display='none';}
+bk.onclick=function(){var n=bkStep();
+ if(n===5){var o=document.getElementById('gBack');if(o)o.onclick();}
+ else if(n===4){permDone=false;mode();tick();}
+ else if(n===3){chosen=false;permDone=false;try{localStorage.removeItem(CHK);}catch(x){}tick();}
+ else if(n===2){bk.disabled=true;window.__bz.fb().then(function(FB){return FB.A.signOut(FB.auth);}).catch(function(){}).then(function(){bk.disabled=false;try{gTouched=false;gForce=false;}catch(e){}setTimeout(function(){try{gateState();}catch(e){}},300);});}
+ try{var gg=document.getElementById('gate');if(gg)gg.scrollTop=0;window.scrollTo(0,0);}catch(e){}setTimeout(bkPaint,50);};
+setInterval(bkPaint,250);
 setInterval(function(){if(!document.hidden)tick();},300);
 gc.addEventListener('click',function(e){if(cur.id==='instinct'&&!cur.off)return;e.stopImmediatePropagation();e.preventDefault();if(cur.off||!base)return;var t=xf(base),old=gc.textContent;
  var done=function(){gc.textContent='Copied';setTimeout(function(){gc.textContent=old;},1500);};
