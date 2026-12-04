@@ -3030,3 +3030,34 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  '#xLinkSec .row .sw:disabled{opacity:.5}';
  document.head.appendChild(s);
 }catch(e){}})();
+/* v336: the Pi block owns its own badge switch (proper row, inside the Pi card), and once Pi is
+   linked the Link Pi button says so instead of offering to link again. */
+(function(){try{
+ var st=document.createElement('style');st.id='bzSw336';st.textContent=
+ '#xBadgeRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid #2b3560;background:#0f1524;font-size:13px;color:#e8ecf4}'+
+ '#xBadgeRow .sw2{flex:none;width:46px;height:26px;border-radius:999px;border:0;background:#3a4566;position:relative;cursor:pointer;padding:0}'+
+ '#xBadgeRow .sw2:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}'+
+ '#xBadgeRow .sw2.on{background:#5fd0c4}#xBadgeRow .sw2.on:after{left:23px}'+
+ '#xBadgeRow .sw2:disabled{opacity:.5}';
+ document.head.appendChild(st);
+ function tick(){
+  var host=document.getElementById('xPiHost');if(!host)return;
+  var orig=document.getElementById('bzPiSw');
+  if(orig){var orow=orig.closest?orig.closest('.row'):null;if(orow)orow.style.display='none';}
+  var row=document.getElementById('xBadgeRow');
+  if(!row){
+   row=document.createElement('div');row.id='xBadgeRow';
+   row.innerHTML='<span>Show Pi badge</span><button type="button" class="sw2" id="xBadgeSw" role="switch"></button>';
+   host.appendChild(row);
+   var b=document.getElementById('xBadgeSw');
+   b.onclick=function(){var o=document.getElementById('bzPiSw');if(o&&!o.disabled){o.click();}setTimeout(tick,400);};
+  }
+  var sw=document.getElementById('xBadgeSw');
+  if(sw&&orig){sw.classList.toggle('on',orig.classList.contains('on'));sw.disabled=!!orig.disabled;}
+  var state=document.getElementById('bzPiState');
+  var linked=!!(state&&/@/.test(state.textContent||''));
+  var pb=document.getElementById('xPiB');
+  if(pb&&linked&&!pb.disabled){pb.disabled=true;pb.textContent='Pi is linked';pb.style.opacity='.7';}
+ }
+ setInterval(tick,1000);tick();
+}catch(e){}})();
