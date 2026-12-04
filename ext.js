@@ -323,7 +323,7 @@ $('xSh').onclick=function(){var b=this,u='https://botzaar.github.io/';try{if(nav
 function tx(i){var e=$(i);return e?String(e.textContent||'').replace(/\s+/g,' ').trim():'';}
 function sync(){try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}var nm=tx('ppNick')||'Boss',ln=tx('ppSub'),ac=tx('ppAcct');if(!ln||ln==='CEO')ln=ac&&ac!=='Not signed in'?ac:'';
  var bio=($('ppBio')&&$('ppBio').value.trim())||tx('ppAbout');
- var a=$('xNm'),b=$('xLn'),c=$('xBio');var hd='';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}var n2='<span class="nmx" style="position:relative;display:inline-block;font-family:Inter,system-ui,-apple-system,\'Segoe UI\',Roboto,Arial,sans-serif;letter-spacing:0;font-size:28px;font-weight:800;direction:ltr;unicode-bidi:isolate">'+(hd?esc(String(hd).toUpperCase()):esc(nm))+(function(){var bg=(window.__bzCeo?window.__bzCeo(hd):'')+((window.__bzPiMe&&window.__bzPiMe())||'');return bg?'<span class="bdgx">'+bg+'</span>':'';})()+'</span>';if(a.innerHTML!==n2)a.innerHTML=n2;var l2=String(nm||ln||'').replace(/\s*[\u00b7|]\s*[^\s@]+@[^\s@]+/g,'').replace(/[^\s@]+@[^\s@]+/g,'').trim();if(!l2||l2==='Not signed in')l2='';if(b.textContent!==l2)b.textContent=l2;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
+ var a=$('xNm'),b=$('xLn'),c=$('xBio');var hd='';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}var n2='<span class="nmx" style="position:relative;display:inline-block;font-family:Inter,system-ui,-apple-system,\'Segoe UI\',Roboto,Arial,sans-serif;letter-spacing:0;font-size:28px;font-weight:800;direction:ltr;unicode-bidi:isolate">'+(hd?esc(String(hd).toUpperCase()):esc(nm))+(function(){var bg=(window.__bzCeo?window.__bzCeo(hd):'');return bg?'<span class="bdgx">'+bg+'</span>':'';})()+'</span>';if(a.innerHTML!==n2)a.innerHTML=n2;var l2=String(nm||ln||'').replace(/\s*[\u00b7|]\s*[^\s@]+@[^\s@]+/g,'').replace(/[^\s@]+@[^\s@]+/g,'').trim();if(!l2||l2==='Not signed in')l2='';if(b.textContent!==l2)b.textContent=l2;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
 setInterval(function(){if(!document.hidden)sync();},1500);sync();
 function J(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function lbl(){var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}var h=J('femo-handle-v1',''),cl=J('femo-handle-st-v1','')==='claimed',hid=localStorage.getItem('femo-hidden-v1')==='1';
@@ -2453,24 +2453,22 @@ document.head.appendChild(st);})();
 /* v243: the Show Pi badge switch now swaps the chip beside the name. On = the Pi mark in Pi purple, off = the BOTZAAR wordmark. Same chip box and position either way, so the name stays centred on the avatar axis. */
 (function(){
   var orig=window.__bzCeo;
-  function localOn(def){try{var b=JSON.parse(localStorage.getItem('bz-pi-badge')||'null');return b===null?def:!!b;}catch(e){return def;}}
+  function linked(){try{return !!JSON.parse(localStorage.getItem('bz-pi-link')||'null');}catch(e){return false;}}
+  function localOn(def){
+    try{var raw=localStorage.getItem('bz-pi-badge');if(raw!==null)return !!JSON.parse(raw);}catch(e){}
+    /* v281: a Pi-linked member with no saved choice shows the badge without tapping anything */
+    try{if(linked()||localStorage.getItem('femo-pi-v1')==='1')return true;}catch(e){}
+    return def;
+  }
+  /* v281: one mark only. Badge on = the gold Pi coin; off = the BOTZAAR wordmark for the founder, nothing for other members. */
   window.__bzCeo=function(h,remote){
     var hd=String(h||'').toLowerCase();
-    var chip='<span class="bzW piW" dir="ltr" role="img" aria-label="Pi"><span class="piM">\u03c0</span><span class="piT">PI</span></span>';
-    if(hd!=='femo'){
-      var mon=(typeof remote==='boolean')?remote:localOn(false);
-      return mon?chip:'';
-    }
-    if(window.__bzFounder)return orig?orig(h):'';
-    var on=(typeof remote==='boolean')?remote:localOn(true);
-    if(!on)return orig?orig(h):'';
-    return '<span class="bzW piW" dir="ltr" role="img" aria-label="Pi"><span class="piM">\u03c0</span><span class="piT">PI</span></span>';
+    var on=(typeof remote==='boolean')?remote:localOn(hd==='femo');
+    if(on)return window.__bzPiB?window.__bzPiB():'';
+    if(hd==='femo')return orig?orig(h):'';
+    return '';
   };
-  var st=document.createElement('style');st.id='bzPf243';st.textContent=
-  '#xNm .bzW.piW,#xPv .bzW.piW{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;font-size:9px!important;line-height:1!important;padding:1px 4px!important;border:1px solid #7d3cff!important;background:#2a1250!important;border-radius:4px!important;display:inline-flex!important;align-items:center!important;gap:3px!important;height:14px!important;box-sizing:border-box!important}'+
-  '#xNm .bzW.piW .piM,#xPv .bzW.piW .piM{font-size:11px!important;font-weight:700!important;color:#ffffff!important;line-height:1!important}'+
-  '#xNm .bzW.piW .piT,#xPv .bzW.piW .piT{font-size:8px!important;font-weight:700!important;letter-spacing:.5px!important;color:#d9c2ff!important;line-height:1!important}';
-  document.head.appendChild(st);
+  try{if(linked()&&localStorage.getItem('bz-pi-badge')===null)localStorage.setItem('bz-pi-badge','true');}catch(e){}
   document.addEventListener('click',function(e){
     var t=e.target&&e.target.closest&&e.target.closest('#bzPiSw');if(!t)return;
     setTimeout(function(){
