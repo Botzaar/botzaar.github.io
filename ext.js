@@ -583,19 +583,44 @@ try{
  function _piM(t,e){var m=document.getElementById('xApiM');if(!m)return;m.textContent=t||'';m.className='ms'+(e?' e':' k');}
  function _piGo(){
   _piM('Opening Pi...');
-  if(typeof window.Pi==='undefined'){_piM('Open Botzaar inside Pi Browser to sign in with Pi.',1);return;}
-  try{window.Pi.init({version:'2.0'});}catch(e){}
-  window.Pi.authenticate(['username'],function(){}).then(function(a){
+  if(typeof window.Pi==='undefined'){_piM('This browser has no Pi. Open Botzaar inside Pi Browser to sign in with Pi.',1);return;}
+  var _test=/[?&]pinet=test\b/.test(location.search)||(function(){try{var ao='';try{ao=location.ancestorOrigins&&location.ancestorOrigins[0]||'';}catch(e2){}function hn(u){if(!u)return '';try{return new URL(u).hostname;}catch(e3){return '';}}return hn(ao)==='sandbox.minepi.com'||hn(document.referrer)==='sandbox.minepi.com';}catch(e){return false;}})();
+  var _dbg=/[?&]pidebug=1\b/.test(location.search);
+  var _w=setTimeout(function(){_piM('Pi did not answer. Close Botzaar and open it again inside Pi Browser.',1);},20000);
+  new Promise(function(res){try{var t=setTimeout(res,2500);Promise.resolve(window.Pi.init({version:'2.0'})).then(function(){clearTimeout(t);res();},function(){clearTimeout(t);res();});}catch(e){res();}}).then(function(){
+  return window.Pi.authenticate(['username'],function(){});}).then(function(a){
+  clearTimeout(_w);
    var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');
    _piM('Signing in...');
-   return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,j:j||{}};});});
+   return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok,'X-Pi-Env':_test?'test':'main'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}};});});
   }).then(function(r){
-   var tk=r&&r.j&&(r.j.customToken||r.j.token||r.j.firebaseToken);
-   if(tk&&typeof FB!=='undefined'&&FB.A&&FB.A.signInWithCustomToken){
-    return FB.A.signInWithCustomToken(FB.auth,tk).then(function(){location.reload();});
+   var j=(r&&r.j)||{};
+   var tk=j.customToken||j.token||j.firebaseToken;
+   var _A=(typeof FB!=='undefined'&&FB.A)?FB.A:null;
+   if(j.email&&j.password&&_A&&_A.signInWithEmailAndPassword){
+    return _A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e){
+     var c=(e&&e.code)||'';
+     if(/invalid-credential|user-not-found|wrong-password|invalid-login-credentials/.test(c))return _A.createUserWithEmailAndPassword(FB.auth,j.email,j.password);
+     throw e;
+    }).then(function(){location.reload();});
+   }
+   if(tk&&_A&&_A.signInWithCustomToken){
+    return _A.signInWithCustomToken(FB.auth,tk).then(function(){location.reload();});
+   }
+   if(!r){_piM('Could not reach the Pi server. Try again in a moment.',1);return;}
+   if(r.ok===false){
+    var _e=(r.j&&r.j.error)||('status '+r.status);
+    _piM(_dbg?('Pi server refused the sign-in: '+_e):('Pi did not accept this sign-in ('+(r.status===401?'token not accepted':'server said no')+'). Try again inside Pi Browser.'),1);
+    try{console.warn('[bz pi] /auth/pi',r.status,r.j);}catch(e2){}
+    return;
    }
    _piM('Pi sign-in is not switched on yet. The server still has to issue the login.',1);
-  }).catch(function(){_piM('Pi sign-in did not complete. Try again inside Pi Browser.',1);});
+  }).catch(function(e){
+   clearTimeout(_w);
+   var m=(e&&e.message)||'';
+   if(m==='notoken'){_piM('Pi did not return a login. Open Botzaar inside Pi Browser and try again.',1);return;}
+   _piM('Pi sign-in did not complete. Open Botzaar inside Pi Browser and try again.',1);
+  });
  }
  if(_pb){
   t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with your email.';
