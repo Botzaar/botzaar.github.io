@@ -363,6 +363,8 @@ setInterval(function(){if(!document.hidden)lbl();},2000);lbl();
 /* required Boss username, public-profile opt-in, Members search */
 (function(){
 var LK='femo-listed-v1',FK='femo-figchosen-v1',HK='femo-handle-v1',SK='femo-handle-st-v1',OK2='femo-pubprof-v1',T0=Date.now(),lastTry=0,busy=false,searches=0;
+/* v371: Botzaar accounts are public by default. No stored choice means public; only an explicit '0' means private. */
+function pubOn(){var v=rd(OK2,'');return v===''?true:v==='1';}
 try{var CK=Z.clk();[HK,SK,OK2,FK,LK].forEach(function(k){if(CK.indexOf(k)<0)CK.push(k);});}catch(e){}
 var RES=['admin','boss','botzaar','root','support','instinct','system','official','moderator','null','undefined'];
 function handle(){return rd(HK,'')||'';}
@@ -377,10 +379,10 @@ function figNow(){try{return localStorage.getItem('femo-bossfig')==='girl'?'girl
 var noFig=false;
 var pubBusy=false,lastPub=0,PHK='femo-photo-v1',PVK='femo-pubphoto-v1';
 function photoOn(){return rd(PVK,'')!=='0'&&/^data:image\//.test(rd(PHK,''));}
-function sig(){var h=handle(),on=rd(OK2,'')==='1';var _nm='',_bi='';try{_nm=String(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name||'');}catch(e){}try{_bi=String(JSON.parse(localStorage.getItem('femo-profile-extra')||'{}').bio||'');}catch(e){}return h+(on?'1':'0')+'|'+_nm+'|'+_bi+'|'+(noFig?'':figNow()+(photoOn()?'p'+rd(PHK,'').length:'n'))+(rd('femo-robocol-v1','')||'');}
+function sig(){var h=handle(),on=pubOn();var _nm='',_bi='';try{_nm=String(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name||'');}catch(e){}try{_bi=String(JSON.parse(localStorage.getItem('femo-profile-extra')||'{}').bio||'');}catch(e){}return h+(on?'1':'0')+'|'+_nm+'|'+_bi+'|'+(noFig?'':figNow()+(photoOn()?'p'+rd(PHK,'').length:'n'))+(rd('femo-robocol-v1','')||'');}
 function tiny(cb){if(noFig||!photoOn()){cb('');return;}var im=new Image();im.onload=function(){try{var c=document.createElement('canvas');c.width=c.height=112;var g=c.getContext('2d');var m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,m,m,0,0,112,112);var u=c.toDataURL('image/jpeg',0.7);if(u.length>40000)u=c.toDataURL('image/jpeg',0.5);if(u.length>40000){c.width=c.height=56;g=c.getContext('2d');g.drawImage(im,sx,sy,m,m,0,0,56,56);u=c.toDataURL('image/jpeg',0.6);}cb(u.indexOf('data:image/jpeg;base64,')===0?u:'');}catch(e){cb('');}};im.onerror=function(){cb('');};im.src=rd(PHK,'');}
 var OUTK='femo-hidden-v1';
-function publish(cb){var u=user(),h=handle();if(rd(OUTK,'')==='1'||!u||!h||!Z.fb||pubBusy){if(cb)cb(false);return;}var on=rd(OK2,'')==='1';pubBusy=true;lastPub=Date.now();
+function publish(cb){var u=user(),h=handle();if(rd(OUTK,'')==='1'||!u||!h||!Z.fb||pubBusy){if(cb)cb(false);return;}var on=pubOn();pubBusy=true;lastPub=Date.now();
  tiny(function(ph){
  Z.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'publicProfiles',u.uid);var d={handle:h,uid:u.uid,ts:Date.now()};if(!noFig){d.fig=figNow();if(ph)d.photo=ph;}
   d.name=(($('ppName')&&$('ppName').value.trim())||'').slice(0,20);d.bio=(($('ppBio')&&$('ppBio').value.trim())||'').slice(0,80);d.pub=on?1:0;var _rc=rd('femo-robocol-v1','')||'';if(/^#[0-9A-Fa-f]{6}$/.test(_rc))d.robotColour=_rc;
@@ -517,7 +519,7 @@ var set=$('xSet');
 if(set){var sec=document.createElement('div');sec.className='sec';sec.id='xPub';sec.innerHTML='<h3>SHOW NICKNAME AND BIO IN SEARCH</h3><div class="st" id="xPubT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xPubB"></button>';var vis=$('xVis');if(vis)vis.parentNode.insertBefore(sec,vis.nextSibling);else set.appendChild(sec);
  if(vis){var vt=vis.querySelector('.st');if(vt)vt.innerHTML='<b style="color:#5fd0c4">Your @username can be found by other signed-in members.</b> Members who find you also see your profile photo (or your boss avatar if you have no photo). You can hide the photo below. Your email and age are never shared. Your projects stay private unless you set one to Public in My projects. A Public project shows its name and short note to signed-in members. Your nickname and bio show only if you turn on the option below.';}
  var pb=$('xPubB'),pt=$('xPubT');
- function paintPub(){var on=rd(OK2,'')==='1',u=user();pb.className=on?'on':'';pb.textContent=on?'Nickname and bio shown: ON (tap to turn off)':'Show my nickname and bio';pb.disabled=pubBusy||!u;
+ function paintPub(){var on=pubOn(),u=user();pb.className=on?'on':'';pb.textContent=on?'Public profile: ON (tap to make it private)':'Make my profile public';pb.disabled=pubBusy||!u;
   pt.innerHTML=(u?'':'Sign in first. ')+'When this is on, members can find you by <b dir="ltr">'+esc(handle()||'username')+'</b>. When this is on they also see your nickname and short bio. Your email and age are never shared.';}
  var sec2=document.createElement('div');sec2.className='sec';sec2.id='xPubP';sec2.innerHTML='<h3>SHOW MY PHOTO IN SEARCH</h3><div class="st" id="xPhT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xPubB" class="xpb" style=""></button>';sec.parentNode.insertBefore(sec2,sec.nextSibling);var pb2=sec2.querySelector('button');pb2.id='xPhB';var pht=$('xPhT');
  function paintPh(){var hid=rd(PVK,'')==='0',has=/^data:image\//.test(rd(PHK,''));pb2.className=hid?'':'on';pb2.textContent=hid?'Photo hidden (tap to show)':'Photo shown (tap to hide)';pht.innerHTML='Members who search for you see your <b>profile photo</b>'+(has?'':' (you have not added one, so they see your boss avatar)')+'. Hide it to show only your boss avatar. It is saved as a small 112 pixel copy. Turning it off removes it from search within a few seconds.';}
@@ -545,8 +547,8 @@ var EK='femo-emailfind-v1';
    return emHash().then(function(hs){if(rd(EK,'')==='1'&&hs){wr(EK,'');return t(F.deleteDoc(F.doc(db,'emailLookup',hs)));}}).then(function(){return t(F.deleteDoc(F.doc(db,'publicProfiles',u.uid)));}).then(function(){return Promise.all([F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',u.uid),F.limit(50))),F.getDocs(F.query(F.collection(db,'friendReqs'),F.where('from','==',u.uid))),F.getDocs(F.query(F.collection(db,'friendReqs'),F.where('to','==',u.uid)))]);}).then(function(r){var jobs=[];r.forEach(function(sn){sn.forEach(function(d){jobs.push(t(F.deleteDoc(d.ref)));});});return Promise.all(jobs);});
   }).then(function(){dbn.disabled=false;dm.style.color=fails?'#ff9c9c':'#7ee2a8';dm.textContent=fails?'Hidden, but some items could not be deleted (the server blocked them). Nothing new will be published.':'Done. You are hidden and your public data was deleted.';paintDel();}).catch(function(){dbn.disabled=false;dm.style.color='#ff9c9c';dm.textContent='Could not reach the server. You are hidden on this phone and nothing new will be published. Try the delete again later.';paintDel();});});};
  setInterval(function(){if(set.style.display==='block'&&!dbn.disabled)paintDel();},2000);paintDel();
- pb.onclick=function(){var u=user();if(!u||!Z.fb||!handle())return;var on=rd(OK2,'')==='1';pb.disabled=true;wr(OK2,on?'':'1');
-  publish(function(ok){pb.disabled=false;if(!ok){wr(OK2,on?'1':'');pt.innerHTML='<span style="color:#ff8c8c">Not saved. The server does not allow it yet (it needs the Firestore rules). Nothing was published.</span>';return;}paintPub();});};
+ pb.onclick=function(){var u=user();if(!u||!Z.fb||!handle())return;var on=pubOn();pb.disabled=true;wr(OK2,on?'0':'1');
+  publish(function(ok){pb.disabled=false;if(!ok){wr(OK2,on?'1':'0');pt.innerHTML='<span style="color:#ff8c8c">Not saved. The server does not allow it yet (it needs the Firestore rules). Nothing was published.</span>';return;}paintPub();});};
  setInterval(function(){if(set.style.display==='block'&&pt.textContent.indexOf('Not saved')<0)paintPub();},2000);paintPub();}
 /* Members search: live client-side filter over the public directory + server email/project search */
 var mem=$('xMem');
@@ -923,9 +925,9 @@ function paint(){var u=me(),h='<h2>Alerts</h2>';
  var _nt=function(s){if(!_ar)return s;return {'sent you a friend request':'\u0628\u0639\u062a\u0644\u0643 \u0637\u0644\u0628 \u0635\u062f\u0627\u0642\u0629','added you':'\u0628\u0642\u0649 \u0635\u0627\u062d\u0628\u0643','accepted your friend request':'\u0642\u0628\u0644 \u0637\u0644\u0628 \u0627\u0644\u0635\u062f\u0627\u0642\u0629 \u0628\u062a\u0627\u0639\u0643','liked your post':'\u0639\u0645\u0644 \u0644\u0627\u064a\u0643 \u0639\u0644\u0649 \u0627\u0644\u0628\u0648\u0633\u062a','replied to your comment':'\u0631\u062f \u0639\u0644\u0649 \u062a\u0639\u0644\u064a\u0642\u0643','liked your comment':'\u0639\u0645\u0644 \u0644\u0627\u064a\u0643 \u0639\u0644\u0649 \u062a\u0639\u0644\u064a\u0642\u0643','commented on your project':'\u0639\u0644\u0651\u0642 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u0631\u0648\u0639','commented on your post':'\u0639\u0644\u0651\u0642 \u0639\u0644\u0649 \u0627\u0644\u0628\u0648\u0633\u062a','shared your post':'\u0634\u0627\u0631\u0643 \u0627\u0644\u0628\u0648\u0633\u062a'}[s]||s;};
  inc.forEach(function(r){if(r.status==='pending')items.push({ts:r.ts||0,h:r.fh,t:_nt('sent you a friend request'),act:p.indexOf(r),u:r.from});else if(r.status==='accepted')items.push({ts:r.ts||0,h:r.fh,t:_nt('added you'),act:-1,u:r.from});});
  out.forEach(function(r){if(r.status==='accepted')items.push({ts:r.ts||0,h:r.th,t:_nt('accepted your friend request'),act:-1,u:r.to});});
- (window.__bzNotesList?window.__bzNotesList():[]).forEach(function(n){var w=n.kind==='like'?'liked your post':n.kind==='reply'?'replied to your comment':n.kind==='clike'?'liked your comment':n.kind==='pcomment'?'commented on your project':n.kind==='comment'?'commented on your post':'shared your post';items.push({ts:n.ts||0,h:n.fromHandle,t:_nt(w),act:-1,u:n.uid||''});});
+ (window.__bzNotesList?window.__bzNotesList():[]).forEach(function(n){if(n.from&&n.from===u.uid)return;var w=n.kind==='like'?'liked your post':n.kind==='reply'?'replied to your comment':n.kind==='clike'?'liked your comment':n.kind==='pcomment'?'commented on your project':n.kind==='comment'?'commented on your post':'shared your post';items.push({ts:n.ts||0,h:n.fromHandle,t:_nt(w),act:-1,u:n.uid||n.from||'',p:n.post||'',k:n.kind||''});});
  items.sort(function(x,y){return ((y.act>=0?1:0)-(x.act>=0?1:0))||(y.ts-x.ts);});
- h+=items.length?'<div class="nl">'+items.map(function(it){return '<div class="ne" data-u="'+esc(it.u||'')+'" data-h="'+esc(it.h||'')+'" style="cursor:pointer"><span class="lt" style="overflow:hidden;padding:0">'+(window.__bzId?window.__bzId.av(it.h||'?',40):esc((it.h||'?').charAt(0).toUpperCase()))+'</span><div class="nx"><div class="n1"><b dir="ltr">'+(window.__bzDN&&it.h?window.__bzDN(it.h):esc(it.h||'member'))+'</b>'+bdg(it.h)+' '+esc(it.t)+'</div><div class="n2">'+esc(fmtT(it.ts))+'</div>'+(it.act>=0?'<div class="n3"><button class="y" data-a="ok" data-i="'+it.act+'">Accept</button><button data-a="no" data-i="'+it.act+'">Decline</button></div>':'')+'</div></div>';}).join('')+'</div>':'<div class="xnote">No alerts yet. Friend requests, likes and comments will appear here and stay here.</div>';
+ h+=items.length?'<div class="nl">'+items.map(function(it){return '<div class="ne" data-u="'+esc(it.u||'')+'" data-h="'+esc(it.h||'')+'" data-p="'+esc(it.p||'')+'" data-k="'+esc(it.k||'')+'" style="cursor:pointer"><span class="lt" style="overflow:hidden;padding:0">'+(window.__bzId?window.__bzId.av(it.h||'?',40):esc((it.h||'?').charAt(0).toUpperCase()))+'</span><div class="nx"><div class="n1"><b dir="ltr">'+(window.__bzDN&&it.h?window.__bzDN(it.h):esc(it.h||'member'))+'</b>'+bdg(it.h)+' '+esc(it.t)+'</div><div class="n2">'+esc(fmtT(it.ts))+'</div>'+(it.act>=0?'<div class="n3"><button class="y" data-a="ok" data-i="'+it.act+'">Accept</button><button data-a="no" data-i="'+it.act+'">Decline</button></div>':'')+'</div></div>';}).join('')+'</div>':'<div class="xnote">No alerts yet. Friend requests, likes and comments will appear here and stay here.</div>';
  pane.innerHTML=h;pane._p=p;paintBadge();hydNe();}
 var _nec={};
 function hydNe(){if(!Z.fb)return;var rows=pane.querySelectorAll('.ne');if(!rows.length)return;
@@ -939,7 +941,9 @@ function hydNe(){if(!Z.fb)return;var rows=pane.querySelectorAll('.ne');if(!rows.
    if(uid){prof(uid).then(function(p){paint(row,p,hh);});return;}
    if(!hh)return;F.getDoc(F.doc(FB.db,'handles',String(hh).toLowerCase())).then(function(d){var x=(d&&d.exists&&d.exists())?(d.data()||{}):null;if(x&&x.uid){row.setAttribute('data-u',x.uid);prof(x.uid).then(function(p){paint(row,p,hh);});}}).catch(function(){});});
  }).catch(function(){});}
-pane.onclick=function(e){var b=e.target.closest&&e.target.closest('button[data-a]');if(b){var i=+b.getAttribute('data-i'),a=b.getAttribute('data-a');b.disabled=true;if(a==='ok')accept(pane._p[i]);else if(a==='no')decline(pane._p[i]);return;}var rw=e.target.closest&&e.target.closest('.ne');if(!rw)return;var uid=rw.getAttribute('data-u')||'',hh=rw.getAttribute('data-h')||'';if(!hh||!window.__bzOpenPv)return;if(uid){window.__bzOpenPv(uid,hh,{});return;}if(Z.fb)Z.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'handles',String(hh).toLowerCase()));}).then(function(d){if(d&&d.exists&&d.exists()){var x=d.data()||{};if(x.uid)window.__bzOpenPv(x.uid,hh,{});}}).catch(function(){});};
+pane.onclick=function(e){var b=e.target.closest&&e.target.closest('button[data-a]');if(b){var i=+b.getAttribute('data-i'),a=b.getAttribute('data-a');b.disabled=true;if(a==='ok')accept(pane._p[i]);else if(a==='no')decline(pane._p[i]);return;}var rw=e.target.closest&&e.target.closest('.ne');if(!rw)return;
+ var _av=e.target.closest&&e.target.closest('.lt'),_pid=rw.getAttribute('data-p')||'',_k=rw.getAttribute('data-k')||'';
+ if(_pid&&!_av&&window.__bzOpenPost){try{window.__bzOpenPost(_pid,_k);return;}catch(_e){}}var uid=rw.getAttribute('data-u')||'',hh=rw.getAttribute('data-h')||'';if(!hh||!window.__bzOpenPv)return;if(uid){window.__bzOpenPv(uid,hh,{});return;}if(Z.fb)Z.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'handles',String(hh).toLowerCase()));}).then(function(d){if(d&&d.exists&&d.exists()){var x=d.data()||{};if(x.uid)window.__bzOpenPv(x.uid,hh,{});}}).catch(function(){});};
 /* Add friend buttons in Members search results */
 function state(uid){var o=out.filter(function(r){return r.to===uid;})[0],i=inc.filter(function(r){return r.from===uid;})[0];
  if((o&&o.status==='accepted')||(i&&i.status==='accepted'))return 'friend';if(i&&i.status==='pending')return 'incoming';if(o)return 'sent';return 'none';}
@@ -1147,7 +1151,7 @@ function go(){
  if(del)del.style.display='none';
  grp('WHO CAN SEE YOU',vis);
  vis.style.display='none';
- title(nick,'Nickname and bio',true);sub(nick,'Show your nickname and short bio when members find you.');
+ title(nick,'Public profile',true);sub(nick,'Anyone signed in sees your name, bio, projects and counts. Turn it off to keep them private.');
  title(photo,'Profile photo',true);sub(photo,'Show your photo, or only your boss avatar.');
  grp('WHO CAN FIND YOU',em);
  title(em,'Find me by email',true);sub(em,'Members can always find you by @username. Email search is off unless you turn it on.');
@@ -1204,7 +1208,7 @@ var st=document.createElement('style');st.textContent=
 '.tlB,.tlN,.tlJ .tx b,.tlJ .tx small{overflow-wrap:anywhere;word-break:break-word}'+
 '.tlP{overflow-x:clip}'+
 '.tlE{text-align:center;color:#5d6a8c;font-size:12px;padding:34px 10px;line-height:1.6}'+
-'.tlCm{margin:8px 0 0 46px;border-top:1px dotted #26262c;padding-top:8px;display:none}'+
+'.tlCm{margin-block-start:8px;margin-inline-start:46px;margin-inline-end:10px;border-top:1px dotted #26262c;padding-top:8px;display:none}'+
 '.tlCm .cr{font-size:12px;color:#c9d3ee;margin:6px 0;line-height:1.5}'+
 '.tlCm .cr b{color:#fff}'+
 '.tlCm .cr .dx{color:#5d6a8c;font-size:10px;margin-left:6px;cursor:pointer}'+
@@ -1246,7 +1250,7 @@ var st9=document.createElement('style');st9.textContent=
 '.tlMenu button.rd{color:#ff8f8f}'+
 '.tlEd textarea{width:100%;box-sizing:border-box;background:#131a2c;border:1px solid #5fd0c4;border-radius:12px;padding:10px 12px;color:#e8ecf4;font:inherit;font-size:13px;min-height:64px;resize:none}'+
 '.tlEd div{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}.tlEd button{height:34px;padding:0 16px;border-radius:10px;border:1px solid #232c44;background:#10141f;color:#e8ecf4;font:inherit;font-size:12px}.tlEd button.ok2{background:#5fd0c4;color:#111;border-color:#5fd0c4;font-weight:bold}'+
-'.tlCm .cr.rp{margin-left:18px;border-left:2px solid #232c44;padding-left:10px}'+
+'.tlCm .cr.rp{margin-inline-start:18px;border-inline-start:2px solid #232c44;padding-inline-start:10px}'+
 '.tlCm .cA{display:flex;gap:4px;align-items:center;margin-top:2px}.tlCm .cA button{height:26px;padding:0 8px;background:none;border:0;color:#8fa0c8;font:inherit;font-size:11px;display:inline-flex;align-items:center;gap:4px;touch-action:manipulation}.tlCm .cA button svg{width:16px;height:16px}.tlCm .cA button.on{color:#ff6b8a}.tlCm .cA button.on svg{fill:currentColor}.tlCm .cA button.rd{color:#ff8f8f}'+
 '.tlCm .cg{font-size:11px;color:#5fd0c4;margin:6px 0 0;display:flex;justify-content:space-between}.tlCm .cg button{background:none;border:0;color:#8fa0c8;font:inherit;font-size:11px}.tlE2{font-size:9px;color:#5d6a8c;font-style:italic}';
 document.head.appendChild(st9);var stP=document.createElement('style');stP.textContent='.tlJ .tx b.pt{font-family:inherit!important;font-weight:bold;color:#b58cff!important;letter-spacing:normal!important}.tlJ .tx a.pl{display:block;color:#5fd0c4;font-size:11px;margin-top:2px;overflow-wrap:anywhere;word-break:break-all;text-decoration:underline}';document.head.appendChild(stP);
@@ -1268,6 +1272,31 @@ function postEl(p){
  return d;
 }
 function row(p,a){var el=$('xTlF');if(!el)return null;var ds=el.children;for(var i=0;i<ds.length;i++)if(ds[i]._p===p)return ds[i].querySelector('[data-a="'+a+'"]');return null;}
+/* v372: a notification opens the real post in the Timeline, scrolled to it and highlighted; a comment
+   notification also opens that post's comments so the comment is visible. */
+window.__bzOpenPost=function(pid,kind){
+ var feed=document.getElementById('xTlF');
+ /* switch to the Timeline through the bottom bar, the same path a real tap takes */
+ try{var tb=document.querySelector('#xbar button[data-t="tl"]');if(tb)tb.click();else{var t0=document.getElementById('xTl');if(t0)t0.style.display='block';}}catch(e){}
+ function findCard(){if(!feed)return null;for(var i=0;i<feed.children.length;i++){var c=feed.children[i];if(c&&c._p&&String(c._p.__id)===String(pid))return c;}return null;}
+ function reveal(card){if(!card)return;
+  window.__bzHiPid=String(pid);
+  try{card.scrollIntoView({block:'center'});}catch(e){}
+  card.style.transition='box-shadow .3s';card.style.boxShadow='0 0 0 2px #5fd0c4';card.style.borderRadius='14px';
+  setTimeout(function(){window.__bzHiPid='';try{var bx=document.getElementById('xTlF');[].forEach.call(bx?bx.children:[],function(c){c.style.boxShadow='';});}catch(e){}},3000);
+  if(kind==='comment'||kind==='pcomment'||kind==='reply'){
+   var b=card.querySelector('[data-a="cm"]'),pnl=card.querySelector('.tlCm');
+   if(b&&pnl&&pnl.style.display!=='block'){try{b.click();}catch(e){}}}}
+ function fetchAndShow(){
+ try{fbq(function(F,db){return F.getDoc(F.doc(db,'posts',String(pid)));}).then(function(d){
+  if(!d||!d.exists||!d.exists())return;var x=d.data()||{};x.__id=String(pid);
+  var c1=findCard();if(c1){reveal(c1);return;}
+  var el=postEl(x);if(feed)feed.insertBefore(el,feed.firstChild);
+  reveal(el);
+ }).catch(function(){});}catch(e){}}
+ function attempt(n){var c=findCard();if(c){reveal(c);return;}if(n>0){setTimeout(function(){attempt(n-1);},400);return;}fetchAndShow();}
+ attempt(6);
+};
 function paintRow(p){var u=me(),lb=row(p,'lk'),cb=row(p,'cm'),sb=row(p,'sh');if(!lb)return;var lk=(p._lk||[]).length,cm=(p._cm||[]).length,sh=(p._sh||[]).length;lb.querySelector('span').textContent=lk;cb.querySelector('span').textContent=cm;sb.querySelector('span').textContent=sh;lb.classList.toggle('on',!!(u&&(p._lk||[]).some(function(x){return x.__id===u.uid;})));sb.classList.toggle('on',!!(u&&(p._sh||[]).some(function(x){return x.__id===u.uid;})));}
 function loadCounts(p){p._cnt=1;fbq(function(F,db){var id=p.__id;return Promise.all([F.getDocs(F.query(F.collection(db,'posts',id,'likes'),F.limit(80))),F.getDocs(F.query(F.collection(db,'posts',id,'comments'),F.limit(80))),F.getDocs(F.query(F.collection(db,'posts',id,'shares'),F.limit(80)))]);}).then(function(r){p._lk=r2(r[0]);p._cm=r2(r[1]);p._sh=r2(r[2]);paintRow(p);}).catch(function(){});}
 var cntIO=null;
@@ -1290,6 +1319,7 @@ function renderFeed(err){tl._rzT=Date.now();var box=$('xTlF');if(!box)return;
  for(var i=0;i<cs.length;i++){var rc=cs[i].getBoundingClientRect();if(rc.bottom>r0.top+40){topId=cs[i]._p&&cs[i]._p.__id;topOff=rc.top-r0.top;break;}}
  box.innerHTML='';FEED.forEach(function(p){box.appendChild(postEl(p));});box._sig=sig;countsView();
  if(topId&&tl.scrollTop>30){for(var j=0;j<box.children.length;j++){var c2=box.children[j];if(c2._p&&c2._p.__id===topId){var r2=c2.getBoundingClientRect();tl.scrollTop+=Math.round((r2.top-tl.getBoundingClientRect().top)-topOff);break;}}}
+ if(window.__bzHiPid){for(var k=0;k<box.children.length;k++){var ck=box.children[k];if(ck._p&&String(ck._p.__id)===String(window.__bzHiPid)){ck.style.transition='box-shadow .3s';ck.style.boxShadow='0 0 0 2px #5fd0c4';ck.style.borderRadius='14px';break;}}}
 }
 function mergeFeed(a,full){var keep=FEED.filter(function(p){return (full?p._new:true)&&!a.some(function(q){return q.__id===p.__id;});});var out=a.concat(keep);out.sort(function(x,y){return (y.ts||0)-(x.ts||0);});return out;}
 function loadFeed(){
