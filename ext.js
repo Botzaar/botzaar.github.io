@@ -649,7 +649,7 @@ var c3=document.createElement('style');c3.textContent=
 document.head.appendChild(c3);
 var mode='in';
 var au=document.createElement('div');au.id='xAu';
-au.innerHTML='<input id="xAe" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email"><input id="xAp" type="password" autocomplete="current-password" placeholder="Password"><button class="b y" id="xAgo">Sign in</button><div class="lk"><a href="#" id="xAfg">Forgot password?</a><a href="#" id="xAmode">Create account with email</a></div><div class="or">or</div><button class="b w" id="xAg1">Sign in with Google</button><button class="b o" id="xAg2">Sign up with Google</button><div class="ms" id="xAm"></div><div class="ms" style="color:#6f7da3;font-size:11px">Sign in with your email. Your Boss username is chosen after you sign in. Your password is handled by the sign-in service. Botzaar never stores or sees it.</div>';
+au.innerHTML='<input id="xAe" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email or username"><input id="xAp" type="password" autocomplete="current-password" placeholder="Password"><button class="b y" id="xAgo">Sign in</button><div class="lk"><a href="#" id="xAfg">Forgot password?</a><a href="#" id="xAmode">Create account with email</a></div><div class="or">or</div><button class="b w" id="xAg1">Sign in with Google</button><button class="b o" id="xAg2">Sign up with Google</button><div class="ms" id="xAm"></div><div class="ms" style="color:#6f7da3;font-size:11px">Sign in with your email. Your Boss username is chosen after you sign in. Your password is handled by the sign-in service. Botzaar never stores or sees it.</div>';
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
 t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
 /* Pi sign-in: only option inside Pi Browser, extra option outside */
@@ -744,7 +744,7 @@ go.onclick=function(){var em=E.value.trim(),pw=P.value;fclear();if(!em){fmsg('e'
  go.disabled=true;msg(mode==='in'?'Signing in...':'Creating your account...');
  if(!Z.fb){go.disabled=false;msg('Sign-in is not ready. Reload the page.','e');return;}
  Z.fb().then(function(FB){var A=FB.A;
-  var p=mode==='in'?A.signInWithEmailAndPassword(FB.auth,em,pw):A.createUserWithEmailAndPassword(FB.auth,em,pw).then(function(r){try{A.sendEmailVerification(r.user).catch(function(){});}catch(x){}return r;});
+  var _isEm=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);var _un=em.replace(/^@/,'').toLowerCase();if(mode==='in'&&!_isEm&&!/^[a-z0-9_]{3,20}$/.test(_un)){go.disabled=false;fmsg('e','Type your email, or your @username.');return;}if(mode==='up'&&!_isEm){go.disabled=false;fmsg('e','Type your email.');return;}var p=mode==='in'?(_isEm?Promise.resolve(em):fetch('https://botzaar-pi.femotest1.workers.dev/auth/user',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:_un,password:pw})}).then(function(r){if(r.status===429){var x=new Error('t');x.code='auth/too-many-requests';throw x;}if(!r.ok){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return r.json();}).then(function(j){if(!j||!j.email){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return j.email;},function(e){if(e&&e.code)throw e;var z=new Error('n');z.code='auth/network-request-failed';throw z;})).then(function(_em2){return A.signInWithEmailAndPassword(FB.auth,_em2,pw);}):A.createUserWithEmailAndPassword(FB.auth,em,pw).then(function(r){try{A.sendEmailVerification(r.user).catch(function(){});}catch(x){}return r;});
   return p.then(function(){P.value='';msg(mode==='up'?'Account created. We sent a verification link to your email.':'','k');go.disabled=false;});
  }).catch(function(e){go.disabled=false;var _c=(e&&e.code)||'';fclear();msg('');
   if(/invalid-email|email-already-in-use/.test(_c)){fmsg('e',err(e));}
@@ -2775,3 +2775,89 @@ function label(h,m){var k=String(h).toLowerCase(),n=mine(k);if(n===null)n=cache[
 window.__bzDN=function(h,m){h=String(h||'');if(!h)return '';return '<span class="bzdn" data-h="'+esc2(h)+'" data-m="'+(m||'')+'">'+esc2(label(h,m))+'</span>';};
 setInterval(function(){if(document.hidden)return;var els=document.querySelectorAll('.bzdn');for(var i=0;i<els.length;i++){var e=els[i],h=e.getAttribute('data-h'),m=e.getAttribute('data-m');look(h);var t=label(h,m);if(e.textContent!==t)e.textContent=t;}},800);
 })();
+/* v323: account linking lives in Settings, not on the profile. The verify-email notice moves to
+   Settings as well (only for real-email accounts). Pi and Google linking are one-time: no unlink,
+   a one-line warning before the first tap links anything, and the button reads "linked" afterwards. */
+(function(){try{
+ var Z=window.__bz;if(!Z)return;
+ function el(id){return document.getElementById(id);}
+ function U(){var u=null;try{u=Z.user&&Z.user();}catch(e){}return u;}
+ function msg(t,e){var m=el('xGLM');if(!m)return;m.textContent=t||'';m.style.color=e?'#ff9c9c':'#7ee2a8';}
+ function provs(u){var a=[];try{(u&&u.providerData||[]).forEach(function(p){a.push(String((p&&p.providerId)||''));});}catch(e){}return a;}
+ function build(){
+  var set=el('xSet');if(!set)return false;
+  if(el('xLinkSec'))return true;
+  var d=document.createElement('div');d.className='sec';d.id='xLinkSec';
+  d.innerHTML='<h3>ACCOUNT LINKS</h3>'
+   +'<div class="st" style="font-size:12px;color:#c9d3ee;line-height:1.5">Linking is one-time. Once Pi or Google is linked, it stays on this account and cannot be removed.</div>'
+   +'<div id="xPiHost" style="margin-top:10px"></div>'
+   +'<div id="xGLink" style="margin-top:10px"></div>'
+   +'<div id="xVerHost"></div>';
+  var vis=el('xVis');
+  if(vis&&vis.parentNode===set){set.insertBefore(d,vis.nextSibling);}else{set.insertBefore(d,set.children[1]||null);}
+  var gl=el('xGLink');
+  gl.innerHTML='<div style="font-size:12px;color:#c9d3ee;line-height:1.45">Link your Google account to this one. After that, Sign in with Google opens this account.</div>'
+   +'<button id="xGB" style="margin-top:8px;padding:10px 16px;border-radius:12px;border:1px solid #5fd0c4;background:transparent;color:#5fd0c4;font:inherit;font-size:13px;font-weight:bold">Link Google to this account</button>'
+   +'<div id="xGC" style="display:none;margin-top:8px;font-size:12px;color:#ffd479">This can\'t be undone. Tap again to link Google.</div>'
+   +'<div id="xGLM" style="font-size:12px;margin-top:8px;color:#c9d3ee"></div>';
+  var b=el('xGB');
+  b.onclick=function(){
+   var u=U();if(!u){msg('Sign in first.',1);return;}
+   if(b.disabled)return;
+   if(!b.__armed){b.__armed=true;el('xGC').style.display='block';b.textContent='Link anyway';return;}
+   b.__busy=true;b.disabled=true;b.textContent='Opening Google...';el('xGC').style.display='none';msg('',0);
+   Z.fb().then(function(FB){
+    var A=FB.A;
+    return A.linkWithPopup(FB.auth.currentUser,new A.GoogleAuthProvider()).then(function(){
+     b.__busy=false;b.__armed=false;b.textContent='Google is linked';b.style.opacity='.7';b.disabled=true;
+     msg('Google is now linked to this account.',0);paint();
+    }).catch(function(e){
+     var k=String((e&&e.code)||'');b.__busy=false;b.__armed=false;b.disabled=false;b.style.opacity='';b.textContent='Link Google to this account';
+     if(/provider-already-linked/.test(k)){msg('Google is already linked to this account.',0);paint();return;}
+     if(/credential-already-in-use|email-already-in-use/.test(k)){msg('That Google account is already tied to a different Botzaar account. Nothing was changed here.',1);return;}
+     if(/requires-recent-login/.test(k)){msg('Sign out and sign in again, then tap Link Google.',1);return;}
+     if(/popup-blocked|operation-not-supported|popup-closed-by-user|cancelled-popup-request|unauthorized-domain|invalid-api-key/.test(k)){msg('Google did not open here ('+(k.replace('auth/','')||'blocked')+'). Open Botzaar in Safari and link Google there.',1);return;}
+     msg('Could not link Google ('+(k.replace('auth/','')||'error')+'). Nothing was changed.',1);
+    });
+   }).catch(function(){b.__busy=false;b.__armed=false;b.disabled=false;b.textContent='Link Google to this account';msg('Could not reach the server.',1);});
+  };
+  return true;
+ }
+ function move(){
+  var v=el('xVer'),vh=el('xVerHost');if(v&&vh&&v.parentNode!==vh)vh.appendChild(v);
+  var p=el('xPiLink'),ph=el('xPiHost');
+  if(p&&ph&&p.parentNode!==ph){ph.appendChild(p);p.style.cssText='margin:0;max-width:none;padding:10px 12px;border-radius:12px;border:1px solid #2b3560;background:#131a2c;text-align:left';}
+ }
+ function paint(){
+  var b=el('xGB');if(!b)return;
+  var u=U();
+  if(!u){b.disabled=true;b.textContent='Sign in to link Google';return;}
+  if(b.__busy)return;
+  if(provs(u).indexOf('google.com')>=0){b.disabled=true;b.textContent='Google is linked';b.style.opacity='.7';var c=el('xGC');if(c)c.style.display='none';return;}
+  b.disabled=false;b.style.opacity='';
+  if(!b.__armed)b.textContent='Link Google to this account';
+ }
+ setInterval(function(){if(!build())return;move();paint();},1200);build();move();paint();
+}catch(e){}})();
+/* v324: Pi gets the same one-line "can't be undone" confirm as Google before it links. */
+(function(){try{
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('#xPiB');if(!b||b.disabled)return;
+  if(b.__ok){b.__ok=false;return;}
+  e.stopImmediatePropagation();e.preventDefault();
+  var c=document.getElementById('xPiC');
+  if(!c){c=document.createElement('div');c.id='xPiC';c.style.cssText='margin-top:8px;font-size:12px;color:#ffd479';b.parentNode.insertBefore(c,b.nextSibling);}
+  if(!b.__arm){b.__arm=true;c.textContent="This can't be undone. Tap again to link Pi.";b.textContent='Link anyway';
+   setTimeout(function(){if(b.__arm&&!b.disabled){b.__arm=false;c.textContent='';b.textContent='Link Pi to this account';}},8000);return;}
+  b.__arm=false;c.textContent='';b.__ok=true;b.click();
+ },true);
+}catch(e){}})();
+/* v326: the email-verification notice is gone from the app. Nothing in the friend-request path
+   ever checked emailVerified, so requests keep working; only the optional "Find me by email"
+   switch still asks for a verified address, and it says so on its own row. */
+(function(){try{
+ var s=document.createElement('style');s.id='bzNoVer';
+ s.textContent='#xVer{display:none!important;visibility:hidden!important;height:0!important;padding:0!important;border:0!important;margin:0!important}';
+ document.head.appendChild(s);
+ var v=document.getElementById('xVer');if(v){v.style.setProperty('display','none','important');}
+}catch(e){}})();
