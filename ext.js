@@ -2861,3 +2861,61 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  document.head.appendChild(s);
  var v=document.getElementById('xVer');if(v){v.style.setProperty('display','none','important');}
 }catch(e){}})();
+/* v329: Followers / Following rows show the whole person: Botzaar name on top, @username under it,
+   their photo (or their robot), and their Pi badge when they have one. */
+(function(){try{
+ var Z=window.__bz;if(!Z)return;
+ function piBadge(p){try{return (p&&(p.pi===1||p.pi===true||p.piUid))?(window.__bzPiB?window.__bzPiB():''):'';}catch(e){return '';}}
+ function robot(h,col){try{return window.__bzRobotImg?window.__bzRobotImg(h||'?',34,col||''):esc(String(h||'?').charAt(0).toUpperCase());}catch(e){return '?';}}
+ function rowHtml(x){
+  var h=String(x.h||''),uid=String(x.uid||'');
+  return '<div class="rw" data-a="row" data-u="'+esc(uid)+'" data-h="'+esc(h)+'">'
+   +'<i class="av">'+robot(h)+'</i>'
+   +'<div style="min-width:0"><b class="nm2" dir="ltr">'+esc(h||'member')+'</b>'
+   +'<span class="unm" dir="ltr">@'+esc(h)+'</span></div></div>';
+ }
+ function listHtml(kind,a){
+  var head='<button class="bk" data-a="back">Back</button><h2>'+(kind==='following'?'Following':'Followers')+'</h2>';
+  if(!a.length)return head+'<div class="nt">'+(kind==='following'?'Not following anyone yet.':'No followers yet.')+'</div>';
+  return head+a.map(rowHtml).join('');
+ }
+ function hydrate(fl,rows){
+  if(!Z.fb||!rows.length)return;
+  Z.fb().then(function(FB){var F=FB.F;
+   rows.slice(0,100).forEach(function(x){
+    F.getDoc(F.doc(FB.db,'publicProfiles',String(x.uid))).then(function(d){
+     if(!d||!d.exists||!d.exists())return;
+     var p=d.data()||{};
+     var rw=fl.querySelector('.rw[data-u="'+String(x.uid).replace(/"/g,'')+'"]');if(!rw)return;
+     var av=rw.querySelector('.av'),nm=rw.querySelector('.nm2'),un=rw.querySelector('.unm');
+     if(p.photo&&String(p.photo).indexOf('data:image/')===0){if(av)av.innerHTML='<img alt="" src="'+p.photo+'">';}
+     else if(p.robotColour&&av){av.innerHTML=robot(x.h,p.robotColour);}
+     if(p.name&&nm)nm.textContent=String(p.name);
+     if(un&&!un.querySelector('.piB'))un.insertAdjacentHTML('beforeend',piBadge(p));
+    }).catch(function(){});
+   });
+  }).catch(function(){});
+ }
+ window.__bzOpenFlFor=function(uid,kind){
+  if(!Z.fb||!uid)return;
+  var key=(kind==='following')?'follower':'followee';
+  var hk=(kind==='following')?'followeeHandle':'followerHandle';
+  var uk=(kind==='following')?'followee':'follower';
+  var fl=document.getElementById('xFl');if(!fl)return;
+  Z.fb().then(function(FB){var F=FB.F,db=FB.db;return F.getDocs(F.query(F.collection(db,'follows'),F.where(key,'==',uid),F.limit(200)));}).then(function(sn){
+   var a=[];sn.forEach(function(d){var x=d.data();if(!x||x.status!=='accepted')return;a.push({uid:String(x[uk]||''),h:String(x[hk]||'')});});
+   a=a.filter(function(x){return x.uid;});
+   a.sort(function(p,q){return String(p.h||'').localeCompare(String(q.h||''));});
+   fl.style.display='block';fl.scrollTop=0;fl.innerHTML=listHtml(kind,a);hydrate(fl,a);
+  }).catch(function(){var fl2=document.getElementById('xFl');if(!fl2)return;fl2.style.display='block';fl2.innerHTML='<button class="bk" data-a="back">Back</button><h2>'+(kind==='following'?'Following':'Followers')+'</h2><div class="nt">Could not load this list. Sign in and try again.</div>';});
+ };
+ window.__bzOpenFl=function(kind){
+  var L=window.__bzFwLists?window.__bzFwLists():{followers:[],following:[]};
+  var a=((kind==='following'?L.following:L.followers)||[]).slice().sort(function(p,q){return String(p.h||'').localeCompare(String(q.h||''));});
+  a=a.filter(function(x){return x&&x.uid;});
+  var fl=document.getElementById('xFl');if(!fl)return;
+  fl.style.display='block';fl.scrollTop=0;fl.innerHTML=listHtml(kind,a);hydrate(fl,a);
+ };
+ var st=document.createElement('style');st.id='bzFl329';st.textContent='#xFl .rw .unm{display:block;font-size:12px;color:#8fa0c8}#xFl .rw .unm .piB{font-size:11px;vertical-align:-2px}#xFl .rw .nm2{color:#fff;font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#xFl .rw>div{min-width:0}';
+ document.head.appendChild(st);
+}catch(e){}})();
