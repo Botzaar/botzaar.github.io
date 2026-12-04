@@ -2380,7 +2380,7 @@ build();
 document.head.appendChild(st);})();
 /* v234: the project banner image is a small step bigger - it now runs to the card edges, still exactly 1.618:1. The avatar is unchanged. */
 (function(){var st=document.createElement('style');st.id='bzPf234';st.textContent=
-'#xPv .pc>div>div:first-child{width:auto!important;margin:-13px -13px 12px -13px!important;border-radius:14px 14px 0 0!important;padding-top:66.8%!important}'+
+'#xPv .pc>div>div:first-child{width:72px!important;height:72px!important;margin:0!important;border-radius:12px!important;padding-top:0!important}'+
 '#xNm .bzW{font-size:8.5px!important;padding:1px 2px!important;line-height:1!important}'+
 '#xNm .bzW svg{height:9px!important}'+
 '#xNm>.nmx>.bdgx{line-height:1!important}';
