@@ -1839,7 +1839,7 @@ function cloudSync(){if(!FB||!cUser||cBusy)return;cBusy=true;acSet('Syncing...')
 var ref=FB.F.doc(FB.db,'users',cUser.uid);
 FB.F.getDoc(ref).then(function(snap){
 if(snap.exists()&&snap.data().data){var dd=snap.data().data,lg=snap.data().gen!==2,ch=false,chh='';try{chh=String(JSON.parse(dd['femo-handle-v1']||'""')||'').toLowerCase();}catch(e){}
-return (lg||!chh?Promise.resolve(false):hOwn(cUser,chh)).then(function(okh){if(okh!==true)lg=true;ch=cloudApply(dd,lg);if(chh&&okh!==true){try{FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).catch(function(){});scrubRec(cUser);}catch(e){}}cBusy=false;acPaint();try{cloudPush();}catch(e){}
+return (lg||!chh?Promise.resolve(false):hOwn(cUser,chh)).then(function(okh){if(okh!==true)lg=true;ch=cloudApply(dd,lg);if(chh&&okh===false){try{FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).catch(function(){});scrubRec(cUser);}catch(e){}}cBusy=false;acPaint();try{cloudPush();}catch(e){}
 if(ch&&!sessionStorage.getItem('femo-cloud-reload')){sessionStorage.setItem('femo-cloud-reload','1');if(window.__bzPersist==='memory'){try{window.__bzPaintHead&&window.__bzPaintHead();}catch(e){}try{if(window.__bz&&window.__bz.show)window.__bz.show('home');}catch(e){}return;}setTimeout(function(){location.reload();},1200);return;}
 sessionStorage.removeItem('femo-cloud-reload');if(snap.data().gen!==2){try{cloudPush();}catch(e){}}});}
 else{return FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).then(function(){cBusy=false;acPaint();});}
