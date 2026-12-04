@@ -2539,6 +2539,7 @@ document.head.appendChild(st);})();
   function apply(){
     var st=document.getElementById('bzPiState'),sw=document.getElementById('bzPiSw'),L=document.getElementById('bzPiLink');
     if(!st||!sw||!L||!own)return;
+    try{if(sw.onclick)sw.onclick=null;}catch(e){}
     if(own.uid){
       st.textContent='@'+(own.user||own.uid);
       L.textContent='Unlink';L.setAttribute('data-a','un');sw.disabled=false;
