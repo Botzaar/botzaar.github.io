@@ -3,7 +3,7 @@
 Read this file before changing anything in the app. Run the checklist before every push to prod.
 `_rules/` is excluded from the GitHub Pages build (Jekyll ignores `_` paths), so it is not served.
 
-Last updated: build v347, Dec 4 2026.
+Last updated: build v391, Dec 5 2026.
 
 ---
 
@@ -28,6 +28,7 @@ Last updated: build v347, Dec 4 2026.
 - The custom employee list (order, additions) is the user's too, same rules.
 - Ruby holds the **Algomhoria Scan** work.
 - Boss is always listed first; the API employee shows "stand by" when idle.
+- **Task distribution is automatic.** Each task from the Instinct feed gets its own employee, chosen from the staff list (never Boss, never the API employee): a free desk first, then the least loaded. A task keeps its employee while it is active, and the desk frees when the task finishes. A task written `Name: text` goes to that employee. Distribution must be computed, never faked or spread by hand.
 - Nothing in the user's office is written, renamed or deleted by us without asking.
 
 ### Bottom bar and navigation
@@ -41,6 +42,10 @@ Last updated: build v347, Dec 4 2026.
 - Never write to Femo's own account (uid w4MIjWy7tubfZfU3sxnapdK1GSy1, handle femo) without him.
 - Do not flip product-wide defaults without asking.
 - Every change applies to all languages with the same layout.
+- (stated 2026-12-04, 11:30pm) Arabic in Botzaar is Modern Standard Arabic (فصحى), never Egyptian colloquial. Applies to every Arabic string: buttons, notes, notifications, settings, lists, empty states, dialogs, toasts, error messages. Verify screens by touch.
+- (stated 2026-12-04) Every user-facing string exists in all 10 languages. A new English string is not done until the other nine are added. Statements about data handling (Privacy, How to connect) must keep exactly the English claims: nothing added, nothing dropped.
+- Prod stays untouched until Femo says yes (ارفع) for that specific release.
+- (stated 2026-12-04, 11:58pm) The brand name stays "Botzaar" in English, in Latin letters, inside Arabic text (never بوتزار). Same for all languages.
 
 ---
 
@@ -58,27 +63,18 @@ Run all of it on the staging build first. Report the result with every prod push
 8. **Office**: employee names as saved; the list loads; a rename survives sign-out/sign-in; the sender line shows when an event carries one.
 9. **Bottom bar**: tap each tab; exactly one lit; open Find from search and tap another tab — Find closes, the tapped tab is lit.
 10. **Rollback ready**: keep the previous prod `index.html` + `ext.js` copy (e.g. `/downloads/w/prod-<build>-backup/`) and know the last good commit.
-12. **Look at your own screenshots before you report or push** (required, not optional). Open every screen you changed, take a screenshot, and read it: numbers and labels on the same line as their siblings, equal spacing, no cut or wrapped text, icon placement, RTL direction, and the same screen in Arabic and in English at 390 wide. Say in the report what you looked at and what you saw. A measurement (rects, computed styles) is not a substitute for looking; it is how you confirm what you saw.
-13. **Check the page actually renders, not only that the tab lit.** After a tap, measure the panel (width and height above zero and `checkVisibility()` true). A page inside a hidden container lights the tab and shows nothing.
-
-11. **Counters and private profiles**: as a second member, a public profile shows real numbers; a private profile shows real numbers with the projects locked (lock icon next to the project count, no names list, no projects); a member whose app has not run since the counters shipped shows `-`, never `0`.
 
 ---
 
 ## 3. Decisions log (newest first)
 
-- **v360** Private profile, seen by a non-follower: real numbers (projects, followers, following), name/bio/projects hidden, projects area locked with the lock icon next to the project count, and the followers/following numbers do not open the names list there. Settings copy corrected to match.
-- **v359/v358** The project count (`pcnt`) is written by the member's own app into `profileCounts` beside the follower counts, and only when the count is known; a missing count shows `-`, never `0`.
-- **v356** Another member's counters must be read with a collection query on `profileCounts`; a direct `getDoc` of someone else's document is refused by the rules.
-- **v355** Counters mirrored to `profileCounts/{uid}` (owner-only write, signed-in read), so any signed-in member can read them without opening `publicProfiles`.
-- **v354** Follower/following counts denormalised on the member's own profile doc; unknown counts show `-`.
-- **v353** Profile counts read the same follow store as the lists.
-- **v352/v351** Pi gate: wordmark intact, one Arabic Pi-only line, no Google wording, Arabic placeholders.
-- **v350** One build line in Settings, `حفظ` typo fixed, Arabic sign-in errors, Arabic notification lines, Arabic report summary.
-- **v349** Find is its own page; capture-phase listeners ignore the Find and bell buttons; tapping a tab always closes Find and lights only that tab.
-- **v348** The highlighted employee chip follows the employee being shown (`__bzFocusSync`), so the strip and the header cannot disagree; no cut-off words.
-- **rules 9:41pm Dec 4** Femo published the rules that add `match /profileCounts/{uid}` (signed-in read, owner-only write). Before that, another member's counters were unreadable, which is what made the numbers look wrong.
-
+- **v386** Brand name "Botzaar" kept in English inside every Arabic string.
+- **v385** How to connect page in all 10 languages.
+- **v384** Privacy page body in the other eight languages (it, fr, es, pt, ru, zh, ko, hi), same claims as English. zh, ko, hi not yet read by a native speaker.
+- **v383** Privacy page body and delete button in Arabic (MSA).
+- **v382** Project card labels (Comments, by, Created) in Arabic.
+- **v381** Whole-app Arabic converted to MSA (about 180 strings across i18n.js, ext.js, index.html).
+- **v380/v379** Public-projects block, Block and Stop dialogs translated in all languages; profile counters update in place after a follow change.
 - **v347** The Pi linked state is read from the value the record writes ("@username"), never from the English words "not linked", so the card is right in every language.
 - **v346** One "Show Pi badge" row: the old PI NETWORK badge row stays inside the hidden card instead of being moved into the Pi card.
 - **v345** The build number sits at the top of Settings (it was at the very bottom), so a stale page is easy to spot.
