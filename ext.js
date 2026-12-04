@@ -656,7 +656,6 @@ t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your accou
 try{
  var _pb=(/PiBrowser/i.test(navigator.userAgent||''))||(typeof window.Pi!=='undefined')||(/[?&]pimode=1/.test(location.search));
  function _piM(t,e){var m=document.getElementById('xApiM');if(!m)return;m.textContent=t||'';m.className='ms'+(e?' e':' k');}
- window.__piGo=_piGo;
  function _piGo(){
   _piM('Opening Pi...');
   if(typeof window.Pi==='undefined'){_piM('This browser has no Pi. Open Botzaar inside Pi Browser to sign in with Pi.',1);return;}
@@ -2861,20 +2860,4 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  s.textContent='#xVer{display:none!important;visibility:hidden!important;height:0!important;padding:0!important;border:0!important;margin:0!important}';
  document.head.appendChild(s);
  var v=document.getElementById('xVer');if(v){v.style.setProperty('display','none','important');}
-}catch(e){}})();
-/* v327: inside Pi Browser the sign-in screen gets the Pi button right under Sign in:
-   Sign in, then Continue with Pi, then Google. Outside Pi Browser the button stays hidden. */
-(function(){try{
- var pb=(/PiBrowser/i.test(navigator.userAgent||''))||(typeof window.Pi!=='undefined')||(/[?&]pimode=1/.test(location.search));
- if(!pb)return;
- function mk(){
-  var go=document.getElementById('xAgo');if(!go||!go.parentNode)return;
-  var old=document.getElementById('xPiGo');
-  if(old){if(old.previousSibling!==go||!old.offsetParent){go.parentNode.insertBefore(old,go.nextSibling);}return;}
-  var b=document.createElement('button');b.id='xPiGo';b.type='button';b.className='b y';b.style.marginTop='10px';
-  b.textContent='Continue with Pi';
-  b.onclick=function(){try{if(window.__piGo)window.__piGo();}catch(e){}};
-  go.parentNode.insertBefore(b,go.nextSibling);
- }
- setInterval(mk,800);mk();
 }catch(e){}})();
