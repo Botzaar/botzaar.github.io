@@ -234,6 +234,7 @@ function tabGo(t){if(Date.now()-tabT>600)unexpl('tabGo('+t+') with no tab tap, b
  tick();}
 var tabT=0;
 var lastTab='';
+window.__bzHome=function(){try{tabGo('hq');}catch(x){try{closeAll();if(!dashUp())Z.show();}catch(y){}}};
 if(/[?&]bv=1/.test(location.search)){setTimeout(function(){try{var bd=document.createElement('div');bd.textContent='build '+(window.__bzBuild||'?');bd.style.cssText='position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:2147483647;background:rgba(0,0,0,.7);color:#7CFC9A;font:10px monospace;padding:1px 6px;border-radius:6px;pointer-events:none';document.body.appendChild(bd);}catch(x){}},800);}
 function stk(){try{return (new Error().stack||'').split('\n').slice(2,4).map(function(l){return l.replace(/https?:[^ )]*\//,'').replace(/^\s*at\s*/,'').replace(/\(ext.js[^)]*\)/,'').slice(0,28);}).join('<');}catch(x){return '?';}}
 var __dbgOn=/[?&]tabdbg=1/.test(location.search),__dbgEl=null,__frz=false,__dbgL=[],__dbg0=Date.now();

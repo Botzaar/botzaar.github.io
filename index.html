@@ -1861,7 +1861,8 @@ var pr=new FB.A.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_acco
 var _mob=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&window.innerWidth<900);
 var _sa=false;try{_sa=(navigator.standalone===true)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);}catch(e){}
 /* v293: the Google window is used on phones too. The redirect return loses the sign-in when the helper origin's storage is partitioned, so it is only a fallback now. */
-FB.A.signInWithPopup(FB.auth,pr).then(function(){acPaint();}).catch(function(e){acPaint();var c=e&&e.code||'';
+window.__bzSigning=Date.now();try{gateState();}catch(e0){}
+FB.A.signInWithPopup(FB.auth,pr).then(function(){acPaint();}).catch(function(e){window.__bzSigning=0;acPaint();try{gateState();}catch(e0){}var c=e&&e.code||'';
 if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/web-storage-unsupported'||c==='auth/cancelled-popup-request'){acSet('Opening Google...');FB.A.signInWithRedirect(FB.auth,pr).catch(function(e2){acPaint();acSet('Sign in failed: '+dEsc((e2&&e2.code)||c||'error'),true);});return;}
 acSet(_sa?('Google cannot finish inside the home-screen app. Open Botzaar once in Safari, sign in, set a password in Settings, then sign in here with your email and password.'):c==='auth/popup-blocked'?'Safari blocked the Google window. Allow pop-ups for this site and tap again.':c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'Sign in cancelled.':c==='auth/unauthorized-domain'?'This site is not allowed yet in Firebase (authorized domains).':c==='auth/operation-not-allowed'?'Google sign-in is not turned on yet in Firebase.':'Sign in failed: '+dEsc(c||'error'),true);});};
 document.getElementById('prof').addEventListener('click',function(){fbLoad().then(acPaint).catch(function(){});});
@@ -1953,15 +1954,17 @@ document.getElementById('iaCopy').onclick=function(){doCopy(assistMsg(apiNew),th
 var _acSet=acSet;acSet=function(t,e){_acSet(t,e);var g=document.getElementById('gSt');if(g&&!gateOff)g.innerHTML=t;};
 var gateOff=false;document.getElementById('gate').addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('button'))gTouched=true;},true);(function(){var g=document.getElementById('gate'),sp=document.createElement('div');sp.style.cssText='flex:1 0 24px';g.appendChild(sp);})();
 window.__bzGateReopen=function(){gateOff=false;gForce=true;gP=3;try{window.__gHideT=null;localStorage.removeItem('femo-entered');}catch(e){}var gt=document.getElementById('gate');gt.style.display='flex';gateState();gt.scrollTop=0;};window.__bzGateRefresh=function(){gTouched=false;gForce=false;gateState();};
-function gateHide(){gateOff=true;gForce=false;apiNew=null;try{window.__gHideT=null;}catch(e){}try{localStorage.removeItem('femo-reconn');}catch(e){}document.getElementById('gate').style.display='none';}
+function gateHide(){gateOff=true;gForce=false;apiNew=null;try{window.__gHideT=null;}catch(e){}try{localStorage.removeItem('femo-reconn');}catch(e){}document.getElementById('gate').style.display='none';try{if(window.__bzHome)window.__bzHome();}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(!gateOff)return;var g=document.getElementById('gate');if(document.visibilityState==='hidden'){try{document.getElementById('gS1').style.display='none';document.getElementById('gS2').style.display='none';document.getElementById('gLoad').style.display='block';}catch(e){}g.style.display='flex';}else{g.style.display='none';}});
 var gP=0,gForce=false,gUrlDone=false;function gateState(){if(gateOff||window.__gHideT)return;var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
 var ret=false;try{ret=localStorage.getItem('femo-cloud')==='1'&&!gForce&&!gTouched;}catch(e){}var ld=document.getElementById('gLoad');
 if(ret&&(!authRes||(cUser&&!apiChecked))&&Date.now()-gT0<20000){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,2500);return;}
 ld.style.display='none';
-if(!cUser){s1.style.display='';s2.style.display='none';b.disabled=false;b.textContent='Sign in / Sign up with Google';return;}
+if(!cUser&&window.__bzSigning&&Date.now()-window.__bzSigning<120000){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,1500);return;}
+if(!cUser){window.__bzSigning=0;s1.style.display='';s2.style.display='none';b.disabled=false;b.textContent='Sign in / Sign up with Google';return;}
 var skip=false;try{skip=localStorage.getItem('femo-ia-skip')==='1';}catch(e){}
-if(!apiChecked){s1.style.display='';s2.style.display='none';b.disabled=true;b.textContent='Opening your office...';return;}
+if(!apiChecked){if(window.__bzSigning){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,1000);return;}s1.style.display='';s2.style.display='none';b.disabled=true;b.textContent='Opening your office...';return;}
+window.__bzSigning=0;
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 if(!gUrlDone){gUrlDone=true;if(/[?&]gate=1/.test(location.search)){gForce=true;gP=2;}}
@@ -2005,7 +2008,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='311';
+   var cur='312';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2017,5 +2020,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=3')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=3',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=128"></script><script src="ext.js?v=311"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=3')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=3',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=128"></script><script src="ext.js?v=312"></script><script src="pi.js?v=12"></script></body>
 </html>
