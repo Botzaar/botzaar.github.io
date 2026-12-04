@@ -2953,3 +2953,44 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   closeFind();stop();
  },true);
 }catch(e){}})();
+/* v332: employee names and the custom employee list follow the account.
+   They are saved to users/{uid} and merged back on load, so a second browser or Pi Browser shows
+   the same names. Existing local names are the seed: nothing local is dropped. */
+(function(){try{
+ var Z=window.__bz;if(!Z||!Z.fb)return;
+ var pulled=false,pulling=false;
+ function current(){try{return Z.user&&Z.user();}catch(e){return null;}}
+ function save(){
+  var u=current();if(!u)return;
+  var n=window.EMPN||{},o=window.EMPO||[];
+  if(!Object.keys(n).length&&!o.length)return;
+  Z.fb().then(function(FB){
+   return FB.F.setDoc(FB.F.doc(FB.db,'users',u.uid),{empn:n,empo:o,empTs:Date.now()},{merge:true});
+  }).catch(function(){});
+ }
+ function pull(){
+  var u=current();if(!u||pulling||pulled)return;
+  pulling=true;
+  Z.fb().then(function(FB){
+   return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid)).then(function(sn){
+    var d=(sn&&sn.exists&&sn.exists())?sn.data():null;
+    var an=(d&&d.empn&&typeof d.empn==='object')?d.empn:null;
+    var ao=(d&&Array.isArray(d.empo)&&d.empo.length)?d.empo:null;
+    var ln=window.EMPN||{},lo=window.EMPO||[];
+    var hasLocal=Object.keys(ln).length>0||lo.length>0;
+    if(an||ao){
+     var mn={},k;for(k in (an||{}))mn[k]=an[k];for(k in ln){if(!(k in mn))mn[k]=ln[k];}
+     var mo=(ao&&ao.length)?ao.slice():lo.slice();
+     window.EMPN=mn;window.EMPO=mo;
+     try{localStorage.setItem('femo-empn-v1',JSON.stringify(mn));localStorage.setItem('femo-empo-v1',JSON.stringify(mo));}catch(e){}
+     try{if(window.dashRender)window.dashRender();}catch(e){}
+     try{if(window.__bzSetBossName&&mn.femo)window.__bzSetBossName(mn.femo);}catch(e){}
+    }else if(hasLocal){save();}
+    pulled=true;
+   });
+  }).catch(function(){}).then(function(){pulling=false;});
+ }
+ var oe=window.empSave;
+ window.empSave=function(){var r=oe?oe.apply(this,arguments):undefined;try{save();}catch(e){}return r;};
+ setInterval(function(){if(!pulled)pull();},3000);pull();
+}catch(e){}})();
