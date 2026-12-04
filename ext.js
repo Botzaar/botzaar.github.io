@@ -2162,17 +2162,8 @@ function onT(e){
 }
 document.addEventListener('click',onT,true);
 document.addEventListener('pointerdown',onT,true);
-function restore(){
-  var st=rd();if(!st.t||st.t==='hq')return true;
-  var b=bEl();if(!b)return false;
-  var vis=false;try{vis=getComputedStyle(b).display!=='none';}catch(e){}
-  if(!vis)return false;
-  if(curTab()!==st.t){var btn=b.querySelector('button[data-t="'+st.t+'"]');if(!btn)return false;try{btn.click();}catch(e){return false;}}
-  if(st.set&&!setOpen()){var h=document.getElementById('xHam');if(h)try{h.click();}catch(e){}}
-  return true;
-}
-var n=0,iv=setInterval(function(){n++;try{restore();}catch(e){}if(n>=15)clearInterval(iv);},400);
-window.addEventListener('pageshow',function(){setTimeout(function(){try{restore();}catch(e){}},250);});
+/* v313 (his call, Dec 4): the app always opens on HQ. The v92 last-screen restore is off. */
+function restore(){return true;}
 })();
 
 /* v93: the + glyph on every round add button is an exactly centered SVG cross, not a font glyph. */
