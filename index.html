@@ -1836,7 +1836,7 @@ b.disabled=true;acSet('Opening Google...');
 var pr=new FB.A.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
 var _mob=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&window.innerWidth<900);
 var _sa=false;try{_sa=(navigator.standalone===true)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);}catch(e){}
-if(_mob){acSet('Opening Google...');try{localStorage.setItem('bz-g-redirect',String(Date.now()));}catch(e){}FB.A.signInWithRedirect(FB.auth,pr).catch(function(e2){acPaint();acSet('Sign in failed: '+dEsc((e2&&e2.code)||'error'),true);});return;}
+/* v293: the Google window is used on phones too. The redirect return loses the sign-in when the helper origin's storage is partitioned, so it is only a fallback now. */
 FB.A.signInWithPopup(FB.auth,pr).then(function(){acPaint();}).catch(function(e){acPaint();var c=e&&e.code||'';
 if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/web-storage-unsupported'||c==='auth/cancelled-popup-request'){acSet('Opening Google...');FB.A.signInWithRedirect(FB.auth,pr).catch(function(e2){acPaint();acSet('Sign in failed: '+dEsc((e2&&e2.code)||c||'error'),true);});return;}
 acSet(_sa?('Google cannot finish inside the home-screen app. Open Botzaar once in Safari, sign in, set a password in Settings, then sign in here with your email and password.'):c==='auth/popup-blocked'?'Safari blocked the Google window. Allow pop-ups for this site and tap again.':c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'Sign in cancelled.':c==='auth/unauthorized-domain'?'This site is not allowed yet in Firebase (authorized domains).':c==='auth/operation-not-allowed'?'Google sign-in is not turned on yet in Firebase.':'Sign in failed: '+dEsc(c||'error'),true);});};
@@ -1980,7 +1980,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='292';
+   var cur='293';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -1992,5 +1992,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=3')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=3',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=128"></script><script src="ext.js?v=292"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=3')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=3',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=128"></script><script src="ext.js?v=293"></script><script src="pi.js?v=12"></script></body>
 </html>
