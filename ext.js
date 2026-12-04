@@ -1159,6 +1159,7 @@ function renderFeed(err){tl._rzT=Date.now();var box=$('xTlF');if(!box)return;
    '<div class="tlE">No posts yet. Your first post appears here.</div>';return;}
  var sig=FEED.map(function(p){return p.__id+(p.edited?'e':'')+':'+(p.title||'')+(p.rc||'')+(p.note||'')+(p.photo?p.photo.length:0)+':'+((p.text||'').length);}).join('|');
  if(box._sig===sig){countsView();return;}
+ if(box.querySelector('.tlCm[style*="block"]')){box._dirty=1;return;}
  var topId=null,topOff=0,cs=box.children,r0=tl.getBoundingClientRect();
  for(var i=0;i<cs.length;i++){var rc=cs[i].getBoundingClientRect();if(rc.bottom>r0.top+40){topId=cs[i]._p&&cs[i]._p.__id;topOff=rc.top-r0.top;break;}}
  box.innerHTML='';FEED.forEach(function(p){box.appendChild(postEl(p));});box._sig=sig;countsView();
@@ -1206,7 +1207,10 @@ tl.addEventListener('click',function(e){
 try{if(navigator.share){navigator.share({title:'Botzaar',text:bztx}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(bztx).catch(function(){});}}catch(x){}
 if(bzs){var bzsp=bzs.querySelector('span');if(bzsp){var bzold=bzsp.textContent;bzsp.textContent='\u2713';setTimeout(function(){bzsp.textContent=bzold;},1500);}}
 var had=(p._sh||[]).some(function(x){return x.__id===u.uid;});if(had)return;p._sh=(p._sh||[]).concat([{__id:u.uid}]);paintRow(p);fbq(function(F,db){return F.setDoc(F.doc(db,'posts',p.__id,'shares',u.uid),{ts:Date.now()}).then(function(){if(p.uid!==u.uid){return F.setDoc(F.doc(db,'notes',u.uid+'_'+p.uid+'_share_'+p.__id),{to:p.uid,from:u.uid,fromHandle:rd('femo-handle-v1','')||'member',kind:'share',post:p.__id,ts:Date.now()}).catch(function(){});}});}).catch(function(){loadCounts(p);});return;}
- if(a==='cm'){var panel=card.querySelector('.tlCm');var open=panel.style.display==='block';panel.style.display=open?'none':'block';if(!open)cmLoad(p,panel);return;}
+ if(a==='cm'){var panel=card.querySelector('.tlCm');var open=panel.style.display==='block';panel.style.display=open?'none':'block';
+  if(!open){cmLoad(p,panel);try{tlCmWatch(p,panel);}catch(e){}}else{try{if(tlCmSub[p.__id]){tlCmSub[p.__id]();delete tlCmSub[p.__id];}}catch(e){}}
+  var fb0=$('xTlF');if(open&&fb0&&fb0._dirty){fb0._dirty=0;setTimeout(function(){renderFeed();},30);}
+  return;}
  if(b.parentNode&&b.parentNode.classList.contains('ci')){if(!u)return;var inp=card.querySelector('.ci input'),ce=card.querySelector('.ce'),t=(inp.value||'').trim();if(!t)return;if(t.length>300)t=t.slice(0,300);ce.textContent='';var h=rd('femo-handle-v1','')||'member';
   if(pnl._ce){var eid=pnl._ce;fbq(function(F,db){return F.updateDoc(F.doc(db,'posts',p.__id,'comments',eid),{text:t,edited:true});}).then(function(){inp.value='';pnl._ce=null;cmLoad(p,pnl);}).catch(function(){ce.textContent='Not saved. The server did not allow it.';});return;}
   var rp=pnl._rp;
@@ -1251,12 +1255,48 @@ function tlPtrInit(){
   if(y>10&&e.cancelable)e.preventDefault();
   dy=Math.min(84,y*0.5);ind.style.height=dy+'px';ind.classList.toggle('rdy',dy>=52);},{passive:false});
  var end=function(){if(!pull)return;pull=false;
-  if(dy>=52&&!busy){busy=true;dy=0;ind.classList.add('lod');ind.classList.remove('rdy');ind.style.height='40px';try{loadFeed();}catch(x){}
-   setTimeout(function(){ind.classList.remove('lod');ind.style.height='0px';busy=false;},1000);}
+  if(dy>=52&&!busy){busy=true;dy=0;ind.classList.add('lod');ind.classList.remove('rdy');ind.style.height='40px';
+   var fin=function(){ind.classList.remove('lod');ind.style.height='0px';busy=false;};
+   try{tlRefresh(fin);}catch(x){fin();}
+   setTimeout(fin,5000);}
   else{dy=0;ind.style.height='0px';}};
  tl.addEventListener('touchend',end);
  tl.addEventListener('touchcancel',function(){pull=false;dy=0;ind.classList.remove('rdy','lod');ind.style.height='0px';busy=false;});
 }
+function tlRefresh(done){
+ var fin=function(){try{if(done)done();}catch(e){}};
+ try{loadFeed();}catch(e){}
+ var box=$('xTlF');
+ if(box){[].forEach.call(box.querySelectorAll('.tlP'),function(card){var p=card._p,panel=card.querySelector('.tlCm');if(p&&panel&&panel.style.display==='block'){try{cmLoad(p,panel);}catch(e){}}});}
+ try{if(typeof load==='function')load();}catch(e){}
+ setTimeout(fin,1200);
+}
+var tlLiveQ=null,tlCmSub={},tlLiveState=0;
+function tlLiveStop(){if(tlLiveQ){try{tlLiveQ();}catch(e){}tlLiveQ=null;}for(var k in tlCmSub){try{tlCmSub[k]();}catch(e){}delete tlCmSub[k];}tlLiveState=0;}
+function tlLiveStart(){
+ if(tlLiveState||!Z.fb)return;tlLiveState=1;
+ try{fbq(function(F,db){
+  var q=F.query(F.collection(db,'posts'),F.orderBy('ts','desc'),F.limit(20));
+  tlLiveQ=F.onSnapshot(q,function(sn){var a=[];sn.forEach(function(d){var x=d.data()||{};x.__id=d.id;a.push(x);});a.sort(function(x,y){return (y.ts||0)-(x.ts||0);});FEED=mergeFeed(a,true);renderFeed();feedCache(FEED);},function(){});
+ }).catch(function(){tlLiveState=0;});}catch(e){tlLiveState=0;}
+}
+function tlCmWatch(p,panel){
+ if(!p||!p.__id||tlCmSub[p.__id])return;
+ try{fbq(function(F,db){var q=F.query(F.collection(db,'posts',p.__id,'comments'),F.limit(80));
+  tlCmSub[p.__id]=F.onSnapshot(q,function(sn){var a=r2(sn);a.sort(function(x,y){return (x.ts||0)-(y.ts||0);});
+   var old={};(p._cm||[]).forEach(function(c){old[c.__id]=c._lk;});a.forEach(function(c){if(old[c.__id])c._lk=old[c.__id];});
+   p._cm=a;paintRow(p);if(panel&&panel.style.display==='block'){try{cmDraw(p,panel);}catch(e){}}},function(){});
+ }).catch(function(){});}catch(e){}
+}
+setInterval(function(){
+ try{
+  var on=tl&&tl.style.display==='block'&&!document.hidden;
+  if(on){tlLiveStart();
+   var box=$('xTlF');
+   if(box)[].forEach.call(box.querySelectorAll('.tlP'),function(card){var p=card._p,panel=card.querySelector('.tlCm');if(p&&panel&&panel.style.display==='block')tlCmWatch(p,panel);});
+  } else tlLiveStop();
+ }catch(e){}
+},1500);
 tlKbInit();tlPtrInit();
 var tlLastUS=0,tlPin={id:null,top:0};
 tl.addEventListener('touchstart',function(){tlLastUS=Date.now();},{passive:true});
@@ -1502,10 +1542,10 @@ var SK='femo-notes-seen-v1';
 var LIST=[],ERR='';
 function seen(){try{return JSON.parse(localStorage.getItem(SK))||0;}catch(e){return 0;}}
 function paintBadge2(){window.__bzNotes=LIST.filter(function(n){return (n.ts||0)>seen();}).length;try{if(window.__bzPaintBadge)window.__bzPaintBadge();}catch(e){}}
-function load(){var u=me();if(!u||!Z.fb)return;Z.fb().then(function(FB){var F=FB.F;return F.getDocs(F.query(F.collection(FB.db,'notes'),F.where('to','==',u.uid),F.orderBy('ts','desc'),F.limit(30)));}).then(function(sn){LIST=[];sn.forEach(function(d){var x=d.data();if(x){x.__id=d.id;LIST.push(x);}});ERR='';paintBadge2();try{if(window.__bzPaintAlerts)window.__bzPaintAlerts();}catch(e){}}).catch(function(){if(!LIST.length)ERR='x';});}
+function load(){var u=me();if(!u||!Z.fb)return;Z.fb().then(function(FB){var F=FB.F;return F.getDocs(F.query(F.collection(FB.db,'notes'),F.where('to','==',u.uid),F.limit(30)));}).then(function(sn){LIST=[];sn.forEach(function(d){var x=d.data();if(x){x.__id=d.id;LIST.push(x);}});LIST.sort(function(a,b){return (b.ts||0)-(a.ts||0);});ERR='';paintBadge2();try{if(window.__bzPaintAlerts)window.__bzPaintAlerts();}catch(e){}}).catch(function(){if(!LIST.length)ERR='x';});}
 window.__bzNotesList=function(){return LIST;};
 window.__bzNotesHtml=function(){
- if(!LIST.length)return ERR?'<h4>TIMELINE</h4><div class="xnote">Timeline alerts need the new server rules.</div>':'';
+ if(!LIST.length)return ERR?'<h4>TIMELINE</h4><div class="xnote">Alerts could not load. Pull the timeline down to try again.</div>':'';
  return '<h4>TIMELINE</h4>'+LIST.slice(0,20).map(function(n){
   var w=n.kind==='like'?'liked your post':n.kind==='reply'?'replied to your comment':n.kind==='clike'?'liked your comment':n.kind==='pcomment'?'commented on your project':n.kind==='comment'?'commented on your post':'shared your post';
   return '<div class="rw"><span class="lt">'+(window.__bzRobotImg?window.__bzRobotImg(n.fromHandle||'?',26,''):esc((n.fromHandle||'?').charAt(0).toUpperCase()))+'</span><b dir="ltr">'+(window.__bzDN&&n.fromHandle?window.__bzDN(n.fromHandle):esc(n.fromHandle))+' <span style="color:#8fa0c8;font-weight:normal">'+w+'</span></b><span style="color:#5d6a8c;font-size:11px;flex:none">'+ago(n.ts)+'</span></div>';
