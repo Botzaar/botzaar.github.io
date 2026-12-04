@@ -2,7 +2,7 @@
 (function(){
 var UA=navigator.userAgent||'';
 var TESTNET=/[?&]pinet=test\b/.test(location.search)||(function(){try{var ao='';try{ao=location.ancestorOrigins&&location.ancestorOrigins[0]||'';}catch(e2){}function hn(u){if(!u)return '';try{return new URL(u).hostname;}catch(e3){return '';}}return hn(ao)==='sandbox.minepi.com'||hn(document.referrer)==='sandbox.minepi.com';}catch(e){return false;}})();
-var isPi=/PiBrowser/i.test(UA)||/[?&]pi=1\b/.test(location.search)||TESTNET;
+var isPi=/PiBrowser/i.test(UA)||/[?&]pi=1\b/.test(location.search)||/[?&]pimode=1\b/.test(location.search)||TESTNET;
 if(!isPi)return;
 var API=(window.BZ_PI_API||'https://botzaar-pi.femotest1.workers.dev').replace(/\/+$/,'');
 var PLAN={amount:1,memo:'Botzaar subscription, 30 days',days:30};
@@ -111,6 +111,8 @@ wall.innerHTML='<b>Subscribe to open your live office</b><p>The live office and 
 /* ---- Continue with Pi on the first screen ---- */
 function piLogin(set){
 set('Signing in with Pi...');
+var _pd=false;
+var _pt=setTimeout(function(){if(_pd)return;_pd=true;set('Pi sign-in is taking too long. Tap to try again, or sign in with your email below.',1);var _b=document.getElementById('piGo');if(_b)_b.disabled=false;},20000);
 var go=S.token?Promise.resolve():auth();
 return go.then(function(){
 if(!S.token)throw new Error('pi');
@@ -125,7 +127,7 @@ throw e;});});
 }).then(function(){try{localStorage.setItem('femo-pi-v1','1');}catch(e2){}
  try{return window.__bz.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;if(!u)return;
   return F.setDoc(F.doc(FB.db,'publicProfiles',u.uid),{pi:1},{merge:true}).catch(function(){});});}catch(e3){}
-}).then(function(){set('');}).catch(function(){set('Pi sign-in did not work. Tap to try again, or use email below.',1);});
+}).then(function(){_pd=true;clearTimeout(_pt);set('');}).catch(function(){_pd=true;clearTimeout(_pt);set('Pi sign-in did not work. Tap to try again, or use email below.',1);});
 }
 function mountGate(){
 var e=$('xAe');if(!e||e.__pi||!e.parentNode)return;

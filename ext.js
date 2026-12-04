@@ -15,7 +15,7 @@
  +'#bzDlgB button.ok{border-color:#5fd0c4;background:#5fd0c4;color:#04231f;font-weight:bold}'
  +'#bzDlgB button.ok.dg{border-color:#ff5f5f;background:#ff5f5f;color:#2a0505}'
  +'#bzToast{position:fixed;left:50%;transform:translate(-50%,6px);bottom:88px;z-index:410;max-width:332px;width:calc(100% - 28px);box-sizing:border-box;background:#101826;border:1px solid #24334d;border-left:3px solid #5fd0c4;border-radius:13px;padding:12px 14px;color:#eaf1ff;font-family:inherit;font-size:13.5px;line-height:1.4;box-shadow:0 12px 34px rgba(0,0,0,.5);opacity:0;transition:opacity .15s,transform .15s;pointer-events:none}'
- +'#bzToast.on{opacity:1;transform:translate(-50%,0)}'+'#xbar button[data-t="hq"],#xbar button[data-t="hq"].on{color:#e9b949!important}';
+ +'#bzToast.on{opacity:1;transform:translate(-50%,0)}'+'#xbar button[data-t="hq"].on{color:#e9b949!important}';
  var st=document.createElement('style');st.id='bzDlgCSS';st.textContent=css;document.head.appendChild(st);
  var ov=null;
  function close(){if(!ov)return;var o=ov;ov=null;o.classList.remove('on');setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);},150);}
@@ -625,7 +625,7 @@ try{
  if(_pb){
   /* Inside Pi Browser the Google buttons used to be removed, which locked out members whose
      account was created with Google. Keep them: Google stays available, and Pi is added next to it. */
-  t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with your email or Google.';
+  t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with Pi, or with your email or Google.';
   var _a1=document.getElementById('xAg1'),_a2=document.getElementById('xAg2');
   if(_a1)_a1.style.display='';
   if(_a2)_a2.style.display='none';
@@ -1172,7 +1172,10 @@ tl.addEventListener('click',function(e){
  if(a==='cx'){pnl._rp=null;pnl._ce=null;pnl.querySelector('.ci input').value='';cmDraw(p,pnl);return;}
  if(a==='cd'){var cid3=b.getAttribute('data-c');__bzConfirm('Delete this comment?','Delete',function(){fbq(function(F,db){return F.deleteDoc(F.doc(db,'posts',p.__id,'comments',cid3)).then(function(){var who=cid3.split('_')[0];if(who&&p.uid&&who!==p.uid){return F.deleteDoc(F.doc(db,'notes',who+'_'+p.uid+'_comment_'+p.__id)).catch(function(){});}});}).then(function(){cmLoad(p,pnl);}).catch(function(){__bzToast('Not deleted. The server did not allow it.');});});return;}
  if(a==='lk'){if(!u)return;var was=(p._lk||[]).some(function(x){return x.__id===u.uid;});p._lk=was?(p._lk||[]).filter(function(x){return x.__id!==u.uid;}):(p._lk||[]).concat([{__id:u.uid}]);paintRow(p);fbq(function(F,db){var ref=F.doc(db,'posts',p.__id,'likes',u.uid);var own=p.uid===u.uid,nref=F.doc(db,'notes',u.uid+'_'+p.uid+'_like_'+p.__id);if(was){return F.deleteDoc(ref).then(function(){if(!own)return F.deleteDoc(nref).catch(function(){});});}return F.setDoc(ref,{ts:Date.now()}).then(function(){if(!own)return F.setDoc(nref,{to:p.uid,from:u.uid,fromHandle:rd('femo-handle-v1','')||'member',kind:'like',post:p.__id,ts:Date.now()}).catch(function(){});});}).catch(function(){loadCounts(p);});return;}
- if(a==='sh'){if(!u)return;var had=(p._sh||[]).some(function(x){return x.__id===u.uid;});if(had)return;p._sh=(p._sh||[]).concat([{__id:u.uid}]);paintRow(p);fbq(function(F,db){return F.setDoc(F.doc(db,'posts',p.__id,'shares',u.uid),{ts:Date.now()}).then(function(){if(p.uid!==u.uid){return F.setDoc(F.doc(db,'notes',u.uid+'_'+p.uid+'_share_'+p.__id),{to:p.uid,from:u.uid,fromHandle:rd('femo-handle-v1','')||'member',kind:'share',post:p.__id,ts:Date.now()}).catch(function(){});}});}).catch(function(){loadCounts(p);});return;}
+ if(a==='sh'){if(!u)return;var bzs=row(p,'sh'),bztx=((p.body||p.title||'').toString().slice(0,200)+' https://botzaar.github.io/').trim();
+try{if(navigator.share){navigator.share({title:'Botzaar',text:bztx}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(bztx).catch(function(){});}}catch(x){}
+if(bzs){var bzsp=bzs.querySelector('span');if(bzsp){var bzold=bzsp.textContent;bzsp.textContent='\u2713';setTimeout(function(){bzsp.textContent=bzold;},1500);}}
+var had=(p._sh||[]).some(function(x){return x.__id===u.uid;});if(had)return;p._sh=(p._sh||[]).concat([{__id:u.uid}]);paintRow(p);fbq(function(F,db){return F.setDoc(F.doc(db,'posts',p.__id,'shares',u.uid),{ts:Date.now()}).then(function(){if(p.uid!==u.uid){return F.setDoc(F.doc(db,'notes',u.uid+'_'+p.uid+'_share_'+p.__id),{to:p.uid,from:u.uid,fromHandle:rd('femo-handle-v1','')||'member',kind:'share',post:p.__id,ts:Date.now()}).catch(function(){});}});}).catch(function(){loadCounts(p);});return;}
  if(a==='cm'){var panel=card.querySelector('.tlCm');var open=panel.style.display==='block';panel.style.display=open?'none':'block';if(!open)cmLoad(p,panel);return;}
  if(b.parentNode&&b.parentNode.classList.contains('ci')){if(!u)return;var inp=card.querySelector('.ci input'),ce=card.querySelector('.ce'),t=(inp.value||'').trim();if(!t)return;if(t.length>300)t=t.slice(0,300);ce.textContent='';var h=rd('femo-handle-v1','')||'member';
   if(pnl._ce){var eid=pnl._ce;fbq(function(F,db){return F.updateDoc(F.doc(db,'posts',p.__id,'comments',eid),{text:t,edited:true});}).then(function(){inp.value='';pnl._ce=null;cmLoad(p,pnl);}).catch(function(){ce.textContent='Not saved. The server did not allow it.';});return;}
@@ -1273,7 +1276,7 @@ function renderSearchNow(){
  var h=$('xTlSH');
  if(!srchPpl.length&&!srchPrj.length&&!srchRes.length){
   box.innerHTML='<div class="tlE">Nothing found for &quot;'+esc(srchQ)+'&quot;.</div>';
-  if(h){h.style.display='block';h.textContent='Nothing found for "'+srchQ+'".';}
+  if(h){h.style.display='none';h.textContent='';}
   return;}
  var out='';
  if(srchPpl.length){out+='<div class="tlSec">PEOPLE</div>';srchPpl.forEach(function(x){out+=pplRow(x);});}
@@ -2073,12 +2076,13 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 /* v91: username sits exactly on the avatar axis; the badge hangs to its right without moving it. */
 (function(){var st=document.createElement('style');st.id='bzPf91';st.textContent='#xNm{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;justify-items:center!important;padding-left:0!important;padding-right:0!important;column-gap:0!important;direction:ltr!important}'+
 '#xNm>.nmx{grid-column:2;grid-row:1;justify-self:center}'+
-'#xNm>.bzW,#xNm>.ceoB{grid-column:3;grid-row:1;justify-self:start;position:static!important;margin:0 0 0 8px!important;font-size:8px!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;letter-spacing:.5px!important;vertical-align:middle!important;line-height:1!important}'+
+'#xNm>.bzW{grid-column:3;grid-row:1;justify-self:start;position:static!important;margin:0 0 0 8px!important;font-size:8px!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;letter-spacing:.5px!important;vertical-align:middle!important;line-height:1!important}'+
+'#xNm>.ceoB{grid-column:3;grid-row:1;justify-self:start;position:static!important;margin:0 0 0 8px!important;font-size:7px!important;padding:1px 4px!important;border:0!important;background:#d4af37!important;color:#141005!important;border-radius:2px!important;letter-spacing:0!important;vertical-align:middle!important;line-height:1!important;white-space:nowrap!important;display:inline-block!important}'+
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
 (function(){window.__bzBuild='158';
-function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
+function v(){var e=document.getElementById('ver');if(!e)return;var bzS=document.querySelector('script[src*="ext.js"]'),bzM=bzS?String(bzS.src).match(/v=(\d+)/):null,bzB=bzM?bzM[1]:'?';var t='Botzaar v0.7 \u00b7 build '+bzB;if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
 /* v92: the BOTZAAR badge is one notch smaller everywhere, in every language. */
@@ -2434,3 +2438,7 @@ document.head.appendChild(st);})();
 '#xPv .nm2>.nmx2>.bzW span{font-size:9px!important}'+
 '#xPv .nm2>.nmx2>.bzW svg{height:10px!important}';
 document.head.appendChild(st);})();
+
+
+/* v234: the own-profile avatar was tucked under the fixed header, so its top was cut off. Give it room. */
+(function(){try{var st=document.createElement('style');st.id='bzProfTop';st.textContent='#xHead{margin-top:14px!important}';document.head.appendChild(st);}catch(e){}})();
