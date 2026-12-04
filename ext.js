@@ -623,12 +623,13 @@ try{
   });
  }
  if(_pb){
-  t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with your email.';
+  /* Inside Pi Browser the Google buttons used to be removed, which locked out members whose
+     account was created with Google. Keep them: Google stays available, and Pi is added next to it. */
+  t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with your email or Google.';
   var _a1=document.getElementById('xAg1'),_a2=document.getElementById('xAg2');
-  if(_a1&&_a1.parentNode)_a1.parentNode.removeChild(_a1);
-  if(_a2&&_a2.parentNode)_a2.parentNode.removeChild(_a2);
-  var _orr=au.querySelector('.or');if(_orr&&_orr.parentNode)_orr.parentNode.removeChild(_orr);
-  var _gb=document.getElementById('gBtn');if(_gb)_gb.style.display='none';
+  if(_a1)_a1.style.display='';
+  if(_a2)_a2.style.display='none';
+  var _orr=au.querySelector('.or');if(_orr)_orr.style.display='';
   var _go=document.getElementById('xAgo');if(_go){_go.textContent='Sign in';_go.className='b w';}
 
  }
