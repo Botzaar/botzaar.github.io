@@ -122,6 +122,9 @@ return A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e
 var c=e&&e.code||'';
 if(/invalid-credential|user-not-found|wrong-password/.test(c))return A.createUserWithEmailAndPassword(FB.auth,j.email,j.password);
 throw e;});});
+}).then(function(){try{localStorage.setItem('femo-pi-v1','1');}catch(e2){}
+ try{return window.__bz.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;if(!u)return;
+  return F.setDoc(F.doc(FB.db,'publicProfiles',u.uid),{pi:1},{merge:true}).catch(function(){});});}catch(e3){}
 }).then(function(){set('');}).catch(function(){set('Pi sign-in did not work. Tap to try again, or use email below.',1);});
 }
 function mountGate(){
