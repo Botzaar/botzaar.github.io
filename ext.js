@@ -2532,9 +2532,10 @@ document.head.appendChild(st);})();
   },true);
 })();
 
-/* v285: the Settings Pi block is painted from the member's own record on every open, so the link and the switch always match the account, not this device. */
+/* v286: the Settings Pi block is painted from the member's own record, and the switch writes the choice back to that record, so the link and the badge match the account on every device. */
 (function(){
   var own=null,at=0,busy=false;
+  function msg(t,err){var m=document.getElementById('bzPiMsg');if(!m)return;m.textContent=t||'';m.style.color=err?'#ff8c8c':'#7ee2a8';}
   function apply(){
     var st=document.getElementById('bzPiState'),sw=document.getElementById('bzPiSw'),L=document.getElementById('bzPiLink');
     if(!st||!sw||!L||!own)return;
@@ -2559,13 +2560,34 @@ document.head.appendChild(st);})();
       });
     }).catch(function(){busy=false;at=0;});
   }
+  function toggle(){
+    if(!own||!own.uid)return;
+    var on=!own.badge;
+    own.badge=on;apply();
+    msg(on?'Saving...':'Saving...');
+    window.__bz.fb().then(function(FB){
+      var cu=FB.auth&&FB.auth.currentUser;if(!cu)throw new Error('signed out');
+      var patch={piUid:own.uid,piUser:own.user,piAt:Date.now(),piBadge:!!on};
+      return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),patch,{merge:true}).then(function(){
+        msg(on?'Badge is on.':'Badge is off.');
+        try{if(window.__bzPiForget)window.__bzPiForget();}catch(e){}
+        pull();
+      },function(e){
+        own.badge=!on;apply();
+        msg('Could not save the badge choice ('+((e&&e.code)||'error')+').',1);
+      });
+    }).catch(function(e){own.badge=!on;apply();msg('Could not save the badge choice ('+((e&&e.code)||e&&e.message||'error')+').',1);});
+  }
   setInterval(function(){
     if(!own){pull();return;}
     if(Date.now()-at>20000){pull();return;}
     apply();
   },1500);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)pull();});
-  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#bzPiSw'):null;if(t)setTimeout(pull,700);},true);
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('#bzPiSw'):null;
+    if(t){setTimeout(function(){if(own)toggle();},0);}
+  },true);
   pull();
 })();
 
