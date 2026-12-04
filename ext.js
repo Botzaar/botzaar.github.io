@@ -1,3 +1,8 @@
+/* v344: one writer for text the language engine should translate. It writes the English
+   original only when the value changes, then translates the node at once, so no timer can
+   paint English over a translation. */
+window.__bzSetT=function(el,en){if(!el)return;if(el.__bzSrc===en)return;el.__bzSrc=en;el.textContent=en;try{if(window.__bzTrNode)window.__bzTrNode(el);}catch(e){}};
+window.__T=function(el,en){window.__bzSetT(el,en);};
 /* In-app dialogs: replace every native confirm/alert/prompt with an app-styled card */
 (function(){
  if(window.__bzAsk)return;
@@ -366,7 +371,7 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
 /* v319: a Link Pi button inside the account, so Pi can be attached while signed in. */
 (function(){try{
  var Z=window.__bz;if(!Z)return;
- function msg(t,e){var m=document.getElementById('xPiM');if(!m)return;m.textContent=t||'';m.style.color=e?'#ff9c9c':'#7ee2a8';}
+ function msg(t,e){var m=document.getElementById('xPiM');if(!m)return;window.__bzSetT(m,t||'');m.style.color=e?'#ff9c9c':'#7ee2a8';}
  function hasPi(){return typeof window.Pi!=='undefined';}
  function piLinked(u){try{return !!(u&&u.providerData&&u.providerData.some(function(p){return /pi\.botzaar\.invalid$/i.test(String((p&&p.email)||''));}));}catch(e){return false;}}
  function mount(){
@@ -393,9 +398,9 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
    .then(function(r){clearTimeout(_t);var j=r.j||{};
     if(!r.ok||!j.email||!j.password){msg('The Pi server did not answer with a login. Try again in a moment.',1);b.disabled=false;return;}
     return Z.fb().then(function(FB){var A=FB.A,cur=FB.auth.currentUser;
-     return cur.linkWithCredential(A.EmailAuthProvider.credential(j.email,j.password)).then(function(){msg('Pi is now linked to this account.',0);b.textContent='Pi is linked';b.disabled=true;})
+     return cur.linkWithCredential(A.EmailAuthProvider.credential(j.email,j.password)).then(function(){msg('Pi is now linked to this account.',0);window.__T(b,'Pi is linked');b.disabled=true;})
       .catch(function(e){var c=(e&&e.code)||'';
-       if(/provider-already-linked/.test(c)){msg('Pi is already linked to this account.',0);b.textContent='Pi is linked';b.disabled=true;return;}
+       if(/provider-already-linked/.test(c)){msg('Pi is already linked to this account.',0);window.__T(b,'Pi is linked');b.disabled=true;return;}
        if(/credential-already-in-use|email-already-in-use/.test(c)){msg('This Pi login is already tied to a different Botzaar account. Nothing was changed here.',1);b.disabled=false;return;}
        if(/requires-recent-login/.test(c)){msg('Sign out and sign in again, then tap Link Pi.',1);b.disabled=false;return;}
        msg('Could not link Pi. Nothing was changed.',1);b.disabled=false;});});
@@ -409,9 +414,9 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
   var u=null;try{u=Z.user&&Z.user();}catch(e){}
   box.style.display=u?'block':'none';if(!u)return;
   var b=document.getElementById('xPiB');if(!b)return;
-  if(piLinked(u)){b.disabled=true;b.textContent='Pi is linked';b.style.opacity='.7';msg('Pi is already linked to this account.',0);return;}
-  if(!hasPi()){b.disabled=true;b.style.opacity='.6';b.textContent='Link Pi to this account';msg('Open Botzaar inside Pi Browser to link Pi.',0);return;}
-  b.disabled=false;b.style.opacity='';b.textContent='Link Pi to this account';
+  if(piLinked(u)){b.disabled=true;window.__T(b,'Pi is linked');b.style.opacity='.7';msg('Pi is already linked to this account.',0);return;}
+  if(!hasPi()){b.disabled=true;b.style.opacity='.6';window.__T(b,'Link Pi to this account');msg('Open Botzaar inside Pi Browser to link Pi.',0);return;}
+  b.disabled=false;b.style.opacity='';window.__T(b,'Link Pi to this account');
  }
  setInterval(function(){if(!document.hidden)paint();},1500);paint();
 }catch(e){}})();
@@ -752,7 +757,7 @@ go.onclick=function(){var em=E.value.trim(),pw=P.value;fclear();if(!em){fmsg('e'
   else{msg(err(e),'e');}});};
 var _afg=$('xAfg');if(_afg)_afg.onclick=function(e){e.preventDefault();var em=E.value.trim();if(!em){msg('Type your email above, then tap Forgot password.','e');return;}
  Z.fb().then(function(FB){return FB.A.sendPasswordResetEmail(FB.auth,em);}).then(function(){msg('If that email has an account, a reset link is on its way. Check your inbox and spam.','k');}).catch(function(e){var c=e&&e.code||'';msg(c==='auth/invalid-email'?'That email does not look right.':c==='auth/operation-not-allowed'?'Email sign-in is not turned on yet. Use Google for now.':'If that email has an account, a reset link is on its way. Check your inbox and spam.',c==='auth/invalid-email'||c==='auth/operation-not-allowed'?'e':'k');});};
-function viaG(b){return function(){if(gBtn.disabled)return;b.textContent='Opening Google...';gBtn.click();setTimeout(function(){g1.textContent='Sign in with Google';g2.textContent='Sign up with Google';},4500);};}
+function viaG(b){return function(){if(gBtn.disabled)return;window.__T(b,'Opening Google...');gBtn.click();setTimeout(function(){g1.textContent='Sign in with Google';g2.textContent='Sign up with Google';},4500);};}
 if(g1)g1.onclick=viaG(g1);if(g2)g2.onclick=viaG(g2);
 setInterval(function(){if(!g1||!g2||!gBtn)return;g1.disabled=g2.disabled=gBtn.disabled&&/Checking|Opening|No connection/.test(gBtn.textContent);if(/No connection/.test(gBtn.textContent))msg('Botzaar needs internet for the first sign-in. Connect and reload.','e');},400);
 /* verify-email notice for email accounts, in Profile */
@@ -2240,7 +2245,7 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
 (function(){window.__bzBuild='158';
-function v(){var e=document.getElementById('ver');if(!e)return;var bzS=document.querySelector('script[src*="ext.js"]'),bzM=bzS?String(bzS.src).match(/v=(\d+)/):null,bzB=bzM?bzM[1]:'?';var t='Botzaar v0.7 \u00b7 build '+bzB;if(e.textContent!==t)e.textContent=t;try{var st=document.getElementById('xSet');if(st){var f=document.getElementById('xVerF');if(!f){var sty=document.createElement('style');sty.textContent='#xSet #ver{display:none!important}#xVerF{text-align:center;color:#c9d3ee;font-size:13px;padding:22px 0 8px;opacity:.9}';document.head.appendChild(sty);f=document.createElement('div');f.id='xVerF';f.setAttribute('dir','ltr');}if(st.lastElementChild!==f)st.appendChild(f);if(f.textContent!==t)f.textContent=t;}}catch(x){}}
+function v(){var e=document.getElementById('ver');if(!e)return;var bzS=document.querySelector('script[src*="ext.js"]'),bzM=bzS?String(bzS.src).match(/v=(\d+)/):null,bzB=bzM?bzM[1]:'?';var t='Botzaar v0.7 \u00b7 build '+bzB;if(e.textContent!==t)e.textContent=t;try{var st=document.getElementById('xSet');if(st){var f=document.getElementById('xVerF');if(!f){var sty=document.createElement('style');sty.textContent='#xSet #ver{display:none!important}#xVerF{text-align:center;color:#7f8db0;font-size:11px;padding:0 0 10px;letter-spacing:.04em}';document.head.appendChild(sty);f=document.createElement('div');f.id='xVerF';f.setAttribute('dir','ltr');}/* v345: the build number sits at the top of Settings, where it is seen without scrolling. */if(st.children[1]!==f)st.insertBefore(f,st.children[1]||null);if(f.textContent!==t)f.textContent=t;}}catch(x){}}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
 /* v92: the BOTZAAR badge is one notch smaller everywhere, in every language. */
@@ -2782,7 +2787,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  var Z=window.__bz;if(!Z)return;
  function el(id){return document.getElementById(id);}
  function U(){var u=null;try{u=Z.user&&Z.user();}catch(e){}return u;}
- function msg(t,e){var m=el('xGLM');if(!m)return;m.textContent=t||'';m.style.color=e?'#ff9c9c':'#7ee2a8';}
+ function msg(t,e){var m=el('xGLM');if(!m)return;window.__bzSetT(m,t||'');m.style.color=e?'#ff9c9c':'#7ee2a8';}
  function provs(u){var a=[];try{(u&&u.providerData||[]).forEach(function(p){a.push(String((p&&p.providerId)||''));});}catch(e){}return a;}
  function build(){
   var set=el('xSet');if(!set)return false;
@@ -2804,22 +2809,22 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   b.onclick=function(){
    var u=U();if(!u){msg('Sign in first.',1);return;}
    if(b.disabled)return;
-   if(!b.__armed){b.__armed=true;el('xGC').style.display='block';b.textContent='Link anyway';return;}
-   b.__busy=true;b.disabled=true;b.textContent='Opening Google...';el('xGC').style.display='none';msg('',0);
+   if(!b.__armed){b.__armed=true;el('xGC').style.display='block';window.__T(b,'Link anyway');return;}
+   b.__busy=true;b.disabled=true;window.__T(b,'Opening Google...');el('xGC').style.display='none';msg('',0);
    Z.fb().then(function(FB){
     var A=FB.A;
     return A.linkWithPopup(FB.auth.currentUser,new A.GoogleAuthProvider()).then(function(){
-     b.__busy=false;b.__armed=false;b.textContent='Google is linked';b.style.opacity='.7';b.disabled=true;
+     b.__busy=false;b.__armed=false;window.__T(b,'Google is linked');b.style.opacity='.7';b.disabled=true;
      msg('Google is now linked to this account.',0);paint();
     }).catch(function(e){
-     var k=String((e&&e.code)||'');b.__busy=false;b.__armed=false;b.disabled=false;b.style.opacity='';b.textContent='Link Google to this account';
+     var k=String((e&&e.code)||'');b.__busy=false;b.__armed=false;b.disabled=false;b.style.opacity='';window.__T(b,'Link Google to this account');
      if(/provider-already-linked/.test(k)){msg('Google is already linked to this account.',0);paint();return;}
      if(/credential-already-in-use|email-already-in-use/.test(k)){msg('That Google account is already tied to a different Botzaar account. Nothing was changed here.',1);return;}
      if(/requires-recent-login/.test(k)){msg('Sign out and sign in again, then tap Link Google.',1);return;}
      if(/popup-blocked|operation-not-supported|popup-closed-by-user|cancelled-popup-request|unauthorized-domain|invalid-api-key/.test(k)){msg('Google did not open here ('+(k.replace('auth/','')||'blocked')+'). Open Botzaar in Safari and link Google there.',1);return;}
      msg('Could not link Google ('+(k.replace('auth/','')||'error')+'). Nothing was changed.',1);
     });
-   }).catch(function(){b.__busy=false;b.__armed=false;b.disabled=false;b.textContent='Link Google to this account';msg('Could not reach the server.',1);});
+   }).catch(function(){b.__busy=false;b.__armed=false;b.disabled=false;window.__T(b,'Link Google to this account');msg('Could not reach the server.',1);});
   };
   return true;
  }
@@ -2831,11 +2836,11 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  function paint(){
   var b=el('xGB');if(!b)return;
   var u=U();
-  if(!u){b.disabled=true;b.textContent='Sign in to link Google';return;}
+  if(!u){b.disabled=true;window.__T(b,'Sign in to link Google');return;}
   if(b.__busy)return;
-  if(provs(u).indexOf('google.com')>=0){if(b.textContent!=='Google is linked')b.textContent='Google is linked';if(b.style.opacity!=='.7')b.style.opacity='.7';b.disabled=true;var c=el('xGC');if(c)c.style.display='none';return;}
+  if(provs(u).indexOf('google.com')>=0){window.__T(b,'Google is linked');if(b.style.opacity!=='.7')b.style.opacity='.7';b.disabled=true;var c=el('xGC');if(c)c.style.display='none';return;}
   b.disabled=false;b.style.opacity='';
-  if(!b.__armed)b.textContent='Link Google to this account';
+  if(!b.__armed)window.__T(b,'Link Google to this account');
  }
  setInterval(function(){if(!build())return;move();paint();},1200);build();move();paint();
 }catch(e){}})();
@@ -2847,8 +2852,8 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   e.stopImmediatePropagation();e.preventDefault();
   var c=document.getElementById('xPiC');
   if(!c){c=document.createElement('div');c.id='xPiC';c.style.cssText='margin-top:8px;font-size:12px;color:#ffd479';b.parentNode.insertBefore(c,b.nextSibling);}
-  if(!b.__arm){b.__arm=true;c.textContent="This can't be undone. Tap again to link Pi.";b.textContent='Link anyway';
-   setTimeout(function(){if(b.__arm&&!b.disabled){b.__arm=false;c.textContent='';b.textContent='Link Pi to this account';}},8000);return;}
+  if(!b.__arm){b.__arm=true;window.__T(c,"This can't be undone. Tap again to link Pi.");window.__T(b,'Link anyway');
+   setTimeout(function(){if(b.__arm&&!b.disabled){b.__arm=false;c.textContent='';window.__T(b,'Link Pi to this account');}},8000);return;}
   b.__arm=false;c.textContent='';b.__ok=true;b.click();
  },true);
 }catch(e){}})();
@@ -3003,14 +3008,13 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var sec=document.getElementById('xLinkSec');
   var sw=document.getElementById('bzPiSw');
   if(sec&&sw){
-   var row=sw.closest?sw.closest('.row'):null,card=sw.closest?sw.closest('.card'):null;
-   if(row&&row.parentNode!==sec){var host=document.getElementById('xPiHost');if(host&&host.parentNode)host.parentNode.insertBefore(row,host.nextSibling);else sec.appendChild(row);}
+   var card=sw.closest?sw.closest('.card'):null,row=sw.closest?sw.closest('.row'):null;
+   /* v346: the old badge row stays inside the hidden PI NETWORK card. Moving it into the Pi card
+      left two "Show Pi badge" rows on screen next to the one the Pi card builds for itself. */
+   if(row)row.style.display='none';
    if(card)card.style.display='none';
    var cap=card&&card.previousElementSibling;if(cap&&/PI NETWORK/i.test(cap.textContent||''))cap.style.display='none';
    var m=document.getElementById('bzPiMsg');if(m)m.style.display='none';
-   var stt=document.getElementById('bzPiState');
-   var lm=document.getElementById('xGLM');
-   if(stt&&lm&&!lm.textContent){var v=(stt.textContent||'').trim();if(v&&!/not linked/i.test(v))lm.textContent='Pi account '+v+' is linked to this account.';}
   }
   var pb=(/PiBrowser/i.test(navigator.userAgent||''))||(/[?&]pimode=1/.test(location.search));
   if(!pb){
@@ -3058,7 +3062,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var state=document.getElementById('bzPiState');
   var linked=!!(state&&/@/.test(state.textContent||''));
   var pb=document.getElementById('xPiB');
-  if(pb&&linked&&!pb.disabled){if(pb.textContent!=='Pi is linked')pb.textContent='Pi is linked';pb.style.opacity='.7';pb.disabled=true;}
+  if(pb&&linked&&!pb.disabled){window.__T(pb,'Pi is linked');pb.style.opacity='.7';pb.disabled=true;}
  }
  setInterval(tick,1000);tick();
 }catch(e){}})();
@@ -3109,26 +3113,11 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  function tick(){
   var piHost=document.getElementById('xPiHost'),gHost=document.getElementById('xGLink');
   card(piHost);card(gHost);
-  var st=document.getElementById('bzPiState');
-  var piUser=st?String(st.textContent||'').trim():'';
-  var piLinked=!!piUser&&!/not linked/i.test(piUser);
-  var piBox=document.getElementById('xPiLink');
-  if(piBox){
-   var intro=piBox.querySelector('div');
-   if(intro&&intro.id!=='xPiM'){if(!intro.getAttribute('data-bztxt'))intro.setAttribute('data-bztxt',intro.textContent||'');intro.textContent=piLinked?('Pi linked: '+piUser):(intro.getAttribute('data-bztxt')||PI_TEXT);}
-   var pib=document.getElementById('xPiB');
-   if(pib)pib.style.display=piLinked?'none':'';
-   var m=document.getElementById('xGLM');
-   if(m&&m.parentNode!==piBox)piBox.appendChild(m);
-  }
-  var u=null;try{u=Z.user&&Z.user();}catch(e){}
-  var gLinked=false,gMail='';
-  try{gLinked=!!(u&&(u.providerData||[]).some(function(p){return p&&p.providerId==='google.com';}));gMail=(u&&u.email)||'';}catch(e){}
   var gb=document.getElementById('xGB');
   if(gb){
-   var gIntro=gb.parentNode&&gb.parentNode.querySelector('div');
-   if(gIntro&&!gIntro.getAttribute('data-bztxt'))gIntro.setAttribute('data-bztxt',gIntro.textContent||'');
-   if(gIntro)gIntro.textContent=gLinked?('Google linked: '+gMail):(gIntro.getAttribute('data-bztxt')||G_TEXT);
+   var u=null;try{u=Z.user&&Z.user();}catch(e){}
+   var gLinked=false;
+   try{gLinked=!!(u&&(u.providerData||[]).some(function(p){return p&&p.providerId==='google.com';}));}catch(e){}
    if(gLinked)gb.style.display='none';
   }
  }
@@ -3147,17 +3136,19 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var want='<div class="bzLkT">'+title+'</div><div class="bzLkV">'+val+'</div>';
   if(el.getAttribute('data-bzset')===want)return;
   el.setAttribute('data-bzset',want);el.innerHTML=want;
+  try{if(window.__bzTrNode)window.__bzTrNode(el);}catch(e){}
  }
  function tick(){
   var piBox=document.getElementById('xPiLink');
   var pst=document.getElementById('bzPiState');
   var pu=pst?String(pst.textContent||'').trim():'';
-  var pLinked=!!pu&&!/not linked/i.test(pu);
+  /* v347: linked is decided by the value the record writes ("@username"), not by the English
+     words "not linked", so the card reads correctly in every language. */
+  var pLinked=!!pu&&pu.indexOf('@')===0;
   if(piBox&&pLinked){
    var intro=piBox.querySelector('div');
    if(intro&&intro.id!=='xPiM')setIntro(intro,'Linked with Pi account',pu.indexOf('@')===0?pu:'@'+pu);
    var pib=document.getElementById('xPiB');if(pib)pib.style.display='none';
-   var m=document.getElementById('xGLM');if(m)m.style.display='none';
   }
   var gHost=document.getElementById('xGLink');
   var u=null;try{u=Z.user&&Z.user();}catch(e){}

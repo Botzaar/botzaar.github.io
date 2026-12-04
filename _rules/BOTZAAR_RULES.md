@@ -3,7 +3,7 @@
 Read this file before changing anything in the app. Run the checklist before every push to prod.
 `_rules/` is excluded from the GitHub Pages build (Jekyll ignores `_` paths), so it is not served.
 
-Last updated: build v341, Dec 4 2026.
+Last updated: build v347, Dec 4 2026.
 
 ---
 
@@ -63,6 +63,10 @@ Run all of it on the staging build first. Report the result with every prod push
 
 ## 3. Decisions log (newest first)
 
+- **v347** The Pi linked state is read from the value the record writes ("@username"), never from the English words "not linked", so the card is right in every language.
+- **v346** One "Show Pi badge" row: the old PI NETWORK badge row stays inside the hidden card instead of being moved into the Pi card.
+- **v345** The build number sits at the top of Settings (it was at the very bottom), so a stale page is easy to spot.
+- **v344** Every string in Settings > Account Links is in all nine languages. One writer sets each text and translates it at once, so no timer repaints English over a translation (this was what made the Pi card show the old one-line text on v343). The service worker fetches with no-store, so a reload always reaches the network.
 - **v341** Sender line in the employee card (`from <sender>`), Account Links no longer flickers, Pi badge sits after the name and respects `piBadge`.
 - **v340** Office events show their sender; Account Links buttons only repaint on change.
 - **v339** Fix: follower lists crashed (helper out of scope) — blank overlay on prod for ~40 min.
