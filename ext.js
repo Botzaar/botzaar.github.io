@@ -363,6 +363,74 @@ function publish(cb){var u=user(),h=handle();if(rd(OUTK,'')==='1'||!u||!h||!Z.fb
   var _pl=rd('femo-projects-v1',[]);if(Array.isArray(_pl))d.pc=_pl.length;
   return F.setDoc(ref,d).catch(function(e){if(!('pc' in d))throw e;delete d.pc;return F.setDoc(ref,d);}).catch(function(e){if(noFig)throw e;noFig=true;delete d.fig;delete d.photo;return F.setDoc(ref,d);});}).then(function(){pubBusy=false;wr(LK,sig());if(cb)cb(true);}).catch(function(){pubBusy=false;if(cb)cb(false);});});}
 window.__bzPublish=function(){if(!pubBusy)publish();};
+/* v319: a Link Pi button inside the account, so Pi can be attached while signed in. */
+(function(){try{
+ var Z=window.__bz;if(!Z)return;
+ function msg(t,e){var m=document.getElementById('xPiM');if(!m)return;m.textContent=t||'';m.style.color=e?'#ff9c9c':'#7ee2a8';}
+ function hasPi(){return typeof window.Pi!=='undefined';}
+ function piLinked(u){try{return !!(u&&u.providerData&&u.providerData.some(function(p){return /pi\.botzaar\.invalid$/i.test(String((p&&p.email)||''));}));}catch(e){return false;}}
+ function mount(){
+  if(document.getElementById('xPiLink'))return true;
+  var host=document.getElementById('xHead');if(!host||!host.parentNode)return false;
+  var box=document.createElement('div');box.id='xPiLink';
+  box.style.cssText='display:none;margin:10px auto 0;max-width:340px;padding:10px 12px;border-radius:12px;border:1px solid #2b3560;background:#131a2c;text-align:center';
+  box.innerHTML='<div style="font-size:12px;color:#c9d3ee;line-height:1.45">Link your Pi login to this account. After that, Continue with Pi opens this account instead of a separate one.</div>'
+   +'<button id="xPiB" style="margin-top:8px;padding:10px 16px;border-radius:12px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">Link Pi to this account</button>'
+   +'<div id="xPiM" style="font-size:12px;margin-top:8px;color:#c9d3ee"></div>';
+  host.parentNode.insertBefore(box,host.nextSibling);
+  var b=document.getElementById('xPiB');
+  b.onclick=function(){
+   var u=null;try{u=Z.user&&Z.user();}catch(e){}
+   if(!u){msg('Sign in first.',1);return;}
+   if(!hasPi()){msg('Open Botzaar inside Pi Browser to link Pi.',1);return;}
+   b.disabled=true;msg('Opening Pi...',0);
+   var _t=setTimeout(function(){msg('Pi did not answer. Close Botzaar and open it again inside Pi Browser.',1);b.disabled=false;},20000);
+   new Promise(function(res){try{var t=setTimeout(res,2500);Promise.resolve(window.Pi.init({version:'2.0'})).then(function(){clearTimeout(t);res();},function(){clearTimeout(t);res();});}catch(e){res();}})
+   .then(function(){return window.Pi.authenticate(['username'],function(){});})
+   .then(function(a){var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');msg('Linking...',0);
+    return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})});})
+   .then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,j:j||{}};});})
+   .then(function(r){clearTimeout(_t);var j=r.j||{};
+    if(!r.ok||!j.email||!j.password){msg('The Pi server did not answer with a login. Try again in a moment.',1);b.disabled=false;return;}
+    return Z.fb().then(function(FB){var A=FB.A,cur=FB.auth.currentUser;
+     return cur.linkWithCredential(A.EmailAuthProvider.credential(j.email,j.password)).then(function(){msg('Pi is now linked to this account.',0);b.textContent='Pi is linked';b.disabled=true;})
+      .catch(function(e){var c=(e&&e.code)||'';
+       if(/provider-already-linked/.test(c)){msg('Pi is already linked to this account.',0);b.textContent='Pi is linked';b.disabled=true;return;}
+       if(/credential-already-in-use|email-already-in-use/.test(c)){msg('This Pi login is already tied to a different Botzaar account. Nothing was changed here.',1);b.disabled=false;return;}
+       if(/requires-recent-login/.test(c)){msg('Sign out and sign in again, then tap Link Pi.',1);b.disabled=false;return;}
+       msg('Could not link Pi. Nothing was changed.',1);b.disabled=false;});});
+   }).catch(function(e){clearTimeout(_t);var m=(e&&e.message)||'';msg(m==='notoken'?'Pi did not return a login. Open Botzaar inside Pi Browser.':'Pi did not complete. Try again inside Pi Browser.',1);b.disabled=false;});
+  };
+  return true;
+ }
+ function paint(){
+  if(!mount())return;
+  var box=document.getElementById('xPiLink');if(!box)return;
+  var u=null;try{u=Z.user&&Z.user();}catch(e){}
+  box.style.display=u?'block':'none';if(!u)return;
+  var b=document.getElementById('xPiB');if(!b)return;
+  if(piLinked(u)){b.disabled=true;b.textContent='Pi is linked';b.style.opacity='.7';msg('Pi is already linked to this account.',0);return;}
+  if(!hasPi()){b.disabled=true;b.style.opacity='.6';b.textContent='Link Pi to this account';msg('Open Botzaar inside Pi Browser to link Pi.',0);return;}
+  b.disabled=false;b.style.opacity='';b.textContent='Link Pi to this account';
+ }
+ setInterval(function(){if(!document.hidden)paint();},1500);paint();
+}catch(e){}})();
+/* v318: the Botzaar name follows the account. If this device has no name of its own,
+   take the one saved on the account. A name typed on this device always wins. */
+(function(){try{
+ function seed(){var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}if(!u||!Z.fb)return;
+  var cur={};try{cur=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{};}catch(e){}
+  if(String((cur&&cur.name)||'').trim())return;
+  if(seed.busy)return;seed.busy=1;
+  Z.fb().then(function(FB){var F=FB.F;return F.getDoc(F.doc(FB.db,'publicProfiles',u.uid));}).then(function(sn){
+   seed.busy=0;if(!sn||!sn.exists())return;var d=sn.data()||{};var nm=String(d.name||'').trim().slice(0,20);if(!nm)return;
+   var p={};try{p=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{};}catch(e){}
+   if(String((p&&p.name)||'').trim())return;p.name=nm;
+   try{localStorage.setItem('femo-profile-v1',JSON.stringify(p));}catch(e){}
+  }).catch(function(){seed.busy=0;});
+ }
+ setTimeout(seed,4000);setInterval(function(){if(!document.hidden)seed();},60000);
+}catch(e){}})();
 var c2=document.createElement('style');c2.textContent=
 '#xGate{position:fixed;inset:0;z-index:300;background:#0b0e17;display:none;overflow-y:auto;padding:70px 20px 40px;text-align:center;color:#e8ecf4}'+
 '#xGate input{width:100%;box-sizing:border-box;padding:14px 14px 14px 30px;border-radius:12px;border:1px solid #2b3560;background:#10141f;color:#fff;font-size:18px;font-family:inherit;text-align:left}'+
@@ -605,6 +673,24 @@ try{
    var tk=j.customToken||j.token||j.firebaseToken;
    var _A=(typeof FB!=='undefined'&&FB.A)?FB.A:null;
    if(j.email&&j.password&&_A&&_A.signInWithEmailAndPassword){
+    /* v318: if someone is already signed in with a real account, link the Pi login to it
+       instead of switching them into a separate Pi-only account. Nothing is deleted. */
+    var _cur=_A.auth&&_A.auth.currentUser;
+    var _real=!!(_cur&&_cur.email&&!/\.invalid$/i.test(String(_cur.email)));
+    if(_real&&_A.EmailAuthProvider&&_cur.linkWithCredential){
+     var _cred=_A.EmailAuthProvider.credential(j.email,j.password);
+     return _cur.linkWithCredential(_cred).then(function(){
+      _piM('Pi is now linked to this account.');
+      setTimeout(function(){location.reload();},1400);
+     }).catch(function(e){
+      var c=(e&&e.code)||'';
+      if(/credential-already-in-use|email-already-in-use/.test(c)){_piM('This Pi login already belongs to a different Botzaar account, so nothing was changed here. To use that account, sign out and sign in with Pi. Your account and its data are untouched.',1);return;}
+      if(/provider-already-linked/.test(c)){_piM('Pi is already linked to this account.');return;}
+      if(/requires-recent-login/.test(c)){_piM('Sign in again with your usual sign-in, then tap Pi to link it.',1);return;}
+      _piM('Could not link Pi to this account. Nothing was changed.',1);
+      try{console.warn('[bz pi link]',c,e);}catch(x){}
+     });
+    }
     return _A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e){
      var c=(e&&e.code)||'';
      if(/invalid-credential|user-not-found|wrong-password|invalid-login-credentials/.test(c))return _A.createUserWithEmailAndPassword(FB.auth,j.email,j.password);
@@ -1107,7 +1193,7 @@ var st=document.createElement('style');st.textContent=
 '.tlCN2{color:#5d6a8c;font-size:10px;text-align:center;margin-top:12px}'+'.tlSec{font-size:10px;letter-spacing:1.5px;color:#6f7da3;font-weight:bold;margin:16px 2px 6px}'+'.tlPp{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid #141416;cursor:pointer}'+'.tlPp .av{width:40px;height:40px;flex:none;border-radius:10px;overflow:hidden;background:#0e0e10;display:flex;align-items:center;justify-content:center}'+'.tlPp .tx{min-width:0;flex:1}'+'#xbar svg{width:26px!important;height:26px!important;stroke-width:2.1!important}'+'.tlPp .hd{display:flex;align-items:center;gap:8px}'+'.tlW{background:#0e0e10;border:1px solid #232c44;border-radius:16px;padding:16px;margin:0 0 16px}'+'.tlWh{display:flex;align-items:center;gap:12px}'+'.tlWa{width:40px;height:40px;border-radius:10px;background:#0b0e17;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}'+'.tlWh b{display:block;color:#fff;font-size:13px}'+'.tlWh small{color:#8fa0c8;font-size:11px}'+'.tlWb{margin-top:12px;font-size:13px;color:#c9d3ee;line-height:1.55}'+'.tlPrj .tx b{display:block;color:#fff;font-size:13px;font-weight:bold}'+'.tlPrj .tx span{color:#8fa0c8;font-size:11.5px}'+'.tlPp .hd .bzW{flex:none;min-width:0}'+'.tlPp .tx b{color:#fff;font-size:13px}'+'.tlPp .tx span{display:block;color:#8fa0c8;font-size:12px;margin-top:2px;overflow-wrap:anywhere}'+'#xTlSIn::-webkit-search-cancel-button{-webkit-appearance:none;display:none}'+'#xTlSIn::-ms-clear{display:none}'
 document.head.appendChild(st);
 var tl=document.createElement('div');tl.id='xTl';
-tl.innerHTML='<div dir="ltr" style="text-align:center"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div><div style="font-size:12px;color:#8fa0c8;text-align:center;margin:6px 0 8px">Timeline</div><div id="xTlCB" style="display:flex;align-items:flex-start;gap:8px;margin:0 0 8px"><span id="xTlCBAv" style="width:38px;height:38px;flex:none;border-radius:50%;overflow:hidden;background:#0e0e10;border:1px solid #232c44;display:flex;align-items:center;justify-content:center"></span><textarea id="xTlCBIn" rows="1" maxlength="280" placeholder="What is happening in your office?" style="flex:1;min-width:0;background:#131a2c;border:1px solid #232c44;border-radius:16px;padding:13px 16px;color:#e8ecf4;font:inherit;font-size:13px;line-height:1.35;outline:none;resize:none;overflow:hidden;display:block;height:42px;max-height:160px"></textarea></div><div style="display:flex;justify-content:flex-end;margin:0 0 16px"><button type="button" id="xTlCBP" style="padding:9px 22px;border-radius:18px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:13px;font-weight:bold;touch-action:manipulation">Publish</button></div><div id="xTlF"></div><div id="xTlSP" style="position:fixed;inset:0;z-index:133;background:#000;display:none;padding:22px 14px 100px;overflow-y:auto;color:#e8ecf4"><div class="tlCH"><b>Find</b><button type="button" id="xTlSPX">Close</button></div><div id="xTlS" style="display:flex;align-items:center;gap:8px;margin:0 0 10px;background:#131a2c;border:1px solid #232c44;border-radius:16px;padding:0 6px 0 14px"><svg viewBox="0 0 24 24" style="width:15px;height:15px;flex:none" fill="none" stroke="#8fa0c8" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="xTlSIn" type="search" autocomplete="off" placeholder="Find people, usernames, emails or posts" style="flex:1;min-width:0;background:none;border:0;outline:none;color:#e8ecf4;font:inherit;font-size:13px;height:38px;-webkit-appearance:none"><button type="button" id="xTlSX" aria-label="Clear" style="display:none;background:none;border:0;color:#8fa0c8;font-size:15px;padding:8px 10px;touch-action:manipulation">&#10005;</button></div><div id="xTlSH" style="display:none;font-size:11px;color:#8fa0c8;margin:-4px 2px 8px"></div><div id="xTlSR"></div></div><div style="text-align:center;color:#5d6a8c;font-size:10px;margin-top:14px">Private posts and projects never appear here.</div>';
+tl.innerHTML='<div dir="ltr" style="text-align:center"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div><div style="font-size:12px;color:#8fa0c8;text-align:center;margin:6px 0 8px">Timeline</div><div id="xTlCB" style="display:flex;align-items:flex-start;gap:8px;margin:0 0 8px"><span id="xTlCBAv" style="width:38px;height:38px;flex:none;border-radius:50%;overflow:hidden;background:#0e0e10;border:1px solid #232c44;display:flex;align-items:center;justify-content:center"></span><textarea id="xTlCBIn" rows="1" maxlength="280" placeholder="What is happening in your office?" style="flex:1;min-width:0;background:#131a2c;border:1px solid #232c44;border-radius:16px;padding:13px 16px;color:#e8ecf4;font:inherit;font-size:13px;line-height:1.35;outline:none;resize:none;overflow:hidden;display:block;height:42px;max-height:160px"></textarea></div><div style="display:flex;justify-content:flex-end;margin:0 0 16px"><button type="button" id="xTlCBP" style="padding:9px 22px;border-radius:18px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:13px;font-weight:bold;touch-action:manipulation">Publish</button></div><div id="xTlF"></div><div id="xTlSP" style="position:fixed;inset:0;z-index:133;background:#0b0e17;display:none;padding:22px 14px 100px;overflow-y:auto;color:#e8ecf4"><div class="tlCH"><b>Find</b><button type="button" id="xTlSPX">Close</button></div><div id="xTlS" style="display:flex;align-items:center;gap:8px;margin:0 0 10px;background:#131a2c;border:1px solid #232c44;border-radius:16px;padding:0 6px 0 14px"><svg viewBox="0 0 24 24" style="width:15px;height:15px;flex:none" fill="none" stroke="#8fa0c8" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="xTlSIn" type="search" autocomplete="off" placeholder="Find people, usernames, emails or posts" style="flex:1;min-width:0;background:none;border:0;outline:none;color:#e8ecf4;font:inherit;font-size:13px;height:38px;-webkit-appearance:none"><button type="button" id="xTlSX" aria-label="Clear" style="display:none;background:none;border:0;color:#8fa0c8;font-size:15px;padding:8px 10px;touch-action:manipulation">&#10005;</button></div><div id="xTlSH" style="display:none;font-size:11px;color:#8fa0c8;margin:-4px 2px 8px"></div><div id="xTlSR"></div></div><div style="text-align:center;color:#5d6a8c;font-size:10px;margin-top:14px">Private posts and projects never appear here.</div>';
 document.body.appendChild(tl);
 var cp=document.createElement('div');cp.id='xTlC';document.body.appendChild(cp);
 var wr=document.createElement('div');wr.id='xTlP';
@@ -1436,7 +1522,9 @@ function runSearch(q){
 }
 var sin=$('xTlSIn');
 if(sin){sin.addEventListener('input',function(){clearTimeout(srchT);var v=sin.value.trim();srchT=setTimeout(function(){runSearch(v);},300);});sin.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();clearTimeout(srchT);runSearch(sin.value.trim());sin.blur();}});}
-var sx=$('xTlSX');if(sx)sx.onclick=function(){sin.value='';clearTimeout(srchT);runSearch('');};function closeFind(){var sp=$('xTlSP');if(sp)sp.style.display='none';var i2=$('xTlSIn');if(i2)i2.value='';clearTimeout(srchT);runSearch('');}window.__tlFind=function(){var sp=$('xTlSP');if(!sp)return;sp.style.display='block';var sr0=$('xTlSR'),i2=$('xTlSIn');if(i2)i2.focus();if(sr0&&!srchQ&&i2&&!i2.value)sr0.innerHTML='<div class="tlE">Type a username, a name, an email, or any word from a post.</div>';};var spx=$('xTlSPX');if(spx)spx.onclick=function(){closeFind();};var spr=$('xTlSR');if(spr)spr.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.tlPp');if(!r)return;var u=r.getAttribute('data-u')||'',hh=r.getAttribute('data-h')||'',pid=r.getAttribute('data-p')||'';if(!hh)return;closeFind();var pv0=document.getElementById('xPv');if(pv0)pv0.style.zIndex='145';if(window.__bzOpenPv)window.__bzOpenPv(u,hh,pid?{solo:pid}:{});});
+var sx=$('xTlSX');if(sx)sx.onclick=function(){sin.value='';clearTimeout(srchT);runSearch('');};function closeFind(){var sp=$('xTlSP');if(sp)sp.style.display='none';__navMark(window.__navP===undefined||window.__navP===null?__navPrev():window.__navP);window.__navP=null;var i2=$('xTlSIn');if(i2)i2.value='';clearTimeout(srchT);runSearch('');}function __navPrev(){try{var b=document.getElementById('xbar');if(!b)return -1;for(var z=0;z<b.children.length;z++){if(b.children[z].classList&&b.children[z].classList.contains('on'))return z;}}catch(e){}return -1;}
+function __navMark(i){try{var b=document.getElementById('xbar');if(!b)return;var k=b.children;for(var z=0;z<k.length;z++){if(k[z].classList)k[z].classList.toggle('on',z===i);}}catch(e){}}
+window.__tlFind=function(){var sp=$('xTlSP');if(!sp)return;if(window.__navP===undefined||window.__navP===null)window.__navP=__navPrev();__navMark(2);sp.style.display='block';var sr0=$('xTlSR'),i2=$('xTlSIn');if(i2)i2.focus();if(sr0&&!srchQ&&i2&&!i2.value)sr0.innerHTML='<div class="tlE">Type a username, a name, an email, or any word from a post.</div>';};var spx=$('xTlSPX');if(spx)spx.onclick=function(){closeFind();};var spr=$('xTlSR');if(spr)spr.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.tlPp');if(!r)return;var u=r.getAttribute('data-u')||'',hh=r.getAttribute('data-h')||'',pid=r.getAttribute('data-p')||'';if(!hh)return;closeFind();var pv0=document.getElementById('xPv');if(pv0)pv0.style.zIndex='145';if(window.__bzOpenPv)window.__bzOpenPv(u,hh,pid?{solo:pid}:{});});
 window.__tlCompose=openSheet;
 window.__tlOpen=openTl;
 var ta=$('xTlCT');ta.addEventListener('input',function(){$('xTlCN').textContent=ta.value.length+'/280';});ta.addEventListener('focus',function(){setTimeout(function(){try{ta.scrollIntoView({block:'center'});}catch(e){}},350);});
