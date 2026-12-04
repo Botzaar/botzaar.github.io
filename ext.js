@@ -602,10 +602,10 @@ try{
      var c=(e&&e.code)||'';
      if(/invalid-credential|user-not-found|wrong-password|invalid-login-credentials/.test(c))return _A.createUserWithEmailAndPassword(FB.auth,j.email,j.password);
      throw e;
-    }).then(function(){location.reload();});
+    }).then(function(){setTimeout(function(){location.reload();},1200);});
    }
    if(tk&&_A&&_A.signInWithCustomToken){
-    return _A.signInWithCustomToken(FB.auth,tk).then(function(){location.reload();});
+    return _A.signInWithCustomToken(FB.auth,tk).then(function(){setTimeout(function(){location.reload();},1200);});
    }
    if(!r){_piM('Could not reach the Pi server. Try again in a moment.',1);return;}
    if(r.ok===false){
@@ -2532,7 +2532,7 @@ document.head.appendChild(st);})();
   },true);
 })();
 
-/* v284: the Settings Pi block is painted from the member's own record on every open, so the link and the switch always match the account, not this device. */
+/* v285: the Settings Pi block is painted from the member's own record on every open, so the link and the switch always match the account, not this device. */
 (function(){
   var own=null,at=0,busy=false;
   function apply(){
@@ -2549,16 +2549,21 @@ document.head.appendChild(st);})();
   }
   function pull(){
     if(busy)return;busy=true;
-    if(!window.__bz||!window.__bz.fb){busy=false;return;}
+    if(!window.__bz||!window.__bz.fb){busy=false;at=0;return;}
     window.__bz.fb().then(function(FB){
-      if(!FB.auth||!FB.auth.currentUser){own={uid:'',user:'',badge:false};return null;}
+      if(!FB.auth||!FB.auth.currentUser){busy=false;at=0;return null;}
       return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',FB.auth.currentUser.uid)).then(function(d){
         var x=(d&&d.exists&&d.exists())?(d.data()||{}):{};
         own={uid:String(x.piUid||''),user:String(x.piUser||''),badge:(typeof x.piBadge==='boolean')?x.piBadge:true};
+        at=Date.now();busy=false;apply();
       });
-    }).catch(function(){if(!own)own={uid:'',user:'',badge:false};}).then(function(){busy=false;at=Date.now();apply();});
+    }).catch(function(){busy=false;at=0;});
   }
-  setInterval(function(){if(Date.now()-at>20000)pull();else apply();},1500);
+  setInterval(function(){
+    if(!own){pull();return;}
+    if(Date.now()-at>20000){pull();return;}
+    apply();
+  },1500);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)pull();});
   document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#bzPiSw'):null;if(t)setTimeout(pull,700);},true);
   pull();
