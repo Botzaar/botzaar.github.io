@@ -2355,6 +2355,7 @@ function build(){
   +'<div class="row"><span>Password (sign in inside Pi Browser)</span><button type="button" class="b" id="bzPwBtn">Set</button></div>'
   +'<div id="bzPwBox"><input id="bzPwIn" type="password" autocomplete="new-password" placeholder="New password"><button type="button" class="b" id="bzPwGo">Save password</button></div>'
   +'</div><div id="bzPiMsg"></div>';
+ var _inPi=(/PiBrowser/i.test(navigator.userAgent||''))||(typeof window.Pi!=='undefined')||(/[?&]pimode=1/.test(location.search));if(!_inPi)d.style.display='none';
  N.appendChild(d);
  document.getElementById('bzPiLink').onclick=function(){if(this.getAttribute('data-a')==='un')unlink();else linkPi();};
  document.getElementById('bzPiSw').onclick=toggleBadge;
