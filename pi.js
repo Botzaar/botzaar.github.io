@@ -118,8 +118,10 @@ return go.then(function(){
 if(!S.token)throw new Error('pi');
 return call('/auth/pi','POST',{});
 }).then(function(j){
-if(!j||!j.email||!j.password)throw new Error('pi');
+if(!j)throw new Error('pi');
 return window.__bz.fb().then(function(FB){var A=FB.A;
+if(j.customToken)return A.signInWithCustomToken(FB.auth,j.customToken);
+if(!j.email||!j.password)throw new Error('pi');
 return A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e){
 var c=e&&e.code||'';
 if(/invalid-credential|user-not-found|wrong-password/.test(c))return A.createUserWithEmailAndPassword(FB.auth,j.email,j.password);
