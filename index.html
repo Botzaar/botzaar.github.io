@@ -1830,6 +1830,8 @@ if(cUser){try{localStorage.setItem('femo-reconn','1');localStorage.removeItem('f
 if(!FB){b.disabled=true;acSet('Loading sign-in...');fbLoad().then(function(){acPaint();acSet('Ready. Tap Sign in / Sign up with Google again.');}).catch(function(){acPaint();acSet('Could not load sign-in. Check your connection and try again.',true);});return;}
 b.disabled=true;acSet('Opening Google...');
 var pr=new FB.A.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+var _mob=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&window.innerWidth<900);
+if(_mob){acSet('Opening Google...');FB.A.signInWithRedirect(FB.auth,pr).catch(function(e2){acSet('Sign in failed: '+dEsc((e2&&e2.code)||'error'),true);});return;}
 FB.A.signInWithPopup(FB.auth,pr).then(function(){acPaint();}).catch(function(e){acPaint();var c=e&&e.code||'';
 if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/web-storage-unsupported'||c==='auth/cancelled-popup-request'){acSet('Opening Google...');FB.A.signInWithRedirect(FB.auth,pr).catch(function(e2){acSet('Sign in failed: '+dEsc((e2&&e2.code)||c||'error'),true);});return;}
 acSet(c==='auth/popup-blocked'?'Safari blocked the Google window. Allow pop-ups for this site and tap again.':c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'Sign in cancelled.':c==='auth/unauthorized-domain'?'This site is not allowed yet in Firebase (authorized domains).':c==='auth/operation-not-allowed'?'Google sign-in is not turned on yet in Firebase.':'Sign in failed: '+dEsc(c||'error'),true);});};
