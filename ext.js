@@ -2442,11 +2442,3 @@ document.head.appendChild(st);})();
 
 /* v234: the own-profile avatar was tucked under the fixed header, so its top was cut off. Give it room. */
 (function(){try{var st=document.createElement('style');st.id='bzProfTop';st.textContent='#xHead{margin-top:14px!important}';document.head.appendChild(st);}catch(e){}})();
-
-/* v234b: in Pi mode the step line must name Pi first. Some later paint puts the generic line back, so keep it right. */
-(function(){try{
-var pb=/PiBrowser/i.test(navigator.userAgent||'')||/[?&]pi=1\b/.test(location.search)||/[?&]pimode=1\b/.test(location.search);
-if(!pb)return;
-function fix(){var s1=document.getElementById('gS1');if(!s1)return;var t=s1.firstElementChild;if(!t||!t.innerHTML)return;if(t.innerHTML.indexOf('Sign in with Pi')<0){t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with Pi, or with your email or Google.';}}
-setTimeout(fix,700);setTimeout(fix,2000);setInterval(fix,1500);
-}catch(e){}})();
