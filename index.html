@@ -1818,6 +1818,10 @@ function idKeys(){var a=[];for(var i=0;i<localStorage.length;i++){var k=localSto
 function stashTo(tag){var o={},ks=idKeys();ks.forEach(function(k){o[k]=localStorage.getItem(k);localStorage.removeItem(k);});if(ks.length)localStorage.setItem('femo-bak-'+tag,JSON.stringify(o));}
 function restoreFrom(tag){var s=localStorage.getItem('femo-bak-'+tag);if(!s)return;try{var o=JSON.parse(s);Object.keys(o).forEach(function(k){localStorage.setItem(k,o[k]);});localStorage.removeItem('femo-bak-'+tag);}catch(e){}}
 function hasIdent(){try{var h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');return !!h||localStorage.getItem('femo-handle-st-v1')!==null;}catch(e){return true;}}
+function lcH(){try{return String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){return '';}}
+function hOwn(u,h){return FB.F.getDoc(FB.F.doc(FB.db,'handles',h)).then(function(sn){return sn.exists()?String((sn.data()||{}).uid||'')===u.uid:null;}).catch(function(){return null;});}
+function scrubRec(u){try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',u.uid),{handle:'',name:'',bio:'',photo:'',fig:'',piUid:'',piUser:'',piBadge:false,pi:0},{merge:true}).catch(function(){});}catch(e){}}
+function sanitize(u,cb){var h=lcH();if(!h){cb(false);return;}hOwn(u,h).then(function(ok){if(ok===false){stashTo('bad');try{localStorage.removeItem('femo-pi-v1');}catch(e){}scrubRec(u);cb(true);}else cb(false);});}
 function ownGate(u,cb){try{var ow=localStorage.getItem('femo-owner-uid');if(ow===u.uid){cb(false);return;}
 var done=function(rl){try{localStorage.setItem('femo-owner-uid',u.uid);}catch(e){}cb(rl);};
 if(ow){stashTo(ow);restoreFrom(u.uid);done(true);return;}
@@ -1825,7 +1829,7 @@ if(!hasIdent()){done(false);return;}
 var lh='';try{lh=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){}
 FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(sn){var rh=sn.exists()?String((sn.data()||{}).handle||'').toLowerCase():'';if(rh&&lh&&rh===lh){done(false);}else{stashTo('legacy');restoreFrom(u.uid);done(true);}}).catch(function(){stashTo('legacy');restoreFrom(u.uid);done(true);});}catch(e){cb(false);}}
 FB.A.onAuthStateChanged(FB.auth,function(u){if(!u){cUser=null;authRes=true;try{localStorage.setItem('femo-cloud','0');}catch(e){}acPaint();return;}
-ownGate(u,function(rl){if(rl){location.reload();return;}cUser=u;authRes=true;try{localStorage.setItem('femo-cloud','1');}catch(e){}acPaint();cloudSync();});});
+ownGate(u,function(rl){if(rl){location.reload();return;}sanitize(u,function(bad){if(bad){location.reload();return;}cUser=u;authRes=true;try{localStorage.setItem('femo-cloud','1');}catch(e){}acPaint();cloudSync();});});});
 return FB;}).catch(function(e){fbLoading=null;throw e;});return fbLoading;}
 function cloudCollect(){var o={};CLK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v;}catch(e){}});return o;}
 var IDK=/^femo-(profile-v1|profile-extra|bossfig|photo-v1|handle-v1|handle-st-v1|figchosen-v1|listed-v1)$/;
@@ -1834,9 +1838,10 @@ function cloudApply(d,legacy){var ch=false;CLK.forEach(function(k){if(typeof d[k
 function cloudSync(){if(!FB||!cUser||cBusy)return;cBusy=true;acSet('Syncing...');
 var ref=FB.F.doc(FB.db,'users',cUser.uid);
 FB.F.getDoc(ref).then(function(snap){
-if(snap.exists()&&snap.data().data){var ch=cloudApply(snap.data().data,snap.data().gen!==2);cBusy=false;acPaint();try{cloudPush();}catch(e){}
+if(snap.exists()&&snap.data().data){var dd=snap.data().data,lg=snap.data().gen!==2,ch=false,chh='';try{chh=String(JSON.parse(dd['femo-handle-v1']||'""')||'').toLowerCase();}catch(e){}
+return (lg||!chh?Promise.resolve(false):hOwn(cUser,chh)).then(function(okh){if(okh!==true)lg=true;ch=cloudApply(dd,lg);cBusy=false;acPaint();try{cloudPush();}catch(e){}
 if(ch&&!sessionStorage.getItem('femo-cloud-reload')){sessionStorage.setItem('femo-cloud-reload','1');if(window.__bzPersist==='memory'){try{window.__bzPaintHead&&window.__bzPaintHead();}catch(e){}try{if(window.__bz&&window.__bz.show)window.__bz.show('home');}catch(e){}return;}setTimeout(function(){location.reload();},1200);return;}
-sessionStorage.removeItem('femo-cloud-reload');if(snap.data().gen!==2){try{cloudPush();}catch(e){}}}
+sessionStorage.removeItem('femo-cloud-reload');if(snap.data().gen!==2){try{cloudPush();}catch(e){}}});}
 else{return FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).then(function(){cBusy=false;acPaint();});}
 }).catch(function(e){cBusy=false;acSet('Could not sync: '+dEsc(e&&e.code||e&&e.message||'error')+'. Your changes stay on this phone.',true);});}
 function cloudPush(){if(!FB||!cUser||(homeDef&&!homeMine()))return;clearTimeout(cPushT);cPushT=setTimeout(function(){if(!FB||!cUser)return;
@@ -1997,7 +2002,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='302';
+   var cur='303';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2009,5 +2014,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=3')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=3',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=128"></script><script src="ext.js?v=302"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=3')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=3',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=128"></script><script src="ext.js?v=303"></script><script src="pi.js?v=12"></script></body>
 </html>
