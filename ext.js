@@ -3090,3 +3090,47 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   return ' <span class="bzAttr" style="color:#6f7da3;font-size:11px;font-weight:400">from '+v+'</span>';
  };
 }catch(e){}})();
+/* v342: Account Links shows a clean linked state per card, both cards styled the same, the status
+   line sits inside the Pi card, and the follower lists never include the member himself. */
+(function(){try{
+ var Z=window.__bz;if(!Z)return;
+ var origLists=window.__bzFwLists;
+ window.__bzFwLists=function(){
+  var r=origLists?origLists():{followers:[],following:[]};
+  var me=null;try{me=Z.user&&Z.user();}catch(e){}
+  var id=me&&me.uid;
+  function cl(a){return (a||[]).filter(function(x){return x&&x.uid&&x.uid!==id;});}
+  return {following:cl(r.following),followers:cl(r.followers)};
+ };
+ var PI_TEXT='Link your Pi login to this account. After that, Continue with Pi opens this account instead of a separate one.';
+ var G_TEXT='Link your Google account to this one. After that, Sign in with Google opens this account.';
+ function card(el){if(!el)return;if(el.getAttribute('data-bzcard')==='1')return;el.setAttribute('data-bzcard','1');
+  el.style.cssText='border:1px solid #2b3560;background:#131a2c;border-radius:12px;padding:12px;margin-top:10px';}
+ function tick(){
+  var piHost=document.getElementById('xPiHost'),gHost=document.getElementById('xGLink');
+  card(piHost);card(gHost);
+  var st=document.getElementById('bzPiState');
+  var piUser=st?String(st.textContent||'').trim():'';
+  var piLinked=!!piUser&&!/not linked/i.test(piUser);
+  var piBox=document.getElementById('xPiLink');
+  if(piBox){
+   var intro=piBox.querySelector('div');
+   if(intro&&intro.id!=='xPiM'){if(!intro.getAttribute('data-bztxt'))intro.setAttribute('data-bztxt',intro.textContent||'');intro.textContent=piLinked?('Pi linked: '+piUser):(intro.getAttribute('data-bztxt')||PI_TEXT);}
+   var pib=document.getElementById('xPiB');
+   if(pib)pib.style.display=piLinked?'none':'';
+   var m=document.getElementById('xGLM');
+   if(m&&m.parentNode!==piBox)piBox.appendChild(m);
+  }
+  var u=null;try{u=Z.user&&Z.user();}catch(e){}
+  var gLinked=false,gMail='';
+  try{gLinked=!!(u&&(u.providerData||[]).some(function(p){return p&&p.providerId==='google.com';}));gMail=(u&&u.email)||'';}catch(e){}
+  var gb=document.getElementById('xGB');
+  if(gb){
+   var gIntro=gb.parentNode&&gb.parentNode.querySelector('div');
+   if(gIntro&&!gIntro.getAttribute('data-bztxt'))gIntro.setAttribute('data-bztxt',gIntro.textContent||'');
+   if(gIntro)gIntro.textContent=gLinked?('Google linked: '+gMail):(gIntro.getAttribute('data-bztxt')||G_TEXT);
+   if(gLinked)gb.style.display='none';
+  }
+ }
+ setInterval(tick,1200);tick();
+}catch(e){}})();
