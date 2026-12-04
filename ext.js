@@ -2919,3 +2919,20 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  var st=document.createElement('style');st.id='bzFl329';st.textContent='#xFl .rw .unm{display:block;font-size:12px;color:#8fa0c8}#xFl .rw .unm .piB{font-size:11px;vertical-align:-2px}#xFl .rw .nm2{color:#fff;font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#xFl .rw>div{min-width:0}';
  document.head.appendChild(st);
 }catch(e){}})();
+/* v330: the bottom bar keeps exactly one tab lit. The Find screen's highlight timer stops the
+   moment Find closes, and tapping any tab closes Find first and lights the tab that was tapped. */
+(function(){try{
+ function bar(){return document.getElementById('xbar');}
+ function stop(){try{if(window.__navT){clearInterval(window.__navT);window.__navT=null;}}catch(e){}}
+ function mark(i){try{var b=bar();if(!b||i<0)return;var k=b.children;for(var z=0;z<k.length;z++){if(k[z].classList)k[z].classList.toggle('on',z===i);}}catch(e){}}
+ function findOpen(){var sp=document.getElementById('xTlSP');return !!sp&&sp.style.display==='block';}
+ function closeFind(){if(!findOpen())return;var x=document.getElementById('xTlSPX');if(x){x.click();return;}var sp=document.getElementById('xTlSP');if(sp)sp.style.display='none';}
+ setInterval(function(){if(window.__navT&&!findOpen())stop();},250);
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('#xbar>*'):null;if(!b)return;
+  var par=b.parentNode,i=par?[].indexOf.call(par.children,b):-1;
+  stop();closeFind();
+  setTimeout(function(){mark(i);},0);
+  setTimeout(function(){if(!findOpen())mark(i);},120);
+ },true);
+}catch(e){}})();
