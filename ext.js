@@ -2833,7 +2833,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var u=U();
   if(!u){b.disabled=true;b.textContent='Sign in to link Google';return;}
   if(b.__busy)return;
-  if(provs(u).indexOf('google.com')>=0){b.disabled=true;b.textContent='Google is linked';b.style.opacity='.7';var c=el('xGC');if(c)c.style.display='none';return;}
+  if(provs(u).indexOf('google.com')>=0){if(b.textContent!=='Google is linked')b.textContent='Google is linked';if(b.style.opacity!=='.7')b.style.opacity='.7';b.disabled=true;var c=el('xGC');if(c)c.style.display='none';return;}
   b.disabled=false;b.style.opacity='';
   if(!b.__armed)b.textContent='Link Google to this account';
  }
@@ -2892,7 +2892,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
      if(p.photo&&String(p.photo).indexOf('data:image/')===0){if(av)av.innerHTML='<img alt="" src="'+p.photo+'">';}
      else if(p.robotColour&&av){av.innerHTML=robot(x.h,p.robotColour);}
      if(p.name&&nm)nm.textContent=String(p.name);
-     if(un&&!un.querySelector('.piB'))un.insertAdjacentHTML('beforeend',piBadge(p));
+     if(nm&&!nm.querySelector('.piB')&&p.piBadge!==false&&(p.pi===1||p.pi===true||p.piUid))nm.insertAdjacentHTML('beforeend',piBadge(p));
     }).catch(function(){});
    });
   }).catch(function(){});
@@ -3058,7 +3058,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var state=document.getElementById('bzPiState');
   var linked=!!(state&&/@/.test(state.textContent||''));
   var pb=document.getElementById('xPiB');
-  if(pb&&linked&&!pb.disabled){pb.disabled=true;pb.textContent='Pi is linked';pb.style.opacity='.7';}
+  if(pb&&linked&&!pb.disabled){if(pb.textContent!=='Pi is linked')pb.textContent='Pi is linked';pb.style.opacity='.7';pb.disabled=true;}
  }
  setInterval(tick,1000);tick();
 }catch(e){}})();
@@ -3079,4 +3079,14 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  if(!pb)return;
  var t=document.getElementById('gS1')&&document.getElementById('gS1').firstElementChild;
  if(t)t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with Pi, or with your email.';
+}catch(e){}})();
+/* v340: the office shows which sender wrote the last event, and the Account Links buttons only
+   repaint when their value actually changes (no flicker). */
+(function(){try{
+ window.__bzAttr=function(from,assignedBy){
+  var v=String(from||assignedBy||'').trim();
+  if(!v)return '';
+  v=v.replace(/[<>&"]/g,'').slice(0,20);
+  return ' <span class="bzAttr" style="color:#6f7da3;font-size:11px;font-weight:400">from '+v+'</span>';
+ };
 }catch(e){}})();
