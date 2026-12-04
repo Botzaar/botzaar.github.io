@@ -3061,3 +3061,14 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  }
  setInterval(tick,1000);tick();
 }catch(e){}})();
+/* v337: inside Pi Browser the sign-in screen shows Sign in and Continue with Pi only; Google stays
+   in Safari. */
+(function(){try{
+ var pb=(/PiBrowser/i.test(navigator.userAgent||''))||(/[?&]pimode=1/.test(location.search));
+ if(!pb)return;
+ var g1=document.getElementById('xAg1'),g2=document.getElementById('xAg2');
+ if(g1)g1.style.display='none';
+ if(g2)g2.style.display='none';
+ var au=document.getElementById('xAu');
+ if(au){var orr=au.querySelector('.or');if(orr)orr.style.display='none';}
+}catch(e){}})();
