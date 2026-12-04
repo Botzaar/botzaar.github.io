@@ -323,7 +323,7 @@ $('xSh').onclick=function(){var b=this,u='https://botzaar.github.io/';try{if(nav
 function tx(i){var e=$(i);return e?String(e.textContent||'').replace(/\s+/g,' ').trim():'';}
 function sync(){try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}var nm=tx('ppNick')||'Boss',ln=tx('ppSub'),ac=tx('ppAcct');if(!ln||ln==='CEO')ln=ac&&ac!=='Not signed in'?ac:'';
  var bio=($('ppBio')&&$('ppBio').value.trim())||tx('ppAbout');
- var a=$('xNm'),b=$('xLn'),c=$('xBio');var hd='';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}var n2='<span class="nmx" style="position:relative;display:inline-block;font-family:SilkB,Verdana;letter-spacing:2px;font-size:28px;font-weight:bold;direction:ltr;unicode-bidi:isolate">'+(hd?esc(String(hd).toUpperCase()):esc(nm))+(function(){var bg=(window.__bzCeo?window.__bzCeo(hd):'')+((window.__bzPiMe&&window.__bzPiMe())||'');return bg?'<span class="bdgx">'+bg+'</span>':'';})()+'</span>';if(a.innerHTML!==n2)a.innerHTML=n2;var l2=(ac&&ac!=='Not signed in')?ac:(ln||'');if(b.textContent!==l2)b.textContent=l2;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
+ var a=$('xNm'),b=$('xLn'),c=$('xBio');var hd='';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}var n2='<span class="nmx" style="position:relative;display:inline-block;font-family:Inter,system-ui,-apple-system,\'Segoe UI\',Roboto,Arial,sans-serif;letter-spacing:0;font-size:28px;font-weight:800;direction:ltr;unicode-bidi:isolate">'+(hd?esc(String(hd).toUpperCase()):esc(nm))+(function(){var bg=(window.__bzCeo?window.__bzCeo(hd):'')+((window.__bzPiMe&&window.__bzPiMe())||'');return bg?'<span class="bdgx">'+bg+'</span>':'';})()+'</span>';if(a.innerHTML!==n2)a.innerHTML=n2;var l2=String(nm||ln||'').replace(/\s*[\u00b7|]\s*[^\s@]+@[^\s@]+/g,'').replace(/[^\s@]+@[^\s@]+/g,'').trim();if(!l2||l2==='Not signed in')l2='';if(b.textContent!==l2)b.textContent=l2;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
 setInterval(function(){if(!document.hidden)sync();},1500);sync();
 function J(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function lbl(){var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}var h=J('femo-handle-v1',''),cl=J('femo-handle-st-v1','')==='claimed',hid=localStorage.getItem('femo-hidden-v1')==='1';
@@ -642,7 +642,7 @@ if(ph){var vb=document.createElement('div');vb.id='xVer';vb.style.display='none'
  vb.innerHTML='<b>Verify your email.</b> <span id="xVt"></span> You need it for friend requests.<br><button id="xVr">Send link again</button><button id="xVc">I verified it</button><div id="xVm" style="margin-top:6px"></div>';
  $('xVr').onclick=function(){var u=Z.user&&Z.user();if(!u||Date.now()<cool)return;cool=Date.now()+60000;Z.fb().then(function(FB){return FB.A.sendEmailVerification(u);}).then(function(){$('xVm').textContent='Link sent. Check your inbox and spam.';}).catch(function(e){$('xVm').textContent=(e&&e.code==='auth/too-many-requests')?'Too many requests. Try again later.':'Could not send the link.';});};
  $('xVc').onclick=function(){var u=Z.user&&Z.user();if(!u)return;Promise.resolve(u.reload&&u.reload()).then(function(){$('xVm').textContent=u.emailVerified?'Verified. Thank you.':'Not verified yet.';tickV();}).catch(function(){$('xVm').textContent='Could not check. Try again.';});};
- function tickV(){var u=Z.user&&Z.user(),pw=!!(u&&u.providerData&&u.providerData.some(function(p){return p.providerId==='password';}));var show=!!(u&&pw&&!u.emailVerified);vb.style.display=show?'block':'none';if(show)$('xVt').textContent='We sent a link to '+(u.email||'your email')+'.';}
+ function tickV(){var u=Z.user&&Z.user(),pw=!!(u&&u.providerData&&u.providerData.some(function(p){return p.providerId==='password';}));var show=!!(u&&pw&&!u.emailVerified);vb.style.display=show?'block':'none';if(show){var _em=String(u.email||'');var _m=_em;var _at=_em.indexOf('@');if(_at>0){_m=_em.slice(0,Math.min(2,_at))+'\u2022\u2022\u2022'+_em.slice(_at);}$('xVt').textContent='We sent a link to '+(_m||'your email')+'.';}}
  setInterval(tickV,1500);tickV();}
 })();
 
@@ -852,10 +852,13 @@ window.__bzPubSync=function(){setTimeout(sync,50);};
 setInterval(function(){if(!document.hidden)sync();},60000);setTimeout(sync,3000);
 /* viewer */
 var cur=null;
-function pcHead(p,h){var rc=/^#[0-9A-Fa-f]{6}$/.test(p.rc||'')?p.rc:'';var av=(p.photo&&String(p.photo).indexOf('data:image/jpeg;base64,')===0)?'<img alt="" src="'+p.photo+'" style="width:56px;height:56px;object-fit:cover;display:block;border-radius:6px">':(window.__bzRobotImg?window.__bzRobotImg(p.title||'x',56,rc):'');
+function pcHead(p,h){var rc=/^#[0-9A-Fa-f]{6}$/.test(p.rc||'')?p.rc:'';
+ var hasPhoto=!!(p.photo&&String(p.photo).indexOf('data:image/jpeg;base64,')===0);
+ var av=hasPhoto?'<img alt="" src="'+p.photo+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block">':(window.__bzRobotImg?'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">'+window.__bzRobotImg(p.title||'x',56,rc)+'</div>':'');
+ var fig='<div style="position:relative;width:100%;padding-top:61.8%;border-radius:10px;overflow:hidden;background:#0d1220;margin-bottom:11px">'+av+'</div>';;
  var lk=String(p.link||'');var lh=/^https?:\/\/[^\s]+$/i.test(lk)?'<a href="'+esc(lk)+'" target="_blank" rel="noopener noreferrer" style="color:#5fd0c4;text-decoration:underline;word-break:break-all;font-size:12px" dir="ltr">'+esc(lk)+'</a>':'';
  var cd=(typeof p.created==='number'&&p.created>0)?'<div class="note" style="margin-top:3px">Created '+esc(new Date(p.created).toLocaleDateString())+'</div>':'';
- return '<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:none;width:56px;height:56px;border-radius:6px;overflow:hidden">'+av+'</div><div style="min-width:0;flex:1"><div class="t">'+esc(p.title)+'</div>'+(lh?'<div style="margin-top:3px">'+lh+'</div>':'')+cd+'<div class="note" style="margin-top:3px">by <span dir="ltr">'+esc(p.handle||h)+'</span></div></div></div>'+(p.note?'<div class="n" style="margin-top:8px">'+esc(p.note)+'</div>':'');}
+ return '<div>'+fig+'<div style="min-width:0;flex:1"><div class="t">'+esc(p.title)+'</div>'+(lh?'<div style="margin-top:3px">'+lh+'</div>':'')+cd+'<div class="note" style="margin-top:3px">by <span dir="ltr">'+esc(p.handle||h)+'</span></div></div></div>'+(p.note?'<div class="n" style="margin-top:8px">'+esc(p.note)+'</div>':'');}
 function close(){pv.style.display='none';pv.innerHTML='';cur=null;}window.__bzOpenPv=function(u,h,x){open(u,h,x);};window.__bzClosePv=close;
 function open(uid,h,x){x=x||{};var u=me();if(!u){return;}pv.style.display='block';pv.scrollTop=0;cur={uid:uid,h:h,p:{}};blocked=false;
  if(x&&x.solo){var sid=x.solo;pv.innerHTML='<div style="display:flex;justify-content:space-between"><button class="bk" data-a="back">Back</button></div><div id="xPvL"><div class="note">Loading...</div></div><div class="note" style="margin-top:14px"><a data-a="prof" style="color:#5fd0c4;text-decoration:underline">See all public projects by '+esc(h)+'</a></div>';
@@ -2320,6 +2323,38 @@ build();
 '#xNm>.nmx{position:relative!important}'+
 '#xNm>.nmx>.bdgx{position:absolute!important;left:100%!important;top:50%!important;transform:translateY(-50%)!important;margin:0 0 0 8px!important;display:flex!important;align-items:center!important;gap:6px!important;width:auto!important;overflow:visible!important}';
 document.head.appendChild(st);})();
+/* v234: the project banner image is a small step bigger - it now runs to the card edges, still exactly 1.618:1. The avatar is unchanged. */
+(function(){var st=document.createElement('style');st.id='bzPf234';st.textContent=
+'#xPv .pc>div>div:first-child{width:auto!important;margin:-13px -13px 12px -13px!important;border-radius:14px 14px 0 0!important;padding-top:66.8%!important}'+
+'#xNm .bzW{font-size:8.5px!important;padding:1px 2px!important;line-height:1!important}'+
+'#xNm .bzW svg{height:9px!important}'+
+'#xNm>.nmx>.bdgx{line-height:1!important}';
+document.head.appendChild(st);})();
+/* v232: the BOTZAAR badge beside the name is much smaller - still readable, still off the centring axis. */
+(function(){var st=document.createElement('style');st.id='bzPf232';st.textContent=
+'#xNm .bzW{font-size:9.5px!important;padding:1px 3px!important;border:1px solid #2a3552!important;background:#0d1524!important;border-radius:4px!important;letter-spacing:0!important;margin:0!important;vertical-align:middle!important;line-height:1!important}'+
+'#xNm .bzW span{font-size:9.5px!important}'+
+'#xNm .bzW svg{height:11px!important}'+
+'#xNm>.nmx>.bdgx{margin:0 0 0 6px!important}';
+document.head.appendChild(st);})();
+/* v230: own profile matches the public profile - Inter for the name, the BOTZAAR badge readable beside it, no email line. */
+(function(){var st=document.createElement('style');st.id='bzPf230';st.textContent=
+'#xNm{overflow:visible!important}'+
+'#xHead{overflow:visible!important}'+
+'#xNm>.nmx{overflow:visible!important}'+
+'#xNm .bzW{font-size:15px!important;padding:2px 5px!important;border:1px solid #2a3552!important;background:#0d1524!important;border-radius:5px!important;letter-spacing:0!important;margin:0!important;vertical-align:middle!important;line-height:1!important}'+
+'#xNm .bzW span{font-size:15px!important}'+
+'#xNm>.nmx>.bdgx{position:absolute!important;left:100%!important;top:50%!important;transform:translateY(-50%)!important;margin:0 0 0 8px!important;display:inline-flex!important;align-items:center!important;gap:6px!important;white-space:nowrap!important}'+
+'#xLn{max-width:100%!important}';
+document.head.appendChild(st);})();
+/* v229: the BOTZAAR badge hangs off the name instead of shifting it, so the name and the handle line sit centred on the avatar axis. */
+(function(){var st=document.createElement('style');st.id='bzPf229';st.textContent=
+'#xPv .nm2>.nmx2>.bzW{position:absolute!important;left:100%;top:50%;transform:translateY(-50%);margin:0 0 0 7px!important;font-size:.6em!important;line-height:1!important;display:inline-block}'+
+'#xPv .nm2>.nmx2>.ceoB{position:absolute!important;left:100%;top:50%;transform:translateY(-50%);margin:0 0 0 7px!important;font-size:.42em!important;line-height:1!important;display:inline-block}'+
+'#xPv .nm2{justify-content:center!important}'+
+'#xPv .ln2{text-align:center!important}'+
+'#xPv .bio2{text-align:center!important}';
+document.head.appendChild(st);})();
 
 /* v208: one golden-ratio scale (1.618) for type and spacing across the app. */
 (function(){var st=document.createElement('style');st.id='bzPhi208';st.textContent=
@@ -2373,3 +2408,13 @@ document.head.appendChild(st);})();
  add();setTimeout(add,700);setTimeout(add,1800);setTimeout(add,3500);
  setInterval(function(){if(!document.hidden)add();},1500);
 })();
+
+/* v236: the badge is much smaller on both the own profile and the public profile. The earlier trims (v232, v235) were being overridden by older rules with the same specificity, so this block sets the size explicitly and runs last. */
+(function(){var st=document.createElement('style');st.id='bzPf236';st.textContent=
+'#xNm>.nmx>.bdgx .bzW{font-size:9px!important;padding:1px 3px!important;line-height:1!important;border-radius:4px!important;margin:0!important}'+
+'#xNm>.nmx>.bdgx .bzW span{font-size:9px!important}'+
+'#xNm>.nmx>.bdgx .bzW svg{height:10px!important}'+
+'#xPv .nm2>.nmx2>.bzW{font-size:9px!important;padding:1px 3px!important;line-height:1!important;border-radius:4px!important;margin:0 0 0 6px!important}'+
+'#xPv .nm2>.nmx2>.bzW span{font-size:9px!important}'+
+'#xPv .nm2>.nmx2>.bzW svg{height:10px!important}';
+document.head.appendChild(st);})();
