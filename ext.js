@@ -2994,3 +2994,28 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  window.empSave=function(){var r=oe?oe.apply(this,arguments):undefined;try{save();}catch(e){}return r;};
  setInterval(function(){if(!pulled)pull();},3000);pull();
 }catch(e){}})();
+/* v334: one Pi place. The old PI NETWORK card loses its Unlink (linking is permanent) and its
+   badge switch moves into ACCOUNT LINKS; the rest of the card is hidden. Pi's own "Continue with Pi"
+   button is hidden outside Pi Browser, where it cannot work. */
+(function(){try{
+ function tidy(){
+  var sec=document.getElementById('xLinkSec');
+  var sw=document.getElementById('bzPiSw');
+  if(sec&&sw){
+   var row=sw.closest?sw.closest('.row'):null,card=sw.closest?sw.closest('.card'):null;
+   if(row&&row.parentNode!==sec){var host=document.getElementById('xPiHost');if(host&&host.parentNode)host.parentNode.insertBefore(row,host.nextSibling);else sec.appendChild(row);}
+   if(card)card.style.display='none';
+   var cap=card&&card.previousElementSibling;if(cap&&/PI NETWORK/i.test(cap.textContent||''))cap.style.display='none';
+   var m=document.getElementById('bzPiMsg');if(m)m.style.display='none';
+   var stt=document.getElementById('bzPiState');
+   var lm=document.getElementById('xGLM');
+   if(stt&&lm&&!lm.textContent){var v=(stt.textContent||'').trim();if(v&&!/not linked/i.test(v))lm.textContent='Pi account '+v+' is linked to this account.';}
+  }
+  var pb=(/PiBrowser/i.test(navigator.userAgent||''))||(/[?&]pimode=1/.test(location.search));
+  if(!pb){
+   var btns=[].slice.call(document.querySelectorAll('button,a,div[role=button]'));
+   btns.forEach(function(b){var t=(b.textContent||'').trim();if(/^continue with pi$/i.test(t)&&b.style.display!=='none'){b.style.display='none';}});
+  }
+ }
+ setInterval(tidy,1200);tidy();
+}catch(e){}})();
