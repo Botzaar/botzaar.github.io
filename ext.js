@@ -2936,3 +2936,20 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   setTimeout(function(){if(!findOpen())mark(i);},120);
  },true);
 }catch(e){}})();
+/* v331: no more forced tab highlight. Find opens over the page you are on and the bottom bar keeps
+   the tab of that page lit; tapping any tab closes Find and switches. Exactly one tab is ever lit. */
+(function(){try{
+ function stop(){try{if(window.__navT){clearInterval(window.__navT);window.__navT=null;}}catch(e){}}
+ stop();
+ var orig=window.__tlFind;
+ if(typeof orig==='function'){
+  window.__tlFind=function(){var r=orig.apply(this,arguments);stop();return r;};
+ }
+ setInterval(stop,400);
+ function findOpen(){var sp=document.getElementById('xTlSP');return !!sp&&sp.style.display==='block';}
+ function closeFind(){if(!findOpen())return;var x=document.getElementById('xTlSPX');if(x){x.click();return;}var sp=document.getElementById('xTlSP');if(sp)sp.style.display='none';}
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('#xbar>*'):null;if(!b)return;
+  closeFind();stop();
+ },true);
+}catch(e){}})();
