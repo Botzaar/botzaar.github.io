@@ -2474,33 +2474,62 @@ document.head.appendChild(st);})();
 '#xPv .nm2>.nmx2>.bzW svg{height:10px!important}';
 document.head.appendChild(st);})();
 
-/* v243: the Show Pi badge switch now swaps the chip beside the name. On = the Pi mark in Pi purple, off = the BOTZAAR wordmark. Same chip box and position either way, so the name stays centred on the avatar axis. */
+/* v283: the Pi badge belongs to the member's own record. Only a member who really signed in through Pi (the record carries a piUid) and whose badge switch is on shows the gold Pi coin. The founder (femo) keeps the BOTZAAR wordmark when his own switch is off. Everyone else, including seeded, Google and email members, shows nothing. */
 (function(){
   var orig=window.__bzCeo;
-  function linked(){try{return !!JSON.parse(localStorage.getItem('bz-pi-link')||'null');}catch(e){return false;}}
-  function localOn(def){
-    try{var raw=localStorage.getItem('bz-pi-badge');if(raw!==null)return !!JSON.parse(raw);}catch(e){}
-    /* v281: a Pi-linked member with no saved choice shows the badge without tapping anything */
-    try{if(linked()||localStorage.getItem('femo-pi-v1')==='1')return true;}catch(e){}
-    return def;
+  var cache={},pending={};
+  function mark(hd){
+    if(cache[hd]){
+      var r=cache[hd],on=r.linked&&r.badge!==false;
+      if(on)return window.__bzPiB?window.__bzPiB():'';
+      return (hd==='femo'&&orig)?orig(hd):'';
+    }
+    fetchRec(hd);
+    return '<span class="bzPc" data-h="'+hd+'"></span>';
   }
-  /* v281: one mark only. Badge on = the gold Pi coin; off = the BOTZAAR wordmark for the founder, nothing for other members. */
+  function repaint(hd){
+    var els=document.querySelectorAll('.bzPc');
+    for(var i=0;i<els.length;i++){
+      var h=els[i].getAttribute('data-h');
+      if(!hd||h===hd)els[i].innerHTML=mark(h);
+    }
+  }
+  function fetchRec(hd){
+    if(pending[hd])return;pending[hd]=true;
+    if(!window.__bz||!window.__bz.fb){cache[hd]={linked:false,badge:false};pending[hd]=false;return;}
+    window.__bz.fb().then(function(FB){
+      if(!FB.auth||!FB.auth.currentUser){cache[hd]={linked:false,badge:false};return null;}
+      return FB.F.getDoc(FB.F.doc(FB.db,'handles',hd)).then(function(d){
+        var uid=(d&&d.exists&&d.exists())?String(d.data().uid||''):'';
+        if(!uid){cache[hd]={linked:false,badge:false};return null;}
+        return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid)).then(function(p){
+          var x=(p&&p.exists&&p.exists())?(p.data()||{}):{};
+          cache[hd]={linked:!!String(x.piUid||''),badge:(typeof x.piBadge==='boolean')?x.piBadge:true,uid:uid};
+        });
+      });
+    }).catch(function(){cache[hd]={linked:false,badge:false};}).then(function(){pending[hd]=false;repaint(hd);});
+  }
+  window.__bzPiForget=function(){cache={};pending={};};
   window.__bzCeo=function(h,remote){
     var hd=String(h||'').toLowerCase();
-    var on=(typeof remote==='boolean')?remote:localOn(hd==='femo');
-    if(on)return window.__bzPiB?window.__bzPiB():'';
-    if(hd==='femo')return orig?orig(h):'';
-    return '';
+    if(typeof remote==='boolean'){
+      if(remote)return window.__bzPiB?window.__bzPiB():'';
+      return (hd==='femo'&&orig)?orig(hd):'';
+    }
+    return mark(hd);
   };
-  try{if(linked()&&localStorage.getItem('bz-pi-badge')===null)localStorage.setItem('bz-pi-badge','true');}catch(e){}
+  setInterval(function(){
+    var els=document.querySelectorAll('.bzPc');
+    for(var i=0;i<els.length;i++){
+      var h=els[i].getAttribute('data-h');
+      if(cache[h])els[i].innerHTML=mark(h);
+    }
+  },1000);
   document.addEventListener('click',function(e){
-    var t=e.target&&e.target.closest&&e.target.closest('#bzPiSw');if(!t)return;
-    setTimeout(function(){
-      var on=t.classList.contains('on');
-      try{localStorage.setItem('bz-pi-badge',JSON.stringify(!!on));}catch(x){}
-      try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(x){}
-    },80);
-  });
+    var t=e.target&&e.target.closest?e.target.closest('#bzPiSw'):null;
+    if(!t)return;
+    setTimeout(function(){window.__bzPiForget();},400);
+  },true);
 })();
 
 /* v247: the badge choice follows the member's account record, so the own page shows the same badge as the public page on any device. */
