@@ -2865,6 +2865,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
    their photo (or their robot), and their Pi badge when they have one. */
 (function(){try{
  var Z=window.__bz;if(!Z)return;
+ function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function piBadge(p){try{return (p&&(p.pi===1||p.pi===true||p.piUid))?(window.__bzPiB?window.__bzPiB():''):'';}catch(e){return '';}}
  function robot(h,col){try{return window.__bzRobotImg?window.__bzRobotImg(h||'?',34,col||''):esc(String(h||'?').charAt(0).toUpperCase());}catch(e){return '?';}}
  function rowHtml(x){
