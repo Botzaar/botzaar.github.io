@@ -92,7 +92,7 @@ body.fs #fsH{display:flex}
 #dash #dFs{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:10px;border:1px solid #2c3656;background:rgba(13,17,32,.85);color:#cfe0ff;font-size:20px;line-height:1;padding:0;touch-action:manipulation}
 #dash .chips{display:flex;gap:6px;overflow-x:auto;padding:9px 2px;scrollbar-width:none}#dash .chips::-webkit-scrollbar{display:none}
 #dash .chp{flex:0 0 auto;display:flex;align-items:center;gap:5px;background:#141826;border:1px solid #2a3350;border-radius:999px;padding:4px 9px;font-size:10.5px;color:#c9d4f2}
-#dash .chp i{width:9px;height:9px;border-radius:3px;display:inline-block}#dash .chp.me{border-color:#5fd0c4;color:#5fd0c4}
+#dash .chp i{width:9px;height:9px;border-radius:3px;display:inline-block}#dash .chp.on{border-color:#5fd0c4;color:#5fd0c4;font-weight:bold}
 #dash .panel{background:#141826;border:1px solid #2a3350;border-radius:14px;padding:11px 12px;margin-top:10px}
 #dash .panel h2{font-size:12.5px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;line-height:1.3;position:static;letter-spacing:.4px;color:#e8ecf4}
 #dash .empb{height:26px;padding:0 10px;border-radius:13px;border:1px solid #2b3560;background:#161c2e;color:#e8ecf4;font:inherit;font-size:10px;font-weight:bold;touch-action:manipulation}.empb.y{background:#5fd0c4;border-color:#5fd0c4;color:#000}.task.ee{display:flex;gap:10px;align-items:center}.task.ee .tb{flex:1;min-width:0}.eh{width:26px;height:42px;flex:none;display:flex;align-items:center;justify-content:center;color:#8fa0c8;font-size:16px;touch-action:none;cursor:grab}.eh.no{opacity:.25}.ea{display:flex;gap:6px;flex:none}.ea button{width:42px;height:42px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#e8ecf4;font-size:16px;touch-action:manipulation}.ea button.dl{color:#ff8a8a}.task.dr{opacity:.6;background:#1c2540}#empAdd{margin-top:10px}#empMsg{font-size:11px;color:#ff9c9c;margin-top:6px}.panel h2 .n{font-size:10px;background:#2a3350;border-radius:999px;padding:1px 8px;color:#c9d4f2}
@@ -1573,7 +1573,7 @@ var f=empInfo[nm]||{},j=ST[nm]||{},N=dispN(nm);
 var stt=j.status||'working';
 if(playing&&a&&a.nodesk){stt='nodesk';}else if(playing&&a){stt=(a.st==='sleepbed'||a.st==='sleepdesk')?'sleep':((a.st==='work')?'working':'rest');if(j.status==='waiting'&&stt==='working')stt='waiting';}if(isLive()&&!(a&&a.nodesk)){stt=j.status==='working'?'working':(j.status==='waiting'?'waiting':(j.status==='standby'?'standby':'sleep'));}
 var OLDX=j.ts&&Date.now()-j.ts>3*3600000;if(OLDX){j={status:j.status,stale:false};}if(nm==='femo'&&stt==='sleep')stt='rest';var task=stt==='nodesk'?'No desk. Add a desk for this bot':(isLive()?'':f.detail||f.status)||j.task||(stt==='sleep'?'Recharging':stt==='rest'?(nm==='femo'?'Waiting for tasks':'On a break'):(nm==='femo'?'Waiting for tasks':'Working at the desk'));
-chips+='<div class="chp'+(nm==='femo'?' me':'')+'" data-n="'+nm+'"><i style="background:'+({working:'#3ddc84',rest:'#3ddc84',waiting:'#5fd0c4',nodesk:'#5fd0c4',standby:'#ffd166',sleep:(j.stale?'#9aa3b8':'#ff4d4d')}[stt]||'#3ddc84')+'"></i>'+N+'</div>';
+chips+='<div class="chp'+(nm===String(window.__bzFocus||'')?' on':'')+'" data-n="'+nm+'"><i style="background:'+({working:'#3ddc84',rest:'#3ddc84',waiting:'#5fd0c4',nodesk:'#5fd0c4',standby:'#ffd166',sleep:(j.stale?'#9aa3b8':'#ff4d4d')}[stt]||'#3ddc84')+'"></i>'+N+'</div>';
 if(stt==='working'){nR++;var pr=(typeof j.progress==='number')?j.progress:null;inp+=empRow(nm,stt)+'<div class="t1"><span class="who">'+N+'</span>'+(pr!==null?'<span class="pct">'+Math.round(pr*100)+'%</span>':'<span class="pct" style="color:#3ddc84">working</span>')+'</div><div class="t2">'+dEsc(task)+tmTag(j)+'</div>'+(pr!==null?'<div class="bar"><i style="width:'+Math.round(pr*100)+'%"></i></div>':'')+'</div>';}
 else if(stt==='waiting'){}
 else if(stt==='standby'){inO+=empRow(nm,stt)+'<div class="t1"><span class="who">'+N+'</span><span class="pct" style="color:#ffd166">Stand by</span></div><div class="t2 sb">'+dEsc(task)+tmTag(j)+'</div></div>';}
@@ -1592,11 +1592,26 @@ SW('dBr','<svg viewBox="0 0 6235 1280" style="height:22px;width:auto;display:inl
 var lv=document.getElementById('dLive');lv.className='live'+(playing?'':' off');var on=isConn()&&LIVE.ok&&LIVE.ev.length>0,wt=isConn()&&!on,lastT=0,quiet=false;LIVE.ev.forEach(function(x){var v=validTs(x.ts);if(v>lastT)lastT=v;});quiet=on&&(!lastT||Date.now()-lastT>LIVE_EXP);lv.className='live'+(on&&!quiet?'':' off');document.getElementById('dUpd').textContent=on?(quiet?(lastT?'Quiet. Last update '+agoTxt(lastT):'Quiet. No usable update time'):'API online'):(wt?((cUser&&apiChecked&&!apiTok)?(GATEMSG||GATE_DEFAULT):'Waiting for Instinct'):'API offline');var dot=lv.querySelector('i');if(dot)dot.style.background=on?(quiet?'#8fa0c8':'#3ddc84'):(wt?((cUser&&apiChecked&&!apiTok)?'#ff4d4d':'#5fd0c4'):'#ff4d4d');
 SW('dgPlay',playing?'&#9632; Stop':'&#9654; Play');
 var pb=document.getElementById('prof'),db=document.getElementById('dProf');var bk=(BOSSG?'g':'b')+pb.style.background+atlasReady;if(db.getAttribute('data-k')!==bk){db.setAttribute('data-k',bk);var cl=CELLS[BOSSG?'bossg':'femo'];if(cl&&atlasReady){var cv=document.createElement('canvas');cv.width=cv.height=80;var cg=cv.getContext('2d');cg.imageSmoothingEnabled=false;var sw=CELLW*0.78;cg.drawImage(atlas,cl[0]+(CELLW-sw)/2,cl[1]+CELLH*0.03,sw,sw,0,0,80,80);cv.style.cssText='width:100%;height:100%;display:block;border-radius:50%';db.innerHTML='';db.appendChild(cv);}else db.innerHTML=pb.innerHTML;}db.style.overflow='hidden';db.style.background=pb.style.background;db.style.color=pb.style.color;db.style.borderColor=pb.style.borderColor;if(db.firstChild&&db.firstChild.tagName==='CANVAS'){db.style.background='transparent';db.style.border='0';db.style.width=db.style.height='58px';db.style.overflow='visible';db.firstChild.style.borderRadius='0';}try{if(db.firstChild&&db.firstChild.tagName==='CANVAS'&&(!pb.classList.contains('face')||pb.getAttribute('data-k')!==bk)){var c2=document.createElement('canvas');c2.width=c2.height=80;c2.getContext('2d').drawImage(db.firstChild,0,0);c2.style.cssText='width:100%;height:100%;display:block';pb.innerHTML='';pb.appendChild(c2);pb.classList.add('face');pb.setAttribute('data-k',bk);}}catch(e){window.__pfErr=String(e);}
-dashMap();
+dashMap();try{window.__bzFocusSync(window.__bzFocus);}catch(e){}
 }
 function dashShow(){if(!homeDef){realMode=curMode;curMode='def';homeDef=true;undo.length=0;selObj=null;selRoom=null;menu=false;load();}dashOn=true;document.getElementById('dash').style.display='flex';var mw=document.querySelector('#dash .mw'),st=document.getElementById('stage');if(st.parentNode!==mw)mw.insertBefore(st,mw.firstChild);if(!playing)enterPlay();size();home();setTimeout(function(){size();home();},120);if(!SJload){SJload=true;try{fetch('../status.json?x='+Date.now()).then(function(r){return r.json();}).then(function(j){SJ=j;try{GATEMSG=(j&&j.gate&&typeof j.gate.message==='string')?String(j.gate.message):'';}catch(e){}if(dashOn)dashRender();}).catch(function(){});}catch(e){}}
 dashRender();clearInterval(dashT);dashT=setInterval(function(){if(!window.__bzEmpEdit)dashRender();},1500);clearInterval(dashMapT);}
 function dashHide(){dashOn=false;window.__bzFocus='';document.getElementById('dash').style.display='none';var mn=document.getElementById('main'),st=document.getElementById('stage');if(st.parentNode!==mn)mn.appendChild(st);clearInterval(dashT);clearInterval(dashMapT);size();draw();}
+/* v348: the highlighted chip is the employee the strip is showing and the map is following,
+   never a fixed one, so the row and the header can't disagree. */
+window.__bzFocusSync=function(nm){
+  try{
+    var box=document.getElementById('dChips');if(!box)return;
+    var n=String(nm||''),hit=null;
+    [].forEach.call(box.querySelectorAll('.chp'),function(c){
+      var on=!!n&&c.getAttribute('data-n')===n;
+      if(c.classList.contains('on')!==on)c.classList.toggle('on',on);
+      if(on)hit=c;
+    });
+    if(hit){var a=hit.offsetLeft,b=a+hit.offsetWidth,L=box.scrollLeft,W=box.clientWidth;
+      if(a<L||b>L+W){var t=Math.max(0,a-(W-hit.offsetWidth)/2);try{box.scrollTo({left:t,behavior:'smooth'});}catch(e){box.scrollLeft=t;}}}
+  }catch(e){}
+};
 window.__bzObjs=function(list){try{if(dashOn)dashHide();if(playing)exitPlay();}catch(x){}rooms=[];pairs={};objs=list.map(function(o){return {id:o[0],c:o[1],r:o[2],rot:o[3]||0};});rebuild();draw();};
 window.__bzView=function(v,px,py){TS=v;PX=px;PY=py;draw();};
 (function(){
@@ -1735,7 +1750,7 @@ N.textContent='';document.getElementById('rpBk').onclick=function(){rpDet='';rpL
 rpDet='';var rank=function(e){return e.done?3:e.state==='working'?0:e.state==='waiting'?1:2;};
 order.sort(function(a,b){var x=by[a][0],y=by[b][0];return rank(x)-rank(y)||validTs(y.ts)-validTs(x.ts);});
 var nW=order.filter(function(b){return !by[b][0].done&&by[b][0].state==='working'&&!(validTs(by[b][0].ts)&&Date.now()-by[b][0].ts>LIVE_EXP);}).length;
-T.textContent='Report';N.textContent=order.length+' bot'+(order.length===1?'':'s')+' with activity \u00b7 '+nW+' working. Bots with no events are hidden. Tap a bot for details.';
+T.textContent='Report';N.textContent=(document.documentElement.getAttribute('lang')==='ar')?(order.length+' \u0628\u0648\u062a \u0641\u064a\u0647\u0645 \u0646\u0634\u0627\u0637 \u00b7 '+nW+' \u0634\u063a\u0627\u0644\u064a\u0646. \u0627\u0644\u0628\u0648\u062a\u0627\u062a \u0627\u0644\u0644\u064a \u0645\u0644\u0647\u0627\u0634 \u0623\u062d\u062f\u0627\u062b \u0645\u062e\u0641\u064a\u0629. \u0627\u0636\u063a\u0637 \u0639\u0644\u0649 \u0623\u064a \u0628\u0648\u062a \u0644\u0644\u062a\u0641\u0627\u0635\u064a\u0644.'):(order.length+' bot'+(order.length===1?'':'s')+' with activity \u00b7 '+nW+' working. Bots with no events are hidden. Tap a bot for details.');
 H.innerHTML=order.length?order.map(function(b){var e=by[b][0],l=rpLab(e),stale=!e.done&&e.state==='working'&&validTs(e.ts)&&Date.now()-e.ts>LIVE_EXP;if(stale)l=['No recent update','#9aa3b8'];
 return '<div class="rpc" data-b="'+dEsc(b)+'" style="display:flex;align-items:center;gap:10px;background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:11px;margin-bottom:8px"><i style="width:10px;height:10px;border-radius:50%;background:'+l[1]+';flex:none"></i><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13px">'+dEsc(cap(b))+'</b><span style="font-size:10px;color:'+l[1]+'">'+l[0]+'</span></div><div style="font-size:11px;color:#aeb9d6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+dEsc(String(e.task||''))+'</div></div><span style="font-size:11px;color:#8fd0ff;flex:none">'+rpTm2(e.ts)+'</span></div>';}).join(''):'<div style="font-size:12px;color:#8fa0c8">No bot activity yet.</div>';
 Array.prototype.forEach.call(H.querySelectorAll('.rpc'),function(c){c.onclick=function(){rpDet=c.getAttribute('data-b');rpLive();};});
@@ -2008,7 +2023,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='347';
+   var cur='360';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2020,5 +2035,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=129"></script><script src="ext.js?v=347"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=133"></script><script src="ext.js?v=360"></script><script src="pi.js?v=12"></script></body>
 </html>
