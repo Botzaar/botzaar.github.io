@@ -629,18 +629,8 @@ try{
   if(_a2&&_a2.parentNode)_a2.parentNode.removeChild(_a2);
   var _orr=au.querySelector('.or');if(_orr&&_orr.parentNode)_orr.parentNode.removeChild(_orr);
   var _gb=document.getElementById('gBtn');if(_gb)_gb.style.display='none';
-  var _pg=document.getElementById('piGo');if(_pg)_pg.style.display='none';
-  var _pgs=document.createElement('style');_pgs.textContent='#piGo{display:none!important}';document.head.appendChild(_pgs);
   var _go=document.getElementById('xAgo');if(_go){_go.textContent='Sign in';_go.className='b w';}
-  if(_go&&!_go._piAdded){
-   _go._piAdded=1;
-   var _pib=document.createElement('button');_pib.type='button';_pib.className='b';_pib.id='xApiGo';_pib.textContent='Pi sign in';
-   _pib.style.cssText='background:#47266c;color:#fff;border:0;';
-   _pib.onclick=function(){_piGo();};
-   _go.parentNode.insertBefore(_pib,_go.nextSibling);
-   var _pm=document.createElement('div');_pm.className='ms';_pm.id='xApiM';
-   _pib.parentNode.insertBefore(_pm,_pib.nextSibling);
-  }
+
  }
 }catch(e){}
 gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
