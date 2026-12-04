@@ -836,7 +836,7 @@ window.__bzFrActs={
  mirrorRemove:function(a,b){var u=me();if(!u)return;inc.concat(out).slice().forEach(function(r){if((r.from===a&&r.to===b)||(r.from===b&&r.to===a))del(r,true);});}
 };
 function syncFollows(){var u=me();if(!u||!loaded||!window.__bzFwData||!window.__bzFwSync)return;var d=window.__bzFwData();if(!d.loaded)return;var pairs={};
- inc.concat(out).forEach(function(r){var other=r.from===u.uid?r.to:r.from;if(!other||other===u.uid)return;var h=r.from===u.uid?r.th:r.fh;var P=pairs[other]=pairs[other]||{uid:other,h:h};if(r.status==='accepted'){P.acceptIn=true;P.createOut=true;}else if(r.status==='pending'&&r.from===u.uid){P.createOut=true;}});
+ inc.concat(out).forEach(function(r){var other=r.from===u.uid?r.to:r.from;if(!other||other===u.uid)return;var h=r.from===u.uid?r.th:r.fh;var P=pairs[other]=pairs[other]||{uid:other,h:h};if(r.status==='accepted'){P.acceptIn=true;if(r.from===u.uid)P.createOut=true;}else if(r.status==='pending'&&r.from===u.uid){P.createOut=true;}});
  Object.keys(d.out).forEach(function(k){if(d.out[k]&&d.out[k].status==='pending'){try{window.__bzFrActs.mirrorSend(k,d.out[k].h);}catch(e){}}});
  window.__bzFwSync(Object.keys(pairs).map(function(k){return pairs[k];}));}
 window.__bzFrKick=function(){syncFollows();};
