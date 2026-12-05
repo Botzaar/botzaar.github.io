@@ -3890,22 +3890,11 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
     if(on()&&window.__bzPiB&&String(h||'').toLowerCase()===ownHandle().toLowerCase())return window.__bzPiB();
     return origCeo?origCeo(h):'';
   };
-  var pillH=0;
-  function sizeCoins(){
-    try{
-      var w=document.querySelector('#xNm .bdgx .bzW')||document.querySelector('#xNm .bzW');
-      if(w){var rh=w.getBoundingClientRect().height;if(rh>6)pillH=Math.round(rh);}
-      var h=pillH||18;
-      var cs=document.querySelectorAll('#xNm .bdgx .piB');
-      for(var i=0;i<cs.length;i++){
-        var c=cs[i];
-        try{c.style.setProperty('font-size',h+'px','important');}catch(e){}
-        var im=c.querySelector('img');
-        if(im){try{im.style.setProperty('height',h+'px','important');im.style.setProperty('width',h+'px','important');im.style.setProperty('vertical-align','middle','important');}catch(e){}}
-      }
-    }catch(e){}
-  }
-  window.__bzBadgeSize=sizeCoins;
-  setInterval(sizeCoins,400);
-  setTimeout(sizeCoins,200);setTimeout(sizeCoins,900);setTimeout(sizeCoins,2000);
-}catch(e){}})();
+  /* the coin is re-inserted by the badge sweep, so an inline size is lost with it: the size is a rule. */
+  try{
+    var st=document.createElement('style');st.id='bzBadgeSize476';
+    st.textContent='#xNm>.nmx>.bdgx>.piB{font-size:18px!important;line-height:1!important;display:inline-flex!important;align-items:center!important}'+
+      '#xNm>.nmx>.bdgx>.piB img{height:18px!important;width:18px!important;vertical-align:middle!important}'+
+      '#xNm>.nmx>.bdgx{height:18px!important;align-items:center!important}';
+    document.head.appendChild(st);
+  }catch(e){}}catch(e){}})();
