@@ -3735,13 +3735,17 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var mo=new MutationObserver(function(){enforce();});
   try{mo.observe(document.body,{childList:true,subtree:true});}catch(e){}
  }
- /* 2. the browser's back is absorbed, never followed. One history entry stays armed: when Safari's edge gesture or the hardware back fires, popstate closes the card, puts back the screen it covered, and arms the entry again, so the page never leaves Botzaar. */
+ /* 2. the app keeps exactly ONE history entry and never pushes another: Safari's edge drag then has no page behind to reveal, so no blank white flashes while swiping. arm() only replaceState()s the current entry. */
  function pvOpen(){var p=document.getElementById('xPv');return !!(p&&p.style.display!=='none');}
- function arm(){try{if(!(history.state&&history.state.bzGuard))history.pushState({bzGuard:1},'');}catch(e){}}
- arm();
+ /* one guard entry, pushed only after the app has painted, so the page behind is the app itself
+    (dark), never a blank white one. Push once; popstate re-arms the same single entry. */
+ var armed=false;
+ function arm(){try{if(armed)return;if(history.state&&history.state.bzGuard){armed=true;return;}history.pushState({bzGuard:1},'');armed=true;}catch(e){}}
+ setTimeout(arm,1200);
+ document.addEventListener('touchstart',function(){setTimeout(arm,0);},{capture:true,passive:true});
+ document.addEventListener('pointerdown',function(){setTimeout(arm,0);},{capture:true});
  window.addEventListener('popstate',function(){
   if(pvOpen()){try{window.__bzClosePv();}catch(e){}}
-  setTimeout(arm,0);
+  armed=false;setTimeout(arm,0);
  });
- setTimeout(arm,600);
 }catch(e){}})();
