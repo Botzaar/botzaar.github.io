@@ -3749,3 +3749,126 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   armed=false;setTimeout(arm,0);
  });
 }catch(e){}})();
+
+/* v467: Femo's build must never be in doubt. Settings shows the real build number, and a tab left open
+   on an older build reloads itself once a newer one is deployed, so an old page cannot keep showing old
+   behaviour. */
+(function(){try{
+ var c='';try{c=(typeof cur!=='undefined'&&cur)?String(cur):String(window.cur||'');}catch(e){}
+ if(!c)return;
+ try{window.BUILD=c;}catch(e){}
+ function paintVer(){try{var e=document.getElementById('ver');if(e)e.textContent='Botzaar v0.7 \u00b7 build '+c;}catch(e){}}
+ paintVer();
+ setTimeout(paintVer,1500);
+ function check(){
+  try{
+   fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+    var m=t.match(/var cur='(\d+)'/);if(!m)return;
+    var n=parseInt(m[1],10),mine=parseInt(c,10);
+    if(!isNaN(n)&&!isNaN(mine)&&n>mine){
+     var key='bzReloadedTo';
+     if(sessionStorage.getItem(key)!==String(n)){sessionStorage.setItem(key,String(n));location.reload();}
+    }
+   }).catch(function(){});
+  }catch(e){}
+ }
+ setTimeout(check,2000);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){setTimeout(check,600);}});
+}catch(e){}})();
+
+/* v468: one source for the badge, and no swap after paint. The badge choice lives in the member's public
+   record (publicProfiles.piBadge), the same field every other viewer reads, so the owner's page and the
+   public page can never disagree. The first paint uses the last known choice from this device instead of
+   guessing the wordmark, so the badge never changes under him while the page settles. */
+(function(){try{
+ function get(){var v=null;
+  try{v=JSON.parse(localStorage.getItem('bz-pi-badge-v2'));}catch(e){}
+  if(typeof v!=='boolean'){try{v=JSON.parse(localStorage.getItem('bz-pi-badge'));}catch(e){}}
+  return (typeof v==='boolean')?v:null;}
+ function set(v){try{localStorage.setItem('bz-pi-badge-v2',JSON.stringify(!!v));}catch(e){}
+  try{localStorage.setItem('bz-pi-badge',JSON.stringify(!!v));}catch(e){}}
+ var prev=window.__bzCeo;
+ if(typeof prev==='function'){
+  window.__bzCeo=function(h,remote){
+   var hd=String(h||'').toLowerCase();
+   var explicit=(typeof remote==='boolean');
+   if(hd==='femo'&&!explicit){
+    var s=window.__bzPiDbg;
+    if(s&&s.loaded)return prev.apply(this,arguments);
+    var c=get();
+    if(c===true)return window.__bzPiB?window.__bzPiB():prev.apply(this,arguments);
+    if(c===false)return prev.call(this,h,false);
+    return '';
+   }
+   return prev.apply(this,arguments);
+  };
+ }
+ /* make the owner's view follow the public record, so a stale copy of the choice elsewhere cannot win */
+ function reconcile(uidOverride){
+  try{
+   /* if he has used the switch in this session, his choice wins: never pull it back under him */
+   if(window.__bzBadgeTouched)return;
+   if(!window.__bz||!window.__bz.fb)return;
+   window.__bz.fb().then(function(FB){
+    var cu=FB.auth&&FB.auth.currentUser;if(!cu)return;
+    FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uidOverride||cu.uid)).then(function(d){
+     if(!d||!d.exists||!d.exists())return;
+     var x=d.data()||{};
+     if(typeof x.piBadge!=='boolean')return;
+     var s=window.__bzPiDbg;
+     if(!s)return;
+     if(!s.loaded){set(x.piBadge);return;}
+     if(!!s.on!==x.piBadge){s.on=x.piBadge;set(x.piBadge);try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}}
+    }).catch(function(){});
+   }).catch(function(){});
+  }catch(e){}
+ }
+ window.__bzBadgeReconcile=reconcile;
+ document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#xBadgeSw,#bzPiSw'):null;if(t)window.__bzBadgeTouched=true;},true);
+ /* run as soon as the state exists, not on a fixed guess: the first read of the record wins over the
+    switch's own load, so the badge never lands on the wrong one and then corrects itself. */
+ (function(){var n=0;var iv=setInterval(function(){n++;var s=window.__bzPiDbg;
+   if(s&&s.loaded){clearInterval(iv);reconcile();}else if(n>40)clearInterval(iv);},120);})();
+ setTimeout(reconcile,200);setTimeout(reconcile,700);setTimeout(reconcile,1600);setTimeout(reconcile,3400);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(reconcile,500);});
+}catch(e){}})();
+
+/* v470: the badge always sits in the same slot with the same gap. One of the older paths appended the Pi
+   coin straight into the name row, outside the badge slot, so it landed tight against the name. Every
+   sweep now moves any stray coin into the slot and gives the slot one fixed gap. */
+(function(){try{
+ var st=document.createElement('style');st.id='bzBadgeGap470';
+ st.textContent='#xNm>.piB{margin:0 0 0 8px!important}'+
+  '#xNm>.nmx>.bdgx{margin:0 0 0 8px!important;gap:0!important}'+
+  '#xNm>.nmx>.bdgx>.piB{margin:0!important;font-size:13px!important;line-height:1!important}'+
+  '#xNm>.nmx>.bdgx>.bzW{margin:0!important}'+
+  '#xPv .nm2>.nmx2>.piB{margin:0 0 0 8px!important}'+
+  '#xPv .nm2>.nmx2>.bzW{margin:0 0 0 8px!important}';
+ document.head.appendChild(st);
+ function slot(nmx){
+  var d=nmx.querySelector(':scope > .bdgx');
+  if(!d){d=document.createElement('span');d.className='bdgx';nmx.appendChild(d);}
+  return d;
+ }
+ function tidy(){
+  try{
+   var nm=document.getElementById('xNm');
+   if(nm){
+    var nmx=nm.querySelector(':scope > .nmx')||nm;
+    var stray=[].slice.call(nm.querySelectorAll(':scope > .piB'));
+    if(stray.length){var d=slot(nmx);stray.forEach(function(c){try{d.appendChild(c);}catch(e){}});}
+    [].slice.call(nm.querySelectorAll('.bdgx')).forEach(function(d){
+     if(!d.parentNode||d.parentNode===nm){var s=slot(nmx);if(d.parentNode)s.appendChild(d);}
+    });
+   }
+   var cards=document.querySelectorAll('#xPv .nm2>.nmx2');
+   for(var i=0;i<cards.length;i++){
+    var c=cards[i],coins=c.querySelectorAll(':scope > .piB');
+    if(coins.length&&!c.querySelector(':scope > .bdgx')){var d2=document.createElement('span');d2.className='bdgx';while(coins.length){d2.appendChild(coins[0]);coins=c.querySelectorAll(':scope > .piB');}c.appendChild(d2);}
+   }
+  }catch(e){}
+ }
+ setInterval(tidy,300);
+ setTimeout(tidy,500);
+ window.__bzBadgeTidy=tidy;
+}catch(e){}})();
