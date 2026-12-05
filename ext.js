@@ -3872,3 +3872,40 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  setTimeout(tidy,500);
  window.__bzBadgeTidy=tidy;
 }catch(e){}})();
+
+/* v474: the badge has one decision and both writers use it. The name-row repaint (every 1.5s) built the
+   badge from the BOTZAAR wordmark while the badge sweep (every 400ms) put the Pi coin back, so the badge
+   alternated on its own while the page sat still. The repaint now asks for the badge the same way the
+   sweep does, so the two agree and nothing flips. The coin is also sized to the pill's own height so the
+   two read as equal weight, and the public record no longer yanks the owner's own badge (that was the
+   other half of the flip). */
+(function(){try{
+  window.__bzBadgeReconcile=function(){return false;};
+  var origCeo=window.__bzCeo;
+  function on(){var s=window.__bzPiDbg;return !!(s&&s.loaded&&s.linked&&s.on);}
+  function ownHandle(){try{var v=localStorage.getItem('femo-handle-v1');if(!v)return '';try{return String(JSON.parse(v)||'');}catch(e){return String(v).replace(/"/g,'');}}catch(e){return '';}}
+  window.__bzCeo=function(h,remote){
+    if(typeof remote==='boolean')return origCeo?origCeo(h,remote):'';
+    /* only the viewer's own name row follows the switch; another member's row keeps that member's own badge */
+    if(on()&&window.__bzPiB&&String(h||'').toLowerCase()===ownHandle().toLowerCase())return window.__bzPiB();
+    return origCeo?origCeo(h):'';
+  };
+  var pillH=0;
+  function sizeCoins(){
+    try{
+      var w=document.querySelector('#xNm .bdgx .bzW')||document.querySelector('#xNm .bzW');
+      if(w){var rh=w.getBoundingClientRect().height;if(rh>6)pillH=Math.round(rh);}
+      var h=pillH||18;
+      var cs=document.querySelectorAll('#xNm .bdgx .piB');
+      for(var i=0;i<cs.length;i++){
+        var c=cs[i];
+        try{c.style.setProperty('font-size',h+'px','important');}catch(e){}
+        var im=c.querySelector('img');
+        if(im){try{im.style.setProperty('height',h+'px','important');im.style.setProperty('width',h+'px','important');im.style.setProperty('vertical-align','middle','important');}catch(e){}}
+      }
+    }catch(e){}
+  }
+  window.__bzBadgeSize=sizeCoins;
+  setInterval(sizeCoins,400);
+  setTimeout(sizeCoins,200);setTimeout(sizeCoins,900);setTimeout(sizeCoins,2000);
+}catch(e){}})();
