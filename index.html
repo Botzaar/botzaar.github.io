@@ -861,7 +861,7 @@ if(s.k==='h'){isoBox(s.c-0.1,s.r-0.1,1.2,0.2,h,'#4a5a8e','#2f3b66','#1e2748');va
 else{isoBox(s.c-0.1,s.r-0.1,0.2,1.2,h,'#4a5a8e','#2f3b66','#1e2748');var a2=P(s.c+0.1,s.r-0.1),b2=P(s.c+0.1,s.r+1.1);poly([[a2[0],a2[1]-h],[b2[0],b2[1]-h]],null,s.col,2.2,0);}
 }
 var lastRenderMs=0,renderErr=0;
-function render(){if(document.hidden){raf=0;return;}var t0=performance.now();try{render0();}catch(e){raf=0;renderErr++;try{console.error('render',e);}catch(_){}}lastRenderMs=performance.now()-t0;}
+function render(){if(document.hidden){raf=0;return;}try{var _gt=document.getElementById('gate');if(_gt&&getComputedStyle(_gt).display!=='none'){raf=1;setTimeout(function(){raf=0;draw();},500);return;}}catch(e){}var t0=performance.now();try{render0();}catch(e){raf=0;renderErr++;try{console.error('render',e);}catch(_){}}lastRenderMs=performance.now()-t0;}
 function render0(){
 raf=0;capN=0;zN=0;capRects.length=0;tabQ.length=0;var g=mainCtx;ctx=g;ORBP=1+Math.sin(performance.now()/1000*2.2)*0.1;
 if(bzDashVis()&&!orbTimer&&objs.some(function(o){return o.id==='orb'||(o.id==='lamp'&&o.on!==false);})){orbTimer=setTimeout(function(){orbTimer=0;draw();},100);}
@@ -1944,7 +1944,7 @@ function close(){inf.style.display='none';bk.style.display='none';var sc=documen
 bk.onclick=close;
 
 function tkPickUI(b){window.__tkSel=b.getAttribute('data-m');[].forEach.call(document.querySelectorAll('#tkPick .tkCh'),function(x){var on=(x===b);x.style.borderColor=on?'#5fd0c4':'#232c44';x.style.background=on?'#0f2a2b':'#10141f';x.style.color=on?'#8ff0e6':'#aeb9d6';x.style.fontWeight=on?'bold':'normal';});var g=document.getElementById('gTkGo');if(g){g.disabled=false;g.style.opacity=1;}}
-function tkGet(){try{return cUser?(localStorage.getItem('femo-tool-v1:'+cUser.uid)||''):'';}catch(e){return '';}}
+function tkGet(){try{return cUser?(localStorage.getItem('femo-tool-v1:'+cUser.uid)||''):'';}catch(e){return '';}}window.tkGet=tkGet;
 function tkSave(n){if(!cUser)return;try{localStorage.setItem('femo-tool-v1:'+cUser.uid,n);}catch(e){}
 try{if(window.Z&&Z.fb)Z.fb().then(function(FB){var F=FB.F,db=FB.db;return F.setDoc(F.doc(db,'publicProfiles',cUser.uid),{tool:n,toolTs:Date.now()},{merge:true});}).catch(function(){});}catch(e){}}
 try{document.getElementById('tkPick').addEventListener('click',function(e){var t=e.target;while(t&&t!==this){if(t.className&&(' '+t.className+' ').indexOf(' tkCh ')>-1){e.preventDefault();tkPickUI(t);return;}t=t.parentNode;}});
@@ -2028,7 +2028,7 @@ window.__bzSigning=0;
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 if(!gUrlDone){gUrlDone=true;if(/[?&]gate=1/.test(location.search)){gForce=true;gP=2;}}
-if(!gForce&&(ent||(apiTok&&(!gTouched||(LIVE.ev&&LIVE.ev.length))))){if(!window.__gHideT){ld.setAttribute('data-done','1');ld.style.display='block';s1.style.display='none';s2.style.display='none';window.__gHideT=setTimeout(function(){gateHide();},700);}return;}
+if(!gForce&&(ent||(apiTok&&((window.__bzSkipSteps===true&&!apiNew)||!gTouched||(LIVE.ev&&LIVE.ev.length))))){if(!window.__gHideT){try{if(apiTok&&cUser&&!apiNew)localStorage.setItem('femo-entered',cUser.uid);}catch(e){}ld.setAttribute('data-done','1');ld.style.display='block';s1.style.display='none';s2.style.display='none';window.__gHideT=setTimeout(function(){gateHide();},700);}return;}
 if(apiTok&&!apiNew)apiNew=apiTok;
 s1.style.display='none';s2.style.display='';var _gs=document.getElementById('gSt2');if(_gs)_gs.innerHTML=apiTok?'Create a connection key so your agent can send real bot status to this office.':('<b style="color:#ff8c8c">Access denied. This office is for linked agents.</b><br>'+dEsc(GATEMSG||GATE_DEFAULT)+'<br><br>To enter, link a key below.');
 var k=document.getElementById('gKey'),gC=document.getElementById('gCopy'),gG=document.getElementById('gGen'),gN=document.getElementById('gCons'),gT=document.getElementById('gSt2'),hc=!!consentAt();
@@ -2070,7 +2070,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='506';
+   var cur='538';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2082,5 +2082,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=201"></script><script src="ext.js?v=506"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=205"></script><script src="ext.js?v=538"></script><script src="pi.js?v=12"></script></body>
 </html>
