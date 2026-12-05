@@ -3620,8 +3620,16 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
 (function(){try{
  var sx=0,sy=0,st=0,on=false,horiz=false;
  function scrollX(el){
+  /* only a real sideways strip counts. The card itself reports overflow-x auto because it scrolls
+     vertically, and that used to swallow every swipe. */
+  var pvEl=document.getElementById('xPv');
   while(el&&el!==document.documentElement&&el.nodeType===1){
-   try{var cs=getComputedStyle(el);if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&el.scrollWidth>el.clientWidth+4)return true;}catch(e){}
+   if(el===pvEl||el===document.body||el.id==='pp')break;
+   try{
+    var cs=getComputedStyle(el);
+    var narrow=el.clientWidth>0&&(!pvEl||el.clientWidth<pvEl.clientWidth*0.9);
+    if(narrow&&(cs.overflowX==='auto'||cs.overflowX==='scroll')&&el.scrollWidth>el.clientWidth+4)return true;
+   }catch(e){}
    el=el.parentNode;
   }
   return false;
