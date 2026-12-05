@@ -486,3 +486,5 @@ I.D["zh"]["Ready. Tap Sign in / Sign up with Google again."]="就绪。请再次
 (function(){if(!window.__bzI18N||!window.__bzI18N.D)return;var P={"Robot colour":{"ar":"لون الروبوت","it":"Colore del robot","fr":"Couleur du robot","zh":"机器人颜色","ko":"로봇 색상","hi":"रोबोट का रंग","ru":"Цвет робота","pt":"Cor do robô","es":"Color del robot"}};Object.keys(P).forEach(function(en){Object.keys(P[en]).forEach(function(l){var d=window.__bzI18N.D[l];if(d&&!d[en])d[en]=P[en][l];});});})();
 
 (function(){if(!window.__bzI18N||!window.__bzI18N.D)return;var P={"Use my photo":{"ar":"استخدم صورتي","it":"Usa la mia foto","fr":"Utiliser ma photo","zh":"使用我的照片","ko":"내 사진 사용","hi":"मेरी फ़ोटो इस्तेमाल करें","ru":"Использовать моё фото","pt":"Usar minha foto","es":"Usar mi foto"}};Object.keys(P).forEach(function(en){Object.keys(P[en]).forEach(function(l){var d=window.__bzI18N.D[l];if(d&&!d[en])d[en]=P[en][l];});});})();
+
+(function(){if(!window.__bzI18N||!window.__bzI18N.D)return;var P={"Done":{"ar":"تم"}};Object.keys(P).forEach(function(en){Object.keys(P[en]).forEach(function(l){var d=window.__bzI18N.D[l];if(d&&!d[en])d[en]=P[en][l];});});})();
