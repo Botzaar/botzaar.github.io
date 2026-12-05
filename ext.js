@@ -967,7 +967,7 @@ function act(fn,after){var u=me();if(!u)return;Z.fb().then(function(FB){return f
 function accept(r,skip){act(function(F,db){return F.updateDoc(F.doc(db,'friendReqs',r.id),{status:'accepted'});});if(!skip){try{if(window.__bzFwActs)window.__bzFwActs.accept(r.from);}catch(e){}}}
 function decline(r,skip){act(function(F,db){return F.updateDoc(F.doc(db,'friendReqs',r.id),{status:'declined'});});if(!skip){try{if(window.__bzFwActs)window.__bzFwActs.drop(r.from,r.to);}catch(e){}}}
 function del(r,skip){act(function(F,db){return F.deleteDoc(F.doc(db,'friendReqs',r.id));});if(!skip){try{if(window.__bzFwActs){window.__bzFwActs.drop(r.from,r.to);window.__bzFwActs.drop(r.to,r.from);}}catch(e){}}}
-function fmtT(ts){if(!ts)return 'Time unknown';try{var _l='en';try{var _s=localStorage.getItem('femo-lang-v1');if(_s){_l=JSON.parse(_s)||'en';}}catch(e2){}try{var _a=document.documentElement.getAttribute('lang');if(_a&&_a.length>=2)_l=_a.slice(0,2);}catch(e3){}var _lc=_l==='ar'?'ar-EG-u-nu-latn':undefined;return new Date(ts).toLocaleString(_lc,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return new Date(ts).toString();}}
+function fmtT(ts){if(!ts)return 'Time unknown';try{var _l='en';try{var _s=localStorage.getItem('femo-lang-v1');if(_s){_l=JSON.parse(_s)||'en';}}catch(e2){}try{var _a=document.documentElement.getAttribute('lang');if(_a&&_a.length>=2)_l=_a.slice(0,2);}catch(e3){}var _lc=_l==='ar'?'ar-EG-u-nu-latn':_l;return new Date(ts).toLocaleString(_lc,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return new Date(ts).toString();}}
 function bdg(h){return window.__bzCeo?window.__bzCeo(h):'';}
 function paint(){var u=me(),h='<h2>Alerts</h2>';
  if(!u){pane.innerHTML=h+'<div class="xnote">Sign in to see your alerts.</div>';paintBadge();return;}
@@ -3898,3 +3898,134 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
       '#xNm>.nmx>.bdgx{height:18px!important;align-items:center!important}';
     document.head.appendChild(st);
   }catch(e){}}catch(e){}})();
+
+/* v477: the three HQ tiles open their lists. Running -> the employees list, Needs you -> Waiting for you,
+   Done today -> Done today. Before this a tap did nothing, so the numbers were labels. Tapping now scrolls
+   the matching section into view and marks it, and the tile is a real button for a keyboard and a reader. */
+(function(){try{
+  function panelOf(id){var e=document.getElementById(id);if(!e)return null;try{return e.closest?e.closest('.panel')||e.parentNode:e.parentNode;}catch(x){return e.parentNode;}}
+  function open(id,tile){
+    var p=panelOf(id);if(!p)return;
+    try{p.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){try{p.scrollIntoView();}catch(x){}}
+    try{
+      var old=p.style.boxShadow;
+      p.style.transition='box-shadow .25s';p.style.boxShadow='0 0 0 2px #5fd0c4';
+      setTimeout(function(){try{p.style.boxShadow=old||'';}catch(e){}},1500);
+    }catch(e){}
+    [].slice.call(document.querySelectorAll('.counters .cnt')).forEach(function(t){try{t.classList.remove('sel');}catch(e){}});
+    if(tile){try{tile.classList.add('sel');}catch(e){}}
+  }
+  function wire(){
+    [['run','dIn'],['wait','dWait'],['done','dDone']].forEach(function(m){
+      var t=document.querySelector('.counters .cnt.'+m[0]);
+      if(!t||t.__bzWired)return;
+      t.__bzWired=1;
+      try{t.setAttribute('role','button');t.setAttribute('tabindex','0');t.style.cursor='pointer';}catch(e){}
+      t.onclick=function(){open(m[1],t);};
+      t.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(m[1],t);}};
+    });
+  }
+  wire();setInterval(wire,1500);
+  try{var st=document.createElement('style');st.id='bzHqTile477';st.textContent='.counters .cnt.sel{border-color:#5fd0c4!important}';document.head.appendChild(st);}catch(e){}
+}catch(e){}})();
+
+/* v478: the Done calendar keeps history. Before this the sheet read only the live list, which holds today,
+   so every earlier day was empty however much had been finished. Every finished item is now kept on the
+   device with its own timestamp (and merged with the live list), the timestamp is read in any shape the
+   agent sends (number, numeric string, ISO string, Firestore Timestamp), and the sheet opens on today, or
+   on the newest day that has items, instead of staying on whatever day was picked last time. */
+(function(){try{
+  var KEY='bz-done-log-v1',CAP=3000;
+  /* accept every timestamp shape the feed may send: number, numeric string, ISO string, {seconds}, {_seconds}, toMillis() */
+  window.bzAnyTs=function(x){
+    if(x==null)return 0;
+    var n=0;
+    if(typeof x==='number')n=x;
+    else if(typeof x==='string'){var m=+x;if(isFinite(m)&&m>0)n=m;else{var d=Date.parse(x);n=isFinite(d)?d:0;}}
+    else if(typeof x==='object'){
+      if(typeof x.seconds==='number')n=x.seconds*1000+(x.nanoseconds?Math.round(x.nanoseconds/1e6):0);
+      else if(typeof x._seconds==='number')n=x._seconds*1000;
+      else if(typeof x.toMillis==='function'){try{n=x.toMillis();}catch(z){n=0;}}
+    }
+    if(!n)return 0;
+    if(n>1e12){}else if(n>1e9){n=n*1000;}else{return 0;}
+    if(n>Date.now()+302000)return 0;
+    return n;
+  };
+  function ts(x){
+    if(x==null)return 0;
+    if(typeof x==='number'){if(x>1e12)return x;if(x>1e9)return x*1000;return 0;}
+    if(typeof x==='string'){var n=+x;if(isFinite(n)&&n>0)return n>1e12?n:(n>1e9?n*1000:0);var d=Date.parse(x);return isFinite(d)?d:0;}
+    if(typeof x==='object'){
+      if(typeof x.seconds==='number')return x.seconds*1000+(x.nanoseconds?Math.round(x.nanoseconds/1e6):0);
+      if(typeof x._seconds==='number')return x._seconds*1000;
+      if(x.toMillis)try{return x.toMillis();}catch(e){}
+    }
+    return 0;
+  }
+  function norm(x){
+    if(x&&typeof x==='object'){
+      var t=ts(x.ts!==undefined?x.ts:(x.time!==undefined?x.time:(x.at!==undefined?x.at:x.when)));
+      return {title:String(x.title||x.text||x.task||''),who:String(x.who||x.agent||x.name||x.bot||''),ts:t,o:String(x.outcome||''),d:String(x.detail||'')};
+    }
+    return {title:String(x==null?'':x),who:'',ts:0,o:'',d:''};
+  }
+  var store=[];
+  function load(){try{var v=localStorage.getItem(KEY);var a=v?JSON.parse(v):[];store=(Array.isArray(a)?a:[]).map(norm);}catch(e){store=[];}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(store.slice(-CAP)));}catch(e){}}
+  load();
+  var liveRaw=[];
+  function addTo(dst,seen,n){if(!n||!n.title)return;var k=(n.ts||0)+'|'+n.title;if(seen[k])return;seen[k]=1;dst.push(n);}
+  function merged(){
+    var seen={},out=[];
+    store.forEach(function(x){addTo(out,seen,norm(x));});
+    liveRaw.forEach(function(x){addTo(out,seen,norm(x));});
+    out.sort(function(a,b){return (a.ts||0)-(b.ts||0);});
+    return out;
+  }
+  function harvest(){
+    var lv=[];
+    liveRaw.forEach(function(x){lv.push(norm(x));});
+    try{if(window.LIVE&&window.LIVE.doneObj)window.LIVE.doneObj.forEach(function(x){lv.push(norm(x));});}catch(e){}
+    try{if(window.LIVE&&window.LIVE.ev)window.LIVE.ev.forEach(function(e){if(e&&e.done)lv.push(norm({title:e.task||e.title||'',who:e.bot||'',ts:e.ts,detail:e.detail}));});}catch(e){}
+    if(!lv.length)return;
+    var seen={},all=[];
+    store.forEach(function(x){addTo(all,seen,x);});
+    lv.forEach(function(x){addTo(all,seen,x);});
+    if(all.length>store.length){store=all;save();}
+  }
+  try{
+    Object.defineProperty(window,'__bzDoneItems',{
+      configurable:true,
+      get:function(){return merged();},
+      set:function(v){liveRaw=Array.isArray(v)?v.slice():[];}
+    });
+  }catch(e){}
+  window.__bzDoneLog=function(){return merged();};
+  window.__bzDoneHarvest=harvest;
+  harvest();
+  setInterval(harvest,2500);
+  /* open on the day that has items: today first, else the newest day with items */
+  var wasOpen=false;
+  function keyOf(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  function nudge(){
+    var ov=document.getElementById('bzDoneOv');
+    if(!ov){wasOpen=false;return;}
+    if(wasOpen)return;
+    wasOpen=true;
+    setTimeout(function(){
+      try{
+        var chips=[].slice.call(ov.querySelectorAll('.bzChip'));
+        if(!chips.length)return;
+        var sel=chips.filter(function(c){return c.classList.contains('on');})[0];
+        if(sel&&sel.classList.contains('has'))return;
+        var tk=keyOf(new Date());
+        var today=chips.filter(function(c){return c.getAttribute('data-d')===tk&&c.classList.contains('has');})[0];
+        if(today){today.click();return;}
+        var withItems=chips.filter(function(c){return c.classList.contains('has');});
+        if(withItems.length)withItems[withItems.length-1].click();
+      }catch(e){}
+    },60);
+  }
+  setInterval(nudge,600);
+}catch(e){}})();
