@@ -3,7 +3,7 @@
 Read this file before changing anything in the app. Run the checklist before every push to prod.
 `_rules/` is excluded from the GitHub Pages build (Jekyll ignores `_` paths), so it is not served.
 
-Last updated: build v391, Dec 5 2026.
+Last updated: build v399, Dec 5 2026.
 
 ---
 
@@ -28,6 +28,9 @@ Last updated: build v391, Dec 5 2026.
 - The custom employee list (order, additions) is the user's too, same rules.
 - Ruby holds the **Algomhoria Scan** work.
 - Boss is always listed first; the API employee shows "stand by" when idle.
+- **Two ways for an agent to connect:** the Firestore POST endpoint with the key, or the MCP link `https://botzaar-mcp.femotest1.workers.dev/mcp/<key>` (tools `send_status`, `read_office`). The MCP link carries the key in its path, so treat it as a secret: never render it on screen, only copy it when the user taps.
+- **The connect panel has one picker, nine options, and shows nothing before a pick** (v400). Instinct -> the standing-instruction block with the API message and POST endpoint (kept behind a switch, never deleted). The other eight (Claude Code, Cursor, VS Code/Copilot, ChatGPT, Gemini CLI, Codex, Devin/Windsurf, Zed) -> the MCP link line for that tool plus the copy button. No default selection; the panel resets to nothing when closed.
+- **Logos sit next to each tool name, in their own brand colours, never tinted or monochrome** (Simple Icons, inlined SVG, no hotlinking, on a small white tile so they read on the dark panel). Instinct has no public logo: use the neutral outlined-square mark.
 - **Task distribution is automatic.** Each task from the Instinct feed gets its own employee, chosen from the staff list (never Boss, never the API employee): a free desk first, then the least loaded. A task keeps its employee while it is active, and the desk frees when the task finishes. A task written `Name: text` goes to that employee. Distribution must be computed, never faked or spread by hand.
 - Nothing in the user's office is written, renamed or deleted by us without asking.
 

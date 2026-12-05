@@ -811,27 +811,44 @@ var s2=$('gS2'),gk=$('gKey'),gc=$('gCopy');if(!s2||!gk||!gc)return;
 var AK='femo-assistant-v1';
 var SV=function(p){return '<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff" aria-hidden="true"><path d="'+p+'"/></svg>';};
 var L=function(t){return '<span class="xl">'+t+'</span>';};
+function T(s){try{var l=document.documentElement.lang||'en';var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[l];return (d&&d[s])||s;}catch(x){return s;}}
+var LEGACY=false;/* Muse, Grok and Other stay in the code behind this flag. Set it true to show them again. */
+var TB='<span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)">';
+var SVc=function(p,c){return TB+'<svg viewBox="0 0 24 24" width="16" height="16" fill="'+c+'" aria-hidden="true"><path d="'+p+'"/></svg></span>';};
+var NOTE_MCP='Works with an MCP link. Copy the link and paste it in ';
 var A=[
-{id:'instinct',n:'Instinct',ico:L('I'),st:'ok',tag:'Beta',note:'Beta. Works with secure links. Your Instinct creates a secure link, you enter the key there, never in the chat. This is the default.'},
+{id:'instinct',n:'Instinct',ico:L('I'),st:'ok',tag:'Beta',note:'Beta. Works with the API. Your Instinct takes the key and the message, never a link. This is the default.'},
+{id:'claude_code',n:'Claude Code',mcp:1,st:'ok',ico:SVc('m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z','#D97757'),note:NOTE_MCP+'Claude Code.'},
+{id:'cursor',n:'Cursor',mcp:1,st:'ok',ico:SVc('M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23','#000000'),note:NOTE_MCP+'Cursor.'},
+{id:'vscode',n:'VS Code (Copilot)',mcp:1,st:'ok',ico:SVc('M23.922 16.997C23.061 18.492 18.063 22.02 12 22.02 5.937 22.02.939 18.492.078 16.997A.641.641 0 0 1 0 16.741v-2.869a.883.883 0 0 1 .053-.22c.372-.935 1.347-2.292 2.605-2.656.167-.429.414-1.055.644-1.517a10.098 10.098 0 0 1-.052-1.086c0-1.331.282-2.499 1.132-3.368.397-.406.89-.717 1.474-.952C7.255 2.937 9.248 1.98 11.978 1.98c2.731 0 4.767.957 6.166 2.093.584.235 1.077.546 1.474.952.85.869 1.132 2.037 1.132 3.368 0 .368-.014.733-.052 1.086.23.462.477 1.088.644 1.517 1.258.364 2.233 1.721 2.605 2.656a.841.841 0 0 1 .053.22v2.869a.641.641 0 0 1-.078.256Zm-11.75-5.992h-.344a4.359 4.359 0 0 1-.355.508c-.77.947-1.918 1.492-3.508 1.492-1.725 0-2.989-.359-3.782-1.259a2.137 2.137 0 0 1-.085-.104L4 11.746v6.585c1.435.779 4.514 2.179 8 2.179 3.486 0 6.565-1.4 8-2.179v-6.585l-.098-.104s-.033.045-.085.104c-.793.9-2.057 1.259-3.782 1.259-1.59 0-2.738-.545-3.508-1.492a4.359 4.359 0 0 1-.355-.508Zm2.328 3.25c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm-5 0c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm3.313-6.185c.136 1.057.403 1.913.878 2.497.442.544 1.134.938 2.344.938 1.573 0 2.292-.337 2.657-.751.384-.435.558-1.15.558-2.361 0-1.14-.243-1.847-.705-2.319-.477-.488-1.319-.862-2.824-1.025-1.487-.161-2.192.138-2.533.529-.269.307-.437.808-.438 1.578v.021c0 .265.021.562.063.893Zm-1.626 0c.042-.331.063-.628.063-.894v-.02c-.001-.77-.169-1.271-.438-1.578-.341-.391-1.046-.69-2.533-.529-1.505.163-2.347.537-2.824 1.025-.462.472-.705 1.179-.705 2.319 0 1.211.175 1.926.558 2.361.365.414 1.084.751 2.657.751 1.21 0 1.902-.394 2.344-.938.475-.584.742-1.44.878-2.497Z','#000000'),note:NOTE_MCP+'VS Code (Copilot).'},
+{id:'chatgpt',n:'ChatGPT',mcp:1,st:'ok',ico:SVc('M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z','#10A37F'),note:NOTE_MCP+'ChatGPT.'},
+{id:'gemini_cli',n:'Gemini CLI',mcp:1,st:'ok',ico:SVc('M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81','#8E75B2'),note:NOTE_MCP+'Gemini CLI.'},
+{id:'codex',n:'Codex',mcp:1,st:'ok',ico:SVc('M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729z','#10A37F'),note:NOTE_MCP+'Codex.'},
+{id:'windsurf',n:'Devin (Windsurf)',mcp:1,st:'ok',ico:SVc('M23.55 5.067c-1.2038-.002-2.1806.973-2.1806 2.1765v4.8676c0 .972-.8035 1.7594-1.7597 1.7594-.568 0-1.1352-.286-1.4718-.7659l-4.9713-7.1003c-.4125-.5896-1.0837-.941-1.8103-.941-1.1334 0-2.1533.9635-2.1533 2.153v4.8957c0 .972-.7969 1.7594-1.7596 1.7594-.57 0-1.1363-.286-1.4728-.7658L.4076 5.1598C.2822 4.9798 0 5.0688 0 5.2882v4.2452c0 .2147.0656.4228.1884.599l5.4748 7.8183c.3234.462.8006.8052 1.3509.9298 1.3771.313 2.6446-.747 2.6446-2.0977v-4.893c0-.972.7875-1.7593 1.7596-1.7593h.003a1.798 1.798 0 0 1 1.4718.7658l4.9723 7.0994c.4135.5905 1.05.941 1.8093.941 1.1587 0 2.1515-.9645 2.1515-2.153v-4.8948c0-.972.7875-1.7594 1.7596-1.7594h.194a.22.22 0 0 0 .2204-.2202v-4.622a.22.22 0 0 0-.2203-.2203Z','#0B100F'),note:NOTE_MCP+'Devin (Windsurf).'},
+{id:'zed',n:'Zed',mcp:1,st:'ok',ico:SVc('M2.25 1.5a.75.75 0 0 0-.75.75v16.5H0V2.25A2.25 2.25 0 0 1 2.25 0h20.095c1.002 0 1.504 1.212.795 1.92L10.764 14.298h3.486V12.75h1.5v1.922a1.125 1.125 0 0 1-1.125 1.125H9.264l-2.578 2.578h11.689V9h1.5v9.375a1.5 1.5 0 0 1-1.5 1.5H5.185L2.562 22.5H21.75a.75.75 0 0 0 .75-.75V5.25H24v16.5A2.25 2.25 0 0 1 21.75 24H1.655C.653 24 .151 22.788.86 22.08L13.19 9.75H9.75v1.5h-1.5V9.375A1.125 1.125 0 0 1 9.375 8.25h5.314l2.625-2.625H5.625V15h-1.5V5.625a1.5 1.5 0 0 1 1.5-1.5h13.19L21.438 1.5z','#084CCF'),note:NOTE_MCP+'Zed.'}
+];
+if(LEGACY){A=A.concat([
 {id:'muse',n:'Muse',ico:L('M'),st:'maybe',tag:'Soon',off:true,note:'Coming soon. Muse (Meta) is not available in Egypt yet, and we have not confirmed it can send updates to a web address you give it.'},
-{id:'chatgpt',n:'ChatGPT',ico:L('C'),st:'maybe',tag:'Soon',off:true,note:'Coming soon. We have not confirmed that ChatGPT can send data to a web address you give it, so we cannot say it works yet.'},
-{id:'claude',n:'Claude',ico:SV('m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z'),st:'maybe',tag:'Soon',off:true,note:'Coming soon. Claude can read web pages, but that is not the same as sending task updates. A setup that can run code with internet access may be able to; we have not confirmed it.'},
 {id:'grok',n:'Grok',ico:L('G'),st:'maybe',tag:'Soon',off:true,note:'Coming soon. Grok Bot (xAI) works on its own cloud computer with a command line and a browser, so it looks able to send web requests. We have not tested it with Botzaar yet.'},
 {id:'other',n:'Other',ico:L('+'),st:'maybe',tag:'Soon',off:true,note:'Coming soon. Any assistant that can send a web request with a JSON body and keep a secret safely should be able to work. Only Instinct is supported today.'}
-];
+]);}
+
 var eg=false;try{eg=Intl.DateTimeFormat().resolvedOptions().timeZone==='Africa/Cairo';}catch(e){}
 A.forEach(function(x){if(x.id==='muse')x.note=eg?'Coming soon. Muse (Meta) is not available in Egypt yet, and we have not confirmed it can send updates to a web address you give it. Only Instinct is supported today.':'Coming soon. Muse (Meta) is only available in some countries so far, and we have not confirmed it can send updates to a web address you give it. Only Instinct is supported today.';});
-var cur=A[0];try{var sv=localStorage.getItem(AK);A.forEach(function(a){if(a.id===sv)cur=a;});}catch(e){}
+var cur=A[0];var savedOld='';try{var sv=localStorage.getItem(AK);if(sv)savedOld=sv;A.forEach(function(a){if(a.id===sv)cur=a;});}catch(e){}
+/* Muse, Grok and Other are no longer offered. If an old account still has one saved it is ignored here,
+   the saved value is left in place, and the account is simply asked to pick one of the nine. */
 var st=document.createElement('style');st.textContent='#xAs{margin:0 0 12px;text-align:left}#xAs .row{display:flex;flex-wrap:wrap;gap:8px}#xAs button{flex:1 1 30%;min-width:84px;padding:9px 4px;border-radius:12px;border:2px solid #2b3560;background:#10141f;color:#fff;font:inherit;font-size:12px;font-weight:bold;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}#xAs button.on{border-color:#5fd0c4;background:#2a2410}#xAs .xl{width:22px;height:22px;border-radius:6px;background:#2b3560;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold}#xAs i.bt{background:#1d3a66;color:#bfdcff}#xAs i{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:9px;background:#5a2a2a;color:#ffb3b3;border-radius:8px;padding:1px 6px}#xAn{margin-top:10px;font-size:11.5px;line-height:1.5;padding:9px 10px;border-radius:10px;border:1px solid}#xAn.ok{border-color:#2d6b45;background:#0f2418;color:#bdeccb}#xAn.maybe{border-color:#7a6a20;background:#241f0c;color:#5fd0c4}#xAn.no{border-color:#7a3030;background:#2a1313;color:#ffc4c4}#xAs small{display:block;font-size:10px;color:#6f7da3;margin-top:6px}';
 st.textContent+='#gS2.xq>*{display:none!important}#gS2.xq>:first-child,#gS2.xq>#xCh,#gS2.xq>#xPl,#gS2.xq>#gCons,#gS2.xq>#xPn{display:block!important}#xPl{font-size:12px;color:#8fa0c8;margin:0 0 10px;text-align:left}#xPn,#xPl{display:none}#xPn{width:100%;margin-top:4px;padding:13px;border-radius:12px;border:0;font:inherit;font-size:14px;font-weight:bold}#gS2:not(.xp):not(.xq) #gCons{display:none!important}#gS2.xp>*{display:none!important}#gS2.xp>#xAs{display:block!important}#gS2:not(.xp)>#xAs{display:none!important}#xCh{display:none;margin:0 0 10px;font-size:12px}#gS2:not(.xp) #xCh{display:block}#xCh a{color:#8fa0c8;text-decoration:underline}';
 document.head.appendChild(st);
 var bx=document.createElement('div');bx.id='xAs';
-bx.innerHTML='<div id="xAh" style="font-size:12px;color:#8fa0c8;margin-bottom:10px"><b style="color:#fff">Step 2 of 6.</b> Choose your AI assistant.</div><div style="font-size:13px;font-weight:bold;margin-bottom:8px">Which AI assistant do you use?</div><div class="row"></div><div id="xAn"></div><button type="button" id="xAx" style="width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold">Next</button><small>Logos are shown only to identify each assistant. Botzaar is not affiliated with or endorsed by them.</small>';
-var row=bx.querySelector('.row');
-A.forEach(function(a){var b=document.createElement('button');b.type='button';b.id='xAs_'+a.id;b.innerHTML=a.ico+'<span>'+a.n+'</span>'+(a.tag?'<i'+(a.tag==='Beta'?' class="bt"':'')+'>'+a.tag+'</i>':'');b.onclick=function(){cur=a;try{localStorage.setItem(AK,a.id);}catch(e){}paint();};row.appendChild(b);});
+bx.innerHTML='<div id="xAh" style="font-size:12px;color:#8fa0c8;margin-bottom:10px"><b style="color:#fff">Step 2 of 6.</b> Choose your AI assistant.</div><div style="font-size:13px;font-weight:bold;margin-bottom:8px">Which AI assistant do you use?</div><div style="font-size:11px;letter-spacing:1px;color:#5fd0c4;margin:8px 0 6px;font-weight:bold">INSTINCT (API)</div><div class="row" id="xAsI"></div><div style="font-size:11px;letter-spacing:1px;color:#5fd0c4;margin:12px 0 6px;font-weight:bold">MCP TOOLS</div><div class="row" id="xAsM" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div><div id="xAn"></div><button type="button" id="xAx" style="width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold">Next</button><small>Logos are shown only to identify each assistant. Botzaar is not affiliated with or endorsed by them.</small>';
+var rowI=bx.querySelector('#xAsI'),rowM=bx.querySelector('#xAsM');var picked=false;
+A.forEach(function(a){var b=document.createElement('button');b.type='button';b.id='xAs_'+a.id;b.innerHTML=a.ico+'<span>'+a.n+'</span>'+(a.tag?'<i'+(a.tag==='Beta'?' class="bt"':'')+'>'+a.tag+'</i>':'');b.onclick=function(){cur=a;picked=true;try{localStorage.setItem(AK,a.id);}catch(e){}try{tkSave(a.n);}catch(e){}paint();};(a.mcp?rowM:rowI).appendChild(b);});
 var title=s2.firstElementChild;s2.insertBefore(bx,title.nextSibling);
 var permDone0=0;var CHK='femo-assistant-set-v1';try{var CK3=Z.clk();if(CK3.indexOf(CHK)<0)CK3.push(CHK);if(CK3.indexOf(AK)<0)CK3.push(AK);}catch(e){}
 var chosen=false;try{chosen=localStorage.getItem(CHK)==='1';}catch(e){}
+try{var _sv=localStorage.getItem(AK);if(_sv){for(var _si=0;_si<A.length;_si++){if(A[_si].id===_sv){cur=A[_si];picked=true;break;}}}}catch(e){}
 var pl=document.createElement('div');pl.id='xPl';pl.innerHTML='<b style="color:#fff">Step 3 of 6.</b> Allow the connection.';var gCons=$('gCons'),gChk=$('gChk');
 if(gCons)s2.insertBefore(pl,gCons);
 var pn=document.createElement('button');pn.type='button';pn.id='xPn';pn.textContent='Next';
@@ -849,15 +866,33 @@ function xf(t){if(cur.id==='instinct')return t;
  t=t.replace('<API KEY> is the key I enter in that secure link.','<API KEY> is the key I will enter in the safe place you tell me about.');
  return t.replace(/^Hi,/,'Hi '+cur.n+',');}
 function names(){var w=document.createTreeWalker(s2,NodeFilter.SHOW_TEXT,null),n;while(n=w.nextNode()){if(n.parentNode===gk||n.parentNode===gc||bx.contains(n))continue;var o=orig.get(n);if(o===undefined||(n.nodeValue!==o&&n.nodeValue.indexOf('Instinct')>=0)){if(n.nodeValue.indexOf('Instinct')<0&&o===undefined)continue;o=n.nodeValue;orig.set(n,o);}if(o.indexOf('Instinct')>=0){var v=cur.id==='instinct'?o:o.replace(/Instinct/g,cur.n);if(n.nodeValue!==v)n.nodeValue=v;}}}
-function paint(){A.forEach(function(a){$('xAs_'+a.id).classList.toggle('on',a===cur);});var n=$('xAn');n.className=a2(cur.st);n.textContent=cur.note;var nx=$('xAx');nx.disabled=!!cur.off;nx.style.opacity='1';nx.style.background=cur.off?'#3a4468':'#5fd0c4';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=cur.off?'Coming soon. Pick Instinct':'Next';}
+function paint(){A.forEach(function(a){var _b=$('xAs_'+a.id);if(_b)_b.classList.toggle('on',picked&&a===cur);});var n=$('xAn');n.className=a2(cur.st);n.textContent=picked?(cur.mcp?(T(NOTE_MCP)+cur.n+'.'):cur.note):'';n.style.display=(picked&&cur.note)?'':'none';var nx=$('xAx');nx.disabled=!picked||!!cur.off;nx.style.opacity=picked?'1':'.45';nx.style.background=(!picked||cur.off)?'#3a4468':'#5fd0c4';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=(!picked?T('Pick a tool'):(cur.off?'Coming soon. Pick Instinct':'Next'));}
 function a2(s){return s;}
 var gSt2=$('gSt2');
-function lab(){if(!gSt2)return;var h=gSt2.innerHTML,n=h.replace('Step 2 of 3','Step 4 of 6').replace('Step 3 of 3','Step 5 of 6').replace('Tick the box, copy this message','Copy this message').replace('press Enter my office','press Next');if(n!==h)gSt2.innerHTML=n;}
+function lab(){if(!gSt2)return;var h=gSt2.innerHTML;
+ if(!window.__bzTok&&s2.style.display!=='none'){var _g4=document.getElementById('gNext');var _stp=(_g4&&_g4.style.display!=='none')?'4':'5';var _msg=cur.mcp?(T('Make your key with Allow and connect. Then the MCP link for')+' '+cur.n+' '+T('appears here, ready to copy.')):T('Copy this message and send it to your Instinct, then make your key with Allow and connect.');var _t='<b style="color:#fff">Step '+_stp+' of 6.</b> '+_msg;if(gSt2.innerHTML!==_t)gSt2.innerHTML=_t;return;}
+ var n=h.replace('Step 2 of 3','Step 4 of 6').replace('Step 3 of 3','Step 5 of 6').replace('Tick the box, copy this message','Copy this message').replace('press Enter my office','press Next');if(n!==h)gSt2.innerHTML=n;}
 function fixGo(){var gGo=$('gGo'),gG=$('gGen');if(!gGo||!gG)return;var on=s2.style.display!=='none'&&gG.style.display!=='none';var nx5=$('xNx5');
  if(!on){if(nx5)nx5.style.display='none';return;}
  gGo.style.display='none';
  if(!nx5){nx5=document.createElement('button');nx5.type='button';nx5.id='xNx5';nx5.textContent='Next';nx5.style.cssText='width:100%;margin-top:8px;padding:13px;border-radius:12px;border:0;background:#3ddc84;color:#111;font:inherit;font-size:14px;font-weight:bold';nx5.onclick=function(){try{gGo.click();}catch(e){}};gGo.parentNode.appendChild(nx5);}
  nx5.style.display='';if(nx5.parentNode.lastChild!==nx5)nx5.parentNode.appendChild(nx5);}
+
+/* v424: right after an email signup the app has not registered the signed-in user yet, so the key button returns without doing anything. Reload once, and never silently. */
+try{
+ var _ago2=document.getElementById('xAgo');
+ if(_ago2&&!_ago2.__bzr){_ago2.__bzr=1;_ago2.addEventListener('click',function(){try{sessionStorage.setItem('bzSignup','1');}catch(e){}setTimeout(function(){try{if(window.__bzTok)return;if(sessionStorage.getItem('bzAuthR'))return;sessionStorage.setItem('bzAuthR','1');location.reload();}catch(e){}},4000);},true);}
+ var _gen2=document.getElementById('gGen');
+ if(_gen2&&!_gen2.__bzr){_gen2.__bzr=1;_gen2.addEventListener('click',function(){
+   setTimeout(function(){try{
+     if(window.__bzTok)return;
+     var box=document.getElementById('gKey');
+     if(!box)return;
+     var er=document.getElementById('gKeyErr');
+     if(!er){er=document.createElement('div');er.id='gKeyErr';er.style.cssText='color:#ff9c9c;font-size:12px;margin:6px 0 0';box.parentNode.insertBefore(er,box.nextSibling);}
+     er.textContent=T('We could not make your key yet. Press Allow and connect once more.');
+   }catch(e){}},5000);},true);}
+}catch(e){}
 var permDone=false;
 function mode(){var gN=$('gNext'),mp=!!gN&&gN.style.display!=='none';var xp=mp?!chosen:false,xq=mp&&chosen&&!permDone;if(xp!==s2.classList.contains('xp'))s2.classList.toggle('xp',xp);if(xq!==s2.classList.contains('xq'))s2.classList.toggle('xq',xq);}
 try{new MutationObserver(mode).observe(s2,{attributes:true,subtree:true,childList:true,attributeFilter:['style']});}catch(e){}
@@ -867,7 +902,17 @@ function tick(){mode();if(s2.style.display==='none')return;
  if(gk.textContent.indexOf('Create a secure link for me')>=0||gk.textContent.indexOf('Handle my key safely')<0&&gk.textContent.length>200&&/^Hi[ ,]/.test(gk.textContent)){var t=gk.textContent;if(t.indexOf('Handle my key safely')<0)base=t;}
  if(base&&gk.style.display!=='none'){var want=xf(base);if(gk.textContent!==want)gk.textContent=want;}
  names();
- var lbl=cur.off?'Coming soon':'Copy message for my '+cur.n;if(gc.textContent==='Copy message for my Instinct'||/^Copy message for my /.test(gc.textContent)){if(gc.textContent!==lbl)gc.textContent=lbl;}
+ var lbl=cur.off?'Coming soon':'Copy message for my '+cur.n;
+/* v423: copy button sits inside the link field itself */
+function mcpBox(){var b=document.getElementById('gMcpC');if(b)return b;if(!gk||!gk.parentNode)return null;var wrap=document.createElement('div');wrap.id='gMcpW';wrap.style.cssText='position:relative;width:100%';gk.parentNode.insertBefore(wrap,gk);wrap.appendChild(gk);gk.style.paddingRight='70px';gk.style.position='relative';b=document.createElement('button');b.type='button';b.id='gMcpC';b.style.cssText='display:none;position:absolute;top:6px;right:6px;padding:7px 10px;border-radius:8px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:11px;font-weight:bold;cursor:pointer';wrap.appendChild(b);b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();var txt=gk.textContent.split('\n').filter(function(x){return x.indexOf('http')===0;})[0]||'';var done=function(){b.textContent=T('Copied');setTimeout(function(){b.textContent=T('Copy');},1400);};try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,done);}else{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}}catch(x){}};return b;}
+if(cur.mcp&&gk&&gk.style.display!=='none'){
+ var _k=window.__bzTok||'';
+ if(_k){var _u='https://botzaar-mcp.femotest1.workers.dev/mcp/'+_k;var _w=T('MCP link for')+' '+cur.n+'\n\n'+_u+'\n\n'+T('Copy it and paste it in')+' '+cur.n+'.';if(gk.textContent!==_w)gk.textContent=_w;gk.style.display='';}
+ else {gk.style.display='none';if(gk.textContent.indexOf('/mcp/')<0)gk.textContent='';}
+ var _cb=mcpBox();if(_cb){_cb.style.display=_k?'':'none';if(_k&&!_cb.textContent)_cb.textContent=T('Copy');}
+ lbl=T('Copy MCP link');}
+if(gc.textContent==='Copy message for my Instinct'||/^Copy message for my /.test(gc.textContent)){if(gc.textContent!==lbl)gc.textContent=lbl;}
+ if(cur.mcp&&gc.style.display!=='none')gc.style.display='none';
  gc.disabled=!!cur.off;gc.style.opacity=cur.off?'.5':'1';}
 /* v306: one Back button for onboarding steps 2 to 5 (step 6 has its own below). */
 var bk=document.createElement('button');bk.type='button';bk.id='xBk';bk.textContent='Back';bk.style.cssText='display:none;width:100%;max-width:302px;margin-top:14px;padding:12px;border-radius:12px;border:1px solid #3a4468;background:transparent;color:#c7d0ea;font:inherit;font-size:14px;font-weight:bold;touch-action:manipulation';
@@ -882,7 +927,11 @@ bk.onclick=function(){var n=bkStep();
  try{var gg=document.getElementById('gate');if(gg)gg.scrollTop=0;window.scrollTo(0,0);}catch(e){}setTimeout(bkPaint,50);};
 setInterval(bkPaint,250);
 setInterval(function(){if(!document.hidden)tick();},300);
-gc.addEventListener('click',function(e){if(cur.id==='instinct'&&!cur.off)return;e.stopImmediatePropagation();e.preventDefault();if(cur.off||!base)return;var t=xf(base),old=gc.textContent;
+gc.addEventListener('click',function(e){if(cur.id==='instinct'&&!cur.off)return;e.stopImmediatePropagation();e.preventDefault();
+ if(cur.mcp){var _k2=(typeof apiNew!=='undefined'&&apiNew)||(typeof apiTok!=='undefined'&&apiTok)||'';if(!_k2){gc.textContent='Make your key first';setTimeout(function(){gc.textContent='Copy MCP link';},1800);return;}
+  var _u2='https://botzaar-mcp.femotest1.workers.dev/mcp/'+_k2;var _d2=function(){gc.textContent='Copied';setTimeout(function(){gc.textContent='Copy MCP link';},1500);};
+  try{navigator.clipboard.writeText(_u2).then(_d2,function(){gc.textContent='Copy failed. Select the link above.';});}catch(x){gc.textContent='Copy failed. Select the link above.';}return;}
+ if(cur.off||!base)return;var t=xf(base),old=gc.textContent;
  var done=function(){gc.textContent='Copied';setTimeout(function(){gc.textContent=old;},1500);};
  var fb=function(){try{var ta=document.createElement('textarea');ta.value=t;ta.readOnly=true;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();if(ok){done();return;}}catch(x){}gc.textContent='Copy failed. Select the message above.';setTimeout(function(){gc.textContent=old;},4000);};
  try{navigator.clipboard.writeText(t).then(done,fb);}catch(x){fb();}},true);
@@ -3267,4 +3316,129 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   }
  }
  setInterval(tick,1200);tick();
+}catch(e){}})();
+/* v426: the Pi badge switch explains itself when Pi is not linked, and the badge next to the name follows the switch. */
+(function(){try{
+ function TT(s){try{var l=document.documentElement.lang||'en';var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[l];return (d&&d[s])||s;}catch(x){return s;}}
+ function rowEl(){return document.getElementById('xBadgeRow')||null;}
+ function swEl(){return document.getElementById('bzPiSw');}
+ function stateEl(){return document.getElementById('bzPiState');}
+ function linked(){var st=stateEl();return !!(st&&/@/.test(st.textContent||''));}
+ function paint(){
+   var row=rowEl();if(!row)return;
+   var sw=swEl();
+   var n=document.getElementById('xBadgeNote');
+   if(!n){n=document.createElement('div');n.id='xBadgeNote';n.style.cssText='font-size:11px;line-height:1.45;color:#8fa0c8;padding:2px 2px 8px';row.parentNode.insertBefore(n,row.nextSibling);}
+   if(linked()){
+     n.style.display='none';
+     if(sw)sw.disabled=false;
+   }else{
+     n.style.display='';
+     n.textContent=TT('Link Pi first to use this switch. Tap Link above; linking opens inside Pi Browser.');
+     if(sw){sw.disabled=true;sw.classList.remove('on');sw.setAttribute('aria-disabled','true');sw.title=TT('Link Pi first');}
+     var b=document.getElementById('xBadgeSw');if(b){b.disabled=true;b.title=TT('Link Pi first');}
+   }
+ }
+ function syncBadge(){
+   var sw=swEl();var on=!!sw&&sw.classList.contains('on')&&linked();
+   var hosts=[];['pp','pv'].forEach(function(id){var r=document.getElementById(id);if(r){var a=r.querySelectorAll('.nmx2');for(var i=0;i<a.length;i++)hosts.push(a[i]);}});
+   var any=document.querySelectorAll('.nm2>.nmx2');for(var i=0;i<any.length;i++)if(hosts.indexOf(any[i])<0)hosts.push(any[i]);
+   hosts.forEach(function(nm){
+     var has=nm.querySelector('.piB');
+     if(on&&!has&&window.__bzPiB){try{nm.insertAdjacentHTML('beforeend',window.__bzPiB());}catch(e){}}
+     if(!on&&has){try{has.remove();}catch(e){}}
+   });
+ }
+ document.addEventListener('click',function(e){
+   var t=e.target&&e.target.closest?e.target.closest('#xBadgeSw,#bzPiSw'):null;
+   if(!t)return;
+   setTimeout(function(){try{window.__bzPiForget&&window.__bzPiForget();}catch(x){}syncBadge();},600);
+   setTimeout(syncBadge,1600);
+ },true);
+ setInterval(function(){paint();syncBadge();},1200);
+ paint();syncBadge();
+}catch(e){}})();
+/* v427: the badge choice is saved on the account where the app is allowed to write (users/<uid>), not on publicProfiles, which the browser is not allowed to write. The Pi badge then shows next to the name wherever the badge is shown. */
+(function(){try{
+ function TT(s){try{var l=document.documentElement.lang||'en';var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[l];return (d&&d[s])||s;}catch(x){return s;}}
+ var st={loaded:false,linked:false,on:true,uid:''};
+ function lsGet(){try{var v=localStorage.getItem('bz-pi-badge-v2');return v===null?null:JSON.parse(v);}catch(e){return null;}}
+ function lsSet(v){try{localStorage.setItem('bz-pi-badge-v2',JSON.stringify(!!v));}catch(e){}}
+ async function load(){
+   try{
+     var FB=await window.__bz.fb();
+     var cu=FB.auth&&FB.auth.currentUser;if(!cu){st.loaded=true;return;}
+     var uid=cu.uid;
+     var pp=null,u=null;
+     try{var d1=await FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid));pp=(d1&&d1.exists&&d1.exists())?d1.data():null;}catch(e){}
+     try{var d2=await FB.F.getDoc(FB.F.doc(FB.db,'users',uid));u=(d2&&d2.exists&&d2.exists())?d2.data():null;}catch(e){}
+     var ud=(u&&u.data&&typeof u.data==='object')?u.data:null;
+     st.uid=String((pp&&pp.piUid)||(u&&u.piUid)||(ud&&ud.piUid)||'');
+     st.linked=!!st.uid;
+     var saved=null;
+     if(u&&typeof u.piBadge==='boolean')saved=u.piBadge;
+     if(saved===null&&ud&&typeof ud.piBadge==='boolean')saved=ud.piBadge;
+     if(saved===null&&pp&&typeof pp.piBadge==='boolean')saved=pp.piBadge;
+     if(saved===null)saved=lsGet();
+     linkNow();
+     st.on=(saved===null)?st.linked:!!saved;
+     st.loaded=true;
+     paint();syncBadge();
+   }catch(e){st.loaded=true;}
+ }
+ function host(){return document.getElementById('xPiHost')||document.getElementById('xLinkSec');}
+ function row(){return document.getElementById('xPiBadgeRow');}
+ function build(){
+   var h=host();if(!h||row())return;
+   var old=document.getElementById('xBadgeRow');if(old)old.style.display='none';
+   var o2=document.getElementById('bzPiSw');if(o2&&o2.closest){var r2=o2.closest('.row');if(r2)r2.style.display='none';}
+   var n0=document.getElementById('xBadgeNote');if(n0)n0.style.display='none';
+   var d=document.createElement('div');d.id='xPiBadgeRow';
+   d.style.cssText='display:flex;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid #1d2440';
+   d.innerHTML='<span style="flex:1;font-size:14px;color:#e8ecf8">'+TT('Show Pi badge')+'</span><button type="button" id="xPiBadgeSw" role="switch" aria-label="'+TT('Show Pi badge')+'" style="position:relative;width:46px;height:26px;border-radius:13px;border:0;background:#2b3560;cursor:pointer;padding:0"></button>';
+   var note=document.createElement('div');note.id='xPiBadgeNote';note.style.cssText='font-size:11px;line-height:1.45;color:#8fa0c8;padding:0 2px 10px;display:none';
+   h.appendChild(d);h.appendChild(note);
+   var sw=d.querySelector('#xPiBadgeSw');
+   sw.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+     if(!st.linked){return;}
+     st.on=!st.on;lsSet(st.on);
+     setTimeout(function(){paint();syncBadge();save();},0);
+   };
+ }
+ async function save(){
+   try{
+     var FB=await window.__bz.fb();var cu=FB.auth&&FB.auth.currentUser;if(!cu)return;
+     try{await FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),{data:{piBadge:!!st.on}},{merge:true});}catch(e){}
+     try{await FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piBadge:!!st.on},{merge:true});}catch(e){}
+   }catch(e){}
+ }
+ function linkNow(){if(st.linked)return true;var el=document.getElementById('bzPiState');if(el&&/@/.test(el.textContent||'')){st.linked=true;if(!st.uid)st.uid='linked';if(lsGet()===null)st.on=true;}return st.linked;}
+ function paint(){
+   build();linkNow();
+   var sw=document.getElementById('xPiBadgeSw');if(!sw)return;
+   var on=st.linked&&st.on;
+   sw.style.background=on?'#5fd0c4':'#2b3560';
+   var kn=sw.firstElementChild;
+   if(!kn){kn=document.createElement('span');kn.style.cssText='position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s';sw.appendChild(kn);}
+   kn.style.left=on?'23px':'3px';
+   sw.disabled=!st.linked;sw.style.opacity=st.linked?'1':'.5';
+   var note=document.getElementById('xPiBadgeNote');
+   if(note){note.style.display=st.linked?'none':'';note.textContent=TT('Link Pi first to use this switch. Tap Link above; linking opens inside Pi Browser.');}
+ }
+ function syncBadge(){
+   var on=!!(st.linked&&st.on);
+   var hosts=[];
+   var nmOwn=document.getElementById('xNm');if(nmOwn)hosts.push(nmOwn);
+   ['pp','pv'].forEach(function(id){var r=document.getElementById(id);if(r){var a=r.querySelectorAll('.nmx2');for(var i=0;i<a.length;i++)if(hosts.indexOf(a[i])<0)hosts.push(a[i]);}});
+   hosts.forEach(function(nm){
+     var has=nm.querySelector('.piB');
+     if(on&&!has&&window.__bzPiB){try{nm.insertAdjacentHTML('beforeend',window.__bzPiB());}catch(e){}}
+     if(!on&&has){try{has.remove();}catch(e){}}
+   });
+ }
+ document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#xBadgeSw,#bzPiSw'):null;if(t){e.preventDefault();e.stopPropagation();}},true);
+ setInterval(function(){if(st.loaded){paint();syncBadge();}},1200);
+ window.__bzPiDbg=st;
+ var _tries=0;var _iv=setInterval(function(){_tries++;if(_tries>12){clearInterval(_iv);return;}if(st.loaded&&st.linked){clearInterval(_iv);return;}load();},3000);
+ setTimeout(load,1200);
 }catch(e){}})();
