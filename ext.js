@@ -801,7 +801,7 @@ if(ph){var vb=document.createElement('div');vb.id='xVer';vb.style.display='none'
  vb.innerHTML='<b>Verify your email.</b> <span id="xVt"></span> You need it for friend requests.<br><button id="xVr">Send link again</button><button id="xVc">I verified it</button><div id="xVm" style="margin-top:6px"></div>';
  $('xVr').onclick=function(){var u=Z.user&&Z.user();if(!u||Date.now()<cool)return;cool=Date.now()+60000;Z.fb().then(function(FB){return FB.A.sendEmailVerification(u);}).then(function(){$('xVm').textContent='Link sent. Check your inbox and spam.';}).catch(function(e){$('xVm').textContent=(e&&e.code==='auth/too-many-requests')?'Too many requests. Try again later.':'Could not send the link.';});};
  $('xVc').onclick=function(){var u=Z.user&&Z.user();if(!u)return;Promise.resolve(u.reload&&u.reload()).then(function(){$('xVm').textContent=u.emailVerified?'Verified. Thank you.':'Not verified yet.';tickV();}).catch(function(){$('xVm').textContent='Could not check. Try again.';});};
- function tickV(){var u=Z.user&&Z.user(),pw=!!(u&&u.providerData&&u.providerData.some(function(p){return p.providerId==='password';}));var show=!!(u&&pw&&!u.emailVerified&&!/\.invalid$/i.test(String(u.email||'')));vb.style.display=show?'block':'none';if(show){var _em=String(u.email||'');var _m=_em;var _at=_em.indexOf('@');if(_at>0){_m=_em.slice(0,Math.min(2,_at))+'\u2022\u2022\u2022'+_em.slice(_at);}var _vAr=false;try{var _vS=localStorage.getItem('femo-lang-v1');if(_vS&&JSON.parse(_vS)==='ar')_vAr=true;}catch(e4){}if(!_vAr&&document.documentElement.getAttribute('lang')==='ar')_vAr=true;$('xVt').textContent=_vAr?'بعتنا لينك لـ '+(_m||'بريدك')+'.':'We sent a link to '+(_m||'your email')+'.';}}
+ function tickV(){var u=Z.user&&Z.user(),pw=!!(u&&u.providerData&&u.providerData.some(function(p){return p.providerId==='password';}));var show=!!(u&&pw&&!u.emailVerified&&!/\.invalid$/i.test(String(u.email||'')));vb.style.display=show?'block':'none';if(show){var _em=String(u.email||'');var _m=_em;var _at=_em.indexOf('@');if(_at>0){_m=_em.slice(0,Math.min(2,_at))+'\u2022\u2022\u2022'+_em.slice(_at);}var _vAr=false;try{var _vS=localStorage.getItem('femo-lang-v1');if(_vS&&JSON.parse(_vS)==='ar')_vAr=true;}catch(e4){}if(!_vAr&&document.documentElement.getAttribute('lang')==='ar')_vAr=true;$('xVt').textContent=_vAr?'أرسلنا رابطًا إلى '+(_m||'بريدك')+'.':'We sent a link to '+(_m||'your email')+'.';}}
  setInterval(tickV,1500);tickV();}
 })();
 
@@ -3470,4 +3470,270 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  }
  setInterval(sweep,400);
  setTimeout(sweep,600);setTimeout(sweep,1500);
+}catch(e){}})();
+
+/* v445 (1): Share opens a real sheet with the post and its link, copies it, says so, and only then counts the share. */
+(function(){try{
+ function T(s){try{var l=document.documentElement.lang||'en';var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[l];return (d&&d[s])||s;}catch(e){return s;}}
+ function toast(m){try{if(window.__bzToast){window.__bzToast(m);return;}}catch(e){}
+  var t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#0b0e17;border:1px solid #5fd0c4;color:#e8ecf4;padding:10px 14px;border-radius:10px;font-size:13px;z-index:100000;max-width:80vw;text-align:center';
+  document.body.appendChild(t);setTimeout(function(){try{t.parentNode.removeChild(t);}catch(e){}},2400);}
+ function record(card){try{var p=card&&card._p;if(!p||!p.__id)return;if(!(window.__bz&&window.__bz.fb))return;
+  window.__bz.fb().then(function(FB){var u=FB.auth&&FB.auth.currentUser;if(!u)return;var F=FB.F,db=FB.db;
+   return F.setDoc(F.doc(db,'posts',p.__id,'shares',u.uid),{ts:Date.now()}).then(function(){
+    if(p.uid&&p.uid!==u.uid){var hd='member';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'member';}catch(e){}
+     return F.setDoc(F.doc(db,'notes',u.uid+'_'+p.uid+'_share_'+p.__id),{to:p.uid,from:u.uid,fromHandle:hd,kind:'share',post:p.__id,ts:Date.now()}).catch(function(){});}
+   });}).catch(function(){});
+ }catch(e){}}
+ function sheet(card){
+  var p=(card&&card._p)||{},url='https://botzaar.github.io/';
+  var txt=(String(p.body||p.title||'').slice(0,200)+' '+url).trim();
+  var old=document.getElementById('bzShSheet');if(old&&old.parentNode)old.parentNode.removeChild(old);
+  var wrap=document.createElement('div');wrap.id='bzShSheet';
+  wrap.style.cssText='position:fixed;inset:0;background:rgba(4,7,14,.72);z-index:99999;display:flex;align-items:flex-end;justify-content:center';
+  var canNative=!!(navigator&&navigator.share);
+  wrap.innerHTML='<div id="bzShCard" style="width:100%;max-width:430px;background:#131a2c;border:1px solid #232c44;border-radius:16px 16px 0 0;padding:16px 16px 20px;color:#e8ecf4;font:inherit">'
+   +'<div style="font-weight:bold;font-size:15px;margin-bottom:10px">'+T('Share post')+'</div>'
+   +'<div id="bzShTx" style="font-size:12px;color:#c9d3ee;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;max-height:110px;overflow:auto;word-break:break-word" dir="auto"></div>'
+   +'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'
+    +'<button id="bzShCopy" style="flex:1 1 140px;padding:12px;border-radius:12px;border:0;background:#5fd0c4;color:#000;font:inherit;font-weight:bold">'+T('Copy link')+'</button>'
+    +(canNative?'<button id="bzShNative" style="flex:1 1 110px;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-weight:bold">'+T('Share…')+'</button>':'')
+    +'<button id="bzShX" style="padding:12px 16px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#c9d3ee;font:inherit">'+T('Cancel')+'</button>'
+   +'</div></div>';
+  document.body.appendChild(wrap);
+  var tx=wrap.querySelector('#bzShTx');if(tx)tx.textContent=txt;
+  function close(){try{wrap.parentNode.removeChild(wrap);}catch(e){}}
+  wrap.addEventListener('click',function(e){if(e.target===wrap)close();});
+  wrap.querySelector('#bzShX').onclick=close;
+  wrap.querySelector('#bzShCopy').onclick=function(){
+   var done=function(){toast(T('Link copied'));record(card);close();};
+   var fb=function(){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.parentNode.removeChild(ta);if(ok){done();}else{toast(T('Copy the link from the box above'));}}catch(e){toast(T('Copy the link from the box above'));}};
+   var settled=false;var guard=function(){if(settled)return;settled=true;fb();};
+   try{if(navigator.clipboard&&navigator.clipboard.writeText){
+     navigator.clipboard.writeText(txt).then(function(){if(settled)return;settled=true;done();},function(){guard();});
+     setTimeout(guard,1200);
+   }else{fb();}}catch(e){fb();}
+  };
+  var nb=wrap.querySelector('#bzShNative');
+  if(nb)nb.onclick=function(){try{navigator.share({title:'Botzaar',text:txt,url:url}).then(function(){record(card);close();},function(){});}catch(e){}};
+ }
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-a="sh"]'):null;
+  if(!b)return;
+  var card=b;while(card&&!card._p)card=card.parentElement;
+  if(!card||!card._p)return;
+  e.preventDefault();e.stopPropagation();
+  if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+  sheet(card);
+ },true);
+}catch(e){}})();
+
+/* v445 (2+3): the founder badge reads at phone size, and the profile photo is not cut by the top bar. */
+(function(){try{var st=document.createElement('style');st.id='bzQa445';st.textContent=
+ '#xHead{padding-top:20px!important}'+
+ '#xNm .ceoB{font-size:9px!important;padding:2px 6px!important;letter-spacing:.6px!important;border-radius:3px!important;line-height:1.25!important;vertical-align:1px!important}'+
+ '#xNm>.nmx>.bdgx .bzW{font-size:11px!important;padding:2px 6px!important;border-radius:4px!important}'+
+ '#xNm>.nmx>.bdgx .bzW span{font-size:11px!important}'+
+ '#xNm>.nmx>.bdgx .bzW svg{height:12px!important}'+
+ '#xPv .nm2>.nmx2>.ceoB{font-size:9px!important;padding:2px 6px!important;letter-spacing:.6px!important}';
+ document.head.appendChild(st);}catch(e){}})();
+
+/* v448: the founder chip speaks the member's language, like every other label. */
+(function(){try{
+ function T(s){try{var l=document.documentElement.lang||'en';var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[l];return (d&&d[s])||s;}catch(e){return s;}}
+ function fix(){var t=T('Founder');var els=document.querySelectorAll('.ceoB');for(var i=0;i<els.length;i++){if(els[i].textContent!==t)els[i].textContent=t;}}
+ setInterval(fix,900);setTimeout(fix,700);setTimeout(fix,2000);
+}catch(e){}})();
+
+/* v449: a row that looks tappable is tappable. Alerts rows open the post or the member; Find PEOPLE rows open the member even when the row only carries a handle. */
+(function(){try{
+ function openMember(uid,handle){
+  if(uid&&window.__bzOpenPv){try{window.__bzOpenPv(uid,handle||'',{});}catch(e){}return true;}
+  if(!handle)return false;
+  if(window.__bz&&window.__bz.fb){
+   window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'handles',String(handle).toLowerCase()));})
+    .then(function(d){var x=(d&&d.exists&&d.exists())?d.data():null;if(x&&x.uid&&window.__bzOpenPv)window.__bzOpenPv(x.uid,handle,{});})
+    .catch(function(){});
+   return true;
+  }
+  return false;
+ }
+ document.addEventListener('click',function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  if(t.closest('button'))return;
+  var row=t.closest('#xTlSR .tlPp, #xBp .ne');
+  if(!row)return;
+  var pid=row.getAttribute('data-p')||'',k=row.getAttribute('data-k')||'',uid=row.getAttribute('data-u')||'',h=row.getAttribute('data-h')||'';
+  var did=false;
+  if(row.closest('#xBp')&&pid&&window.__bzOpenPost){try{window.__bzOpenPost(pid,k);did=true;}catch(x){}}
+  if(!did)did=openMember(uid,h);
+  if(did){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();}
+ },true);
+}catch(e){}})();
+
+/* v450: the founder's badge in someone else's view reads the founder's own record. Before this, another member's Find row, profile card or feed read the viewer's Pi state, so the wordmark and the coin could disagree with Femo's own switch. */
+(function(){try{
+ var prev=window.__bzCeo; if(typeof prev!=='function')return;
+ var cache={},pending={};
+ function vh(){try{return String(localStorage.getItem('femo-handle-v1')||'').toLowerCase();}catch(e){return '';}}
+ function repaint(hd){var els=document.querySelectorAll('.bzPc[data-h="'+hd+'"]');for(var i=0;i<els.length;i++){var v=window.__bzCeo(hd);if(els[i].innerHTML!==v)els[i].innerHTML=v;}}
+ function fetch(hd){
+  if(pending[hd])return;pending[hd]=true;
+  if(!window.__bz||!window.__bz.fb){cache[hd]={linked:false,badge:false};pending[hd]=false;return;}
+  window.__bz.fb().then(function(FB){
+   if(!FB.auth||!FB.auth.currentUser){cache[hd]={linked:false,badge:false};return null;}
+   return FB.F.getDoc(FB.F.doc(FB.db,'handles',hd)).then(function(d){
+    var uid=(d&&d.exists&&d.exists())?String(d.data().uid||''):'';
+    if(!uid){cache[hd]={linked:false,badge:false};return null;}
+    return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid)).then(function(p){
+     var x=(p&&p.exists&&p.exists())?(p.data()||{}):{};
+     cache[hd]={linked:!!String(x.piUid||''),badge:(typeof x.piBadge==='boolean')?x.piBadge:true};
+    });
+   });
+  }).catch(function(){cache[hd]={linked:false,badge:false};}).then(function(){pending[hd]=false;repaint(hd);});
+ }
+ window.__bzCeo=function(h,remote){
+  var hd=String(h||'').toLowerCase();
+  if(typeof remote==='boolean')return prev(h,remote);
+  if(hd==='femo'&&vh()!=='femo'){
+   if(!(hd in cache)){fetch(hd);return '';}
+   var r=cache[hd];
+   return (r&&r.linked&&r.badge!==false)?(window.__bzPiB?window.__bzPiB():''):prev(h,false);
+  }
+  return prev(h,remote);
+ };
+}catch(e){}})();
+
+/* v452: Femo's rule. The app chrome and its Arabic labels stay right to left, but the Timeline feed itself stays left to right, so an English post reads normally and the cards do not mirror. Post text keeps dir="auto", so an Arabic post still lays out right to left inside its own card. */
+(function(){try{
+ var st=document.createElement('style');st.id='bzTlLtr';
+ st.textContent='#xTlF{direction:ltr}'+
+ '#xTlF .tlP,#xTlF .tlH,#xTlF .tlR,#xTlF .tlCm,#xTlF .tlJ,#xTlF .tlE,#xTlF .tlSec{direction:ltr;text-align:left}'+
+ '#xTlF .tlB{text-align:left}'+
+ '#xTlF .tlCm .ci{direction:ltr}'+
+ '#xTlF .tlCm .ci input{direction:auto}'+
+ '#xTlF .cl .cr{direction:auto;text-align:left}';
+ document.head.appendChild(st);
+}catch(e){}})();
+
+/* v453: Femo's rule. Swiping the member's card from left to right takes him back, the standard back gesture. It works wherever the card is opened from, because it listens on the card itself. It never fires when the swipe starts inside something that scrolls sideways, and never when it starts on a button, a link or a text box. */
+(function(){try{
+ var sx=0,sy=0,st=0,on=false,horiz=false;
+ function scrollX(el){
+  while(el&&el!==document.documentElement&&el.nodeType===1){
+   try{var cs=getComputedStyle(el);if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&el.scrollWidth>el.clientWidth+4)return true;}catch(e){}
+   el=el.parentNode;
+  }
+  return false;
+ }
+ function pv(){return document.getElementById('xPv');}
+ document.addEventListener('pointerdown',function(e){
+  var p=pv();if(!p||p.style.display==='none'||!p.contains(e.target))return;
+  if(e.target.closest&&e.target.closest('input,textarea,button,a,select,[data-a]'))return;
+  sx=e.clientX;sy=e.clientY;st=Date.now();horiz=scrollX(e.target);on=true;
+ },true);
+ document.addEventListener('pointerup',function(e){
+  if(!on)return;on=false;
+  var p=pv();if(!p||p.style.display==='none')return;
+  if(horiz)return;
+  var dx=e.clientX-sx,dy=e.clientY-sy;
+  if(dx>70&&Math.abs(dy)<60&&dx>Math.abs(dy)*1.4&&Date.now()-st<900){try{window.__bzClosePv();}catch(e2){}}
+ },true);
+}catch(e){}})();
+
+/* v454: Femo's rule. The member card goes back to where he opened it from: Alerts back to Alerts, Find back to Find, Timeline back to Timeline. The card remembers the screen it covered, and the swipe or the close button puts that screen back. */
+(function(){try{
+ function el(i){return document.getElementById(i);}
+ function snap(){
+  var mem=el('xMem'),bp=el('xBp'),sp=el('xTlSP');
+  return {mem:mem?mem.style.display:'',bell:!!window.__bell,bp:bp?bp.style.display:'',sp:sp?sp.style.display:''};
+ }
+ function restore(s){
+  if(!s)return;
+  try{
+   var mem=el('xMem'),bp=el('xBp'),sp=el('xTlSP');
+   if(mem&&s.mem)mem.style.display=s.mem;
+   window.__bell=s.bell;
+   if(bp&&s.bp)bp.style.display=s.bp;
+   if(sp&&s.sp)sp.style.display=s.sp;
+   if(window.__bzSyncAlerts){try{window.__bzSyncAlerts();}catch(e){}}
+  }catch(e){}
+ }
+ var op=window.__bzOpenPv;
+ if(typeof op==='function'){
+  window.__bzOpenPv=function(){window.__bzPvFrom=snap();return op.apply(this,arguments);};
+ }
+ var cl=window.__bzClosePv;
+ if(typeof cl==='function'){
+  window.__bzClosePv=function(){
+   var r=cl.apply(this,arguments);
+   var s=window.__bzPvFrom;window.__bzPvFrom=null;
+   restore(s);
+   return r;
+  };
+ }
+}catch(e){}})();
+
+/* v455: the return screen includes the tab itself. Opening a card from Find, then swiping back, used to land on the office instead of the Find results, because only the inner panels were restored. */
+(function(){try{
+ function d(i){var e=document.getElementById(i);return e?getComputedStyle(e).display:'';}
+ function snap(){return {tl:d('xTl'),dash:d('dash'),mem:d('xMem'),bp:d('xBp'),sp:d('xTlSP'),bell:!!window.__bell};}
+ function set(i,v){var e=document.getElementById(i);if(e&&v&&v!=='none')e.style.display=v;else if(e&&v==='none')e.style.display='none';}
+ function restore(s){if(!s)return;try{
+  set('dash',s.dash);set('xTl',s.tl);set('xMem',s.mem);set('xBp',s.bp);set('xTlSP',s.sp);window.__bell=s.bell;
+  if(window.__bzSyncAlerts){try{window.__bzSyncAlerts();}catch(e){}}
+ }catch(e){}}
+ var op=window.__bzOpenPv;
+ if(typeof op==='function')window.__bzOpenPv=function(){window.__bzPvFrom2=snap();return op.apply(this,arguments);};
+ var cl=window.__bzClosePv;
+ if(typeof cl==='function')window.__bzClosePv=function(){var r=cl.apply(this,arguments);var s=window.__bzPvFrom2;window.__bzPvFrom2=null;restore(s);return r;};
+}catch(e){}})();
+
+/* v456: two fixes.
+   1) The Pi coin belongs to the account whose name it sits beside. The badge sweep used the viewer's own Pi state on every name row it found, so a member with no Pi link showed a coin whenever the person looking had one. The coin is now allowed only where that member's own record says they linked Pi, and it is off by default.
+   2) Back works through browser history, so iOS Safari's own edge swipe and our in-page drag both close the card and put back the screen it covered. */
+(function(){try{
+ function handleOf(nm){
+  var h=nm.getAttribute&&nm.getAttribute('data-h');
+  if(h)return String(h).toLowerCase();
+  var d=nm.querySelector&&nm.querySelector('[data-h]');
+  if(d)return String(d.getAttribute('data-h')||'').toLowerCase();
+  var up=nm.closest&&nm.closest('[data-h]');
+  if(up)return String(up.getAttribute('data-h')||'').toLowerCase();
+  return '';
+ }
+ function ownRows(){
+  var out=[],a=[document.getElementById('xNm')];
+  var pp=document.getElementById('pp');if(pp){var q=pp.querySelectorAll('.nmx2');for(var i=0;i<q.length;i++)a.push(q[i]);}
+  a.forEach(function(e){if(e)out.push(e);});
+  return out;
+ }
+ function enforce(){
+  try{
+   var mine=ownRows();
+   var rows=document.querySelectorAll('.nmx2,.nm2');
+   for(var i=0;i<rows.length;i++){
+    var nm=rows[i];if(mine.indexOf(nm)>=0)continue;
+    var coin=nm.querySelector('.piB');if(!coin)continue;
+    var h=handleOf(nm);
+    var ok=false;
+    if(h&&window.__bzCeo){try{var v=window.__bzCeo(h);ok=!!(v&&v.indexOf('piB')>=0);}catch(e){}}
+    if(!ok){try{coin.parentNode.removeChild(coin);}catch(e){}}
+   }
+  }catch(e){}
+ }
+ setInterval(enforce,900);
+ if(window.MutationObserver){
+  var mo=new MutationObserver(function(){enforce();});
+  try{mo.observe(document.body,{childList:true,subtree:true});}catch(e){}
+ }
+ /* 2. the browser's back is absorbed, never followed. One history entry stays armed: when Safari's edge gesture or the hardware back fires, popstate closes the card, puts back the screen it covered, and arms the entry again, so the page never leaves Botzaar. */
+ function pvOpen(){var p=document.getElementById('xPv');return !!(p&&p.style.display!=='none');}
+ function arm(){try{if(!(history.state&&history.state.bzGuard))history.pushState({bzGuard:1},'');}catch(e){}}
+ arm();
+ window.addEventListener('popstate',function(){
+  if(pvOpen()){try{window.__bzClosePv();}catch(e){}}
+  setTimeout(arm,0);
+ });
+ setTimeout(arm,600);
 }catch(e){}})();

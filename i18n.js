@@ -203,3 +203,55 @@ for(var l in add){var d=I.D[l];if(!d)continue;for(var k in add[l]){if(d[k]===und
 /* v426 */
 (function(){var I=window.__bzI18N;if(!I||!I.D)return;var A={"Link Pi first to use this switch. Tap Link above; linking opens inside Pi Browser.": {"ar": "اربط Pi أولًا لتستخدم هذا المفتاح. اضغط Link بالأعلى، والربط يتم داخل Pi Browser.", "it": "Collega prima Pi per usare questo interruttore. Tocca Link qui sopra: il collegamento avviene dentro Pi Browser.", "fr": "Liez Pi d'abord pour utiliser ce bouton. Appuyez sur Link ci-dessus : la liaison se fait dans Pi Browser.", "zh": "请先连接 Pi 才能使用此开关。点上方 Link，连接在 Pi Browser 内完成。", "ko": "이 스위치를 쓰려면 먼저 Pi를 연결하세요. 위의 Link를 누르면 Pi Browser 안에서 연결됩니다.", "hi": "इस स्विच के लिए पहले Pi जोड़ें। ऊपर Link दबाएँ; जोड़ना Pi Browser के अंदर होता है।", "ru": "Сначала подключите Pi, чтобы использовать этот переключатель. Нажмите Link выше: подключение проходит внутри Pi Browser.", "pt": "Conecte o Pi primeiro para usar este botão. Toque em Link acima: a conexão acontece dentro do Pi Browser.", "es": "Conecta Pi primero para usar este interruptor. Toca Link arriba: la conexión se hace dentro de Pi Browser."}, "Link Pi first": {"ar": "اربط Pi أولًا", "it": "Collega prima Pi", "fr": "Liez Pi d'abord", "zh": "请先连接 Pi", "ko": "먼저 Pi 연결", "hi": "पहले Pi जोड़ें", "ru": "Сначала подключите Pi", "pt": "Conecte o Pi primeiro", "es": "Conecta Pi primero"}};Object.keys(A).forEach(function(k){Object.keys(A[k]).forEach(function(l){I.D[l]=I.D[l]||{};I.D[l][k]=A[k][l];});});})();
 
+
+/* v445: the share sheet speaks all ten languages. */
+(function(){try{var I=window.__bzI18N;if(!I||!I.D)return;var T={"Share post": {"ar": "مشاركة المنشور", "es": "Compartir publicación", "fr": "Partager la publication", "hi": "पोस्ट साझा करें", "it": "Condividi il post", "ko": "게시물 공유", "pt": "Compartilhar publicação", "ru": "Поделиться публикацией", "zh": "分享帖子"}, "Copy link": {"ar": "نسخ الرابط", "es": "Copiar enlace", "fr": "Copier le lien", "hi": "लिंक कॉपी करें", "it": "Copia link", "ko": "링크 복사", "pt": "Copiar link", "ru": "Скопировать ссылку", "zh": "复制链接"}, "Share…": {"ar": "مشاركة…", "es": "Compartir…", "fr": "Partager…", "hi": "साझा करें…", "it": "Condividi…", "ko": "공유…", "pt": "Compartilhar…", "ru": "Поделиться…", "zh": "分享…"}, "Cancel": {"ar": "إلغاء", "es": "Cancelar", "fr": "Annuler", "hi": "रद्द करें", "it": "Annulla", "ko": "취소", "pt": "Cancelar", "ru": "Отмена", "zh": "取消"}, "Link copied": {"ar": "تم نسخ الرابط", "es": "Enlace copiado", "fr": "Lien copié", "hi": "लिंक कॉपी हो गया", "it": "Link copiato", "ko": "링크가 복사됨", "pt": "Link copiado", "ru": "Ссылка скопирована", "zh": "链接已复制"}, "Copy the link from the box above": {"ar": "انسخ الرابط من المربع أعلاه", "es": "Copia el enlace del cuadro de arriba", "fr": "Copiez le lien depuis le cadre ci-dessus", "hi": "ऊपर के बॉक्स से लिंक कॉपी करें", "it": "Copia il link dal riquadro sopra", "ko": "위 상자에서 링크를 복사하세요", "pt": "Copie o link da caixa acima", "ru": "Скопируйте ссылку из поля выше", "zh": "请从上方框中复制链接"}};Object.keys(T).forEach(function(k){Object.keys(T[k]).forEach(function(l){I.D[l]=I.D[l]||{};I.D[l][k]=T[k][l];});});}catch(e){}})();
+
+/* v448: founder chip label in all ten languages. */
+(function(){try{var I=window.__bzI18N;if(!I||!I.D)return;var T={"Founder": {"ar": "مؤسس", "es": "Fundador", "fr": "Fondateur", "hi": "संस्थापक", "it": "Fondatore", "ko": "창립자", "pt": "Fundador", "ru": "Основатель", "zh": "创始人"}};Object.keys(T).forEach(function(k){Object.keys(T[k]).forEach(function(l){I.D[l]=I.D[l]||{};I.D[l][k]=T[k][l];});});}catch(e){}})();
+
+/* v190: Arabic runs right to left, and the Find screen speaks Arabic. The language engine set lang but never dir, and the search screen builds its own labels outside the dictionary. */
+(function(){try{
+ var RTL={ar:1,fa:1,ur:1,he:1};
+ var a=window.__bzApplyLang;
+ if(typeof a==='function'){
+  window.__bzApplyLang=function(c){
+   var r=a.apply(this,arguments);
+   try{var d=document.documentElement;var l=String(c||d.getAttribute('lang')||'en').slice(0,2).toLowerCase();
+    d.setAttribute('dir',RTL[l]?'rtl':'ltr');}catch(e){}
+   return r;
+  };
+ }
+ var T={'PEOPLE':{'ar':'الأشخاص'},'PROJECTS':{'ar':'المشاريع'},'POSTS':{'ar':'المنشورات'},
+  'Type a username, a name, an email, or any word from a post.':{'ar':'اكتب اسم مستخدم أو اسمًا أو بريدًا إلكترونيًا أو أي كلمة من منشور.'}};
+ var I=window.__bzI18N;
+ if(I&&I.D){Object.keys(T).forEach(function(k){Object.keys(T[k]).forEach(function(l){I.D[l]=I.D[l]||{};I.D[l][k]=T[k][l];});});}
+ function ar(){try{return (document.documentElement.getAttribute('lang')||'').slice(0,2)==='ar';}catch(e){return false;}}
+ function fix(){
+  if(!ar())return;
+  var box=document.getElementById('xTlSR');if(!box)return;
+  [].forEach.call(box.querySelectorAll('.tlSec'),function(s){
+   var t=(s.textContent||'').trim();
+   if(T[t]&&T[t].ar&&s.textContent!==T[t].ar)s.textContent=T[t].ar;
+  });
+  [].forEach.call(box.querySelectorAll('.tlE'),function(e){
+   var t=(e.textContent||'').trim();
+   var m=t.match(/^Nothing found for (.*)\.$/);
+   if(m&&e.textContent!=='لا نتائج لـ '+m[1]+'.')e.textContent='لا نتائج لـ '+m[1]+'.';
+   else if(T[t]&&T[t].ar&&e.textContent!==T[t].ar)e.textContent=T[t].ar;
+  });
+  var h=document.getElementById('xTlSH');
+  if(h){var v=(h.textContent||'').trim();
+   var mp=v.match(/^(\d+) profiles? · (\d+) posts?$/);
+   if(mp){var s=mp[1]+' ملف شخصي · '+mp[2]+' منشور';if(h.textContent!==s)h.textContent=s;}
+  }
+ }
+ var mo=new MutationObserver(fix);
+ function arm(){var b=document.getElementById('xTlSR');if(b)mo.observe(b,{childList:true,subtree:true,characterData:true});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){arm();fix();});else{arm();fix();}
+ setTimeout(function(){arm();fix();},3000);
+ setInterval(fix,2000);
+}catch(e){}})();
+
+/* v191: the Privacy panel and the email-verify notice speak Arabic. */
+(function(){try{var I=window.__bzI18N;if(!I||!I.D)return;var T={"Privacy": {"ar": "الخصوصية"}, "Botzaar is a small app. This is what it does with your data, as it works today.": {"ar": "بوتزار تطبيق صغير. هذا ما يفعله ببياناتك، كما يعمل اليوم."}, "WHAT IS STORED": {"ar": "ما الذي يُحفظ"}, "On this phone: your office layout, profile and settings (browser storage).": {"ar": "على هذا الهاتف: تخطيط مكتبك وملفك الشخصي وإعداداتك (تخزين المتصفح)."}, "When you sign in with Google: your Google name, email and account id, kept by Google sign-in, and a copy of your office layout and profile in a private database that only your signed-in account can read and write.": {"ar": "عند تسجيل الدخول بحساب Google: اسمك وبريدك ومعرّف حسابك لدى Google، يحتفظ بها تسجيل الدخول، ونسخة من تخطيط مكتبك وملفك الشخصي في قاعدة بيانات خاصة لا يقرأها ويكتبها إلا حسابك المسجّل."}, "If you create a connection key: the key, and the bot status events your Instinct sends (bot name, short task text, state, progress, done flag, time).": {"ar": "إذا أنشأت مفتاح اتصال: المفتاح، وأحداث حالة البوتات التي يرسلها Instinct (اسم البوت، ونص المهمة القصير، والحالة، والتقدم، وعلامة الإنجاز، والوقت)."}, "WHAT IS NOT DONE": {"ar": "ما لا يحدث"}, "Your data is not sold and not shared with anyone.": {"ar": "بياناتك لا تُباع ولا تُشارك مع أي أحد."}, "No ads and no tracking scripts are added by this app.": {"ar": "لا إعلانات ولا سكربتات تتبع يضيفها هذا التطبيق."}, "Nothing is stored about you unless you sign in.": {"ar": "لا يُحفظ عنك شيء ما لم تسجّل الدخول."}, "WHO CAN SEE IT": {"ar": "من يراها"}, "Only you, when signed in with your Google account, and the owner of the hosting database project. Anyone who holds your connection key can send status updates to your office. They cannot read anything with it. Revoke the key in Profile to cut it off.": {"ar": "أنت وحدك، عند تسجيل الدخول بحساب Google، ومالك مشروع قاعدة البيانات المستضيفة. ومن يحمل مفتاح الاتصال الخاص بك يمكنه إرسال تحديثات حالة إلى مكتبك، ولا يستطيع قراءة أي شيء به. ألغِ المفتاح من الملف الشخصي لقطعه."}, "HOW TO DELETE YOUR DATA": {"ar": "كيف تحذف بياناتك"}, "Stop the feed: Profile, Instinct API, Revoke.": {"ar": "أوقف التغذية: الملف الشخصي، Instinct API، إلغاء."}, "Delete everything stored in the cloud: sign in, then tap the button below. It deletes your status events, your key, and your saved office, then tries to delete your sign-in account and signs you out.": {"ar": "لحذف كل ما هو محفوظ في السحابة: سجّل الدخول ثم اضغط الزر أدناه. يحذف أحداث حالتك ومفتاحك ومكتبك المحفوظ، ثم يحاول حذف حساب تسجيل الدخول ويخرجك."}, "Data on this phone: clear this site data in your browser settings.": {"ar": "البيانات على هذا الهاتف: امسح بيانات هذا الموقع من إعدادات المتصفح."}, "The delete button has not been tested on a real account yet. If it fails, it shows an error and nothing else changes.": {"ar": "زر الحذف لم يُجرّب على حساب حقيقي بعد. وإذا فشل يظهر خطأ ولا يتغير شيء آخر."}, "Delete my cloud data": {"ar": "احذف بياناتي السحابية"}, "Verify your email.": {"ar": "أكّد بريدك الإلكتروني."}, "Verify your email first.": {"ar": "أكّد بريدك الإلكتروني أولًا."}, "You need it for friend requests.": {"ar": "تحتاجه لطلبات الصداقة."}, "Send link again": {"ar": "أرسل الرابط مرة أخرى"}, "I verified it": {"ar": "أكّدته"}, "Link sent. Check your inbox and spam.": {"ar": "أُرسل الرابط. تحقق من بريدك ومن مجلد الرسائل غير المرغوبة."}, "Verified. Thank you.": {"ar": "تم التأكيد. شكرًا لك."}, "Not verified yet.": {"ar": "لم يُؤكَّد بعد."}, "Could not check. Try again.": {"ar": "تعذّر التحقق. حاول مرة أخرى."}};Object.keys(T).forEach(function(k){Object.keys(T[k]).forEach(function(l){I.D[l]=I.D[l]||{};I.D[l][k]=T[k][l];});});}catch(e){}})();
