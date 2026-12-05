@@ -1825,7 +1825,7 @@ window.addEventListener('resize',function(){if(document.body.classList.contains(
 window.__fs={enter:enter,leave:leave,on:function(){return document.body.classList.contains('fs');}};
 })();
 var FBCFG={apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21",storageBucket:"agent-hq-a5d21.firebasestorage.app",messagingSenderId:"446684351514",appId:"1:446684351514:web:fef008fb619ccdc01a55a3"};
-var CLK=['femo-build-v3','femo-build-default-v1','femo-profile-v1','femo-profile-extra','femo-bossfig','femo-build-mode','femo-home-src','femo-consent','femo-empn-v1','femo-empo-v1','femo-robocol-v1','femo-photo-v1','femo-framecol-v1','femo-email-v1'];
+var CLK=['femo-build-v3','femo-build-default-v1','femo-profile-v1','femo-profile-extra','femo-bossfig','femo-build-mode','femo-home-src','femo-consent','femo-empn-v1','femo-empo-v1','femo-robocol-v1','femo-photo-v1','femo-framecol-v1','femo-email-v1','femo-photo-bak-v1'];
 var authRes=false,gTouched=false,gT0=Date.now(),gLT=0,FB=null,fbLoading=null,cUser=null,cPushT=0,cBusy=false;
 function acSet(t,er){var e=document.getElementById('acSt');e.innerHTML=t;e.className='st'+(er?' er':'');}
 function acPaint(){var b=document.getElementById('acBtn');if(cUser){acSet('Signed in as <b>'+dEsc(cUser.email||'your account')+'</b>. Your office and profile are saved to your account, on any device you sign in on.');b.textContent='Sign out';b.className='so';b.style.cssText='background:#2a1418;color:#ff8a8a;border:2px solid #ff5a5a;font-weight:bold;font-size:15px;padding:13px';}else{acSet('Not signed in. New here? Google creates your account automatically the first time you sign in.');b.textContent='Sign in / Sign up with Google';b.className='';b.style.cssText='';}b.disabled=false;}
@@ -2070,7 +2070,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='498';
+   var cur='504';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2082,5 +2082,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=198"></script><script src="ext.js?v=498"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=200"></script><script src="ext.js?v=504"></script><script src="pi.js?v=12"></script></body>
 </html>
