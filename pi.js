@@ -282,7 +282,8 @@ if(!box){
  var f=d.firstElementChild;
  if(f&&f.nextSibling)d.insertBefore(box,f.nextSibling);else d.appendChild(box);
 }
-var act=!!(S.active||paid);
+var paidNow=trialOn()||PAID>Date.now();
+var act=!!(S.active||paidNow);
 var line,btn='';
 if(act){
  line='Active until <b>'+dstr(S.expires)+'</b>.';
