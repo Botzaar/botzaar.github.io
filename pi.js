@@ -97,7 +97,8 @@ return fetch(API+path,{method:method,headers:{'Content-Type':'application/json',
 function lockGuard(){
  if(window.__bzLockGuard)return;window.__bzLockGuard=true;
  function locked(){try{return document.body.classList.contains('pi-lock')||document.body.classList.contains('pi-load')||document.body.classList.contains('pi-hq');}catch(e){return false;}}
- function inside(t){try{return !!(t&&t.closest&&t.closest('#piBlock'));}catch(e){return false;}}
+ function inside(t){try{return !!(t&&t.closest&&(t.closest('#piBlock')||t.closest('#piUnreach')));}catch(e){return false;}}
+/* v612: the retry that sits where CLOSED was is a real button, so the lock must let its tap through. */
  function swallow(e){
   if(!locked()||inside(e.target))return;
   try{e.stopPropagation();}catch(x){}try{e.stopImmediatePropagation();}catch(x){}try{e.preventDefault();}catch(x){}
