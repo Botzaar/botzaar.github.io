@@ -21,6 +21,9 @@ button{padding:12px 14px;border-radius:10px;border:0;font:inherit;font-weight:bo
 .pri{background:#5fd0c4;color:#08110f;width:100%;margin-top:12px}
 .goog{background:#fff;color:#111;width:100%;margin-top:8px}
 .ghost{background:#1f2740;color:#e8ecf4}
+.signout{background:transparent;border:1px solid #2b3450;color:#8fa0c8;border-radius:999px;padding:5px 11px;font-family:inherit;font-size:11.5px;font-weight:600;line-height:1;cursor:pointer}
+.signout:hover{color:#fff;border-color:#4a577a}
+.signout:active{background:#161c2e}
 .small{font-size:12px;color:#8fa0c8}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}}
@@ -99,6 +102,47 @@ tbody tr.open{background:#151d30}
   .row-act{margin-top:8px;justify-content:flex-end}
   .row-act button{flex:0 0 auto}
 }
+/* ---- polish pass: rhythm, edges, type scale ---- */
+:root{--edge:#222b42;--edge2:#1a2235;--ink:#e9eefb;--dim:#8b9cc4;--teal:#5fd0c4;--panel:#101725}
+.wrap{padding:16px 14px 64px}
+.brand{margin:2px 0 12px}
+.brand .adm{font-size:17px;font-weight:700;letter-spacing:-.01em;color:#eef2fb;margin-top:9px}
+.sub{font-size:11.5px;line-height:1.5;color:var(--dim);margin-bottom:16px;max-width:36ch}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:14px;margin-bottom:12px}
+.grid{gap:8px;margin-bottom:10px}
+.kpi{background:#0e1523;border:1px solid var(--edge2);border-radius:14px;padding:12px 12px 11px;min-height:72px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.kpi b{font-size:23px;line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.kpi-wide{grid-column:1/-1;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:9px;min-height:0;padding:12px 14px;border-color:#2a2440}
+.kpi-wide b{font-size:18px;color:#e7d6ff}
+.kpi-wide span{font-size:10.5px}
+.kpi-link{background:#0e1a19}
+.head{margin-bottom:12px}
+.head b{font-size:14.5px;font-weight:700;letter-spacing:-.01em}
+.iconbtn{padding:8px 12px;font-size:11.5px;font-weight:600;border-radius:10px;border-color:#26304c}
+input,select{border-color:#26304c}
+input::placeholder{color:#63739a}
+.small{font-size:11.5px;line-height:1.45}
+th{font-size:10px;letter-spacing:.06em}
+@media(min-width:601px){td{padding:8px 6px}}
+@media(max-width:600px){td{padding:1px 0}tr{padding:9px 42px 9px 11px}}
+.tag{padding:2.5px 8px}
+.notice{background:#1d1508;border:1px solid #55400f;border-left:3px solid #e0a92b;border-radius:14px;padding:12px 13px;margin:0 0 12px;font-size:12.5px;line-height:1.5;color:#f0dcaa}
+.notice b{color:#ffd977;font-weight:700}
+.notice a{color:#ffd977;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(255,217,119,.45)}
+.logrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--edge2);font-size:12px}
+.logrow:last-child{border-bottom:0}
+.logrow .what{color:var(--ink)}
+.logrow .when{color:var(--dim);white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums}
+.lg{font-weight:700;margin-right:4px}
+.lg.suspend{color:#ffcf7a}
+.lg.unsuspend{color:#5df2a0}
+.lg.delete{color:#ff9db1}
+#who{font-size:11px;color:#7d8db3;letter-spacing:.01em;padding-bottom:10px;border-bottom:1px solid var(--edge2)}
+#sortnote{font-size:10.5px;color:#6f7fa6;letter-spacing:.01em}
+#panel .card:last-child{margin-bottom:0}
+.brand{padding-bottom:12px;border-bottom:1px solid var(--edge2);margin-bottom:12px}
+.sub{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -107,6 +151,7 @@ tbody tr.open{background:#151d30}
     <a class="topicon" href="admin.html" aria-label="Back to users">
       <span class="tico">&#8592;</span><span>Users</span>
     </a>
+    <button class="signout hide" id="so" type="button">Sign out</button>
   </div>
   <div class="brand">
     <svg viewBox="0 0 6235 1280" style="height:34px;width:auto;display:block" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>
@@ -130,7 +175,6 @@ tbody tr.open{background:#151d30}
 
   <div id="denied" class="hide">
     <div class="warn">This page is not available for this account.</div>
-    <button class="ghost" id="out1">Sign out</button>
   </div>
 
   <div id="panel" class="hide">
@@ -160,10 +204,11 @@ tbody tr.open{background:#151d30}
   var ADMIN_EMAIL='ahmedfemoo@gmail.com';
   var cfg={apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21"};
   var app=firebase.initializeApp(cfg),auth=firebase.auth(),db=firebase.firestore();
-  try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
+  var persistReady=null;
+  try{persistReady=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){persistReady=null;}
   var $=function(id){return document.getElementById(id)};
   var deniedOnce=false;
-  function show(id){['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide')}
+  function show(id){['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide');var so=$('so');if(so)so.classList.toggle('hide',id==='gate')}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function say(el,t,cls){var m=$(el);if(!m)return;m.textContent=t||'';m.className=cls||'small';}
   function fmt(ms){if(!ms)return '-';var d=new Date(ms);return d.toLocaleDateString(undefined,{day:'2-digit',month:'short'})+' '+String(d.getFullYear()).slice(2);}
@@ -227,9 +272,10 @@ tbody tr.open{background:#151d30}
     say('msg','Opening Google…','small');
     auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message),'small')});
   };
-  $('out1').onclick=function(){auth.signOut()};
+  $('so').onclick=function(){auth.signOut()};
   $('reload').onclick=load;
-  auth.onAuthStateChanged(gate);
+  var startGate=function(){auth.onAuthStateChanged(gate)};
+  if(persistReady&&persistReady.then)persistReady.then(startGate,startGate);else startGate();
 })();
 </script>
 </body>

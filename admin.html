@@ -21,18 +21,27 @@ button{padding:12px 14px;border-radius:10px;border:0;font:inherit;font-weight:bo
 .pri{background:#5fd0c4;color:#08110f;width:100%;margin-top:12px}
 .goog{background:#fff;color:#111;width:100%;margin-top:8px}
 .ghost{background:#1f2740;color:#e8ecf4}
+.signout{background:transparent;border:1px solid #2b3450;color:#8fa0c8;border-radius:999px;padding:5px 11px;font-family:inherit;font-size:11.5px;font-weight:600;line-height:1;cursor:pointer}
+.signout:hover{color:#fff;border-color:#4a577a}
+.signout:active{background:#161c2e}
 .small{font-size:12px;color:#8fa0c8}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}}
 .kpi{background:#0f1524;border:1px solid #232c44;border-radius:12px;padding:12px}
 .kpi b{display:block;font-size:20px;line-height:1.1}
 .kpi span{font-size:10.5px;color:#8fa0c8}
+a.kpi{display:block;text-decoration:none;color:inherit}
+.kpi-link{border-color:#1f5a3f}
+.kpi-link .kpilab{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.kpi-link .arw{font-style:normal;color:#5fd0c4;font-size:14px;line-height:1}
+.kpi-link:active{background:#16342a}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #1d2440;vertical-align:middle}
 th{font-size:10.5px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;letter-spacing:.04em}
 .tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;white-space:nowrap}
 .tag.pi{background:#12281f;color:#5df2a0;border:1px solid #1f5a3f}
 .tag.no{background:#161c2e;color:#8fa0c8;border:1px solid #232c44}
+.pay{display:inline-block;margin-left:5px;color:#3ddc84;font-size:10.5px;line-height:1;font-weight:800;vertical-align:1px}
 .tag.blk{background:#2a1420;color:#ff9db1;border:1px solid #5a1f30}
 .row-act{display:flex;gap:6px;flex-wrap:wrap}
 .topbar{display:flex;justify-content:flex-end;margin-bottom:6px}
@@ -99,14 +108,54 @@ tbody tr.open{background:#151d30}
   .row-act{margin-top:8px;justify-content:flex-end}
   .row-act button{flex:0 0 auto}
 }
+
+/* ---- polish pass: rhythm, edges, type scale ---- */
+:root{--edge:#222b42;--edge2:#1a2235;--ink:#e9eefb;--dim:#8b9cc4;--teal:#5fd0c4;--panel:#101725}
+.wrap{padding:16px 14px 64px}
+.brand{margin:2px 0 12px}
+.brand .adm{font-size:17px;font-weight:700;letter-spacing:-.01em;color:#eef2fb;margin-top:9px}
+.sub{font-size:11.5px;line-height:1.5;color:var(--dim);margin-bottom:16px;max-width:36ch}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:14px;margin-bottom:12px}
+.grid{gap:8px;margin-bottom:10px}
+.kpi{background:#0e1523;border:1px solid var(--edge2);border-radius:14px;padding:12px 12px 11px;min-height:72px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.kpi b{font-size:23px;line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.kpi-wide{grid-column:1/-1;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:9px;min-height:0;padding:12px 14px;border-color:#2a2440}
+.kpi-wide b{font-size:18px;color:#e7d6ff}
+.kpi-wide span{font-size:10.5px}
+.kpi-link{background:#0e1a19}
+.head{margin-bottom:12px}
+.head b{font-size:14.5px;font-weight:700;letter-spacing:-.01em}
+.iconbtn{padding:8px 12px;font-size:11.5px;font-weight:600;border-radius:10px;border-color:#26304c}
+input,select{border-color:#26304c}
+input::placeholder{color:#63739a}
+.small{font-size:11.5px;line-height:1.45}
+th{font-size:10px;letter-spacing:.06em}
+@media(min-width:601px){td{padding:8px 6px}}
+@media(max-width:600px){td{padding:1px 0}tr{padding:9px 42px 9px 11px}}
+.tag{padding:2.5px 8px}
+.notice{background:#1d1508;border:1px solid #55400f;border-left:3px solid #e0a92b;border-radius:14px;padding:12px 13px;margin:0 0 12px;font-size:12.5px;line-height:1.5;color:#f0dcaa}
+.notice b{color:#ffd977;font-weight:700}
+.notice a{color:#ffd977;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(255,217,119,.45)}
+.logrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--edge2);font-size:12px}
+.logrow:last-child{border-bottom:0}
+.logrow .what{color:var(--ink)}
+.logrow .when{color:var(--dim);white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums}
+.lg{font-weight:700;margin-right:4px}
+.lg.suspend{color:#ffcf7a}
+.lg.unsuspend{color:#5df2a0}
+.lg.delete{color:#ff9db1}
+#who{font-size:11px;color:#7d8db3;letter-spacing:.01em;padding-bottom:10px;border-bottom:1px solid var(--edge2)}
+#sortnote{font-size:10.5px;color:#6f7fa6;letter-spacing:.01em}
+#panel .card:last-child{margin-bottom:0}
+.brand{padding-bottom:12px;border-bottom:1px solid var(--edge2);margin-bottom:12px}
+.sub{margin-bottom:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
-    <a class="topicon" href="admin-pi.html" aria-label="Pi subscribers">
-      <span class="tico">&#9679;</span><span>Pi subscribers</span>
-    </a>
+    <button class="signout hide" id="so" type="button">Sign out</button>
   </div>
   <div class="brand">
     <svg viewBox="0 0 6235 1280" style="height:34px;width:auto;display:block" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>
@@ -130,18 +179,22 @@ tbody tr.open{background:#151d30}
 
   <div id="denied" class="hide">
     <div class="warn">This page is not available for this account.</div>
-    <button class="ghost" id="out1">Sign out</button>
   </div>
 
   <div id="panel" class="hide">
     <div id="who" class="small" style="margin-bottom:12px"></div>
     <div id="note" class="small" style="margin-bottom:12px"></div>
+    <div id="unmatched" class="notice hide"></div>
     <div class="grid" style="margin-bottom:14px">
       <div class="kpi"><b id="kTotal">-</b><span>Users total</span></div>
       <div class="kpi"><b id="kToday">-</b><span>Joined today</span></div>
       <div class="kpi"><b id="kPi">-</b><span>Pi linked</span></div>
-      <div class="kpi"><b id="kSubs">-</b><span>Pi subscribers</span></div>
+      <a class="kpi kpi-link" id="kpiSubs" href="admin-pi.html" aria-label="Open Pi subscribers">
+        <b id="kSubs">-</b><span class="kpilab"><span>Pi subscribers</span><i class="arw">&rsaquo;</i></span>
+      </a>
+      <div class="kpi kpi-wide"><b id="kMonth">-</b><span id="kMonthSub">Pi collected this month</span></div>
     </div>
+    <div id="paynote" class="small" style="margin:-4px 0 12px;color:#c9a227"></div>
 
     <div class="card">
       <div class="head">
@@ -174,6 +227,15 @@ tbody tr.open{background:#151d30}
       <div id="empty" class="small hide" style="margin-top:10px">No users to show.</div>
     </div>
 
+    <div class="card">
+      <div class="head">
+        <b>Admin log</b>
+        <div class="tools"><button class="iconbtn" id="logReload">Reload</button></div>
+      </div>
+      <div id="loglist" class="small"><span class="mono">Loading…</span></div>
+      <div id="lognote" class="hint"></div>
+    </div>
+
   </div>
 </div>
 <div id="sheet" class="sheet hide">
@@ -192,12 +254,13 @@ tbody tr.open{background:#151d30}
   var ADMIN_EMAIL='ahmedfemoo@gmail.com';
   var cfg={apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21"};
   var app=firebase.initializeApp(cfg),auth=firebase.auth(),db=firebase.firestore();
-  try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
+  var persistReady=null;
+  try{persistReady=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){persistReady=null;}
   var $=function(id){return document.getElementById(id)};
-  var state={users:[],filter:'',edit:false,sort:'act',dir:'asc'};
+  var state={users:[],filter:'',edit:false,sort:'act',dir:'asc',subs:{},subsByPi:{},subsOk:false};
   var deniedOnce=false;
 
-  function show(id){['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide')}
+  function show(id){['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide');var so=$('so');if(so)so.classList.toggle('hide',id==='gate')}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function say(el,t,cls){var m=$(el);if(!m)return;m.textContent=t||'';m.className=cls||'small';}
 
@@ -223,11 +286,23 @@ tbody tr.open{background:#151d30}
     }catch(e){say('note','Could not read the user list: '+(e.code||e.message),'err')}
 
 
-    var subsN=null;
+    var subsN=null,subsMap={},subsByPi={},subsOk=false,subsErr='';
     try{
       var ss=await db.collection('subs').get();
-      subsN=ss.size;
-    }catch(e){subsN=null;}
+      subsN=ss.size;subsOk=true;
+      ss.forEach(function(d){
+        var x=d.data()||{};var exp=Number(x.expires||0);
+        var rec={amount:Number(x.amount||0),paidAt:Number(x.paidAt||0),expires:exp,plan:String(x.plan||''),piUser:String(x.piUser||''),live:exp>Date.now()};
+        subsMap[d.id]=rec;
+        if(x.piUid)subsByPi[String(x.piUid)]=rec;
+      });
+    }catch(e){subsN=null;subsOk=false;subsErr=(e&&(e.code||e.message))||'unreadable';}
+    state.subs=subsMap;state.subsByPi=subsByPi;state.subsOk=subsOk;
+    var pn=$('paynote');
+    if(pn){
+      if(subsOk)pn.textContent='';
+      else pn.innerHTML='The subscriptions store refused the read ('+esc(subsErr)+'), so the green paid marks and the Pi total for this month are off. Everything else on this page is unaffected.';
+    }
 
     var today=dayStart(),todayN=0,piN=0;
     profs.forEach(function(p){
@@ -240,15 +315,88 @@ tbody tr.open{background:#151d30}
     $('kPi').textContent=piN;
     $('kSubs').textContent=(subsN==null)?'—':subsN;
 
+    var mStart=new Date();mStart.setDate(1);mStart.setHours(0,0,0,0);
+    var mSum=0,mN=0,unm=[];
+    if(subsOk){
+      var ids={},pis={};
+      profs.forEach(function(p){ids[p.__id]=1;if(p.piUid)pis[String(p.piUid)]=1;});
+      Object.keys(subsMap).forEach(function(k){
+        var r=subsMap[k];
+        if(r.paidAt>=mStart.getTime()){mSum+=r.amount;mN++;}
+        if(!ids[k]&&!(r.piUid&&pis[r.piUid]))unm.push({id:k,r:r});
+      });
+    }
+    var km=$('kMonth'),kms=$('kMonthSub');
+    if(km){
+      if(!subsOk){km.textContent='—';if(kms)kms.textContent='Pi collected this month';}
+      else{
+        km.textContent=(mSum?String(mSum):'0')+' Pi';
+        if(kms)kms.textContent='Collected in '+new Date().toLocaleDateString(undefined,{month:'short'})+(mN?' · '+mN+(mN===1?' payment':' payments'):'');
+      }
+    }
+    var un=$('unmatched');
+    if(un){
+      if(!subsOk||!unm.length){un.classList.add('hide');un.innerHTML='';}
+      else{
+        var sum=unm.reduce(function(a,x){return a+(x.r.amount||0)},0);
+        var names=unm.slice(0,4).map(function(x){return '@'+esc(String(x.r.piUser||x.id).slice(0,24))}).join(', ');
+        un.innerHTML='<div><b>'+unm.length+(unm.length===1?' payment':' payments')+' with no Botzaar account behind '+(unm.length===1?'it':'them')+'.</b> '
+          +esc(String(sum))+' Pi came in from '+names+(unm.length>4?' and '+(unm.length-4)+' more':'')+'. '
+          +'<a href="admin-pi.html">Open Pi subscribers</a> to see the whole list.</div>';
+        un.classList.remove('hide');
+      }
+    }
+
     profs.sort(function(a,b){ return (b.__actT||0)-(a.__actT||0); });
     state.users=profs;
     syncDir();$('sortnote').textContent=sortNote();
     renderRows();
+    loadLog();
+  }
+
+  var LOGKEY='bz-admin-log';
+  var logCache={remote:null,local:[],err:''};
+  function localLog(){try{var a=JSON.parse(localStorage.getItem(LOGKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+  function saveLocalLog(a){try{localStorage.setItem(LOGKEY,JSON.stringify(a.slice(0,100)))}catch(e){}}
+  function fmtLog(e){var d=new Date(Number(e.at)||0);return d.toLocaleDateString(undefined,{day:'2-digit',month:'short'})+' · '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}
+  function renderLog(){
+    var box=$('loglist'),note=$('lognote');if(!box)return;
+    var list=[],seen={};
+    (logCache.remote||[]).forEach(function(e){var k=(e.uid||'')+'|'+(e.at||0)+'|'+(e.action||'');seen[k]=1;list.push(e)});
+    (logCache.local||[]).forEach(function(e){var k=(e.uid||'')+'|'+(e.at||0)+'|'+(e.action||'');if(!seen[k])list.push(e)});
+    list.sort(function(a,b){return (Number(b.at)||0)-(Number(a.at)||0)});
+    if(!list.length)box.innerHTML='<span class="mono">Nothing logged yet. Suspending or deleting a member adds a line here.</span>';
+    else box.innerHTML=list.slice(0,20).map(function(e){
+      var verb=e.action==='delete'?'Deleted':(e.action==='suspend'?'Suspended':'Unsuspended');
+      return '<div class="logrow"><span class="what"><b class="lg '+esc(e.action||'')+'">'+verb+'</b>'+esc(e.handle?('@'+e.handle):'member')+'</span><span class="when">'+fmtLog(e)+'</span></div>';
+    }).join('');
+    if(note)note.textContent=logCache.err?('Kept on this device only: the admin log store refused the read ('+logCache.err+'). The list above is what this phone recorded.'):'';
+  }
+  async function loadLog(){
+    var remote=null,err='';
+    try{
+      var s=await db.collection('adminLog').orderBy('at','desc').limit(50).get();
+      remote=[];s.forEach(function(d){var x=d.data()||{};remote.push(x)});
+    }catch(e){remote=null;err=(e&&(e.code||e.message))||'unreadable';}
+    logCache.remote=remote;logCache.err=err;logCache.local=localLog();
+    renderLog();
+  }
+  function logAction(action,u){
+    var e={action:action,uid:String(u.__id||''),handle:String(u.handle||u.username||''),at:Date.now()};
+    var arr=localLog();arr.unshift(e);saveLocalLog(arr);logCache.local=arr;
+    try{db.collection('adminLog').add(e).catch(function(){});}catch(x){}
+    renderLog();
+  }
+
+  function paidOf(u){
+    if(window.__pvSubs){return window.__pvSubs[u.__id]||(u.piUid?window.__pvSubs[String(u.piUid)]:null)||null;}
+    if(!state.subsOk)return null;
+    return state.subs[u.__id]||(u.piUid?state.subsByPi[String(u.piUid)]:null)||null;
   }
 
   function renderRows(){
     var tb=$('rows');tb.innerHTML='';
-    var f=(state.filter||'').toLowerCase();
+    var f=(state.filter||'').toLowerCase().replace(/^@+/,'').trim();
     var list=state.users.filter(function(u){
       if(!f)return true;
       return (String(u.handle||u.username||u.name||'').toLowerCase().indexOf(f)>-1)
@@ -278,7 +426,9 @@ tbody tr.open{background:#151d30}
       tr.dataset.uid=u.__id;
       var h=String(u.handle||u.username||u.name||'')||'(no username)';
       var emTxt=u.email?esc(u.email):'<span class="mono">no email</span>';
-      var pi=u.piUid?('<span class="tag pi">@'+esc(String(u.piUser||u.piUid))+'</span>'):'<span class="tag no">not linked</span>';
+      var pay=paidOf(u);
+      var coin=(pay&&pay.live)?'<i class="pay" aria-label="paid" title="Paid, until '+fmt(pay.expires)+'">&#10003;</i>':'';
+      var pi=u.piUid?('<span class="tag pi">@'+esc(String(u.piUser||u.piUid))+coin+'</span>'):'<span class="tag no">not linked</span>';
       if(u.blocked)pi+=' <span class="tag blk">suspended</span>';
       tr.innerHTML='<td data-l="Username">'+esc(h)+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
       if(state.edit){
@@ -363,7 +513,7 @@ tbody tr.open{background:#151d30}
     if(!confirm((on?'Suspend ':'Unsuspend ')+name+'?\n\nSuspending hides their picture and their followers/following from other members. It does not delete anything.'))return;
     try{
       await db.collection('publicProfiles').doc(u.__id).set({blocked:!!on,blockedAt:on?Date.now():null},{merge:true});
-      say('note',(on?'Suspended ':'Unsuspended ')+name+'.','ok'); load();
+      say('note',(on?'Suspended ':'Unsuspended ')+name+'.','ok'); logAction(on?'suspend':'unsuspend',u); load();
     }catch(e){
       say('note','Could not '+(on?'suspend':'unsuspend')+' this user: '+(e.code||e.message)+'. The Firestore rules do not allow the owner to write another member\'s record yet.','err');
     }
@@ -381,6 +531,7 @@ tbody tr.open{background:#151d30}
     }
     if(failed.length)say('note','Partly deleted. '+(removed.length?'Removed '+removed.join(', ')+'. ':'')+'Failed '+failed.join(' | '),'err');
     else say('note','Deleted '+name+'. The record is gone; they will be signed out on their next open and start again from scratch.','ok');
+    logAction('delete',u);
     load();
   }
 
@@ -403,8 +554,9 @@ tbody tr.open{background:#151d30}
     say('msg','Opening Google…','small');
     auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message),'small')});
   };
-  $('out1').onclick=function(){auth.signOut()};
+  $('so').onclick=function(){auth.signOut()};
   $('reload').onclick=load;
+  $('logReload').onclick=loadLog;
   $('edit').onclick=function(){state.edit=!state.edit;this.classList.toggle('on',state.edit);this.textContent=state.edit?'Done':'Edit';renderRows()};
   $('q').oninput=function(){state.filter=this.value;renderRows()};
   function sortNote(){
@@ -425,7 +577,8 @@ tbody tr.open{background:#151d30}
   $('sheetX').onclick=function(){$('sheet').classList.add('hide')};
   $('sheet').onclick=function(e){if(e.target===this)this.classList.add('hide')};
   try{syncDir();$('sortnote').textContent=sortNote();}catch(e){}
-  auth.onAuthStateChanged(gate);
+  var startGate=function(){auth.onAuthStateChanged(gate)};
+  if(persistReady&&persistReady.then)persistReady.then(startGate,startGate);else startGate();
 })();
 </script>
 </body>
