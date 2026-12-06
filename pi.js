@@ -278,7 +278,7 @@ var d=document.getElementById('dash');if(!d)return;
 var box=document.getElementById('piHq');
 if(!box){
  box=document.createElement('div');box.id='piHq';
- box.style.cssText='margin:10px 12px 4px;padding:12px 14px;border-radius:14px;border:1px solid #2b3560;background:#131a2c;color:#dfe6f6;text-align:center';
+ box.style.cssText='margin:10px 12px 96px;padding:12px 14px;border-radius:14px;border:1px solid #2b3560;background:#131a2c;color:#dfe6f6;text-align:center';
  var f=d.firstElementChild;
  if(f&&f.nextSibling)d.insertBefore(box,f.nextSibling);else d.appendChild(box);
 }
