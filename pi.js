@@ -427,9 +427,22 @@ if(real&&A.EmailAuthProvider&&(window.__bzLinkCred||cur.linkWithCredential)){
 /* v624: a Pi account that is already linked belongs to an existing account. Do not mint a second one. */
 var _lk=window.__bzPiLink;
 if(_lk&&_lk.uid&&(!cur||!real)){S.msg='This Pi account is already linked to @'+String(_lk.handle||_lk.uid)+'. Sign in with your email and password first, then tap Continue with Pi to use it here.';throw new Error('linkedelsewhere');}
+/* v627: a Pi sign-in never creates a parallel account on its own.
+   Signed in: attach the Pi login to the account already open, which is what Link Pi does.
+   Signed out and this Pi id is not linked: stop and say how to link, instead of minting an empty account. */
+if(cur){
+ return A.linkWithCredential(cur,A.EmailAuthProvider.credential(j.email,j.password)).then(function(){LINKED=true;})
+  .catch(function(e){var c=e&&e.code||'';
+   if(/provider-already-linked/.test(c)){LINKED=true;return;}
+   if(/credential-already-in-use|email-already-in-use/.test(c)){S.msg='This Pi login already belongs to a different Botzaar account. Nothing was changed here.';throw new Error('inuse');}
+   if(/requires-recent-login/.test(c)){S.msg='Sign out and sign in again, then tap Continue with Pi once.';throw new Error('recent');}
+   S.msg='Could not attach Pi to this account. Nothing was changed.';throw new Error('link');});
+}
 return A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e){
 var c=e&&e.code||'';
-if(/invalid-credential|user-not-found|wrong-password/.test(c))return A.createUserWithEmailAndPassword(FB.auth,j.email,j.password);
+if(/invalid-credential|user-not-found|wrong-password/.test(c)){
+ S.msg='This Pi account is not linked to a Botzaar account yet. Sign in above with your email and password, then tap Link Pi in Settings. Nothing was created.';
+ throw new Error('nolink');}
 throw e;});});
 }).then(function(){try{localStorage.setItem('femo-pi-v1','1');}catch(e2){}
  /* v623: a Pi sign-in must not skip the consent step. The stored consent is dropped and the gate goes
