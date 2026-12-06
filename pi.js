@@ -379,6 +379,7 @@ function piLogin(set){
    The link is stored under the Pi id, so Continue with Pi can find the account it belongs to instead of
    minting an empty one with a pi-...@pi.botzaar.invalid address. */
 window.__bzPiLink=null;
+try{localStorage.removeItem('bz-manual-out');}catch(e0){}
 var _look=window.__bz.fb?window.__bz.fb().then(function(FB){var F=FB.F;var pid=String((S.user&&S.user.uid)||'');if(!pid)return null;
  return F.getDoc(F.doc(FB.db,'piLinks',pid)).then(function(d){if(d&&d.exists&&d.exists())window.__bzPiLink=d.data();return null;}).catch(function(){return null;});
 }).catch(function(){return null;}):Promise.resolve(null);
@@ -392,7 +393,11 @@ var _pt=setTimeout(function(){
  var _b=document.getElementById('piGo');if(_b)_b.disabled=false;
 },12000);
 function _fin(){_pd=true;_dead=true;try{clearTimeout(_pt);}catch(e){}}
-var go=_look.then(function(){return S.token?Promise.resolve():auth();});
+/* v633: the link read used to run before the Pi identity was known, so on a fresh load it looked up an
+   empty id and found nothing. It runs again here, after auth(), with the real Pi id. */
+function _readLink(){return window.__bz.fb?window.__bz.fb().then(function(FB){var pid=String((S.user&&S.user.uid)||'');if(!pid)return null;
+ return FB.F.getDoc(FB.F.doc(FB.db,'piLinks',pid)).then(function(d){if(d&&d.exists&&d.exists())window.__bzPiLink=d.data();return null;}).catch(function(){return null;});}).catch(function(){return null;}):Promise.resolve(null);}
+var go=_look.then(function(){return S.token?Promise.resolve():auth();}).then(_readLink);
 return go.then(function(){
 if(_dead)throw new Error('stale');
 if(!S.token)throw new Error('noauth');
@@ -405,8 +410,12 @@ return j;
 }).then(function(j){
 if(!j)throw new Error('pi');
 return window.__bz.fb().then(function(FB){var A=FB.A;
-if(j.customToken)return A.signInWithCustomToken(FB.auth,j.customToken);
-if(!j.email||!j.password)throw new Error('pi');
+var _lk0=window.__bzPiLink;
+/* v633: the server also sends a custom token for the Pi identity. signInWithCustomToken creates that
+   identity when it no longer exists, so a member who had just linked Pi was handed a brand new account.
+   When a link record exists, the credential path runs instead and lands in the linked account. */
+if(j.customToken&&!(_lk0&&_lk0.uid))return A.signInWithCustomToken(FB.auth,j.customToken);
+if(!j.email||!j.password){if(_lk0&&_lk0.uid)throw new Error('nolink');throw new Error('pi');}
 /* v579: if a real account is already signed in on this device, attach the Pi login to it instead of
    switching the member into a separate Pi-only account. Same rule and copy as Settings. */
 var cur=A.auth&&A.auth.currentUser;
@@ -438,16 +447,29 @@ if(cur&&real){
    if(/requires-recent-login/.test(c)){S.msg='Sign out and sign in again, then tap Continue with Pi once.';throw new Error('recent');}
    S.msg='Could not attach Pi to this account. Nothing was changed.';throw new Error('link');});
 }
-return A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e){
-var c=e&&e.code||'';
-if(/invalid-credential|user-not-found|wrong-password|invalid-login-credentials/.test(c)){
- /* v631: this Pi id is not attached to any account yet, so Continue with Pi is the signup.
-    The account is created from the Pi login and the member goes on into onboarding. */
+function _mintNew(){
+ /* v631: no account yet, so Continue with Pi is the signup. */
  return A.createUserWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e9){
   var c9=e9&&e9.code||'';
   if(/email-already-in-use/.test(c9)){S.msg='This Pi account already has a Botzaar account. Sign in with your email and password, then tap Link Pi in Settings.';throw new Error('nolink');}
-  throw e9;});}
-throw e;});});
+  throw e9;});
+}
+function _linkedLine(){return 'This Pi account is linked to @'+String(_lk0.handle||_lk0.uid)+'. Sign in with your email and password, then tap Link Pi in Settings.';}
+return A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e){
+ var c=e&&e.code||'';
+ var _bad=/invalid-credential|user-not-found|wrong-password|invalid-login-credentials/.test(c);
+ if(_lk0&&_lk0.uid){
+  if(!_bad)throw e;
+  /* v633: the Pi id points at an account. Never mint while that account still exists; if the record is
+     stale and the account is gone, treat the Pi id as unlinked instead of trusting the dead record. */
+  return window.__bz.fb().then(function(FB2){var F2=FB2.F;
+   return F2.getDoc(F2.doc(FB2.db,'publicProfiles',String(_lk0.uid))).then(function(d2){
+    if(d2&&d2.exists&&d2.exists()){S.msg=_linkedLine();throw new Error('nolink');}
+    return _mintNew();},function(){S.msg=_linkedLine();throw new Error('nolink');});
+  }).catch(function(err){if(err&&err.message==='nolink')throw err;throw new Error('nolink');});
+ }
+ if(_bad)return _mintNew();
+ throw e;});});
 }).then(function(){try{localStorage.setItem('femo-pi-v1','1');}catch(e2){}
  /* v623: a Pi sign-in must not skip the consent step. The stored consent is dropped and the gate goes
     to step 3, so a member who signs in with Pi still sees what the connection sends and allows it. */

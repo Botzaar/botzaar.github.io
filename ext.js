@@ -838,7 +838,7 @@ if(_pbOnly){['xAg1','xAg2'].forEach(function(i){var x=au.querySelector('#'+i);if
   var h=au.querySelector('#xApiHint');if(h)h.style.display=on?'':'none';
   _ft.textContent=on?'Hide password sign in':'I already have a Botzaar password';}
  _ft.onclick=function(e){e.preventDefault();_foldSet(!_fOpen);};
- _foldSet(false);au.appendChild(_ft);}
+ _foldSet(true);au.appendChild(_ft);}
  var _nh=document.createElement('div');_nh.id='xApiHint';_nh.style.cssText='font-size:11.5px;color:#8fa0c8;text-align:left;line-height:1.45;margin:8px 0 0';_nh.textContent='Created your account with Google? Open botzaar.github.io in Safari, sign in with Google, open Settings and set a password. Then come back here and sign in with your email and that password.';var _sgb=au.querySelector('#xAgo');if(_sgb&&_sgb.parentNode)_sgb.parentNode.insertBefore(_nh,_sgb.nextSibling);else au.appendChild(_nh);
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
 t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
@@ -4670,4 +4670,45 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(!landed){landed=true;try{var t=document.querySelector('[data-t="pr"]');if(t&&t.click)t.click();}catch(e){}}
  }
  setInterval(tickOn,1200);setTimeout(tickOn,2500);
+}catch(e){}})();
+
+/* v632: a way out of the onboarding gate. A signed-in member held on a step had no sign-out anywhere,
+   so the only way back to the sign-in screen was to clear the site data. This puts a quiet Sign out
+   at the bottom of the gate whenever the gate is showing and someone is signed in. */
+(function(){try{
+ var FBref=null,btn=null;
+ function ensure(){
+  var g=document.getElementById('gate');if(!g)return;
+  var h=0;try{h=g.getBoundingClientRect().height;}catch(e){}
+  var shown=(g.style.display!=='none')&&h>100;
+  var u=null;try{u=(FBref&&FBref.auth&&FBref.auth.currentUser)||null;}catch(e){}
+  if(!shown||!u){if(btn&&btn.parentNode)btn.parentNode.removeChild(btn);btn=null;return;}
+  if(btn&&btn.parentNode)return;
+  btn=document.createElement('button');btn.type='button';btn.id='bzGateOut';
+  btn.textContent='Sign out';
+  btn.style.cssText='display:block;width:100%;margin:20px 0 10px;padding:11px;border-radius:12px;border:1px solid #2b3560;background:transparent;color:#9fb0d6;font:inherit;font-size:13px;font-weight:bold';
+  btn.onclick=function(){try{btn.disabled=true;}catch(e){}try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e0){}try{FBref.A.signOut(FBref.auth);}catch(e2){}try{location.reload();}catch(e3){}};
+  g.appendChild(btn);
+ }
+ var n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(x){FBref=x;}).catch(function(){});}else if(n>80)clearInterval(t);},300);
+ setInterval(function(){try{if(!document.hidden)ensure();}catch(e){}},900);
+}catch(e){}})();
+
+/* v633: a manual sign-out has to stick. Inside Pi Browser a reload used to bring the session straight back
+   and drop the member on the same onboarding step, with no way out. While this flag is set the app signs
+   out any restored session on load and leaves the member on the sign-in screen until they pick a method.
+   Continue with Pi, Sign in, or Google clears the flag. */
+(function(){try{
+ function manual(){try{return localStorage.getItem('bz-manual-out')==='1';}catch(e){return false;}}
+ window.__bzManualOutSet=function(){try{localStorage.setItem('bz-manual-out','1');}catch(e){}};
+ window.__bzManualOutClear=function(){try{localStorage.removeItem('bz-manual-out');}catch(e){}};
+ document.addEventListener('click',function(e){try{var t=e.target;var id=t&&t.id||'';var p=t&&t.closest?t.closest('#xAgo,#xAg1,#xAg2,#piGo,#bzGateOut'):null;
+  if(id==='bzGateOut')return; if(p||id==='xAgo'||id==='xAg1'||id==='xAg2'||id==='piGo')window.__bzManualOutClear();}catch(x){}},true);
+ if(!manual())return;
+ var n=0,t2=setInterval(function(){n++;
+  if(window.__bz&&window.__bz.fb){clearInterval(t2);window.__bz.fb().then(function(FB){
+   try{FB.A.onAuthStateChanged(FB.auth,function(u){if(u&&manual()){try{FB.A.signOut(FB.auth);}catch(e){}}});}catch(e){}
+   try{if(FB.auth.currentUser&&manual())FB.A.signOut(FB.auth);}catch(e){}
+  }).catch(function(){});}
+  else if(n>80)clearInterval(t2);},250);
 }catch(e){}})();
