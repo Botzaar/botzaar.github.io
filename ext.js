@@ -136,17 +136,20 @@ function projs(){var a=rd(PK,[]);return Array.isArray(a)?a:[];}
 /* v579: the project count and list come from the account (publicProjects), not only this device.
    A device with empty local storage used to show 0 projects and then publish that 0 to the account. */
 function hydrateProj(){
- var u=null;try{u=user();}catch(e){}
- if(!u||!u.uid||!Z.fb)return;
- Z.fb().then(function(FB){var F=FB.F;
-  return F.getDocs(F.query(F.collection(FB.db,'publicProjects'),F.where('uid','==',u.uid))).then(function(s){
+ /* v594: this reads the account's projects through window.__bz, so it works from any scope. */
+ var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
+ if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
+ window.__bz.fb().then(function(FB){var F=FB.F;
+  return F.getDocs(F.query(F.collection(FB.db,'publicProjects'),F.where('uid','==',u.uid),F.limit(50))).then(function(s){
    var a=[];s.forEach(function(d){var x=d.data()||{};a.push({id:d.id,name:x.title||'',link:x.link||'',desc:x.note||'',ts:x.ts||x.created||0,photo:x.photo||'',rc:x.rc||'',uid:x.uid||u.uid,handle:x.handle||''});});
    if(!a.length)return;
    a.sort(function(p,q){return (q.ts||0)-(p.ts||0);});
-   wr(PK,a);try{paintProj();}catch(err){}
+   try{localStorage.setItem('femo-projects-v1',JSON.stringify(a));}catch(e){}
+   try{if(typeof paintProj==='function')paintProj();}catch(e){}
   });
  }).catch(function(){});
 }
+window.__bzHydrateProj=hydrateProj;
 var privMode=false;
 var LOCK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 function pvHtml(p,i){if(privMode)return '<div class="pvs"><button data-a="pvt" data-v="0" data-i="'+i+'" class="'+(p.pub?'':'on')+'" aria-label="Private">'+LOCK+' Private</button><button data-a="pvt" data-v="1" data-i="'+i+'" class="'+(p.pub?'on':'')+'">Public</button></div>';return p.pub?'<span class="pvl">Public</span>':'<span class="pvl" aria-label="Private">'+LOCK+'</span>';}
@@ -441,32 +444,41 @@ function publish(cb){var u=user(),h=handle();if(rd(OUTK,'')==='1'||!u||!h||!Z.fb
   if(hasProj){var _pl=rd('femo-projects-v1',[]);if(Array.isArray(_pl)&&_pl.length)d.pc=_pl.length;}
   return F.setDoc(ref,d,{merge:true}).catch(function(e){if(!('pc' in d))throw e;delete d.pc;return F.setDoc(ref,d,{merge:true});}).catch(function(e){if(noFig)throw e;noFig=true;delete d.fig;delete d.photo;return F.setDoc(ref,d,{merge:true});});}).then(function(){pubBusy=false;wr(LK,sig());if(cb)cb(true);}).catch(function(){pubBusy=false;if(cb)cb(false);});});}
 window.__bzPublish=function(){if(!pubBusy)publish();};
-/* v587: the profile draws from this device. When the device has nothing, take the account's own record
-   first so a second phone shows the member's photo, name and bio instead of an empty profile. */
+/* v593: the profile draws from this device, and when the device has nothing it takes the account's own
+   record first: photo, name, bio, frame colour and the project list. The bio has to go through the app's
+   own Save button, because the Profile tab repaints the bio box from a snapshot it took when the page
+   loaded, which would wipe a value written straight into storage. */
 (function(){
  var done=false;
+ function apply(x){
+  var ch=false;
+  try{
+   if(x.photo&&String(x.photo).indexOf('data:image/')===0&&!localStorage.getItem('femo-photo-v1')){localStorage.setItem('femo-photo-v1',String(x.photo));ch=true;}
+   if(x.robotColour&&/^#[0-9A-Fa-f]{6}$/.test(String(x.robotColour))&&!localStorage.getItem('femo-robocol-v1')){localStorage.setItem('femo-robocol-v1',String(x.robotColour));ch=true;}
+   var pf={};try{pf=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{};}catch(e){}
+   if(x.name&&!String(pf.name||'').trim()){pf.name=String(x.name).slice(0,20);localStorage.setItem('femo-profile-v1',JSON.stringify(pf));ch=true;}
+  }catch(e){}
+  try{var nm=document.getElementById('ppName');if(nm&&!String(nm.value||'').trim()&&x.name){nm.value=String(x.name).slice(0,20);nm.dispatchEvent(new Event('input',{bubbles:true}));ch=true;}}catch(e){}
+  try{var bi=document.getElementById('ppBio');if(bi&&!String(bi.value||'').trim()&&x.bio){bi.value=String(x.bio).slice(0,80);bi.dispatchEvent(new Event('input',{bubbles:true}));var ok=document.getElementById('ppOk');if(ok)ok.click();ch=true;}}catch(e){}
+  if(ch){try{if(window.__bzShowPhoto)window.__bzShowPhoto();}catch(e){}try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}}
+  try{(window.__bzHydrateProj||hydrateProj)();}catch(e){}
+  return ch;
+ }
  function seed(){
-  if(done)return;
+  if(done)return false;
   var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
-  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
+  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return false;
   done=true;
   window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){
    var x=d&&d.exists&&d.exists()?d.data():null;if(!x)return;
-   var ch=false;
-   try{
-    if(x.photo&&String(x.photo).indexOf('data:image/')===0&&!localStorage.getItem('femo-photo-v1')){localStorage.setItem('femo-photo-v1',String(x.photo));ch=true;}
-    var pf={};try{pf=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{};}catch(e){}
-    if(x.name&&!String(pf.name||'').trim()){pf.name=String(x.name).slice(0,20);localStorage.setItem('femo-profile-v1',JSON.stringify(pf));ch=true;}
-    var ex={};try{ex=JSON.parse(localStorage.getItem('femo-profile-extra')||'{}')||{};}catch(e){}
-    if(x.bio&&!String(ex.bio||'').trim()){ex.bio=String(x.bio).slice(0,80);localStorage.setItem('femo-profile-extra',JSON.stringify(ex));ch=true;}
-    if(x.robotColour&&!localStorage.getItem('femo-robocol-v1')){localStorage.setItem('femo-robocol-v1',String(x.robotColour));ch=true;}
-   }catch(e){}
-   if(ch){try{if(window.__bzShowPhoto)window.__bzShowPhoto();}catch(e){}try{window.__bzPublish&&0;}catch(e){}}
+   apply(x);
+   setTimeout(function(){try{apply(x);}catch(e){}},4000);
   }).catch(function(){});
+  return true;
  }
- /* v591: the account is not always ready two seconds in. Keep trying until there is a user. */
  var tries=0,iv=setInterval(function(){tries++;if(done||tries>20){clearInterval(iv);return;}seed();},1500);
  setTimeout(function(){try{seed();}catch(e){}},2500);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&done){try{var u=window.__bz&&window.__bz.user&&window.__bz.user();if(u&&window.__bz&&window.__bz.fb){window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){var x=d&&d.exists&&d.exists()?d.data():null;if(x)apply(x);}).catch(function(){});}}catch(e){}}});
 })();
 /* v319: a Link Pi button inside the account, so Pi can be attached while signed in. */
 (function(){try{
@@ -791,14 +803,14 @@ t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your accou
 /* Pi sign-in: only option inside Pi Browser, extra option outside */
 try{
  var _pb=(/PiBrowser/i.test(navigator.userAgent||''))||(typeof window.Pi!=='undefined')||(/[?&]pimode=1/.test(location.search));
- function _piM(t,e){var m=document.getElementById('xApiM');if(!m)return;m.textContent=t||'';m.className='ms'+(e?' e':' k');}
+ function _piM(t,e){var m=document.getElementById('xApiM')||document.getElementById('xAm');if(!m)return;m.textContent=t||'';m.className='ms'+(e?' e':' k');}
  function _piGo(){
   _piM('Opening Pi...');
   if(typeof window.Pi==='undefined'){_piM('This browser has no Pi. Open Botzaar inside Pi Browser to sign in with Pi.',1);return;}
   var _test=/[?&]pinet=test\b/.test(location.search)||(function(){try{var ao='';try{ao=location.ancestorOrigins&&location.ancestorOrigins[0]||'';}catch(e2){}function hn(u){if(!u)return '';try{return new URL(u).hostname;}catch(e3){return '';}}return hn(ao)==='sandbox.minepi.com'||hn(document.referrer)==='sandbox.minepi.com';}catch(e){return false;}})();
   var _dbg=/[?&]pidebug=1\b/.test(location.search);
   var _w=setTimeout(function(){_piM('Pi did not answer. Close Botzaar and open it again inside Pi Browser.',1);},20000);
-  new Promise(function(res){try{var t=setTimeout(res,2500);Promise.resolve(window.Pi.init({version:'2.0'})).then(function(){clearTimeout(t);res();},function(){clearTimeout(t);res();});}catch(e){res();}}).then(function(){
+  (window.__bzPiInit||Promise.resolve().then(function(){try{return window.Pi.init({version:'2.0'});}catch(e){}})).then(function(){
   return window.Pi.authenticate(['username'],function(){});}).then(function(a){
   clearTimeout(_w);
    var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');
@@ -860,7 +872,15 @@ try{
   if(_a2)_a2.style.display='none';
   var _orr=au.querySelector('.or');if(_orr)_orr.style.display='';
   var _go=document.getElementById('xAgo');if(_go){_go.textContent='Sign in';_go.className='b w';}
-
+  /* v595: the sign-in step had no Pi button at all inside Pi Browser; the handler existed and nothing
+     called it. One button, above the email sign-in, that links Pi to the account already signed in. */
+  if(!document.getElementById('xPiGo')){
+   var _pbBtn=document.createElement('button');_pbBtn.type='button';_pbBtn.id='xPiGo';_pbBtn.className='b y';
+   _pbBtn.textContent='Continue with Pi';_pbBtn.style.marginTop='10px';
+   _pbBtn.onclick=function(){if(_pbBtn.disabled)return;_pbBtn.disabled=true;_piM('');_piGo();setTimeout(function(){_pbBtn.disabled=false;},8000);};
+   var _anchor=document.getElementById('xAg1');
+   if(_anchor&&_anchor.parentNode)_anchor.parentNode.insertBefore(_pbBtn,_anchor);else au.insertBefore(_pbBtn,au.firstChild);
+  }
  }
 }catch(e){}
 gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
@@ -2706,18 +2726,44 @@ function writeLink(u,badge){ return br().then(function(FB){ var cu=FB.auth.curre
 function linkPi(){
  M('Opening Pi...');
  if(!window.Pi){M('Open Botzaar inside Pi Browser to link your Pi account.',1);return;}
- try{window.Pi.init({version:'2.0'});}catch(e){}
- window.Pi.authenticate(['username'],function(){}).then(function(a){
-  var u=a&&a.user;if(!u)throw new Error('nouser');
-  return writeLink(u,true).then(function(ok){
-   sv('link',{uid:u.uid,username:u.username});
-   if(ok)sv('badge',true);
-   R={loaded:true,uid:String(u.uid||''),user:String(u.username||''),badge:true};
-   paint();recPull();
-   M(ok?('Linked as @'+u.username+'. Badge is on.'):('Linked as @'+u.username+'. Badge waits for the server rule.'),!ok);
-  });
+ var cur=null;try{cur=br()&&null;}catch(e){}
+ var step=window.__bzPiInit||Promise.resolve().then(function(){try{return window.Pi.init({version:'2.0'});}catch(e){}});
+ /* v595: linking used to write a badge and stop, so Continue with Pi still opened a separate account.
+    Now it attaches the Pi login to this account, the same way the sign-in step does. */
+ step.then(function(){return window.Pi.authenticate(['username'],function(){});}).then(function(a){
+  var u=a&&a.user,tok=a&&a.accessToken;if(!u||!tok)throw new Error('nouser');
+  M('Linking...',0);
+  return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})})
+   .then(function(r){return r.json().catch(function(){return{};});})
+   .then(function(j){
+    return br().then(function(FB){
+     var A=FB.A,cu=FB.auth.currentUser;
+     if(!cu)throw new Error('nocurrent');
+     if(!j||!j.email||!j.password)throw new Error('noserver');
+     return cu.linkWithCredential(A.EmailAuthProvider.credential(j.email,j.password)).then(function(){
+      return writeLink(u,true).then(function(ok){
+       sv('link',{uid:u.uid,username:u.username});sv('badge',true);
+       R={loaded:true,uid:String(u.uid||''),user:String(u.username||''),badge:true};paint();recPull();
+       M(ok?('Linked as @'+u.username+'. Continue with Pi now opens this account.'):('Linked as @'+u.username+'. The badge waits for the server rule.'),!ok);
+      });
+     }).catch(function(e){
+      var c=(e&&e.code)||'';
+      if(/provider-already-linked/.test(c)){return writeLink(u,true).then(function(ok){sv('link',{uid:u.uid,username:u.username});R={loaded:true,uid:String(u.uid||''),user:String(u.username||''),badge:true};paint();recPull();M('Pi is already linked to this account.',!ok);});}
+      if(/credential-already-in-use|email-already-in-use/.test(c))throw new Error('other');
+      if(/requires-recent-login/.test(c))throw new Error('recent');
+      throw e;
+     });
+    });
+   });
  }).catch(function(e){
-  M(e&&e.message==='nouser'?'Pi did not return an account.':'Could not link. Open Botzaar inside Pi Browser and try again.',1);
+  var m=(e&&e.message)||'',c=(e&&e.code)||'';
+  if(m==='nouser')M('Pi did not return an account.',1);
+  else if(m==='nocurrent')M('Sign in first, then link Pi.',1);
+  else if(m==='noserver')M('The Pi server did not answer with a login. Try again in a moment.',1);
+  else if(m==='other')M('This Pi login already belongs to a different Botzaar account. Nothing was changed here.',1);
+  else if(m==='recent')M('Sign out and sign in again, then link Pi.',1);
+  else if(/cancel|denied|reject/i.test(m))M('Pi was closed before it finished. Try again.',1);
+  else M('Could not link. Open Botzaar inside Pi Browser and try again. ('+(c||m||'no detail')+')',1);
  });
 }
 function unlink(){ M('Unlinking...'); sv('link',null);sv('badge',false);R={loaded:true,uid:'',user:'',badge:false};paint();recPull(); br().then(function(FB){ var cu=FB.auth.currentUser;if(!cu){M('Unlinked on this device.',0);return;} try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).catch(function(){});}catch(e){} return FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).then(function(){M('Unlinked.');}).catch(function(){M('Unlinked on this device. Please try again.',1);}); }).catch(function(){M('Unlinked on this device.',0);}); }

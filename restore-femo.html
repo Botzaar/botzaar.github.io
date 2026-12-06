@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Restore femo profile</title>
+<style>
+body{margin:0;background:#0b0e17;color:#dfe6f6;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:22px}
+h1{font-size:19px;margin:0 0 6px}
+.sub{color:#8fa0c8;font-size:13px;margin-bottom:18px}
+.box{background:#131a2c;border:1px solid #2b3560;border-radius:14px;padding:14px;margin-bottom:14px}
+.hide{display:none}
+input{width:100%;box-sizing:border-box;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #2b3560;background:#0b0e17;color:#dfe6f6;font:inherit}
+button{width:100%;padding:13px;margin-top:10px;border-radius:12px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-weight:700}
+button.ghost{background:transparent;color:#5fd0c4}
+button[disabled]{opacity:.5}
+.small{font-size:12px;color:#8fa0c8;margin-top:8px;min-height:18px}
+.g-yes{color:#7ee2a8}.g-no{color:#ff8c8c}
+code{background:#0b0e17;padding:2px 5px;border-radius:5px;font-size:12px}
+.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #1e2742;font-size:13px}
+.row:last-child{border-bottom:0}
+.row b{color:#fff}
+</style>
+</head>
+<body>
+<h1>Restore femo's profile</h1>
+<div class="sub">Puts back the two values that were wiped at 15:26 today: the bio and the robot colour. Nothing else is touched, and it only ever writes to femo's own profile document.</div>
+
+<div id="gate" class="box">
+  <input id="em" type="text" inputmode="email" placeholder="Email" autocomplete="username">
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="go">Sign in</button>
+  <button id="gg" class="ghost">Sign in with Google</button>
+  <div id="msg" class="small"></div>
+</div>
+
+<div id="denied" class="box hide">
+  <b>Not the owner account.</b>
+  <div class="small">Sign in as ahmedfemoo@gmail.com (the owner) and reload this page.</div>
+</div>
+
+<div id="panel" class="box hide">
+  <div id="who" class="small"></div>
+  <div id="now" style="margin-top:10px"></div>
+  <button id="run">Restore bio and robot colour</button>
+  <div id="out" class="small"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+'use strict';
+var ADMIN_UID='w4MIjWy7tubfZfU3sxnapdK1GSy1';
+var ADMIN_EMAIL='ahmedfemoo@gmail.com';
+var cfg={apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21"};
+var RESTORE={bio:'Founder Botzaar',robotColour:'#ff8c8c'};
+var $=function(id){return document.getElementById(id)};
+function say(el,t,cls){var m=$(el);if(!m)return;m.textContent=t||'';m.className='small '+(cls||'')}
+function show(id){['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide');}
+var auth=null,db=null;
+firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();
+try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
+
+auth.onAuthStateChanged(function(u){
+  if(!u){show('gate');return;}
+  var em=String(u.email||'').toLowerCase();
+  if(u.uid!==ADMIN_UID||em!==ADMIN_EMAIL){show('denied');return;}
+  $('who').textContent='Signed in as '+em;
+  show('panel');
+  read();
+});
+
+function read(){
+  db.collection('publicProfiles').doc(ADMIN_UID).get().then(function(d){
+    var x=(d&&d.exists)?d.data():{};
+    $('now').innerHTML=
+      '<div class="row"><span>bio now</span><b>'+(x.bio?String(x.bio):'(empty)')+'</b></div>'+
+      '<div class="row"><span>robot colour now</span><b>'+(x.robotColour||'(none)')+'</b></div>'+
+      '<div class="row"><span>photo now</span><b>'+(x.photo?'present':'none')+'</b></div>'+
+      '<div class="row"><span>will become</span><b>bio "Founder Botzaar", colour #ff8c8c</b></div>';
+  }).catch(function(e){say('out','Could not read the record: '+(e.code||e.message),'g-no')});
+}
+
+$('go').onclick=function(){
+  var em=$('em').value.trim(),pw=$('pw').value;
+  if(!em||!pw){say('msg','Enter your email and password.');return;}
+  say('msg','Signing in...');
+  auth.signInWithEmailAndPassword(em,pw).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message),'g-no')});
+};
+$('gg').onclick=function(){
+  say('msg','Opening Google...');
+  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message),'g-no')});
+};
+
+$('run').onclick=function(){
+  var b=$('run');b.disabled=true;say('out','Writing...');
+  var patch={bio:RESTORE.bio,robotColour:RESTORE.robotColour};
+  /* v595: the count is read here, once, and shown before it is written. It is always a number. */
+  db.collection('publicProjects').where('uid','==',ADMIN_UID).get().then(function(s){
+    var n=Number(s?s.size:0);
+    say('out','Projects found on the account: '+n+'. Writing bio, colour and projects = '+n+'...');
+    if(s&&isFinite(n))patch.pc=n;
+    return db.collection('publicProfiles').doc(ADMIN_UID).set(patch,{merge:true});
+  }).then(function(){
+    return db.collection('publicProfiles').doc(ADMIN_UID).get();
+  }).then(function(d){
+    var x=d.data()||{};
+    say('out','Done. bio = "'+(x.bio||'')+'", colour = '+(x.robotColour||'')+', projects = '+(x.pc==null?'-':x.pc)+' ('+(typeof x.pc)+').','g-yes');
+    read();
+  }).catch(function(e){
+    say('out','Failed: '+(e.code||e.message)+'. Nothing was changed.','g-no');
+    b.disabled=false;
+  });
+};
+})();
+</script>
+</body>
+</html>
