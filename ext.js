@@ -133,6 +133,20 @@ var sec=document.createElement('div');sec.className='sec';sec.id='xProjSec';sec.
 sec.innerHTML='<h3><span class="xpt">MY PROJECTS</span><button class="xplus" id="xPlus" aria-label="Add project">+</button><button class="xpe" id="xPrivEdit" type="button">Edit</button></h3><div id="xPL"></div><div class="xnote" id="xPubMsg" style="color:#ff9c9c"></div>';
 if(card&&card.parentNode){card.parentNode.insertBefore(st,card.nextSibling);card.parentNode.insertBefore(sec,st.nextSibling);}
 function projs(){var a=rd(PK,[]);return Array.isArray(a)?a:[];}
+/* v579: the project count and list come from the account (publicProjects), not only this device.
+   A device with empty local storage used to show 0 projects and then publish that 0 to the account. */
+function hydrateProj(){
+ var u=null;try{u=user();}catch(e){}
+ if(!u||!u.uid||!Z.fb)return;
+ Z.fb().then(function(FB){var F=FB.F;
+  return F.getDocs(F.query(F.collection(FB.db,'publicProjects'),F.where('uid','==',u.uid))).then(function(s){
+   var a=[];s.forEach(function(d){var x=d.data()||{};a.push({id:d.id,name:x.title||'',link:x.link||'',desc:x.note||'',ts:x.ts||x.created||0,photo:x.photo||'',rc:x.rc||'',uid:x.uid||u.uid,handle:x.handle||''});});
+   if(!a.length)return;
+   a.sort(function(p,q){return (q.ts||0)-(p.ts||0);});
+   wr(PK,a);try{paintProj();}catch(err){}
+  });
+ }).catch(function(){});
+}
 var privMode=false;
 var LOCK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 function pvHtml(p,i){if(privMode)return '<div class="pvs"><button data-a="pvt" data-v="0" data-i="'+i+'" class="'+(p.pub?'':'on')+'" aria-label="Private">'+LOCK+' Private</button><button data-a="pvt" data-v="1" data-i="'+i+'" class="'+(p.pub?'on':'')+'">Public</button></div>';return p.pub?'<span class="pvl">Public</span>':'<span class="pvl" aria-label="Private">'+LOCK+'</span>';}
@@ -174,7 +188,9 @@ function openDetail(i){var p=projs()[i];if(!p)return;var lg=p.photo?'<img src="'
  pd.innerHTML='<button class="bk" data-d="back">&larr; Back</button><div class="hd"><div class="lg">'+lg+'</div><div style="min-width:0"><h2>'+esc(p.name)+'</h2><div class="mt">Created '+esc(d)+' &middot; '+(p.pub?'Public':'Private, only you')+'</div></div></div>'+(p.link?'<div class="lk">'+esc(p.link)+'</div>':'')+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+bzCompHtml(p)+'<h3>Comments</h3><div class="xcm" data-i="'+i+'"></div>';
  pd.style.display='block';pd.scrollTop=0;cmRender(pd.querySelector('.xcm'),i);}
 pd.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-d="back"]');if(b){pd.style.display='none';pd.innerHTML='';paintProj();return;}cmClick(e,pd.querySelector('.xcm'));});
-function paintProj(){var a=projs(),L=$('xPL');if(!L)return;$('xN1').textContent=a.length;
+function paintProj(){var a=projs(),L=$('xPL');if(!L)return;
+ if(!a.length&&!paintProj.__r){paintProj.__r=1;hydrateProj();}
+ $('xN1').textContent=a.length;
  if(!a.length){L.innerHTML='<div class="xnote">No projects yet. Tap + to add one.</div>';return;}
  L.innerHTML=a.map(function(p,i){var lg=p.photo?'<img src="'+esc(p.photo)+'" alt="">':robot(p.name||p.id,42,p.rc);
   var d=new Date(p.ts||0).toLocaleDateString();var lk=p.link?'<div class="lk">'+esc(p.link)+'</div>':'';var oh=p.handle||rd('femo-handle-v1','')||'me';
@@ -390,23 +406,41 @@ function claim(h,cb){var u=user();if(!u||!Z.fb){cb('nouser');return;}
   }).catch(function(){cb('local');});}).catch(function(){cb('local');});}
 function figNow(){try{return localStorage.getItem('femo-bossfig')==='girl'?'girl':'boy';}catch(e){return 'boy';}}
 var noFig=false;
+function hasKey(k){try{return localStorage.getItem(k)!==null;}catch(e){return false;}}
 var pubBusy=false,lastPub=0,PHK='femo-photo-v1',PVK='femo-pubphoto-v1';
 function photoOn(){return rd(PVK,'')!=='0'&&/^data:image\//.test(rd(PHK,''));}
 function sig(){var h=handle(),on=pubOn();var _nm='',_bi='';try{_nm=String(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name||'');}catch(e){}try{_bi=String(JSON.parse(localStorage.getItem('femo-profile-extra')||'{}').bio||'');}catch(e){}return h+(on?'1':'0')+'|'+_nm+'|'+_bi+'|'+(noFig?'':figNow()+(photoOn()?'p'+rd(PHK,'').length:'n'))+(rd('femo-robocol-v1','')||'');}
 function tiny(cb){if(noFig||!photoOn()){cb('');return;}var im=new Image();im.onload=function(){try{var c=document.createElement('canvas');c.width=c.height=112;var g=c.getContext('2d');var m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,m,m,0,0,112,112);var u=c.toDataURL('image/jpeg',0.7);if(u.length>40000)u=c.toDataURL('image/jpeg',0.5);if(u.length>40000){c.width=c.height=56;g=c.getContext('2d');g.drawImage(im,sx,sy,m,m,0,0,56,56);u=c.toDataURL('image/jpeg',0.6);}cb(u.indexOf('data:image/jpeg;base64,')===0?u:'');}catch(e){cb('');}};im.onerror=function(){cb('');};im.src=rd(PHK,'');}
 var OUTK='femo-hidden-v1';
 function publish(cb){var u=user(),h=handle();if(rd(OUTK,'')==='1'||!u||!h||!Z.fb||pubBusy){if(cb)cb(false);return;}var on=pubOn();pubBusy=true;lastPub=Date.now();
+ /* v579: this device only publishes what it actually holds, and it merges. Before this, a session with
+    empty local storage wrote name "", bio "", no photo and pc 0 over the account's public record. */
+ var hasProf=hasKey('femo-profile-v1')||hasKey('femo-profile-extra')||hasKey('femo-photo-v1');
+ var hasProj=hasKey('femo-projects-v1');
+ if(!hasProf&&!hasProj){pubBusy=false;if(cb)cb(false);return;}
  tiny(function(ph){
  Z.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'publicProfiles',u.uid);var d={handle:h,uid:u.uid,ts:Date.now()};if(!noFig){d.fig=figNow();if(ph)d.photo=ph;}
-  d.name=(($('ppName')&&$('ppName').value.trim())||'').slice(0,20);d.bio=(($('ppBio')&&$('ppBio').value.trim())||'').slice(0,80);d.pub=on?1:0;var _rc=rd('femo-robocol-v1','')||'';if(/^#[0-9A-Fa-f]{6}$/.test(_rc))d.robotColour=_rc;
-  var _pl=rd('femo-projects-v1',[]);if(Array.isArray(_pl))d.pc=_pl.length;
-  return F.setDoc(ref,d).catch(function(e){if(!('pc' in d))throw e;delete d.pc;return F.setDoc(ref,d);}).catch(function(e){if(noFig)throw e;noFig=true;delete d.fig;delete d.photo;return F.setDoc(ref,d);});}).then(function(){pubBusy=false;wr(LK,sig());if(cb)cb(true);}).catch(function(){pubBusy=false;if(cb)cb(false);});});}
+  if(hasProf){d.name=(($('ppName')&&$('ppName').value.trim())||'').slice(0,20);d.bio=(($('ppBio')&&$('ppBio').value.trim())||'').slice(0,80);}
+  d.pub=on?1:0;var _rc=rd('femo-robocol-v1','')||'';if(/^#[0-9A-Fa-f]{6}$/.test(_rc))d.robotColour=_rc;
+  if(hasProj){var _pl=rd('femo-projects-v1',[]);if(Array.isArray(_pl))d.pc=_pl.length;}
+  return F.setDoc(ref,d,{merge:true}).catch(function(e){if(!('pc' in d))throw e;delete d.pc;return F.setDoc(ref,d,{merge:true});}).catch(function(e){if(noFig)throw e;noFig=true;delete d.fig;delete d.photo;return F.setDoc(ref,d,{merge:true});});}).then(function(){pubBusy=false;wr(LK,sig());if(cb)cb(true);}).catch(function(){pubBusy=false;if(cb)cb(false);});});}
 window.__bzPublish=function(){if(!pubBusy)publish();};
 /* v319: a Link Pi button inside the account, so Pi can be attached while signed in. */
 (function(){try{
  var Z=window.__bz;if(!Z)return;
  function msg(t,e){try{var _l=document.documentElement.lang||'en',_d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[_l];if(_d&&_d[t])t=_d[t];}catch(_e){}var m=document.getElementById('xPiM');if(!m)return;window.__bzSetT(m,t||'');m.style.color=e?'#ff9c9c':'#7ee2a8';}
  function hasPi(){return typeof window.Pi!=='undefined';}
+ /* v579: init once, wait for it, never race it against a short timer. */
+ function piInit(){
+  if(window.__bzPiInit)return window.__bzPiInit;
+  window.__bzPiInit=new Promise(function(res){
+   if(typeof window.Pi==='undefined'){res();return;}
+   var fin=false,f=function(){if(fin)return;fin=true;res();};
+   try{Promise.resolve(window.Pi.init({version:'2.0'})).then(f,f);}catch(err){f();}
+   setTimeout(f,8000);
+  });
+  return window.__bzPiInit;
+ }
  function piLinked(u){try{return !!(u&&u.providerData&&u.providerData.some(function(p){return /pi\.botzaar\.invalid$/i.test(String((p&&p.email)||''));}));}catch(e){return false;}}
  function mount(){
   if(document.getElementById('xPiLink'))return true;
@@ -422,23 +456,33 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
    var u=null;try{u=Z.user&&Z.user();}catch(e){}
    if(!u){msg('Sign in first.',1);return;}
    if(!hasPi()){msg('Open Botzaar inside Pi Browser to link Pi.',1);return;}
-   b.disabled=true;msg('Opening Pi...',0);
-   var _t=setTimeout(function(){msg('Pi did not answer. Close Botzaar and open it again inside Pi Browser.',1);b.disabled=false;},20000);
-   new Promise(function(res){try{var t=setTimeout(res,2500);Promise.resolve(window.Pi.init({version:'2.0'})).then(function(){clearTimeout(t);res();},function(){clearTimeout(t);res();});}catch(e){res();}})
-   .then(function(){return window.Pi.authenticate(['username'],function(){});})
+   b.disabled=true;b.__done=false;msg('Opening Pi...',0);
+   var _t=setTimeout(function(){if(b.__done)return;b.__done=true;msg('Pi did not answer. Close Botzaar and open it again inside Pi Browser.',1);b.disabled=false;},45000);
+   var done=function(t,err){b.__done=true;clearTimeout(_t);msg(t,err);if(err){b.disabled=false;b.style.opacity='';}};
+   /* v579: one init for the whole app, and wait for the real init before authenticate. The old code
+      raced init against 2.5 seconds and then called authenticate anyway, which fails when init is
+      slower than that. */
+   piInit().then(function(){return window.Pi.authenticate(['username'],function(){});})
    .then(function(a){var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');msg('Linking...',0);
     return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})});})
    .then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,j:j||{}};});})
-   .then(function(r){clearTimeout(_t);var j=r.j||{};
-    if(!r.ok||!j.email||!j.password){msg('The Pi server did not answer with a login. Try again in a moment.',1);b.disabled=false;return;}
+   .then(function(r){var j=r.j||{};
+    if(!r.ok||!j.email||!j.password){done('The Pi server did not answer with a login. Try again in a moment.',1);return;}
     return Z.fb().then(function(FB){var A=FB.A,cur=FB.auth.currentUser;
-     return cur.linkWithCredential(A.EmailAuthProvider.credential(j.email,j.password)).then(function(){msg('Pi is now linked to this account.',0);window.__T(b,'Pi is linked');b.disabled=true;})
-      .catch(function(e){var c=(e&&e.code)||'';
-       if(/provider-already-linked/.test(c)){msg('Pi is already linked to this account.',0);window.__T(b,'Pi is linked');b.disabled=true;return;}
-       if(/credential-already-in-use|email-already-in-use/.test(c)){msg('This Pi login is already tied to a different Botzaar account. Nothing was changed here.',1);b.disabled=false;return;}
-       if(/requires-recent-login/.test(c)){msg('Sign out and sign in again, then tap Link Pi.',1);b.disabled=false;return;}
-       msg('Could not link Pi. Nothing was changed.',1);b.disabled=false;});});
-   }).catch(function(e){clearTimeout(_t);var m=(e&&e.message)||'';msg(m==='notoken'?'Pi did not return a login. Open Botzaar inside Pi Browser.':'Pi did not complete. Try again inside Pi Browser.',1);b.disabled=false;});
+     return cur.linkWithCredential(A.EmailAuthProvider.credential(j.email,j.password)).then(function(){done('Pi is now linked to this account.',0);window.__T(b,'Pi is linked');b.disabled=true;b.style.opacity='.7';})
+      .catch(function(err){var c=(err&&err.code)||'';
+       if(/provider-already-linked/.test(c)){done('Pi is already linked to this account.',0);window.__T(b,'Pi is linked');b.disabled=true;b.style.opacity='.7';return;}
+       if(/credential-already-in-use|email-already-in-use/.test(c)){done('This Pi login is already tied to a different Botzaar account. Nothing was changed here.',1);return;}
+       if(/requires-recent-login/.test(c)){done('Sign out and sign in again, then tap Link Pi.',1);return;}
+       done('Could not link Pi. Nothing was changed. ('+(c.replace('auth/','')||'error')+')',1);});});
+   }).catch(function(err){
+    var m=(err&&err.message)||String(err||''),c=(err&&err.code)||'';
+    try{console.warn('[bz pi link]',c,m,err);}catch(x){}
+    if(m==='notoken'){done('Pi did not return a login. Open Botzaar inside Pi Browser.',1);return;}
+    if(/can only be called after/i.test(m)){done('Pi was still starting. Tap Link Pi again.',1);return;}
+    if(/cancel|denied|reject/i.test(m)){done('Pi was closed before it finished. Tap Link Pi again.',1);return;}
+    done('Pi did not complete. Tap Link Pi again. ('+(m||c||'no detail')+')',1);
+   });
   };
   return true;
  }
@@ -2453,15 +2497,9 @@ var st=document.createElement('style');st.id='bzPi93';st.textContent=
 '#xNm>.bdgx .piB{font-size:13px;line-height:1}'+
 '.nm2 .piB{margin-inline-start:6px;font-size:.85em;line-height:1}';
 document.head.appendChild(st);
-/* re-assert the pi:1 profile marker with merge so later profile republishes cannot wipe it */
-var tries=0;var tm=setInterval(function(){
- tries++;if(tries>22){clearInterval(tm);return;}
- if(!isPi())return;
- var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
- if(!u||!window.__bz.fb)return;
- window.__bz.fb().then(function(FB){var F=FB.F,u2=FB.auth.currentUser;if(!u2)return;
-  return F.setDoc(F.doc(FB.db,'publicProfiles',u2.uid),{pi:1},{merge:true});}).catch(function(){});
-},4000);
+/* v579: the device flag no longer writes to the account. It used to stamp pi:1 on whichever account
+   was signed in on this phone, so a Pi sign-in on one account could mark a different account as Pi.
+   The badge now comes from the account record (piUid), written only by the sign-in and link paths. */
 })();
 /* v92: a refresh keeps the screen you were on (HQ, Timeline, Search, Profile, Settings). */
 (function(){
@@ -3042,7 +3080,9 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   if(!c){c=document.createElement('div');c.id='xPiC';c.style.cssText='margin-top:8px;font-size:12px;color:#ffd479';b.parentNode.insertBefore(c,b.nextSibling);}
   if(!b.__arm){b.__arm=true;window.__T(c,"This can't be undone. Tap again to link Pi.");window.__T(b,'Link anyway');
    setTimeout(function(){if(b.__arm&&!b.disabled){b.__arm=false;c.textContent='';window.__T(b,'Link Pi to this account');}},8000);return;}
-  b.__arm=false;c.textContent='';b.__ok=true;b.click();
+  /* v579: let the button's own handler run in THIS tap. It used to call b.click(), and a programmatic
+     click is not a user gesture, so Pi.authenticate was refused and the member saw "did not complete". */
+  b.__arm=false;c.textContent='';b.__ok=true;
  },true);
 }catch(e){}})();
 /* v326: the email-verification notice is gone from the app. Nothing in the friend-request path
@@ -3059,7 +3099,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
 (function(){try{
  var Z=window.__bz;if(!Z)return;
  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
- function piBadge(p){try{return (p&&(p.pi===1||p.pi===true||p.piUid))?(window.__bzPiB?window.__bzPiB():''):'';}catch(e){return '';}}
+ function piBadge(p){try{return (p&&p.piUid)?(window.__bzPiB?window.__bzPiB():''):'';}catch(e){return '';}}
  function robot(h,col){try{return window.__bzRobotImg?window.__bzRobotImg(h||'?',34,col||''):esc(String(h||'?').charAt(0).toUpperCase());}catch(e){return '?';}}
  function LBL(k){try{if(window.__bzI18N&&window.__bzI18N.D){var lg=(document.documentElement.getAttribute('lang')||'en').slice(0,2);var d=window.__bzI18N.D[lg];if(d&&d[k])return d[k];}}catch(e){}return k;} function rowHtml(x,kind){
   var h=String(x.h||''),uid=String(x.uid||'');
@@ -3085,7 +3125,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
      if(p.photo&&String(p.photo).indexOf('data:image/')===0){if(av)av.innerHTML='<img alt="" src="'+p.photo+'">';}
      else if(p.robotColour&&av){av.innerHTML=robot(x.h,p.robotColour);}
      if(p.name&&nm)nm.textContent=String(p.name);
-     if(nm&&!nm.querySelector('.piB')&&p.piBadge!==false&&(p.pi===1||p.pi===true||p.piUid))nm.insertAdjacentHTML('beforeend',piBadge(p));
+     if(nm&&!nm.querySelector('.piB')&&p.piBadge!==false&&p.piUid)nm.insertAdjacentHTML('beforeend',piBadge(p));
     }).catch(function(){});
    });
   }).catch(function(){});
