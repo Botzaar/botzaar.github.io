@@ -3184,13 +3184,16 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest&&e.target.closest('#xPiB');if(!b||b.disabled)return;
   if(b.__ok){b.__ok=false;return;}
-  e.stopImmediatePropagation();e.preventDefault();
   var c=document.getElementById('xPiC');
   if(!c){c=document.createElement('div');c.id='xPiC';c.style.cssText='margin-top:8px;font-size:12px;color:#ffd479';b.parentNode.insertBefore(c,b.nextSibling);}
-  if(!b.__arm){b.__arm=true;window.__T(c,"This can't be undone.");window.__T(b,'Link anyway');
-   setTimeout(function(){if(b.__arm&&!b.disabled){b.__arm=false;c.textContent='';window.__T(b,'Link Pi to this account');}},8000);return;}
-  /* v579: let the button's own handler run in THIS tap. It used to call b.click(), and a programmatic
-     click is not a user gesture, so Pi.authenticate was refused and the member saw "did not complete". */
+  if(!b.__arm){
+   /* the first tap only asks; it is stopped here so nothing links yet */
+   e.stopImmediatePropagation();e.preventDefault();
+   b.__arm=true;window.__T(c,"This can't be undone.");window.__T(b,'Link anyway');
+   setTimeout(function(){if(b.__arm&&!b.disabled){b.__arm=false;c.textContent='';window.__T(b,'Link Pi to this account');}},8000);return;
+  }
+  /* v599: the second tap used to be swallowed by the stopImmediatePropagation above, so the link only
+     ran on a third tap. Let the second tap reach the button's own handler. */
   b.__arm=false;c.textContent='';b.__ok=true;
  },true);
 }catch(e){}})();
