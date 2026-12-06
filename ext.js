@@ -893,15 +893,8 @@ try{
   if(_a2)_a2.style.display='none';
   var _orr=au.querySelector('.or');if(_orr)_orr.style.display='';
   var _go=document.getElementById('xAgo');if(_go){_go.textContent='Sign in';_go.className='b w';}
-  /* v595: the sign-in step had no Pi button at all inside Pi Browser; the handler existed and nothing
-     called it. One button, above the email sign-in, that links Pi to the account already signed in. */
-  if(!document.getElementById('xPiGo')){
-   var _pbBtn=document.createElement('button');_pbBtn.type='button';_pbBtn.id='xPiGo';_pbBtn.className='b y';
-   _pbBtn.textContent='Continue with Pi';_pbBtn.style.marginTop='10px';
-   _pbBtn.onclick=function(){if(_pbBtn.disabled)return;_pbBtn.disabled=true;_piM('');_piGo();setTimeout(function(){_pbBtn.disabled=false;},8000);};
-   var _anchor=document.getElementById('xAg1');
-   if(_anchor&&_anchor.parentNode)_anchor.parentNode.insertBefore(_pbBtn,_anchor);else au.insertBefore(_pbBtn,au.firstChild);
-  }
+  /* v609: this step no longer builds its own Continue with Pi. It used to add one above the Google
+     button while pi.js added another under Sign in, and the wrong one survived. pi.js owns the button. */
  }
 }catch(e){}
 gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
@@ -3376,24 +3369,9 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   if(!pb){
    var btns=[].slice.call(document.querySelectorAll('button,a,div[role=button]'));
    btns.forEach(function(b){var t=(b.textContent||'').trim();if(/^continue with pi$/i.test(t)&&b.style.display!=='none'){b.style.display='none';}});
-  }else{
-   /* v596: exactly one Continue with Pi on the sign-in step. An older build left a second one on the
-      page, so two stacked buttons showed up. Keep the working one, put it directly under Sign in,
-      and let it carry the UI language. */
-   var mine=document.getElementById('xPiGo');
-   var seenMine=false;
-   [].slice.call(document.querySelectorAll('#xGate button,#xGate a,#xAu button,#xAu a,button,a,div[role=button]')).forEach(function(b){
-    var t=(b.textContent||'').trim();
-    if(!/^continue with pi$/i.test(t))return;
-    if(b===mine&&!seenMine){seenMine=true;return;}
-    b.style.display='none';b.setAttribute('data-bzdup','1');
-   });
-   if(mine){
-    try{if(window.__T)window.__T(mine,'Continue with Pi');}catch(e){}
-    var sg=document.getElementById('xAgo');
-    if(sg&&sg.parentNode&&sg.nextSibling!==mine){try{sg.parentNode.insertBefore(mine,sg.nextSibling);}catch(e){}}
-   }
   }
+  /* v609: nothing to dedupe and nothing to move any more. pi.js builds the only Continue with Pi,
+     directly under Sign in, and this file no longer builds a second one. */
  }
  setInterval(tidy,1200);tidy();
 }catch(e){}})();
