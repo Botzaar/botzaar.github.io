@@ -8,7 +8,7 @@ var isPi=/PiBrowser/i.test(UA)||/[?&]pi=1\b/.test(location.search)||/[?&]pimode=
 var PI=!!isPi;
 var API=(window.BZ_PI_API||'https://botzaar-pi.femotest1.workers.dev').replace(/\/+$/,'');
 var PLAN={amount:1,memo:'Botzaar subscription, 30 days',days:30};
-var S={user:null,token:null,active:false,expires:0,busy:false,msg:'',ready:false,statusKnown:false};
+var S={user:null,token:null,active:false,expires:0,busy:false,msg:'',ready:false,statusKnown:false,unreach:false};
 /* v565: the choice. A member either pays 1 Pi for 30 days or takes 3 days free first. The trial is
    recorded on the member's own users record (trialStart, trialEnd, trialUsed) and the app trusts it. */
 /* v579: the trial shape is two constants. To go back to the 3-day choice card, set TRIAL_DAYS=3 and TRIAL_ONLY=false. */
@@ -50,9 +50,9 @@ st.textContent='.pi-lock .pi-g{display:none!important}'+
 '.pi-hq .pi-g{display:none!important}'+
 '.pi-hq .sc>*:not(.top):not(#piClosed):not(#piHq){display:none!important}'+
 '#piClosed{background:#000;border:1px solid #2b3560;border-radius:16px;margin:12px 0 0;height:330px;display:flex;align-items:center;justify-content:center;color:#5fd0c4;font:700 34px/1 "Courier New",Courier,monospace;letter-spacing:9px;text-shadow:3px 0 0 #2b3560,-3px 0 0 #2b3560,0 3px 0 #2b3560,0 -3px 0 #2b3560}'+
-'.pi-hq #iaGen,.pi-hq #gGen,.pi-hq #iaCopy{pointer-events:none;opacity:.35}'+
+'.pi-hq #iaGen,.pi-hq #iaCopy{pointer-events:none;opacity:.35}'+
 '#piLoad{display:none;color:#8fa0c8;font-size:13px;text-align:center}.pi-load #piBlock{display:flex}.pi-load #piWall{display:none}.pi-load #piLoad{display:block}'+
-'.pi-lock #iaGen,.pi-lock #gGen,.pi-lock #iaCopy{pointer-events:none;opacity:.35}'+
+'.pi-lock #iaGen,.pi-lock #iaCopy{pointer-events:none;opacity:.35}'+
 '#piBlock{position:fixed;inset:0;z-index:2147482500;background:#0b0e17;display:none;align-items:center;justify-content:center;padding:22px;overflow:auto}.pi-lock #piBlock{display:flex}#piBlock #piWall{margin:0;max-width:430px;width:100%}'+
 '#piWall{display:none;margin:13px 0;background:#131a2c;border:1px solid #5d3fd3;border-radius:14px;padding:16px;text-align:center;color:#e8ecf4;font-family:inherit}'+
 '.pi-lock #piWall{display:block}'+
@@ -191,7 +191,14 @@ startTrial().then(function(){S.busy=false;paint();}).catch(function(){S.busy=fal
 }
 function refresh(){
 if(!S.token)return Promise.resolve();
-return call('/status','GET').then(function(j){S.active=!!(j&&j.active&&j.expires>Date.now());S.expires=j&&j.expires||0;S.statusKnown=true;S.statusDone=true;paint();}).catch(function(e){S.statusKnown=false;S.statusDone=true;if(e.message!=='no-backend')S.msg='Could not check your subscription. Try again.';paint();});
+return call('/status','GET').then(function(j){S.active=!!(j&&j.active&&j.expires>Date.now());S.expires=j&&j.expires||0;S.statusKnown=true;S.statusDone=true;S.unreach=false;paint();}).catch(function(e){
+/* v610: a check that did not get through says nothing about whether this member paid. Keep the office
+   closed, but show a distinct unreachable state with a retry instead of the paid-lock panel, and never
+touch the plan record on the device because a check failed. */
+S.statusKnown=false;S.statusDone=true;S.unreach=(e&&e.message!=='no-backend');if(!S.unreach)S.msg='Could not check your subscription. Try again.';else S.msg='';paint();});
+}
+function retryStatus(){S.unreach=false;S.statusDone=false;S.msg='';paint();try{refresh();}catch(e){}
+
 }
 
 /* ---- Pi SDK ---- */
@@ -257,7 +264,10 @@ document.body.classList.toggle('pi-lock',lock);
 /* v584: the office itself stays shut until the member has paid, and the subscribe card on HQ is the
    only thing to tap. No trial, no free entry. */
 var hqLock=HQPAY&&res&&!out&&!(S.active||paid);
-document.body.classList.toggle('pi-hq',hqLock);
+/* v610: a check that did not get through is its own state, not a paid lock. */
+var unk=!!S.unreach&&!!S.token&&!S.active&&!paid;
+document.body.classList.toggle('pi-unk',unk);
+document.body.classList.toggle('pi-hq',hqLock&&!unk);
 document.body.classList.toggle('pi-load',!HQPAY&&!res&&!out);
 /* V575: the lock has to block the office, not paint over it. A report that was open is closed, and a
    tap anywhere outside the block never reaches the office underneath. */
@@ -287,8 +297,10 @@ if(PI&&!S.token){
   +'<button class="piBtn" id="piWallBtn"'+pd+'>1 Pi &middot; 30 days</button>'
   +'<button class="piBtn2" id="piWallTrial"'+(dis?' disabled':'')+'>'+TD+' free</button>';}
 }
+if(unk)inner='<b>We could not reach Botzaar</b><p>Your subscription was not checked just now, so the office stays closed. Nothing on this phone was changed: your plan is kept, and this is only a check that did not get through.</p><button class="piBtn" id="piRetry">Try again</button>';
 if(!PI)inner+='<p style="margin:10px 0 0;font-size:11px;color:#ffd166;line-height:1.45">Paying with Pi happens inside Pi Browser. Open Botzaar there to subscribe.</p>';
 wall.innerHTML=inner+(S.msg?'<p style="margin:10px 0 0;color:#ff8a8a">'+esc(S.msg)+'</p>':'');
+try{var _rt=document.getElementById('piRetry');if(_rt)_rt.onclick=retryStatus;}catch(e){}
 try{hqMount();}catch(e){}
 }
 
@@ -305,10 +317,25 @@ if(!box){
 }
 /* v585: unpaid members see a solid CLOSED panel where HQ would be. */
 var cl=document.getElementById('piClosed');
-if(document.body.classList.contains('pi-hq')){
- if(!cl){cl=document.createElement('div');cl.id='piClosed';cl.textContent='CLOSED';sc.insertBefore(cl,box);}
- cl.style.display='flex';
-}else if(cl){cl.style.display='none';}
+var un=document.getElementById('piUnreach');
+if(document.body.classList.contains('pi-unk')){
+ /* v610: unreachable is not closed for non-payment. Say what happened, keep the plan, offer a retry. */
+ if(!un){
+  un=document.createElement('div');un.id='piUnreach';
+  un.style.cssText='margin:12px 0 0;padding:16px;border-radius:14px;border:1px solid #ffd166;background:#141a29;color:#e8ecf4;text-align:center;font-size:13px;line-height:1.5';
+  un.innerHTML='<b style="display:block;font-size:14px;margin-bottom:6px;color:#ffd166">We could not reach Botzaar</b>Your subscription was not checked just now, so the office stays closed. Nothing was changed and your plan is kept.<br><button id="piRetry2" style="margin-top:10px;padding:10px 18px;border-radius:10px;border:0;background:#5fd0c4;color:#08110f;font:inherit;font-weight:bold">Try again</button>';
+  sc.insertBefore(un,box);
+ }
+ un.style.display='block';if(cl)cl.style.display='none';
+ var _rb=document.getElementById('piRetry2');
+ if(_rb&&!_rb.__bz){_rb.__bz=1;_rb.onclick=retryStatus;}
+}else{
+ if(un)un.style.display='none';
+ if(document.body.classList.contains('pi-hq')){
+  if(!cl){cl=document.createElement('div');cl.id='piClosed';cl.textContent='CLOSED';sc.insertBefore(cl,box);}
+  cl.style.display='flex';
+ }else if(cl){cl.style.display='none';}
+}
 var paidNow=trialOn()||PAID>Date.now();
 var act=!!(S.active||paidNow);
 var line,btn='';
