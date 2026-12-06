@@ -1103,34 +1103,36 @@ function pcHead(p,h){var rc=/^#[0-9A-Fa-f]{6}$/.test(p.rc||'')?p.rc:'';
  var cd=(typeof p.created==='number'&&p.created>0)?'<div class="note" style="margin-top:3px">Created '+esc(new Date(p.created).toLocaleDateString())+'</div>':'';
  return '<div style="display:flex;gap:12px;align-items:flex-start">'+fig+'<div style="min-width:0;flex:1"><div class="t">'+esc(p.title)+'</div>'+(lh?'<div style="margin-top:3px">'+lh+'</div>':'')+cd+'<div class="note" style="margin-top:3px">by <span dir="ltr">'+(window.__bzDN?window.__bzDN(p.handle||h):esc(p.handle||h))+'</span></div>'+(p.note?'<div class="n" style="margin-top:8px">'+esc(p.note)+'</div>':'')+'</div></div>';}
 function close(){pv.style.display='none';pv.innerHTML='';cur=null;try{pv.style.removeProperty('z-index');}catch(e){}}window.__bzOpenPv=function(u,h,x){open(u,h,x);};window.__bzClosePv=close;
-/* v556: a shared profile link (?u=handle or #@handle) opens that member's profile. A visitor sees it
-   over the sign-in screen; a signed-in member gets the normal view, including after the sign-in reload. */
+/* v556: a shared profile link (?u=handle or #@handle) opens that member's profile. A visitor sees it over
+   the sign-in screen; a signed-in member gets the normal view once the app has finished starting. */
 (function(){try{
  function want(){var q='';try{q=new URLSearchParams(location.search).get('u')||'';}catch(e){}
   if(!q){var m=/^#@?([A-Za-z0-9_.\-]{2,20})$/.exec(location.hash||'');if(m)q=m[1];}
   return String(q||'').replace(/^@+/,'').trim().toLowerCase();}
- var h=want();if(!h)return;
+ window.__bzOpenFromUrl=function(){
+  var h=want();if(!h)return false;
+  var fired=false;
+  function go(){
+   if(fired)return;fired=true;
+   window.__bz.fb().then(function(FB){var F=FB.F,db=FB.db;
+    return F.getDocs(F.query(F.collection(db,'publicProfiles'),F.where('handle','==',h),F.limit(1)));})
+   .then(function(sn){var d=null;sn.forEach(function(x){if(!d)d=x;});if(!d||!d.exists||!d.exists())return;
+    var p=d.data()||{},me2=null;try{me2=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
+    var opt=me2?{}:{pub:1,photo:(p.photo&&String(p.photo).indexOf('data:image/jpeg;base64,')===0)?p.photo:'',name:p.name||''};
+    var uid2=d.id,h2=String(p.handle||h);
+    function show(){try{window.__bzOpenPv(uid2,h2,opt);}catch(e){}}
+    show();
+    /* the app closes stray overlays while it starts up, so put it back if it was closed */
+    setTimeout(function(){try{var pv0=document.getElementById('xPv');
+      if(!pv0||getComputedStyle(pv0).display==='none'){if(window.__bzOpenPv)window.__bzOpenPv(uid2,h2,opt);}}catch(e){}},1800);})
+   .catch(function(){});
+  }
+  if(window.__bz&&window.__bz.fb&&window.__bzOpenPv){go();return true;}
+  var n=0;var t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb&&window.__bzOpenPv){clearInterval(t);go();}else if(n>80){clearInterval(t);}},300);
+  return true;
+ };
  var wasSigned=(function(){try{return localStorage.getItem('femo-cloud')==='1';}catch(e){return false;}})();
- var n=0;
- var t=setInterval(function(){
-  n++;
-  var cu=null;try{cu=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
-  if(wasSigned&&!cu){if(n>60)clearInterval(t);return;}
-  if(!window.__bz||!window.__bz.fb||!window.__bzOpenPv){if(n>75)clearInterval(t);return;}
-  clearInterval(t);
-  window.__bz.fb().then(function(FB){var F=FB.F,db=FB.db;
-   return F.getDocs(F.query(F.collection(db,'publicProfiles'),F.where('handle','==',h),F.limit(1)));})
-  .then(function(sn){var d=null;sn.forEach(function(x){if(!d)d=x;});if(!d||!d.exists||!d.exists())return;
-   var p=d.data()||{},me2=null;try{me2=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
-   var opt=me2?{}:{pub:1,photo:(p.photo&&String(p.photo).indexOf('data:image/jpeg;base64,')===0)?p.photo:'',name:p.name||''};
-   var uid2=d.id,h2=String(p.handle||h);
-   function show(){try{window.__bzOpenPv(uid2,h2,opt);}catch(e){}}
-   show();
-   /* the app closes stray overlays while it starts up, so put it back if it was closed */
-   setTimeout(function(){try{var pv0=document.getElementById('xPv');
-     if(!pv0||getComputedStyle(pv0).display==='none'){if(window.__bzOpenPv)window.__bzOpenPv(uid2,h2,opt);}}catch(e){}},1700);})
-  .catch(function(){});
- },400);
+ if(!wasSigned)window.__bzOpenFromUrl();
 }catch(e){}})();
 function open(uid,h,x){x=x||{};var u=me();
  var pub=!u&&!!(x&&x.pub);
