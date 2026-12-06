@@ -1419,9 +1419,22 @@ var cx=q[0],cy=q[1]-hh-TS*0.62-hp,r=TS*0.5;g.save();g.globalAlpha=al;g.fillStyle
 if(ce<650){var pr=ce/650;g.globalAlpha=al*(1-pr);for(var i=0;i<4;i++){var an=i*1.5708+0.78,d=TS*(0.5+0.9*pr);g.fillStyle=i%2?'#ffd166':'#5fd0c4';g.fillRect(cx+Math.cos(an)*d-2,cy+Math.sin(an)*d-2,4,4);}}
 g.globalAlpha=al;if(a.celT){var fs=Math.max(6,Math.round(TS*0.34));g.font='bold '+fs+'px Verdana';g.textAlign='center';var tx=a.celT.length>26?a.celT.slice(0,25)+'\u2026':a.celT,tw=g.measureText(tx).width+8,bx=Math.min(Math.max(cx,VBX[0]+tw/2+6),VBX[2]-tw/2-6),by=cy-r-fs*1.1;if(by-fs<VBX[1]+4)by=VBX[1]+fs+6;g.fillStyle='rgba(10,14,26,.92)';var bh=fs*1.6;g.fillRect(bx-tw/2,by-bh/2,tw,bh);g.strokeStyle='#3ddc84';g.lineWidth=1;g.strokeRect(bx-tw/2,by-bh/2,tw,bh);g.fillStyle='#e8ecf4';g.textBaseline='middle';g.fillText(tx,bx,by+1);capRects.push([bx-tw/2,by-bh/2-2,tw,bh+4]);}
 g.restore();setTimeout(draw,16);}
+/* v576: one state for an agent everywhere. The live event status wins; the desk animation is only the
+   fallback when the live feed has nothing to say about that bot. The report sheet, the employee card
+   and the HQ tab all read this, so they cannot disagree about the same bot any more. */
+var _stCache=null,_stAt=0;
+function liveStates(){var n=Date.now();if(!_stCache||n-_stAt>400){try{_stCache=stAg();}catch(e){_stCache={};}_stAt=n;}return _stCache;}
+function agKind(nm,a,j){var s=String((j&&j.status)||'');
+if(s==='working'||s==='waiting'||s==='standby')return s;
+if(s==='sleep'&&j&&j.stale)return 'sleep';
+if(a&&a.nodesk)return 'nodesk';
+if(a){if(a.st==='sleepbed'||a.st==='sleepdesk')return 'sleep';if(a.st==='work')return 'working';return 'rest';}
+if(s)return s;return 'rest';}
+function agText(k,nm){if(k==='working')return 'Working';if(k==='waiting')return 'Waiting on you';if(k==='standby')return 'Stand by';if(k==='sleep')return 'Sleeping';if(k==='nodesk')return 'No desk';return (nm==='femo')?'Waiting for tasks':'Resting';}
+function agColor(k){if(k==='working'||k==='rest')return '#3ddc84';if(k==='waiting'||k==='standby')return '#ffd166';if(k==='nodesk')return '#9fb0d8';return '#5da9ff';}
 function bzTab(g,a,q,hh,now){var nm=dispN(a.spr),cm=capMap[a.spr]||{},inf=empInfo[a.spr]||{},sl=(a.st==='sleepbed'||a.st==='sleepdesk'),stt,col;
 var ls=[];if(a.nodesk){ls=[{t:'No desk yet',c:'#9fb0d8'},{t:'Add a desk for this bot',c:'#9fb0d8'}];stt='';}else{
-var s0=cm.status,work=(s0==='working'),wait=(s0==='waiting');stt=sl?'Sleeping':(work?'Working':(wait?'Waiting on you':(s0==='standby'?'Stand by':'Resting')));col=work?'#3ddc84':(wait?'#ffd166':(s0==='standby'?'#ffd166':'#5da9ff'));
+var s0=cm.status,kk=agKind(a.spr,a,liveStates()[a.spr]);stt=agText(kk,a.spr);col=agColor(kk);
 var task=String(cm.task||'').replace(/\s+/g,' ').trim();if(!task||s0==='sleep')task=String(inf.detail||'');
 ls.push({t:stt,c:col,b:1});
 if(task){wrapT(g,task,26).slice(0,3).forEach(function(x){ls.push({t:x,c:'#e8ecf4'});});}else ls.push({t:'No task right now',c:'#9fb0d8'});
@@ -1574,8 +1587,7 @@ var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;});var rest=ags.fi
 var ST=stAg(),inp='',inO='',wt='',dn='',chips='',nR=0,nW=0;
 ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});
 var f=empInfo[nm]||{},j=ST[nm]||{},N=dispN(nm);
-var stt=j.status||'working';
-if(playing&&a&&a.nodesk){stt='nodesk';}else if(playing&&a){stt=(a.st==='sleepbed'||a.st==='sleepdesk')?'sleep':((a.st==='work')?'working':'rest');if(j.status==='waiting'&&stt==='working')stt='waiting';}if(isLive()&&!(a&&a.nodesk)){stt=j.status==='working'?'working':(j.status==='waiting'?'waiting':(j.status==='standby'?'standby':'sleep'));}
+var stt=agKind(nm,a,j);
 var OLDX=j.ts&&Date.now()-j.ts>3*3600000;if(OLDX){j={status:j.status,stale:false};}if(nm==='femo'&&stt==='sleep')stt='rest';var task=stt==='nodesk'?'No desk. Add a desk for this bot':(isLive()?'':f.detail||f.status)||j.task||(stt==='sleep'?'Recharging':stt==='rest'?(nm==='femo'?'Waiting for tasks':'On a break'):(nm==='femo'?'Waiting for tasks':'Working at the desk'));
 chips+='<div class="chp'+(nm===String(window.__bzFocus||'')?' on':'')+'" data-n="'+nm+'"><i style="background:'+({working:'#3ddc84',rest:'#3ddc84',waiting:'#5fd0c4',nodesk:'#5fd0c4',standby:'#ffd166',sleep:(j.stale?'#9aa3b8':'#ff4d4d')}[stt]||'#3ddc84')+'"></i>'+N+'</div>';
 if(stt==='working'){nR++;var pr=(typeof j.progress==='number')?j.progress:null;inp+=empRow(nm,stt)+'<div class="t1"><span class="who">'+N+'</span>'+(pr!==null?'<span class="pct">'+Math.round(pr*100)+'%</span>':'<span class="pct" style="color:#3ddc84">working</span>')+'</div><div class="t2">'+dEsc(task)+tmTag(j)+'</div>'+(pr!==null?'<div class="bar"><i style="width:'+Math.round(pr*100)+'%"></i></div>':'')+'</div>';}
@@ -1703,7 +1715,7 @@ if(!ecW){ecW=document.createElement('div');ecW.style.cssText='position:fixed;lef
 var gr=document.getElementById('grid');if(gr)gr.addEventListener('pointerdown',empCardHide,{passive:true,capture:true});
 if(window.visualViewport){window.visualViewport.addEventListener('resize',empCardPlace);window.visualViewport.addEventListener('scroll',empCardPlace);}}
 var nm=dispN(a.spr),moving=false;
-var st=(a.st==='sleepbed'||a.st==='sleepdesk')?'Sleeping':(a.st==='work'?'Working':'Resting');
+var st=agText(agKind(a.spr,a,liveStates()[a.spr]),a.spr);
 var inf=empInfo[a.spr]||{},cm=capMap[a.spr]||{};
 var task=String(cm.task||inf.detail||'');if(task.length>60)task=task.slice(0,59)+'\u2026';
 var stt=String(cm.status&&cm.status!=='sleep'?cm.status:(inf.status||''));if(stt.length>40)stt=stt.slice(0,39)+'\u2026';
@@ -1723,7 +1735,7 @@ clearTimeout(ecT);ecT=setTimeout(empCardHide,7000);
 window.__empCard=empCard;
 function rpOpen(keep){if(!keep)rpDet='';if(isConn()&&LIVE.ev&&LIVE.ev.length){clearInterval(rpTm);return rpLive();}clearInterval(rpTm);rpTm=setInterval(rpTick,1000);document.getElementById('rpT').textContent='Report';var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}),ST=stAg(),h='';
 ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});var f=empInfo[nm]||{},j=ST[nm]||{},N=dispN(nm);
-var now=isLive()&&a&&!a.nodesk?(j.status==='working'?'Working':j.status==='waiting'?'Waiting for OK':'Sleeping'):!a?'':a.nodesk?'No desk':(a.st==='sleepbed'||a.st==='sleepdesk')?'Sleeping':a.st==='work'?'Working at its desk':'On a break';
+var now=a?agText(agKind(nm,a,j),nm):'';
 var task=(isLive()?'':f.detail||f.status)||j.task||(isLive()?'No task':'Office work');var pc=rpPct(nm,j);
 h+='<div class="rpb" data-n="'+nm+'" style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+N+'</b><span style="color:#5fd0c4;font-size:11px">'+now+'</span></div><div style="font-size:12px;margin-top:4px"><span style="color:#8fa0c8">Task given by Boss:</span> '+dEsc(task)+tmTag(j)+'</div>'+(a&&a.nodesk?'':(pc===null?'<div style="font-size:11px;margin-top:6px;color:#8fa0c8">No progress reported</div>':'<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px;color:#3ddc84"><span>progress'+(typeof j.progress==='number'?'':' (demo)')+'</span><span class="rpp" data-n="'+nm+'">'+pc+'%</span></div><div style="height:5px;background:#0b0e17;border-radius:3px;margin-top:3px"><i class="rpf" data-n="'+nm+'" style="display:block;height:5px;border-radius:3px;width:'+pc+'%;background:linear-gradient(90deg,#2ee6c8,#5da9ff)"></i></div>'))+'<div class="rpn" style="font-size:12px;color:#9fb0d8;margin-top:4px;display:none">Now: '+dEsc(a&&a.nodesk?'waiting for a desk':(f.status||task))+'</div></div>';});
 document.getElementById('rpL').innerHTML=h||'No employees yet.';
@@ -2070,7 +2082,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='564';
+   var cur='578';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2082,5 +2094,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=205"></script><script src="ext.js?v=564"></script><script src="pi.js?v=13"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=206"></script><script src="ext.js?v=578"></script><script src="pi.js?v=22"></script></body>
 </html>

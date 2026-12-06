@@ -317,6 +317,28 @@ th{font-size:10px;letter-spacing:.06em}
     var dy=Math.floor(h/24);return dy+(dy===1?' day ago':' days ago');
   }
   function lsOf(uid){var m=state.meta&&state.meta[uid];return Number((m&&m.lastSeen)||0);}
+  // V569: the office sync copies the profile email out of localStorage as a JSON string, so older
+  // records hold "name@example.com" with the quotes on. Strip them on the way in and on the way out.
+  function cleanEmail(v){
+    var s=String(v==null?'':v).trim();
+    if(!s)return '';
+    if(s.charAt(0)==='"'&&s.charAt(s.length-1)==='"'){try{s=String(JSON.parse(s));}catch(e){s=s.slice(1,-1);}}
+    s=s.replace(/^[\s"'\[\{]+/,'').replace(/[\s"'\]\}]+$/,'');
+    return s;
+  }
+  var SELF=null;
+  function stampSelf(u){
+    if(!u||!u.uid)return Promise.resolve();
+    var em=cleanEmail(u.email),patch={lastSeen:Date.now()};
+    if(em){patch.email=em;patch.emailTs=Date.now();}
+    var put=null;
+    try{put=db.collection('users').doc(u.uid).set(patch,{merge:true});}catch(e){put=null;}
+    var m=state.meta&&state.meta[u.uid];
+    if(m){m.lastSeen=patch.lastSeen;if(em)m.email=em;}else{state.meta[u.uid]={email:em,piUid:'',piUser:'',lastSeen:patch.lastSeen};}
+    if(em){state.emails=state.emails||{};state.emails[u.uid]=em;}
+    try{if(state.users.length){renderRows();tickDots();}}catch(e){}
+    return put?put.catch(function(){}):Promise.resolve();
+  }
   function isOn(ls){return !!(ls&&(Date.now()-ls<ONLINE_MS));}
   function tickDots(){
     var rows=document.querySelectorAll('#rows tr[data-uid]');
@@ -329,9 +351,9 @@ th{font-size:10px;letter-spacing:.06em}
   async function refreshUsers(){
     try{
       var us=await db.collection('users').get(),meta={},emails={};
-      us.forEach(function(d){var x=d.data()||{};var e=x.email||(x.data&&x.data['femo-email-v1'])||'';
-        if(e)emails[d.id]=String(e);
-        meta[d.id]={email:e?String(e):'',piUid:x.piUid?String(x.piUid):'',piUser:x.piUser?String(x.piUser):'',lastSeen:Number(x.lastSeen||0)};});
+      us.forEach(function(d){var x=d.data()||{};var e=cleanEmail(x.email||(x.data&&x.data['femo-email-v1']));
+        if(e)emails[d.id]=e;
+        meta[d.id]={email:e,piUid:x.piUid?String(x.piUid):'',piUser:x.piUser?String(x.piUser):'',lastSeen:Number(x.lastSeen||0)};});
       state.meta=meta;state.emails=emails;
       var rows=document.querySelectorAll('#rows tr[data-uid]');
       for(var i=0;i<rows.length;i++)rows[i].setAttribute('data-ls',String(lsOf(rows[i].getAttribute('data-uid'))));
@@ -351,9 +373,9 @@ th{font-size:10px;letter-spacing:.06em}
     var emails={},meta={};
     try{
       var us=await db.collection('users').get();
-      us.forEach(function(d){var x=d.data()||{};var e=x.email||(x.data&&x.data['femo-email-v1'])||'';
-        if(e)emails[d.id]=String(e);
-        meta[d.id]={email:e?String(e):'',piUid:x.piUid?String(x.piUid):'',piUser:x.piUser?String(x.piUser):'',lastSeen:Number(x.lastSeen||0)};});
+      us.forEach(function(d){var x=d.data()||{};var e=cleanEmail(x.email||(x.data&&x.data['femo-email-v1']));
+        if(e)emails[d.id]=e;
+        meta[d.id]={email:e,piUid:x.piUid?String(x.piUid):'',piUser:x.piUser?String(x.piUser):'',lastSeen:Number(x.lastSeen||0)};});
     }catch(e){}
     state.emails=emails;state.meta=meta;
 
@@ -482,7 +504,8 @@ th{font-size:10px;letter-spacing:.06em}
       var tr=document.createElement('tr');
       tr.dataset.uid=u.__id;
       var h=String(u.handle||u.username||u.name||'')||'(no username)';
-      var emTxt=(u.email||(state.emails&&state.emails[u.__id]))?esc(u.email||state.emails[u.__id]):'<span class="mono">no email</span>';
+      var emRaw=cleanEmail(u.email||(state.emails&&state.emails[u.__id]));
+      var emTxt=emRaw?esc(emRaw):'<span class="mono">no email</span>';
       var pay=paidOf(u);
       var coin=(pay&&pay.live)?'<i class="pay" aria-label="paid" title="Paid, until '+fmt(pay.expires)+'">&#10003;</i>':'';
       var _m=state.meta&&state.meta[u.__id]||{};var _pu=u.piUid||_m.piUid||'',_pn=u.piUser||_m.piUser||'';
@@ -531,7 +554,7 @@ th{font-size:10px;letter-spacing:.06em}
     h+='<div class="sect">Account</div><div class="dl">'
       +row('Username',val(p.handle||p.username))
       +row('Name',val(p.name))
-      +row('Email',(u.email||(state.emails&&state.emails[u.__id]))?esc(u.email||state.emails[u.__id]):'<span class="mono">no email on profile</span>')
+      +row('Email',cleanEmail(u.email||(state.emails&&state.emails[u.__id]))?esc(cleanEmail(u.email||(state.emails&&state.emails[u.__id]))):'<span class="mono">no email on profile</span>')
       +row('Joined',fmt(tsOf(p)))
       +row('Online',lsP?('<i class="dot'+(onP?' on':'')+'"></i>'+(onP?'Online now':'Offline, last seen '+ago(lsP))):'<i class="dot"></i>Offline, not seen yet')
       +row('Last active',fmt(Math.max(lsP||0,u.__actT||0)||tsOf(p)))
@@ -606,6 +629,7 @@ th{font-size:10px;letter-spacing:.06em}
     if(u.uid!==ADMIN_UID||em!==ADMIN_EMAIL.toLowerCase()){deniedOnce=true;show('denied');return}
     show('panel');
     $('who').textContent='Signed in as '+(u.email||'(no email)')+' · '+u.uid;
+    SELF=u;stampSelf(u);
     load();
   }
 
@@ -648,6 +672,7 @@ th{font-size:10px;letter-spacing:.06em}
   $('sheet').onclick=function(e){if(e.target===this)this.classList.add('hide')};
   try{syncDir();$('sortnote').textContent=sortNote();}catch(e){}
   setInterval(function(){try{if(state.users.length&&document.visibilityState!=='hidden')tickDots();}catch(e){}},15000);
+  setInterval(function(){try{if(document.visibilityState!=='hidden'&&SELF)stampSelf(SELF);}catch(e){}},60000);
   setInterval(function(){try{if(state.users.length&&document.visibilityState!=='hidden')refreshUsers();}catch(e){}},60000);
   if(auth){
     var startGate=function(){auth.onAuthStateChanged(gate)};
