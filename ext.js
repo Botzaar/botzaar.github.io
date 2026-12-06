@@ -624,14 +624,19 @@ gb.onclick=function(){if(busy)return;var needU=!handle(),needF=!figHave();
  if(needF&&!pick){ge.textContent='Choose your avatar.';return;}
  if(!needU){if(needF)applyFig(pick);done();return;}
  busy=true;gb.disabled=true;gb.textContent='Checking...';
- claim(h,function(r){busy=false;gb.disabled=false;gb.textContent='Continue';
+ /* v604: if the claim never answers, this button used to stay disabled for good and every later tap
+    returned at the first line with nothing on screen. Bounded wait, then a visible reason. */
+ var _wd=setTimeout(function(){if(!busy)return;busy=false;gb.disabled=false;gb.textContent='Continue';ge.textContent='Could not reach the server. Try again.';},8000);
+ claim(h,function(r){clearTimeout(_wd);busy=false;gb.disabled=false;gb.textContent='Continue';
   if(r==='taken'){ge.textContent='That username is taken. Try another.';return;}
   wr(HK,h);wr(SK,r==='ok'?'claimed':'local');if(needF)applyFig(pick);applyName(nmv);done();if(r==='ok')publish();});};
 function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}var need=(!handle()||!figHave())&&dashUp()&&!window.__bzGateBack;
  if(need&&localStorage.getItem('femo-cloud')==='1'&&!user()&&Date.now()-T0<8000)need=false;
  var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;}if(need&&g.style.display==='block'){var nu=!handle(),nf=!figHave();$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your Boss username and avatar':nu?'Choose your Boss username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';if(nf)paintF();}else if(!need&&shown)g.style.display='none';
  /* once signed in, try to reserve a name that is only saved on this phone, at most every 5 minutes */
- var h=handle();if(h&&rd(SK,'')!=='claimed'&&user()&&!busy&&Date.now()-lastTry>300000){lastTry=Date.now();busy=true;claim(h,function(r){busy=false;if(r==='ok')wr(SK,'claimed');else if(r==='taken'){wr(HK,'');wr(SK,'');ge.textContent='Your username was taken by someone else. Pick a new one.';}});}}
+ var h=handle();if(h&&rd(SK,'')!=='claimed'&&user()&&!busy&&Date.now()-lastTry>300000){lastTry=Date.now();busy=true;
+  var _wd2=setTimeout(function(){busy=false;},8000);
+  claim(h,function(r){clearTimeout(_wd2);busy=false;if(r==='ok')wr(SK,'claimed');else if(r==='taken'){wr(HK,'');wr(SK,'');ge.textContent='Your username was taken by someone else. Pick a new one.';}});}}
 window.__bzShow6=function(){try{if((!handle()||!figHave())&&!window.__bzGateBack&&g){var nu=!handle(),nf=!figHave();$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your Boss username and avatar':nu?'Choose your Boss username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';g.style.display='block';g.scrollTop=0;if(nf)paintF();}}catch(e){}};
 setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK,'')!==sig()&&!pubBusy&&Date.now()-lastPub>300000)publish();},20000);
 /* restore boss figure and username from the member's own public profile on a new device */
@@ -977,6 +982,9 @@ if(LEGACY){A=A.concat([
 var eg=false;try{eg=Intl.DateTimeFormat().resolvedOptions().timeZone==='Africa/Cairo';}catch(e){}
 A.forEach(function(x){if(x.id==='muse')x.note=eg?'Coming soon. Muse (Meta) is not available in Egypt yet, and we have not confirmed it can send updates to a web address you give it. Only Instinct is supported today.':'Coming soon. Muse (Meta) is only available in some countries so far, and we have not confirmed it can send updates to a web address you give it. Only Instinct is supported today.';});
 var cur=A[0];var savedOld='';try{var sv=localStorage.getItem(AK);if(sv)savedOld=sv;A.forEach(function(a){if(a.id===sv)cur=a;});}catch(e){}
+/* v604: only one card is selectable (every other one is off). Preselect it, so the step opens with
+   "Next" already enabled instead of waiting for a click. */
+try{var _on=A.filter(function(x){return !x.off&&!x.mcp&&!x.soon;});if(_on.length===1){cur=_on[0];picked=true;try{localStorage.setItem(AK,cur.id);}catch(e){}}}catch(e){}
 /* Muse, Grok and Other are no longer offered. If an old account still has one saved it is ignored here,
    the saved value is left in place, and the account is simply asked to pick one of the nine. */
 var st=document.createElement('style');st.textContent='#xAs{margin:0 0 12px;text-align:left}#xAs .row{display:flex;flex-wrap:wrap;gap:8px}#xAs button{flex:1 1 30%;min-width:84px;padding:9px 4px;border-radius:12px;border:2px solid #2b3560;background:#10141f;color:#fff;font:inherit;font-size:12px;font-weight:bold;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}#xAs button.on{border-color:#5fd0c4;background:#2a2410}#xAs .xl{width:22px;height:22px;border-radius:6px;background:#2b3560;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold}#xAs i.bt{background:#1d3a66;color:#bfdcff}#xAs i{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:9px;background:#5a2a2a;color:#ffb3b3;border-radius:8px;padding:1px 6px}#xAn{margin-top:10px;font-size:11.5px;line-height:1.5;padding:9px 10px;border-radius:10px;border:1px solid}#xAn.ok{border-color:#2d6b45;background:#0f2418;color:#bdeccb}#xAn.maybe{border-color:#7a6a20;background:#241f0c;color:#5fd0c4}#xAn.no{border-color:#7a3030;background:#2a1313;color:#ffc4c4}#xAs small{display:block;font-size:10px;color:#6f7da3;margin-top:6px}';
@@ -4488,65 +4496,4 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(!uid)return;
   window.__bz.fb().then(function(FB){try{beat(FB);}catch(e){}}).catch(function(){});
  },20000);}catch(e){}
-}catch(e){}})();
-
-/* v603: the onboarding gate has a silent dead end. The card handler sets the choice and then calls paint(),
-   and when paint() throws the choice never shows and "Pick a tool" stays disabled, with no error anywhere
-   because the whole gate runs inside a try/catch. This block sits outside that closure and drives the
-   same two steps from the DOM only, so a broken paint() cannot stop a member finishing sign-up. */
-(function(){try{
- if(window.__bzGateNet603)return;window.__bzGateNet603=1;
- var AK='femo-assistant-v1',CHK='femo-assistant-set-v1';
- function s2(){return document.getElementById('gS2');}
- function say(t){try{var b=document.getElementById('xGateMsg603');if(!b){b=document.createElement('div');b.id='xGateMsg603';b.style.cssText='margin-top:10px;font-size:12px;line-height:1.5;color:#ffd479';var ax=document.getElementById('xAx');if(ax&&ax.parentNode)ax.parentNode.insertBefore(b,ax.nextSibling);else if(s2())s2().appendChild(b);}b.textContent=t||'';}catch(e){}}
- document.addEventListener('click',function(ev){
-  var t=ev.target;if(!t||!t.closest)return;
-  var card=t.closest('[id^="xAs_"]');
-  if(card){
-   var id=String(card.id).slice(4);
-   try{localStorage.setItem(AK,id);}catch(e){}
-   try{var all=document.querySelectorAll('[id^="xAs_"]');[].forEach.call(all,function(c){c.classList.remove('on');});card.classList.add('on');}catch(e){}
-   var ax=document.getElementById('xAx');
-   if(ax){ax.disabled=false;ax.style.opacity='1';ax.style.background='#5fd0c4';ax.style.color='#111';ax.textContent='Next';}
-   say('');
-   return;
-  }
-  var go=t.closest('#xAx');
-  if(!go||go.disabled)return;
-  try{localStorage.setItem(CHK,'1');}catch(e){}
-  try{sessionStorage.setItem(CHK,'1');}catch(e){}
-  var box=s2();
-  if(box){box.classList.remove('xp');box.classList.add('xq');}
-  /* v606: the gate's own tick() puts the .xp class back within a second, because the chosen flag it
-     reads lives inside its closure. These styles carry !important so the consent step stays visible
-     even after that repaint. */
-  try{
-   var as=document.getElementById('xAs');
-   if(as)as.style.setProperty('display','none','important');
-   ['xPl','gCons','xPn','xCh'].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el)el.style.setProperty('display','block','important');
-   });
-   var cons0=document.getElementById('gCons');
-   if(!cons0)say('The consent step did not load. Reload the page and try again.');
-   else window.scrollTo(0,0);
-  }catch(e){}
- },true);
-}catch(e){}})();
-
-/* v605: keep the single selectable tool chosen and "Next" enabled while step 2 is on screen. The gate's
-   own paint() can leave that button disabled, and a disabled button ignores every tap, which is the
-   dead end that has been blocking sign-up. */
-(function(){try{
- if(window.__bzEnsure605)return;window.__bzEnsure605=1;
- function ensure(){
-  try{
-   var g=document.getElementById('xGate');if(!g||getComputedStyle(g).display==='none')return;
-   var s=document.getElementById('gS2');if(!s||!s.classList.contains('xp'))return;
-   var ax=document.getElementById('xAx');if(!ax||!ax.disabled)return;
-   var c=document.getElementById('xAs_instinct');if(c)c.classList.add('on');
-   ax.disabled=false;ax.style.opacity='1';ax.style.background='#5fd0c4';ax.style.color='#111';ax.textContent='Next';
-  }catch(e){}
- }
- setInterval(ensure,1200);ensure();
 }catch(e){}})();
