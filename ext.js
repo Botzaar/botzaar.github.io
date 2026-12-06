@@ -631,7 +631,11 @@ gb.onclick=function(){if(busy)return;var needU=!handle(),needF=!figHave();
   if(r==='taken'){ge.textContent='That username is taken. Try another.';return;}
   wr(HK,h);wr(SK,r==='ok'?'claimed':'local');if(needF)applyFig(pick);applyName(nmv);done();if(r==='ok')publish();});};
 function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}var need=(!handle()||!figHave())&&dashUp()&&!window.__bzGateBack;
- if(need&&localStorage.getItem('femo-cloud')==='1'&&!user()&&Date.now()-T0<8000)need=false;
+ /* v618: this screen is for a signed-in member only. Signed out, the sign-in step comes first. A member whose
+    handle exists in their public profile is held back until that lookup has answered, so they never see empty fields. */
+ if(need&&!user())need=false;
+ if(need&&!window.__bzRestoreDone&&!(window.__bzRestoreFail))need=false;
+ try{var _w=$('xWho');if(!_w){_w=document.createElement('div');_w.id='xWho';_w.style.cssText='font-size:12px;color:#8fa0c8;margin-bottom:6px';var _gs0=$('xGs');if(_gs0&&_gs0.parentNode)_gs0.parentNode.insertBefore(_w,_gs0);}var _u=user();if(_w&&_u)_w.textContent='Signed in as '+(_u.email||('a Pi account'));}catch(e){}
  var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;}if(need&&g.style.display==='block'){var nu=!handle(),nf=!figHave();$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your Boss username and avatar':nu?'Choose your Boss username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';if(nf)paintF();}else if(!need&&shown)g.style.display='none';
  /* once signed in, try to reserve a name that is only saved on this phone, at most every 5 minutes */
  var h=handle();if(h&&rd(SK,'')!=='claimed'&&user()&&!busy&&Date.now()-lastTry>300000){lastTry=Date.now();busy=true;
@@ -641,12 +645,14 @@ window.__bzShow6=function(){try{if((!handle()||!figHave())&&!window.__bzGateBack
 setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK,'')!==sig()&&!pubBusy&&Date.now()-lastPub>300000)publish();},20000);
 /* restore boss figure and username from the member's own public profile on a new device */
 var infDone=false;
-setInterval(function(){if(infDone)return;var u=user();if(!u||!Z.fb)return;if(figHave()&&handle()){infDone=true;return;}infDone=true;
+var _rT0=0;
+setInterval(function(){if(infDone)return;var u=user();if(!u||!Z.fb)return;if(figHave()&&handle()){infDone=true;window.__bzRestoreDone=true;return;}if(!_rT0)_rT0=Date.now();infDone=true;
  Z.fb().then(function(FB){var F=FB.F;return F.getDoc(F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){
+  window.__bzRestoreDone=true;
   if(!d||!d.exists||!d.exists())return;var p=d.data()||{};
   if(!figHave()&&(p.fig==='girl'||p.fig==='boy'))applyFig(p.fig);
   if(!handle()&&typeof p.handle==='string'&&/^[a-z0-9_]{3,20}$/.test(p.handle)){wr(HK,p.handle);wr(SK,'claimed');}
- }).catch(function(){infDone=false;});},1500);
+ }).catch(function(){infDone=false;if(Date.now()-_rT0>10000&&!window.__bzRestoreFail){window.__bzRestoreFail=true;try{ge.textContent='We could not check your saved username. Check your connection and tap Retry.';gb.textContent='Retry';gb.onclick=function(){location.reload();};}catch(e){}}});},1500);
 setInterval(function(){if(!document.hidden)gateTick();},1200);
 /* public profile opt-in, in Settings */
 var set=$('xSet');

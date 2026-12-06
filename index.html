@@ -2089,7 +2089,7 @@ document.getElementById('gBtn').onclick=function(){var b=this;b.disabled=true;b.
 document.getElementById('gChk').onchange=function(){gateState();};document.getElementById('iaChk').onchange=function(){apiPaint();};document.getElementById('gGen').onclick=function(){document.getElementById('iaChk').checked=document.getElementById('gChk').checked;apiPaint();document.getElementById('iaGen').click();};
 document.getElementById('gGo').onclick=function(){try{localStorage.removeItem('femo-reconn');if(cUser)localStorage.setItem('femo-entered',cUser.uid);}catch(e){}apiNew=null;gDone=true;apiPaint();gateHide();};
 try{if(localStorage.getItem('femo-cloud')==='1')gateState();}catch(e){}
-fbLoad().catch(function(){var b=document.getElementById('gBtn');try{if(localStorage.getItem('femo-cloud')==='1'){gateHide();return;}}catch(e){}b.disabled=true;b.textContent='No connection';document.getElementById('gSt').textContent='Botzaar needs internet for the first sign-in. Connect and reload.';});
+fbLoad().catch(function(){var b=document.getElementById('gBtn');try{if(localStorage.getItem('femo-cloud')==='1'&&localStorage.getItem('femo-handle-v1')&&localStorage.getItem('femo-entered')){gateHide();return;}}catch(e){}b.disabled=true;b.textContent='No connection';document.getElementById('gSt').textContent='Botzaar needs internet for the first sign-in. Connect and reload.';});
 window.officeGateMsg=GATE_DEFAULT;window.officeAPI={version:1,setEmployee:function(name,info){empInfo[String(name).toLowerCase()]={status:String((info&&info.status)||'').slice(0,60),detail:String((info&&info.detail)||'').slice(0,80),channel:String((info&&info.channel)||'').slice(0,40)};draw();},getState:function(){var p=null;try{p=JSON.parse(localStorage.getItem('femo-profile-v1')||'null');}catch(e){}
 return JSON.parse(JSON.stringify({mode:curMode,playing:!!playing,rooms:rooms,objects:objs.map(function(o){var c={};for(var k in o)if(k!=='lv')c[k]=o[k];return c;}),
 employees:(playing?sim:[]).map(function(a){var f=empInfo[a.spr]||{};return {name:a.spr,state:a.st,x:+a.x.toFixed(2),y:+a.y.toFixed(2),status:f.status||'',detail:f.detail||'',channel:f.channel||''};}),profile:p}));}};
@@ -2100,7 +2100,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='615';
+   var cur='618';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2125,5 +2125,5 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><script src="ext.js?v=606"></script><script src="pi.js?v=39"></script></body>
+</script><script src="ext.js?v=609"></script><script src="pi.js?v=39"></script></body>
 </html>
