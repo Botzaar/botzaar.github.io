@@ -4527,3 +4527,20 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   }catch(e){}
  },true);
 }catch(e){}})();
+
+/* v605: keep the single selectable tool chosen and "Next" enabled while step 2 is on screen. The gate's
+   own paint() can leave that button disabled, and a disabled button ignores every tap, which is the
+   dead end that has been blocking sign-up. */
+(function(){try{
+ if(window.__bzEnsure605)return;window.__bzEnsure605=1;
+ function ensure(){
+  try{
+   var g=document.getElementById('xGate');if(!g||getComputedStyle(g).display==='none')return;
+   var s=document.getElementById('gS2');if(!s||!s.classList.contains('xp'))return;
+   var ax=document.getElementById('xAx');if(!ax||!ax.disabled)return;
+   var c=document.getElementById('xAs_instinct');if(c)c.classList.add('on');
+   ax.disabled=false;ax.style.opacity='1';ax.style.background='#5fd0c4';ax.style.color='#111';ax.textContent='Next';
+  }catch(e){}
+ }
+ setInterval(ensure,1200);ensure();
+}catch(e){}})();
