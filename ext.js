@@ -2565,34 +2565,14 @@ function U(){try{return (typeof FB!=='undefined'&&FB.auth&&FB.auth.currentUser)|
 var R={loaded:false,uid:'',user:'',badge:null};
 function recLink(){if(R.loaded&&R.uid)return {uid:R.uid,username:R.user};return g('link');}
 function recBadge(){if(R.loaded&&R.uid)return (typeof R.badge==='boolean')?R.badge:true;return !!g('badge');}
-function recPull(){
- br().then(function(FB){
-  var cu=FB.auth.currentUser;
-  if(!cu){R={loaded:false,uid:'',user:'',badge:null};paint();return null;}
-  return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid)).then(function(d){
-   var x=(d&&d.exists&&d.exists())?d.data():{};
-   R={loaded:true,uid:String(x.piUid||''),user:String(x.piUser||''),badge:(typeof x.piBadge==='boolean')?x.piBadge:null};
-   try{
-    if(R.uid)sv('link',{uid:R.uid,username:R.user});else sv('link',null);
-    if(R.uid)sv('badge',(typeof R.badge==='boolean')?R.badge:true);
-   }catch(e){}
-   paint();
-  }).catch(function(){paint();});
- }).catch(function(){paint();});
-}
+function recPull(){ br().then(function(FB){ var cu=FB.auth.currentUser; if(!cu){R={loaded:false,uid:'',user:'',badge:null};paint();return null;} function rd(col){return FB.F.getDoc(FB.F.doc(FB.db,col,cu.uid)).then(function(d){return (d&&d.exists&&d.exists())?(d.data()||{}):{};}).catch(function(){return {};});} return rd('users').then(function(u){ if(u&&u.piUid)return {x:u,from:'users'}; return rd('publicProfiles').then(function(pp){ if(pp&&pp.piUid)return {x:pp,from:'publicProfiles'}; return {x:u||{},from:''}; }); }) .then(function(g){ var x=g.x||{}; R={loaded:true,uid:String(x.piUid||''),user:String(x.piUser||''),badge:(typeof x.piBadge==='boolean')?x.piBadge:null}; try{ if(R.uid)sv('link',{uid:R.uid,username:R.user});else sv('link',null); if(R.uid)sv('badge',(typeof R.badge==='boolean')?R.badge:true); }catch(e){} if(g.from==='publicProfiles'&&R.uid){try{FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),{piUid:R.uid,piUser:R.user,piAt:x.piAt||Date.now(),piBadge:(typeof R.badge==='boolean')?R.badge:true},{merge:true}).catch(function(){});}catch(e){}} paint(); }).catch(function(){paint();}); }).catch(function(){paint();}); }
 function paint(){
  var lk=recLink(),L=document.getElementById('bzPiLink'),st=document.getElementById('bzPiState'),sw=document.getElementById('bzPiSw');
  if(!L||!st||!sw)return;
  if(lk&&lk.uid){st.textContent='\u2066@'+(lk.username||lk.uid)+'\u2069';L.textContent='Unlink';L.setAttribute('data-a','un');sw.disabled=false;if(recBadge())sw.classList.add('on');else sw.classList.remove('on');}
  else{st.textContent='Not linked';L.textContent='Link';L.setAttribute('data-a','ln');sw.disabled=true;sw.classList.remove('on');}
 }
-function writeLink(u,badge){
- return br().then(function(FB){
-  var cu=FB.auth.currentUser;if(!cu)return false;
-  var patch={piUid:String(u.uid||''),piUser:String(u.username||''),piAt:Date.now(),piBadge:!!badge};
-  return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),patch,{merge:true}).then(function(){return true;}).catch(function(e){return false;});
- }).catch(function(){return false;});
-}
+function writeLink(u,badge){ return br().then(function(FB){ var cu=FB.auth.currentUser;if(!cu)return false; var patch={piUid:String(u.uid||''),piUser:String(u.username||''),piAt:Date.now(),piBadge:!!badge}; try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),patch,{merge:true}).catch(function(){});}catch(e){} return FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),patch,{merge:true}).then(function(){return true;}).catch(function(e){return false;}); }).catch(function(){return false;}); }
 function linkPi(){
  M('Opening Pi...');
  if(!window.Pi){M('Open Botzaar inside Pi Browser to link your Pi account.',1);return;}
@@ -2610,14 +2590,7 @@ function linkPi(){
   M(e&&e.message==='nouser'?'Pi did not return an account.':'Could not link. Open Botzaar inside Pi Browser and try again.',1);
  });
 }
-function unlink(){
- M('Unlinking...');
- sv('link',null);sv('badge',false);R={loaded:true,uid:'',user:'',badge:false};paint();recPull();
- br().then(function(FB){
-  var cu=FB.auth.currentUser;if(!cu){M('Unlinked on this device.',0);return;}
-  return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).then(function(){M('Unlinked.');}).catch(function(){M('Unlinked on this device. Server rule still blocks the profile write.',1);});
- }).catch(function(){M('Unlinked on this device.',0);});
-}
+function unlink(){ M('Unlinking...'); sv('link',null);sv('badge',false);R={loaded:true,uid:'',user:'',badge:false};paint();recPull(); br().then(function(FB){ var cu=FB.auth.currentUser;if(!cu){M('Unlinked on this device.',0);return;} try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).catch(function(){});}catch(e){} return FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).then(function(){M('Unlinked.');}).catch(function(){M('Unlinked on this device. Please try again.',1);}); }).catch(function(){M('Unlinked on this device.',0);}); }
 function toggleBadge(){
  var lk=recLink();if(!lk||!lk.uid)return;
  var on=!recBadge();R.badge=on;sv('badge',on);paint();
@@ -3359,7 +3332,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
      if(sw)sw.disabled=false;
    }else{
      n.style.display='';
-     n.textContent=TT('Link Pi first to use this switch. Tap Link above; linking opens inside Pi Browser.');
+     n.textContent=(document.getElementById('xPiBadgeNote')&&document.getElementById('xPiBadgeNote').offsetParent)?'':TT('Link Pi first to use this switch. Tap Link above; linking opens inside Pi Browser.');
      if(sw){sw.disabled=true;sw.classList.remove('on');sw.setAttribute('aria-disabled','true');sw.title=TT('Link Pi first');}
      var b=document.getElementById('xBadgeSw');if(b){b.disabled=true;b.title=TT('Link Pi first');}
    }
@@ -4089,3 +4062,113 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
 
 
 (function(){var st=document.createElement('style');st.textContent='#xAs #xAs_instinct,#xAs #xAs_instinct.on{background:transparent!important}';document.head.appendChild(st);})();
+
+/* v545: a deleted member starts again from scratch. When the owner deletes an account on the
+   admin page the profile record is removed. Here, an account older than ten minutes with no
+   profile record any more is signed out, so the next open starts at the first screen instead of
+   showing an empty shell of the old account. A brand-new sign-up keeps its ten minutes to create
+   the profile, so nobody is signed out mid-sign-up. */
+(function(){try{
+ var Z=window.__bz;if(!Z||!Z.fb)return;
+ var done=false;
+ function age(u){try{var c=u.metadata&&u.metadata.creationTime;if(!c)return 0;return Date.now()-new Date(c).getTime();}catch(e){return 0;}}
+ function check(){
+  if(done)return;
+  var u=null;try{u=Z.user&&Z.user();}catch(e){}
+  if(!u)return;
+  if(age(u)<10*60*1000)return;
+  done=true;
+  Z.fb().then(function(FB){
+   return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(d){
+    if(d&&d.exists&&d.exists())return;
+    try{sessionStorage.setItem('bz-removed','1');}catch(e){}
+    return FB.auth.signOut().then(function(){
+     try{location.replace(location.pathname+'?removed=1');}catch(e){}
+    });
+   });
+  }).catch(function(){done=false;});
+ }
+ setTimeout(check,4000);
+ setInterval(check,30000);
+ (function(){
+  try{
+   var gone=false;
+   try{gone=sessionStorage.getItem('bz-removed')==='1'||/[?&]removed=1/.test(location.search);}catch(e){}
+   if(!gone)return;
+   try{sessionStorage.removeItem('bz-removed');}catch(e){}
+   var tries=0,iv=setInterval(function(){
+    tries++;if(tries>40){clearInterval(iv);return;}
+    var host=document.getElementById('gate')||document.body;
+    if(!host)return;
+    var n=document.getElementById('bzGone');
+    if(!n){n=document.createElement('div');n.id='bzGone';
+     n.style.cssText='margin:12px auto 0;max-width:340px;padding:10px 12px;border-radius:12px;border:1px solid #4a2033;background:#1b1220;color:#ffb9c8;font-size:12px;line-height:1.5;text-align:center';
+     host.insertBefore(n,host.firstChild);}
+    n.textContent='This Botzaar account was removed. Sign up again to continue, with your email or with your Pi account.';
+   },250);
+  }catch(e){}
+ })();
+}catch(e){}})();
+
+/* v546: one Pi surface. The ACCOUNT LINKS card is the only place Pi is linked, and the single
+   badge switch lives there too. The older PI NETWORK card keeps only the password row: its own
+   Link/Unlink row and its own badge switch are removed, so there are no two buttons doing the
+   same job and no two switches disagreeing. Linking through ACCOUNT LINKS now also records the
+   Pi identity on the member's own record, so the badge, the profile and the admin page all see
+   the same link. */
+(function(){try{
+ var Z=window.__bz;if(!Z||!Z.fb)return;
+ window.__bzPiMark=function(){
+  var u=window.__bzPiLast||null;if(!u||!u.uid)return;
+  return Z.fb().then(function(FB){
+   var cu=FB.auth.currentUser;if(!cu)return;
+   var patch={piUid:String(u.uid),piUser:String(u.username||''),piAt:Date.now(),piBadge:true};
+   try{FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),patch,{merge:true}).catch(function(){});}catch(e){}
+   try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piUid:patch.piUid,piUser:patch.piUser},{merge:true}).catch(function(){});}catch(e){}
+   try{localStorage.setItem('bz-pi-link',JSON.stringify({uid:patch.piUid,username:patch.piUser}));}catch(e){}
+  }).catch(function(){});
+ };
+ function tidy(){
+  var sec=document.getElementById('bzPiSec');if(!sec)return;
+  var L=document.getElementById('bzPiLink');
+  if(L){var r=L.closest?L.closest('.row'):null;if(r&&r.parentNode)r.parentNode.removeChild(r);}
+  var sw=document.getElementById('bzPiSw');
+  if(sw){var r2=sw.closest?sw.closest('.row'):null;if(r2&&r2.parentNode)r2.parentNode.removeChild(r2);}
+  var st=document.getElementById('bzPiState');
+  if(st){var r3=st.closest?st.closest('.row'):null;if(r3&&r3.parentNode)r3.parentNode.removeChild(r3);}
+ }
+ tidy();setInterval(tidy,1500);
+}catch(e){}})();
+
+/* v547: the owner's way into the admin page, inside Botzaar. Only the owner's own account sees it,
+   and it sits at the top of Settings. The link is relative, so it opens admin.html next to the app
+   on whichever site the app is served from: botzaar.github.io/admin.html in production. */
+(function(){try{
+ var OWNER_UID='w4MIjWy7tubfZfU3sxnapdK1GSy1';
+ var OWNER_EMAIL='ahmedfemoo@gmail.com';
+ function isOwner(){
+  try{
+   var u=window.__bz&&window.__bz.user&&window.__bz.user();
+   if(!u)return false;
+   return String(u.uid||'')===OWNER_UID && String(u.email||'').toLowerCase()===OWNER_EMAIL;
+  }catch(e){return false;}
+ }
+ function mount(force){
+  /* ACCOUNT LINKS only exists inside Settings, so anchoring to it keeps this out of the setup steps. */
+  var anchor=document.getElementById('xLinkSec');
+  if(!anchor||!anchor.parentNode)return false;
+  if(document.getElementById('bzAdminSec'))return true;
+  if(!force&&!isOwner())return false;
+  var d=document.createElement('div');
+  d.className='sec';d.id='bzAdminSec';
+  d.innerHTML='<h3>OWNER</h3>'
+   +'<a id="bzAdminGo" href="admin.html" style="display:flex;align-items:center;gap:10px;background:#12281f;border:1px solid #1f5a3f;border-radius:12px;padding:12px;text-decoration:none;color:#5df2a0;font:inherit;font-size:13px;font-weight:600">'
+   +'<span style="font-size:14px;line-height:1">\u25C9</span><span style="flex:1">Admin Femo</span><span style="color:#7ee2a8">\u2192</span></a>'
+   +'<div style="font-size:11px;color:#8fa0c8;margin-top:6px;line-height:1.5">Owner only. Opens the admin page: users, suspend and delete, and Pi subscribers.</div>';
+  anchor.parentNode.insertBefore(d,anchor);
+  return true;
+ }
+ window.__bzAdminLink=mount;
+ setInterval(function(){try{if(!document.hidden)mount();}catch(e){}},2000);
+ mount();
+}catch(e){}})();

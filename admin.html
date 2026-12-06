@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Admin Femo</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0e17;color:#e8ecf4;font:13px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:18px;margin:0 0 2px}
+.brand{margin:2px 0 10px}
+.brand .adm{font-size:15px;font-weight:600;letter-spacing:.01em;color:#c9d3ee;margin-top:8px}
+.sub{font-size:11.5px;color:#8fa0c8;margin-bottom:14px}
+.card{background:#111726;border:1px solid #232c44;border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:12px;color:#8fa0c8;margin:10px 0 4px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #2b3560;background:#0b0e17;color:#e8ecf4;font:inherit}
+button{padding:12px 14px;border-radius:10px;border:0;font:inherit;font-weight:bold;cursor:pointer}
+.pri{background:#5fd0c4;color:#08110f;width:100%;margin-top:12px}
+.goog{background:#fff;color:#111;width:100%;margin-top:8px}
+.ghost{background:#1f2740;color:#e8ecf4}
+.small{font-size:12px;color:#8fa0c8}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:#0f1524;border:1px solid #232c44;border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:20px;line-height:1.1}
+.kpi span{font-size:10.5px;color:#8fa0c8}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #1d2440;vertical-align:middle}
+th{font-size:10.5px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;letter-spacing:.04em}
+.tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;white-space:nowrap}
+.tag.pi{background:#12281f;color:#5df2a0;border:1px solid #1f5a3f}
+.tag.no{background:#161c2e;color:#8fa0c8;border:1px solid #232c44}
+.tag.blk{background:#2a1420;color:#ff9db1;border:1px solid #5a1f30}
+.row-act{display:flex;gap:6px;flex-wrap:wrap}
+.topbar{display:flex;justify-content:flex-end;margin-bottom:6px}
+.topicon{display:inline-flex;align-items:center;gap:7px;text-decoration:none;background:#12281f;border:1px solid #1f5a3f;color:#5df2a0;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600}
+.topicon .tico{font-size:13px;line-height:1}
+.topicon:hover{background:#16342a}
+.grid.g3{grid-template-columns:repeat(2,1fr)}
+@media(min-width:720px){.grid.g3{grid-template-columns:repeat(3,1fr)}}
+.searchrow{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.searchrow input{margin:0;flex:1;min-width:0}
+.searchrow select{flex:0 0 auto;max-width:132px;padding:11px 10px;border-radius:10px;border:1px solid #2b3560;background:#0b0e17;color:#e8ecf4;font:inherit;font-size:12.5px}
+.kebabcell{width:1%;text-align:right;position:relative;white-space:nowrap}
+.kebab{background:transparent;border:0;color:#c9d3ee;font-size:20px;line-height:1;padding:2px 8px;border-radius:8px;cursor:pointer;font-weight:700}
+.kebab:hover{background:#1f2740}
+.menu{position:absolute;right:0;top:calc(100% + 2px);background:#151d30;border:1px solid #2b3560;border-radius:10px;padding:4px;display:none;z-index:20;min-width:132px;box-shadow:0 10px 24px rgba(0,0,0,.45);text-align:left}
+.menu.open{display:block}
+.menu button{display:block;width:100%;text-align:left;background:transparent;color:#e8ecf4;border:0;padding:9px 10px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer}
+.menu button:hover{background:#1f2740}
+.menu button.danger{color:#ff9db1}
+.row-act button{padding:6px 10px;font-size:11.5px;font-weight:600}
+.warn{background:#1b1220;border:1px solid #4a2033;color:#ffb9c8;border-radius:12px;padding:12px;font-size:13px;margin-bottom:14px}
+.ok{background:#0f1f19;border:1px solid #1f5a3f;color:#9ff0c4;border-radius:12px;padding:12px;font-size:13px;margin-bottom:14px}
+.err{background:#1f1216;border:1px solid #5a1f30;color:#ffb9c8;border-radius:12px;padding:12px;font-size:13px;margin-bottom:14px}
+.hide{display:none!important}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#8fa0c8}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.head .tools{display:flex;gap:6px;align-items:center}
+.iconbtn{background:#1f2740;color:#e8ecf4;padding:9px 12px;font-size:12px;border-radius:10px;border:1px solid #2b3560}
+.iconbtn.on{background:#2a2036;border-color:#5b3f74;color:#e7d6ff}
+.act{font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer;position:relative}
+tbody tr:hover{background:#141b2c}
+tbody tr.open{background:#151d30}
+.sheet{position:fixed;inset:0;background:rgba(4,6,12,.66);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet .box{background:#111726;border:1px solid #232c44;border-radius:16px 16px 0 0;width:100%;max-width:560px;max-height:86vh;overflow:auto;padding:16px 16px 26px}
+@media(min-width:720px){.sheet{align-items:center}.sheet .box{border-radius:16px}}
+.sheet h2{font-size:15px;margin:0 0 2px}
+.sheet .close{position:sticky;top:0;float:right;background:#1f2740;color:#e8ecf4;border:1px solid #2b3560;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:600}
+.dl{margin-top:12px;border-top:1px solid #1d2440}
+.dl .r{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #1d2440;font-size:12.5px}
+.dl .r span:first-child{color:#8fa0c8}
+.dl .r span:last-child{text-align:right;word-break:break-word}
+.dl .big{font-size:14px;font-weight:600;color:#fff}
+.sect{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#8fa0c8;margin:16px 0 4px}
+.sheet .pfp{width:52px;height:52px;border-radius:50%;object-fit:cover;border:1px solid #2b3560;display:block;margin-bottom:10px}
+.hint{font-size:11.5px;color:#8fa0c8;margin-top:10px;line-height:1.5}
+@media(min-width:601px){
+  .row-act{flex-wrap:nowrap;justify-content:flex-end}
+  .row-act button{white-space:nowrap}
+}
+@media(max-width:600px){
+  .searchrow{flex-wrap:wrap}
+  .searchrow input{flex:1 1 100%}
+  .searchrow select{flex:1 1 0;max-width:none}
+  .kebabcell{position:absolute;top:4px;right:4px;border:0;padding:0;width:auto}
+  tr{padding-right:44px}
+}
+@media(max-width:600px){
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{border:1px solid #232c44;border-radius:12px;padding:8px 40px 8px 10px;margin-bottom:8px;background:#0f1524}
+  td{border:0;padding:1px 0;font-size:12.5px;line-height:1.3}
+  td[data-l]:before{content:attr(data-l);display:inline-block;min-width:74px;color:#8fa0c8;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+  .row-act{margin-top:8px;justify-content:flex-end}
+  .row-act button{flex:0 0 auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="topicon" href="admin-pi.html" aria-label="Pi subscribers">
+      <span class="tico">&#9679;</span><span>Pi subscribers</span>
+    </a>
+  </div>
+  <div class="brand">
+    <svg viewBox="0 0 6235 1280" style="height:34px;width:auto;display:block" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>
+    <div class="adm">Admin Femo</div>
+  </div>
+  <div class="sub">Owner only. Nothing here is readable without the owner's own sign-in.</div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="bzLG"><g fill="#fff"><path transform="translate(0 1030) scale(1 -1)" d="M125 0V625H625V500H750V125H625V0ZM375 375H495V500H375ZM375 125H495V250H375Z"/><path transform="translate(935 1030) scale(1 -1)" d="M250 0V125H125V500H250V625H625V500H750V125H625V0ZM375 130H500V495H375Z"/><path transform="translate(1870 1030) scale(1 -1)" d="M250 0V500H125V625H625V500H500V0Z"/></g><g fill="#5fd0c4"><path transform="translate(2680 1030) scale(1 -1)" d="M125 0V250H250V375H375V500H125V625H625V375H500V250H375V125H625V0Z"/><path transform="translate(3490 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(4425 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(5360 1030) scale(1 -1)" d="M125 0V625H625V500H750V375H625V125H750V0H500V125H375V0ZM375 375H500V500H375Z"/></g></g></defs></svg>
+
+  <div id="gate">
+    <div class="card">
+      <div class="small" style="margin-bottom:6px">Sign in with the owner's account.</div>
+      <label for="em">Email</label>
+      <input id="em" type="email" autocomplete="username" placeholder="you@example.com">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="Password">
+      <button class="pri" id="go">Sign in</button>
+      <button class="goog" id="gg">Sign in with Google</button>
+      <div id="msg" class="small" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div id="denied" class="hide">
+    <div class="warn">This page is not available for this account.</div>
+    <button class="ghost" id="out1">Sign out</button>
+  </div>
+
+  <div id="panel" class="hide">
+    <div id="who" class="small" style="margin-bottom:12px"></div>
+    <div id="note" class="small" style="margin-bottom:12px"></div>
+    <div class="grid" style="margin-bottom:14px">
+      <div class="kpi"><b id="kTotal">-</b><span>Users total</span></div>
+      <div class="kpi"><b id="kToday">-</b><span>Joined today</span></div>
+      <div class="kpi"><b id="kPi">-</b><span>Pi linked</span></div>
+      <div class="kpi"><b id="kSubs">-</b><span>Pi subscribers</span></div>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <b>Users</b>
+        <div class="tools">
+          <button class="iconbtn" id="edit">Edit</button>
+          <button class="iconbtn" id="reload">Reload</button>
+        </div>
+      </div>
+      <div class="searchrow">
+        <input id="q" type="search" placeholder="Search users">
+        <select id="sortby" aria-label="Sort users">
+          <option value="act">Activity</option>
+          <option value="email">Email</option>
+          <option value="account">Account</option>
+          <option value="followers">Followers</option>
+        </select>
+        <select id="sortdir" aria-label="Sort direction">
+          <option value="asc">A-Z</option>
+          <option value="desc">Z-A</option>
+        </select>
+      </div>
+      <div class="small" id="sortnote" style="margin-bottom:8px"></div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Username</th><th>Email</th><th>Pi user</th><th class="actcol hide" style="width:1%"></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div id="empty" class="small hide" style="margin-top:10px">No users to show.</div>
+    </div>
+
+  </div>
+</div>
+<div id="sheet" class="sheet hide">
+  <div class="box">
+    <button class="close" id="sheetX">Close</button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  var ADMIN_UID='w4MIjWy7tubfZfU3sxnapdK1GSy1';
+  var ADMIN_EMAIL='ahmedfemoo@gmail.com';
+  var cfg={apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21"};
+  var app=firebase.initializeApp(cfg),auth=firebase.auth(),db=firebase.firestore();
+  try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
+  var $=function(id){return document.getElementById(id)};
+  var state={users:[],filter:'',edit:false,sort:'act',dir:'asc'};
+  var deniedOnce=false;
+
+  function show(id){['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide')}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function say(el,t,cls){var m=$(el);if(!m)return;m.textContent=t||'';m.className=cls||'small';}
+
+  function tsOf(d){
+    var c=['lastActive','lastSeen','updatedAt','createdAt','created','joined','ts','at','piAt'];
+    for(var i=0;i<c.length;i++){var v=d[c[i]];
+      if(v&&typeof v.toMillis==='function')return v.toMillis();
+      if(typeof v==='number'&&v>1e12)return v;
+      if(typeof v==='number'&&v>1e9)return v*1000;
+    }
+    return 0;
+  }
+  function dayStart(){var n=new Date();n.setHours(0,0,0,0);return n.getTime();}
+  function fmt(ms){if(!ms)return '-';var d=new Date(ms);return d.toLocaleDateString(undefined,{day:'2-digit',month:'short'})+' '+String(d.getFullYear()).slice(2);}
+
+  async function load(){
+    ['kTotal','kToday','kPi','kSubs'].forEach(function(k){$(k).textContent='…'});
+    say('note','','small');
+    var profs=[];
+    try{
+      var snap=await db.collection('publicProfiles').get();
+      snap.forEach(function(d){var x=d.data()||{};x.__id=d.id;profs.push(x)});
+    }catch(e){say('note','Could not read the user list: '+(e.code||e.message),'err')}
+
+
+    var subsN=null;
+    try{
+      var ss=await db.collection('subs').get();
+      subsN=ss.size;
+    }catch(e){subsN=null;}
+
+    var today=dayStart(),todayN=0,piN=0;
+    profs.forEach(function(p){
+      p.__actT=tsOf(p);
+      if(p.piUid)piN++;
+      var t=tsOf(p); if(t&&t>=today)todayN++;
+    });
+    $('kTotal').textContent=profs.length;
+    $('kToday').textContent=todayN;
+    $('kPi').textContent=piN;
+    $('kSubs').textContent=(subsN==null)?'—':subsN;
+
+    profs.sort(function(a,b){ return (b.__actT||0)-(a.__actT||0); });
+    state.users=profs;
+    syncDir();$('sortnote').textContent=sortNote();
+    renderRows();
+  }
+
+  function renderRows(){
+    var tb=$('rows');tb.innerHTML='';
+    var f=(state.filter||'').toLowerCase();
+    var list=state.users.filter(function(u){
+      if(!f)return true;
+      return (String(u.handle||u.username||u.name||'').toLowerCase().indexOf(f)>-1)
+        ||(String(u.email||'').toLowerCase().indexOf(f)>-1)
+        ||(String(u.piUser||u.piUid||'').toLowerCase().indexOf(f)>-1);
+    });
+    $('empty').classList.toggle('hide',list.length>0);
+    var srt=state.sort||'act',dir=state.dir==='desc'?-1:1;
+    var key=function(u){return String(u.handle||u.username||u.name||u.piUser||u.piUid||'').toLowerCase()};
+    var alpha=function(a,b){
+      if(!a&&!b)return 0; if(!a)return 1; if(!b)return -1;
+      return (a<b?-1:a>b?1:0)*dir;
+    };
+    list.sort(function(a,b){
+      if(srt==='email')return alpha(String(a.email||'').toLowerCase(),String(b.email||'').toLowerCase());
+      if(srt==='account')return alpha(key(a),key(b));
+      if(srt==='followers'){
+        var fa=Number(a.fcnt||a.followers||0),fb=Number(b.fcnt||b.followers||0);
+        if(fb!==fa)return fb-fa;
+        return alpha(key(a),key(b));
+      }
+      return (b.__actT||0)-(a.__actT||0);
+    });
+    var actCol=document.querySelector('th.actcol');if(actCol)actCol.classList.toggle('hide',!state.edit);
+    list.slice(0,300).forEach(function(u){
+      var tr=document.createElement('tr');
+      tr.dataset.uid=u.__id;
+      var h=String(u.handle||u.username||u.name||'')||'(no username)';
+      var emTxt=u.email?esc(u.email):'<span class="mono">no email</span>';
+      var pi=u.piUid?('<span class="tag pi">@'+esc(String(u.piUser||u.piUid))+'</span>'):'<span class="tag no">not linked</span>';
+      if(u.blocked)pi+=' <span class="tag blk">suspended</span>';
+      tr.innerHTML='<td data-l="Username">'+esc(h)+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
+      if(state.edit){
+        var td=document.createElement('td');td.className='kebabcell';
+        var kb=document.createElement('button');kb.type='button';kb.className='kebab';kb.setAttribute('aria-label','Actions for '+h);kb.textContent='\u22ee';
+        var menu=document.createElement('div');menu.className='menu';
+        var b1=document.createElement('button');b1.type='button';b1.textContent=u.blocked?'Unsuspend':'Suspend';
+        b1.onclick=function(ev){ev.stopPropagation();closeMenus();suspend(u,!u.blocked)};
+        var b2=document.createElement('button');b2.type='button';b2.className='danger';b2.textContent='Delete';
+        b2.onclick=function(ev){ev.stopPropagation();closeMenus();del(u)};
+        menu.appendChild(b1);menu.appendChild(b2);
+        kb.onclick=function(ev){ev.stopPropagation();var was=menu.classList.contains('open');closeMenus();if(!was)menu.classList.add('open');};
+        td.appendChild(kb);td.appendChild(menu);tr.appendChild(td);
+      }
+      tr.onclick=function(){openUser(u)};
+      tb.appendChild(tr);
+    });
+  }
+
+  function closeMenus(){var o=document.querySelectorAll('.menu.open');for(var i=0;i<o.length;i++)o[i].classList.remove('open');}
+  document.addEventListener('click',function(){closeMenus()});
+  function val(v){return (v==null||v==='')?'<span class="mono">-</span>':esc(String(v))}
+  function row(label,v,cls){return '<div class="r"><span>'+esc(label)+'</span><span'+(cls?' class="'+cls+'"':'')+'>'+v+'</span></div>'}
+
+  async function openUser(u){
+    var box=$('sheetBody');
+    box.innerHTML='<h2>'+esc(String(u.handle||u.username||u.name||u.__id))+'</h2><div class="small">'+esc(u.__id)+'</div><div class="hint">Loading their data…</div>';
+    $('sheet').classList.remove('hide');
+    var pp=null,pc=null,ud=null,udErr='',sb=null;
+    try{var d=await db.collection('publicProfiles').doc(u.__id).get();pp=d&&d.exists()?d.data():null;}catch(e){}
+    try{var d2=await db.collection('profileCounts').doc(u.__id).get();pc=d2&&d2.exists()?d2.data():null;}catch(e){}
+    try{var d3=await db.collection('users').doc(u.__id).get();ud=d3&&d3.exists()?d3.data():null;}catch(e){udErr=(e&&e.code)||'denied';}
+    try{var d4=await db.collection('subs').doc(u.__id).get();sb=d4&&d4.exists()?d4.data():null;}catch(e){}
+    var p=pp||u;
+    var photo=String(p.photo||p.fig||'');
+    var h='';
+    if(/^https?:/.test(photo)||/^data:image/.test(photo))h+='<img class="pfp" src="'+esc(photo)+'" alt="">';
+    h+='<h2>'+esc(String(p.handle||p.name||u.__id))+'</h2><div class="small">'+esc(u.__id)+'</div>';
+    h+='<div class="sect">Account</div><div class="dl">'
+      +row('Username',val(p.handle||p.username))
+      +row('Name',val(p.name))
+      +row('Email',u.email?esc(u.email):'<span class="mono">no email on profile</span>')
+      +row('Joined',fmt(tsOf(p)))
+      +row('Last active',fmt(u.__actT||tsOf(p)))
+      +row('Suspended',p.blocked?'<span class="tag blk">yes</span>':'no')
+      +'</div>';
+    h+='<div class="sect">What they have</div><div class="dl">'
+      +row('Projects',pc&&pc.pcnt!=null?('<span class="big">'+esc(String(pc.pcnt))+'</span>'):(p.pc!=null?('<span class="big">'+esc(String(p.pc))+'</span>'):'<span class="mono">not readable</span>'))
+      +row('Followers',pc&&pc.fcnt!=null?('<span class="big">'+esc(String(pc.fcnt))+'</span>'):(p.fcnt!=null?('<span class="big">'+esc(String(p.fcnt))+'</span>'):'<span class="mono">not readable</span>'))
+      +row('Following',pc&&pc.wcnt!=null?esc(String(pc.wcnt)):(p.wcnt!=null?esc(String(p.wcnt)):'<span class="mono">not readable</span>'))
+      +row('Bio',val(p.bio))
+      +row('Photo',photo?'set':'none')
+      +'</div>';
+    h+='<div class="sect">Pi</div><div class="dl">'
+      +row('Pi user',p.piUid?('@'+esc(String(p.piUser||p.piUid))):'not linked')
+      +row('Pi uid',val(p.piUid))
+      +row('Badge',p.piBadge===false?'off':'on')
+      +row('Subscription',sb?('<span class="big">'+esc(String(sb.amount!=null?sb.amount:1))+' Pi</span> until '+fmt(sb.expires)):(ud&&ud.piSub?('1 Pi until '+fmt(ud.piSub.expires)):'<span class="mono">none recorded</span>'))
+      +'</div>';
+    h+='<div class="sect">Everything else on the record</div><div class="dl">';
+    var extra=[];
+    Object.keys(p).forEach(function(k){
+      if(k.indexOf('__')===0)return;
+      if(['handle','username','name','bio','photo','fig','piUid','piUser','piBadge','pc','fcnt','wcnt','email'].indexOf(k)>=0)return;
+      var v=p[k];
+      if(v==null||v==='')return;
+      if(typeof v==='object'){try{v=JSON.stringify(v)}catch(e){v=String(v)}}
+      extra.push(row(k,String(v).slice(0,300)));
+    });
+    h+=extra.join('')||row('Other fields','<span class="mono">none</span>');
+    h+='</div>';
+    if(udErr)h+='<div class="hint">The account document behind this profile is not readable by the owner account ('+esc(udErr)+'). Projects, followers and bio above come from the public profile and the public counts.</div>';
+    if(!sb)h+='<div class="hint">No subscription record found for this user. Subscriptions only appear after a confirmed 1 Pi payment and only once the rules allow the subscriptions collection.</div>';
+    box.innerHTML=h;
+  }
+
+  async function suspend(u,on){
+    var name=u.handle||u.username||u.__id;
+    if(u.__id===ADMIN_UID||String(u.handle||'').toLowerCase()==='femo'||String(u.handle||'').toLowerCase()==='femoo'){
+      say('note','This account is protected. Suspend and Delete are refused for it.','err');return;
+    }
+    if(!confirm((on?'Suspend ':'Unsuspend ')+name+'?\n\nSuspending hides their picture and their followers/following from other members. It does not delete anything.'))return;
+    try{
+      await db.collection('publicProfiles').doc(u.__id).set({blocked:!!on,blockedAt:on?Date.now():null},{merge:true});
+      say('note',(on?'Suspended ':'Unsuspended ')+name+'.','ok'); load();
+    }catch(e){
+      say('note','Could not '+(on?'suspend':'unsuspend')+' this user: '+(e.code||e.message)+'. The Firestore rules do not allow the owner to write another member\'s record yet.','err');
+    }
+  }
+  async function del(u){
+    var name=u.handle||u.username||u.__id;
+    if(u.__id===ADMIN_UID||String(u.handle||'').toLowerCase()==='femo'||String(u.handle||'').toLowerCase()==='femoo'){
+      say('note','This account is protected. Suspend and Delete are refused for it.','err');return;
+    }
+    if(!confirm('Delete '+name+'?\n\nTheir account record is removed, so a fresh sign-up starts clean. They are signed out of Botzaar and have to sign up again from scratch, with their email or with their Pi account. Their projects, followers, picture and Pi link go with the record.'))return;
+    var removed=[],failed=[];
+    for(var col of ['publicProfiles','users','profileCounts']){
+      try{await db.collection(col).doc(u.__id).delete();removed.push(col)}
+      catch(e){failed.push(col+': '+(e.code||e.message))}
+    }
+    if(failed.length)say('note','Partly deleted. '+(removed.length?'Removed '+removed.join(', ')+'. ':'')+'Failed '+failed.join(' | '),'err');
+    else say('note','Deleted '+name+'. The record is gone; they will be signed out on their next open and start again from scratch.','ok');
+    load();
+  }
+
+  function gate(u){
+    if(!u){if(deniedOnce)return;show('gate');return}
+    var em=String(u.email||'').toLowerCase();
+    if(u.uid!==ADMIN_UID||em!==ADMIN_EMAIL.toLowerCase()){deniedOnce=true;show('denied');auth.signOut();return}
+    show('panel');
+    $('who').textContent='Signed in as '+(u.email||'(no email)')+' · '+u.uid;
+    load();
+  }
+
+  $('go').onclick=function(){
+    var em=$('em').value.trim(),pw=$('pw').value;
+    if(!em||!pw){say('msg','Enter your email and password.','small');return}
+    say('msg','Signing in…','small');
+    auth.signInWithEmailAndPassword(em,pw).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message),'small')});
+  };
+  $('gg').onclick=function(){
+    say('msg','Opening Google…','small');
+    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message),'small')});
+  };
+  $('out1').onclick=function(){auth.signOut()};
+  $('reload').onclick=load;
+  $('edit').onclick=function(){state.edit=!state.edit;this.classList.toggle('on',state.edit);this.textContent=state.edit?'Done':'Edit';renderRows()};
+  $('q').oninput=function(){state.filter=this.value;renderRows()};
+  function sortNote(){
+    var d=state.dir==='desc'?'Z to A':'A to Z';
+    if(state.sort==='email')return 'Sorted by email, '+d+'.';
+    if(state.sort==='account')return 'Sorted by account name, '+d+'.';
+    if(state.sort==='followers')return 'Sorted by followers, most at the top.';
+    return 'Sorted by activity, most active first.';
+  }
+  function syncDir(){
+    var d=$('sortdir'),f=state.sort;
+    if(f==='followers'){d.innerHTML='<option value="top">Top first</option>';d.disabled=true;}
+    else if(f==='act'){d.innerHTML='<option value="new">Newest first</option>';d.disabled=true;}
+    else{d.innerHTML='<option value="asc">A-Z</option><option value="desc">Z-A</option>';d.disabled=false;d.value=state.dir;}
+  }
+  $('sortby').onchange=function(){state.sort=this.value;if((this.value==='email'||this.value==='account')&&!state.dir)state.dir='asc';syncDir();$('sortnote').textContent=sortNote();renderRows()};
+  $('sortdir').onchange=function(){state.dir=this.value;$('sortnote').textContent=sortNote();renderRows()};
+  $('sheetX').onclick=function(){$('sheet').classList.add('hide')};
+  $('sheet').onclick=function(e){if(e.target===this)this.classList.add('hide')};
+  try{syncDir();$('sortnote').textContent=sortNote();}catch(e){}
+  auth.onAuthStateChanged(gate);
+})();
+</script>
+</body>
+</html>

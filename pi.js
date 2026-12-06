@@ -73,13 +73,23 @@ return ini.catch(function(){}).then(function(){return window.Pi.authenticate(['u
 S.user=a&&a.user||null;S.token=a&&a.accessToken||null;S.busy=false;paint();return refresh();
 }).catch(function(e){S.busy=false;S.msg=(e&&e.message==='sdk')?'Could not load Pi. Open Botzaar inside Pi Browser.':'Pi sign-in was not completed. Tap to try again.';paint();});
 }
+function mirror(txid){
+  if(!window.__bz||!window.__bz.fb)return;
+  window.__bz.fb().then(function(FB){
+    var u=FB.auth.currentUser;if(!u)return;
+    var rec={piUid:String((S.user&&S.user.uid)||''),piUser:String((S.user&&S.user.username)||''),uid:u.uid,handle:'',amount:PLAN.amount,plan:'pro30',paidAt:Date.now(),expires:S.expires||0,txid:txid||'',env:TESTNET?'test':'main'};
+    try{rec.handle=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e){}
+    FB.F.setDoc(FB.F.doc(FB.db,'subs',u.uid),rec,{merge:true}).catch(function(){});
+    FB.F.setDoc(FB.F.doc(FB.db,'users',u.uid),{piSub:rec},{merge:true}).catch(function(){});
+  }).catch(function(){});
+}
 function pay(){
 if(S.busy)return;S.busy=true;S.msg='';paint();
 var done=function(m){S.busy=false;if(m)S.msg=m;paint();};
 try{
 window.Pi.createPayment({amount:PLAN.amount,memo:PLAN.memo,metadata:{plan:'pro30'}},{
 onReadyForServerApproval:function(id){call('/payments/approve','POST',{paymentId:id}).catch(function(){done('Payment could not start. Nothing was charged.');});},
-onReadyForServerCompletion:function(id,txid){call('/payments/complete','POST',{paymentId:id,txid:txid}).then(function(){return refresh();}).then(function(){done(S.active?'':'Payment received. It can take a minute to show up.');}).catch(function(){done('Payment went through but could not be confirmed yet. Reopen Botzaar in a minute.');});},
+onReadyForServerCompletion:function(id,txid){call('/payments/complete','POST',{paymentId:id,txid:txid}).then(function(){return refresh();}).then(function(){mirror(txid);done(S.active?'':'Payment received. It can take a minute to show up.');}).catch(function(){done('Payment went through but could not be confirmed yet. Reopen Botzaar in a minute.');});},
 onCancel:function(){done('Payment cancelled. Nothing was charged.');},
 onError:function(e){done('Payment failed: '+((e&&e.message)||'error')+'. Nothing was charged.');}
 });
