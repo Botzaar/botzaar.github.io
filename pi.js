@@ -217,6 +217,7 @@ function auth(){
 if(!PI)return Promise.resolve();
 S.busy=true;S.msg='';paint();
 return loadSdk().then(function(){
+if(!window.Pi)throw new Error('nopi');
 var cfg={version:'2.0'};if(TESTNET)cfg.sandbox=true;var ini;try{ini=Promise.resolve(window.Pi.init(cfg));}catch(e){ini=Promise.resolve();}
 return ini.catch(function(){}).then(function(){return window.Pi.authenticate(['username','payments'],onIncomplete);});
 }).then(function(a){
@@ -363,14 +364,33 @@ pay();
 }
 
 /* ---- Continue with Pi on the first screen ---- */
+/* v616: the Worker call has its own abort, so a server that never answers cannot hold the button. */
+function piAuthCall(){
+var ctl=null;try{ctl=new AbortController();}catch(e){}
+var t=setTimeout(function(){try{if(ctl)ctl.abort();}catch(e){}},12000);
+return fetch(API+'/auth/pi',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(S.token||''),'X-Pi-Env':TESTNET?'test':'main'},body:'{}',signal:ctl?ctl.signal:undefined})
+ .then(function(r){clearTimeout(t);return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,j:j};});},
+       function(){clearTimeout(t);throw new Error('unreachable');});
+}
 function piLogin(set){
-set('Signing in with Pi...');
-var _pd=false;
-var _pt=setTimeout(function(){if(_pd)return;_pd=true;set('Pi sign-in is taking too long. Tap to try again, or sign in with your email below.',1);var _b=document.getElementById('piGo');if(_b)_b.disabled=false;},20000);
+var _pd=false,_dead=false;
+set('Signing in with Pi...',false,'Signing in with Pi...');
+var _pt=setTimeout(function(){
+ if(_pd)return;_pd=true;_dead=true;
+ set('Pi did not answer. Close Botzaar, open it again inside Pi Browser, and tap Continue with Pi once.',1,'Try again');
+ var _b=document.getElementById('piGo');if(_b)_b.disabled=false;
+},12000);
+function _fin(){_pd=true;_dead=true;try{clearTimeout(_pt);}catch(e){}}
 var go=S.token?Promise.resolve():auth();
 return go.then(function(){
-if(!S.token)throw new Error('pi');
-return call('/auth/pi','POST',{});
+if(_dead)throw new Error('stale');
+if(!S.token)throw new Error('noauth');
+return piAuthCall();
+}).then(function(r){
+if(_dead)throw new Error('stale');
+var j=(r&&r.j)||{};
+if(r&&r.ok===false)throw new Error('refused:'+String((j&&j.error)||('http '+r.status)));
+return j;
 }).then(function(j){
 if(!j)throw new Error('pi');
 return window.__bz.fb().then(function(FB){var A=FB.A;
@@ -401,19 +421,43 @@ throw e;});});
  try{return window.__bz.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;if(!u)return;
   var pu=String((S.user&&S.user.uid)||''),pn=String((S.user&&S.user.username)||'');
   return F.setDoc(F.doc(FB.db,'publicProfiles',u.uid),{pi:1,piUid:pu,piUser:pn},{merge:true}).catch(function(){});});}catch(e3){}
-}).then(function(){_pd=true;clearTimeout(_pt);set('');}).catch(function(){_pd=true;clearTimeout(_pt);set(S.msg||'Pi sign-in did not work. Tap to try again, or use email below.',1);});
+}).then(function(){_fin();set('',false,'Continue with Pi');}).catch(function(e){
+ var m=String((e&&e.message)||'');
+ if(m==='stale')return;
+ _fin();
+ var t='Pi sign-in did not complete. Tap Continue with Pi to try again.';
+ if(m==='sdk')t='Pi did not load. Open Botzaar inside Pi Browser and try again.';
+ else if(m==='nopi')t='This browser has no Pi. Open Botzaar inside Pi Browser to sign in.';
+ else if(m==='noauth')t='Pi sign-in was not completed. Tap Continue with Pi to try again.';
+ else if(m==='notoken')t='Pi did not return a login token. Tap Continue with Pi to try again.';
+ else if(m==='unreachable')t="Could not reach Botzaar's server. Check your connection and tap Continue with Pi again.";
+ else if(/^refused/.test(m))t="Botzaar's server refused the Pi sign-in ("+m.slice(8)+"). It is not switched on yet, so nothing was changed.";
+ else if(m==='nologin'||m==='pi')t='The server answered but sent no login. Pi sign-in is not switched on yet.';
+ else if(S.msg)t=S.msg;
+ set(t,1,'Try again');
+});
 }
 function mountGate(){
 if(!PI)return;
-var e=$('xAe');if(!e||e.__pi||!e.parentNode)return;
-var go=$('xAgo');if(!go)return;
-e.__pi=1;
-var c=e.parentNode;
-var b=document.createElement('button');b.className='piBtn';b.id='piGo';b.type='button';b.textContent='Continue with Pi';b.style.cssText='margin:10px 0 6px';
-var m=document.createElement('div');m.id='piGm';m.style.cssText='font-size:12px;color:#c7d2ee;line-height:1.45;margin:0 0 10px;min-height:2px';
-b.onclick=function(){if(b.disabled)return;b.disabled=true;piLogin(function(t,er){m.textContent=t;m.style.color=er?'#ff8a8a':'#c7d2ee';if(t==='' || er)b.disabled=false;}).then(function(){b.disabled=false;});};
-if(go.nextSibling){c.insertBefore(m,go.nextSibling);c.insertBefore(b,m);}else{c.appendChild(b);c.appendChild(m);}
-/* keep the Google buttons on the sign-in screen: members whose account was made with Google need them */
+/* v617: the gate is Pi only inside Pi Browser; outside it the sign-in step keeps its own buttons. */
+if(!window.__bzPiOnly)return;
+/* v616: the email field and the Sign in button are gone from this step, so the button is anchored on
+   the step itself and the one line of text under it. */
+var box=$('xAu');if(!box||box.__pi)return;
+var m=$('xAm');
+box.__pi=1;
+var only=$('xPiOnly');if(only)only.style.display='none';
+var b=document.createElement('button');b.className='piBtn';b.id='piGo';b.type='button';b.textContent='Continue with Pi';b.style.cssText='margin:6px 0 8px';
+b.onclick=function(){
+ if(b.disabled)return;
+ b.disabled=true;
+ piLogin(function(t,er,label){
+  if(m){m.textContent=t;m.style.color=er?'#ff8a8a':'#c7d2ee';}
+  if(label)b.textContent=label;
+  if(t==='' || er)b.disabled=false;
+ }).then(function(){b.disabled=false;}).catch(function(){b.disabled=false;});
+};
+if(m&&m.parentNode)m.parentNode.insertBefore(b,m);else box.appendChild(b);
 }
 setInterval(mountGate,1200);
 

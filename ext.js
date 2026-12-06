@@ -822,8 +822,17 @@ var c3=document.createElement('style');c3.textContent=
 '#xAu .or{font-size:11px;color:#6f7da3;margin:14px 0 4px}#xAu .ms{font-size:12px;line-height:1.45;margin-top:10px;text-align:left;min-height:16px}#xAu .ms.e{color:#ff8c8c}#xAu .ms.k{color:#8fe0a8}'+
 '#xVer{background:#2a2410;border:1px solid #5fd0c4;border-radius:12px;padding:10px;margin:8px 0;font-size:12px;color:#5fd0c4;line-height:1.45;text-align:left}#xVer button{margin-top:8px;margin-right:8px;padding:8px 12px;border-radius:10px;border:1px solid #5fd0c4;background:transparent;color:#5fd0c4;font:inherit;font-size:12px;font-weight:bold}';
 document.head.appendChild(c3);
-var mode='in';
 var au=document.createElement('div');au.id='xAu';
+/* v617: inside Pi Browser this step is Pi only. Outside Pi Browser the step is exactly what it was. */
+var _pbOnly=(/PiBrowser/i.test(navigator.userAgent||''))||(typeof window.Pi!=='undefined')||(/[?&]pimode=1/.test(location.search));
+window.__bzPiOnly=!!_pbOnly;
+if(_pbOnly){
+ au.innerHTML='<div id="xPiOnly" style="font-size:13px;color:#8fa0c8;line-height:1.5;margin:6px 0 0">Signing in works inside Pi Browser. Open Botzaar there to continue.</div><div class="ms" id="xAm" style="min-height:16px"></div>';
+ var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
+ t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with Pi.';
+ gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
+}else{
+var mode='in';
 au.innerHTML='<input id="xAe" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email or username"><input id="xAp" type="password" autocomplete="current-password" placeholder="Password"><button class="b y" id="xAgo">Sign in</button><div id="xAg" style="display:none;font-size:12px;color:#ff8a8a;text-align:left;line-height:1.35;margin:8px 0 0"></div><div class="lk"><a href="#" id="xAfg">Forgot password?</a><a href="#" id="xAmode">Create account with email</a></div><div class="or">or</div><button class="b w" id="xAg1">Sign in with Google</button><button class="b o" id="xAg2">Sign up with Google</button><div class="ms" id="xAm"></div><div class="ms" style="color:#6f7da3;font-size:11px">Sign in with your email. Your Boss username is chosen after you sign in. Your password is handled by the sign-in service. Botzaar never stores or sees it.</div>';
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
 t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
@@ -939,6 +948,7 @@ var _afg=$('xAfg');if(_afg)_afg.onclick=function(e){e.preventDefault();var em=E.
 function viaG(b){return function(){if(gBtn.disabled)return;window.__T(b,'Opening Google...');gBtn.click();setTimeout(function(){g1.textContent='Sign in with Google';g2.textContent='Sign up with Google';},4500);};}
 if(g1)g1.onclick=viaG(g1);if(g2)g2.onclick=viaG(g2);
 setInterval(function(){if(!g1||!g2||!gBtn)return;g1.disabled=g2.disabled=gBtn.disabled&&/Checking|Opening|No connection/.test(gBtn.textContent);if(/No connection/.test(gBtn.textContent))msg('Botzaar needs internet for the first sign-in. Connect and reload.','e');},400);
+}
 /* verify-email notice for email accounts, in Profile */
 var ph=$('xHead');
 if(ph){var vb=document.createElement('div');vb.id='xVer';vb.style.display='none';ph.parentNode.insertBefore(vb,ph.nextSibling);var cool=0;
@@ -3462,7 +3472,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  if(!pb)return;
  var s1=document.getElementById('gS1');if(!s1)return;
  var L=document.documentElement.getAttribute('lang')||'en';
- var PI={en:'Sign in with Pi, Google, or your email.',ar:'\u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644 \u0628\u0640Pi\u060c \u0623\u0648 \u0628\u0628\u0631\u064a\u062f\u0643.',it:'Accedi con Pi o con la tua email.',fr:'Connectez-vous avec Pi ou avec votre e-mail.',es:'Inicia sesi\u00f3n con Pi o con tu correo.',pt:'Entre com Pi ou com seu e-mail.',ru:'\u0412\u043e\u0439\u0434\u0438\u0442\u0435 \u0447\u0435\u0440\u0435\u0437 Pi \u0438\u043b\u0438 \u043f\u043e \u0441\u0432\u043e\u0435\u0439 \u043f\u043e\u0447\u0442\u0435.',hi:'Pi \u0938\u0947 \u0938\u093e\u0907\u0928 \u0907\u0928 \u0915\u0930\u0947\u0902, \u092f\u093e \u0905\u092a\u0928\u0947 \u0908\u092e\u0947\u0932 \u0938\u0947\u0964',zh:'\u4f7f\u7528 Pi \u767b\u5f55\uff0c\u6216\u4f7f\u7528\u4f60\u7684\u90ae\u7bb1\u767b\u5f55\u3002',ko:'Pi\ub85c \ub85c\uadf8\uc778\ud558\uac70\ub098 \uc774\uba54\uc77c\ub85c \ub85c\uadf8\uc778\ud558\uc138\uc694.'};
+ var PI={en:'Sign in with Pi.',ar:'\u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644 \u0628\u0640Pi\u060c \u0623\u0648 \u0628\u0628\u0631\u064a\u062f\u0643.',it:'Accedi con Pi o con la tua email.',fr:'Connectez-vous avec Pi ou avec votre e-mail.',es:'Inicia sesi\u00f3n con Pi o con tu correo.',pt:'Entre com Pi ou com seu e-mail.',ru:'\u0412\u043e\u0439\u0434\u0438\u0442\u0435 \u0447\u0435\u0440\u0435\u0437 Pi \u0438\u043b\u0438 \u043f\u043e \u0441\u0432\u043e\u0435\u0439 \u043f\u043e\u0447\u0442\u0435.',hi:'Pi \u0938\u0947 \u0938\u093e\u0907\u0928 \u0907\u0928 \u0915\u0930\u0947\u0902, \u092f\u093e \u0905\u092a\u0928\u0947 \u0908\u092e\u0947\u0932 \u0938\u0947\u0964',zh:'\u4f7f\u7528 Pi \u767b\u5f55\uff0c\u6216\u4f7f\u7528\u4f60\u7684\u90ae\u7bb1\u767b\u5f55\u3002',ko:'Pi\ub85c \ub85c\uadf8\uc778\ud558\uac70\ub098 \uc774\uba54\uc77c\ub85c \ub85c\uadf8\uc778\ud558\uc138\uc694.'};
  window.__bzPiLine=function(){var L2='';try{var _v=JSON.parse(localStorage.getItem('femo-lang-v1')||'""');if(_v)L2=String(_v);}catch(e){}if(!L2)L2=document.documentElement.getAttribute('lang')||'en';return '<b style="color:#fff">Step 1 of 6.</b> '+(PI[L2]||PI.en);};
  var t=null;
  [].forEach.call(s1.children,function(c){if(!t&&c.id!=='bzGLogo'&&/Step 1 of 6/i.test(c.textContent||''))t=c;});

@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Owner</title>
+<style>body{margin:0;background:#0b1020;color:#fff;font:15px -apple-system,system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}.c{width:100%;max-width:320px;padding:24px;text-align:center}button,a.b{display:block;width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:0;background:#fff;color:#111;font:inherit;font-weight:bold;margin-top:12px;text-decoration:none}#m{font-size:13px;color:#8fa0c8;margin-top:14px;min-height:18px}</style></head><body><div class="c"><h2>Owner sign-in</h2><div style="font-size:13px;color:#8fa0c8">Signs in with the Google account you already have.</div><button id="g">Sign in with Google</button><a class="b" id="o" href="./" style="display:none">Open Botzaar</a><div id="m"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+var m=document.getElementById('m');
+firebase.initializeApp({apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21"});
+var a=firebase.auth();
+a.onAuthStateChanged(function(u){if(u){m.textContent='Signed in as '+(u.email||u.uid)+'.';document.getElementById('o').style.display='block';document.getElementById('g').style.display='none';}});
+document.getElementById('g').onclick=function(){m.textContent='Opening Google...';var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});a.signInWithPopup(p).catch(function(e){m.textContent='Sign-in failed: '+(e.code||e.message)});};
+</script></body></html>
