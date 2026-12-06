@@ -3349,6 +3349,23 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   if(!pb){
    var btns=[].slice.call(document.querySelectorAll('button,a,div[role=button]'));
    btns.forEach(function(b){var t=(b.textContent||'').trim();if(/^continue with pi$/i.test(t)&&b.style.display!=='none'){b.style.display='none';}});
+  }else{
+   /* v596: exactly one Continue with Pi on the sign-in step. An older build left a second one on the
+      page, so two stacked buttons showed up. Keep the working one, put it directly under Sign in,
+      and let it carry the UI language. */
+   var mine=document.getElementById('xPiGo');
+   var seenMine=false;
+   [].slice.call(document.querySelectorAll('#xGate button,#xGate a,#xAu button,#xAu a,button,a,div[role=button]')).forEach(function(b){
+    var t=(b.textContent||'').trim();
+    if(!/^continue with pi$/i.test(t))return;
+    if(b===mine&&!seenMine){seenMine=true;return;}
+    b.style.display='none';b.setAttribute('data-bzdup','1');
+   });
+   if(mine){
+    try{if(window.__T)window.__T(mine,'Continue with Pi');}catch(e){}
+    var sg=document.getElementById('xAgo');
+    if(sg&&sg.parentNode&&sg.nextSibling!==mine){try{sg.parentNode.insertBefore(mine,sg.nextSibling);}catch(e){}}
+   }
   }
  }
  setInterval(tidy,1200);tidy();
