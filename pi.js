@@ -48,7 +48,7 @@ function dstr(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth
 var st=document.createElement('style');
 st.textContent='.pi-lock .pi-g{display:none!important}'+
 '.pi-hq .pi-g{display:none!important}'+
-'.pi-hq .sc>*:not(.top):not(#piClosed):not(#piHq){display:none!important}'+
+'.pi-hq .sc>*:not(.top):not(#piClosed):not(#piUnreach):not(#piHq){display:none!important}'+
 '#piClosed{background:#000;border:1px solid #2b3560;border-radius:16px;margin:12px 0 0;height:330px;display:flex;align-items:center;justify-content:center;color:#5fd0c4;font:700 34px/1 "Courier New",Courier,monospace;letter-spacing:9px;text-shadow:3px 0 0 #2b3560,-3px 0 0 #2b3560,0 3px 0 #2b3560,0 -3px 0 #2b3560}'+
 '.pi-hq #iaGen,.pi-hq #iaCopy{pointer-events:none;opacity:.35}'+
 '#piLoad{display:none;color:#8fa0c8;font-size:13px;text-align:center}.pi-load #piBlock{display:flex}.pi-load #piWall{display:none}.pi-load #piLoad{display:block}'+
@@ -267,7 +267,7 @@ var hqLock=HQPAY&&res&&!out&&!(S.active||paid);
 /* v610: a check that did not get through is its own state, not a paid lock. */
 var unk=!!S.unreach&&!!S.token&&!S.active&&!paid;
 document.body.classList.toggle('pi-unk',unk);
-document.body.classList.toggle('pi-hq',hqLock&&!unk);
+document.body.classList.toggle('pi-hq',hqLock);
 document.body.classList.toggle('pi-load',!HQPAY&&!res&&!out);
 /* V575: the lock has to block the office, not paint over it. A report that was open is closed, and a
    tap anywhere outside the block never reaches the office underneath. */
