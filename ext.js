@@ -151,12 +151,19 @@ function hydrateProj(){
  window.__bz.fb().then(function(FB){var F=FB.F;
   return F.getDocs(F.query(F.collection(FB.db,'publicProjects'),F.where('uid','==',u.uid),F.limit(50))).then(function(s){
    var a=[];s.forEach(function(d){var x=d.data()||{};a.push({id:d.id,name:x.title||'',link:x.link||'',desc:x.note||'',ts:x.ts||x.created||0,photo:x.photo||'',rc:x.rc||'',uid:x.uid||u.uid,handle:x.handle||''});});
-   if(!a.length)return;
+   try{window.__bzProjOk=1;window.__bzProjFail=0;}catch(e){}
+   if(!a.length){try{if(typeof paintProj==='function')paintProj();}catch(e){}return;}
    a.sort(function(p,q){return (q.ts||0)-(p.ts||0);});
    try{localStorage.setItem('femo-projects-v1',JSON.stringify(a));}catch(e){}
+   try{window.__bzProjFail=0;}catch(e){}
    try{if(typeof paintProj==='function')paintProj();}catch(e){}
   });
- }).catch(function(){});
+ }).catch(function(e){
+  /* v636: a read that fails must not look like an account with nothing in it. */
+  try{window.__bzProjFail=1;window.__bzProjOk=1;}catch(x){}
+  try{if(window.__bzReadFail)window.__bzReadFail(e);}catch(x){}
+  try{if(typeof paintProj==='function')paintProj();}catch(x){}
+ });
 }
 window.__bzHydrateProj=hydrateProj;
 var privMode=false;
@@ -201,9 +208,15 @@ function openDetail(i){var p=projs()[i];if(!p)return;var lg=p.photo?'<img src="'
  pd.style.display='block';pd.scrollTop=0;cmRender(pd.querySelector('.xcm'),i);}
 pd.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-d="back"]');if(b){pd.style.display='none';pd.innerHTML='';paintProj();return;}cmClick(e,pd.querySelector('.xcm'));});
 function paintProj(){var a=projs(),L=$('xPL');if(!L)return;
- if(!a.length&&!paintProj.__r){paintProj.__r=1;hydrateProj();}
- $('xN1').textContent=a.length;
- if(!a.length){L.innerHTML='<div class="xnote">No projects yet. Tap + to add one.</div>';return;}
+ /* v639: keep trying while the account has not answered, then say plainly that it did not answer. */
+ if(!a.length&&!window.__bzProjOk){
+  paintProj.__n=(paintProj.__n||0);
+  if(paintProj.__n<7){paintProj.__n++;setTimeout(function(){try{hydrateProj();}catch(e){}try{if(typeof paintProj==='function')paintProj();}catch(e){}},1200);}
+  else if(!window.__bzProjFail){window.__bzProjFail=1;}
+  hydrateProj();
+ }
+ $('xN1').textContent=a.length;var _q=$('xCp');if(_q)_q.textContent=String(a.length);
+ if(!a.length){L.innerHTML='<div class="xnote">'+(window.__bzProjFail?'Could not load your projects. They are saved on your account; this screen could not reach the server.':(window.__bzProjOk?'No projects yet. Tap + to add one.':'Loading your projects...'))+'</div>';return;}
  L.innerHTML=a.map(function(p,i){var lg=p.photo?'<img src="'+esc(p.photo)+'" alt="">':robot(p.name||p.id,42,p.rc);
   var d=new Date(p.ts||0).toLocaleDateString();var lk=p.link?'<div class="lk">'+esc(p.link)+'</div>':'';var oh=p.handle||rd('femo-handle-v1','')||'me';
   return '<div class="xc"><div class="r"><div class="lg">'+lg+'</div><div style="min-width:0;flex:1"><b class="n">'+esc(p.name)+'</b>'+lk+'<div class="dt">Created '+esc(d)+'</div><div class="ow">'+robot(oh,16)+'<span dir="ltr">'+esc(oh)+'</span></div></div>'+pvHtml(p,i)+'</div>'+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+
@@ -410,7 +423,7 @@ function lbl(){var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user(
  var L=J('femo-projects-v1',[]);if(!Array.isArray(L))L=[];var np=L.filter(function(p){return p&&p.pub;}).length,t;
  if(!u||!h||!cl)t='Private profile (only on this phone)';else if(hid)t='Hidden from Members';else t='Visible to signed-in members as '+h+(np?' \u00b7 '+np+' public project'+(np>1?'s':''):'');
  var e=$('xPvl');if(e&&e.textContent!==t)e.textContent=t;
- var c=window.__bzCnt||{},f=$('xCf'),r=$('xCr'),q=$('xCp');if(!window.__bzFolCnt&&window.__bzFwLoad){var _nw=Date.now();if(!lbl.__fk||_nw-lbl.__fk>30000){try{var _fu=window.__bz.user&&window.__bz.user();if(_fu){lbl.__fk=_nw;window.__bzFwLoad(function(){try{lbl();}catch(e){}});}}catch(e){}}}var fc=window.__bzFolCnt;if(f)f.textContent=fc?String(fc.following):'-';if(r)r.textContent=fc?String(fc.followers):'-';if(q)q.textContent=String(L.length);}
+ var c=window.__bzCnt||{},f=$('xCf'),r=$('xCr'),q=$('xCp');if(!window.__bzFolCnt&&window.__bzFwLoad){var _nw=Date.now();if(!lbl.__fk||_nw-lbl.__fk>30000){try{var _fu=window.__bz.user&&window.__bz.user();if(_fu){lbl.__fk=_nw;window.__bzFwLoad(function(){try{lbl();}catch(e){}});}}catch(e){}}}var fc=window.__bzFolCnt;if(f)f.textContent=fc?String(fc.following):'-';if(r)r.textContent=fc?String(fc.followers):'-';if(q)q.textContent=String(L.length);var _n1=$('xN1');if(_n1)_n1.textContent=String(L.length);}
 setInterval(function(){if(!document.hidden)lbl();},2000);lbl();
 })();
 
@@ -4630,7 +4643,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
      if(p2&&p2.photo&&blank(ls('femo-photo-v1')))lset('femo-photo-v1',String(p2.photo));
      if(p2&&p2.robotColour&&blank(ls('femo-robocol-v1')))lset('femo-robocol-v1',String(p2.robotColour));
      return a;
-    }).catch(function(){return a;});
+    }).catch(function(e){try{if(window.__bzReadFail)window.__bzReadFail(e);}catch(x){}return a;});
    }).then(function(a){
     KEYS.forEach(function(k){
      var v=a[k];if(blank(v))return;
@@ -4664,6 +4677,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var u=uid();if(!u)return;
   var done=false;try{done=localStorage.getItem('bz-onboard-done')===u;}catch(e){}
   if(!done&&window.__bzTok){try{localStorage.setItem('bz-onboard-done',u);}catch(e){}done=true;}
+  /* v636: a member who already has a claimed username has finished onboarding, on this device or another one,
+     so opening the app signed in lands on their own profile. */
+  if(!done){try{var _h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');var _st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed'){try{localStorage.setItem('bz-onboard-done',u);}catch(e2){}done=true;}}catch(e){}}
   if(!done)return;
   var g2=document.getElementById('gS2');if(g2&&g2.style.display!=='none')g2.style.display='none';
   var gt=document.getElementById('gate');if(gt&&gt.style.display!=='none')gt.style.display='none';
@@ -4707,4 +4723,20 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    try{if(FB.auth.currentUser&&manual())FB.A.signOut(FB.auth);}catch(e){}
   }).catch(function(){});}
   else if(n>80)clearInterval(t2);},250);
+}catch(e){}})();
+
+/* v636: when a read from the server fails, say so once, quietly, instead of letting every list look empty.
+   Nothing here writes to anyone's documents. */
+(function(){try{
+ var box=null,last=0,tmr=null;
+ window.__bzReadFail=function(){
+  var now=Date.now();if(now-last<25000)return;last=now;
+  if(!box){box=document.createElement('div');box.id='bzReadFail';
+   box.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:2147483550;padding:11px 14px;border-radius:14px;border:1px solid #46538a;background:rgba(18,24,42,.97);color:#dfe6f6;font:inherit;font-size:12.5px;line-height:1.45;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)';
+   box.textContent='Botzaar cannot reach the server right now. Your data is saved; some lists may look empty until it is back.';
+   document.body.appendChild(box);}
+  box.style.display='block';
+  try{clearTimeout(tmr);}catch(e){}
+  tmr=setTimeout(function(){try{box.style.display='none';}catch(e){}},11000);
+ };
 }catch(e){}})();
