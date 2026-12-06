@@ -453,13 +453,14 @@ function publish(cb){var u=user(),h=handle();if(rd(OUTK,'')==='1'||!u||!h||!Z.fb
   if(hasProj){var _pl=rd('femo-projects-v1',[]);if(Array.isArray(_pl)&&_pl.length)d.pc=_pl.length;}
   return F.setDoc(ref,d,{merge:true}).catch(function(e){if(!('pc' in d))throw e;delete d.pc;return F.setDoc(ref,d,{merge:true});}).catch(function(e){if(noFig)throw e;noFig=true;delete d.fig;delete d.photo;return F.setDoc(ref,d,{merge:true});});}).then(function(){pubBusy=false;wr(LK,sig());if(cb)cb(true);}).catch(function(){pubBusy=false;if(cb)cb(false);});});}
 window.__bzPublish=function(){if(!pubBusy)publish();};
-/* v593: the profile draws from this device, and when the device has nothing it takes the account's own
-   record first: photo, name, bio, frame colour and the project list. The bio has to go through the app's
-   own Save button, because the Profile tab repaints the bio box from a snapshot it took when the page
-   loaded, which would wipe a value written straight into storage. */
+/* v600: the profile draws from this device; when the device has nothing it takes the account's record.
+   The read goes to the server, not to a possibly empty local cache, it retries while the answer is
+   "no document", and it only stops trying after a document actually comes back. The record is kept in
+   memory so the avatar can paint from it even when storage is empty. */
 (function(){
  var done=false;
  function apply(x){
+  window.__bzRec=x;
   var ch=false;
   try{
    if(x.photo&&String(x.photo).indexOf('data:image/')===0&&!localStorage.getItem('femo-photo-v1')){localStorage.setItem('femo-photo-v1',String(x.photo));ch=true;}
@@ -473,21 +474,25 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
   try{(window.__bzHydrateProj||hydrateProj)();}catch(e){}
   return ch;
  }
- function seed(){
-  if(done)return false;
+ function tick(){
+  if(done)return;
   var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
-  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return false;
-  done=true;
-  window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){
-   var x=d&&d.exists&&d.exists()?d.data():null;if(!x)return;
-   apply(x);
-   setTimeout(function(){try{apply(x);}catch(e){}},4000);
+  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
+  window.__bz.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'publicProfiles',u.uid);
+   return (F.getDocFromServer?F.getDocFromServer(ref):F.getDoc(ref));
+  }).then(function(d){
+   if(d&&d.exists&&d.exists()){done=true;var x=d.data()||{};apply(x);setTimeout(function(){try{apply(x);}catch(e){}},4000);}
   }).catch(function(){});
-  return true;
  }
- var tries=0,iv=setInterval(function(){tries++;if(done||tries>20){clearInterval(iv);return;}seed();},1500);
- setTimeout(function(){try{seed();}catch(e){}},2500);
- document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&done){try{var u=window.__bz&&window.__bz.user&&window.__bz.user();if(u&&window.__bz&&window.__bz.fb){window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){var x=d&&d.exists&&d.exists()?d.data():null;if(x)apply(x);}).catch(function(){});}}catch(e){}}});
+ var iv=setInterval(tick,1800);tick();
+ document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState!=='visible')return;
+  var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
+  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
+  window.__bz.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'publicProfiles',u.uid);
+   return (F.getDocFromServer?F.getDocFromServer(ref):F.getDoc(ref));
+  }).then(function(d){if(d&&d.exists&&d.exists())apply(d.data()||{});}).catch(function(){});
+ });
 })();
 /* v319: a Link Pi button inside the account, so Pi can be attached while signed in. */
 (function(){try{
