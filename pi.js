@@ -28,12 +28,29 @@ var FBU=(function(){try{for(var i=0;i<localStorage.length;i++){var k=localStorag
 var FORCE=false;setTimeout(function(){FORCE=true;try{paint();}catch(e){}},10000);
 function resolved(){if(FORCE)return true;if(!T.known)return false;if(!PI)return true;return !!S.authDone&&(!S.token||!!S.statusDone);}
 var $=function(i){return document.getElementById(i);};
+/* v589: the card speaks the UI language. */
+function tr(s){try{var lg=(document.documentElement.getAttribute('lang')||'en').slice(0,2);var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[lg];if(d&&d[s])return d[s];}catch(e){}return s;}
+try{var _ar=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D.ar;
+if(_ar){
+ _ar['Subscription']='\u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643';
+ _ar['Not subscribed yet. 1 Pi for 30 days. Your profile and timeline stay free.']='\u0644\u0633\u0647 \u0645\u0634\u062a\u0631\u0643\u0634. 1 \u0628\u0627\u064a \u0644\u0645\u062f\u0629 30 \u064a\u0648\u0645. \u0627\u0644\u0628\u0631\u0648\u0641\u0627\u064a\u0644 \u0648\u0627\u0644\u062a\u0627\u064a\u0645 \u0644\u0627\u064a\u0646 \u0645\u062c\u0627\u0646\u064a\u064a\u0646.';
+ _ar['Subscribe with Pi. Paying happens inside Pi Browser.']='\u0627\u0634\u062a\u0631\u0643 \u0628\u0627\u0644\u0628\u0627\u064a. \u0627\u0644\u062f\u0641\u0639 \u0628\u064a\u062a\u0645 \u062c\u0648\u0647 Pi Browser.';
+ _ar['Subscribe to open the live office and connect your agent. 1 Pi for 30 days.']='\u0627\u0634\u062a\u0631\u0643 \u0639\u0634\u0627\u0646 \u062a\u0641\u062a\u062d \u0627\u0644\u0645\u0643\u062a\u0628 \u0648\u062a\u0648\u0635\u0644 \u0627\u0644\u0648\u0643\u064a\u0644 \u0628\u062a\u0627\u0639\u0643. 1 \u0628\u0627\u064a \u0644\u0645\u062f\u0629 30 \u064a\u0648\u0645.';
+ _ar['Subscribe, 1 Pi / 30 days']='\u0627\u0634\u062a\u0631\u0643\u060c 1 \u0628\u0627\u064a / 30 \u064a\u0648\u0645';
+ _ar['Active until']='\u0634\u063a\u0627\u0644 \u0644\u062d\u062f';
+ _ar['Active.']='\u0634\u063a\u0627\u0644.';
+ _ar['Active until the trial ends']='\u0634\u063a\u0627\u0644 \u0644\u062d\u062f \u0622\u062e\u0631 \u0627\u0644\u062a\u062c\u0631\u0628\u0629';
+}}catch(e){}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function dstr(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 
 /* ---- styles ---- */
 var st=document.createElement('style');
 st.textContent='.pi-lock .pi-g{display:none!important}'+
+'.pi-hq .pi-g{display:none!important}'+
+'.pi-hq .sc>*:not(.top):not(#piClosed):not(#piHq){display:none!important}'+
+'#piClosed{background:#000;border:1px solid #2b3560;border-radius:16px;margin:12px 0 0;height:330px;display:flex;align-items:center;justify-content:center;color:#5fd0c4;font:700 34px/1 "Courier New",Courier,monospace;letter-spacing:9px;text-shadow:3px 0 0 #2b3560,-3px 0 0 #2b3560,0 3px 0 #2b3560,0 -3px 0 #2b3560}'+
+'.pi-hq #iaGen,.pi-hq #gGen,.pi-hq #iaCopy{pointer-events:none;opacity:.35}'+
 '#piLoad{display:none;color:#8fa0c8;font-size:13px;text-align:center}.pi-load #piBlock{display:flex}.pi-load #piWall{display:none}.pi-load #piLoad{display:block}'+
 '.pi-lock #iaGen,.pi-lock #gGen,.pi-lock #iaCopy{pointer-events:none;opacity:.35}'+
 '#piBlock{position:fixed;inset:0;z-index:2147482500;background:#0b0e17;display:none;align-items:center;justify-content:center;padding:22px;overflow:auto}.pi-lock #piBlock{display:flex}#piBlock #piWall{margin:0;max-width:430px;width:100%}'+
@@ -79,7 +96,7 @@ return fetch(API+path,{method:method,headers:{'Content-Type':'application/json',
 }
 function lockGuard(){
  if(window.__bzLockGuard)return;window.__bzLockGuard=true;
- function locked(){try{return document.body.classList.contains('pi-lock')||document.body.classList.contains('pi-load');}catch(e){return false;}}
+ function locked(){try{return document.body.classList.contains('pi-lock')||document.body.classList.contains('pi-load')||document.body.classList.contains('pi-hq');}catch(e){return false;}}
  function inside(t){try{return !!(t&&t.closest&&t.closest('#piBlock'));}catch(e){return false;}}
  function swallow(e){
   if(!locked()||inside(e.target))return;
@@ -237,6 +254,10 @@ var paid=trialOn()||PAID>Date.now();
 var res=resolved(),out=(FBU===false);
 var lock=HQPAY?false:(res&&!out&&(PI?!(S.active||paid):!!(T.used&&!paid)));
 document.body.classList.toggle('pi-lock',lock);
+/* v584: the office itself stays shut until the member has paid, and the subscribe card on HQ is the
+   only thing to tap. No trial, no free entry. */
+var hqLock=HQPAY&&res&&!out&&!(S.active||paid);
+document.body.classList.toggle('pi-hq',hqLock);
 document.body.classList.toggle('pi-load',!HQPAY&&!res&&!out);
 /* V575: the lock has to block the office, not paint over it. A report that was open is closed, and a
    tap anywhere outside the block never reaches the office underneath. */
@@ -275,13 +296,19 @@ try{hqMount();}catch(e){}
 function hqMount(){
 if(!HQPAY)return;
 var d=document.getElementById('dash');if(!d)return;
+var sc=d.querySelector('.sc')||d;
 var box=document.getElementById('piHq');
 if(!box){
  box=document.createElement('div');box.id='piHq';
- box.style.cssText='margin:10px 12px 96px;padding:12px 14px;border-radius:14px;border:1px solid #2b3560;background:#131a2c;color:#dfe6f6;text-align:center';
- var f=d.firstElementChild;
- if(f&&f.nextSibling)d.insertBefore(box,f.nextSibling);else d.appendChild(box);
+ box.style.cssText='margin:10px 0 96px;padding:12px 14px;border-radius:14px;border:1px solid #2b3560;background:#131a2c;color:#dfe6f6;text-align:center';
+ sc.appendChild(box);
 }
+/* v585: unpaid members see a solid CLOSED panel where HQ would be. */
+var cl=document.getElementById('piClosed');
+if(document.body.classList.contains('pi-hq')){
+ if(!cl){cl=document.createElement('div');cl.id='piClosed';cl.textContent='CLOSED';sc.insertBefore(cl,box);}
+ cl.style.display='flex';
+}else if(cl){cl.style.display='none';}
 var paidNow=trialOn()||PAID>Date.now();
 var act=!!(S.active||paidNow);
 var line,btn='';
@@ -289,13 +316,13 @@ if(act){
  line='Active until <b>'+dstr(S.expires)+'</b>.';
 }else if(!PI){
  line='Subscribe with Pi. Paying happens inside Pi Browser.';
- btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #3a4670;background:#1b2340;color:#8fa0c8;font:inherit;font-size:13px;font-weight:bold" disabled>Subscribe, 1 Pi / 30 days</button>';
+ btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #3a4670;background:#1b2340;color:#8fa0c8;font:inherit;font-size:13px;font-weight:bold" disabled>'+tr('Subscribe, 1 Pi / 30 days')+'</button>';
 }else if(!S.token){
  line='Subscribe to open the live office and connect your agent. 1 Pi for 30 days.';
- btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">Subscribe, 1 Pi / 30 days</button>';
+ btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">'+tr('Subscribe, 1 Pi / 30 days')+'</button>';
 }else{
  line='Not subscribed yet. 1 Pi for 30 days. Your profile and timeline stay free.';
- btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">Subscribe, 1 Pi / 30 days</button>';
+ btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">'+tr('Subscribe, 1 Pi / 30 days')+'</button>';
 }
 box.innerHTML='<b style="display:block;font-size:13px;margin-bottom:3px">Subscription</b><div style="font-size:12px;color:#c7d2ee;line-height:1.5">'+line+'</div>'+btn+(S.msg?'<div style="font-size:12px;color:#ff8a8a;margin-top:8px">'+esc(S.msg)+'</div>':'');
 var b=document.getElementById('piHqBtn');

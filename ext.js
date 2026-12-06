@@ -378,7 +378,20 @@ function tx(i){var e=$(i);return e?String(e.textContent||'').replace(/\s+/g,' ')
 function sync(){try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}var nm=tx('ppNick')||'Boss',ln=tx('ppSub'),ac=tx('ppAcct');if(!ln||ln==='CEO')ln=ac&&ac!=='Not signed in'?ac:'';
  var bio=($('ppBio')&&$('ppBio').value.trim())||tx('ppAbout');
  var a=$('xNm'),b=$('xLn'),c=$('xBio');var pnm='';try{pnm=String(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name||'').trim();}catch(e){}var hd='';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}var n2='<span class="nmx" style="position:relative;display:inline-block;font-family:Inter,system-ui,-apple-system,\'Segoe UI\',Roboto,Arial,sans-serif;letter-spacing:0;font-size:28px;font-weight:800;direction:ltr;unicode-bidi:isolate">'+(pnm?esc(pnm):(hd?esc(String(hd).toUpperCase()):esc(nm)))+(function(){var bg=(window.__bzCeo?window.__bzCeo(hd):'');return bg?'<span class="bdgx">'+bg+'</span>':'';})()+'</span>';if(a.innerHTML!==n2)a.innerHTML=n2;var l2=String(nm||ln||'').replace(/\s*[\u00b7|]\s*[^\s@]+@[^\s@]+/g,'').replace(/[^\s@]+@[^\s@]+/g,'').trim();if(!l2||l2==='Not signed in')l2='';if(pnm&&hd)l2='@'+hd;if(b.textContent!==l2)b.textContent=l2;b.setAttribute('dir','ltr');var sb=$('xSetNm');if(!sb){sb=document.createElement('button');sb.type='button';sb.id='xSetNm';sb.textContent='Set Botzaar name';sb.style.cssText='display:none;margin:8px auto 0;padding:9px 16px;border-radius:12px;border:1px solid #5fd0c4;background:transparent;color:#5fd0c4;font:inherit;font-size:13px;font-weight:bold;touch-action:manipulation';b.parentNode.insertBefore(sb,b.nextSibling);sb.onclick=function(){var ask=window.__bzPrompt;var go=function(v){v=String(v||'').replace(/[<>&"]/g,'').trim().slice(0,20);if(v.length<2)return;try{window.__bzApplyName(v);}catch(e){}try{sync();}catch(e){}};if(ask)ask('Your Botzaar name (2 to 20 characters):','',go);else{var v=window.prompt('Your Botzaar name (2 to 20 characters):','');if(v)go(v);}};}
-try{var oo=(parseInt(getComputedStyle(b).order,10)||0)+1;if(sb.style.order!==String(oo))sb.style.order=String(oo);}catch(e){}var shw=(hd&&!pnm)?'block':'none';if(sb.style.display!==shw)sb.style.display=shw;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
+try{var oo=(parseInt(getComputedStyle(b).order,10)||0)+1;if(sb.style.order!==String(oo))sb.style.order=String(oo);}catch(e){}
+/* v585: the prompt must not appear for a member who already has a name on the account. It used to look
+   only at this device's local storage, so a member who set the name on another phone was asked again. */
+if(!pnm&&sync.__anm){pnm=sync.__anm;try{var _o=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');if(!_o.name){_o.name=pnm;localStorage.setItem('femo-profile-v1',JSON.stringify(_o));}}catch(e){}}
+var shw=(hd&&!pnm)?'block':'none';if(sb.style.display!==shw)sb.style.display=shw;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
+sync.__anm='';
+(function pullName(){
+ var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
+ if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
+ window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){
+  var x=d&&d.exists&&d.exists()?d.data():null;var nm=x&&x.name?String(x.name).trim():'';
+  if(nm){sync.__anm=nm;try{sync();}catch(e){}}
+ }).catch(function(){});
+})();
 setInterval(function(){if(!document.hidden)sync();},1500);sync();
 function J(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function lbl(){var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}var h=J('femo-handle-v1',''),cl=J('femo-handle-st-v1','')==='claimed',hid=localStorage.getItem('femo-hidden-v1')==='1';
@@ -420,11 +433,38 @@ function publish(cb){var u=user(),h=handle();if(rd(OUTK,'')==='1'||!u||!h||!Z.fb
  if(!hasProf&&!hasProj){pubBusy=false;if(cb)cb(false);return;}
  tiny(function(ph){
  Z.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'publicProfiles',u.uid);var d={handle:h,uid:u.uid,ts:Date.now()};if(!noFig){d.fig=figNow();if(ph)d.photo=ph;}
-  if(hasProf){d.name=(($('ppName')&&$('ppName').value.trim())||'').slice(0,20);d.bio=(($('ppBio')&&$('ppBio').value.trim())||'').slice(0,80);}
+  /* v587: never send a blank over a value. An empty field here means this device has nothing, not that
+     the member wants it cleared. */
+  if(hasProf){var _n=(($('ppName')&&$('ppName').value.trim())||'').slice(0,20);if(_n)d.name=_n;
+   var _b=(($('ppBio')&&$('ppBio').value.trim())||'').slice(0,80);if(_b)d.bio=_b;}
   d.pub=on?1:0;var _rc=rd('femo-robocol-v1','')||'';if(/^#[0-9A-Fa-f]{6}$/.test(_rc))d.robotColour=_rc;
-  if(hasProj){var _pl=rd('femo-projects-v1',[]);if(Array.isArray(_pl))d.pc=_pl.length;}
+  if(hasProj){var _pl=rd('femo-projects-v1',[]);if(Array.isArray(_pl)&&_pl.length)d.pc=_pl.length;}
   return F.setDoc(ref,d,{merge:true}).catch(function(e){if(!('pc' in d))throw e;delete d.pc;return F.setDoc(ref,d,{merge:true});}).catch(function(e){if(noFig)throw e;noFig=true;delete d.fig;delete d.photo;return F.setDoc(ref,d,{merge:true});});}).then(function(){pubBusy=false;wr(LK,sig());if(cb)cb(true);}).catch(function(){pubBusy=false;if(cb)cb(false);});});}
 window.__bzPublish=function(){if(!pubBusy)publish();};
+/* v587: the profile draws from this device. When the device has nothing, take the account's own record
+   first so a second phone shows the member's photo, name and bio instead of an empty profile. */
+(function(){
+ var done=false;
+ function seed(){
+  if(done)return;done=true;
+  var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
+  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
+  window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){
+   var x=d&&d.exists&&d.exists()?d.data():null;if(!x)return;
+   var ch=false;
+   try{
+    if(x.photo&&String(x.photo).indexOf('data:image/')===0&&!localStorage.getItem('femo-photo-v1')){localStorage.setItem('femo-photo-v1',String(x.photo));ch=true;}
+    var pf={};try{pf=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{};}catch(e){}
+    if(x.name&&!String(pf.name||'').trim()){pf.name=String(x.name).slice(0,20);localStorage.setItem('femo-profile-v1',JSON.stringify(pf));ch=true;}
+    var ex={};try{ex=JSON.parse(localStorage.getItem('femo-profile-extra')||'{}')||{};}catch(e){}
+    if(x.bio&&!String(ex.bio||'').trim()){ex.bio=String(x.bio).slice(0,80);localStorage.setItem('femo-profile-extra',JSON.stringify(ex));ch=true;}
+    if(x.robotColour&&!localStorage.getItem('femo-robocol-v1')){localStorage.setItem('femo-robocol-v1',String(x.robotColour));ch=true;}
+   }catch(e){}
+   if(ch){try{if(window.__bzShowPhoto)window.__bzShowPhoto();}catch(e){}try{window.__bzPublish&&0;}catch(e){}}
+  }).catch(function(){});
+ }
+ setTimeout(seed,2500);
+})();
 /* v319: a Link Pi button inside the account, so Pi can be attached while signed in. */
 (function(){try{
  var Z=window.__bz;if(!Z)return;
@@ -4166,9 +4206,14 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   Z.fb().then(function(FB){
    return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(d){
     if(d&&d.exists&&d.exists())return;
-    try{sessionStorage.setItem('bz-removed','1');}catch(e){}
-    return FB.auth.signOut().then(function(){
-     try{location.replace(location.pathname+'?removed=1');}catch(e){}
+    /* v587: no profile record alone is not proof of removal. Accounts that never finished onboarding
+       have no profile and were being signed out as "removed" ten minutes in. Both records must be gone. */
+    return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid)).then(function(ud){
+     if(ud&&ud.exists&&ud.exists()){done=false;return;}
+     try{sessionStorage.setItem('bz-removed','1');}catch(e){}
+     return FB.auth.signOut().then(function(){
+      try{location.replace(location.pathname+'?removed=1');}catch(e){}
+     });
     });
    });
   }).catch(function(){done=false;});
