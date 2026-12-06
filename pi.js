@@ -261,13 +261,14 @@ tag();
    ended locks the office, so a paying member reading in Safari is never shut out on an unverifiable state. */
 var paid=trialOn()||PAID>Date.now();
 var res=resolved(),out=(FBU===false);
-var lock=HQPAY?false:(res&&!out&&(PI?!(S.active||paid):!!(T.used&&!paid)));
+var lock=(HQPAY||!PI)?false:(res&&!out&&!(S.active||paid));
 document.body.classList.toggle('pi-lock',lock);
 /* v584: the office itself stays shut until the member has paid, and the subscribe card on HQ is the
    only thing to tap. No trial, no free entry. */
-var hqLock=HQPAY&&res&&!out&&!(S.active||paid);
+/* v620: the closed office and the subscription are for Pi Browser only. Everywhere else the office is open, with no card and no payment. */
+var hqLock=PI&&HQPAY&&res&&!out&&!(S.active||paid);
 /* v610: a check that did not get through is its own state, not a paid lock. */
-var unk=!!S.unreach&&!!S.token&&!S.active&&!paid;
+var unk=PI&&!!S.unreach&&!!S.token&&!S.active&&!paid;
 document.body.classList.toggle('pi-unk',unk);
 document.body.classList.toggle('pi-hq',hqLock);
 document.body.classList.toggle('pi-load',!HQPAY&&!res&&!out);
@@ -309,6 +310,7 @@ try{hqMount();}catch(e){}
 /* ---- the subscription card on the HQ page ---- */
 function hqMount(){
 if(!HQPAY)return;
+if(!PI){['piHq','piClosed','piUnreach'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display='none';});return;}
 var d=document.getElementById('dash');if(!d)return;
 var sc=d.querySelector('.sc')||d;
 var box=document.getElementById('piHq');
