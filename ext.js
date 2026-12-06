@@ -4517,13 +4517,19 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   try{sessionStorage.setItem(CHK,'1');}catch(e){}
   var box=s2();
   if(box){box.classList.remove('xp');box.classList.add('xq');}
+  /* v606: the gate's own tick() puts the .xp class back within a second, because the chosen flag it
+     reads lives inside its closure. These styles carry !important so the consent step stays visible
+     even after that repaint. */
   try{
-   var pl=document.getElementById('xPl'),cons=document.getElementById('gCons'),pn=document.getElementById('xPn'),chg=document.getElementById('xCh');
-   if(pl)pl.style.display='block';
-   if(cons)cons.style.display='block';
-   if(pn)pn.style.display='block';
-   if(chg)chg.style.display='block';
-   if(!cons)say('The consent step did not load. Reload the page and try again.');
+   var as=document.getElementById('xAs');
+   if(as)as.style.setProperty('display','none','important');
+   ['xPl','gCons','xPn','xCh'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.style.setProperty('display','block','important');
+   });
+   var cons0=document.getElementById('gCons');
+   if(!cons0)say('The consent step did not load. Reload the page and try again.');
+   else window.scrollTo(0,0);
   }catch(e){}
  },true);
 }catch(e){}})();
