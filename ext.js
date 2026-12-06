@@ -829,7 +829,16 @@ window.__bzPiOnly=!!_pbOnly;
 {
 var mode='in';
 au.innerHTML='<input id="xAe" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email or username"><input id="xAp" type="password" autocomplete="current-password" placeholder="Password"><button class="b y" id="xAgo">Sign in</button><div id="xAg" style="display:none;font-size:12px;color:#ff8a8a;text-align:left;line-height:1.35;margin:8px 0 0"></div><div class="lk"><a href="#" id="xAfg">Forgot password?</a><a href="#" id="xAmode">Create account with email</a></div><div class="or">or</div><button class="b w" id="xAg1">Sign in with Google</button><button class="b o" id="xAg2">Sign up with Google</button><div class="ms" id="xAm"></div><div class="ms" style="color:#6f7da3;font-size:11px">Sign in with your email. Your Boss username is chosen after you sign in. Your password is handled by the sign-in service. Botzaar never stores or sees it.</div>';
-if(_pbOnly){['xAg1','xAg2'].forEach(function(i){var x=au.querySelector('#'+i);if(x&&x.parentNode)x.parentNode.removeChild(x);});var _or=au.querySelector('.or');if(_or&&_or.parentNode)_or.parentNode.removeChild(_or);}
+if(_pbOnly){['xAg1','xAg2'].forEach(function(i){var x=au.querySelector('#'+i);if(x&&x.parentNode)x.parentNode.removeChild(x);});var _or=au.querySelector('.or');if(_or&&_or.parentNode)_or.parentNode.removeChild(_or);
+ /* v625: inside Pi Browser the password form is folded away. Pi is the door; the password is the fallback
+    for a member who set one. Nobody is shown a box that cannot work for a Google account. */
+ var _fold=['xAe','xAp','xAgo','xAfg','xAmode'],_fOpen=false;
+ var _ft=document.createElement('a');_ft.href='#';_ft.id='xPwTog';_ft.style.cssText='display:block;margin:12px 0 2px;font-size:12.5px;color:#8fa0c8;text-align:center;text-decoration:underline';
+ function _foldSet(on){_fOpen=on;_fold.forEach(function(i){var e=au.querySelector('#'+i);if(e)e.style.display=on?'':'none';});
+  var h=au.querySelector('#xApiHint');if(h)h.style.display=on?'':'none';
+  _ft.textContent=on?'Hide password sign in':'I already have a Botzaar password';}
+ _ft.onclick=function(e){e.preventDefault();_foldSet(!_fOpen);};
+ _foldSet(false);au.appendChild(_ft);}
  var _nh=document.createElement('div');_nh.id='xApiHint';_nh.style.cssText='font-size:11.5px;color:#8fa0c8;text-align:left;line-height:1.45;margin:8px 0 0';_nh.textContent='Created your account with Google? Open botzaar.github.io in Safari, sign in with Google, open Settings and set a password. Then come back here and sign in with your email and that password.';var _sgb=au.querySelector('#xAgo');if(_sgb&&_sgb.parentNode)_sgb.parentNode.insertBefore(_nh,_sgb.nextSibling);else au.appendChild(_nh);
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
 t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
@@ -938,7 +947,16 @@ go.onclick=function(){var em=E.value.trim(),pw=P.value;fclear();if(!em){fmsg('e'
   return p.then(function(){P.value='';msg(mode==='up'?'Account created. We sent a verification link to your email.':'','k');go.disabled=false;});
  }).catch(function(e){go.disabled=false;var _c=(e&&e.code)||'';fclear();msg('');
   if(/invalid-email|email-already-in-use/.test(_c)){fmsg('e',err(e));}
-  else if(/missing-password|weak-password|wrong-password|invalid-credential|user-not-found/.test(_c)){fmsg('p',err(e));}
+  else if(/missing-password|weak-password|wrong-password|invalid-credential|user-not-found/.test(_c)){
+   /* v625: a Google account has no password. Say that, and say the way in, instead of "wrong password". */
+   var _triedGoogle=false;try{if(window.__bzPiOnly&&_isEm&&/invalid-credential|wrong-password|user-not-found/.test(_c))_triedGoogle=true;}catch(_tg){}
+   if(_triedGoogle){fmsg('p',err(e));
+    try{FB.A.fetchSignInMethodsForEmail(FB.auth,em).then(function(_ms){
+     if(_ms&&_ms.length&&_ms.indexOf('password')<0&&_ms.indexOf('google.com')>=0){
+      var _ar=(document.documentElement.getAttribute('lang')||'').slice(0,2)==='ar';
+      fmsg('p',_ar?'الحساب ده معمول بـ Google، فمفيش له كلمة سر. افتح botzaar.github.io في Safari أو Chrome، ادخل بـ Google، وحدد كلمة سر من Settings. بعد كده افتح Botzaar جوه Pi Browser، ادخل بإيميلك وكلمة السر، واضغط Link Pi في Settings. بعد كده Continue with Pi هيفتح لك الحساب ده.':'This account was made with Google, so it has no password yet. Open botzaar.github.io in Safari or Chrome, sign in with Google, and set a password in Settings. Then open Botzaar inside Pi Browser, sign in with your email and that password, and tap Link Pi in Settings. After that, Continue with Pi opens this account.');
+     }}).catch(function(){});}catch(_fg){}
+   }else{fmsg('p',err(e));}}
   else{gmsg(err(e));}});};
 var _afg=$('xAfg');if(_afg)_afg.onclick=function(e){e.preventDefault();var em=E.value.trim();if(!em){msg('Type your email above, then tap Forgot password.','e');return;}
  Z.fb().then(function(FB){return FB.A.sendPasswordResetEmail(FB.auth,em);}).then(function(){msg('If that email has an account, a reset link is on its way. Check your inbox and spam.','k');}).catch(function(e){var c=e&&e.code||'';msg(c==='auth/invalid-email'?'That email does not look right.':c==='auth/operation-not-allowed'?'Email sign-in is not turned on yet. Use Google for now.':'If that email has an account, a reset link is on its way. Check your inbox and spam.',c==='auth/invalid-email'||c==='auth/operation-not-allowed'?'e':'k');});};
@@ -2845,24 +2863,47 @@ function pwBox(){
  var b=document.getElementById('bzPwBox');if(!b)return;b.style.display=b.style.display==='none'?'block':'none';
 }
 function setPw(){
- var i=document.getElementById('bzPwIn'),u=U();
- if(!u){M('Sign in first.',1);return;}
+ var i=document.getElementById('bzPwIn');
  var pw=i?i.value:'';
  if(!pw||pw.length<6){M('Password must be at least 6 characters.',1);return;}
- var em=u.email||'';
- if(!em){M('This account has no email on it.',1);return;}
  M('Saving password...');
- br().then(function(FB){var A=FB.A;return A.linkWithCredential(u,A.EmailAuthProvider.credential(em,pw)).then(function(){
-  M('Password set. You can sign in with email and password now.');if(i)i.value='';
- }).catch(function(e){
-  var c=e&&e.code||'';
-  if(c==='auth/provider-already-linked'||c==='auth/email-already-in-use'||c==='auth/credential-already-in-use'){
-   return A.updatePassword(u,pw).then(function(){M('Password updated. You can sign in with email and password now.');if(i)i.value='';})
-    .catch(function(e2){var c2=e2&&e2.code||'';M(c2==='auth/requires-recent-login'?'Sign out and sign in again, then set the password.':'Could not set the password ('+c2+').',1);});
+ br().then(function(FB){
+  var A=FB.A,u=FB.auth&&FB.auth.currentUser;
+  if(!u){M('This device lost the session. Reload the page, then set the password again.',1);return;}
+  var em=u.email||'';
+  if(!em){M('This account has no email on it, so it cannot have a password. Use Continue with Pi instead.',1);return;}
+  function done(t){M(t,0);if(i)i.value='';}
+  function trySet(){return A.linkWithCredential(u,A.EmailAuthProvider.credential(em,pw)).then(function(){done('Password set. You can sign in with email and password now.');})
+   .catch(function(e){var c=e&&e.code||'';
+    if(c==='auth/provider-already-linked'||c==='auth/email-already-in-use'||c==='auth/credential-already-in-use'){
+     return A.updatePassword(u,pw).then(function(){done('Password updated. You can sign in with email and password now.');});}
+    throw e;});}
+  /* v625: a security check is not a sign-out. Confirm who it is, then save the password without leaving the screen. */
+  function reauth(){
+   var provs=[];try{(u.providerData||[]).forEach(function(pp){provs.push(pp.providerId);});}catch(e){}
+   if(provs.indexOf('google.com')>=0){
+    M('Confirming it is you with Google...');
+    return A.signInWithPopup(u,new A.GoogleAuthProvider()).then(function(){return trySet();});
+   }
+   var box=document.getElementById('bzPwCur');
+   if(!box){box=document.createElement('div');box.id='bzPwCur';box.style.cssText='padding:6px 0 10px';
+    box.innerHTML='<div style="font-size:11.5px;color:#8fa0c8;line-height:1.45;margin:0 0 6px">Type your current password once to confirm it is you, then tap Save again.</div><input id="bzPwCurIn" type="password" autocomplete="current-password" placeholder="Current password" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2b3560;background:#10141f;color:#fff;font-size:15px">';
+    var host=document.getElementById('bzPwBox');if(host&&host.parentNode)host.parentNode.insertBefore(box,host.nextSibling);}
+   box.style.display='block';
+   var cur=document.getElementById('bzPwCurIn');
+   if(!cur||!cur.value){M('One security step: type your current password in the box below, then tap Save again.',1);return Promise.resolve();}
+   return u.reauthenticateWithCredential(A.EmailAuthProvider.credential(em,cur.value)).then(function(){box.style.display='none';return trySet();});
   }
-  M(c==='auth/requires-recent-login'?'Sign out and sign in again, then set the password.':('Could not set the password ('+(c||'error')+').'),1);
- });
- }).catch(function(){M('Could not set the password (no connection).',1);});
+  return trySet().catch(function(e){
+   var c=e&&e.code||'';
+   if(c==='auth/requires-recent-login'){return reauth().catch(function(e2){var c2=e2&&e2.code||'';
+     if(c2==='auth/requires-recent-login'){M('This sign-in is too old to change a password. Sign out, sign in again, then set it.',1);return;}
+     if(/popup-closed|cancelled|canceled/.test(c2)){M('The Google check was closed before it finished. Nothing was changed. Tap Save to try again.',1);return;}
+     M('Could not confirm it is you ('+(c2||'error')+'). Nothing was changed.',1);});}
+   if(c==='auth/weak-password'){M('Password must be at least 6 characters.',1);return;}
+   M('Could not set the password ('+(c||'error')+'). Nothing was changed.',1);
+  });
+ }).catch(function(){M('Could not reach the server. Check your connection and try again.',1);});
 }
 function build(){
  if(document.getElementById('bzPiSec'))return;
