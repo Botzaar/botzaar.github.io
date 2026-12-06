@@ -377,10 +377,10 @@ var e=$('xAe');if(!e||e.__pi||!e.parentNode)return;
 var go=$('xAgo');if(!go)return;
 e.__pi=1;
 var c=e.parentNode;
-var b=document.createElement('button');b.className='piBtn';b.id='piGo';b.type='button';b.textContent='Continue with Pi';b.style.cssText='margin:10px 0 6px';
-var m=document.createElement('div');m.id='piGm';m.style.cssText='font-size:12px;color:#c7d2ee;line-height:1.45;margin:0 0 10px;min-height:2px';
-b.onclick=function(){if(b.disabled)return;b.disabled=true;piLogin(function(t,er){m.textContent=t;m.style.color=er?'#ff8a8a':'#c7d2ee';if(t==='' || er)b.disabled=false;}).then(function(){b.disabled=false;});};
-if(go.nextSibling){c.insertBefore(m,go.nextSibling);c.insertBefore(b,m);}else{c.appendChild(b);c.appendChild(m);}
+/* v608: this file used to build its own "Continue with Pi" button under Sign in, and the sign-in step
+   built a second one further down. Two buttons with one label, and the purple one here was the wrong
+   one. The step's own button (id xPiGo, in ext.js) is the only one now; nothing is created here. */
+
 /* keep the Google buttons on the sign-in screen: members whose account was made with Google need them */
 }
 setInterval(mountGate,1200);
