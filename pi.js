@@ -375,6 +375,14 @@ return fetch(API+'/auth/pi',{method:'POST',headers:{'Content-Type':'application/
        function(){clearTimeout(t);throw new Error('unreachable');});
 }
 function piLogin(set){
+/* v624: before anything else, find out whether this Pi account is already linked to a Botzaar account.
+   The link is stored under the Pi id, so Continue with Pi can find the account it belongs to instead of
+   minting an empty one with a pi-...@pi.botzaar.invalid address. */
+window.__bzPiLink=null;
+var _look=window.__bz.fb?window.__bz.fb().then(function(FB){var F=FB.F;var pid=String((S.user&&S.user.uid)||'');if(!pid)return null;
+ return F.getDoc(F.doc(FB.db,'piLinks',pid)).then(function(d){if(d&&d.exists&&d.exists())window.__bzPiLink=d.data();return null;}).catch(function(){return null;});
+}).catch(function(){return null;}):Promise.resolve(null);
+
 if(!PI){set('This browser has no Pi. Open Botzaar inside Pi Browser to use Continue with Pi, or sign in above.',1,'Continue with Pi');return Promise.resolve();}
 var _pd=false,_dead=false;
 set('Signing in with Pi...',false,'Signing in with Pi...');
@@ -384,7 +392,7 @@ var _pt=setTimeout(function(){
  var _b=document.getElementById('piGo');if(_b)_b.disabled=false;
 },12000);
 function _fin(){_pd=true;_dead=true;try{clearTimeout(_pt);}catch(e){}}
-var go=S.token?Promise.resolve():auth();
+var go=_look.then(function(){return S.token?Promise.resolve():auth();});
 return go.then(function(){
 if(_dead)throw new Error('stale');
 if(!S.token)throw new Error('noauth');
@@ -416,14 +424,27 @@ if(real&&A.EmailAuthProvider&&(window.__bzLinkCred||cur.linkWithCredential)){
   S.msg='Could not link Pi to this account. Nothing was changed.';throw new Error('link');
  });
 }
+/* v624: a Pi account that is already linked belongs to an existing account. Do not mint a second one. */
+var _lk=window.__bzPiLink;
+if(_lk&&_lk.uid&&(!cur||!real)){S.msg='This Pi account is already linked to @'+String(_lk.handle||_lk.uid)+'. Sign in with your email and password first, then tap Continue with Pi to use it here.';throw new Error('linkedelsewhere');}
 return A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e){
 var c=e&&e.code||'';
 if(/invalid-credential|user-not-found|wrong-password/.test(c))return A.createUserWithEmailAndPassword(FB.auth,j.email,j.password);
 throw e;});});
 }).then(function(){try{localStorage.setItem('femo-pi-v1','1');}catch(e2){}
+ /* v623: a Pi sign-in must not skip the consent step. The stored consent is dropped and the gate goes
+    to step 3, so a member who signs in with Pi still sees what the connection sends and allows it. */
+ try{if(window.__bzGoStep3&&document.getElementById('gS2'))window.__bzGoStep3();}catch(e4){}
  try{return window.__bz.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;if(!u)return;
   var pu=String((S.user&&S.user.uid)||''),pn=String((S.user&&S.user.username)||'');
+  /* v624: the Pi marker also goes on the member's own record, which is always writable, so the admin
+     list can name a Pi member even before they pick a username. */
+  try{F.setDoc(F.doc(FB.db,'users',u.uid),{piUid:pu,piUser:pn,piAt:Date.now()},{merge:true}).catch(function(){});}catch(e8){}
   return F.setDoc(F.doc(FB.db,'publicProfiles',u.uid),{pi:1,piUid:pu,piUser:pn},{merge:true}).catch(function(){});});}catch(e3){}
+ /* v624: record the link under the Pi id, so Continue with Pi finds this account next time instead of making a new one. */
+ try{window.__bz.fb().then(function(FB){var F=FB.F,u2=FB.auth.currentUser;var pid=String((S.user&&S.user.uid)||'');if(!pid||!u2)return;
+  var hd='';try{hd=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')).replace(/^@/,'');}catch(e6){}
+  return F.setDoc(F.doc(FB.db,'piLinks',pid),{uid:String(u2.uid),handle:hd,piUid:pid,piUser:String((S.user&&S.user.username)||''),ts:Date.now()},{merge:true});}).catch(function(){});}catch(e7){}
 }).then(function(){_fin();set('',false,'Continue with Pi');}).catch(function(e){
  var m=String((e&&e.message)||'');
  if(m==='stale')return;
@@ -435,7 +456,8 @@ throw e;});});
  else if(m==='notoken')t='Pi did not return a login token. Tap Continue with Pi to try again.';
  else if(m==='unreachable')t="Could not reach Botzaar's server. Check your connection and tap Continue with Pi again.";
  else if(/^refused/.test(m))t="Botzaar's server refused the Pi sign-in ("+m.slice(8)+"). It is not switched on yet, so nothing was changed.";
- else if(m==='nologin'||m==='pi')t='The server answered but sent no login. Pi sign-in is not switched on yet.';
+ else if(m==='linkedelsewhere')t=S.msg;
+else if(m==='nologin'||m==='pi')t='The server answered but sent no login. Pi sign-in is not switched on yet.';
  else if(S.msg)t=S.msg;
  set(t,1,'Try again');
 });

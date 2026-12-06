@@ -40,6 +40,7 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #1d2440;vertical-a
 th{font-size:10.5px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;letter-spacing:.04em}
 .tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;white-space:nowrap}
 .tag.pi{background:#12281f;color:#5df2a0;border:1px solid #1f5a3f}
+.tag.new{background:#3a2a00;color:#ffd166;border:1px solid #7a5c14}
 .tag.no{background:#161c2e;color:#8fa0c8;border:1px solid #232c44}
 .pay{display:inline-block;margin-left:5px;color:#3ddc84;font-size:10.5px;line-height:1;font-weight:800;vertical-align:1px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#ff5d6c;box-shadow:0 0 0 1px rgba(255,93,108,.35)}
@@ -361,14 +362,83 @@ th{font-size:10px;letter-spacing:.06em}
     }catch(e){}
   }
 
+  var LIVE={on:false,seen:{},marked:false};
+  /* v624: the list and the counters subscribe to the data instead of waiting for a Reload tap. */
+  function liveStart(){
+    if(LIVE.on)return;LIVE.on=true;
+    try{
+      db.collection('publicProfiles').onSnapshot(function(sn){
+        var profs=[];sn.forEach(function(d){var x=d.data()||{};x.__id=d.id;profs.push(x)});
+        state.profsErr=false;state.profs=profs;paint();
+      },function(){});
+      db.collection('users').onSnapshot(function(sn){
+        var emails={},meta={};
+        sn.forEach(function(d){var x=d.data()||{};var e=cleanEmail(x.email||(x.data&&x.data['femo-email-v1']));
+          if(e)emails[d.id]=e;
+          meta[d.id]={email:e,piUid:x.piUid?String(x.piUid):'',piUser:x.piUser?String(x.piUser):'',lastSeen:Number(x.lastSeen||0)};});
+        state.emails=emails;state.meta=meta;
+        var rows=document.querySelectorAll('#rows tr[data-uid]');
+        for(var i=0;i<rows.length;i++)rows[i].setAttribute('data-ls',String(lsOf(rows[i].getAttribute('data-uid'))));
+        tickDots();paint();
+      },function(){});
+      db.collection('subs').onSnapshot(function(sn){
+        var subsMap={},subsByPi={};
+        sn.forEach(function(d){var x=d.data()||{};var exp=Number(x.expires||0);
+          var rec={amount:Number(x.amount||0),paidAt:Number(x.paidAt||0),expires:exp,plan:String(x.plan||''),piUser:String(x.piUser||''),live:exp>Date.now()};
+          subsMap[d.id]=rec;if(x.piUid)subsByPi[String(x.piUid)]=rec;});
+        state.subs=subsMap;state.subsByPi=subsByPi;state.subsOk=true;state.subsN=sn.size;paint();
+      },function(){});
+    }catch(e){}
+  }
+  function paint(){
+    var profs=state.profs||[];
+    var subsN=state.subsN,subsOk=state.subsOk,subsMap=state.subs||{},subsByPi=state.subsByPi||{};
+    var first=!LIVE.marked;if(first){LIVE.marked=true;profs.forEach(function(p){LIVE.seen[p.__id]=1});}
+    /* v623: if the profile list could not be read, the counters are unknown, not zero. */
+      var profsOk=profs.length>0||!state.profsErr;
+      var today=dayStart(),todayN=0,piN=0;
+      profs.forEach(function(p){
+        p.__actT=Math.max(tsOf(p),lsOf(p.__id));
+        if(p.piUid||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUid))piN++;
+        var t=tsOf(p); if(t&&t>=today)todayN++;
+      });
+      $('kTotal').textContent=profsOk?profs.length:'\u2014';
+      $('kToday').textContent=profsOk?todayN:'\u2014';
+      $('kPi').textContent=profsOk?piN:'\u2014';
+      $('kSubs').textContent=(subsN==null)?'—':subsN;
+  
+      var mStart=new Date();mStart.setDate(1);mStart.setHours(0,0,0,0);
+      var mSum=0,mN=0;
+      if(subsOk){
+        Object.keys(subsMap).forEach(function(k){
+          var r=subsMap[k];
+          if(r.paidAt>=mStart.getTime()){mSum+=r.amount;mN++;}
+        });
+      }
+      var km=$('kMonth'),kms=$('kMonthSub');
+      if(km){
+        if(!subsOk){km.textContent='—';if(kms)kms.textContent='Pi collected this month';}
+        else{
+          km.textContent=(mSum?String(mSum):'0')+' Pi';
+          if(kms)kms.textContent='Collected in '+new Date().toLocaleDateString(undefined,{month:'short'})+(mN?' · '+mN+(mN===1?' payment':' payments'):'');
+        }
+      }
+  
+      profs.sort(function(a,b){ return (b.__actT||0)-(a.__actT||0); });
+      state.users=profs;
+      syncDir();$('sortnote').textContent=sortNote();
+      renderRows();
+    liveStart();
+  }
+
   async function load(){
     ['kTotal','kToday','kPi','kSubs'].forEach(function(k){$(k).textContent='…'});
     say('note','','small');
-    var profs=[];
+    var profs=[];state.profsErr=false;
     try{
       var snap=await db.collection('publicProfiles').get();
       snap.forEach(function(d){var x=d.data()||{};x.__id=d.id;profs.push(x)});
-    }catch(e){say('note','Could not read the user list: '+(e.code||e.message),'err')}
+    }catch(e){state.profsErr=true;say('note','Could not read the user list: '+(e.code||e.message),'err')}
     // V560: the sign-in email lives on the member's own users record, not on the profile.
     var emails={},meta={};
     try{
@@ -398,38 +468,8 @@ th{font-size:10px;letter-spacing:.06em}
       else pn.innerHTML='The subscriptions store refused the read ('+esc(subsErr)+'), so the green paid marks and the Pi total for this month are off. Everything else on this page is unaffected.';
     }
 
-    var today=dayStart(),todayN=0,piN=0;
-    profs.forEach(function(p){
-      p.__actT=Math.max(tsOf(p),lsOf(p.__id));
-      if(p.piUid||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUid))piN++;
-      var t=tsOf(p); if(t&&t>=today)todayN++;
-    });
-    $('kTotal').textContent=profs.length;
-    $('kToday').textContent=todayN;
-    $('kPi').textContent=piN;
-    $('kSubs').textContent=(subsN==null)?'—':subsN;
-
-    var mStart=new Date();mStart.setDate(1);mStart.setHours(0,0,0,0);
-    var mSum=0,mN=0;
-    if(subsOk){
-      Object.keys(subsMap).forEach(function(k){
-        var r=subsMap[k];
-        if(r.paidAt>=mStart.getTime()){mSum+=r.amount;mN++;}
-      });
-    }
-    var km=$('kMonth'),kms=$('kMonthSub');
-    if(km){
-      if(!subsOk){km.textContent='—';if(kms)kms.textContent='Pi collected this month';}
-      else{
-        km.textContent=(mSum?String(mSum):'0')+' Pi';
-        if(kms)kms.textContent='Collected in '+new Date().toLocaleDateString(undefined,{month:'short'})+(mN?' · '+mN+(mN===1?' payment':' payments'):'');
-      }
-    }
-
-    profs.sort(function(a,b){ return (b.__actT||0)-(a.__actT||0); });
-    state.users=profs;
-    syncDir();$('sortnote').textContent=sortNote();
-    renderRows();
+    state.profs=profs;state.subsN=subsN;
+    paint();
     loadLog();
   }
 
@@ -505,15 +545,25 @@ th{font-size:10px;letter-spacing:.06em}
       tr.dataset.uid=u.__id;
       var h=String(u.handle||u.username||u.name||'')||'(no username)';
       var emRaw=cleanEmail(u.email||(state.emails&&state.emails[u.__id]));
-      var emTxt=emRaw?esc(emRaw):'<span class="mono">no email</span>';
+      var _mm=state.meta&&state.meta[u.__id]||{};var _pp=u.piUid||_mm.piUid||'';
+      /* v623: a member with no email came in through Pi Network. Show that in the email column instead of a blank. */
+      /* v624: a Pi account is recognised by its own markers, not by a missing email. The Pi sign-in mints
+         an address like pi-<uuid>@pi.botzaar.invalid, which carries an email but is still a Pi account. */
+      var emLow=String(emRaw||'').toLowerCase();
+      var isPiAcct=!!_pp||/@pi\.botzaar\.invalid$/.test(emLow)||/^pi-[0-9a-f-]{8,}$/.test(emLow.split('@')[0]||'');
+      /* v624: a Pi account's email column stays empty; the Pi column carries who they are. */
+      var emTxt=isPiAcct?'<span class="tag pi">Pi account</span>':(emRaw?esc(emRaw):'<span class="mono">no email</span>');
       var pay=paidOf(u);
       var coin=(pay&&pay.live)?'<i class="pay" aria-label="paid" title="Paid, until '+fmt(pay.expires)+'">&#10003;</i>':'';
       var _m=state.meta&&state.meta[u.__id]||{};var _pu=u.piUid||_m.piUid||'',_pn=u.piUser||_m.piUser||'';
-      var pi=_pu?('<span class="tag pi">@'+esc(String(_pn||_pu))+coin+'</span>'):'<span class="tag no">not linked</span>';
+      /* v624: a Pi member shows their Pi username in the Pi column instead of "not linked". */
+      var piLbl=_pn?('@'+String(_pn)):(_pu?('@'+String(_pu).slice(0,8)):'');
+      var pi=(piLbl?('<span class="tag pi">'+esc(piLbl)+coin+'</span>'):(isPiAcct?('<span class="tag pi">Pi account'+coin+'</span>'):'<span class="tag no">not linked</span>'));
       if(u.blocked)pi+=' <span class="tag blk">suspended</span>';
       var lsN=lsOf(u.__id),onN=isOn(lsN);
       tr.setAttribute('data-ls',String(lsN));
-      tr.innerHTML='<td data-l="Username"><i class="dot'+(onN?' on':'')+'" title="'+(onN?'Online now':'Offline')+'"></i>'+esc(h)+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
+      var newTag=LIVE.seen[u.__id]?'':' <span class="tag new">new</span>';
+      tr.innerHTML='<td data-l="Username"><i class="dot'+(onN?' on':'')+'" title="'+(onN?'Online now':'Offline')+'"></i>'+esc(h)+newTag+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
       if(state.edit){
         var td=document.createElement('td');td.className='kebabcell';
         var kb=document.createElement('button');kb.type='button';kb.className='kebab';kb.setAttribute('aria-label','Actions for '+h);kb.textContent='\u22ee';
