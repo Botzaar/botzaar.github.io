@@ -446,9 +446,10 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
 (function(){
  var done=false;
  function seed(){
-  if(done)return;done=true;
+  if(done)return;
   var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
   if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
+  done=true;
   window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){
    var x=d&&d.exists&&d.exists()?d.data():null;if(!x)return;
    var ch=false;
@@ -463,7 +464,9 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
    if(ch){try{if(window.__bzShowPhoto)window.__bzShowPhoto();}catch(e){}try{window.__bzPublish&&0;}catch(e){}}
   }).catch(function(){});
  }
- setTimeout(seed,2500);
+ /* v591: the account is not always ready two seconds in. Keep trying until there is a user. */
+ var tries=0,iv=setInterval(function(){tries++;if(done||tries>20){clearInterval(iv);return;}seed();},1500);
+ setTimeout(function(){try{seed();}catch(e){}},2500);
 })();
 /* v319: a Link Pi button inside the account, so Pi can be attached while signed in. */
 (function(){try{
@@ -1159,8 +1162,17 @@ var syncing=false,msg='',fullFailAt=0,pcFailAt=0;
 function upPosts(F,db,uid,pid,fd){return F.getDocs(F.query(F.collection(db,'posts'),F.where('uid','==',uid),F.where('pid','==',pid),F.limit(20))).then(function(sn){var pr=[];sn.forEach(function(d){var o={title:fd.title,note:fd.note};if(fd.rc)o.rc=fd.rc;pr.push(F.updateDoc(d.ref,o).catch(function(){}));});return Promise.all(pr);});}
 function delPosts(F,db,uid,pid){return F.getDocs(F.query(F.collection(db,'posts'),F.where('uid','==',uid),F.where('pid','==',pid),F.limit(20))).then(function(sn){var pr=[];sn.forEach(function(d){pr.push(F.deleteDoc(d.ref));});return Promise.all(pr);});}
 window.__bzUnpost=function(pid){var u=me();if(!u||!Z.fb)return;fbq(function(F,db){return delPosts(F,db,u.uid,String(pid));}).catch(function(){});};
-function syncPc(){var u=me();if(!u||!Z.fb||rd('femo-hidden-v1','')==='1'||Date.now()-pcFailAt<600000)return;var l=rd(PKK,[]);if(!Array.isArray(l))return;var n=l.length;if(rd('femo-pc-v1','')===String(n))return;
- fbq(function(F,db){return F.setDoc(F.doc(db,'publicProfiles',u.uid),{pc:n},{merge:true});}).then(function(){wr('femo-pc-v1',String(n));}).catch(function(){pcFailAt=Date.now();});}
+/* v591: the project count is read from the account's own projects, never from this device.
+   It used to write the local list's length, so a phone with nothing local wrote pc 0 over the real
+   count, which is what kept resetting his profile. */
+function syncPc(){var u=me();if(!u||!Z.fb||rd('femo-hidden-v1','')==='1'||Date.now()-pcFailAt<600000)return;
+ fbq(function(F,db){
+  return F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',u.uid))).then(function(sn){
+   var n=Number(sn.size||0);
+   if(rd('femo-pc-v1','')===String(n))return null;
+   return F.setDoc(F.doc(db,'publicProfiles',u.uid),{pc:n},{merge:true}).then(function(){wr('femo-pc-v1',String(n));});
+  });
+ }).catch(function(){pcFailAt=Date.now();});}
 function sync(){try{syncPc();}catch(e){}var u=me(),h=rd('femo-handle-v1','');if(rd('femo-hidden-v1','')==='1'||!u||!h||rd('femo-handle-st-v1','')!=='claimed'||!Z.fb||syncing)return;
  var list=rd(PKK,[]);if(!Array.isArray(list))list=[];var tr=rd(PBK,{});if(!tr||typeof tr!=='object')tr={};
  var want={};list.forEach(function(p){if(p&&p.pub&&p.id&&/^[A-Za-z0-9]+$/.test(p.id))want[p.id]=p;});
