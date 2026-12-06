@@ -1029,7 +1029,7 @@ ch.firstChild.onclick=function(e){
  }catch(x){}
  tick();window.scrollTo(0,0);
 };
-$('xAx').onclick=function(){if(cur.off)return;chosen=true;choosing=false;try{localStorage.setItem(CHK,'1');}catch(x){}tick();var g=document.getElementById('gate');window.scrollTo(0,0);try{s2.scrollIntoView();}catch(x){}};
+$('xAx').onclick=function(){if(cur.off)return;chosen=true;choosing=false;/* v622: step 3 always comes after step 2. A consent flag stored from an earlier session must not skip it. */permDone=false;try{localStorage.removeItem(PERM);}catch(x){}try{localStorage.setItem(CHK,'1');}catch(x){}tick();var g=document.getElementById('gate');window.scrollTo(0,0);try{s2.scrollIntoView();}catch(x){}};
 var base='',orig=new WeakMap();
 function xf(t){if(cur.id==='instinct')return t;
  t=t.replace(/1\. Connect securely\. Create a secure link[^\n]*/,'1. Handle my key safely. First tell me plainly whether you can send web requests with a JSON body from this chat or setup. If you cannot, say so now and stop, and do not say it is on. If you can, tell me where I should enter my Botzaar API key safely (a secure form, or a secrets or environment setting). Please do not ask me to paste the key in this chat. The website is https://botzaar.github.io/.');
@@ -2976,6 +2976,7 @@ document.head.appendChild(st);})();
    sub.style.margin='0 0 34px';
   }
  }
+ try{var _wst=document.createElement('style');_wst.id='bzWm622';_wst.textContent='#gate:has(#gS1:not([style*="display: none"]):not([style*="display:none"])) #gWm{display:none!important}';document.head.appendChild(_wst);}catch(x){}
  add();setTimeout(add,700);setTimeout(add,1800);setTimeout(add,3500);
  setInterval(function(){if(!document.hidden)add();},1500);
 })();

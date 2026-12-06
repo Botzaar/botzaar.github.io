@@ -462,6 +462,8 @@ b.onclick=function(){
 if(m&&m.parentNode)m.parentNode.insertBefore(b,m);else box.appendChild(b);
 }
 setInterval(mountGate,1200);
+/* v622: do not wait for the timer, so the Pi button is not seen arriving late. */
+mountGate();setTimeout(mountGate,60);setTimeout(mountGate,250);
 
 window.__pi={state:S,trial:T,auth:auth,pay:pay,refresh:refresh,paint:paint,paid:function(){return PAID;},isPi:PI};
 function watchAuth(){
