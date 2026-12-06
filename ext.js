@@ -502,7 +502,7 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
   var host=document.getElementById('xHead');if(!host||!host.parentNode)return false;
   var box=document.createElement('div');box.id='xPiLink';
   box.style.cssText='display:none;margin:10px auto 0;max-width:340px;padding:10px 12px;border-radius:12px;border:1px solid #2b3560;background:#131a2c;text-align:center';
-  box.innerHTML='<div style="font-size:12px;color:#c9d3ee;line-height:1.45">Link your Pi login to this account. After that, Continue with Pi opens this account instead of a separate one.</div>'
+  box.innerHTML='<div style="font-size:12px;color:#c9d3ee;line-height:1.45">Link your Pi login to this account. After that, Continue with Pi opens this account instead of a separate one.</div><div id="xPiHow" style="font-size:12px;color:#ffd479;line-height:1.45;margin-top:6px"></div>'
    +'<button id="xPiB" style="margin-top:8px;padding:10px 16px;border-radius:12px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">Link Pi to this account</button>'
    +'<div id="xPiM" style="font-size:12px;margin-top:8px;color:#c9d3ee"></div>';
   host.parentNode.insertBefore(box,host.nextSibling);
@@ -548,6 +548,8 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
   box.style.display=u?'block':'none';if(!u)return;
   var b=document.getElementById('xPiB');if(!b)return;
   if(piLinked(u)){b.disabled=true;window.__T(b,'Pi is linked');b.style.opacity='.7';msg('Pi is already linked to this account.',0);return;}
+  var how=document.getElementById('xPiHow');
+  if(how){var _h=hasPi()?'Tap Link Pi, approve it in Pi, and Continue with Pi will open this account from then on.':'Linking works inside Pi Browser only. Open Botzaar in Pi Browser, sign in to this account, then tap Link Pi here.';window.__T(how,_h);}
   if(!hasPi()){b.disabled=true;b.style.opacity='.6';window.__T(b,'Link Pi to this account');msg('Open Botzaar inside Pi Browser to link Pi.',0);return;}
   b.disabled=false;b.style.opacity='';window.__T(b,'Link Pi to this account');
  }
@@ -3176,7 +3178,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   e.stopImmediatePropagation();e.preventDefault();
   var c=document.getElementById('xPiC');
   if(!c){c=document.createElement('div');c.id='xPiC';c.style.cssText='margin-top:8px;font-size:12px;color:#ffd479';b.parentNode.insertBefore(c,b.nextSibling);}
-  if(!b.__arm){b.__arm=true;window.__T(c,"This can't be undone. Tap again to link Pi.");window.__T(b,'Link anyway');
+  if(!b.__arm){b.__arm=true;window.__T(c,"This can't be undone.");window.__T(b,'Link anyway');
    setTimeout(function(){if(b.__arm&&!b.disabled){b.__arm=false;c.textContent='';window.__T(b,'Link Pi to this account');}},8000);return;}
   /* v579: let the button's own handler run in THIS tap. It used to call b.click(), and a programmatic
      click is not a user gesture, so Pi.authenticate was refused and the member saw "did not complete". */
