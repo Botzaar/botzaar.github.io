@@ -4489,3 +4489,41 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   window.__bz.fb().then(function(FB){try{beat(FB);}catch(e){}}).catch(function(){});
  },20000);}catch(e){}
 }catch(e){}})();
+
+/* v603: the onboarding gate has a silent dead end. The card handler sets the choice and then calls paint(),
+   and when paint() throws the choice never shows and "Pick a tool" stays disabled, with no error anywhere
+   because the whole gate runs inside a try/catch. This block sits outside that closure and drives the
+   same two steps from the DOM only, so a broken paint() cannot stop a member finishing sign-up. */
+(function(){try{
+ if(window.__bzGateNet603)return;window.__bzGateNet603=1;
+ var AK='femo-assistant-v1',CHK='femo-assistant-set-v1';
+ function s2(){return document.getElementById('gS2');}
+ function say(t){try{var b=document.getElementById('xGateMsg603');if(!b){b=document.createElement('div');b.id='xGateMsg603';b.style.cssText='margin-top:10px;font-size:12px;line-height:1.5;color:#ffd479';var ax=document.getElementById('xAx');if(ax&&ax.parentNode)ax.parentNode.insertBefore(b,ax.nextSibling);else if(s2())s2().appendChild(b);}b.textContent=t||'';}catch(e){}}
+ document.addEventListener('click',function(ev){
+  var t=ev.target;if(!t||!t.closest)return;
+  var card=t.closest('[id^="xAs_"]');
+  if(card){
+   var id=String(card.id).slice(4);
+   try{localStorage.setItem(AK,id);}catch(e){}
+   try{var all=document.querySelectorAll('[id^="xAs_"]');[].forEach.call(all,function(c){c.classList.remove('on');});card.classList.add('on');}catch(e){}
+   var ax=document.getElementById('xAx');
+   if(ax){ax.disabled=false;ax.style.opacity='1';ax.style.background='#5fd0c4';ax.style.color='#111';ax.textContent='Next';}
+   say('');
+   return;
+  }
+  var go=t.closest('#xAx');
+  if(!go||go.disabled)return;
+  try{localStorage.setItem(CHK,'1');}catch(e){}
+  try{sessionStorage.setItem(CHK,'1');}catch(e){}
+  var box=s2();
+  if(box){box.classList.remove('xp');box.classList.add('xq');}
+  try{
+   var pl=document.getElementById('xPl'),cons=document.getElementById('gCons'),pn=document.getElementById('xPn'),chg=document.getElementById('xCh');
+   if(pl)pl.style.display='block';
+   if(cons)cons.style.display='block';
+   if(pn)pn.style.display='block';
+   if(chg)chg.style.display='block';
+   if(!cons)say('The consent step did not load. Reload the page and try again.');
+  }catch(e){}
+ },true);
+}catch(e){}})();
