@@ -1,3 +1,12 @@
+/* v598: one way to attach a sign-in credential to the account that is signed in. This page loads the
+   modular Firebase build, where linking is a function on the auth module: linkWithCredential(user, cred).
+   The user object itself has no such method, and calling it there is what failed on his phone. */
+function bzLinkCred(A,cur,cred){
+ if(A&&typeof A.linkWithCredential==='function')return A.linkWithCredential(cur,cred);
+ if(cur&&typeof cur.linkWithCredential==='function')return cur.linkWithCredential(cred);
+ return Promise.reject(new Error('nolink'));
+}
+window.__bzLinkCred=bzLinkCred;
 /* v344: one writer for text the language engine should translate. It writes the English
    original only when the value changes, then translates the node at once, so no timer can
    paint English over a translation. */
@@ -524,7 +533,7 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
    .then(function(r){var j=r.j||{};
     if(!r.ok||!j.email||!j.password){done('The Pi server did not answer with a login. Try again in a moment.',1);return;}
     return Z.fb().then(function(FB){var A=FB.A,cur=FB.auth.currentUser;
-     return cur.linkWithCredential(A.EmailAuthProvider.credential(j.email,j.password)).then(function(){done('Pi is now linked to this account.',0);window.__T(b,'Pi is linked');b.disabled=true;b.style.opacity='.7';})
+     return bzLinkCred(A,cur,A.EmailAuthProvider.credential(j.email,j.password)).then(function(){done('Pi is now linked to this account.',0);window.__T(b,'Pi is linked');b.disabled=true;b.style.opacity='.7';})
       .catch(function(err){var c=(err&&err.code)||'';
        if(/provider-already-linked/.test(c)){done('Pi is already linked to this account.',0);window.__T(b,'Pi is linked');b.disabled=true;b.style.opacity='.7';return;}
        if(/credential-already-in-use|email-already-in-use/.test(c)){done('This Pi login is already tied to a different Botzaar account. Nothing was changed here.',1);return;}
@@ -827,9 +836,9 @@ try{
        instead of switching them into a separate Pi-only account. Nothing is deleted. */
     var _cur=_A.auth&&_A.auth.currentUser;
     var _real=!!(_cur&&_cur.email&&!/\.invalid$/i.test(String(_cur.email)));
-    if(_real&&_A.EmailAuthProvider&&_cur.linkWithCredential){
+    if(_real&&_A.EmailAuthProvider&&(typeof _A.linkWithCredential==='function'||typeof _cur.linkWithCredential==='function')){
      var _cred=_A.EmailAuthProvider.credential(j.email,j.password);
-     return _cur.linkWithCredential(_cred).then(function(){
+     return bzLinkCred(_A,_cur,_cred).then(function(){
       _piM('Pi is now linked to this account.');
       setTimeout(function(){location.reload();},1400);
      }).catch(function(e){
@@ -2742,7 +2751,7 @@ function linkPi(){
      var A=FB.A,cu=FB.auth.currentUser;
      if(!cu)throw new Error('nocurrent');
      if(!j||!j.email||!j.password)throw new Error('noserver');
-     return cu.linkWithCredential(A.EmailAuthProvider.credential(j.email,j.password)).then(function(){
+     return bzLinkCred(A,cu,A.EmailAuthProvider.credential(j.email,j.password)).then(function(){
       return writeLink(u,true).then(function(ok){
        sv('link',{uid:u.uid,username:u.username});sv('badge',true);
        R={loaded:true,uid:String(u.uid||''),user:String(u.username||''),badge:true};paint();recPull();
