@@ -989,7 +989,10 @@ bx.innerHTML='<div id="xAh" style="font-size:12px;color:#8fa0c8;margin-bottom:10
 var rowI=bx.querySelector('#xAsI'),rowM=bx.querySelector('#xAsM');if(rowI){rowI.style.display='flex';rowI.style.justifyContent='center';rowI.style.gap='14px';rowI.style.flexWrap='nowrap';}var picked=false;
 A.forEach(function(a){var b=document.createElement('button');b.type='button';b.id='xAs_'+a.id;if(a.mcp||a.soon){a.off=true;a.tag='Soon';b.disabled=true;b.style.opacity='.55';}b.innerHTML=a.ico+'<span>'+a.n+'</span>'+(a.tag?'<i'+(a.tag==='Beta'?' class="bt"':'')+'>'+a.tag+'</i>':'');b.onclick=function(){cur=a;picked=true;try{localStorage.setItem(AK,a.id);}catch(e){}try{tkSave(a.n);}catch(e){}paint();};if(!a.mcp){b.style.flex='0 0 144px';b.style.width='144px';b.style.minWidth='0';}(a.mcp?rowM:rowI).appendChild(b);});
 var title=s2.firstElementChild;s2.insertBefore(bx,title.nextSibling);
-var permDone0=0;var CHK='femo-assistant-set-v1';try{var CK3=Z.clk();if(CK3.indexOf(CHK)<0)CK3.push(CHK);if(CK3.indexOf(AK)<0)CK3.push(AK);}catch(e){}
+var permDone0=0;var CHK='femo-assistant-set-v1';var PERM='femo-assistant-perm-v1';
+/* v613: the consent was a closure variable while the choice was stored, so a refresh on the message page
+   dropped the member back onto the consent step once. Both are stored now. */
+try{var CK3=Z.clk();if(CK3.indexOf(CHK)<0)CK3.push(CHK);if(CK3.indexOf(PERM)<0)CK3.push(PERM);if(CK3.indexOf(AK)<0)CK3.push(AK);}catch(e){}
 var chosen=false;try{chosen=localStorage.getItem(CHK)==='1';}catch(e){}
 try{var _sv=localStorage.getItem(AK);if(_sv){for(var _si=0;_si<A.length;_si++){if(A[_si].id===_sv){cur=A[_si];picked=true;break;}}}}catch(e){}
 var pl=document.createElement('div');pl.id='xPl';pl.innerHTML='<b style="color:#fff">Step 3 of 6.</b> Allow the connection.';var gCons=$('gCons'),gChk=$('gChk');
@@ -998,11 +1001,23 @@ var pn=document.createElement('button');pn.type='button';pn.id='xPn';pn.textCont
 if(gCons)s2.insertBefore(pn,gCons.nextSibling);
 function pnState(){if(consentOk()&&gChk)gChk.checked=true;var ok=!!(gChk&&gChk.checked)||!!consentOk();pn.disabled=!ok;pn.style.opacity=ok?'1':'.45';pn.style.background=ok?'#5fd0c4':'#1b2238';pn.style.color=ok?'#111':'#6f7da3';}
 function consentOk(){try{return gCons&&gCons.style.display==='none'&&!(gChk&&gChk.checked);}catch(e){return false;}}
-pn.onclick=function(){pnState();if(pn.disabled)return;permDone=true;mode();window.scrollTo(0,0);};
+pn.onclick=function(){pnState();if(pn.disabled)return;permDone=true;try{localStorage.setItem(PERM,'1');}catch(x){}mode();window.scrollTo(0,0);};
 if(gChk)gChk.addEventListener('change',pnState);
 var ch=document.createElement('div');ch.id='xCh';ch.innerHTML='<a href="#">Change assistant</a>';s2.insertBefore(ch,bx.nextSibling);
-ch.firstChild.onclick=function(e){e.preventDefault();chosen=false;permDone=false;try{localStorage.removeItem(CHK);}catch(x){}tick();};
-$('xAx').onclick=function(){if(cur.off)return;chosen=true;try{localStorage.setItem(CHK,'1');}catch(x){}tick();var g=document.getElementById('gate');window.scrollTo(0,0);try{s2.scrollIntoView();}catch(x){}};
+ch.firstChild.onclick=function(e){
+ e.preventDefault();
+ choosing=true;chosen=false;permDone=false;
+ try{localStorage.removeItem(CHK);localStorage.removeItem(PERM);}catch(x){}
+ /* put the gate back on the step it came from, so the choice page can actually show */
+ try{
+  var _s2=document.getElementById('gS2');
+  if(_s2){_s2.classList.remove('xq','x4','x4c','x5');_s2.classList.add('xp');}
+  var _gg=document.getElementById('gGen');if(_gg)_gg.style.display='none';
+  var _gn=document.getElementById('gNext');if(_gn)_gn.style.display='';
+ }catch(x){}
+ tick();window.scrollTo(0,0);
+};
+$('xAx').onclick=function(){if(cur.off)return;chosen=true;choosing=false;try{localStorage.setItem(CHK,'1');}catch(x){}tick();var g=document.getElementById('gate');window.scrollTo(0,0);try{s2.scrollIntoView();}catch(x){}};
 var base='',orig=new WeakMap();
 function xf(t){if(cur.id==='instinct')return t;
  t=t.replace(/1\. Connect securely\. Create a secure link[^\n]*/,'1. Handle my key safely. First tell me plainly whether you can send web requests with a JSON body from this chat or setup. If you cannot, say so now and stop, and do not say it is on. If you can, tell me where I should enter my Botzaar API key safely (a secure form, or a secrets or environment setting). Please do not ask me to paste the key in this chat. The website is https://botzaar.github.io/.');
@@ -1037,12 +1052,27 @@ try{
      er.textContent=T('We could not make your key yet. Press Generate API key to try again.');
    }catch(e){}},5000);},true);}
 }catch(e){}
-var permDone=false;
-function mode(){var gN=$('gNext'),mp=!!gN&&gN.style.display!=='none';var xp=mp?!chosen:false,xq=mp&&chosen&&!permDone;if(xp!==s2.classList.contains('xp'))s2.classList.toggle('xp',xp);if(xq!==s2.classList.contains('xq'))s2.classList.toggle('xq',xq);}
+var permDone=false;try{permDone=localStorage.getItem(PERM)==='1';}catch(e){}
+/* v615: called once per load by the gate for a member who has not finished onboarding. The choice and the
+   consent are in memory as well as storage, so clearing storage alone would leave the gate mid-way. */
+window.__bzOnboardReset=function(){
+ try{
+  chosen=false;permDone=false;choosing=true;
+  try{localStorage.removeItem(CHK);localStorage.removeItem(PERM);}catch(e){}
+  var _s=document.getElementById('gS2');
+  if(_s){_s.classList.remove('xq','x4','x4c','x5');_s.classList.add('xp');}
+  var _g=document.getElementById('gGen');if(_g)_g.style.display='none';
+  var _n=document.getElementById('gNext');if(_n)_n.style.display='';
+ }catch(e){}
+};
+/* v613: "Change assistant" is a real way back to step 2, so the gate follows it even when the step it was
+   tapped on has no Next button to steer by. */
+var choosing=false;
+function mode(){var gN=$('gNext'),mp=!!gN&&gN.style.display!=='none';var xp=choosing?true:(mp?!chosen:false),xq=!choosing&&mp&&chosen&&!permDone;if(xp!==s2.classList.contains('xp'))s2.classList.toggle('xp',xp);if(xq!==s2.classList.contains('xq'))s2.classList.toggle('xq',xq);}
 try{new MutationObserver(mode).observe(s2,{attributes:true,subtree:true,childList:true,attributeFilter:['style']});}catch(e){}
 if(!chosen)s2.classList.add('xp');
 function tick(){mode();if(s2.style.display==='none')return;
- var gNx2=$('gNext'),msgPage=!!gNx2&&gNx2.style.display!=='none';var xp=msgPage?!chosen:false;if(xp!==s2.classList.contains('xp'))s2.classList.toggle('xp',xp);lab();fixGo();ch.style.display=(msgPage&&!xp)?'block':'none';pnState();
+ var gNx2=$('gNext'),msgPage=!!gNx2&&gNx2.style.display!=='none';var xp=choosing?true:(msgPage?!chosen:false);if(xp!==s2.classList.contains('xp'))s2.classList.toggle('xp',xp);lab();fixGo();ch.style.display=(msgPage&&!xp)?'block':'none';pnState();
  if(gk.textContent.indexOf('Create a secure link for me')>=0||gk.textContent.indexOf('Handle my key safely')<0&&gk.textContent.length>200&&/^Hi[ ,]/.test(gk.textContent)){var t=gk.textContent;if(t.indexOf('Handle my key safely')<0)base=t;}
  if(base&&gk.style.display!=='none'){var want=xf(base);if(gk.textContent!==want)gk.textContent=want;}
  names();
@@ -1065,8 +1095,8 @@ function bkStep(){if(s2.style.display==='none')return 0;var gG2=$('gGen'),gN2=$(
 function bkPaint(){var n=bkStep();var d=n?'block':'none';if(bk.style.display!==d)bk.style.display=d;if(bk.parentNode&&bk.parentNode.lastChild!==bk)bk.parentNode.appendChild(bk);var o=document.getElementById('gBack');if(o&&o.style.display!=='none')o.style.display='none';}
 bk.onclick=function(){var n=bkStep();
  if(n===5){var o=document.getElementById('gBack');if(o)o.onclick();}
- else if(n===4){permDone=false;mode();tick();}
- else if(n===3){chosen=false;permDone=false;try{localStorage.removeItem(CHK);}catch(x){}tick();}
+ else if(n===4){permDone=false;try{localStorage.removeItem(PERM);}catch(x){}mode();tick();}
+ else if(n===3){chosen=false;permDone=false;try{localStorage.removeItem(CHK);localStorage.removeItem(PERM);}catch(x){}tick();}
  else if(n===2){bk.disabled=true;window.__bz.fb().then(function(FB){return FB.A.signOut(FB.auth);}).catch(function(){}).then(function(){bk.disabled=false;setTimeout(function(){try{window.__bzGateRefresh();}catch(e){}},300);});}
  try{var gg=document.getElementById('gate');if(gg)gg.scrollTop=0;window.scrollTo(0,0);}catch(e){}setTimeout(bkPaint,50);};
 setInterval(bkPaint,250);
@@ -4252,7 +4282,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  _upd();setInterval(_upd,1000);try{var _s2g=$('gS2');if(_s2g){var _mq=0;new MutationObserver(function(){if(_mq)return;_mq=1;_upd();_mq=0;}).observe(_s2g,{attributes:true,subtree:true,childList:true,attributeFilter:['style']});}}catch(e){}
  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button'):null;if(!t)return;
   if(t.id==='gCopy'){var gk1=$('gKey');var txt1=gk1&&gk1.style.display!=='none'?(gk1.textContent||''):'';if(txt1&&!/\/mcp\//.test(txt1)){e.stopImmediatePropagation();e.preventDefault();var idle1=t.textContent;var done1=function(){t.textContent=T('Copied');toast();setTimeout(function(){t.textContent=idle1;},1500);};var legacy1=function(){try{var ta=document.createElement('textarea');ta.value=txt1;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:0;top:0;opacity:0;font-size:16px';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,txt1.length);var ok=document.execCommand('copy');ta.remove();return !!ok;}catch(x){return false;}};var bad1=function(){var old=$('cpFb');if(old)old.remove();var ta=document.createElement('textarea');ta.id='cpFb';ta.readOnly=true;ta.value=txt1;ta.style.cssText='display:block;width:100%;height:110px;margin-top:8px;box-sizing:border-box;background:#0b0e17;color:#fff;border:1px solid #5fd0c4;border-radius:8px;padding:8px;font:inherit;font-size:11px';t.parentNode.insertBefore(ta,t.nextSibling);try{ta.focus();ta.select();ta.setSelectionRange(0,txt1.length);}catch(x){}};try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt1).then(done1,function(){if(legacy1())done1();else bad1();});return;}}catch(x){}if(legacy1())done1();else bad1();return;}}
-  if(t.id==='gNext'){setTimeout(function(){try{if(!window.__bzTok){var g=$('gGen');if(g&&!g.disabled)g.click();}}catch(x){}},350);}
+  /* v614: Next used to click Generate API key for the member 350ms later. A key is made only when the member taps it on the key page. */
   if(t.id==='gCopyK'){var old=t.textContent;var fin=false;var chk=function(){if(fin)return;var now=t.textContent;if(now!==old&&now.indexOf('failed')<0){fin=true;toast();}};setTimeout(chk,150);setTimeout(chk,500);setTimeout(chk,1200);}
  },true);
 })();

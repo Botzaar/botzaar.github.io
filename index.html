@@ -1889,7 +1889,7 @@ try{(function(){var gb=document.getElementById('gBtn'),ab=document.getElementByI
 function pre(){try{if(cUser)return;acSet('Opening Google...');var l=document.getElementById('gSt');if(l)l.textContent='Opening Google...';}catch(e){}}
 ['pointerdown','touchstart','mousedown'].forEach(function(ev){if(gb)gb.addEventListener(ev,pre,{passive:true});if(ab)ab.addEventListener(ev,pre,{passive:true});});})();}catch(e){}
 document.getElementById('acBtn').onclick=function(){var b=document.getElementById('acBtn');
-if(cUser){try{localStorage.setItem('femo-reconn','1');localStorage.removeItem('femo-entered');}catch(e){}b.disabled=true;var _so=function(){try{if(window.__gHideT){clearTimeout(window.__gHideT);window.__gHideT=null;}}catch(e){}try{localStorage.setItem('femo-cloud','0');}catch(e){}acPaint();var _n=0;(function _wg(){if(cUser&&_n++<40){setTimeout(_wg,250);return;}gateOff=false;gForce=false;gP=0;gTouched=false;apiTok=window.__bzTok=null;apiNew=null;document.getElementById('gate').style.display='flex';gateState();})();};FB.A.signOut(FB.auth).then(_so).catch(_so);return;}
+if(cUser){try{localStorage.setItem('femo-reconn','1');localStorage.removeItem('femo-entered');}catch(e){}b.disabled=true;var _so=function(){try{if(window.__gHideT){clearTimeout(window.__gHideT);window.__gHideT=null;}}catch(e){}try{localStorage.setItem('femo-cloud','0');}catch(e){}acPaint();var _n=0;(function _wg(){if(cUser&&_n++<40){setTimeout(_wg,250);return;}gateOff=false;gForce=false;gP=0;gTouched=false;apiTok=window.__bzTok=null;apiNew=null;try{window.__bzRestartDone=0;}catch(e){}document.getElementById('gate').style.display='flex';gateState();})();};FB.A.signOut(FB.auth).then(_so).catch(_so);return;}
 if(!FB){b.disabled=true;acSet('Loading sign-in...');fbLoad().then(function(){acPaint();acSet('Ready. Tap Sign in / Sign up with Google again.');}).catch(function(){acPaint();acSet('Could not load sign-in. Check your connection and try again.',true);});return;}
 b.disabled=true;acSet('Opening Google...');
 var pr=new FB.A.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
@@ -2032,7 +2032,21 @@ var gateOff=false;document.getElementById('gate').addEventListener('click',funct
 window.__bzGateReopen=function(){gateOff=false;gForce=true;gP=3;try{window.__gHideT=null;localStorage.removeItem('femo-entered');}catch(e){}var gt=document.getElementById('gate');gt.style.display='flex';gateState();gt.scrollTop=0;};window.__bzGateRefresh=function(){gTouched=false;gForce=false;gateState();};
 function gateHide(){gateOff=true;gForce=false;apiNew=null;try{window.__gHideT=null;}catch(e){}try{localStorage.removeItem('femo-reconn');}catch(e){}document.getElementById('gate').style.display='none';try{if(window.__bzHome)window.__bzHome();}catch(e){}try{var _pp=window.__bzPendingPv;if(_pp){window.__bzPendingPv=null;var _n9=0;var _iv9=setInterval(function(){var _u9=null;try{_u9=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}if(_u9||++_n9>40){clearInterval(_iv9);if(_u9&&window.__bzOpenPv)window.__bzOpenPv(_pp.uid,_pp.h,{});}},150);}else if(window.__bzOpenFromUrl){setTimeout(function(){try{window.__bzOpenFromUrl();}catch(e){}},400);}}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(!gateOff)return;var g=document.getElementById('gate');if(document.visibilityState==='hidden'){try{document.getElementById('gS1').style.display='none';document.getElementById('gS2').style.display='none';document.getElementById('gLoad').style.display='block';}catch(e){}g.style.display='flex';}else{g.style.display='none';}});
-var gP=0,gForce=false,gUrlDone=false;function gateState(){if(gateOff||window.__gHideT)return;var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
+var gP=0,gForce=false,gUrlDone=false;
+/* v615: onboarding does not resume. A member who has not finished starts at the first step every load,
+   with nothing carried over. A member who has finished goes straight to the office, as before. */
+function obDone(){try{return !!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){return false;}}
+function obRestart(){
+ try{
+  if(!cUser||window.__bzRestartDone)return;
+  window.__bzRestartDone=1;
+  if(obDone())return;
+  try{localStorage.removeItem('femo-assistant-set-v1');localStorage.removeItem('femo-assistant-perm-v1');localStorage.removeItem('femo-consent');}catch(e){}
+  gForce=false;gP=0;apiNew=null;
+  try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}
+ }catch(e){}
+}
+function gateState(){if(gateOff||window.__gHideT)return;obRestart();var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
 var ret=false;try{ret=localStorage.getItem('femo-cloud')==='1'&&!gForce&&!gTouched;}catch(e){}var ld=document.getElementById('gLoad');
 if(ret&&(!authRes||(cUser&&!apiChecked))&&Date.now()-gT0<20000){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,2500);return;}
 ld.style.display='none';
@@ -2044,7 +2058,7 @@ window.__bzSigning=0;
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 if(!gUrlDone){gUrlDone=true;if(/[?&]gate=1/.test(location.search)){gForce=true;gP=2;}}
-if(!gForce&&(ent||(apiTok&&((window.__bzSkipSteps===true&&!apiNew)||!gTouched||(LIVE.ev&&LIVE.ev.length))))){if(!window.__gHideT){try{if(apiTok&&cUser&&!apiNew)localStorage.setItem('femo-entered',cUser.uid);}catch(e){}ld.setAttribute('data-done','1');ld.style.display='block';s1.style.display='none';s2.style.display='none';window.__gHideT=setTimeout(function(){gateHide();},700);}return;}
+if(obDone()&&!gForce&&(ent||(apiTok&&((window.__bzSkipSteps===true&&!apiNew)||!gTouched||(LIVE.ev&&LIVE.ev.length))))){if(!window.__gHideT){try{if(apiTok&&cUser&&!apiNew)localStorage.setItem('femo-entered',cUser.uid);}catch(e){}ld.setAttribute('data-done','1');ld.style.display='block';s1.style.display='none';s2.style.display='none';window.__gHideT=setTimeout(function(){gateHide();},700);}return;}
 if(apiTok&&!apiNew)apiNew=apiTok;
 s1.style.display='none';s2.style.display='';var _gs=document.getElementById('gSt2');if(_gs)_gs.innerHTML=apiTok?'Create a connection key so your agent can send real bot status to this office.':('<b style="color:#ff8c8c">Access denied. This office is for linked agents.</b><br>'+dEsc(GATEMSG||GATE_DEFAULT)+'<br><br>To enter, link a key below.');
 var k=document.getElementById('gKey'),gC=document.getElementById('gCopy'),gG=document.getElementById('gGen'),gN=document.getElementById('gCons'),gT=document.getElementById('gSt2'),hc=!!consentAt();
@@ -2052,7 +2066,7 @@ var kf=document.getElementById('gKF');if(!kf){kf=document.createElement('div');k
 if(gG.parentNode&&(gC.compareDocumentPosition(gG)&2)){gG.parentNode.insertBefore(gC,gG);}
 if(kf.nextSibling!==gCK)kf.parentNode.insertBefore(gCK,kf.nextSibling);
 var gGo=document.getElementById('gGo');gGo.style.display='';gGo.textContent='Enter my office';if(gG.nextSibling!==gGo)gG.parentNode.insertBefore(gGo,gG.nextSibling);gGo.disabled=false;gGo.style.opacity='1';
-var cpf0=document.getElementById('cpFb');if(cpf0&&gP===3)cpf0.remove();var step=(gP===3||(gP!==2&&apiTok))?3:1;var gBk=document.getElementById('gBack');if(!gBk){gBk=document.createElement('button');gBk.id='gBack';gBk.textContent='Back to the message';gBk.style.cssText='width:100%;margin-top:14px;padding:11px;border-radius:12px;border:1px solid #3a4468;background:transparent;color:#aeb9d6;font:inherit;font-size:13px';gBk.onclick=function(){gP=2;gateState();};var gGo0=document.getElementById('gGo');gGo0.parentNode.insertBefore(gBk,gGo0.nextSibling);}var gNx=document.getElementById('gNext');if(!gNx){gNx=document.createElement('button');gNx.id='gNext';gNx.style.cssText=gG.style.cssText;gNx.style.cssText='width:100%;margin-top:30px;padding:13px;border-radius:12px;border:1px solid #5da9ff;background:#1f3358;color:#fff;font:inherit;font-size:14px;font-weight:bold';gNx.textContent='Next: go to my API key';gNx.onclick=function(){gP=3;gateState();try{document.getElementById('gate').scrollTop=0;}catch(e){}};gC.parentNode.insertBefore(gNx,gC.nextSibling);}if(gC.nextSibling!==gNx)gC.parentNode.insertBefore(gNx,gC.nextSibling);if(gCK.nextSibling!==gGo)gCK.parentNode.insertBefore(gGo,gCK.nextSibling);
+var cpf0=document.getElementById('cpFb');if(cpf0&&gP===3)cpf0.remove();var _noChoice=false;try{_noChoice=localStorage.getItem('femo-assistant-set-v1')!=='1';}catch(e){}var step=(gP===3||(gP!==2&&apiTok&&!_noChoice))?3:1;var gBk=document.getElementById('gBack');if(!gBk){gBk=document.createElement('button');gBk.id='gBack';gBk.textContent='Back to the message';gBk.style.cssText='width:100%;margin-top:14px;padding:11px;border-radius:12px;border:1px solid #3a4468;background:transparent;color:#aeb9d6;font:inherit;font-size:13px';gBk.onclick=function(){gP=2;gateState();};var gGo0=document.getElementById('gGo');gGo0.parentNode.insertBefore(gBk,gGo0.nextSibling);}var gNx=document.getElementById('gNext');if(!gNx){gNx=document.createElement('button');gNx.id='gNext';gNx.style.cssText=gG.style.cssText;gNx.style.cssText='width:100%;margin-top:30px;padding:13px;border-radius:12px;border:1px solid #5da9ff;background:#1f3358;color:#fff;font:inherit;font-size:14px;font-weight:bold';gNx.textContent='Next: go to my API key';gNx.onclick=function(){gP=3;gateState();try{document.getElementById('gate').scrollTop=0;}catch(e){}};gC.parentNode.insertBefore(gNx,gC.nextSibling);}if(gC.nextSibling!==gNx)gC.parentNode.insertBefore(gNx,gC.nextSibling);if(gCK.nextSibling!==gGo)gCK.parentNode.insertBefore(gGo,gCK.nextSibling);
 k.style.display='block';k.style.whiteSpace='pre-wrap';k.style.textAlign='left';k.style.fontSize='11px';k.style.maxHeight='none';k.style.width='100%';k.textContent=assistMsg();
 var _tkT=tkGet();var _isM=(_tkT&&_tkT!=='Instinct');
 var _tm=document.getElementById('gTkM');if(_tm){_tm.style.display=_isM?'':'none';var _tb=_tm.querySelector('b');if(_tb)_tb.textContent=_isM?_tkT:'';}
@@ -2086,7 +2100,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='612';
+   var cur='615';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2111,5 +2125,5 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><script src="ext.js?v=603"></script><script src="pi.js?v=39"></script></body>
+</script><script src="ext.js?v=606"></script><script src="pi.js?v=39"></script></body>
 </html>
