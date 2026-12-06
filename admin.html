@@ -42,6 +42,8 @@ th{font-size:10.5px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;le
 .tag.pi{background:#12281f;color:#5df2a0;border:1px solid #1f5a3f}
 .tag.no{background:#161c2e;color:#8fa0c8;border:1px solid #232c44}
 .pay{display:inline-block;margin-left:5px;color:#3ddc84;font-size:10.5px;line-height:1;font-weight:800;vertical-align:1px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#ff5d6c;box-shadow:0 0 0 1px rgba(255,93,108,.35)}
+.dot.on{background:#3ddc84;box-shadow:0 0 0 1px rgba(61,220,132,.45),0 0 6px rgba(61,220,132,.55)}
 .tag.blk{background:#2a1420;color:#ff9db1;border:1px solid #5a1f30}
 .row-act{display:flex;gap:6px;flex-wrap:wrap}
 .topbar{display:flex;justify-content:flex-end;margin-bottom:6px}
@@ -286,7 +288,7 @@ th{font-size:10px;letter-spacing:.06em}
     }catch(e){auth=null;}
   }else if(stored){storedKey=stored.key;}
   var $=function(id){return document.getElementById(id)};
-  var state={users:[],filter:'',edit:false,sort:'act',dir:'asc',subs:{},subsByPi:{},subsOk:false};
+  var state={users:[],filter:'',edit:false,sort:'act',dir:'asc',subs:{},subsByPi:{},subsOk:false,emails:{},meta:{}};
   var deniedOnce=false;
 
   function show(id){var bo=$('boot');if(bo)bo.classList.add('hide');['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide');var so=$('so');if(so)so.classList.toggle('hide',id==='gate')}
@@ -304,6 +306,38 @@ th{font-size:10px;letter-spacing:.06em}
   }
   function dayStart(){var n=new Date();n.setHours(0,0,0,0);return n.getTime();}
   function fmt(ms){if(!ms)return '-';var d=new Date(ms);return d.toLocaleDateString(undefined,{day:'2-digit',month:'short'})+' '+String(d.getFullYear()).slice(2);}
+  // V563: presence. A member's app writes lastSeen on their own users record once a minute; online means seen in the last two minutes.
+  var ONLINE_MS=120000;
+  function ago(ms){
+    var d=Date.now()-Number(ms||0);
+    if(!ms||d<0)return 'never';
+    if(d<60000)return 'just now';
+    var m=Math.floor(d/60000);if(m<60)return m+(m===1?' minute ago':' minutes ago');
+    var h=Math.floor(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');
+    var dy=Math.floor(h/24);return dy+(dy===1?' day ago':' days ago');
+  }
+  function lsOf(uid){var m=state.meta&&state.meta[uid];return Number((m&&m.lastSeen)||0);}
+  function isOn(ls){return !!(ls&&(Date.now()-ls<ONLINE_MS));}
+  function tickDots(){
+    var rows=document.querySelectorAll('#rows tr[data-uid]');
+    for(var i=0;i<rows.length;i++){
+      var ls=Number(rows[i].getAttribute('data-ls')||0),on=isOn(ls);
+      var d=rows[i].querySelector('i.dot');
+      if(d){d.className='dot'+(on?' on':'');d.title=on?'Online now':'Offline';}
+    }
+  }
+  async function refreshUsers(){
+    try{
+      var us=await db.collection('users').get(),meta={},emails={};
+      us.forEach(function(d){var x=d.data()||{};var e=x.email||(x.data&&x.data['femo-email-v1'])||'';
+        if(e)emails[d.id]=String(e);
+        meta[d.id]={email:e?String(e):'',piUid:x.piUid?String(x.piUid):'',piUser:x.piUser?String(x.piUser):'',lastSeen:Number(x.lastSeen||0)};});
+      state.meta=meta;state.emails=emails;
+      var rows=document.querySelectorAll('#rows tr[data-uid]');
+      for(var i=0;i<rows.length;i++)rows[i].setAttribute('data-ls',String(lsOf(rows[i].getAttribute('data-uid'))));
+      tickDots();
+    }catch(e){}
+  }
 
   async function load(){
     ['kTotal','kToday','kPi','kSubs'].forEach(function(k){$(k).textContent='…'});
@@ -313,6 +347,15 @@ th{font-size:10px;letter-spacing:.06em}
       var snap=await db.collection('publicProfiles').get();
       snap.forEach(function(d){var x=d.data()||{};x.__id=d.id;profs.push(x)});
     }catch(e){say('note','Could not read the user list: '+(e.code||e.message),'err')}
+    // V560: the sign-in email lives on the member's own users record, not on the profile.
+    var emails={},meta={};
+    try{
+      var us=await db.collection('users').get();
+      us.forEach(function(d){var x=d.data()||{};var e=x.email||(x.data&&x.data['femo-email-v1'])||'';
+        if(e)emails[d.id]=String(e);
+        meta[d.id]={email:e?String(e):'',piUid:x.piUid?String(x.piUid):'',piUser:x.piUser?String(x.piUser):'',lastSeen:Number(x.lastSeen||0)};});
+    }catch(e){}
+    state.emails=emails;state.meta=meta;
 
 
     var subsN=null,subsMap={},subsByPi={},subsOk=false,subsErr='';
@@ -335,8 +378,8 @@ th{font-size:10px;letter-spacing:.06em}
 
     var today=dayStart(),todayN=0,piN=0;
     profs.forEach(function(p){
-      p.__actT=tsOf(p);
-      if(p.piUid)piN++;
+      p.__actT=Math.max(tsOf(p),lsOf(p.__id));
+      if(p.piUid||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUid))piN++;
       var t=tsOf(p); if(t&&t>=today)todayN++;
     });
     $('kTotal').textContent=profs.length;
@@ -439,12 +482,15 @@ th{font-size:10px;letter-spacing:.06em}
       var tr=document.createElement('tr');
       tr.dataset.uid=u.__id;
       var h=String(u.handle||u.username||u.name||'')||'(no username)';
-      var emTxt=u.email?esc(u.email):'<span class="mono">no email</span>';
+      var emTxt=(u.email||(state.emails&&state.emails[u.__id]))?esc(u.email||state.emails[u.__id]):'<span class="mono">no email</span>';
       var pay=paidOf(u);
       var coin=(pay&&pay.live)?'<i class="pay" aria-label="paid" title="Paid, until '+fmt(pay.expires)+'">&#10003;</i>':'';
-      var pi=u.piUid?('<span class="tag pi">@'+esc(String(u.piUser||u.piUid))+coin+'</span>'):'<span class="tag no">not linked</span>';
+      var _m=state.meta&&state.meta[u.__id]||{};var _pu=u.piUid||_m.piUid||'',_pn=u.piUser||_m.piUser||'';
+      var pi=_pu?('<span class="tag pi">@'+esc(String(_pn||_pu))+coin+'</span>'):'<span class="tag no">not linked</span>';
       if(u.blocked)pi+=' <span class="tag blk">suspended</span>';
-      tr.innerHTML='<td data-l="Username">'+esc(h)+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
+      var lsN=lsOf(u.__id),onN=isOn(lsN);
+      tr.setAttribute('data-ls',String(lsN));
+      tr.innerHTML='<td data-l="Username"><i class="dot'+(onN?' on':'')+'" title="'+(onN?'Online now':'Offline')+'"></i>'+esc(h)+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
       if(state.edit){
         var td=document.createElement('td');td.className='kebabcell';
         var kb=document.createElement('button');kb.type='button';kb.className='kebab';kb.setAttribute('aria-label','Actions for '+h);kb.textContent='\u22ee';
@@ -477,6 +523,7 @@ th{font-size:10px;letter-spacing:.06em}
     try{var d3=await db.collection('users').doc(u.__id).get();ud=d3&&d3.exists()?d3.data():null;}catch(e){udErr=(e&&e.code)||'denied';}
     try{var d4=await db.collection('subs').doc(u.__id).get();sb=d4&&d4.exists()?d4.data():null;}catch(e){}
     var p=pp||u;
+    var lsP=Number((ud&&ud.lastSeen)||lsOf(u.__id)||0),onP=isOn(lsP);
     var photo=String(p.photo||p.fig||'');
     var h='';
     if(/^https?:/.test(photo)||/^data:image/.test(photo))h+='<img class="pfp" src="'+esc(photo)+'" alt="">';
@@ -484,9 +531,10 @@ th{font-size:10px;letter-spacing:.06em}
     h+='<div class="sect">Account</div><div class="dl">'
       +row('Username',val(p.handle||p.username))
       +row('Name',val(p.name))
-      +row('Email',u.email?esc(u.email):'<span class="mono">no email on profile</span>')
+      +row('Email',(u.email||(state.emails&&state.emails[u.__id]))?esc(u.email||state.emails[u.__id]):'<span class="mono">no email on profile</span>')
       +row('Joined',fmt(tsOf(p)))
-      +row('Last active',fmt(u.__actT||tsOf(p)))
+      +row('Online',lsP?('<i class="dot'+(onP?' on':'')+'"></i>'+(onP?'Online now':'Offline, last seen '+ago(lsP))):'<i class="dot"></i>Offline, not seen yet')
+      +row('Last active',fmt(Math.max(lsP||0,u.__actT||0)||tsOf(p)))
       +row('Suspended',p.blocked?'<span class="tag blk">yes</span>':'no')
       +'</div>';
     h+='<div class="sect">What they have</div><div class="dl">'
@@ -497,8 +545,8 @@ th{font-size:10px;letter-spacing:.06em}
       +row('Photo',photo?'set':'none')
       +'</div>';
     h+='<div class="sect">Pi</div><div class="dl">'
-      +row('Pi user',p.piUid?('@'+esc(String(p.piUser||p.piUid))):'not linked')
-      +row('Pi uid',val(p.piUid))
+      +row('Pi user',(p.piUid||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUid))?('@'+esc(String(p.piUser||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUser)||p.piUid))):'not linked')
+      +row('Pi uid',val(p.piUid||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUid)))
       +row('Badge',p.piBadge===false?'off':'on')
       +row('Subscription',sb?('<span class="big">'+esc(String(sb.amount!=null?sb.amount:1))+' Pi</span> until '+fmt(sb.expires)):(ud&&ud.piSub?('1 Pi until '+fmt(ud.piSub.expires)):'<span class="mono">none recorded</span>'))
       +'</div>';
@@ -538,11 +586,14 @@ th{font-size:10px;letter-spacing:.06em}
       say('note','This account is protected. Suspend and Delete are refused for it.','err');return;
     }
     if(!confirm('Delete '+name+'?\n\nTheir account record is removed, so a fresh sign-up starts clean. They are signed out of Botzaar and have to sign up again from scratch, with their email or with their Pi account. Their projects, followers, picture and Pi link go with the record.'))return;
+    if(!confirm('Last check before deleting '+name+'.\n\nThis removes their Botzaar records: profile, user record, counts, subscription record and handle. The sign-in account itself (their email or Google login) cannot be removed from this page, so the same person could sign in again and start a new empty office.\n\nDelete anyway?'))return;
     var removed=[],failed=[];
-    for(var col of ['publicProfiles','users','profileCounts']){
+    for(var col of ['publicProfiles','users','profileCounts','subs']){
       try{await db.collection(col).doc(u.__id).delete();removed.push(col)}
       catch(e){failed.push(col+': '+(e.code||e.message))}
     }
+    var hd=String(u.handle||u.username||'').toLowerCase().replace(/^@+/,'');
+    if(hd){try{await db.collection('handles').doc(hd).delete();removed.push('handle @'+hd)}catch(e){failed.push('handle @'+hd+': '+(e.code||e.message))}}
     if(failed.length)say('note','Partly deleted. '+(removed.length?'Removed '+removed.join(', ')+'. ':'')+'Failed '+failed.join(' | '),'err');
     else say('note','Deleted '+name+'. The record is gone; they will be signed out on their next open and start again from scratch.','ok');
     logAction('delete',u);
@@ -596,6 +647,8 @@ th{font-size:10px;letter-spacing:.06em}
   $('sheetX').onclick=function(){$('sheet').classList.add('hide')};
   $('sheet').onclick=function(e){if(e.target===this)this.classList.add('hide')};
   try{syncDir();$('sortnote').textContent=sortNote();}catch(e){}
+  setInterval(function(){try{if(state.users.length&&document.visibilityState!=='hidden')tickDots();}catch(e){}},15000);
+  setInterval(function(){try{if(state.users.length&&document.visibilityState!=='hidden')refreshUsers();}catch(e){}},60000);
   if(auth){
     var startGate=function(){auth.onAuthStateChanged(gate)};
     if(persistReady&&persistReady.then)persistReady.then(startGate,startGate);else startGate();

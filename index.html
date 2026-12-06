@@ -1863,7 +1863,7 @@ if(snap.exists()&&snap.data().data){var dd=snap.data().data,lg=snap.data().gen!=
 return (lg||!chh?Promise.resolve(false):window.__bzHOwn(cUser,chh)).then(function(okh){if(okh!==true)lg=true;ch=cloudApply(dd,lg);if(chh&&okh===false){try{FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).catch(function(){});window.__bzScrub(cUser);}catch(e){}}cBusy=false;acPaint();try{cloudPush();}catch(e){}
 if(ch&&!sessionStorage.getItem('femo-cloud-reload')){sessionStorage.setItem('femo-cloud-reload','1');if(window.__bzPersist==='memory'){try{window.__bzPaintHead&&window.__bzPaintHead();}catch(e){}try{if(window.__bz&&window.__bz.show)window.__bz.show('home');}catch(e){}return;}setTimeout(function(){location.reload();},1200);return;}
 sessionStorage.removeItem('femo-cloud-reload');if(snap.data().gen!==2){try{cloudPush();}catch(e){}}});}
-else{return FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).then(function(){cBusy=false;acPaint();});}
+else{return FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2},{merge:true}).then(function(){cBusy=false;acPaint();});}
 }).catch(function(e){cBusy=false;acSet('Could not sync: '+dEsc(e&&e.code||e&&e.message||'error')+'. Your changes stay on this phone.',true);});}
 function cloudPush(){if(!FB||!cUser||(homeDef&&!homeMine()))return;clearTimeout(cPushT);cPushT=setTimeout(function(){if(!FB||!cUser)return;
 FB.F.setDoc(FB.F.doc(FB.db,'users',cUser.uid),{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2},{merge:true}).catch(function(e){acSet('Could not save to your account: '+dEsc(e&&e.code||'error'),true);});},1500);}
@@ -2070,7 +2070,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='559';
+   var cur='564';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2082,5 +2082,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=205"></script><script src="ext.js?v=559"></script><script src="pi.js?v=13"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=205"></script><script src="ext.js?v=564"></script><script src="pi.js?v=13"></script></body>
 </html>

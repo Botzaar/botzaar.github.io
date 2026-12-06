@@ -4210,3 +4210,96 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  setInterval(function(){try{if(!document.hidden)mount();}catch(e){}},2000);
  mount();
 }catch(e){}})();
+
+/* v560: keep the member's own sign-in email on their users record, so the owner's admin list can show it.
+   Only a real address is copied; Pi accounts carry a .invalid address and are skipped. */
+(function(){try{
+ var seen='';
+ function start(FB){
+  try{FB.A.onAuthStateChanged(FB.auth,function(u){
+   if(!u||!u.email)return;
+   var em=String(u.email);
+   if(/\.invalid$/i.test(em))return;
+   if(seen===u.uid+'|'+em)return;seen=u.uid+'|'+em;
+   try{FB.F.setDoc(FB.F.doc(FB.db,'users',u.uid),{email:em,emailTs:Date.now()},{merge:true}).catch(function(){});}catch(e){}
+  });}catch(e){}
+ }
+ var n=0;var t=setInterval(function(){n++;
+  if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(start).catch(function(){});}
+  else if(n>80)clearInterval(t);},300);
+}catch(e){}})();
+
+/* v562: a suspended member sees a suspended screen instead of the office. The owner writes blocked on
+   the member's profile record; this reads it on every start. */
+(function(){try{
+ var FBref=null,shown=false;
+ function signOutAndReload(){try{FBref.A.signOut(FBref.auth);}catch(e){}try{location.reload();}catch(e2){}}
+ function show(){
+  if(shown)return;shown=true;
+  var w=document.createElement('div');w.id='bzSus';
+  w.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#0b0e17;color:#e8ecf4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif';
+  w.innerHTML='<div style="font-size:18px;font-weight:800;margin-bottom:10px">Account suspended</div>'
+   +'<div style="font-size:13.5px;line-height:1.65;color:#c7d2ee;max-width:330px">This account is suspended, so the office is closed for now. Contact Botzaar support to have it restored.</div>'
+   +'<button id="bzSusOut" type="button" style="margin-top:24px;padding:12px 20px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:14px;font-weight:bold">Sign out</button>';
+  document.body.appendChild(w);
+  var b=document.getElementById('bzSusOut');if(b)b.onclick=signOutAndReload;
+ }
+ function start(FB){
+  FBref=FB;
+  try{FB.A.onAuthStateChanged(FB.auth,function(u){
+   if(!u)return;
+   FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(d){
+    var x=(d&&d.exists&&d.exists())?d.data():null;
+    if(x&&x.blocked===true)show();
+   }).catch(function(){});
+  });}catch(e){}
+ }
+ var n=0;var t=setInterval(function(){n++;
+  if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(start).catch(function(){});}
+  else if(n>80)clearInterval(t);},300);
+}catch(e){}})();
+
+
+/* v563: presence and the sign-in email mirror. While a member is signed in and the tab is visible,
+   their app writes lastSeen on their own users record about once a minute, so the owner's admin list
+   can show a green or red dot. Nothing is written while the tab is hidden, when the phone is asleep,
+   or when nobody is signed in. The same pass keeps the sign-in email on that record (v560): the office
+   sync creates a brand-new users document without a merge, which could drop an email written a moment
+   earlier, so the email is re-written here until the record holds it. */
+(function(){try{
+ var BEAT=60000,uid='',email='',last=0,mailDone='';
+ function beat(FB){
+  if(!uid)return;
+  if(document.visibilityState&&document.visibilityState!=='visible')return;
+  var now=Date.now(),patch=null,want=uid+'|'+email;
+  if(email&&mailDone!==want){patch={email:email,emailTs:now};}
+  if(now-last>=BEAT-3000){last=now;patch=patch||{};patch.lastSeen=now;}
+  if(!patch)return;
+  if(patch.email)mailDone=want;
+  try{
+   FB.F.setDoc(FB.F.doc(FB.db,'users',uid),patch,{merge:true}).catch(function(){if(patch.email)mailDone='';});
+  }catch(e){if(patch.email)mailDone='';}
+ }
+ function start(FB){
+  try{FB.A.onAuthStateChanged(FB.auth,function(u){
+   uid=(u&&u.uid)?String(u.uid):'';
+   email=(u&&u.email&&!/\.invalid$/i.test(String(u.email)))?String(u.email):'';
+   last=0;mailDone='';
+   if(uid)setTimeout(function(){try{beat(FB);}catch(e){}},2000+Math.random()*4000);
+  });return true;}catch(e){return false;}
+ }
+ var n=0;
+ var t=setInterval(function(){
+  n++;
+  if(!(window.__bz&&window.__bz.fb)){if(n>200)clearInterval(t);return;}
+  window.__bz.fb().then(function(FB){if(start(FB))clearInterval(t);}).catch(function(){});
+ },300);
+ try{document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState!=='visible')return;
+  window.__bz.fb().then(function(FB){last=0;try{beat(FB);}catch(e){}}).catch(function(){});
+ });}catch(e){}
+ try{setInterval(function(){
+  if(!uid)return;
+  window.__bz.fb().then(function(FB){try{beat(FB);}catch(e){}}).catch(function(){});
+ },20000);}catch(e){}
+}catch(e){}})();
