@@ -2009,9 +2009,9 @@ var iaCn=keyBtn('iaConn','iaRev');iaCn.textContent='Connect Instinct';iaCn.oncli
 function apiRand(){var u=new Uint8Array(24),s='';crypto.getRandomValues(u);for(var i=0;i<u.length;i++)s+=('0'+u[i].toString(16)).slice(-2);return s;}
 function apiDel(){if(!apiTok)return Promise.resolve();return FB.F.deleteDoc(FB.F.doc(FB.db,'inbox',apiTok));}
 function linkAgents(tok){try{if(!FB||!cUser||!tok)return Promise.resolve(false);var F=FB.F,ref=F.doc(FB.db,'agents',tok);
-return F.setDoc(ref,{uid:cUser.uid,ownerId:cUser.uid,label:'status reporter',created:Date.now(),revoked:false},{merge:true}).then(function(){return true;}).catch(function(e){return F.setDoc(ref,{uid:cUser.uid,label:'status reporter',created:Date.now(),revoked:false},{merge:true}).then(function(){return true;}).catch(function(e2){try{console.log('agents link failed',e2&&e2.code);}catch(x){}return false;});});}catch(e){return Promise.resolve(false);}}
+return F.setDoc(ref,{uid:cUser.uid,ownerId:cUser.uid,label:'status reporter',created:Date.now(),revoked:false},{merge:true}).then(function(){return F.setDoc(F.doc(FB.db,'inbox',tok),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()},{merge:true});}).then(function(){return true;}).catch(function(e){return F.setDoc(ref,{uid:cUser.uid,label:'status reporter',created:Date.now(),revoked:false},{merge:true}).then(function(){return true;}).catch(function(e2){try{console.log('agents link failed',e2&&e2.code);}catch(x){}return false;});});}catch(e){return Promise.resolve(false);}}
 document.getElementById('iaGen').onclick=function(){if(!cUser){try{cUser=(window.FB&&FB.auth&&FB.auth.currentUser)||null;}catch(e){}}if(!cUser)return;if(!consentAt()){if(!(document.getElementById('iaChk').checked||document.getElementById('gChk').checked))return;try{localStorage.setItem('femo-consent',new Date().toISOString());}catch(e){}try{cPushT&&clearTimeout(cPushT);}catch(e){}}var g=this;g.disabled=true;var t=apiRand();
-apiDel().then(function(){return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()}).catch(function(e){return setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,created:Date.now()});});}).then(function(){apiTok=window.__bzTok=t;apiNew=t;apiErr='';return linkAgents(t);}).then(function(){apiPaint();apiListen();}).catch(function(e){apiErr='Could not create the key ('+(e&&e.code||'error')+'). Paste the Firestore rules first.';apiNew=null;apiPaint();});};
+apiDel().then(function(){return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()}).catch(function(e){return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()});});}).then(function(){apiTok=window.__bzTok=t;apiNew=t;apiErr='';return linkAgents(t);}).then(function(){apiPaint();apiListen();}).catch(function(e){apiErr='Could not create the key ('+(e&&e.code||'error')+'). Paste the Firestore rules first.';apiNew=null;apiPaint();});};
 document.getElementById('iaRev').onclick=function(){if(!cUser||!apiTok)return;var _rk=apiTok;apiDel().then(function(){try{if(FB&&_rk)return FB.F.deleteDoc(FB.F.doc(FB.db,'agents',_rk));}catch(e){}return null;}).then(function(){apiTok=window.__bzTok=null;apiNew=null;apiErr='';apiPaint();apiListen();}).catch(function(e){apiErr='Could not revoke ('+(e&&e.code||'error')+')';apiPaint();});};
 document.getElementById('iaCopy').onclick=function(){doCopy(assistMsg(apiNew),this,'Copied','Copy message for my Instinct');};
 var _acSet=acSet;acSet=function(t,e){try{var _l=document.documentElement.lang||'en',_d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[_l];if(_d&&_d[t])t=_d[t];}catch(_x){}_acSet(t,e);var g=document.getElementById('gSt');if(g&&!gateOff)g.innerHTML=t;};
@@ -2087,7 +2087,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='719';
+   var cur='720';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
