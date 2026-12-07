@@ -1829,6 +1829,14 @@ window.__fs={enter:enter,leave:leave,on:function(){return document.body.classLis
 })();
 var FBCFG={apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21",storageBucket:"agent-hq-a5d21.firebasestorage.app",messagingSenderId:"446684351514",appId:"1:446684351514:web:fef008fb619ccdc01a55a3"};
 var CLK=['femo-build-v3','femo-build-default-v1','femo-profile-v1','femo-profile-extra','femo-bossfig','femo-build-mode','femo-home-src','femo-consent','femo-empn-v1','femo-empo-v1','femo-robocol-v1','femo-photo-v1','femo-framecol-v1','femo-email-v1','femo-photo-bak-v1'];
+/* v724: local office state belongs to one account. On sign-out, and whenever a different account
+   signs in, every femo-* office key is removed so one member's office can never appear in, or be
+   uploaded to, another member's account. Only the language choice and the auth hint survive. */
+function bzWipeLocal(){var keep={'femo-lang-v1':1,'femo-cloud':1};try{var ks=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(!k)continue;if(k.indexOf('femo-')===0&&!keep[k])ks.push(k);else if(k==='bz-ever-conn'||k.indexOf('bz-bak-')===0)ks.push(k);}ks.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}}
+function bzOwnLocal(uid){if(!uid)return false;var own=null;try{own=localStorage.getItem('femo-state-uid');}catch(e){}
+ if(own===uid)return false;bzWipeLocal();try{localStorage.setItem('femo-state-uid',uid);}catch(e){}
+ try{if(window.__bzClearOffice)window.__bzClearOffice();}catch(e){}return true;}
+window.bzWipeLocal=bzWipeLocal;window.bzOwnLocal=bzOwnLocal;
 var authRes=false,gTouched=false,gT0=Date.now(),gLT=0,FB=null,fbLoading=null,cUser=null,cPushT=0,cBusy=false;
 function acSet(t,er){var e=document.getElementById('acSt');e.innerHTML=t;e.className='st'+(er?' er':'');}
 function acPaint(){var b=document.getElementById('acBtn');if(cUser){acSet('Signed in as <b>'+dEsc(cUser.email||'your account')+'</b>. Your office and profile are saved to your account, on any device you sign in on.');b.textContent='Sign out';b.className='so';b.style.cssText='background:#2a1418;color:#ff8a8a;border:2px solid #ff5a5a;font-weight:bold;font-size:15px;padding:13px';}else{acSet('Not signed in. New here? Google creates your account automatically the first time you sign in.');b.textContent='Sign in / Sign up with Google';b.className='';b.style.cssText='';}b.disabled=false;}
@@ -1852,8 +1860,8 @@ if(ow){stashTo(ow);restoreFrom(u.uid);done(true);return;}
 if(!hasIdent()){done(false);return;}
 var lh='';try{lh=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){}
 FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(sn){var rh=sn.exists()?String((sn.data()||{}).handle||'').toLowerCase():'';if(rh&&lh&&rh===lh){done(false);}else{stashTo('legacy');restoreFrom(u.uid);done(true);}}).catch(function(){stashTo('legacy');restoreFrom(u.uid);done(true);});}catch(e){cb(false);}}
-FB.A.onAuthStateChanged(FB.auth,function(u){if(!u){cUser=null;authRes=true;try{localStorage.setItem('femo-cloud','0');}catch(e){}acPaint();return;}
-ownGate(u,function(rl){if(rl){location.reload();return;}sanitize(u,function(bad){if(bad){location.reload();return;}cUser=u;authRes=true;try{localStorage.setItem('femo-cloud','1');}catch(e){}acPaint();cloudSync();});});});
+FB.A.onAuthStateChanged(FB.auth,function(u){if(!u){cUser=null;authRes=true;try{localStorage.setItem('femo-cloud','0');}catch(e){}try{bzWipeLocal();localStorage.removeItem('femo-state-uid');}catch(e){}acPaint();return;}
+ownGate(u,function(rl){if(rl){location.reload();return;}sanitize(u,function(bad){if(bad){location.reload();return;}try{bzOwnLocal(u.uid);}catch(e){}cUser=u;authRes=true;try{localStorage.setItem('femo-cloud','1');}catch(e){}acPaint();cloudSync();});});});
 return FB;}).catch(function(e){fbLoading=null;throw e;});return fbLoading;}
 function cloudCollect(){var o={};CLK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v;}catch(e){}});return o;}
 var IDK=/^femo-(profile-v1|profile-extra|bossfig|photo-v1|handle-v1|handle-st-v1|figchosen-v1|listed-v1)$/;
@@ -2087,7 +2095,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='723';
+   var cur='724';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
