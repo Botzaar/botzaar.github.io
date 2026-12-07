@@ -4770,7 +4770,16 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   host.appendChild(sec);
  }
  var n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(x){FBref=x;ensure();ensureSet();}).catch(function(){});}else if(n>80)clearInterval(t);},300);
- setInterval(function(){try{if(document.hidden)return;ensure();ensureSet();}catch(e){}},900);
+ /* v721: the gate sign-out used to linger up to 900ms after the gate closed, which put a stray
+    "Sign out" at the top of the app right after signing in. Remove it the moment the gate changes,
+    and re-check often while the gate is up. */
+ setInterval(function(){try{if(document.hidden)return;ensure();ensureSet();}catch(e){}},200);
+ try{var _g=document.getElementById('gate');
+   if(_g&&window.MutationObserver){var _mo=new MutationObserver(function(){try{ensure();}catch(e){}});
+     _mo.observe(_g,{attributes:true,attributeFilter:['style','class']});}
+ }catch(e){}
+ try{var _b=document.body;if(_b&&window.MutationObserver){var _mo2=new MutationObserver(function(){try{ensure();}catch(e){}});
+   _mo2.observe(_b,{attributes:true,attributeFilter:['class']});}}catch(e){}
 }catch(e){}})();
 
 /* v633: a manual sign-out has to stick. Inside Pi Browser a reload used to bring the session straight back
