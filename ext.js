@@ -4688,22 +4688,44 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  setInterval(tickOn,1200);setTimeout(tickOn,2500);
 }catch(e){}})();
 
-/* v632/v634: a way out, always on screen. A member held on an onboarding step had no sign-out anywhere,
-   and the quiet one at the bottom of the page was below the fold. This is a fixed pill in the top corner
-   that shows whenever anyone is signed in, on the gate, mid-onboarding and on the finished profile page. */
+/* v640: a way out only where it is needed. The bright pill over the whole app is gone; it was clutter in
+   the top bar. On the onboarding screens it stays, quiet and small, because that is the screen that trapped
+   a member. Inside the app, Sign out lives in Settings. The behaviour is unchanged: the manual flag makes
+   the sign-out stick through a reload. */
 (function(){try{
  var FBref=null,btn=null;
+ function gateShown(){
+  var g=document.getElementById('gate');if(!g)return false;
+  var h=0;try{h=g.getBoundingClientRect().height;}catch(e){}
+  return g.style.display!=='none'&&h>100;
+ }
+ function out(){try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e0){}try{FBref.A.signOut(FBref.auth);}catch(e2){}try{location.reload();}catch(e3){}}
  function ensure(){
   var u=null;try{u=(FBref&&FBref.auth&&FBref.auth.currentUser)||null;}catch(e){}
-  if(!u){if(btn&&btn.parentNode)btn.parentNode.removeChild(btn);btn=null;return;}
+  if(!u||!gateShown()){if(btn&&btn.parentNode)btn.parentNode.removeChild(btn);btn=null;return;}
   if(btn&&btn.parentNode)return;
   btn=document.createElement('button');btn.type='button';btn.id='bzGateOut';btn.textContent='Sign out';
-  btn.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2147483600;padding:9px 16px;border-radius:999px;border:1px solid #46538a;background:rgba(18,24,42,.95);color:#eef2fb;font:inherit;font-size:13px;font-weight:800;letter-spacing:.2px;box-shadow:0 4px 14px rgba(0,0,0,.5)';
-  btn.onclick=function(){try{btn.disabled=true;btn.textContent='Signing out...';}catch(e){}try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e0){}try{FBref.A.signOut(FBref.auth);}catch(e2){}try{location.reload();}catch(e3){}};
+  btn.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:2147483600;padding:5px 7px;border:0;background:transparent;color:#8fa0c8;font:inherit;font-size:12.5px;text-decoration:underline;opacity:.9';
+  btn.onclick=function(){try{btn.disabled=true;}catch(e){}out();};
   document.body.appendChild(btn);
  }
- var n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(x){FBref=x;ensure();}).catch(function(){});}else if(n>80)clearInterval(t);},300);
- setInterval(function(){try{if(!document.hidden)ensure();}catch(e){}},900);
+ /* v640: the same way out, in Settings, where a member looks for it. */
+ var setBtn=null;
+ function ensureSet(){
+  var set=document.getElementById('xSet');if(!set)return;
+  if(setBtn&&setBtn.parentNode)return;
+  var sec=document.createElement('div');sec.className='sec';sec.id='bzSetOutSec';
+  sec.innerHTML='<h3>ACCOUNT</h3>';
+  setBtn=document.createElement('button');setBtn.type='button';setBtn.id='bzSetOut';setBtn.textContent='Sign out';
+  setBtn.style.cssText='width:100%;margin-top:8px;padding:13px;border-radius:12px;border:1px solid #3a4670;background:#161c2e;color:#e8eefc;font:inherit;font-size:14px;font-weight:800';
+  setBtn.onclick=function(){try{setBtn.disabled=true;setBtn.textContent='Signing out...';}catch(e){}out();};
+  sec.appendChild(setBtn);
+  /* v642: the visible list lives inside the settings group, so the row goes at the top of that group. */
+  var host=document.getElementById('xSetN')||set;
+  host.insertBefore(sec,host.firstChild);
+ }
+ var n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(x){FBref=x;ensure();ensureSet();}).catch(function(){});}else if(n>80)clearInterval(t);},300);
+ setInterval(function(){try{if(document.hidden)return;ensure();ensureSet();}catch(e){}},900);
 }catch(e){}})();
 
 /* v633: a manual sign-out has to stick. Inside Pi Browser a reload used to bring the session straight back
