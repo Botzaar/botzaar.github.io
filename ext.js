@@ -1127,7 +1127,7 @@ try{
      if(!box)return;
      var er=document.getElementById('gKeyErr');
      if(!er){er=document.createElement('div');er.id='gKeyErr';er.style.cssText='color:#ff9c9c;font-size:12px;margin:6px 0 0';box.parentNode.insertBefore(er,box.nextSibling);}
-     er.textContent=T('We could not make your key yet. Press Generate API key to try again.');
+     er.textContent=(window.__bzApiErr?String(window.__bzApiErr):T('Your key is still being made. Press Generate API key again in a moment.'));
    }catch(e){}},5000);},true);}
 }catch(e){}
 var permDone=false;try{permDone=localStorage.getItem(PERM)==='1';}catch(e){}
