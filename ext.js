@@ -2209,8 +2209,19 @@ function q(s){return set.querySelector(s);}
 function on(e){return !!(e&&e.classList.contains('on'));}
 function L(s){try{var l=document.documentElement.getAttribute('lang')||'en';var I=window.__bzI18N;if(l!=='en'&&I&&I.D&&I.D[l]&&I.D[l][s])return I.D[l][s];}catch(e){}return s;}
 window.__bzPillPaint=paint;
-function actual(){var hm=q('#hmM');var lg='ar';try{lg=JSON.parse(localStorage.getItem('femo-lang-v1'))||'ar';}catch(e){}return {nick:on(q('#xPubB')),ph:on(q('#xPhB')),em:on(q('#xEmB')),hm:on(hm)?'m':'d',lang:lg};}
-var N=null,D=null,busy=false,savedFlash=false;window.__bzFlash=function(v){savedFlash=!!v;paint();};
+function actual(){var hm=q('#hmM');var lg='ar';try{lg=JSON.parse(localStorage.getItem('femo-lang-v1'))||'ar';}catch(e){}return {nick:on(q('#xPubB')),ph:on(q('#xPhB')),em:emCur(),hm:on(hm)?'m':'d',lang:lg};}
+var N=null,D=null,busy=false,savedFlash=false;
+/* v728: "Find me by email" was a proxy switch that only wrote when Save was pressed, and its state came from a
+   local key, so it flipped back on the next repaint and read off after a reload. It now reads the emailLookup
+   document itself and writes the moment it is tapped, with a visible saved or failed line. */
+var EMS={on:null,busy:false,msg:''},EMK='femo-emailfind-v1';
+function emCur(){return EMS.on===null?(function(){try{return localStorage.getItem(EMK)==='1';}catch(e){return false;}})():!!EMS.on;}
+function emHash2(){var u=user(),e=u&&u.email;if(!e||!window.crypto||!crypto.subtle)return Promise.resolve('');return crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(e).toLowerCase().trim())).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
+function emPaintMsg(){var m=q('#xSetMsg');if(!m)return;if(EMS.busy){m.style.color='#c9d3ee';m.textContent='Saving...';return;}if(EMS.msg==='saved'){m.style.color='#7ee2a8';m.textContent='Saved. This is now your setting on the server.';return;}if(EMS.msg){m.style.color='#ff9c9c';m.textContent=EMS.msg;return;}m.textContent='';}
+function emRead(){var u=user();if(!u||!Z.fb)return;emHash2().then(function(hs){if(!hs)return;return Z.fb().then(function(FB){var F=FB.F;return F.getDoc(F.doc(FB.db,'emailLookup',hs));}).then(function(d){EMS.on=!!(d&&d.exists&&d.exists());try{localStorage.setItem(EMK,EMS.on?'1':'');}catch(e){}paint();});}).catch(function(){EMS.msg='Could not read this setting from the server.';paint();});}
+function emToggle(){var u=user(),h=handle();if(!u||!h||!Z.fb||EMS.busy)return;var want=!emCur();
+ EMS.busy=true;EMS.msg='';paint();
+ emHash2().then(function(hs){if(!hs)throw new Error('x');return Z.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'emailLookup',hs);return want?F.setDoc(ref,{uid:u.uid,handle:h}):F.deleteDoc(ref);});}).then(function(){EMS.on=want;EMS.busy=false;EMS.msg='saved';try{localStorage.setItem(EMK,want?'1':'');}catch(e){}paint();setTimeout(function(){if(EMS.msg==='saved'){EMS.msg='';paint();}},2500);}).catch(function(){EMS.busy=false;EMS.msg='Not saved. The server did not allow it.';paint();});}window.__bzFlash=function(v){savedFlash=!!v;paint();};
 function same(a,b){return a.nick===b.nick&&a.ph===b.ph&&a.em===b.em&&a.hm===b.hm&&a.lang===b.lang;}
 function build(){
  if(N||set.dataset.v2!=='1'||!q('#xPubB')||!q('#xPhB')||!q('#xEmB')||!q('#hmD')||!$('xLang'))return;
@@ -2231,16 +2242,16 @@ function build(){
  var sv=document.createElement('div');sv.id='xSetSave';sv.innerHTML='<button type="button">Save</button>';document.body.appendChild(sv);
  try{var vp=window.visualViewport;var pin=function(){if(!sv)return;var off=vp?(window.innerHeight-(vp.height+vp.offsetTop)):0;if(off<0)off=0;sv.style.bottom=(72-off)+'px';};pin();if(vp){vp.addEventListener('resize',pin);vp.addEventListener('scroll',pin);}window.addEventListener('scroll',pin,{passive:true});}catch(e){}
  var cap=[].slice.call(N.querySelectorAll('.cap'));
- D=actual();paint();
+ D=actual();paint();try{emRead();}catch(e){}
  N.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b||busy)return;var k=b.getAttribute('data-k');
-  if(k==='nick'&&b.hasAttribute('data-v')&&!b.disabled){D.nick=b.getAttribute('data-v')==='1';}else if(k&&!b.disabled){D[k]=!D[k];}else if(b.parentNode.id==='xHmSeg'){D.hm=b.getAttribute('data-v');}else if(b.hasAttribute('data-l')){D.lang=b.getAttribute('data-l');}else return;
+  if(k==='em'&&!b.disabled){emToggle();return;}if(k==='nick'&&b.hasAttribute('data-v')&&!b.disabled){D.nick=b.getAttribute('data-v')==='1';}else if(k&&!b.disabled){D[k]=!D[k];}else if(b.parentNode.id==='xHmSeg'){D.hm=b.getAttribute('data-v');}else if(b.hasAttribute('data-l')){D.lang=b.getAttribute('data-l');}else return;
   $('xSetMsg').textContent='';paint();});
  sv.firstChild.onclick=save;
  [].forEach.call(set.querySelectorAll('#iaRecv'),function(x){x.style.display='none';});
  var qs=set.querySelectorAll('.qi');for(var i=0;i<qs.length;i++)qs[i].style.display='none';
 }
 function paint(){if(!N)return;var A=actual(),dis={nick:q('#xPubB').disabled,ph:q('#xPhB').disabled||!/\S/.test(''),em:q('#xEmB').disabled};
- [].forEach.call(N.querySelectorAll('.sw'),function(b){var k=b.getAttribute('data-k');b.classList.toggle('on',!!D[k]);b.setAttribute('aria-checked',D[k]?'true':'false');b.disabled=(k==='nick'&&q('#xPubB').disabled)||(k==='ph'&&q('#xPhB').disabled&&false)||(k==='em'&&q('#xEmB').disabled);});
+ [].forEach.call(N.querySelectorAll('.sw'),function(b){var k=b.getAttribute('data-k');b.classList.toggle('on',k==='em'?emCur():!!D[k]);b.setAttribute('aria-checked',(k==='em'?emCur():!!D[k])?'true':'false');b.disabled=(k==='nick'&&q('#xPubB').disabled)||(k==='ph'&&q('#xPhB').disabled&&false)||(k==='em'&&(EMS.busy||q('#xEmB').disabled));});emPaintMsg();
  var pn=q('#xProfNote');if(pn){var tx=D.nick?'Public. Anyone signed in can see this.':'Private. Your name, bio and projects are hidden. Your avatar and counts stay visible.';if(pn.textContent!==tx)pn.textContent=tx;}
  [].forEach.call(N.querySelectorAll('#xHmSeg button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===D.hm);});
  [].forEach.call(N.querySelectorAll('#xNickSeg button'),function(b){b.classList.toggle('on',(b.getAttribute('data-v')==='1')===!!D.nick);b.disabled=!!q('#xPubB').disabled;});
