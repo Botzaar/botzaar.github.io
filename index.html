@@ -2087,7 +2087,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='722';
+   var cur='723';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2099,7 +2099,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=206"></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=207"></script>
 <script id="bz-i18n-extra">/* v590: strings for the HQ subscription card, merged into the same dictionary the app uses. */
 (function(){try{var D=window.__bzI18N&&window.__bzI18N.D;if(!D)return;var ar=D.ar||(D.ar={});
 ar['Subscription']='الاشتراك';
