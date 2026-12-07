@@ -5132,6 +5132,7 @@ window.__bzKeyWire=function(k){
 var Z=window.__bz;if(!Z||!Z.fb)return;
 var ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',TTL=15*60*1000,MAXN=60;
 var S={busy:false,code:'',exp:0,done:false,timer:0};
+var LINK_ON=false; /* v735: hidden until the Pi side is proven; nothing else changed */
 var $=function(i){return document.getElementById(i);};
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function setMsg(t,er){var m=$('gLinkM');if(m){m.textContent=t||'';m.style.color=er?'#ff9c9c':'#7ee2a8';}}
@@ -5140,6 +5141,7 @@ function rnd(n){var s='';try{var a=new Uint8Array(n);crypto.getRandomValues(a);f
 function sec(){return $('gLinkSec');}
 
 function mount(){
+ if(!LINK_ON)return false;
  if(sec())return true;
  /* v698: one place for Pi linking, inside the PI NETWORK section of Settings (#bzPiSec).
     Nothing about linking is drawn on the profile page. */
