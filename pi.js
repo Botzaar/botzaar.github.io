@@ -42,7 +42,7 @@ if(_ar){
  _ar['Active until the trial ends']='\u0634\u063a\u0627\u0644 \u0644\u062d\u062f \u0622\u062e\u0631 \u0627\u0644\u062a\u062c\u0631\u0628\u0629';
 }}catch(e){}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function dstr(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function dstr(ms){ms=Number(ms)||0;if(ms<=0)return '';var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 
 /* ---- styles ---- */
 var st=document.createElement('style');
@@ -78,13 +78,15 @@ var w=document.createElement('div');w.id='piWall';
 var blk=document.getElementById('piBlock');
 if(!blk){blk=document.createElement('div');blk.id='piBlock';document.body.appendChild(blk);}
 blk.appendChild(w);var ld=document.createElement('div');ld.id='piLoad';ld.textContent='Loading...';blk.appendChild(ld);
-d.__piTagged=1;var ia=$('iaSt');if(ia&&ia.parentNode){var n2=document.createElement('div');n2.id='piN2';n2.textContent='Connecting your agent is part of the Botzaar subscription (1 Pi for 30 days). Subscribe in the Pi Network section below.';ia.parentNode.insertBefore(n2,ia);}
+d.__piTagged=1;var ia=$('iaSt');if(ia&&ia.parentNode){var n2=document.createElement('div');n2.id='piN2';n2.textContent='Connecting your agent is part of the Botzaar subscription (1 Pi for 30 days). Subscribe from the HQ screen.';ia.parentNode.insertBefore(n2,ia);}
 /* profile section */
 if(!PI)return;
 var acc=$('acSt');var sec=acc&&acc.closest('.sec');
 var ps=document.createElement('div');ps.className='sec';ps.id='piSec';
 ps.innerHTML='<h3>PI NETWORK <em style="background:#5d3fd322;color:#b9a6ff;border-color:#5d3fd3">PI</em></h3><div class="acct"><div id="piSt"></div><button class="piBtn" id="piBtn"></button><div id="piNote">The live office and agent connection are part of the Botzaar subscription (1 Pi for 30 days).</div></div>';
-if(sec&&sec.parentNode)sec.parentNode.insertBefore(ps,sec.nextSibling);
+/* v693: no Pi block inside Settings any more. The card is kept alive but out of the way, because the
+   subscription state still paints into it; it is not shown to the member. */
+ps.style.display='none';document.body.appendChild(ps);
 w.onclick=function(e){var id=e.target&&e.target.id;if(id==='piWallBtn')act();else if(id==='piWallTrial')trialTap();};
 ps.addEventListener('click',function(e){if(e.target&&e.target.id==='piBtn')act();});
 }
@@ -340,11 +342,15 @@ if(document.body.classList.contains('pi-unk')){
   cl.style.display='flex';
  }else if(cl){cl.style.display='none';}
 }
-var paidNow=trialOn()||PAID>Date.now();
-var act=!!(S.active||paidNow);
+/* v691: the card must never print a date it does not have. Paid expiry first, then the trial,
+   then the subscribe lines. A zero or missing date is never formatted. */
+var subEnd=(S.active&&Number(S.expires)>Date.now())?Number(S.expires):((Number(PAID)||0)>Date.now()?Number(PAID):0);
+var trialEnd=(T.end>Date.now())?T.end:0;
 var line,btn='';
-if(act){
- line='Active until <b>'+dstr(S.expires)+'</b>.';
+if(subEnd>0){
+ line=tr('Active until')+' <b>'+dstr(subEnd)+'</b>.';
+}else if(trialEnd>0){
+ line=tr('Active until the trial ends')+' <b>'+dstr(trialEnd)+'</b>.';
 }else if(!PI){
  line='Subscribe with Pi. Paying happens inside Pi Browser.';
  btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #3a4670;background:#1b2340;color:#8fa0c8;font:inherit;font-size:13px;font-weight:bold" disabled>'+tr('Subscribe, 1 Pi / 30 days')+'</button>';
@@ -520,7 +526,8 @@ b.onclick=function(){
   if(t==='' || er)b.disabled=false;
  }).then(function(){b.disabled=false;}).catch(function(){b.disabled=false;});
 };
-if(m&&m.parentNode)m.parentNode.insertBefore(b,m);else box.appendChild(b);
+/* v677: the Pi button is the first thing on the step, above the Google option. */
+ if(box.firstChild)box.insertBefore(b,box.firstChild);else box.appendChild(b);
 }
 setInterval(mountGate,1200);
 /* v622: do not wait for the timer, so the Pi button is not seen arriving late. */
