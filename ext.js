@@ -4713,6 +4713,20 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  var setBtn=null;
  function ensureSet(){
   var set=document.getElementById('xSet');if(!set)return;
+  /* v644: keep the block last, even when another section is added to Settings later. */
+  /* v646: put the block after whatever section is visually last on the screen, whatever container it lives in. */
+  var _sec=document.getElementById('bzSetOutSec');
+  if(_sec){
+   var best=null,bt=-1;
+   [].forEach.call(set.querySelectorAll('.sec'),function(e){
+    if(e===_sec)return;var r=e.getBoundingClientRect();if(r.height<40)return;if(r.top>bt){bt=r.top;best=e;}
+   });
+   var _host=(best&&best.parentNode)||document.getElementById('xSetN')||set;
+   if(_host.lastElementChild!==_sec)_host.appendChild(_sec);
+  }
+  /* v647: the old account block carried its own red Sign out. There must be one sign-out, at the bottom. */
+  var _old=document.getElementById('acBtn');
+  if(_old){var _os=_old.closest?_old.closest('.sec'):null;if(_os&&_os.style.display!=='none')_os.style.display='none';}
   if(setBtn&&setBtn.parentNode)return;
   var sec=document.createElement('div');sec.className='sec';sec.id='bzSetOutSec';
   sec.innerHTML='<h3>ACCOUNT</h3>';
@@ -4720,9 +4734,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   setBtn.style.cssText='width:100%;margin-top:8px;padding:13px;border-radius:12px;border:1px solid #3a4670;background:#161c2e;color:#e8eefc;font:inherit;font-size:14px;font-weight:800';
   setBtn.onclick=function(){try{setBtn.disabled=true;setBtn.textContent='Signing out...';}catch(e){}out();};
   sec.appendChild(setBtn);
-  /* v642: the visible list lives inside the settings group, so the row goes at the top of that group. */
-  var host=document.getElementById('xSetN')||set;
-  host.insertBefore(sec,host.firstChild);
+  /* v643: he wants Sign out last, so the block goes at the very bottom of the settings list. */
+  var _a=document.getElementById('bzPiSec');
+  var host=(_a&&_a.parentNode)||document.getElementById('xSetN')||set;
+  host.appendChild(sec);
  }
  var n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(x){FBref=x;ensure();ensureSet();}).catch(function(){});}else if(n>80)clearInterval(t);},300);
  setInterval(function(){try{if(document.hidden)return;ensure();ensureSet();}catch(e){}},900);
@@ -4761,4 +4776,96 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   try{clearTimeout(tmr);}catch(e){}
   tmr=setTimeout(function(){try{box.style.display='none';}catch(e){}},11000);
  };
+}catch(e){}})();
+
+/* v643: Sign out is the last thing in Settings, and Delete account sits under it. Deleting needs the account's
+   own password before anything is removed, says plainly what goes, and never pretends to check a password
+   that does not exist. */
+(function(){try{
+ var FBref=null,busy=false;
+ function el(id){return document.getElementById(id);}
+ function providers(){var u=null;try{u=(FBref&&FBref.auth&&FBref.auth.currentUser)||null;}catch(e){}return (u&&u.providerData)||[];}
+ function hasPw(){return providers().some(function(x){return x&&x.providerId==='password';});}
+ function hasGoogle(){return providers().some(function(x){return x&&x.providerId==='google.com';});}
+ function mount(){
+  var sec=el('bzSetOutSec');if(!sec||el('bzSetDel'))return;
+  var note=document.createElement('div');
+  note.id='bzSetDelNote';
+  note.style.cssText='font-size:11.5px;color:#8fa0c8;margin:16px 0 6px;line-height:1.5;text-align:center';
+  note.textContent='Deleting removes your account and everything in it. This cannot be undone.';
+  var b=document.createElement('button');b.type='button';b.id='bzSetDel';b.textContent='Delete account';
+  b.style.cssText='width:100%;padding:13px;border-radius:12px;border:1px solid #6b2b33;background:#1b1116;color:#ff9a9a;font:inherit;font-size:14px;font-weight:800';
+  b.onclick=open;
+  sec.appendChild(note);sec.appendChild(b);
+ }
+ function close(){var w=el('bzDelW');if(w&&w.parentNode)w.parentNode.removeChild(w);}
+ function open(){
+  close();
+  var w=document.createElement('div');w.id='bzDelW';
+  w.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(6,9,16,.86);display:flex;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif';
+  var card=document.createElement('div');
+  card.style.cssText='width:100%;max-width:360px;background:#121828;border:1px solid #2b3560;border-radius:18px;padding:18px;color:#e8eefc';
+  var canPw=hasPw(),canG=!canPw&&hasGoogle();
+  var html='<div style="font-size:17px;font-weight:800;margin-bottom:8px">Delete your account?</div>'
+   +'<div style="font-size:12.5px;line-height:1.6;color:#c7d2ee">This deletes your Botzaar account and its data: your profile, your projects, your posts and your followers, on the server, not only on this phone. It cannot be undone.</div>';
+  if(canPw){
+   html+='<div style="font-size:12.5px;color:#c7d2ee;margin:14px 0 6px">Type your password to confirm.</div>'
+    +'<input id="bzDelPw" type="password" autocomplete="current-password" placeholder="Password" style="width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">';
+  }else if(canG){
+   html+='<div style="font-size:12.5px;color:#c7d2ee;margin:14px 0 6px">This account signs in with Google, so there is no Botzaar password to type. Confirm with Google instead.</div>';
+  }else{
+   html+='<div style="font-size:12.5px;color:#c7d2ee;margin:14px 0 6px">This account was created with Pi and has no Botzaar password, so there is nothing here that can be typed to prove it is you. Deletion needs a password you set yourself. Set one in Settings first, or ask Botzaar support to delete the account.</div>';
+  }
+  html+='<div id="bzDelM" style="font-size:12px;margin:10px 0 0;min-height:16px;color:#ff9a9a"></div>'
+   +'<button id="bzDelGo" type="button" style="width:100%;margin-top:12px;padding:13px;border-radius:12px;border:1px solid #6b2b33;background:#2a1418;color:#ff9a9a;font:inherit;font-size:14px;font-weight:800'+(canPw||canG?'':';opacity:.5')+'">'+(canPw?'Delete my account':(canG?'Confirm with Google and delete':'Cannot delete here'))+'</button>'
+   +'<button id="bzDelNo" type="button" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid #2b3560;background:transparent;color:#dfe6f6;font:inherit;font-size:13.5px;font-weight:bold">Keep my account</button>';
+  card.innerHTML=html;w.appendChild(card);document.body.appendChild(w);
+  el('bzDelNo').onclick=close;
+  var go=el('bzDelGo'),msg=el('bzDelM');
+  go.onclick=function(){
+   if(busy)return;var u=null;try{u=FBref.auth.currentUser;}catch(e){}
+   if(!u){msg.textContent='Sign in first.';return;}
+   if(!canPw&&!canG){msg.textContent='Set a password in Settings first, then come back.';return;}
+   var A=FBref.A,F=FBref.F,db=FBref.db;
+   go.disabled=true;msg.style.color='#c7d2ee';msg.textContent='Checking...';busy=true;
+   var pr;
+   if(canPw){
+    var pw=(el('bzDelPw')&&el('bzDelPw').value)||'';
+    if(!pw){msg.style.color='#ff9a9a';msg.textContent='Type your password first.';go.disabled=false;busy=false;return;}
+    pr=A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,pw));
+   }else{
+    pr=A.reauthenticateWithPopup(u,new A.GoogleAuthProvider());
+   }
+   pr.then(function(){
+    msg.textContent='Deleting...';
+    var piUid='';try{piUid=String((window.__bzPiLast&&window.__bzPiLast.uid)||'');}catch(e){}
+    var fails=0;function t(p){return p.catch(function(){fails++;});}
+    var jobs=[t(F.deleteDoc(F.doc(db,'publicProfiles',u.uid))),t(F.deleteDoc(F.doc(db,'users',u.uid))),t(F.deleteDoc(F.doc(db,'acct',u.uid)))];
+    if(piUid)jobs.push(t(F.deleteDoc(F.doc(db,'piLinks',piUid))));
+    return Promise.all(jobs).then(function(){
+     return Promise.all([
+      F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',u.uid),F.limit(100))).catch(function(){return null;}),
+      F.getDocs(F.query(F.collection(db,'posts'),F.where('uid','==',u.uid),F.limit(100))).catch(function(){return null;})
+     ]);
+    }).then(function(rs){var d=[];rs.forEach(function(sn){if(!sn)return;sn.forEach(function(x){d.push(t(F.deleteDoc(x.ref)));});});return Promise.all(d);}).then(function(){return fails;});
+   }).then(function(fails){
+    return FBref.A.deleteUser(u).then(function(){return fails;});
+   }).then(function(fails){
+    try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e){}
+    try{var CK=window.__bz.clk();CK.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+    try{localStorage.removeItem('bz-onboard-done');}catch(e){}
+    msg.style.color='#7ee2a8';msg.textContent=fails?'Account deleted. '+fails+' item(s) could not be removed.':'Account deleted.';
+    setTimeout(function(){try{location.reload();}catch(e){}},900);
+   }).catch(function(e){
+    busy=false;go.disabled=false;msg.style.color='#ff9a9a';
+    var c=(e&&e.code)||'';
+    if(/wrong-password|invalid-credential/.test(c))msg.textContent='That password is not right, so nothing was deleted.';
+    else if(/requires-recent-login/.test(c))msg.textContent='This sign-in is too old. Sign out, sign in again, then delete.';
+    else if(/popup|blocked/i.test(c))msg.textContent='Google did not open here. Open botzaar.github.io in Safari, then delete from Settings.';
+    else msg.textContent='Nothing was deleted. '+(c?('('+c+')'):'Try again.');
+   });
+  };
+ }
+ var n=0,tm=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(tm);window.__bz.fb().then(function(x){FBref=x;mount();}).catch(function(){});}else if(n>80)clearInterval(tm);},300);
+ setInterval(function(){try{if(!document.hidden)mount();}catch(e){}},1200);
 }catch(e){}})();
