@@ -431,7 +431,11 @@ setInterval(function(){if(!document.hidden)lbl();},2000);lbl();
 (function(){
 var LK='femo-listed-v1',FK='femo-figchosen-v1',HK='femo-handle-v1',SK='femo-handle-st-v1',OK2='femo-pubprof-v1',T0=Date.now(),lastTry=0,busy=false,searches=0;
 /* v371: Botzaar accounts are public by default. No stored choice means public; only an explicit '0' means private. */
-function pubOn(){var v=rd(OK2,'');return v===''?true:v==='1';}
+/* v705: the Private/Public choice lives on the account record (publicProfiles.pub). The phone keeps a copy
+   only so the switch paints before the server answers. */
+var pubRec=null;
+function pubOn(){if(pubRec===true||pubRec===false)return pubRec;var v=rd(OK2,'');return v===''?true:v==='1';}
+function loadPub(cb){var u=user();if(!u||!Z.fb){if(cb)cb(false);return;}Z.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){if(d&&d.exists&&d.exists()){var x=d.data()||{};if(x.pub===0||x.pub===1){pubRec=(x.pub===1);wr(OK2,pubRec?'1':'0');}}if(cb)cb(true);}).catch(function(){if(cb)cb(false);});}
 try{var CK=Z.clk();[HK,SK,OK2,FK,LK].forEach(function(k){if(CK.indexOf(k)<0)CK.push(k);});}catch(e){}
 var RES=['admin','boss','botzaar','root','support','instinct','system','official','moderator','null','undefined'];
 function handle(){return rd(HK,'')||'';}
@@ -716,9 +720,14 @@ var EK='femo-emailfind-v1';
    return emHash().then(function(hs){if(rd(EK,'')==='1'&&hs){wr(EK,'');return t(F.deleteDoc(F.doc(db,'emailLookup',hs)));}}).then(function(){return t(F.deleteDoc(F.doc(db,'publicProfiles',u.uid)));}).then(function(){return Promise.all([F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',u.uid),F.limit(50))),F.getDocs(F.query(F.collection(db,'friendReqs'),F.where('from','==',u.uid))),F.getDocs(F.query(F.collection(db,'friendReqs'),F.where('to','==',u.uid)))]);}).then(function(r){var jobs=[];r.forEach(function(sn){sn.forEach(function(d){jobs.push(t(F.deleteDoc(d.ref)));});});return Promise.all(jobs);});
   }).then(function(){dbn.disabled=false;dm.style.color=fails?'#ff9c9c':'#7ee2a8';dm.textContent=fails?'Hidden, but some items could not be deleted (the server blocked them). Nothing new will be published.':'Done. You are hidden and your public data was deleted.';paintDel();}).catch(function(){dbn.disabled=false;dm.style.color='#ff9c9c';dm.textContent='Could not reach the server. You are hidden on this phone and nothing new will be published. Try the delete again later.';paintDel();});});};
  setInterval(function(){if(set.style.display==='block'&&!dbn.disabled)paintDel();},2000);paintDel();
- pb.onclick=function(){var u=user();if(!u||!Z.fb||!handle())return;var on=pubOn();pb.disabled=true;wr(OK2,on?'0':'1');
+ pb.onclick=function(){var u=user();if(!u||!Z.fb||!handle())return;var on=pubOn();pb.disabled=true;var want=!on;wr(OK2,want?'1':'0');pubRec=want;
+  /* v705: write the choice straight to the account record, so it holds after a refresh and on another device. */
+  try{Z.fb().then(function(FB){return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',u.uid),{pub:want?1:0},{merge:true});}).catch(function(){});}catch(e){}
   publish(function(ok){pb.disabled=false;if(!ok){wr(OK2,on?'1':'0');pt.innerHTML='<span style="color:#ff8c8c">Not saved. The server does not allow it yet (it needs the Firestore rules). Nothing was published.</span>';return;}paintPub();});};
- setInterval(function(){if(set.style.display==='block'&&pt.textContent.indexOf('Not saved')<0)paintPub();},2000);paintPub();}
+ setInterval(function(){if(set.style.display==='block'&&pt.textContent.indexOf('Not saved')<0)paintPub();},2000);paintPub();
+ var _pubLoaded=0;setInterval(function(){if(set.style.display==='block'&&Date.now()-_pubLoaded>5000){_pubLoaded=Date.now();loadPub(function(){try{paintPub();}catch(e){}});}},2000);
+ try{loadPub(function(){try{paintPub();}catch(e){}});}catch(e){}
+}
 /* Members search: live client-side filter over the public directory + server email/project search */
 var mem=$('xMem');
 if(mem){mem.innerHTML='<div dir="ltr" style="text-align:center"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div><div style="font-size:12px;color:#8fa0c8;margin:6px 0 0">Members</div><div class="srw"><svg class="sic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input class="sr" id="xSr" maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Find by username / project / email"><button type="button" id="xSrX" aria-label="Clear" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="xSl"><div id="xSlM"></div><div id="xSlP"></div></div>';
@@ -868,6 +877,8 @@ if(_pbOnly){/* v685: no Google buttons inside Pi Browser. One line of small prin
   _ft.textContent=on?'Have a Google account? Sign in here':'Hide password sign in';}
  _ft.onclick=function(e){e.preventDefault();window.__bzPiPwOpen=_fOpen;_foldSet(!_fOpen);};
  _foldSet(true);au.appendChild(_ft);
+ /* v708: three lines on the Pi-only step that say what Botzaar is, between the Pi button and the sign-in link. */
+ var _bzDesc=document.createElement('div');_bzDesc.id='xApiHint';_bzDesc.style.cssText='font-size:12px;color:#8fa0c8;text-align:center;line-height:1.5;margin:14px 0 2px;white-space:pre-line';_bzDesc.textContent='Botzaar is a small office of AI employees.\nYou hand them your tasks, and they do them.\nEverything they finish shows up in your office, live.';au.insertBefore(_bzDesc,_ft);
  /* v678: the step is rebuilt after this runs, which re-showed the password form. Put the fold back. */
  setInterval(function(){try{
   var open=!!window.__bzPiPwOpen;
@@ -875,7 +886,7 @@ if(_pbOnly){/* v685: no Google buttons inside Pi Browser. One line of small prin
   var hh=au.querySelector('#xApiHint');if(hh&&hh.style.display==='none')hh.style.display='';
   if(_fOpen!==!open){_fOpen=!open;_ft.textContent=open?'Hide password sign in':'Have a Google account? Sign in here';}
  }catch(e){}},700);}
- var _nh=document.createElement('div');_nh.id='xApiHint';_nh.style.cssText='font-size:11.5px;color:#8fa0c8;text-align:left;line-height:1.45;margin:8px 0 0';_nh.textContent='Created your account with Google? Open botzaar.github.io in Safari, sign in with Google, open Settings and set a password. Then come back here and sign in with your email and that password.';var _sgb=au.querySelector('#xAgo');if(_sgb&&_sgb.parentNode)_sgb.parentNode.insertBefore(_nh,_sgb.nextSibling);else au.appendChild(_nh);
+ /* v706: the paragraph about Google accounts and passwords is gone; the sign-in link below carries it. */
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
 t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
 /* Pi sign-in: only option inside Pi Browser, extra option outside */
@@ -2255,7 +2266,7 @@ try{new MutationObserver(function(){if(set.style.display==='block')build();}).ob
 (function(){
 function rd(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function myh(){return String(rd('femo-handle-v1','')||'').toLowerCase();}
-function badge(h){if(String(h||'').toLowerCase()!=='femo')return '';if(window.__bzFounder)return '<span class="ceoB">FOUNDER</span>';return '<span class="bzW" dir="ltr"><svg viewBox="0 0 6235 1280" style="height:1.2em;width:auto;display:inline-block;vertical-align:-0.18em" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></span>';}
+function badge(h){if(String(h||'').toLowerCase()!=='femo')return '';if(window.__bzBzOff===true)return '';if(window.__bzFounder)return '<span class="ceoB">FOUNDER</span>';return '<span class="bzW" dir="ltr"><svg viewBox="0 0 6235 1280" style="height:1.2em;width:auto;display:inline-block;vertical-align:-0.18em" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></span>';}
 function av(h,size,col){size=size||26;var s=String(h||'?'),mine=myh()&&s.toLowerCase()===myh();
  if(mine){var ph=rd('femo-photo-v1','')||'';if(typeof ph==='string'&&ph.indexOf('data:image/')===0)return '<img src="'+ph+'" alt="" style="width:'+size+'px;height:'+size+'px;object-fit:cover;border-radius:50%;display:block">';}
  if(window.__bzRobotImg)return window.__bzRobotImg(s,size,mine?(rd('femo-robocol-v1','')||''):(col||''));
@@ -2974,7 +2985,7 @@ function build(){
  var d=document.createElement('div');d.id='bzPiSec';
  d.innerHTML='<div class="cap">PI NETWORK</div><div class="card">'
   +'<div class="row"><span>Pi account</span><span class="st" id="bzPiState">Not linked</span><button type="button" class="b" id="bzPiLink" data-a="ln">Link</button></div>'
-  +'<div class="row"><span>Password to sign in inside Pi Browser</span><button type="button" class="b" id="bzPwBtn">Set</button></div>'
+  +'<div class="row"><span>Password for signing in with email</span><button type="button" class="b" id="bzPwBtn">Set</button></div>'
   +''
   +'<div id="bzPwBox"><input id="bzPwIn" type="password" autocomplete="new-password" placeholder="New password"><button type="button" class="b" id="bzPwGo">Save password</button></div>'
   +'</div><div id="bzPiMsg"></div>';
@@ -4895,9 +4906,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  function myHandle(){try{return String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){return '';}}
  function myState(){try{var s=window.__bzPiDbg;return !!(s&&s.loaded&&s.linked&&s.on);}catch(e){return false;}}
  function coinFor(h){ var r=recs[h];
-  if(h===myHandle()&&myState()){ return marks({bzBadge:(r&&r.bzBadge),piVerified:(r&&r.piVerified),piUid:(r&&r.piUid),piBadge:(r&&r.piBadge)}); }
+  if(h===myHandle()&&myState()){ return marks({bzBadge:(r&&r.bzBadge),piVerified:(r&&r.piVerified),piUid:(r&&r.piUid),piBadge:(r&&r.piBadge)},h); }
   if(!r){want(h);return '';} if(r.state!=='ready')return '';
-  return marks(r); }
+  return marks(r,h); }
  function rowsFor(h){var out=[],rows=document.querySelectorAll('.nmx2');
   for(var i=0;i<rows.length;i++){var el=rows[i];var hd=el.getAttribute('data-h');
    if(!hd){var inr=el.querySelector('[data-h]');if(inr)hd=inr.getAttribute('data-h');}
@@ -4917,11 +4928,13 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    }).then(function(sn){var d=null;sn.forEach(function(x){if(!d)d=x;});
     var p=(d&&d.exists&&d.exists())?(d.data()||{}):{};
     recs[h]={state:'ready',piUid:String(p.piUid||''),piVerified:p.piVerified===true,bzBadge:p.bzBadge===true,piBadge:(typeof p.piBadge==='boolean')?p.piBadge:true};
+  if(String(h||'').toLowerCase()==='femo')window.__bzBzOff=(p.bzBadge!==true);
     paint(h);
    }).catch(function(){recs[h]={state:'ready',piUid:'',piBadge:true};});
   }catch(e){recs[h]={state:'ready',piUid:'',piBadge:true};} }
  var prevCeo=window.__bzCeo;
- function seed(h,rec){ if(!rec)return; recs[h]={state:'ready',piUid:String(rec.piUid||''),piVerified:rec.piVerified===true,bzBadge:rec.bzBadge===true,piBadge:(typeof rec.piBadge==='boolean')?rec.piBadge:true}; }
+ function seed(h,rec){ if(!rec)return; recs[h]={state:'ready',piUid:String(rec.piUid||''),piVerified:rec.piVerified===true,bzBadge:rec.bzBadge===true,piBadge:(typeof rec.piBadge==='boolean')?rec.piBadge:true};
+  if(String(h||'').toLowerCase()==='femo')window.__bzBzOff=(rec.bzBadge!==true); }
  window.__bzCeo=function(h,rec){
   var hd=String(h||'').toLowerCase();
   if(rec&&typeof rec==='object')seed(hd,rec);
@@ -4932,12 +4945,35 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  /* v659: one decision for the two marks. Botzaar badge is admin-granted (bzBadge), the Pi coin is the
     verified link: piVerified stamped by the server, piUid present, piBadge not forced off. */
  function bzB(){try{return (window.__bzId&&window.__bzId.badge)?window.__bzId.badge('femo'):'';}catch(e){return '';}}
- function marks(rec){ var out='';
-  try{ if(rec&&rec.bzBadge===true){out+=bzB();}
-   if(rec&&rec.piVerified===true&&rec.piUid&&rec.piBadge!==false&&window.__bzPiB){out+=window.__bzPiB();}
+ /* v704: at most one mark per name. BOTZAAR belongs to the owner's account alone and shows only while
+    his flag is on; with it off his Pi badge comes back. Everyone else shows the Pi badge if they are Pi. */
+ function marks(rec,h){ var out='';
+  try{
+   var hd=String(h||'').toLowerCase();
+   var mineBz=(hd==='femo')&&rec&&rec.bzBadge===true;
+   if(mineBz){out+=bzB();}
+   else if(rec&&rec.piVerified===true&&rec.piUid&&rec.piBadge!==false&&window.__bzPiB){out+=window.__bzPiB();}
   }catch(e){} return out; }
  window.__bzMarks=marks;
  window.__bzPiOk=function(rec){try{return !!(rec&&rec.piVerified===true&&rec.piUid&&rec.piBadge!==false);}catch(e){return false;}};
+ /* v704: the older badge sweeps run independently of each other, so a row could end up wearing both
+    marks. This pass keeps one: if a BOTZAAR wordmark is there, the Pi coin is removed from that row. */
+ (function(){
+  function tidy(root){
+   if(!root||!root.querySelectorAll)return;
+   var bz=root.querySelectorAll('.bzW,.ceoB');
+   if(!bz.length)return;
+   var pi=root.querySelectorAll('.piB');
+   for(var i=0;i<pi.length;i++){try{pi[i].parentNode.removeChild(pi[i]);}catch(e){}}
+  }
+  setInterval(function(){
+   try{
+    var own=document.getElementById('xNm');if(own)tidy(own);
+    var rows=document.querySelectorAll('.nmx2,.nm2');
+    for(var i=0;i<rows.length;i++)tidy(rows[i]);
+   }catch(e){}
+  },800);
+ })();
  window.__bzPiCoinPaint=function(h){h=String(h||'').toLowerCase();paint(h);return coinFor(h);};
  window.__bzPiRepaintOwn=function(){var m=myHandle();if(m)paint(m);};
  document.addEventListener('click',function(e){

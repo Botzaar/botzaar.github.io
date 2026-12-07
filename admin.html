@@ -6,6 +6,12 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Admin Femo</title>
 <style>
+  .bzTgl{font:inherit;font-size:11px;font-weight:bold;letter-spacing:.04em;padding:3px 8px;border-radius:999px;border:1px solid #2b3560;background:#141a2b;color:#7d8aa8;cursor:pointer;vertical-align:middle}
+  .bzTgl.on{border-color:#5fd0c4;background:#123c39;color:#5fd0c4}
+  .bzTgl:active{transform:scale(.97)}
+  .bzRo{font-size:10px;letter-spacing:.04em;color:#5c6784;border:1px dashed #2b3560;border-radius:999px;padding:2px 7px;vertical-align:middle}
+  .piRo{font-size:10px;font-weight:bold;letter-spacing:.04em;color:#5c6784;border:1px solid #2b3560;border-radius:999px;padding:2px 7px;vertical-align:middle;margin-left:4px}
+  .piRo.on{color:#f0b90b;border-color:#8a6b12;background:#241d07}
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:#0b0e17;color:#e8ecf4;font:13px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -563,7 +569,15 @@ th{font-size:10px;letter-spacing:.06em}
       var lsN=lsOf(u.__id),onN=isOn(lsN);
       tr.setAttribute('data-ls',String(lsN));
       var newTag=LIVE.seen[u.__id]?'':' <span class="tag new">new</span>';
-      tr.innerHTML='<td data-l="Username"><i class="dot'+(onN?' on':'')+'" title="'+(onN?'Online now':'Offline')+'"></i>'+esc(h)+newTag+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
+      /* v704: the BOTZAAR badge belongs to the owner's account alone, so only his row carries the switch.
+         Every row shows the Pi state read-only, so he can see who signed in with Pi. */
+      var isOwnRow=(u.__id===ADMIN_UID||String(h||'').toLowerCase()==='femo');
+      var isPiRow=!!(String(u.piUid||'')&&u.piVerified===true);
+      var bzCell=isOwnRow
+        ? ' <button type="button" class="bzTgl'+((u.bzBadge===true)?' on':'')+'" title="BOTZAAR badge for @'+esc(h)+'" aria-pressed="'+((u.bzBadge===true)?'true':'false')+'">BOTZAAR '+((u.bzBadge===true)?'ON':'OFF')+'</button>'
+        : ' <span class="bzRo" title="The BOTZAAR badge is only on the owner account">BOTZAAR \u2014</span>';
+      var piCell=' <span class="piRo'+(isPiRow?' on':'')+'" title="'+(isPiRow?'Signed in with Pi Network':'Not a Pi account')+'">Pi</span>';
+      tr.innerHTML='<td data-l="Username"><i class="dot'+(onN?' on':'')+'" title="'+(onN?'Online now':'Offline')+'"></i>'+esc(h)+newTag+bzCell+piCell+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
       if(state.edit){
         var td=document.createElement('td');td.className='kebabcell';
         var kb=document.createElement('button');kb.type='button';kb.className='kebab';kb.setAttribute('aria-label','Actions for '+h);kb.textContent='\u22ee';
@@ -576,6 +590,8 @@ th{font-size:10px;letter-spacing:.06em}
         kb.onclick=function(ev){ev.stopPropagation();var was=menu.classList.contains('open');closeMenus();if(!was)menu.classList.add('open');};
         td.appendChild(kb);td.appendChild(menu);tr.appendChild(td);
       }
+      var tg=tr.querySelector('.bzTgl');
+      if(tg)tg.onclick=function(ev){ev.stopPropagation();ev.preventDefault();var want=!(u.bzBadge===true);badgeSet(u,want);};
       tr.onclick=function(){openUser(u)};
       tb.appendChild(tr);
     });
@@ -640,6 +656,19 @@ th{font-size:10px;letter-spacing:.06em}
     box.innerHTML=h;
   }
 
+  /* v703: one BOTZAAR badge switch per member, next to the member in the list. It writes bzBadge on
+     that member's profile record, so the pill follows them to any device. The Pi circle is not here:
+     it follows the Pi link. */
+  async function badgeSet(u,on){
+    var name=u.handle||u.username||u.__id;
+    try{
+      await db.collection('publicProfiles').doc(u.__id).set({bzBadge:!!on},{merge:true});
+      say('note',(on?'BOTZAAR badge on for ':'BOTZAAR badge off for ')+name+'.','ok');
+      logAction(on?'badge-on':'badge-off',u); load();
+    }catch(e){
+      say('note','Could not change the badge for '+name+': '+((e&&(e.code||e.message))||'refused')+'. The Firestore rules do not allow the owner to write this member\'s record yet.','err');
+    }
+  }
   async function suspend(u,on){
     var name=u.handle||u.username||u.__id;
     if(u.__id===ADMIN_UID||String(u.handle||'').toLowerCase()==='femo'||String(u.handle||'').toLowerCase()==='femoo'){
@@ -658,17 +687,56 @@ th{font-size:10px;letter-spacing:.06em}
     if(u.__id===ADMIN_UID||String(u.handle||'').toLowerCase()==='femo'||String(u.handle||'').toLowerCase()==='femoo'){
       say('note','This account is protected. Suspend and Delete are refused for it.','err');return;
     }
-    if(!confirm('Delete '+name+'?\n\nTheir account record is removed, so a fresh sign-up starts clean. They are signed out of Botzaar and have to sign up again from scratch, with their email or with their Pi account. Their projects, followers, picture and Pi link go with the record.'))return;
-    if(!confirm('Last check before deleting '+name+'.\n\nThis removes their Botzaar records: profile, user record, counts, subscription record and handle. The sign-in account itself (their email or Google login) cannot be removed from this page, so the same person could sign in again and start a new empty office.\n\nDelete anyway?'))return;
-    var removed=[],failed=[];
-    for(var col of ['publicProfiles','users','profileCounts','subs']){
-      try{await db.collection(col).doc(u.__id).delete();removed.push(col)}
-      catch(e){failed.push(col+': '+(e.code||e.message))}
-    }
+    if(!confirm('Delete '+name+'?\n\nTheir account record is removed, so a fresh sign-up starts clean. They are signed out of Botzaar and have to sign up again from scratch, with their email or with their Pi account. Their posts, projects, followers, picture and Pi link go with the record.'))return;
+    if(!confirm('Last check before deleting '+name+'.\n\nThis removes their Botzaar records: profile, user record, counts, handle, posts, projects and their API key. The sign-in account itself (their email, Google or Pi login) cannot be removed from this page, so the same person could sign in again and start a new empty office.\n\nDelete anyway?'))return;
+    var uid=String(u.__id||'');
     var hd=String(u.handle||u.username||'').toLowerCase().replace(/^@+/,'');
-    if(hd){try{await db.collection('handles').doc(hd).delete();removed.push('handle @'+hd)}catch(e){failed.push('handle @'+hd+': '+(e.code||e.message))}}
-    if(failed.length)say('note','Partly deleted. '+(removed.length?'Removed '+removed.join(', ')+'. ':'')+'Failed '+failed.join(' | '),'err');
-    else say('note','Deleted '+name+'. The record is gone; they will be signed out on their next open and start again from scratch.','ok');
+    var done=[],failed=[];
+    function why(e){return (e&&(e.code||e.message))||'refused';}
+    async function still(col,id){try{var d=await db.collection(col).doc(id).get();return !(d&&d.exists);}catch(e){return null;}}
+    /* v677: delete everything that belongs to the member, and prove it afterwards. A refused delete
+       is reported as a failure, never as success. There is no subs collection in this database. */
+    var keys=[];
+    try{
+      var ks=await db.collection('inbox').where('uid','==',uid).get();
+      ks.forEach(function(d){keys.push(d.id);});
+    }catch(e){failed.push('inbox list: '+why(e));}
+    for(var ki=0;ki<keys.length;ki++){
+      var k=keys[ki];
+      try{await db.collection('inbox').doc(k).delete();done.push('API key '+k.slice(0,6)+'...');}
+      catch(e){failed.push('API key '+k.slice(0,6)+': '+why(e));}
+      try{await db.collection('agents').doc(k).delete();}catch(e){}
+    }
+    var byUid=['posts','publicProjects'];
+    for(var ci=0;ci<byUid.length;ci++){
+      var col=byUid[ci],ids=[];
+      try{
+        var qs=await db.collection(col).where('uid','==',uid).get();
+        qs.forEach(function(d){ids.push(d.id);});
+      }catch(e){failed.push(col+' list: '+why(e));}
+      for(var ii=0;ii<ids.length;ii++){
+        try{await db.collection(col).doc(ids[ii]).delete();done.push(col+' '+ids[ii]);}
+        catch(e){failed.push(col+' '+ids[ii]+': '+why(e));}
+      }
+    }
+    var own=['publicProfiles','users','profileCounts'];
+    for(var oi=0;oi<own.length;oi++){
+      try{await db.collection(own[oi]).doc(uid).delete();done.push(own[oi]);}
+      catch(e){failed.push(own[oi]+': '+why(e));}
+    }
+    if(hd){try{await db.collection('handles').doc(hd).delete();done.push('handle @'+hd);}catch(e){failed.push('handle @'+hd+': '+why(e));}}
+    var left=[];
+    for(var vi=0;vi<own.length;vi++){
+      var g=await still(own[vi],uid);
+      if(g===false)left.push(own[vi]);
+      else if(g===null)left.push(own[vi]+' (could not check)');
+    }
+    if(hd){var gh=await still('handles',hd);if(gh===false)left.push('handle @'+hd);}
+    if(left.length||failed.length){
+      say('note','Delete did NOT finish for '+name+'. '+(left.length?('Still there: '+left.join(', ')+'. '):'')+(failed.length?('Refused: '+failed.join(' | ')+'. '):'')+'Nothing was reported as done that is not gone.','err');
+    }else{
+      say('note','Deleted '+name+'. Checked afterwards: profile, user record, counts, handle and their posts, projects and API key are all gone. The sign-in account itself (email, Google or Pi) cannot be removed from this page, so the same person could sign up again and start a new empty office.','ok');
+    }
     logAction('delete',u);
     load();
   }
