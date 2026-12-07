@@ -633,6 +633,7 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
  try{var d0=$('xFb').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,d1=$('xFg').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,n0=0,n1=0;for(var i=3;i<d0.length;i+=4){if(d0[i])n0++;if(d1[i])n1++;}if(n0>50&&n1<=50&&!window.atlasReady){var g0=$('xGate');if(g0&&g0.style.display==='block')setTimeout(paintF,500);}else if(n0>50){$('xFg').style.display=n1>50?'':'none';if(n1<=50&&pick==='girl')setPick('');}}catch(e){}}
 function setPick(v){pick=v;$('xFb').classList.toggle('on',v==='boy');$('xFg').classList.toggle('on',v==='girl');ge.textContent='';}
 $('xFb').onclick=function(){setPick('boy');};$('xFg').onclick=function(){setPick('girl');};
+try{(function(){var host=gb.parentNode;if(!host||document.getElementById('xLater6'))return;var b=document.createElement('button');b.type='button';b.id='xLater6';b.textContent='Later';b.style.cssText='width:100%;margin-top:8px;padding:11px;border-radius:12px;border:1px solid #2b3560;background:#131a2c;color:#c9d3ee;font:inherit;font-size:13px';b.onclick=function(){try{wr(SK,'later');}catch(e){}try{done();}catch(e){}};host.appendChild(b);})();}catch(e){}
 function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'bfG':'bfB')).click();$('ppOk').click();pp.style.display='none';}catch(e){try{localStorage.setItem('femo-bossfig',v);}catch(x){}}wr(FK,1);}
 function done(){ge.textContent='';gi.value='';g.style.display='none';}
 gb.onclick=function(){/* v684: while the background claim is in flight, say so instead of returning silently. */
@@ -650,7 +651,7 @@ gb.onclick=function(){/* v684: while the background claim is in flight, say so i
  var _wd=setTimeout(function(){if(!busy)return;busy=false;gb.disabled=false;gb.textContent='Continue';ge.textContent='Could not reach the server. Try again.';},8000);
  claim(h,function(r){clearTimeout(_wd);busy=false;gb.disabled=false;gb.textContent='Continue';
   if(r==='taken'){ge.textContent='That username is taken. Try another.';return;}
-  wr(HK,h);wr(SK,r==='ok'?'claimed':'local');if(needF)applyFig(pick);applyName(nmv);done();if(r==='ok')publish();});};
+  if(r!=='ok'){ge.textContent='Could not save your username on the server. Check your connection and tap Continue again.';return;}wr(HK,h);wr(SK,'claimed');if(needF)applyFig(pick);applyName(nmv);done();publish();});};
 /* v654: the username/avatar screen is step 6 of the same flow, not a separate gate that can open over an
    unfinished flow. A member who has not chosen an assistant and given consent yet is taken through steps 2
    to 5 first, and this screen opens when that is done. Completion is read from the acct mirror, which is
@@ -1746,7 +1747,7 @@ function openSheet(){
    fbq(function(F,db){var pd={uid:u.uid,handle:h,kind:'project',pid:String(p.id||p.name),title:String(p.name||p.id),note:String(p.desc||''),ts:Date.now()};if(cap)pd.text=cap;return F.setDoc(F.doc(db,'posts',u.uid+'_'+Date.now()),pd);}).then(function(){cp.style.display='none';openTl();}).catch(function(){pb2.disabled=false;});};};});
 }
 var FCK='femo-feed-cache-v1';
-function feedCache(a){try{localStorage.setItem(FCK,JSON.stringify(a.slice(0,12).map(function(p){return {__id:p.__id,uid:p.uid,handle:p.handle,kind:p.kind,text:p.text,title:p.title,note:p.note,pid:p.pid,rc:p.rc,ts:p.ts,edited:p.edited};})));}catch(e){}}
+function feedCache(a){try{var sa=(a||[]).filter(function(p){return p&&!p._new;});localStorage.setItem(FCK,JSON.stringify(sa.slice(0,12).map(function(p){return {__id:p.__id,uid:p.uid,handle:p.handle,kind:p.kind,text:p.text,title:p.title,note:p.note,pid:p.pid,rc:p.rc,ts:p.ts,edited:p.edited};})));}catch(e){}}
 function feedCached(){var a=rd(FCK,[]);return Array.isArray(a)?a:[];}
 function renderSkeleton(){var box=$('xTlF');if(!box||FEED.length)return;var h='';for(var i=0;i<3;i++)h+='<div class="tlP sk"><div class="skH"><span class="skA"></span><span class="skL"></span></div><div class="skB"></div><div class="skB" style="width:68%"></div></div>';box.innerHTML=h;}
 var tlLast=0;
@@ -1955,13 +1956,13 @@ window.__tlCompose=openSheet;
 window.__tlOpen=openTl;
 var ta=$('xTlCT');ta.addEventListener('input',function(){$('xTlCN').textContent=ta.value.length+'/280';});ta.addEventListener('focus',function(){setTimeout(function(){try{ta.scrollIntoView({block:'center'});}catch(e){}},350);});
 $('xTlPX').onclick=function(){wr.style.display='none';};
-$('xTlCBP').onclick=function(){var u=me();if(!u)return;var in2=$('xTlCBIn'),t=(in2.value||'').trim();if(!t){wr.style.display='block';var t2=$('xTlCT');if(t2)t2.focus();return;}var h=rd('femo-handle-v1','')||'member';var b=$('xTlCBP');var id=u.uid+'_'+Date.now(),np={__id:id,uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now(),_cnt:1,_new:1};
+$('xTlCBP').onclick=function(){var u=me();if(!u)return;var in2=$('xTlCBIn'),t=(in2.value||'').trim();if(!t){wr.style.display='block';var t2=$('xTlCT');if(t2)t2.focus();return;}var h=rd('femo-handle-v1','');if(!h||rd('femo-handle-st-v1','')!=='claimed'){__bzToast('Pick your username first. Your comment was not sent.');return;}var b=$('xTlCBP');var id=u.uid+'_'+Date.now(),np={__id:id,uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now(),_cnt:1,_new:1};
  in2.value='';b.disabled=true;b.textContent='Publishing';showPost(np);
  fbq(function(F,db){return F.setDoc(F.doc(db,'posts',id),{uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now()});}).then(function(){b.disabled=false;b.textContent='Publish';}).catch(function(){b.disabled=false;b.textContent='Publish';FEED=FEED.filter(function(x){return x!==np;});renderFeed();__bzToast('Not published. The server did not allow it.');});};
 window.__bzAvRefresh=function(){var av=$('xTlCBAv');if(av){var h=rd('femo-handle-v1','')||'?';av.innerHTML=window.__bzId?window.__bzId.av(h,38):'';}if(FEED.length&&tl.style.display==='block')renderFeed();if(window.__bzId)window.__bzId.refresh();};
 window.__bzAvRefresh();
 try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}
-$('xTlPub').onclick=function(){var u=me();if(!u)return;var t=(ta.value||'').trim();if(!t)return;var h=rd('femo-handle-v1','')||'member';var b=$('xTlPub');var id=u.uid+'_'+Date.now(),np={__id:id,uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now(),_cnt:1,_new:1};
+$('xTlPub').onclick=function(){var u=me();if(!u)return;var t=(ta.value||'').trim();if(!t)return;var h=rd('femo-handle-v1','');if(!h||rd('femo-handle-st-v1','')!=='claimed'){var pe=document.getElementById('xTlPE');if(pe)pe.textContent='Pick your username first. Nothing was published and your text is still here.';return;}var b=$('xTlPub');var id=u.uid+'_'+Date.now(),np={__id:id,uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now(),_cnt:1,_new:1};
  ta.value='';$('xTlCN').textContent='0/280';b.disabled=false;wr.style.display='none';cp.style.display='none';showPost(np);
  fbq(function(F,db){return F.setDoc(F.doc(db,'posts',id),{uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now()});}).catch(function(){$('xTlPE').textContent='Not published. The server did not allow it.';FEED=FEED.filter(function(x){return x!==np;});renderFeed();});};
 function warmFeed(){try{if(FEED.length)return;var c=feedCached();if(!c.length)return;FEED=c;renderFeed();}catch(e){}}
@@ -2691,8 +2692,8 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='158';
-function v(){var e=document.getElementById('ver');if(!e)return;var bzS=document.querySelector('script[src*="ext.js"]'),bzM=bzS?String(bzS.src).match(/v=(\d+)/):null,bzB=bzM?bzM[1]:'?';var t='Botzaar v0.7 \u00b7 build '+bzB;if(e.textContent!==t)e.textContent=t;try{var st=document.getElementById('xSet');if(st){var f=document.getElementById('xVerF');if(!f){var sty=document.createElement('style');sty.textContent='#xSet #ver{display:none!important}#xVerF{text-align:center;color:#7f8db0;font-size:11px;padding:0 0 10px;letter-spacing:.04em}';document.head.appendChild(sty);f=document.createElement('div');f.id='xVerF';f.setAttribute('dir','ltr');}/* v345: the build number sits at the top of Settings, where it is seen without scrolling. */if(st.children[1]!==f)st.insertBefore(f,st.children[1]||null);if(f.textContent!==t)f.textContent=t;}}catch(x){}}
+(function(){window.__bzBuild=String(window.cur||'158');
+function v(){var e=document.getElementById('ver');if(!e)return;var bzS=document.querySelector('script[src*="ext.js"]'),bzM=bzS?String(bzS.src).match(/v=([0-9a-f]{6,})/):null,bzB=(window.cur?String(window.cur):(window.__bzBuild?String(window.__bzBuild):'?'));var t='Botzaar v0.7 \u00b7 build '+bzB;if(e.textContent!==t)e.textContent=t;try{var st=document.getElementById('xSet');if(st){var f=document.getElementById('xVerF');if(!f){var sty=document.createElement('style');sty.textContent='#xSet #ver{display:none!important}#xVerF{text-align:center;color:#7f8db0;font-size:11px;padding:0 0 10px;letter-spacing:.04em}';document.head.appendChild(sty);f=document.createElement('div');f.id='xVerF';f.setAttribute('dir','ltr');}/* v345: the build number sits at the top of Settings, where it is seen without scrolling. */if(st.children[1]!==f)st.insertBefore(f,st.children[1]||null);if(f.textContent!==t)f.textContent=t;}}catch(x){}}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
 /* v92: the BOTZAAR badge is one notch smaller everywhere, in every language. */
