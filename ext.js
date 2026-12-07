@@ -679,9 +679,9 @@ setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK
 /* restore boss figure and username from the member's own public profile on a new device */
 var infDone=false;
 var _rT0=0;
-setInterval(function(){if(infDone)return;var u=user();if(!u||!Z.fb)return;if(figHave()&&handle()){infDone=true;window.__bzRestoreDone=true;return;}if(!_rT0)_rT0=Date.now();infDone=true;
+setInterval(function(){if(infDone)return;var u=user();if(!u||!Z.fb)return;if(figHave()&&handle()){infDone=true;window.__bzRestoreDone=true;window.__bzProfDocLoaded=true;try{window.bzProfGate&&window.bzProfGate();}catch(e){}return;}if(!_rT0)_rT0=Date.now();infDone=true;
  Z.fb().then(function(FB){var F=FB.F;return F.getDoc(F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){
-  window.__bzRestoreDone=true;
+  window.__bzRestoreDone=true;window.__bzProfDocLoaded=true;try{window.bzProfGate&&window.bzProfGate();}catch(e){}
   if(!d||!d.exists||!d.exists())return;var p=d.data()||{};
   if(!figHave()&&(p.fig==='girl'||p.fig==='boy'))applyFig(p.fig);
   if(!handle()&&typeof p.handle==='string'&&/^[a-z0-9_]{3,20}$/.test(p.handle)){wr(HK,p.handle);wr(SK,'claimed');}
