@@ -223,7 +223,7 @@ if(!window.Pi)throw new Error('nopi');
 var cfg={version:'2.0'};if(TESTNET)cfg.sandbox=true;var ini;try{ini=Promise.resolve(window.Pi.init(cfg));}catch(e){ini=Promise.resolve();}
 return ini.catch(function(){}).then(function(){return window.Pi.authenticate(['username','payments'],onIncomplete);});
 }).then(function(a){
-S.user=a&&a.user||null;S.token=a&&a.accessToken||null;S.busy=false;S.authDone=true;paint();return refresh();
+S.user=a&&a.user||null;S.token=a&&a.accessToken||null;S.busy=false;S.authDone=true;try{if(window.__bzPiSave&&S.user)window.__bzPiSave(S.user);}catch(e){}paint();return refresh();
 }).catch(function(e){S.busy=false;S.authDone=true;S.msg=(e&&e.message==='sdk')?'Could not load Pi. Open Botzaar inside Pi Browser.':'Pi sign-in was not completed. Tap to try again.';paint();});
 }
 function mirror(txid){
@@ -284,10 +284,10 @@ if(!PI&&!T.used){label='Start free, '+TD;line='Take '+TD+' free. Paying with Pi 
 else if(!PI&&T.used&&!trialOn()){label='Subscribe in Pi Browser';line='Your free trial has ended. Open Botzaar in Pi Browser to subscribe for 1 Pi for 30 days.';}
 else if(S.busy){label='Please wait...';dis=true;line='Working...';}
 else if(!S.token){label='Sign in with Pi';line='Sign in with Pi to use your Botzaar subscription.';}
-else if(S.active){label='Subscription active';dis=true;line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. Subscription active until <b>'+dstr(S.expires)+'</b>.';}
-else if(trialOn()){label='Subscribe, 1 Pi / month';line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. Free trial: <b>'+dleft()+'</b> left. Subscribe any time to keep the office open when it ends.';}
-else if(!API){label='Subscribe, 1 Pi / month';dis=true;line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. Subscriptions open very soon.';}
-else{label=T.used?'Subscribe, 1 Pi / month':(TRIAL_ONLY?'Start '+TD+' free':'Choose: 1 Pi or '+TD+' free');line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. '+(T.used?'Your free trial has ended.':'Not subscribed yet.');}
+else if(S.active){label='Subscription active';dis=true;line=((S.user&&S.user.username)?('Signed in as <b>@'+esc(S.user.username)+'</b>.'):'Signed in with Pi.') Subscription active until <b>'+dstr(S.expires)+'</b>.';}
+else if(trialOn()){label='Subscribe, 1 Pi / month';line=((S.user&&S.user.username)?('Signed in as <b>@'+esc(S.user.username)+'</b>.'):'Signed in with Pi.') Free trial: <b>'+dleft()+'</b> left. Subscribe any time to keep the office open when it ends.';}
+else if(!API){label='Subscribe, 1 Pi / month';dis=true;line=((S.user&&S.user.username)?('Signed in as <b>@'+esc(S.user.username)+'</b>.'):'Signed in with Pi.') Subscriptions open very soon.';}
+else{label=T.used?'Subscribe, 1 Pi / month':(TRIAL_ONLY?'Start '+TD+' free':'Choose: 1 Pi or '+TD+' free');line=((S.user&&S.user.username)?('Signed in as <b>@'+esc(S.user.username)+'</b>. '):'Signed in with Pi. ')+(T.used?'Your free trial has ended.':'Not subscribed yet.');}
 if(t){t.className=S.msg?'er':'';t.innerHTML=S.msg?esc(S.msg):line;}
 if(b){b.textContent=label;b.disabled=dis;}
 var inner,pd=(dis||!PI)?' disabled':'';

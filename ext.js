@@ -2854,12 +2854,13 @@ function recPull(){ br().then(function(FB){ var cu=FB.auth.currentUser; if(!cu){
 function paint(){
  var lk=recLink(),L=document.getElementById('bzPiLink'),st=document.getElementById('bzPiState'),sw=document.getElementById('bzPiSw');
  if(!L||!st||!sw)return;
- if(lk&&lk.uid){st.textContent='\u2066@'+(lk.username||lk.uid)+'\u2069';L.textContent='Unlink';L.setAttribute('data-a','un');sw.disabled=false;if(recBadge())sw.classList.add('on');else sw.classList.remove('on');}
+ if(lk&&lk.uid){st.textContent=lk.username?('\u2066@'+lk.username+'\u2069'):'Linked, username not saved';L.textContent='Unlink';L.setAttribute('data-a','un');sw.disabled=false;if(recBadge())sw.classList.add('on');else sw.classList.remove('on');}
  else{st.textContent='Not linked';L.textContent='Link';L.setAttribute('data-a','ln');sw.disabled=true;sw.classList.remove('on');}
 }
 function writeLink(u,badge){ return br().then(function(FB){ var cu=FB.auth.currentUser;if(!cu)return false; var patch={piUid:String(u.uid||''),piUser:String(u.username||''),piAt:Date.now()}; try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),patch,{merge:true}).catch(function(){});}catch(e){}
  /* v624: the link also goes under the Pi id, so Continue with Pi finds this account instead of making a new one. */
  try{FB.F.setDoc(FB.F.doc(FB.db,'piLinks',String(patch.piUid)),{uid:String(cu.uid),handle:String((window.__bz&&window.__bz.handle&&window.__bz.handle())||''),piUid:String(patch.piUid),piUser:String(patch.piUser||''),ts:Date.now()},{merge:true}).catch(function(){});}catch(e){} return FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),patch,{merge:true}).then(function(){return true;}).catch(function(e){return false;}); }).catch(function(){return false;}); }
+window.__bzPiSave=function(u){try{return writeLink(u,true);}catch(e){return false;}};
 function linkPi(){
  M('Opening Pi...');
  if(!window.Pi){M('Open Botzaar inside Pi Browser to link your Pi account.',1);return;}

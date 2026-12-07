@@ -563,7 +563,7 @@ th{font-size:10px;letter-spacing:.06em}
       var coin=(pay&&pay.live)?'<i class="pay" aria-label="paid" title="Paid, until '+fmt(pay.expires)+'">&#10003;</i>':'';
       var _m=state.meta&&state.meta[u.__id]||{};var _pu=u.piUid||_m.piUid||'',_pn=u.piUser||_m.piUser||'';
       /* v624: a Pi member shows their Pi username in the Pi column instead of "not linked". */
-      var piLbl=_pn?('@'+String(_pn)):(_pu?('@'+String(_pu).slice(0,8)):'');
+      var piLbl=_pn?('@'+String(_pn)):(_pu?'username not saved':'');
       var pi=(piLbl?('<span class="tag pi">'+esc(piLbl)+coin+'</span>'):(isPiAcct?('<span class="tag pi">Pi account'+coin+'</span>'):'<span class="tag no">not linked</span>'));
       if(u.blocked)pi+=' <span class="tag blk">suspended</span>';
       var lsN=lsOf(u.__id),onN=isOn(lsN);
