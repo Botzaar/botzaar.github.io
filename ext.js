@@ -1160,6 +1160,51 @@ try{
      er.textContent=(window.__bzApiErr?String(window.__bzApiErr):T('Your key is still being made. Press Generate API key again in a moment.'));
    }catch(e){}},5000);},true);}
 }catch(e){}
+/* v762: the Generate API key button used to give no sign that the press was heard, so a slow or
+   failed key write looked exactly like a dead button. It now shows working, refuses a second press,
+   and says plainly when the key was made or why it was not. */
+try{
+ var _gen3=document.getElementById('gGen');
+ if(_gen3&&!_gen3.__bzGen3){
+  _gen3.__bzGen3=1;
+  var _gBusy=false,_gOrig=null;
+  var _gL=function(ar,en){try{var l=document.documentElement.lang||'en';return l.indexOf('ar')===0?ar:en;}catch(e){return en;}};
+  var _gSay=function(msg,color){try{var b=document.getElementById('gKey');if(!b)return;var e=document.getElementById('gKeyErr');if(!e){e=document.createElement('div');e.id='gKeyErr';e.style.cssText='font-size:12px;margin:6px 0 0';b.parentNode.insertBefore(e,b.nextSibling);}e.style.color=color||'#ff9c9c';e.textContent=msg;}catch(e){}};
+  var _gRestore=function(){try{_gen3.disabled=false;_gen3.style.opacity='';if(_gOrig)_gen3.textContent=_gOrig;}catch(e){}};
+  document.addEventListener('click',function(ev){
+   var t=ev.target;
+   if(!(t===_gen3||(_gen3.contains&&_gen3.contains(t))))return;
+   if(_gBusy){ev.preventDefault();ev.stopImmediatePropagation();return;}
+   _gBusy=true;
+   try{_gOrig=_gen3.textContent;}catch(e){_gOrig=null;}
+   try{_gen3.disabled=true;_gen3.style.opacity='.6';_gen3.textContent=_gL('جارٍ إنشاء المفتاح…','Making your key…');}catch(e){}
+   _gSay(_gL('جارٍ إنشاء المفتاح…','Making your key…'),'#aeb9d6');
+   var _t0=Date.now();
+   var _iv=setInterval(function(){
+    var made=!!window.__bzTok, err=window.__bzApiErr||null, dt=Date.now()-_t0;
+    if(made){
+     clearInterval(_iv);_gBusy=false;
+     try{_gen3.disabled=false;_gen3.style.opacity='';_gen3.textContent=_gL('تم إنشاء المفتاح','Key made');}catch(e){}
+     _gSay(_gL('تم إنشاء المفتاح. كمّل الخطوة اللي بعدها.','Your key was made.'),'#5fd0c4');
+     try{if(window.__bzToast)window.__bzToast(_gL('تم إنشاء المفتاح. كمّل الخطوة اللي بعدها.','Your key was made.'));}catch(e){}
+     setTimeout(_gRestore,2600);
+     return;
+    }
+    if(err){
+     clearInterval(_iv);_gBusy=false;_gRestore();
+     _gSay(_gL('ما اتعملش المفتاح: ','The key was not made: ')+String(err)+_gL(' — اضغط الزر تاني للمحاولة.',' Press the button again to retry.'),'#ff9c9c');
+     return;
+    }
+    if(dt>20000){
+     clearInterval(_iv);_gBusy=false;_gRestore();
+     _gSay(_gL('المفتاح ما اتعملش بعد 20 ثانية. اتأكد من الاتصال واضغط الزر تاني.','The key was not made after 20 seconds. Check your connection and press the button again.'),'#ff9c9c');
+     return;
+    }
+   },300);
+  },true);
+ }
+}catch(e){}
+
 var permDone=false;try{permDone=localStorage.getItem(PERM)==='1'||!!localStorage.getItem('femo-consent');}catch(e){}
 /* v615: called once per load by the gate for a member who has not finished onboarding. The choice and the
    consent are in memory as well as storage, so clearing storage alone would leave the gate mid-way. */
