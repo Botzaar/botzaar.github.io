@@ -696,7 +696,7 @@ function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gat
 window.__bzShow6=function(){try{if((!handle()||!figHave())&&!window.__bzGateBack&&g){var nu=!handle()&&!window.__bzOnbFin,nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';g.style.display='block';g.scrollTop=0;if(nf)paintF();}}catch(e){}};
 /* v747: one opener for the username/avatar step, usable from anywhere (the timeline refusal, the profile). */
 window.__bzOpenHandle=function(){try{var g2=document.getElementById('xGate')||g;if(!g2)return false;
- window.__bzForceStep6=1;window.__bzLater6=0;window.__bzGateDismissed=0;
+ window.__bzForceStep6=1;window.__bzLater6=0;window.__bzGateDismissed=0;/* v786: this is the member asking for the avatar sheet, so it must survive the gate's own hide rule. */window.__bzAvatarSheet=1;try{var _gS=document.getElementById('xGate')||g;if(_gS)_gS.style.display='block';}catch(e5){}
  var nu=!handle()&&!window.__bzOnbFin,nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */
  var u=$('xGu'),a=$('xGa'),h=$('xGh'),s6=$('xGs');
  if(u)u.style.display=nu?'block':'none';if(a)a.style.display=nf?'block':'none';
