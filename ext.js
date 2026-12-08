@@ -218,7 +218,8 @@ function paintProj(){var a=projs(),L=$('xPL');try{window.__bzPaintProj=paintProj
   hydrateProj();
  }
  $('xN1').textContent=a.length;var _q=$('xCp');if(_q)_q.textContent=String(a.length);
- if(!a.length){try{if(!window.__bzProjPullTried){window.__bzProjPullTried=1;if(window.__bzAcctPullNow)window.__bzAcctPullNow();}}catch(e){}/* v808: the account copy has not been applied yet, so an empty list is not the same as a member with no projects. */var _acct=!!(window.__bzAcctState&&window.__bzAcctState.pulled&&!window.__bzAcctState.cached);L.innerHTML='<div class="xnote">'+(window.__bzProjFail?'Could not load your projects. They are saved on your account; this screen could not reach the server.':(_acct&&window.__bzProjOk?'No projects yet. Tap + to add one.':'Loading your projects...'))+'</div>';return;}
+ if(!a.length){/* v811: the first account read of a session can answer before the projects key is in it, so a
+  profile that opens with an empty list asks twice, then stops. */try{window.__bzProjPullN=window.__bzProjPullN||0;if(window.__bzProjPullN<2&&!(window.__bzAcctState&&window.__bzAcctState.hadProj)){window.__bzProjPullN++;if(window.__bzAcctPullNow)window.__bzAcctPullNow();}}catch(e){}/* v808: the account copy has not been applied yet, so an empty list is not the same as a member with no projects. */var _acct=!!(window.__bzAcctState&&window.__bzAcctState.pulled&&!window.__bzAcctState.cached);L.innerHTML='<div class="xnote">'+(window.__bzProjFail?'Could not load your projects. They are saved on your account; this screen could not reach the server.':(_acct&&window.__bzProjOk?'No projects yet. Tap + to add one.':'Loading your projects...'))+'</div>';return;}
  L.innerHTML=a.map(function(p,i){var lg=p.photo?'<img src="'+esc(p.photo)+'" alt="">':robot(p.name||p.id,42,p.rc);
   var d=new Date(p.ts||0).toLocaleDateString();var lk=p.link?'<div class="lk">'+esc(p.link)+'</div>':'';var oh=p.handle||rd('femo-handle-v1','')||'me';
   return '<div class="xc"><div class="r"><div class="lg">'+lg+'</div><div style="min-width:0;flex:1"><b class="n">'+esc(p.name)+'</b>'+lk+'<div class="dt">Created '+esc(d)+'</div><div class="ow">'+robot(oh,16)+'<span dir="ltr">'+esc(oh)+'</span></div></div>'+pvHtml(p,i)+'</div>'+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+
@@ -4822,6 +4823,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
     return F.getDoc(F.doc(FB.db,'users',u2));
    }).then(function(d){
     var x=(d&&d.exists&&d.exists())?d.data():null;var a=(x&&x.acct)||{};
+    try{window.__bzAcctState.hadProj=!!a['femo-projects-v1'];}catch(e){}
     return F.getDoc(F.doc(FB.db,'publicProfiles',u)).then(function(pd){
      var p2=(pd&&pd.exists&&pd.exists())?pd.data():null;
      if(p2&&p2.photo&&blank(ls('femo-photo-v1')))lset('femo-photo-v1',String(p2.photo));
