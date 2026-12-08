@@ -5636,3 +5636,74 @@ window.__bzHistLoad=function(cb){try{
   out.sort(function(p,q){return q.ts-p.ts;});if(cb)cb(out,'');})
  .catch(function(er){if(cb)cb([],String(er&&(er.code||er.message)||'err'));});
 }catch(e){if(cb)cb([],String(e&&e.message||'err'));}};
+
+/* v793: a way into the history from the Done panel. The rows come from the account (users/<uid>.hist),
+   not from this phone, grouped by day: Today, Yesterday, then the date, newest first, twenty at a time. */
+window.__bzHistCache=null;
+(function(){try{
+ var n=0,t=setInterval(function(){
+  n++;var sec=document.getElementById('secDone');
+  if(!sec||!sec.querySelector('h2')){if(n>400)clearInterval(t);return;}
+  var h=sec.querySelector('h2');clearInterval(t);
+  if(document.getElementById('bzHistB'))return;
+  var b=document.createElement('button');b.type='button';b.id='bzHistB';b.textContent='History';
+  b.style.cssText='float:right;padding:5px 11px;border-radius:9px;border:1px solid #2b3560;background:#131a2c;color:#c9d3ee;font:inherit;font-size:12px;font-weight:bold;cursor:pointer;touch-action:manipulation';
+  b.onclick=function(){try{window.__bzHistory(20,1);}catch(e){}};
+  h.appendChild(b);
+ },250);}catch(e){}})();
+window.__bzHistory=function(limit,force){
+ try{
+  var lim=limit||20;
+  var de=window.dEsc||function(x){return String(x);}, dn=window.dispN||function(x){return x;};
+  var box=document.getElementById('bzHist');
+  if(!box){
+   box=document.createElement('div');box.id='bzHist';
+   box.style.cssText='position:fixed;inset:0;z-index:100002;background:rgba(4,8,18,.72);display:flex;align-items:flex-end;justify-content:center';
+   box.innerHTML='<div style="width:100%;max-width:520px;max-height:80vh;overflow:auto;background:#0e1424;border:1px solid #232c44;border-radius:16px 16px 0 0;padding:14px 14px 22px;box-sizing:border-box">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px">'
+    +'<b id="bzHistT" style="font-size:15px;color:#fff">Finished work</b>'
+    +'<button type="button" id="bzHistX" style="padding:7px 13px;border-radius:10px;border:1px solid #2b3560;background:#131a2c;color:#c9d3ee;font:inherit;font-size:13px">Close</button></div>'
+    +'<div id="bzHistL"></div></div>';
+   document.body.appendChild(box);
+   box.addEventListener('click',function(ev){if(ev.target===box)box.style.display='none';});
+   document.getElementById('bzHistX').onclick=function(){box.style.display='none';};
+  }
+  box.style.display='flex';
+  var body=document.getElementById('bzHistL'), head=document.getElementById('bzHistT');
+  function paint(rows){
+   /* v793: the account field is not the only source. The live feed already holds the newest 600 events
+      for this key, whatever day they fall on, so the view merges both, deduped by bot, task and time,
+      and the days that already exist show up instead of starting from zero. */
+   var merged=[],seenK={};
+   function key(r){return String(r.bot||'')+'|'+String(r.task||'')+'|'+(+r.ts||0);}
+   (rows||[]).forEach(function(r){if(!r.done)return;var k=key(r);if(seenK[k])return;seenK[k]=1;merged.push(r);});
+   try{var L=window.__bz&&window.__bz.live?window.__bz.live():null;
+    ((L&&L.ev)||[]).forEach(function(x){if(!x||!x.done)return;var r={bot:x.bot,task:x.task,ts:(window.bzAnyTs?window.bzAnyTs(x.ts):(+x.ts||0)),done:true};var k=key(r);if(seenK[k])return;seenK[k]=1;merged.push(r);});
+   }catch(e0){}
+   merged.sort(function(p,q){return (q.ts||0)-(p.ts||0);});
+   var done=merged;
+   head.textContent='Finished work ('+done.length+')';
+   if(!done.length){body.innerHTML='<div class="em" style="padding:10px 2px">Nothing finished yet. Finished tasks appear here, on your account.</div>';return;}
+   var t0=new Date();t0.setHours(0,0,0,0);
+   var shown=0,cur='',html='';
+   for(var i=0;i<done.length&&shown<lim;i++){
+    var r=done[i],d=new Date(r.ts||0);d.setHours(0,0,0,0);
+    var lab=d.getTime()===t0.getTime()?'Today':(d.getTime()===t0.getTime()-86400000?'Yesterday':d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}));
+    if(lab!==cur){cur=lab;html+='<div style="margin:14px 0 2px;font-size:11px;letter-spacing:.06em;color:#5fd0c4;font-weight:bold">'+de(lab.toUpperCase())+'</div>';}
+    var hh='';try{var dd=new Date(r.ts||0);hh=('0'+dd.getHours()).slice(-2)+':'+('0'+dd.getMinutes()).slice(-2);}catch(e){}
+    html+='<div style="border-top:1px solid #1b2338;padding:10px 2px;font-size:13px;color:#e8ecf4;line-height:1.45"><b style="color:#fff">'+de(dn(r.bot||''))+'</b> '+de(r.task||'')+(hh?' <span style="color:#8fa0c8;font-size:11px">\u00b7 '+hh+'</span>':'')+'</div>';
+    shown++;
+   }
+   if(done.length>shown)html+='<button type="button" id="bzHistMore" style="width:100%;margin-top:14px;padding:11px;border-radius:12px;border:1px solid #3a4468;background:#161c2e;color:#fff;font:inherit;font-size:13px">Show older ('+(done.length-shown)+' more)</button>';
+   body.innerHTML=html;
+   var mb=document.getElementById('bzHistMore');
+   if(mb)mb.onclick=function(){window.__bzHistory(lim+20,0);};
+  }
+  if(window.__bzHistCache&&!force){paint(window.__bzHistCache);return;}
+  body.innerHTML='<div style="color:#8fa0c8;font-size:12px;padding:10px 2px">Loading your history...</div>';
+  window.__bzHistLoad(function(rows,err){
+   if(err){body.innerHTML='<div class="em" style="padding:10px 2px">Could not load your history ('+de(err)+').</div>';return;}
+   window.__bzHistCache=rows;paint(rows);
+  });
+ }catch(e){}
+};
