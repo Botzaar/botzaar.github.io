@@ -1898,6 +1898,10 @@ function bzOwnLocal(uid){if(!uid)return false;var own=null;try{own=localStorage.
  try{/* v746: consent never crosses accounts, even when the device wipe left it in place. */
   var _cu=localStorage.getItem('femo-consent-uid')||'';if(_cu&&_cu!==uid){localStorage.removeItem('femo-consent');localStorage.removeItem('femo-consent-uid');}}catch(e){}
  try{localStorage.setItem('femo-state-uid',uid);}catch(e){}
+ /* v814: this device was just wiped because it did not know the account yet, and the account copy may have
+    been applied before the wipe. Ask for it again so the office and the profile paint the member's own
+    avatar and projects instead of the defaults. */
+ try{[1200,4000].forEach(function(d){setTimeout(function(){try{if(window.__bzAcctPullNow)window.__bzAcctPullNow();}catch(e){}},d);});}catch(e){}
  /* v756: bzu-uid is not an account-scoped key, so it survives the wipe. It records whose consent and assistant choice are on this device. */
  try{localStorage.setItem('bzu-uid',uid);}catch(e){}
  try{if(window.__bzClearOffice)window.__bzClearOffice();}catch(e){}return true;}
@@ -2248,7 +2252,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='813';
+   var cur='814';
    try{window.__bzBuild=cur;}catch(e){}
    function bzShowBuild(){var e=document.getElementById('bldno');if(e)e.textContent='Build '+cur;}
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bzShowBuild);else bzShowBuild();
