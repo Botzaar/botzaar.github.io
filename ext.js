@@ -4713,7 +4713,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
     KEYS.forEach(function(k){if(!blank(ls(k))&&blank(a[k]))push(k);});
     pulling=false;try{window.__bzAcctState.pulled++;window.__bzAcctState.keys=Object.keys(a).length;}catch(e){}
     if(pend){var q=pend;pend=null;setTimeout(function(){pull(q);},300);return;}
-    if(!Object.keys(a).length&&atry<6){atry++;setTimeout(function(){pull(u);},2500);}
+    /* v751: an empty acct map used to be re-read six times at 2.5 second gaps, which is 12 reads on every sign-in
+   of a member who has never saved anything. Two retries cover a slow first write; the rest was pure cost. */
+    if(!Object.keys(a).length&&atry<2){atry++;setTimeout(function(){pull(u);},4000);}
     try{window.__bzAcctPullNow=function(){pull(uid);};}catch(e){}
     try{window.dispatchEvent(new Event('bz-acct'));}catch(e){}
    });
@@ -4723,7 +4725,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  setInterval(function(){
   var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
   var id=(u&&u.uid)?String(u.uid):null;
-  if(id!==uid){uid=id;atry=0;if(uid){pull(uid);setTimeout(function(){pull(uid);},6000);}}
+  if(id!==uid){uid=id;atry=0;if(uid){pull(uid);}}
  },1500);
 }catch(e){}})();
 /* v627: a member who finished onboarding once is never walked through the six steps again, and opening the app
@@ -5079,47 +5081,57 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
 }catch(e){}})();
 /* v675: reveal the API key from the Instinct connection card. Hidden by default, copy in one tap,
    a second tap hides it, and any tap outside hides it. */
+/* v751: the key is shown masked, last four only, and Copy copies the real key without ever putting it on
+   screen. Show reveals it, Hide masks it again, the box stays visible so nothing has to be guessed, and a
+   long key wraps inside its own box so it never widens the card. */
+window.__bzMask=function(k){var v=String(k==null?'':k);if(!v)return '';if(v.length<=4)return '\u2022'.repeat(v.length);var dots=Math.min(28,Math.max(8,v.length-4));return '\u2022'.repeat(dots)+v.slice(-4);};
 window.__bzKeyWire=function(k){
  try{
   var row=document.getElementById('bzKeyRow');if(!row||!k)return;
-  var btn=document.getElementById('bzKeyShow'),box=document.getElementById('bzKeyBox'),val=document.getElementById('bzKeyVal'),cp=document.getElementById('bzKeyCopy');
+  /* v751: both key cards live in Settings and both use these ids, so the lookup is scoped to this row.
+     Without the scope, whichever card came first in the document got wired to the other card's buttons. */
+  var btn=row.querySelector('#bzKeyShow')||document.getElementById('bzKeyShow'),box=row.querySelector('#bzKeyBox')||document.getElementById('bzKeyBox'),val=row.querySelector('#bzKeyVal')||document.getElementById('bzKeyVal'),cp=row.querySelector('#bzKeyCopy')||document.getElementById('bzKeyCopy');
   if(!btn||!box||!val||!cp)return;
-  if(val.textContent!==k)val.textContent=k;
+  val.__bzFull=String(k);
+  box.style.display='block';
+  val.style.overflowWrap='anywhere';val.style.wordBreak='break-word';
+  if(btn.textContent!=='Hide API key')val.textContent=window.__bzMask(k);
   if(btn.__bzKeyWired)return;btn.__bzKeyWired=1;
-  function hide(){box.style.display='none';btn.textContent='Show API key';}
+  function hide(){val.textContent=window.__bzMask(val.__bzFull||'');btn.textContent='Show API key';}
   btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();
-   if(box.style.display==='block'){hide();}else{box.style.display='block';btn.textContent='Hide API key';}});
+   if(btn.textContent==='Hide API key'){hide();}else{val.textContent=val.__bzFull||'';btn.textContent='Hide API key';}});
   box.addEventListener('click',function(e){e.stopPropagation();});
   cp.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();
-   var t=val.textContent||'';if(!t)return;
+   var t=val.__bzFull||'';if(!t)return;
    try{if(typeof window.doCopy==='function'){window.doCopy(t,cp,'Copied','Copy');return;}}catch(err){}
    try{navigator.clipboard.writeText(t);}catch(err){}
    cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy';},1500);});
-  document.addEventListener('click',function(ev){try{if(box.style.display!=='block')return;if(row.contains(ev.target))return;hide();}catch(e){}},true);
+  document.addEventListener('click',function(ev){try{if(row.contains(ev.target))return;if(btn.textContent==='Hide API key')hide();}catch(e){}},true);
  }catch(e){}
 };
 /* v676: the Instinct connection card gets a Show API key control. The key itself stays off screen
    until asked for, then a Copy button sits beside it, and a second tap or any tap outside hides it. */
 (function(){try{
  function key(){try{return window.__bzTok||null;}catch(e){return null;}}
+ function mask(v){try{return window.__bzMask(v);}catch(e){return '';}}
  function build(st){
   var card=document.createElement('div');card.id='bzKeyCard';
-  card.style.cssText='margin-top:8px';
+  card.style.cssText='margin-top:8px;max-width:100%';
   card.innerHTML='<button type="button" id="bzKeyShow" style="padding:9px 14px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#cfe0ff;font:inherit;font-size:13px">Show API key</button>'+
-   '<div id="bzKeyBox" style="display:none;margin-top:8px"><div id="bzKeyVal" style="word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;color:#5fd0c4;background:#0b0e17;border:1px solid #2b3560;border-radius:10px;padding:10px;text-align:left"></div>'+
+   '<div id="bzKeyBox" style="margin-top:8px"><div id="bzKeyVal" style="overflow-wrap:anywhere;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;color:#5fd0c4;background:#0b0e17;border:1px solid #2b3560;border-radius:10px;padding:10px;text-align:left;max-width:100%"></div>'+
    '<button type="button" id="bzKeyCopy" style="margin-top:8px;padding:9px 14px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#cfe0ff;font:inherit;font-size:13px">Copy</button></div>';
   st.parentNode.insertBefore(card,st.nextSibling);
   var btn=card.querySelector('#bzKeyShow'),box=card.querySelector('#bzKeyBox'),val=card.querySelector('#bzKeyVal'),cp=card.querySelector('#bzKeyCopy');
-  function hide(){box.style.display='none';btn.textContent='Show API key';}
+  function hide(){val.textContent=mask(val.__bzFull||'');btn.textContent='Show API key';}
   btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();
-   if(box.style.display==='block'){hide();}else{var k=key();val.textContent=k||'';if(!k)return;box.style.display='block';btn.textContent='Hide API key';}});
+   if(btn.textContent==='Hide API key'){hide();}else{var k=key();if(!k)return;val.__bzFull=String(k);val.textContent=val.__bzFull;btn.textContent='Hide API key';}});
   card.addEventListener('click',function(e){e.stopPropagation();});
   cp.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();
-   var t=val.textContent||'';if(!t)return;
+   var t=val.__bzFull||'';if(!t)return;
    try{if(typeof window.doCopy==='function'){window.doCopy(t,cp,'Copied','Copy');return;}}catch(err){}
    try{navigator.clipboard.writeText(t);}catch(err){}
    cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy';},1500);});
-  document.addEventListener('click',function(ev){try{if(box.style.display!=='block')return;if(card.contains(ev.target))return;hide();}catch(e){}},true);
+  document.addEventListener('click',function(ev){try{if(card.contains(ev.target))return;if(btn.textContent==='Hide API key')hide();}catch(e){}},true);
   return card;
  }
  function scan(){
@@ -5134,7 +5146,8 @@ window.__bzKeyWire=function(k){
    if(!card)return;
    card.style.display='block';
    if(st.style.display!=='none')st.style.display='none';
-   var val=document.getElementById('bzKeyVal');if(val&&val.textContent!==k&&document.getElementById('bzKeyBox').style.display==='block')val.textContent=k;
+   var val=document.getElementById('bzKeyVal'),btn=document.getElementById('bzKeyShow');
+   if(val&&val.__bzFull!==k){val.__bzFull=k;val.textContent=(btn&&btn.textContent==='Hide API key')?k:mask(k);}
   }catch(e){}
  }
  setInterval(scan,800);scan();setTimeout(scan,300);setTimeout(scan,1500);
