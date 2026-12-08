@@ -1486,6 +1486,7 @@ var bossPick=BOSSG;
 document.getElementById('bfB').onclick=function(){bossPick=false;bfPaint();};document.getElementById('bfG').onclick=function(){bossPick=true;bfPaint();};
 inp.oninput=pv;
 b.onclick=function(){inp.value=P.name;cur=P.col;bossPick=BOSSG;bfPaint();pv();pp.style.display='flex';};
+window.__bzSetBossFig=function(v){try{if(v!=='boy'&&v!=='girl')return false;localStorage.setItem('femo-bossfig',v);var g=(v==='girl');if(BOSSG!==g){BOSSG=g;try{buildTools();}catch(e){}try{updateSw();}catch(e){}try{draw();}catch(e){}}return true;}catch(e){return false;}};
 document.getElementById('ppOk').onclick=function(){P.name=inp.value.trim().slice(0,20);P.col=cur;try{localStorage.setItem(K,JSON.stringify(P));localStorage.setItem('femo-bossfig',bossPick?'girl':'boy');}catch(e){}if(BOSSG!==bossPick){BOSSG=bossPick;buildTools();updateSw();draw();}paint();pp.style.display='none';};
 pp.addEventListener('click',function(e){if(e.target===pp)pp.style.display='none';});
 paint();
@@ -2247,7 +2248,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='811';
+   var cur='812';
    try{window.__bzBuild=cur;}catch(e){}
    function bzShowBuild(){var e=document.getElementById('bldno');if(e)e.textContent='Build '+cur;}
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bzShowBuild);else bzShowBuild();
@@ -2280,5 +2281,5 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><script src="ext.js?v=d78c721fe0"></script><script src="pi.js?v=b10ad61cd4"></script></body>
+</script><script src="ext.js?v=3aada2df40"></script><script src="pi.js?v=b10ad61cd4"></script></body>
 </html>

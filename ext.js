@@ -636,7 +636,7 @@ window.__bzGateNote=function(nu){try{gn.textContent=nu?'Your username is shown o
 window.__bzGateNote(true);
 gi.oninput=function(){var v=gi.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==gi.value)gi.value=v;ge.textContent=v.length>=3?valid(v):'';};
 var pick='';
-function figHave(){return !!(rd(FK,'')||localStorage.getItem('femo-bossfig')!==null);}
+function figHave(){/* v812: an existing but empty key is not a chosen avatar. Only a real choice counts. */try{if(rd(FK,''))return true;var _b=localStorage.getItem('femo-bossfig');return _b==='boy'||_b==='girl';}catch(e){return false;}}
 function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
  var cs=[[$('xFb'),bB],[$('xFg'),bG]];
  var ok=cs.every(function(p){var c=p[1]&&p[1].querySelector('canvas');return c;});
@@ -715,7 +715,8 @@ setInterval(function(){if(infDone)return;var u=user();if(!u||!Z.fb)return;if(fig
  Z.fb().then(function(FB){var F=FB.F;return F.getDoc(F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){
   window.__bzRestoreDone=true;window.__bzProfDocLoaded=true;try{window.bzProfGate&&window.bzProfGate();}catch(e){}
   if(!d||!d.exists||!d.exists())return;var p=d.data()||{};
-  if(!figHave()&&(p.fig==='girl'||p.fig==='boy'))applyFig(p.fig);
+  /* v812: the account's avatar wins over the device. The robot is only the fallback when the account has none. */
+  try{if((p.fig==='girl'||p.fig==='boy')&&localStorage.getItem('femo-bossfig')!==p.fig){if(window.__bzSetBossFig)window.__bzSetBossFig(p.fig);else applyFig(p.fig);}}catch(e){}
   if(!handle()&&typeof p.handle==='string'&&/^[a-z0-9_]{3,20}$/.test(p.handle)){wr(HK,p.handle);wr(SK,'claimed');}
   /* v801: keep the name this read brought, so a phone with no local profile shows the right name and the
      desk labels stop falling back to the username. */
