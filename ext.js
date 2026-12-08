@@ -209,7 +209,7 @@ function openDetail(i){var p=projs()[i];if(!p)return;var lg=p.photo?'<img src="'
  pd.innerHTML='<button class="bk" data-d="back">&larr; Back</button><div class="hd"><div class="lg">'+lg+'</div><div style="min-width:0"><h2>'+esc(p.name)+'</h2><div class="mt">Created '+esc(d)+' &middot; '+(p.pub?'Public':'Private, only you')+'</div></div></div>'+(p.link?'<div class="lk">'+esc(p.link)+'</div>':'')+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+bzCompHtml(p)+'<h3>Comments</h3><div class="xcm" data-i="'+i+'"></div>';
  pd.style.display='block';pd.scrollTop=0;cmRender(pd.querySelector('.xcm'),i);}
 pd.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-d="back"]');if(b){pd.style.display='none';pd.innerHTML='';paintProj();return;}cmClick(e,pd.querySelector('.xcm'));});
-function paintProj(){var a=projs(),L=$('xPL');if(!L)return;
+function paintProj(){var a=projs(),L=$('xPL');try{window.__bzPaintProj=paintProj;}catch(e){}if(!L)return;
  /* v639: keep trying while the account has not answered, then say plainly that it did not answer. */
  if(!a.length&&!window.__bzProjOk){
   paintProj.__n=(paintProj.__n||0);
@@ -4830,6 +4830,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
      if(m&&m!==cur)lset(k,m);
     });
     KEYS.forEach(function(k){if(!blank(ls(k))&&blank(a[k]))push(k);});
+    /* v807: the account's own copy of the projects list used to land in localStorage after the profile had
+       already painted, so the profile showed an empty list until something else repainted it. Paint once
+       when the account copy arrives. */
+    try{if(typeof paintProj==='function')paintProj();else if(window.__bzPaintProj)window.__bzPaintProj();}catch(e){}
     pulling=false;try{window.__bzAcctState.pulled++;window.__bzAcctState.keys=Object.keys(a).length;}catch(e){}
     if(pend){var q=pend;pend=null;setTimeout(function(){pull(q);},300);return;}
     /* v751: an empty acct map used to be re-read six times at 2.5 second gaps, which is 12 reads on every sign-in
@@ -5772,63 +5776,6 @@ window.__bzLater=function(bot,task,ts){
 
 /* v798: the snooze is read from the server once the feed is live, then applied to the list that is on
    screen. Kept out of the page load path so a slow read cannot hold up the office. */
-/* v802: projects live on the account, like the history. Every change this device makes to the projects
-   list is written to users/<uid> after a short pause, so the account stays the source of truth. */
-window.__bzProjState='idle';
-(function(){try{
- var PK='femo-projects-v1';
- function acct(){var u=null;try{u=window.__bz.user();}catch(e){}return u&&u.uid?u:null;}
- window.__bzProjPush=function(list){var u=acct();if(!u||!window.__bz||!window.__bz.fb)return;
-  window.__bz.fb().then(function(FB){return FB.F.setDoc(FB.F.doc(FB.db,'users',u.uid),{projects:list},{merge:true});})
-  .then(function(){window.__bzProjState='pushed:'+(list?list.length:0);}).catch(function(er){window.__bzProjState='pushErr:'+String(er&&(er.code||er.message)||er).slice(0,30);});};
- try{
-  var rawSet=localStorage.setItem.bind(localStorage);
-  localStorage.setItem=function(k,v){try{rawSet(k,v);}catch(e){}
-   if(k===PK){try{clearTimeout(window.__bzProjT);window.__bzProjT=setTimeout(function(){try{var l=JSON.parse(localStorage.getItem(PK)||'[]');if(Array.isArray(l))window.__bzProjPush(l);}catch(e){}},1500);}catch(e){}}
-  };
- }catch(e){}
-}catch(e){}})();
-/* v803: the projects reconcile moved off the feed path. It runs once a user is known, reads the account
-   with source:'server', pushes anything only this device holds, and repaints the list from the account. */
-window.__bzProjSync=function(){
- var _now=Date.now();
- /* v805: a read that never answers must not wedge the reconcile for the rest of the page load. */
- if(window.__bzProjBusy&&_now-(window.__bzProjBusyAt||0)<8000)return;
- window.__bzProjBusyAt=_now;
- var u=null;try{u=window.__bz.user();}catch(e){}
- if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
- window.__bzProjBusy=1;
- window.__bz.fb().then(function(FB){
-  /* v806: a read that fails, or falls back to the on device cache, must not be read as "the account has no
-     projects" - that would push this device's list over the account and lose what another device saved.
-     Only a read the server answered is allowed to reconcile. */
-  return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid),{source:'server'}).then(function(d){return {ok:1,d:d};},function(er){return {ok:0,er:er};});
- }).then(function(r){
-  if(!r||!r.ok){window.__bzProjState='readFailed';window.__bzProjBusy=0;return;}
-  var d=r.d;
-  var x=(d&&d.exists&&d.exists())?(d.data()||{}):{};
-  var PK2='femo-projects-v1',loc=[];try{loc=JSON.parse(localStorage.getItem(PK2)||'[]');}catch(e){}
-  if(!Array.isArray(loc))loc=[];
-  var accP=(x.projects&&x.projects.length)?x.projects:null;
-  if(accP){
-   var byId={};loc.forEach(function(p){if(p&&p.id)byId[p.id]=p;});
-   accP.forEach(function(p){if(p&&p.id)byId[p.id]=p;});
-   var merged=Object.keys(byId).map(function(k){return byId[k];});
-   if(merged.length!==accP.length){window.__bzProjPush(merged);}
-   var s2=JSON.stringify(merged);
-   if(s2!==JSON.stringify(loc)){try{localStorage.setItem(PK2,s2);}catch(e){}window.__bzProjState='fromAccount:'+merged.length;}
-   else{window.__bzProjState='same:'+accP.length;}
-  }else if(loc.length){window.__bzProjPush(loc);window.__bzProjState='migrated:'+loc.length;}
-  else{window.__bzProjState='empty';}
-  try{if(typeof paintProj==='function')paintProj();}catch(e){}
-  try{if(typeof dashRender==='function')dashRender();}catch(e){}
-  window.__bzProjBusy=0;
- }).catch(function(er){window.__bzProjBusy=0;window.__bzProjState='readErr:'+String(er&&(er.code||er.message)||er).slice(0,30);});
-};
-(function(){var n=0;var t=setInterval(function(){n++;
- try{if(window.__bzProjState&&window.__bzProjState!=='idle'){clearInterval(t);return;}}catch(e){}
- try{window.__bzProjSync();}catch(e){}
- if(n>=40)clearInterval(t);},500);})();
 window.__bzSnoozeLoaded=0;
 window.__bzSnoozeLoad=function(force){
  try{
@@ -5844,8 +5791,6 @@ window.__bzSnoozeLoad=function(force){
   }).then(function(d){
    var x=(d&&d.exists&&d.exists())?(d.data()||{}):{},sn=x.snooze||{},now=Date.now();
    window.__bzSnooze=sn;
-   /* v803: the projects reconcile runs on its own, from the page load, so it does not wait for a feed. */
-   try{if(window.__bzProjSync)window.__bzProjSync();}catch(e0){}
    try{var L=window.__bz.live();
     if(L&&L.waits){for(var i=L.waits.length-1;i>=0;i--){var w=L.waits[i];var r=sn[window.__bzSnoozeKey(w.b,w.task)];if(r&&r.until>now)L.waits.splice(i,1);}}
     if(L&&L.a){Object.keys(sn).forEach(function(k){var r=sn[k];if(!r||!r.until||r.until<=now)return;if(L.a[r.b]){L.a[r.b].status='working';L.a[r.b].task=r.t;}});}
