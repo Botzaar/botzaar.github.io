@@ -671,8 +671,6 @@ function onbDone6(){try{
  var _st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');
  if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed')return true;
  if(_st==='step6'&&!_h)return true;
- /* v754: assistant chosen and consent given, both mirrored to the account, but no username yet: a reload must come back here. */
- if(!_h&&localStorage.getItem('femo-assistant-set-v1')==='1'&&localStorage.getItem('femo-assistant-perm-v1')==='1')return true;
 }catch(e){}return false;}
 function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}var need=(!handle()||!figHave())&&dashUp()&&!window.__bzGateBack&&!window.__bzLater6&&onbDone6();
  /* v618: this screen is for a signed-in member only. Signed out, the sign-in step comes first. A member whose
