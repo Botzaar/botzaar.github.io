@@ -5599,3 +5599,36 @@ window.__bzWaitAll=function(){try{
  document.getElementById('bzWaitAllL').innerHTML=ws.length?ws.map(function(w){return '<div class="wi"><b>'+de(dn(w.b))+'</b> '+de(w.task)+tt({ts:w.ts})+'</div>';}).join(''):'<div class="em">All clear. Nothing needs your OK right now.</div>';
  box.style.display='flex';
 }catch(e){}};
+
+/* v791: the history lives on the account, not on the phone. Every finished or needs-you event the feed
+   brings is written once to bzHistory/<uid>/items/<feed event id>, keyed by the feed's own id so a
+   repeated snapshot cannot duplicate it. The by-day view reads that collection. */
+window.__bzHistSeen=window.__bzHistSeen||{};
+window.__bzHistErr='';
+window.__bzHist=function(rows){try{
+ var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
+ if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
+ var todo=[];
+ for(var i=0;i<rows.length&&todo.length<40;i++){
+  var r=rows[i]||{},x=r.x||{},id=r.id;if(!id||window.__bzHistSeen[id])continue;
+  window.__bzHistSeen[id]=1;
+  if(!(x.done||x.state==='waiting'))continue;
+  todo.push({id:id,x:x});
+ }
+ if(!todo.length)return;
+ window.__bz.fb().then(function(FB){var F=FB.F,db=FB.db;
+  return Promise.all(todo.map(function(t){
+   var f={bot:String(t.x.bot||'').slice(0,40),task:String(t.x.task||'').slice(0,140),state:String(t.x.state||''),done:!!t.x.done,ts:(window.bzAnyTs?window.bzAnyTs(t.x.ts):(+t.x.ts||0)),rec:Date.now()};
+   if(typeof t.x.progress==='number')f.progress=t.x.progress;
+   return F.setDoc(F.doc(db,'bzHistory',u.uid,'items',t.id),f,{merge:true}).catch(function(er){window.__bzHistErr=String(er&&(er.code||er.message)||'err');});
+  }));
+ }).catch(function(er){window.__bzHistErr=String(er&&(er.code||er.message)||'err');});
+}catch(e){}};
+window.__bzHistLoad=function(cb){try{
+ var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
+ if(!u||!u.uid||!window.__bz||!window.__bz.fb){if(cb)cb([],'no user');return;}
+ window.__bz.fb().then(function(FB){var F=FB.F,db=FB.db;
+  return F.getDocs(F.query(F.collection(db,'bzHistory',u.uid,'items'),F.orderBy('ts','desc'),F.limit(200)));
+ }).then(function(sn){var out=[];sn.forEach(function(d){var x=d.data()||{};out.push({id:d.id,bot:x.bot,task:x.task,state:x.state,done:!!x.done,ts:+x.ts||0});});if(cb)cb(out,'');})
+ .catch(function(er){if(cb)cb([],String(er&&(er.code||er.message)||'err'));});
+}catch(e){if(cb)cb([],String(e&&e.message||'err'));}};
