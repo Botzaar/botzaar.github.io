@@ -5788,6 +5788,37 @@ window.__bzProjState='idle';
   };
  }catch(e){}
 }catch(e){}})();
+/* v803: the projects reconcile moved off the feed path. It runs once a user is known, reads the account
+   with source:'server', pushes anything only this device holds, and repaints the list from the account. */
+window.__bzProjSync=function(){
+ if(window.__bzProjBusy)return;
+ var u=null;try{u=window.__bz.user();}catch(e){}
+ if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
+ window.__bzProjBusy=1;
+ window.__bz.fb().then(function(FB){
+  return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid),{source:'server'}).catch(function(){return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid));});
+ }).then(function(d){
+  var x=(d&&d.exists&&d.exists())?(d.data()||{}):{};
+  var PK2='femo-projects-v1',loc=[];try{loc=JSON.parse(localStorage.getItem(PK2)||'[]');}catch(e){}
+  if(!Array.isArray(loc))loc=[];
+  var accP=(x.projects&&x.projects.length)?x.projects:null;
+  if(accP){
+   var byId={};loc.forEach(function(p){if(p&&p.id)byId[p.id]=p;});
+   accP.forEach(function(p){if(p&&p.id)byId[p.id]=p;});
+   var merged=Object.keys(byId).map(function(k){return byId[k];});
+   if(merged.length!==accP.length){window.__bzProjPush(merged);}
+   var s2=JSON.stringify(merged);
+   if(s2!==JSON.stringify(loc)){try{localStorage.setItem(PK2,s2);}catch(e){}window.__bzProjState='fromAccount:'+merged.length;}
+   else{window.__bzProjState='same:'+accP.length;}
+  }else if(loc.length){window.__bzProjPush(loc);window.__bzProjState='migrated:'+loc.length;}
+  else{window.__bzProjState='empty';}
+  try{if(typeof paintProj==='function')paintProj();}catch(e){}
+  try{if(typeof dashRender==='function')dashRender();}catch(e){}
+  window.__bzProjBusy=0;
+ }).catch(function(er){window.__bzProjBusy=0;window.__bzProjState='readErr:'+String(er&&(er.code||er.message)||er).slice(0,30);});
+};
+(function(){var n=0;var t=setInterval(function(){n++;try{window.__bzProjSync();}catch(e){}
+ if(n>=4||(window.__bzProjState&&window.__bzProjState!=='idle'))clearInterval(t);},1200);})();
 window.__bzSnoozeLoaded=0;
 window.__bzSnoozeLoad=function(force){
  try{
@@ -5803,23 +5834,8 @@ window.__bzSnoozeLoad=function(force){
   }).then(function(d){
    var x=(d&&d.exists&&d.exists())?(d.data()||{}):{},sn=x.snooze||{},now=Date.now();
    window.__bzSnooze=sn;
-   /* v802: reconcile projects with the account on this same read. The account wins; anything this device
-      holds that the account does not is pushed up once, so nothing he already made is lost. */
-   try{
-    var PK2='femo-projects-v1',loc=[];try{loc=JSON.parse(localStorage.getItem(PK2)||'[]');}catch(e){}
-    if(!Array.isArray(loc))loc=[];
-    var accP=(x.projects&&x.projects.length)?x.projects:null;
-    if(accP){
-     var byId={};loc.forEach(function(p){if(p&&p.id)byId[p.id]=p;});
-     accP.forEach(function(p){if(p&&p.id)byId[p.id]=p;});
-     var merged=Object.keys(byId).map(function(k){return byId[k];});
-     if(merged.length!==accP.length){window.__bzProjPush(merged);}
-     var s2=JSON.stringify(merged);
-     if(s2!==JSON.stringify(loc)){try{localStorage.setItem(PK2,s2);}catch(e){}window.__bzProjState='fromAccount:'+merged.length;}
-     else{window.__bzProjState='same:'+accP.length;}
-    }else if(loc.length){window.__bzProjPush(loc);window.__bzProjState='migrated:'+loc.length;}
-    else{window.__bzProjState='empty';}
-   }catch(e0){}
+   /* v803: the projects reconcile runs on its own, from the page load, so it does not wait for a feed. */
+   try{if(window.__bzProjSync)window.__bzProjSync();}catch(e0){}
    try{var L=window.__bz.live();
     if(L&&L.waits){for(var i=L.waits.length-1;i>=0;i--){var w=L.waits[i];var r=sn[window.__bzSnoozeKey(w.b,w.task)];if(r&&r.until>now)L.waits.splice(i,1);}}
     if(L&&L.a){Object.keys(sn).forEach(function(k){var r=sn[k];if(!r||!r.until||r.until<=now)return;if(L.a[r.b]){L.a[r.b].status='working';L.a[r.b].task=r.t;}});}
