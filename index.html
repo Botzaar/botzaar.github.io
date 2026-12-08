@@ -2187,7 +2187,7 @@ var ret=false;try{ret=localStorage.getItem('femo-cloud')==='1'&&!gForce&&!gTouch
 if(ret&&!authRes&&Date.now()-gT0<20000){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,2500);return;}
 ld.style.display='none';
 if(!cUser&&window.__bzSigning&&Date.now()-window.__bzSigning<120000){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,1500);return;}
-if(!cUser){window.__bzSigning=0;var _gv0=document.getElementById('gate');if(_gv0)_gv0.style.display='flex';s1.style.display='';s2.style.display='none';b.disabled=false;b.textContent='Sign in / Sign up with Google';return;}
+if(!cUser){window.__bzSigning=0;/* v784: a cached username means this phone knows the member even if Firebase has not answered yet - do not flash the sign-in form at them. */var _hh3='';try{_hh3=localStorage.getItem('femo-handle-v1')||'';}catch(e){}if(_hh3.length>2&&_hh3!='null'){var _g0b=document.getElementById('gate');if(_g0b)_g0b.style.display='none';clearTimeout(gLT);gLT=setTimeout(gateState,700);return;}var _gv0=document.getElementById('gate');if(_gv0)_gv0.style.display='flex';s1.style.display='';s2.style.display='none';b.disabled=false;b.textContent='Sign in / Sign up with Google';return;}
 var skip=false;try{skip=localStorage.getItem('femo-ia-skip')==='1';}catch(e){}
 if(!apiChecked){/* v722: a signed-in member never sees the sign-in form while the keys check is running. v774: and the gate stays out of the way until we actually know he needs it - no loading screen, no step frame. */s1.style.display='none';s2.style.display='none';clearTimeout(gLT);gLT=setTimeout(gateState,1000);if(cUser){ld.style.display='none';var _gm0=document.getElementById('gate');if(_gm0)_gm0.style.display='none';return;}ld.style.display='block';b.disabled=true;b.textContent='Opening your office...';return;}
 window.__bzSigning=0;
@@ -2198,7 +2198,8 @@ if(obDone()&&!gForce&&(ent||(apiTok&&((window.__bzSkipSteps===true&&!apiNew)||!g
 if(apiTok&&!apiNew)apiNew=apiTok;
 /* v774: if the keys check failed (server unreachable or over quota) a signed-in member goes straight to the office with a plain notice. Showing the step screens to a member who has already finished onboarding is what made sign-in look like a return to registration. */
 if(cUser&&apiChecked&&apiErr){try{ld.style.display='none';}catch(e0){}try{window.__bzToast&&window.__bzToast('Botzaar could not read your account just now. Your office is open; some lists may look empty until it is back.');}catch(e1){}window.__bzGateBack=true;gateHide();return;}
-var _gv1=document.getElementById('gate');if(_gv1)_gv1.style.display='flex';s1.style.display='none';s2.style.display='';var _gs=document.getElementById('gSt2');if(_gs)_gs.innerHTML=apiTok?'Create a connection key so your agent can send real bot status to this office.':('<b style="color:#ff8c8c">Access denied. This office is for linked agents.</b><br>'+dEsc(GATEMSG||GATE_DEFAULT)+'<br><br>To enter, link a key below.');
+/* v784: read the stored username here, at the point of use. Whatever set the force flag earlier, a member
+   who already has a username never sees a step frame. */var _hh2='';try{_hh2=localStorage.getItem('femo-handle-v1')||'';}catch(e){}if(_hh2.length>2&&_hh2!='null'){gateHide();return;}var _gv1=document.getElementById('gate');if(_gv1)_gv1.style.display='flex';s1.style.display='none';s2.style.display='';var _gs=document.getElementById('gSt2');if(_gs)_gs.innerHTML=apiTok?'Create a connection key so your agent can send real bot status to this office.':('<b style="color:#ff8c8c">Access denied. This office is for linked agents.</b><br>'+dEsc(GATEMSG||GATE_DEFAULT)+'<br><br>To enter, link a key below.');
 var k=document.getElementById('gKey'),gC=document.getElementById('gCopy'),gG=document.getElementById('gGen'),gN=document.getElementById('gCons'),gT=document.getElementById('gSt2'),hc=!!consentAt();
 var kf=document.getElementById('gKF');if(!kf){kf=document.createElement('div');kf.id='gKF';kf.style.cssText='display:none;word-break:break-all;background:#0b0e17;border:1px solid #5fd0c4;border-radius:10px;padding:12px;margin-top:8px;font-size:12px;color:#5fd0c4;text-align:left;width:100%';gG.parentNode.insertBefore(kf,gG.nextSibling);}
 if(gG.parentNode&&(gC.compareDocumentPosition(gG)&2)){gG.parentNode.insertBefore(gC,gG);}
@@ -2244,7 +2245,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='783';
+   var cur='784';
    try{window.__bzBuild=cur;}catch(e){}
    function bzShowBuild(){var e=document.getElementById('bldno');if(e)e.textContent='Build '+cur;}
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bzShowBuild);else bzShowBuild();
