@@ -218,7 +218,7 @@ function paintProj(){var a=projs(),L=$('xPL');try{window.__bzPaintProj=paintProj
   hydrateProj();
  }
  $('xN1').textContent=a.length;var _q=$('xCp');if(_q)_q.textContent=String(a.length);
- if(!a.length){L.innerHTML='<div class="xnote">'+(window.__bzProjFail?'Could not load your projects. They are saved on your account; this screen could not reach the server.':(window.__bzProjOk?'No projects yet. Tap + to add one.':'Loading your projects...'))+'</div>';return;}
+ if(!a.length){/* v808: the account copy has not been applied yet, so an empty list is not the same as a member with no projects. */var _acct=!!(window.__bzAcctState&&window.__bzAcctState.pulled);L.innerHTML='<div class="xnote">'+(window.__bzProjFail?'Could not load your projects. They are saved on your account; this screen could not reach the server.':(_acct&&window.__bzProjOk?'No projects yet. Tap + to add one.':'Loading your projects...'))+'</div>';return;}
  L.innerHTML=a.map(function(p,i){var lg=p.photo?'<img src="'+esc(p.photo)+'" alt="">':robot(p.name||p.id,42,p.rc);
   var d=new Date(p.ts||0).toLocaleDateString();var lk=p.link?'<div class="lk">'+esc(p.link)+'</div>':'';var oh=p.handle||rd('femo-handle-v1','')||'me';
   return '<div class="xc"><div class="r"><div class="lg">'+lg+'</div><div style="min-width:0;flex:1"><b class="n">'+esc(p.name)+'</b>'+lk+'<div class="dt">Created '+esc(d)+'</div><div class="ow">'+robot(oh,16)+'<span dir="ltr">'+esc(oh)+'</span></div></div>'+pvHtml(p,i)+'</div>'+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+
@@ -4813,7 +4813,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(pulling){pend=u;return;}pulling=true;
   try{window.__bzAcctState.uid=u;}catch(e){}
   window.__bz.fb().then(function(FB){var F=FB.F;var cu=FB.auth&&FB.auth.currentUser;var u2=cu&&cu.uid?String(cu.uid):u;
-   return F.getDoc(F.doc(FB.db,'users',u2)).then(function(d){
+   /* v808: the cached copy of the member document used to be read back as if it were current, so a
+      device that had never seen the projects list stayed empty. Ask the server first. */
+   return F.getDoc(F.doc(FB.db,'users',u2),{source:'server'}).catch(function(){return F.getDoc(F.doc(FB.db,'users',u2));}).then(function(d){
     var x=(d&&d.exists&&d.exists())?d.data():null;var a=(x&&x.acct)||{};
     return F.getDoc(F.doc(FB.db,'publicProfiles',u)).then(function(pd){
      var p2=(pd&&pd.exists&&pd.exists())?pd.data():null;
@@ -4839,6 +4841,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
     /* v751: an empty acct map used to be re-read six times at 2.5 second gaps, which is 12 reads on every sign-in
    of a member who has never saved anything. Two retries cover a slow first write; the rest was pure cost. */
     if(!Object.keys(a).length&&atry<2){atry++;setTimeout(function(){pull(u);},4000);}
+    /* v808: a read that answered from cache can be missing the newest keys, so try once more when the
+       projects list is still not on this device. */
+    if(atry<2&&!ls('femo-projects-v1')){atry++;setTimeout(function(){pull(u);},3000);}
     try{window.__bzAcctPullNow=function(){pull(uid);};}catch(e){}
     try{window.dispatchEvent(new Event('bz-acct'));}catch(e){}
    });
