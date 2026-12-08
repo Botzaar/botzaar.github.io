@@ -2174,7 +2174,7 @@ function ago(ts){var d=Date.now()-(ts||0);var m=Math.floor(d/60000);if(m<1)retur
 var SK='femo-notes-seen-v1';
 var LIST=[],ERR='';
 function seen(){try{return JSON.parse(localStorage.getItem(SK))||0;}catch(e){return 0;}}
-function paintBadge2(){window.__bzNotes=LIST.filter(function(n){return (n.ts||0)>seen();}).length;try{if(window.__bzPaintBadge)window.__bzPaintBadge();}catch(e){}}
+/* v767: with no seen marker on this phone every old note counted as unread, so a member who had just arrived saw a red badge for things he had already seen. The first load now marks the history as seen and only what arrives afterwards counts. */function paintBadge2(){var s0=seen();if(!s0&&LIST.length){var mx=0;LIST.forEach(function(n){if((n.ts||0)>mx)mx=n.ts||0;});if(mx){s0=mx;try{localStorage.setItem(SK,JSON.stringify(mx));}catch(e){}}}window.__bzNotes=LIST.filter(function(n){return (n.ts||0)>s0;}).length;try{if(window.__bzPaintBadge)window.__bzPaintBadge();}catch(e){}}
 function load(){var u=me();if(!u||!Z.fb)return;Z.fb().then(function(FB){var F=FB.F;return F.getDocs(F.query(F.collection(FB.db,'notes'),F.where('to','==',u.uid),F.limit(30)));}).then(function(sn){LIST=[];sn.forEach(function(d){var x=d.data();if(x){x.__id=d.id;LIST.push(x);}});LIST.sort(function(a,b){return (b.ts||0)-(a.ts||0);});ERR='';paintBadge2();try{if(window.__bzPaintAlerts)window.__bzPaintAlerts();}catch(e){}}).catch(function(){if(!LIST.length)ERR='x';});}
 window.__bzNotesList=function(){return LIST;};
 window.__bzNotesHtml=function(){
@@ -5533,7 +5533,7 @@ setInterval(function(){if(!document.hidden)seed();},5000);
 
 /* v747: a member with no username can always reach the picker from the profile. */
 (function(){try{
- function want(){try{var h=localStorage.getItem('femo-handle-v1');var st=localStorage.getItem('femo-handle-st-v1');return !h||st!=='claimed';}catch(e){return false;}}
+ /* v767: the button showed on a member who had already claimed a handle, because the claimed flag lives on this phone and never came with the account. A handle that exists is now treated as claimed unless the phone explicitly says the claim is unfinished. */function want(){try{var h=localStorage.getItem('femo-handle-v1');var st=localStorage.getItem('femo-handle-st-v1');if(!h||!String(h).replace(/^@/,'').trim())return true;if(st==='step6')return true;return false;}catch(e){return false;}}
  setInterval(function(){try{var b=document.getElementById('xSetNm');if(!b||!b.parentNode)return;
   var x=document.getElementById('xSetUser');
   if(!x){x=document.createElement('button');x.type='button';x.id='xSetUser';x.textContent='Choose your username';
