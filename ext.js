@@ -5596,39 +5596,43 @@ window.__bzWaitAll=function(){try{
   document.getElementById('bzWaitAllX').onclick=function(){box.style.display='none';};
  }
  document.getElementById('bzWaitAllT').textContent='Waiting for you ('+ws.length+')';
- document.getElementById('bzWaitAllL').innerHTML=ws.length?ws.map(function(w){return '<div class="wi"><b>'+de(dn(w.b))+'</b> '+de(w.task)+tt({ts:w.ts})+'</div>';}).join(''):'<div class="em">All clear. Nothing needs your OK right now.</div>';
+ function _hh(t){var v=(window.bzAnyTs?window.bzAnyTs(t):(+t||0));if(!v)return '';var d2=new Date(v);return ('0'+d2.getHours()).slice(-2)+':'+('0'+d2.getMinutes()).slice(-2);}
+ document.getElementById('bzWaitAllL').innerHTML=ws.length?ws.map(function(w){var h=_hh(w.ts);return '<div style="border-top:1px solid #1b2338;padding:11px 2px;font-size:13px;color:#e8ecf4;line-height:1.45"><b style="color:#fff">'+de(dn(w.b))+'</b> '+de(w.task)+(h?' <span style="color:#8fa0c8;font-size:11px">\u00b7 '+h+'</span>':'')+'</div>';}).join(''):'<div class="em">All clear. Nothing needs your OK right now.</div>';
  box.style.display='flex';
 }catch(e){}};
 
-/* v791: the history lives on the account, not on the phone. Every finished or needs-you event the feed
-   brings is written once to bzHistory/<uid>/items/<feed event id>, keyed by the feed's own id so a
-   repeated snapshot cannot duplicate it. The by-day view reads that collection. */
+/* v792: the history lives on the account itself, as a map field on the member's own users/<uid>
+   document. The rules allow that document and refuse a new top level collection and subcollections
+   under it, so the records go in the document the member already owns. Each record is keyed by the
+   feed's own event id, and a merge write touches only its own key, so nothing must be read first and a
+   repeated snapshot cannot duplicate a row. One document read gives the whole history back. */
 window.__bzHistSeen=window.__bzHistSeen||{};
 window.__bzHistErr='';
+window.__bzHistKey=function(id){return String(id||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,60);};
 window.__bzHist=function(rows){try{
  var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
- var todo=[];
- for(var i=0;i<rows.length&&todo.length<40;i++){
-  var r=rows[i]||{},x=r.x||{},id=r.id;if(!id||window.__bzHistSeen[id])continue;
+ var hist={},n=0;
+ for(var i=0;i<rows.length;i++){
+  var r=rows[i]||{},x=r.x||{},id=window.__bzHistKey(r.id);
+  if(!id||window.__bzHistSeen[id])continue;
   window.__bzHistSeen[id]=1;
   if(!(x.done||x.state==='waiting'))continue;
-  todo.push({id:id,x:x});
+  hist[id]={b:String(x.bot||'').slice(0,40),t:String(x.task||'').slice(0,140),s:String(x.state||''),d:x.done?1:0,ts:(window.bzAnyTs?window.bzAnyTs(x.ts):(+x.ts||0))};
+  if(++n>=60)break;
  }
- if(!todo.length)return;
+ if(!n)return;
  window.__bz.fb().then(function(FB){var F=FB.F,db=FB.db;
-  return Promise.all(todo.map(function(t){
-   var f={bot:String(t.x.bot||'').slice(0,40),task:String(t.x.task||'').slice(0,140),state:String(t.x.state||''),done:!!t.x.done,ts:(window.bzAnyTs?window.bzAnyTs(t.x.ts):(+t.x.ts||0)),rec:Date.now()};
-   if(typeof t.x.progress==='number')f.progress=t.x.progress;
-   return F.setDoc(F.doc(db,'bzHistory',u.uid,'items',t.id),f,{merge:true}).catch(function(er){window.__bzHistErr=String(er&&(er.code||er.message)||'err');});
-  }));
- }).catch(function(er){window.__bzHistErr=String(er&&(er.code||er.message)||'err');});
+  return F.setDoc(F.doc(db,'users',u.uid),{hist:hist},{merge:true});
+ }).then(function(){window.__bzHistErr='';})
+ .catch(function(er){window.__bzHistErr=String(er&&(er.code||er.message)||'err');});
 }catch(e){}};
 window.__bzHistLoad=function(cb){try{
  var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
  if(!u||!u.uid||!window.__bz||!window.__bz.fb){if(cb)cb([],'no user');return;}
- window.__bz.fb().then(function(FB){var F=FB.F,db=FB.db;
-  return F.getDocs(F.query(F.collection(db,'bzHistory',u.uid,'items'),F.orderBy('ts','desc'),F.limit(200)));
- }).then(function(sn){var out=[];sn.forEach(function(d){var x=d.data()||{};out.push({id:d.id,bot:x.bot,task:x.task,state:x.state,done:!!x.done,ts:+x.ts||0});});if(cb)cb(out,'');})
+ window.__bz.fb().then(function(FB){var F=FB.F,db=FB.db;return F.getDoc(F.doc(db,'users',u.uid));})
+ .then(function(d){var x=(d&&d.exists&&d.exists())?(d.data()||{}):{},h=x.hist||{},out=[];
+  Object.keys(h).forEach(function(k){var v=h[k]||{};out.push({id:k,bot:v.b,task:v.t,state:v.s,done:!!v.d,ts:+v.ts||0});});
+  out.sort(function(p,q){return q.ts-p.ts;});if(cb)cb(out,'');})
  .catch(function(er){if(cb)cb([],String(er&&(er.code||er.message)||'err'));});
 }catch(e){if(cb)cb([],String(e&&e.message||'err'));}};
