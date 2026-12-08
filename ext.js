@@ -640,7 +640,8 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
  try{var d0=$('xFb').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,d1=$('xFg').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,n0=0,n1=0;for(var i=3;i<d0.length;i+=4){if(d0[i])n0++;if(d1[i])n1++;}if(n0>50&&n1<=50&&!window.atlasReady){var g0=$('xGate');if(g0&&g0.style.display==='block')setTimeout(paintF,500);}else if(n0>50){$('xFg').style.display=n1>50?'':'none';if(n1<=50&&pick==='girl')setPick('');}}catch(e){}}
 function setPick(v){pick=v;$('xFb').classList.toggle('on',v==='boy');$('xFg').classList.toggle('on',v==='girl');ge.textContent='';}
 $('xFb').onclick=function(){setPick('boy');};$('xFg').onclick=function(){setPick('girl');};
-try{(function(){var host=gb.parentNode;if(!host||document.getElementById('xLater6'))return;var b=document.createElement('button');b.type='button';b.id='xLater6';b.textContent='Later';b.style.cssText='width:100%;margin-top:8px;padding:11px;border-radius:12px;border:1px solid #2b3560;background:#131a2c;color:#c9d3ee;font:inherit;font-size:13px';b.onclick=function(){window.__bzLater6=1;window.__bzForceStep6=0;try{done();}catch(e){}};var _bk=$('xGk');if(_bk&&_bk.parentNode===host)host.insertBefore(b,_bk);else host.appendChild(b);})();}catch(e){}
+/* v764: no "Later" escape - the office does not open until the username is claimed. */
+try{var _l6=document.getElementById('xLater6');if(_l6&&_l6.parentNode)_l6.parentNode.removeChild(_l6);}catch(e){}
 function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'bfG':'bfB')).click();$('ppOk').click();pp.style.display='none';}catch(e){try{localStorage.setItem('femo-bossfig',v);}catch(x){}}wr(FK,1);}
 function done(){ge.textContent='';gi.value='';g.style.display='none';}
 gb.onclick=function(){/* v684: while the background claim is in flight, say so instead of returning silently. */
@@ -672,7 +673,9 @@ function onbDone6(){try{
  if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed')return true;
  if(_st==='step6'&&!_h)return true;
 }catch(e){}return false;}
-function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}var need=(!handle()||!figHave())&&dashUp()&&!window.__bzGateBack&&!window.__bzLater6&&onbDone6();
+function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}var need=(!handle()||!figHave())&&dashUp()&&!window.__bzGateBack&&(onbDone6()||user());
+ /* v764: a signed-in member with no username never reaches the office - without a handle their comments are
+    refused (403), so the app must claim the username first instead of opening a working-looking office. */
  /* v618: this screen is for a signed-in member only. Signed out, the sign-in step comes first. A member whose
     handle exists in their public profile is held back until that lookup has answered, so they never see empty fields. */
  if(need&&!user())need=false;
