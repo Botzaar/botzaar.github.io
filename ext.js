@@ -218,7 +218,7 @@ function paintProj(){var a=projs(),L=$('xPL');try{window.__bzPaintProj=paintProj
   hydrateProj();
  }
  $('xN1').textContent=a.length;var _q=$('xCp');if(_q)_q.textContent=String(a.length);
- if(!a.length){/* v808: the account copy has not been applied yet, so an empty list is not the same as a member with no projects. */var _acct=!!(window.__bzAcctState&&window.__bzAcctState.pulled&&!window.__bzAcctState.cached);L.innerHTML='<div class="xnote">'+(window.__bzProjFail?'Could not load your projects. They are saved on your account; this screen could not reach the server.':(_acct&&window.__bzProjOk?'No projects yet. Tap + to add one.':'Loading your projects...'))+'</div>';return;}
+ if(!a.length){try{if(!window.__bzProjPullTried){window.__bzProjPullTried=1;if(window.__bzAcctPullNow)window.__bzAcctPullNow();}}catch(e){}/* v808: the account copy has not been applied yet, so an empty list is not the same as a member with no projects. */var _acct=!!(window.__bzAcctState&&window.__bzAcctState.pulled&&!window.__bzAcctState.cached);L.innerHTML='<div class="xnote">'+(window.__bzProjFail?'Could not load your projects. They are saved on your account; this screen could not reach the server.':(_acct&&window.__bzProjOk?'No projects yet. Tap + to add one.':'Loading your projects...'))+'</div>';return;}
  L.innerHTML=a.map(function(p,i){var lg=p.photo?'<img src="'+esc(p.photo)+'" alt="">':robot(p.name||p.id,42,p.rc);
   var d=new Date(p.ts||0).toLocaleDateString();var lk=p.link?'<div class="lk">'+esc(p.link)+'</div>':'';var oh=p.handle||rd('femo-handle-v1','')||'me';
   return '<div class="xc"><div class="r"><div class="lg">'+lg+'</div><div style="min-width:0;flex:1"><b class="n">'+esc(p.name)+'</b>'+lk+'<div class="dt">Created '+esc(d)+'</div><div class="ow">'+robot(oh,16)+'<span dir="ltr">'+esc(oh)+'</span></div></div>'+pvHtml(p,i)+'</div>'+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+
@@ -4849,7 +4849,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
     /* v808: a read that answered from cache can be missing the newest keys, so try once more when the
        projects list is still not on this device. */
     if(atry<2&&!ls('femo-projects-v1')){atry++;setTimeout(function(){pull(u);},3000);}
-    try{window.__bzAcctPullNow=function(){pull(uid);};}catch(e){}
+    /* v810: the pull ran once per sign-in, so a project saved on another device never arrived. Opening
+       the profile asks for a fresh copy, at most once per page load. */
+    try{window.__bzAcctPullNow=function(){atry=0;pull(uid);};}catch(e){}
     try{window.dispatchEvent(new Event('bz-acct'));}catch(e){}
    });
   }).catch(function(e){pulling=false;try{window.__bzAcctState.err=String((e&&(e.code||e.message))||e);}catch(x){}});
