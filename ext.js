@@ -4652,12 +4652,24 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    on whichever site the app is served from: botzaar.github.io/admin.html in production. */
 (function(){try{
  var OWNER_UID='w4MIjWy7tubfZfU3sxnapdK1GSy1';
- var OWNER_EMAIL='ahmedfemoo@gmail.com';
+ /* bz-priv-v1: the owner's address is not in the page any more. The check keeps both halves by
+    comparing the SHA-256 of the signed-in address with this digest, so reading the source hands
+    nobody an address, and it still needs the owner's own uid. The first call answers false while
+    the digest is computed, then mounts the link as soon as it matches. */
+ var OWNER_EMAIL_SHA256='bbe510ead79fae38c3ed5bd11ca593e16fc20c835d2f99d3880165b4f000f34f';
+ var _bzOwn=null,_bzOwnBusy=false;
+ function _bzSha(x){try{return crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)).then(function(b){var a=new Uint8Array(b),h='';for(var i=0;i<a.length;i++)h+=('0'+a[i].toString(16)).slice(-2);return h;});}catch(e){return Promise.reject(e);}}
  function isOwner(){
   try{
    var u=window.__bz&&window.__bz.user&&window.__bz.user();
    if(!u)return false;
-   return String(u.uid||'')===OWNER_UID && String(u.email||'').toLowerCase()===OWNER_EMAIL;
+   if(String(u.uid||'')!==OWNER_UID)return false;
+   var _em=String(u.email||'').toLowerCase().trim();
+   if(!_em)return false;
+   if(_bzOwn!==null)return _bzOwn;
+   if(!_bzOwnBusy){_bzOwnBusy=true;
+    _bzSha(_em).then(function(h){_bzOwn=(h===OWNER_EMAIL_SHA256);_bzOwnBusy=false;if(_bzOwn){try{mount(true);}catch(e){}}},function(){_bzOwnBusy=false;});}
+   return false;
   }catch(e){return false;}
  }
  function mount(force){
