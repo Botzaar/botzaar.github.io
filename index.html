@@ -752,7 +752,7 @@ window.__bzPruneAgents=bzPruneAgents;
 /* v764: the office shows the staff list, not the empty slots. An employee counts as staff when they are on the
    account roster (a name or an order entry) or when they have ever sent a live update. Nothing is deleted here:
    Edit mode still lists every employee in the office, so a hidden one can always be renamed back into the list. */
-function bzVisible(nm){try{nm=String(nm||'');if(typeof empEdit!=='undefined'&&empEdit)return true;var keep=bzRosterKeep();if(!keep)return true;if(keep[nm])return true;try{if(typeof LIVE==='object'&&LIVE&&LIVE.a&&LIVE.a[nm])return true;}catch(e){}return false;}catch(e){return true;}}
+function bzVisible(nm){try{nm=String(nm||'');if(typeof empEdit!=='undefined'&&empEdit)return true;var keep=bzRosterKeep();if(!keep)return true;if(keep[nm])return true;return false;}catch(e){return true;}}
 function rebuild(){
 var i;occ=new Array(W*W);slotMap=new Array(SLOTS*SLOTS);
 rooms.forEach(function(rm){slotMap[rm.sr*SLOTS+rm.sc]=rm;});
