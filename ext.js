@@ -630,7 +630,9 @@ var gnm=$('xGnm');try{var _p0=JSON.parse(localStorage.getItem('femo-profile-v1')
 window.__bzApplyName=function(n){applyName(n);};
 function applyName(nm){try{var pr=$('prof'),pp=$('pp');pr.click();$('ppName').value=nm;$('ppOk').click();pp.style.display='none';}catch(e){}try{if(window.__bzSetBossName)window.__bzSetBossName(nm);}catch(e){}}
 $('xGk').onclick=function(){/* v769: Back hides the screen and keeps it hidden; it no longer pulls the other gate open. */try{window.__bzGateDismissed=1;window.__bzGateBack=true;g.style.display='none';}catch(e){g.style.display='block';}};
-gn.textContent='Your username is shown on your profile as @username. Other signed-in members can find you by it in Members search. Members who find you also see your profile photo, or your boss avatar if you have no photo (you can hide the photo in Settings). Your nickname and bio stay private unless you turn them on in Settings. Two people can only be stopped from picking the same name once the server rule is on; until then the check on this phone only covers names it can see.';
+/* v800: the note follows what the sheet is actually asking for. An avatar only sheet does not talk about usernames. */
+window.__bzGateNote=function(nu){try{gn.textContent=nu?'Your username is shown on your profile as @username. Other signed-in members can find you by it in Members search.':'This is your boss avatar in the office. You can change it any time from your profile.';}catch(e){}};
+window.__bzGateNote(true);
 gi.oninput=function(){var v=gi.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==gi.value)gi.value=v;ge.textContent=v.length>=3?valid(v):'';};
 var pick='';
 function figHave(){return !!(rd(FK,'')||localStorage.getItem('femo-bossfig')!==null);}
@@ -700,7 +702,7 @@ window.__bzOpenHandle=function(){try{var g2=document.getElementById('xGate')||g;
  var nu=!handle()&&!window.__bzOnbFin,nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */
  var u=$('xGu'),a=$('xGa'),h=$('xGh'),s6=$('xGs');
  if(u)u.style.display=nu?'block':'none';if(a)a.style.display=nf?'block':'none';
- if(h)h.textContent=(nu&&nf)?'Choose your username and avatar':(nu?'Choose your username':'Choose your avatar');
+ if(h)h.textContent=(nu&&nf)?'Choose your username and avatar':(nu?'Choose your username':'Choose your avatar');try{if(window.__bzGateNote)window.__bzGateNote(nu);}catch(e){}
  if(s6)s6.style.display=(nu&&nf)?'block':'none';
  g2.style.display='block';g2.scrollTop=0;if(nf){try{paintF();}catch(e){}}return true;}catch(e){return false;}};
 setInterval(function(){try{if(window.__bzForceStep6&&handle()&&rd(SK,'')==='claimed')window.__bzForceStep6=0;}catch(e){}},1500);
