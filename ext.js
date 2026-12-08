@@ -688,16 +688,16 @@ function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gat
  if(need&&!user())need=false;
  if(need&&!window.__bzRestoreDone&&!(window.__bzRestoreFail))need=false;
  try{var _w=$('xWho');if(!_w){_w=document.createElement('div');_w.id='xWho';_w.style.cssText='font-size:12px;color:#8fa0c8;margin-bottom:6px';var _gs0=$('xGs');if(_gs0&&_gs0.parentNode)_gs0.parentNode.insertBefore(_w,_gs0);}var _u=user();if(_w&&_u)_w.textContent='Signed in as '+(_u.email||('a Pi account'));}catch(e){}
- var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;try{if(!handle()&&!rd(SK,''))wr(SK,'step6');}catch(e){}}if(need&&g.style.display==='block'){var nu=!handle(),nf=!figHave();$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';if(nf)paintF();}else if(!need&&shown&&!window.__bzForceStep6)g.style.display='none';
+ var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;try{if(!handle()&&!rd(SK,''))wr(SK,'step6');}catch(e){}}if(need&&g.style.display==='block'){var nu=!handle()&&!window.__bzOnbFin,nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';if(nf)paintF();}else if(!need&&shown&&!window.__bzForceStep6)g.style.display='none';
  /* once signed in, try to reserve a name that is only saved on this phone, at most every 5 minutes */
  var h=handle();if(h&&rd(SK,'')!=='claimed'&&user()&&!busy&&Date.now()-lastTry>300000){lastTry=Date.now();busy=true;
   var _wd2=setTimeout(function(){busy=false;},8000);
   claim(h,function(r){clearTimeout(_wd2);busy=false;if(r==='ok')wr(SK,'claimed');else if(r==='taken'){wr(HK,'');wr(SK,'');ge.textContent='Your username was taken by someone else. Pick a new one.';}});}}
-window.__bzShow6=function(){try{if((!handle()||!figHave())&&!window.__bzGateBack&&g){var nu=!handle(),nf=!figHave();$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';g.style.display='block';g.scrollTop=0;if(nf)paintF();}}catch(e){}};
+window.__bzShow6=function(){try{if((!handle()||!figHave())&&!window.__bzGateBack&&g){var nu=!handle()&&!window.__bzOnbFin,nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';g.style.display='block';g.scrollTop=0;if(nf)paintF();}}catch(e){}};
 /* v747: one opener for the username/avatar step, usable from anywhere (the timeline refusal, the profile). */
 window.__bzOpenHandle=function(){try{var g2=document.getElementById('xGate')||g;if(!g2)return false;
  window.__bzForceStep6=1;window.__bzLater6=0;window.__bzGateDismissed=0;
- var nu=!handle(),nf=!figHave();
+ var nu=!handle()&&!window.__bzOnbFin,nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */
  var u=$('xGu'),a=$('xGa'),h=$('xGh'),s6=$('xGs');
  if(u)u.style.display=nu?'block':'none';if(a)a.style.display=nf?'block':'none';
  if(h)h.textContent=(nu&&nf)?'Choose your username and avatar':(nu?'Choose your username':'Choose your avatar');
