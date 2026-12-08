@@ -1902,6 +1902,13 @@ function bzOwnLocal(uid){if(!uid)return false;var own=null;try{own=localStorage.
     been applied before the wipe. Ask for it again so the office and the profile paint the member's own
     avatar and projects instead of the defaults. */
  try{[1200,4000].forEach(function(d){setTimeout(function(){try{if(window.__bzAcctPullNow)window.__bzAcctPullNow();}catch(e){}},d);});}catch(e){}
+ /* v815: the avatar choice lives on the member's public profile, not in the account key map, so it needs the
+    same treatment after a wipe: ask for it and set it, otherwise the office and the profile keep the robot. */
+ try{var _fT=0;var _ft=setInterval(function(){_fT++;if(_fT>60){clearInterval(_ft);return;}
+  if(!window.__bz||!window.__bz.fb||!window.__bzSetBossFig)return;clearInterval(_ft);
+  window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid),{source:'server'}).catch(function(){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid));});})
+   .then(function(d){var p=(d&&d.exists&&d.exists())?d.data():null;if(p&&(p.fig==='boy'||p.fig==='girl')){try{window.__bzSetBossFig(p.fig);}catch(e){}}})
+   .catch(function(){});},250);}catch(e){}
  /* v756: bzu-uid is not an account-scoped key, so it survives the wipe. It records whose consent and assistant choice are on this device. */
  try{localStorage.setItem('bzu-uid',uid);}catch(e){}
  try{if(window.__bzClearOffice)window.__bzClearOffice();}catch(e){}return true;}
@@ -2252,7 +2259,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='814';
+   var cur='815';
    try{window.__bzBuild=cur;}catch(e){}
    function bzShowBuild(){var e=document.getElementById('bldno');if(e)e.textContent='Build '+cur;}
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bzShowBuild);else bzShowBuild();
