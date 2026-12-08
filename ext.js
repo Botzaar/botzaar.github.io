@@ -503,6 +503,7 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
  }
  function tick(){
   if(done)return;
+  if(++_tickN>6){clearInterval(iv);return;}
   var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
   if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
   window.__bz.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'publicProfiles',u.uid);
@@ -511,15 +512,15 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
    if(d&&d.exists&&d.exists()){done=true;var x=d.data()||{};apply(x);setTimeout(function(){try{apply(x);}catch(e){}},4000);}
   }).catch(function(){});
  }
- var iv=setInterval(tick,1800);tick();
- document.addEventListener('visibilitychange',function(){
-  if(document.visibilityState!=='visible')return;
-  var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
-  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
-  window.__bz.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'publicProfiles',u.uid);
-   return (F.getDocFromServer?F.getDocFromServer(ref):F.getDoc(ref));
-  }).then(function(d){if(d&&d.exists&&d.exists())apply(d.data()||{});}).catch(function(){});
- });
+ var _tickN=0,iv=setInterval(tick,1800);tick();
+ /* v817: the public profile record is read on load only. The re-read on every screen focus is gone. */
+
+
+
+
+
+
+
 })();
 /* v319: a Link Pi button inside the account, so Pi can be attached while signed in. */
 (function(){try{
@@ -763,7 +764,7 @@ var EK='femo-emailfind-v1';
   try{Z.fb().then(function(FB){return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',u.uid),{pub:want?1:0},{merge:true});}).catch(function(){});}catch(e){}
   publish(function(ok){pb.disabled=false;if(!ok){wr(OK2,on?'1':'0');pt.innerHTML='<span style="color:#ff8c8c">Not saved. The server does not allow it yet (it needs the Firestore rules). Nothing was published.</span>';return;}paintPub();});};
  setInterval(function(){if(set.style.display==='block'&&pt.textContent.indexOf('Not saved')<0)paintPub();},2000);paintPub();
- var _pubLoaded=0;setInterval(function(){if(set.style.display==='block'&&Date.now()-_pubLoaded>5000){_pubLoaded=Date.now();loadPub(function(){try{paintPub();}catch(e){}});}},2000);
+ /* v817: the public record is read when Settings opens and after a save, not every five seconds. */
  try{loadPub(function(){try{paintPub();}catch(e){}});}catch(e){}
 }
 /* Members search: live client-side filter over the public directory + server email/project search */
@@ -879,7 +880,7 @@ function paintQ(){var pane=document.getElementById('xBp');if(!pane)return;guard=
  var H=(!err&&loaded&&ids.length)?'<h4>FOLLOW REQUESTS</h4>'+(err?'<div class="xnote" style="color:#ff9c9c">'+esc(err)+'</div>':!loaded?'<div class="xnote">Checking...</div>':ids.length?ids.map(function(k){return '<div class="rw"><b dir="ltr" data-pu="'+esc(k)+'" style="cursor:pointer">'+esc(inn[k].h)+'</b><button class="y" data-f="acc" data-u="'+esc(k)+'">Accept</button><button data-f="dec" data-u="'+esc(k)+'">Decline</button></div>';}).join(''):''):'';if(q.__h!==H){q.__h=H;q.innerHTML=H;}
  guard=false;[].forEach.call(q.querySelectorAll('button'),function(b){b.onclick=function(){var k=b.getAttribute('data-f'),uid=b.getAttribute('data-u');if(k==='acc')acc(uid);else del(uid,me().uid);};});[].forEach.call(q.querySelectorAll('b[data-pu]'),function(b){b.onclick=function(){var k2=b.getAttribute('data-pu');if(window.__bzOpenPv&&inn[k2])window.__bzOpenPv(k2,inn[k2].h,{});};});}
 var pqT=0;new MutationObserver(function(){if(guard||pqT)return;pqT=1;requestAnimationFrame(function(){pqT=0;if(!guard)paintQ();});}).observe(mem,{childList:true,subtree:true});
-setInterval(function(){if(me()&&!document.hidden&&Date.now()-lastLoad>600000)load();},60000);
+/* v817: the ten minute auto reload is off. Reads happen on load and on an explicit action. */
 setTimeout(function(){if(me())load();},3000);
 })();
 
@@ -1375,8 +1376,8 @@ new MutationObserver(function(){paintRows();}).observe(mem.querySelector('#xSl')
 /* show/hide the Alerts pane inside the Members page */
 var last=false;
 function sync(){var on=!!window.__bell&&mem.style.display==='block';if(on!==last){last=on;[].forEach.call(mem.children,function(c){if(c!==pane)c.style.display=on?'none':'';});pane.style.display=on?'block':'none';if(on){paint();load();}}}
-window.__bzSyncAlerts=sync;setInterval(function(){if(!document.hidden)sync();},1500);setInterval(function(){if(me()&&!loaded&&!err&&!busy&&Date.now()-lastLoad>60000)load();},6000);
-setInterval(function(){if(me()&&!document.hidden&&Date.now()-lastLoad>600000)load();},60000);
+window.__bzSyncAlerts=sync;setInterval(function(){if(!document.hidden)sync();},1500);var _bzRn=0,_bzRv=setInterval(function(){_bzRn++;if(_bzRn>5){clearInterval(_bzRv);return;}if(me()&&!loaded&&!err&&!busy&&Date.now()-lastLoad>60000)load();},6000);
+/* v817: the ten minute auto reload is off. Reads happen on load and on an explicit action. */
 setTimeout(function(){if(me())load();},2500);
 })();
 
@@ -2100,7 +2101,7 @@ $('xTlPub').onclick=function(){var u=me();if(!u)return;var t=(ta.value||'').trim
 function warmFeed(){try{if(FEED.length)return;var c=feedCached();if(!c.length)return;FEED=c;renderFeed();}catch(e){}}
 if(window.requestIdleCallback)requestIdleCallback(warmFeed,{timeout:2500});else setTimeout(warmFeed,1000);
 var pl=$('xPlus');if(pl)pl.addEventListener('click',function(e){if(pl.__skip)return;e.stopPropagation();e.preventDefault();openSheet();},true);
-var tlw=0;setInterval(function(){if(!document.hidden&&tl.style.display==='block'&&Date.now()-tlw>180000){tlw=Date.now();loadFeed();}},15000);
+var tlw=0;/* v817: the timeline no longer re-fetches the feed every three minutes. It loads when it opens and when the member taps the timeline button. */
 var bar=document.getElementById('xbar');
 if(bar){bar.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&b.getAttribute('data-t')==='tl'){loadFeed();}});}
 })();
@@ -2199,7 +2200,7 @@ window.__bzNotesHtml=function(){
  }).join('');
 };
 setInterval(function(){var pane=$('xBp');if(pane&&pane.style.display==='block'&&LIST.length){var mx=Math.max.apply(null,LIST.map(function(n){return n.ts||0;}));if(mx>seen()){try{localStorage.setItem(SK,JSON.stringify(mx));}catch(e){}paintBadge2();}}},2000);
-setInterval(function(){if(me()&&!document.hidden)load();},120000);
+/* v817: the two minute auto reload is off. */
 setTimeout(load,4000);
 })();
 /* Botzaar smoothness layer: momentum scroll, 180ms overlay open animation, press feedback, lighter paint. */
@@ -3148,7 +3149,7 @@ var _lc=null,_caps=N.querySelectorAll('.cap');
  recPull();
  /* v624: the Pi row used to re-read its record every 60 seconds for as long as the app was open.
     It now reads when Settings is opened and when the row is painted, not on a timer. */
- document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&set.style.display==='block')recPull();});
+ /* v817: the Pi record is not re-read when the screen comes back. It is read on load and when the row is painted. */
  /* v626: after the fresh Google sign-in, put the member back on the password box with one line telling him what to do. */
  try{if(localStorage.getItem('bz-pw-retry')==='1'){localStorage.removeItem('bz-pw-retry');setTimeout(function(){try{
   var bx=document.getElementById('bzPwBox');if(bx)bx.style.display='block';
@@ -3382,12 +3383,12 @@ document.head.appendChild(st);})();
       });
     }).catch(function(e){own.badge=!on;apply();msg('Could not save the badge choice ('+((e&&e.code)||e&&e.message||'error')+').',1);});
   }
-  setInterval(function(){
-    if(!own){pull();return;}
-    if(Date.now()-at>20000){pull();return;}
-    apply();
-  },1500);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)pull();});
+  /* v817: this row used to re-read the badge record every 20 seconds for as long as the page was open.
+     It now paints from what is already in hand. The record is read on load, on sign in and when the member flips the switch. */
+  setInterval(function(){if(own)apply();},1500);
+
+
+
   document.addEventListener('click',function(e){
     var t=e.target&&e.target.closest?e.target.closest('#bzPiSw'):null;
     if(t){setTimeout(function(){if(own)toggle();},0);}
@@ -3415,7 +3416,7 @@ document.head.appendChild(st);})();
     }catch(e){}
   }
   mirror();
-  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')mirror();});
+  /* v817: no badge re-read when the screen comes back. */
   setTimeout(mirror,2500);
 })();
 
@@ -4272,7 +4273,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   }catch(e){}
  }
  setTimeout(check,2000);
- document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){setTimeout(check,600);}});
+ /* v817: the build check runs once after load. It no longer re-fetches index.html every time the screen comes back. */
 }catch(e){}})();
 
 /* v468: one source for the badge, and no swap after paint. The badge choice lives in the member's public
@@ -4329,7 +4330,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  (function(){var n=0;var iv=setInterval(function(){n++;var s=window.__bzPiDbg;
    if(s&&s.loaded){clearInterval(iv);reconcile();}else if(n>40)clearInterval(iv);},120);})();
  setTimeout(reconcile,200);setTimeout(reconcile,700);setTimeout(reconcile,1600);setTimeout(reconcile,3400);
- document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(reconcile,500);});
+ /* v817: no badge reconcile when the screen comes back. */
 }catch(e){}})();
 
 /* v470: the badge always sits in the same slot with the same gap. One of the older paths appended the Pi
