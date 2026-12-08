@@ -9,6 +9,10 @@
   .bzTgl{font:inherit;font-size:11px;font-weight:bold;letter-spacing:.04em;padding:3px 8px;border-radius:999px;border:1px solid #2b3560;background:#141a2b;color:#7d8aa8;cursor:pointer;vertical-align:middle}
   .bzTgl.on{border-color:#5fd0c4;background:#123c39;color:#5fd0c4}
   .bzTgl:active{transform:scale(.97)}
+.bzTgl.pi{color:#5fd0c4}
+.piTgl{font:inherit;font-size:11px;font-weight:bold;letter-spacing:.04em;padding:3px 8px;border-radius:999px;border:1px solid #2b3560;background:#141a2b;color:#7d8aa8;cursor:pointer;vertical-align:middle;margin-left:4px}
+.piTgl.on{border-color:#f0b90b;background:#241d07;color:#f0b90b}
+.piTgl:active{transform:scale(.97)}
   .bzRo{font-size:10px;letter-spacing:.04em;color:#5c6784;border:1px dashed #2b3560;border-radius:999px;padding:2px 7px;vertical-align:middle}
   .piRo{font-size:10px;font-weight:bold;letter-spacing:.04em;color:#5c6784;border:1px solid #2b3560;border-radius:999px;padding:2px 7px;vertical-align:middle;margin-left:4px}
   .piRo.on{color:#f0b90b;border-color:#8a6b12;background:#241d07}
@@ -571,12 +575,17 @@ th{font-size:10px;letter-spacing:.06em}
       var newTag=LIVE.seen[u.__id]?'':' <span class="tag new">new</span>';
       /* v704: the BOTZAAR badge belongs to the owner's account alone, so only his row carries the switch.
          Every row shows the Pi state read-only, so he can see who signed in with Pi. */
-      var isOwnRow=(u.__id===ADMIN_UID||String(h||'').toLowerCase()==='femo');
       var isPiRow=!!(String(u.piUid||'')&&u.piVerified===true);
+      /* v752: two switches on every row, BOTZAAR and Pi, and only one of them can be on for an account:
+         switching one on switches the other off in the same write, so a member can never carry both. */
+      var bzOn=u.bzBadge===true,piOn=u.piBadge===true;
+      /* v752: the BOTZAAR badge is his alone, so only his row carries that switch; every row carries the Pi
+         switch. Switching either one on writes the other off, so no account ever shows both. */
+      var isOwnRow=(u.__id===ADMIN_UID||String(h||'').toLowerCase()==='femo');
       var bzCell=isOwnRow
-        ? ' <button type="button" class="bzTgl'+((u.bzBadge===true)?' on':'')+'" title="BOTZAAR badge for @'+esc(h)+'" aria-pressed="'+((u.bzBadge===true)?'true':'false')+'">BOTZAAR '+((u.bzBadge===true)?'ON':'OFF')+'</button>'
+        ? ' <button type="button" class="bzTgl'+(bzOn?' on':'')+'" title="BOTZAAR badge for @'+esc(h)+'" aria-pressed="'+(bzOn?'true':'false')+'">BOTZAAR '+(bzOn?'ON':'OFF')+'</button>'
         : ' <span class="bzRo" title="The BOTZAAR badge is only on the owner account">BOTZAAR \u2014</span>';
-      var piCell=' <span class="piRo'+(isPiRow?' on':'')+'" title="'+(isPiRow?'Signed in with Pi Network':'Not a Pi account')+'">Pi</span>';
+      var piCell=' <button type="button" class="piTgl'+(piOn?' on':'')+'" title="Pi badge for @'+esc(h)+'" aria-pressed="'+(piOn?'true':'false')+'">Pi '+(piOn?'ON':'OFF')+'</button>';
       tr.innerHTML='<td data-l="Username"><i class="dot'+(onN?' on':'')+'" title="'+(onN?'Online now':'Offline')+'"></i>'+esc(h)+newTag+bzCell+piCell+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
       if(state.edit){
         var td=document.createElement('td');td.className='kebabcell';
@@ -591,7 +600,9 @@ th{font-size:10px;letter-spacing:.06em}
         td.appendChild(kb);td.appendChild(menu);tr.appendChild(td);
       }
       var tg=tr.querySelector('.bzTgl');
-      if(tg)tg.onclick=function(ev){ev.stopPropagation();ev.preventDefault();var want=!(u.bzBadge===true);badgeSet(u,want);};
+      if(tg)tg.onclick=function(ev){ev.stopPropagation();ev.preventDefault();var want=!(u.bzBadge===true);badgeSet(u,want,'bz');};
+      var tgp=tr.querySelector('.piTgl');
+      if(tgp)tgp.onclick=function(ev){ev.stopPropagation();ev.preventDefault();var want=!(u.piBadge===true);badgeSet(u,want,'pi');};
       tr.onclick=function(){openUser(u)};
       tb.appendChild(tr);
     });
@@ -659,12 +670,16 @@ th{font-size:10px;letter-spacing:.06em}
   /* v703: one BOTZAAR badge switch per member, next to the member in the list. It writes bzBadge on
      that member's profile record, so the pill follows them to any device. The Pi circle is not here:
      it follows the Pi link. */
-  async function badgeSet(u,on){
+  async function badgeSet(u,on,which){
     var name=u.handle||u.username||u.__id;
+    var w=(which==='pi')?'pi':'bz';
     try{
-      await db.collection('publicProfiles').doc(u.__id).set({bzBadge:!!on},{merge:true});
-      say('note',(on?'BOTZAAR badge on for ':'BOTZAAR badge off for ')+name+'.','ok');
-      logAction(on?'badge-on':'badge-off',u); load();
+      var patch={};
+      if(w==='bz'){patch.bzBadge=!!on;if(on)patch.piBadge=false;}
+      else{patch.piBadge=!!on;if(on)patch.bzBadge=false;}
+      await db.collection('publicProfiles').doc(u.__id).set(patch,{merge:true});
+      say('note',(w==='bz'?'BOTZAAR':'Pi')+' badge '+(on?'on':'off')+' for '+name+(on?'. The other badge is off now.':'.'),'ok');
+      logAction((w==='bz'?'badge-':'pibadge-')+(on?'on':'off'),u); load();
     }catch(e){
       say('note','Could not change the badge for '+name+': '+((e&&(e.code||e.message))||'refused')+'. The Firestore rules do not allow the owner to write this member\'s record yet.','err');
     }
