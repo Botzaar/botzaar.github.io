@@ -651,9 +651,12 @@ gb.onclick=function(){/* v684: while the background claim is in flight, say so i
    var _wt=setInterval(function(){try{if(!busy){clearInterval(_wt);gb.disabled=false;gb.textContent='Continue';}}catch(e){clearInterval(_wt);}},300);
    return;}
   var needU=!handle(),needF=!figHave();
- var nmv=gnm.value.replace(/[<>&"]/g,'').trim().slice(0,14);if(needU&&nmv.length<2){ge.textContent='Enter your Botzaar name (2 to 14 characters).';return;}
- var h=gi.value.trim().toLowerCase(),e=needU?valid(h):'';if(e){ge.textContent=e;return;}
- if(needF&&!pick){ge.textContent='Choose your avatar.';return;}
+ /* v770: the username was checked after the display name, so an empty form complained about the name first. Username first, then the name. */
+ var h=gi.value.trim().toLowerCase(),e=needU?valid(h):'';
+ if(e){ge.textContent=e;try{gi.focus();}catch(x0){}return;}
+ var nmv=gnm.value.replace(/[<>&"]/g,'').trim().slice(0,14);if(needU&&nmv.length<2){ge.textContent='Enter your Botzaar name (2 to 14 characters).';try{gnm.focus();}catch(x1){}return;}
+ /* v770: choosing an avatar was a requirement nobody could see, so the screen now marks the avatar row and brings it into view instead of only printing a line under the button. */
+ if(needF&&!pick){ge.textContent='Choose your avatar below.';try{var _fa=$('xFa');if(_fa){_fa.style.outline='2px solid #ff8c8c';_fa.style.outlineOffset='4px';_fa.scrollIntoView({block:'center'});}}catch(x2){}return;}
  if(!needU){if(needF)applyFig(pick);done();return;}
  busy=true;gb.disabled=true;gb.textContent='Checking...';
  /* v604: if the claim never answers, this button used to stay disabled for good and every later tap
