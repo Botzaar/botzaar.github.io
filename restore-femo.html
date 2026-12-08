@@ -36,7 +36,7 @@ code{background:#0b0e17;padding:2px 5px;border-radius:5px;font-size:12px}
 
 <div id="denied" class="box hide">
   <b>Not the owner account.</b>
-  <div class="small">Sign in as ahmedfemoo@gmail.com (the owner) and reload this page.</div>
+  <div class="small">Sign in with the owner account and reload this page.</div>
 </div>
 
 <div id="panel" class="box hide">
@@ -53,7 +53,8 @@ code{background:#0b0e17;padding:2px 5px;border-radius:5px;font-size:12px}
 (function(){
 'use strict';
 var ADMIN_UID='w4MIjWy7tubfZfU3sxnapdK1GSy1';
-var ADMIN_EMAIL='ahmedfemoo@gmail.com';
+/* bz-priv-v1: the owner's address is not in this page. The gate checks the account's uid, which is the
+     same account the address belonged to, so nothing about him is published here. */
 var cfg={apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21"};
 var RESTORE={bio:'Founder Botzaar',robotColour:'#ff8c8c'};
 var $=function(id){return document.getElementById(id)};
@@ -66,7 +67,7 @@ try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
 auth.onAuthStateChanged(function(u){
   if(!u){show('gate');return;}
   var em=String(u.email||'').toLowerCase();
-  if(u.uid!==ADMIN_UID||em!==ADMIN_EMAIL){show('denied');return;}
+  if(u.uid!==ADMIN_UID){show('denied');return;}
   $('who').textContent='Signed in as '+em;
   show('panel');
   read();
