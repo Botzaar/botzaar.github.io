@@ -444,8 +444,15 @@ function user(){try{return Z.user?Z.user():null;}catch(e){return null;}}
 function claim(h,cb){var u=user();if(!u||!Z.fb){cb('nouser');return;}
  Z.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'handles',h);
   F.getDoc(ref).then(function(sn){if(sn.exists()&&sn.data().uid!==u.uid){cb('taken');return;}
-   F.setDoc(ref,{uid:u.uid,created:Date.now()}).then(function(){cb('ok');}).catch(function(){cb('local');});
-  }).catch(function(){cb('local');});}).catch(function(){cb('local');});}
+   F.setDoc(ref,{uid:u.uid,created:Date.now()}).then(function(){cb('ok');}).catch(function(e){cb('err:set:'+String(e&&(e.code||e.message)||'unknown').replace(/^firestore\//,'').slice(0,60));});
+  }).catch(function(e){cb('err:get:'+String(e&&(e.code||e.message)||'unknown').replace(/^firestore\//,'').slice(0,60));});}).catch(function(e){cb('err:init:'+String(e&&(e.code||e.message)||'unknown').slice(0,60));});}
+/* v754: say the real reason a username did not save, in plain words, with the server code kept in brackets. */
+function claimWhy(r){var p=String(r||'').split(':'),c=p.slice(2).join(':')||'unknown',w=p[1]||'';
+ if(c==='permission-denied')return w==='set'?'The server refused this username ('+c+'). Use 3 to 20 lowercase letters, numbers or underscore, and not a reserved word like admin or support. Try another.':'The server refused to check this username ('+c+'). Tap Continue again in a minute.';
+ if(/resource-exhausted/.test(c))return 'The server is busy right now ('+c+'). Wait a minute and tap Continue again.';
+ if(/unavailable|deadline|network|failed-precondition|offline/.test(c))return 'Could not reach the server ('+c+'). Check your connection and tap Continue again.';
+ if(c==='unauthenticated'||w==='init'||r==='nouser')return 'You are not signed in on the server yet ('+(r==='nouser'?'no session':c)+'). Sign in again, then tap Continue.';
+ return 'The username did not save ('+c+'). Tap Continue again; if it keeps failing, send this code to support.';}
 function figNow(){try{return localStorage.getItem('femo-bossfig')==='girl'?'girl':'boy';}catch(e){return 'boy';}}
 var noFig=false;
 function hasKey(k){try{return localStorage.getItem(k)!==null;}catch(e){return false;}}
@@ -633,7 +640,7 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
  try{var d0=$('xFb').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,d1=$('xFg').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,n0=0,n1=0;for(var i=3;i<d0.length;i+=4){if(d0[i])n0++;if(d1[i])n1++;}if(n0>50&&n1<=50&&!window.atlasReady){var g0=$('xGate');if(g0&&g0.style.display==='block')setTimeout(paintF,500);}else if(n0>50){$('xFg').style.display=n1>50?'':'none';if(n1<=50&&pick==='girl')setPick('');}}catch(e){}}
 function setPick(v){pick=v;$('xFb').classList.toggle('on',v==='boy');$('xFg').classList.toggle('on',v==='girl');ge.textContent='';}
 $('xFb').onclick=function(){setPick('boy');};$('xFg').onclick=function(){setPick('girl');};
-try{(function(){var host=gb.parentNode;if(!host||document.getElementById('xLater6'))return;var b=document.createElement('button');b.type='button';b.id='xLater6';b.textContent='Later';b.style.cssText='width:100%;margin-top:8px;padding:11px;border-radius:12px;border:1px solid #2b3560;background:#131a2c;color:#c9d3ee;font:inherit;font-size:13px';b.onclick=function(){try{wr(SK,'later');}catch(e){}try{done();}catch(e){}};host.appendChild(b);})();}catch(e){}
+try{(function(){var host=gb.parentNode;if(!host||document.getElementById('xLater6'))return;var b=document.createElement('button');b.type='button';b.id='xLater6';b.textContent='Later';b.style.cssText='width:100%;margin-top:8px;padding:11px;border-radius:12px;border:1px solid #2b3560;background:#131a2c;color:#c9d3ee;font:inherit;font-size:13px';b.onclick=function(){window.__bzLater6=1;window.__bzForceStep6=0;try{done();}catch(e){}};var _bk=$('xGk');if(_bk&&_bk.parentNode===host)host.insertBefore(b,_bk);else host.appendChild(b);})();}catch(e){}
 function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'bfG':'bfB')).click();$('ppOk').click();pp.style.display='none';}catch(e){try{localStorage.setItem('femo-bossfig',v);}catch(x){}}wr(FK,1);}
 function done(){ge.textContent='';gi.value='';g.style.display='none';}
 gb.onclick=function(){/* v684: while the background claim is in flight, say so instead of returning silently. */
@@ -648,10 +655,10 @@ gb.onclick=function(){/* v684: while the background claim is in flight, say so i
  busy=true;gb.disabled=true;gb.textContent='Checking...';
  /* v604: if the claim never answers, this button used to stay disabled for good and every later tap
     returned at the first line with nothing on screen. Bounded wait, then a visible reason. */
- var _wd=setTimeout(function(){if(!busy)return;busy=false;gb.disabled=false;gb.textContent='Continue';ge.textContent='Could not reach the server. Try again.';},8000);
+ var _wd=setTimeout(function(){if(!busy)return;busy=false;gb.disabled=false;gb.textContent='Continue';ge.textContent='The server did not answer within 8 seconds (no-answer). Check your connection and tap Continue again.';},8000);
  claim(h,function(r){clearTimeout(_wd);busy=false;gb.disabled=false;gb.textContent='Continue';
   if(r==='taken'){ge.textContent='That username is taken. Try another.';return;}
-  if(r!=='ok'){ge.textContent='Could not save your username on the server. Check your connection and tap Continue again.';return;}wr(HK,h);wr(SK,'claimed');if(needF)applyFig(pick);applyName(nmv);done();publish();});};
+  if(r!=='ok'){ge.textContent=claimWhy(r);return;}wr(HK,h);wr(SK,'claimed');if(needF)applyFig(pick);applyName(nmv);done();publish();});};
 /* v654: the username/avatar screen is step 6 of the same flow, not a separate gate that can open over an
    unfinished flow. A member who has not chosen an assistant and given consent yet is taken through steps 2
    to 5 first, and this screen opens when that is done. Completion is read from the acct mirror, which is
@@ -663,14 +670,17 @@ function onbDone6(){try{
  var _h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');
  var _st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');
  if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed')return true;
+ if(_st==='step6'&&!_h)return true;
+ /* v754: assistant chosen and consent given, both mirrored to the account, but no username yet: a reload must come back here. */
+ if(!_h&&localStorage.getItem('femo-assistant-set-v1')==='1'&&localStorage.getItem('femo-assistant-perm-v1')==='1')return true;
 }catch(e){}return false;}
-function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}var need=(!handle()||!figHave())&&dashUp()&&!window.__bzGateBack&&onbDone6();
+function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}var need=(!handle()||!figHave())&&dashUp()&&!window.__bzGateBack&&!window.__bzLater6&&onbDone6();
  /* v618: this screen is for a signed-in member only. Signed out, the sign-in step comes first. A member whose
     handle exists in their public profile is held back until that lookup has answered, so they never see empty fields. */
  if(need&&!user())need=false;
  if(need&&!window.__bzRestoreDone&&!(window.__bzRestoreFail))need=false;
  try{var _w=$('xWho');if(!_w){_w=document.createElement('div');_w.id='xWho';_w.style.cssText='font-size:12px;color:#8fa0c8;margin-bottom:6px';var _gs0=$('xGs');if(_gs0&&_gs0.parentNode)_gs0.parentNode.insertBefore(_w,_gs0);}var _u=user();if(_w&&_u)_w.textContent='Signed in as '+(_u.email||('a Pi account'));}catch(e){}
- var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;}if(need&&g.style.display==='block'){var nu=!handle(),nf=!figHave();$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';if(nf)paintF();}else if(!need&&shown&&!window.__bzForceStep6)g.style.display='none';
+ var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;try{if(!handle()&&!rd(SK,''))wr(SK,'step6');}catch(e){}}if(need&&g.style.display==='block'){var nu=!handle(),nf=!figHave();$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';if(nf)paintF();}else if(!need&&shown&&!window.__bzForceStep6)g.style.display='none';
  /* once signed in, try to reserve a name that is only saved on this phone, at most every 5 minutes */
  var h=handle();if(h&&rd(SK,'')!=='claimed'&&user()&&!busy&&Date.now()-lastTry>300000){lastTry=Date.now();busy=true;
   var _wd2=setTimeout(function(){busy=false;},8000);
@@ -678,7 +688,7 @@ function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gat
 window.__bzShow6=function(){try{if((!handle()||!figHave())&&!window.__bzGateBack&&g){var nu=!handle(),nf=!figHave();$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';g.style.display='block';g.scrollTop=0;if(nf)paintF();}}catch(e){}};
 /* v747: one opener for the username/avatar step, usable from anywhere (the timeline refusal, the profile). */
 window.__bzOpenHandle=function(){try{var g2=document.getElementById('xGate')||g;if(!g2)return false;
- window.__bzForceStep6=1;
+ window.__bzForceStep6=1;window.__bzLater6=0;
  var nu=!handle(),nf=!figHave();
  var u=$('xGu'),a=$('xGa'),h=$('xGh'),s6=$('xGs');
  if(u)u.style.display=nu?'block':'none';if(a)a.style.display=nf?'block':'none';
