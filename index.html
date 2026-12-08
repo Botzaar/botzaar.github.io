@@ -1604,7 +1604,7 @@ if(!bzDashVis())return;
 var _FEED=!!(isConn()&&LIVE.ok);var _CONN=!_FEED;var _PEND=!!(isConn()||(cUser&&!apiChecked));
 var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}).filter(function(o){return bzVisible(String(o.id).slice(2));});
 if(!ags.length&&isConn())_CONN=true;var rest=ags.filter(function(o){return o.id!=='a_femo';});rest.sort(function(a,b){var x=EMPO.indexOf(a.id.slice(2)),y=EMPO.indexOf(b.id.slice(2));if(x<0)x=999;if(y<0)y=999;return x-y;});ags=ags.filter(function(o){return o.id==='a_femo';}).concat(rest);
-var ST=stAg(),inp='',inO='',wt='',dn='',chips='',nR=0,nW=0;
+var ST=stAg(),inp='',inO='',wt='',wt3='',dn='',chips='',nR=0,nW=0;
 ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});
 var f=empInfo[nm]||{},j=ST[nm]||{},N=dispN(nm);
 var _hasL=Object.prototype.hasOwnProperty.call(LIVE.a,nm);var stt=_hasL?agKind(nm,a,j):'nodata';
@@ -1623,7 +1623,7 @@ var _FIRST=!isConn()&&!everConn();['cntRow','secWait','secDone','secRep'].forEac
 document.getElementById('nRun').textContent=_FIRST?'':_FEED?(nR+' working of '+ags.length):(_PEND?'Connecting to your office\u2026':'Office not connected');document.getElementById('nWait').textContent=_FEED?nW:'\u2014';document.getElementById('nDone').textContent=_FEED?nd:'\u2014';
 SW('dChips',chips);
 if(!empDrag){var iv=inp||'<div class="em">No employees yet. Open the office and place some.</div>';var die=document.getElementById('dIn');if(die&&die.__v!==iv){die.__v=iv;die.innerHTML=iv;empDecor();}}
-(LIVE.waits||[]).forEach(function(w){nW++;wt+='<div class="wi"><b>'+dEsc(dispN(w.b))+'</b> '+dEsc(w.task)+tmTag({ts:w.ts})+'</div>';});document.getElementById('cWait').textContent=_FEED?nW:'\u2014';document.getElementById('nWait').textContent=_FEED?nW:'\u2014';SW('dWait',wt?'<div class="wi" style="color:#5fd0c4">Hey boss, something needs your OK. Contact your agent.</div>'+wt:'<div class="em">All clear. Nothing needs your OK right now.</div>');document.getElementById('dHn').textContent=_FEED?nd:'\u2014';
+(LIVE.waits||[]).forEach(function(w){nW++;var _r='<div class="wi"><b>'+dEsc(dispN(w.b))+'</b> '+dEsc(w.task)+tmTag({ts:w.ts})+'</div>';wt+=_r;if(nW<=3)wt3+=_r;});/* v790: the box stays three rows tall on a phone. Everything that is waiting is one tap away behind More, which says how many rows it is hiding. */if(nW>3)wt=wt3+'<div class="wi bzMore" onclick="window.__bzWaitAll&&window.__bzWaitAll()" style="cursor:pointer;color:#5fd0c4;font-weight:bold">More ('+(nW-3)+' more)<span class="tm"> \u00b7 tap to see all</span></div>';document.getElementById('cWait').textContent=_FEED?nW:'\u2014';document.getElementById('nWait').textContent=_FEED?nW:'\u2014';SW('dWait',wt?'<div class="wi" style="color:#5fd0c4">Hey boss, something needs your OK. Contact your agent.</div>'+wt:'<div class="em">All clear. Nothing needs your OK right now.</div>');document.getElementById('dHn').textContent=_FEED?nd:'\u2014';
 SW('dDone',dn||'<div class="em">Nothing yet.</div>');if(!window.__bzDoneBound){window.__bzDoneBound=1;var _dd=document.getElementById('dDone');if(_dd)_dd.addEventListener('click',function(e){var r=e.target.closest('.di');if(r&&window.__bzDoneSheet)window.__bzDoneSheet(+r.getAttribute('data-i'));});var _dh=document.getElementById('dHist');if(_dh)_dh.addEventListener('click',function(){if(window.__bzDoneSheet)window.__bzDoneSheet(-1);});}
 var pn='';try{pn=(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name)||'';}catch(e){}
 SW('dBr','<svg viewBox="0 0 6235 1280" style="height:22px;width:auto;display:inline-block;vertical-align:-2px" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>');
@@ -2247,7 +2247,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='789';
+   var cur='790';
    try{window.__bzBuild=cur;}catch(e){}
    function bzShowBuild(){var e=document.getElementById('bldno');if(e)e.textContent='Build '+cur;}
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bzShowBuild);else bzShowBuild();
@@ -2280,5 +2280,5 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><script src="ext.js?v=52031a28d0"></script><script src="pi.js?v=b10ad61cd4"></script></body>
+</script><script src="ext.js?v=9556a4251e"></script><script src="pi.js?v=b10ad61cd4"></script></body>
 </html>

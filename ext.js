@@ -5577,3 +5577,25 @@ setInterval(function(){if(!document.hidden)seed();},5000);
   },true);
  },200);
 }catch(e){}})();
+
+/* v790: the full list of everything waiting, behind the More line under the three rows in the panel. */
+window.__bzWaitAll=function(){try{
+ var L=window.__bz&&window.__bz.live?window.__bz.live():null, ws=(L&&L.waits)||[];
+ var dn=window.dispN||function(x){return x;}, de=window.dEsc||function(x){return String(x);}, tt=window.tmTag||function(){return '';};
+ var box=document.getElementById('bzWaitAll');
+ if(!box){
+  box=document.createElement('div');box.id='bzWaitAll';
+  box.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(4,8,18,.72);display:flex;align-items:flex-end;justify-content:center';
+  box.innerHTML='<div style="width:100%;max-width:520px;max-height:76vh;overflow:auto;background:#0e1424;border:1px solid #232c44;border-radius:16px 16px 0 0;padding:14px 14px 18px;box-sizing:border-box">'
+   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px">'
+   +'<b id="bzWaitAllT" style="font-size:15px;color:#fff"></b>'
+   +'<button type="button" id="bzWaitAllX" style="padding:7px 13px;border-radius:10px;border:1px solid #2b3560;background:#131a2c;color:#c9d3ee;font:inherit;font-size:13px">Close</button></div>'
+   +'<div id="bzWaitAllL"></div></div>';
+  document.body.appendChild(box);
+  box.addEventListener('click',function(e){if(e.target===box)box.style.display='none';});
+  document.getElementById('bzWaitAllX').onclick=function(){box.style.display='none';};
+ }
+ document.getElementById('bzWaitAllT').textContent='Waiting for you ('+ws.length+')';
+ document.getElementById('bzWaitAllL').innerHTML=ws.length?ws.map(function(w){return '<div class="wi"><b>'+de(dn(w.b))+'</b> '+de(w.task)+tt({ts:w.ts})+'</div>';}).join(''):'<div class="em">All clear. Nothing needs your OK right now.</div>';
+ box.style.display='flex';
+}catch(e){}};
