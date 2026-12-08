@@ -5770,7 +5770,10 @@ window.__bzLater=function(bot,task,ts){
 window.__bzSnoozeLoaded=0;
 window.__bzSnoozeLoad=function(force){
  try{
-  if(window.__bzSnoozeLoaded&&!force)return;
+  /* v799: no latch. The first read can land before the write it needs, or fall back to the on device
+     cache, so the read runs again every half minute and applies whatever the account holds. */
+  if(window.__bzSnoozeBusy&&!force)return;
+  window.__bzSnoozeBusy=1;
   var u=null;try{u=window.__bz.user();}catch(e){}
   if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
   window.__bzSnoozeLoaded=1;
@@ -5783,8 +5786,10 @@ window.__bzSnoozeLoad=function(force){
     if(L&&L.waits){for(var i=L.waits.length-1;i>=0;i--){var w=L.waits[i];var r=sn[window.__bzSnoozeKey(w.b,w.task)];if(r&&r.until>now)L.waits.splice(i,1);}}
     if(L&&L.a){Object.keys(sn).forEach(function(k){var r=sn[k];if(!r||!r.until||r.until<=now)return;if(L.a[r.b]){L.a[r.b].status='working';L.a[r.b].task=r.t;}});}
    }catch(e0){}
-   window.__bzSnoozeState='ok:'+Object.keys(sn).length;
+   window.__bzSnoozeBusy=0;window.__bzSnoozeState='ok:'+Object.keys(sn).length;
    try{if(window.__bzDash)window.__bzDash();}catch(e1){}
-  }).catch(function(er){window.__bzSnoozeState='err:'+String(er&&(er.code||er.message)||er).slice(0,40);});
+  }).catch(function(er){window.__bzSnoozeBusy=0;window.__bzSnoozeState='err:'+String(er&&(er.code||er.message)||er).slice(0,40);});
  }catch(e){window.__bzSnoozeState='throw';}
 };
+
+try{setInterval(function(){try{if(!document.hidden&&window.__bzSnoozeLoad)window.__bzSnoozeLoad();}catch(e){}},30000);}catch(e){}
