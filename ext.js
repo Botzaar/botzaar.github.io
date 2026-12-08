@@ -5817,8 +5817,10 @@ window.__bzProjSync=function(){
   window.__bzProjBusy=0;
  }).catch(function(er){window.__bzProjBusy=0;window.__bzProjState='readErr:'+String(er&&(er.code||er.message)||er).slice(0,30);});
 };
-(function(){var n=0;var t=setInterval(function(){n++;try{window.__bzProjSync();}catch(e){}
- if(n>=4||(window.__bzProjState&&window.__bzProjState!=='idle'))clearInterval(t);},1200);})();
+(function(){var n=0;var t=setInterval(function(){n++;
+ try{if(window.__bzProjState&&window.__bzProjState!=='idle'){clearInterval(t);return;}}catch(e){}
+ try{window.__bzProjSync();}catch(e){}
+ if(n>=40)clearInterval(t);},500);})();
 window.__bzSnoozeLoaded=0;
 window.__bzSnoozeLoad=function(force){
  try{
