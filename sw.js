@@ -1,6 +1,6 @@
 /* Botzaar shell: network-first for all same-origin GETs - a fresh deploy shows on the next load.
    Cache is only an offline fallback. Bump C on every behavior change; old caches are wiped on activate. */
-var C='bz-sw4';
+var C='bz-sw5';
 var BASE=self.location.pathname.slice(0,self.location.pathname.lastIndexOf('/')+1);
 self.addEventListener('install',function(){self.skipWaiting();});
 self.addEventListener('activate',function(e){
