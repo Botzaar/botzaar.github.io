@@ -269,7 +269,8 @@ th{font-size:10px;letter-spacing:.06em}
 <script>
 (function(){
   var ADMIN_UID='w4MIjWy7tubfZfU3sxnapdK1GSy1';
-  var ADMIN_EMAIL='ahmedfemoo@gmail.com';
+  /* bz-priv-v1: the owner's address is not in this page. The gate checks the account's uid, which is the
+     same account the address belonged to, so nothing about him is published here. */
   var cfg={apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21"};
   // V555: never touch the shared Firebase session for anyone but the owner. Initializing the
   // compat SDK into the default app slot deletes the stored firebase:authUser key, which signs
@@ -280,18 +281,18 @@ th{font-size:10px;letter-spacing:.06em}
     try{
       var exact='firebase:authUser:'+cfg.apiKey+':[DEFAULT]';
       var raw=localStorage.getItem(exact);
-      if(raw){try{var v=JSON.parse(raw);if(v&&v.email)return {key:exact,email:String(v.email).toLowerCase()};}catch(e){}}
+      if(raw){try{var v=JSON.parse(raw);if(v&&v.email)return {key:exact,email:String(v.email).toLowerCase(),uid:String(v.uid||'')};}catch(e){}}
       for(var i=0;i<localStorage.length;i++){
         var k=localStorage.key(i);
         if(!k||k.indexOf('firebase:authUser:')!==0)continue;
         var v2=null;try{v2=JSON.parse(localStorage.getItem(k)||'null');}catch(e2){v2=null}
-        if(v2&&v2.email)return {key:k,email:String(v2.email).toLowerCase()};
+        if(v2&&v2.email)return {key:k,email:String(v2.email).toLowerCase(),uid:String(v2.uid||'')};
       }
     }catch(e){}
     return null;
   }
   var stored=readStored();
-  var ownerSignedIn=!!(stored&&stored.email===ADMIN_EMAIL.toLowerCase());
+  var ownerSignedIn=!!(stored&&String(stored.uid||'')===ADMIN_UID);
   if(!stored||ownerSignedIn){
     try{
       app=firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();
@@ -759,7 +760,7 @@ th{font-size:10px;letter-spacing:.06em}
   function gate(u){
     if(!u){if(deniedOnce)return;show('gate');return}
     var em=String(u.email||'').toLowerCase();
-    if(u.uid!==ADMIN_UID||em!==ADMIN_EMAIL.toLowerCase()){deniedOnce=true;show('denied');return}
+    if(u.uid!==ADMIN_UID){deniedOnce=true;show('denied');return}
     show('panel');
     $('who').textContent='Signed in as '+(u.email||'(no email)')+' · '+u.uid;
     SELF=u;stampSelf(u);
