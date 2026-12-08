@@ -5791,7 +5791,10 @@ window.__bzProjState='idle';
 /* v803: the projects reconcile moved off the feed path. It runs once a user is known, reads the account
    with source:'server', pushes anything only this device holds, and repaints the list from the account. */
 window.__bzProjSync=function(){
- if(window.__bzProjBusy)return;
+ var _now=Date.now();
+ /* v805: a read that never answers must not wedge the reconcile for the rest of the page load. */
+ if(window.__bzProjBusy&&_now-(window.__bzProjBusyAt||0)<8000)return;
+ window.__bzProjBusyAt=_now;
  var u=null;try{u=window.__bz.user();}catch(e){}
  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
  window.__bzProjBusy=1;
