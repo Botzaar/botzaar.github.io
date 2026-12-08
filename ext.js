@@ -1,3 +1,5 @@
+/* v769: the counter sync wrote fcnt/wcnt to publicProfiles and profileCounts every 5 s for every member who had claimed a username; the rules refused those writes, and each refusal tore down the client's write stream so real writes queued behind it. It stays off until a screen actually reads those counters. */
+window.__bzCntOff=true;
 /* v598: one way to attach a sign-in credential to the account that is signed in. This page loads the
    modular Firebase build, where linking is a function on the auth module: linkWithCredential(user, cred).
    The user object itself has no such method, and calling it there is what failed on his phone. */
@@ -627,7 +629,7 @@ var gi=$('xGi'),ge=$('xGe'),gb=$('xGb'),gn=$('xGn');
 var gnm=$('xGnm');try{var _p0=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');if(_p0&&_p0.name)gnm.value=String(_p0.name).slice(0,20);}catch(e){}
 window.__bzApplyName=function(n){applyName(n);};
 function applyName(nm){try{var pr=$('prof'),pp=$('pp');pr.click();$('ppName').value=nm;$('ppOk').click();pp.style.display='none';}catch(e){}try{if(window.__bzSetBossName)window.__bzSetBossName(nm);}catch(e){}}
-$('xGk').onclick=function(){try{window.__bzGateBack=true;g.style.display='none';window.__bzGateReopen();}catch(e){window.__bzGateBack=false;g.style.display='block';}};
+$('xGk').onclick=function(){/* v769: Back hides the screen and keeps it hidden; it no longer pulls the other gate open. */try{window.__bzGateDismissed=1;window.__bzGateBack=true;g.style.display='none';}catch(e){g.style.display='block';}};
 gn.textContent='Your username is shown on your profile as @username. Other signed-in members can find you by it in Members search. Members who find you also see your profile photo, or your boss avatar if you have no photo (you can hide the photo in Settings). Your nickname and bio stay private unless you turn them on in Settings. Two people can only be stopped from picking the same name once the server rule is on; until then the check on this phone only covers names it can see.';
 gi.oninput=function(){var v=gi.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==gi.value)gi.value=v;ge.textContent=v.length>=3?valid(v):'';};
 var pick='';
@@ -643,7 +645,7 @@ $('xFb').onclick=function(){setPick('boy');};$('xFg').onclick=function(){setPick
 /* v764: no "Later" escape - the office does not open until the username is claimed. */
 try{var _l6=document.getElementById('xLater6');if(_l6&&_l6.parentNode)_l6.parentNode.removeChild(_l6);}catch(e){}
 function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'bfG':'bfB')).click();$('ppOk').click();pp.style.display='none';}catch(e){try{localStorage.setItem('femo-bossfig',v);}catch(x){}}wr(FK,1);}
-function done(){ge.textContent='';gi.value='';g.style.display='none';}
+function done(){ge.textContent='';gi.value='';g.style.display='none';window.__bzGateDismissed=1;}
 gb.onclick=function(){/* v684: while the background claim is in flight, say so instead of returning silently. */
   if(busy){gb.disabled=true;gb.textContent='Checking...';ge.textContent='Checking your username with the server. One moment.';
    var _wt=setInterval(function(){try{if(!busy){clearInterval(_wt);gb.disabled=false;gb.textContent='Continue';}}catch(e){clearInterval(_wt);}},300);
@@ -673,7 +675,7 @@ function onbDone6(){try{
  if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed')return true;
  if(_st==='step6'&&!_h)return true;
 }catch(e){}return false;}
-function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}var need=(!handle()||!figHave())&&dashUp()&&!window.__bzGateBack&&(onbDone6()||user());
+function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}/* v769: once the member dismisses this screen it stays dismissed until he opens it himself; it used to re-open on the next tick. */var need=(!handle()||!figHave())&&dashUp()&&!window.__bzGateBack&&!window.__bzGateDismissed&&(onbDone6()||user());
  /* v764: a signed-in member with no username never reaches the office - without a handle their comments are
     refused (403), so the app must claim the username first instead of opening a working-looking office. */
  /* v618: this screen is for a signed-in member only. Signed out, the sign-in step comes first. A member whose
@@ -689,7 +691,7 @@ function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gat
 window.__bzShow6=function(){try{if((!handle()||!figHave())&&!window.__bzGateBack&&g){var nu=!handle(),nf=!figHave();$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';g.style.display='block';g.scrollTop=0;if(nf)paintF();}}catch(e){}};
 /* v747: one opener for the username/avatar step, usable from anywhere (the timeline refusal, the profile). */
 window.__bzOpenHandle=function(){try{var g2=document.getElementById('xGate')||g;if(!g2)return false;
- window.__bzForceStep6=1;window.__bzLater6=0;
+ window.__bzForceStep6=1;window.__bzLater6=0;window.__bzGateDismissed=0;
  var nu=!handle(),nf=!figHave();
  var u=$('xGu'),a=$('xGa'),h=$('xGh'),s6=$('xGs');
  if(u)u.style.display=nu?'block':'none';if(a)a.style.display=nf?'block':'none';
