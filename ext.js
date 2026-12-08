@@ -716,7 +716,9 @@ setInterval(function(){if(infDone)return;var u=user();if(!u||!Z.fb)return;if(fig
   window.__bzRestoreDone=true;window.__bzProfDocLoaded=true;try{window.bzProfGate&&window.bzProfGate();}catch(e){}
   if(!d||!d.exists||!d.exists())return;var p=d.data()||{};
   /* v812: the account's avatar wins over the device. The robot is only the fallback when the account has none. */
-  try{if((p.fig==='girl'||p.fig==='boy')&&localStorage.getItem('femo-bossfig')!==p.fig){if(window.__bzSetBossFig)window.__bzSetBossFig(p.fig);else applyFig(p.fig);}}catch(e){}
+  /* v813: hand the account's avatar to the office every time it arrives; the setter is idempotent and redraws
+     only when what is on screen disagrees, so a device that started on the default still switches. */
+  try{if(p.fig==='girl'||p.fig==='boy'){if(window.__bzSetBossFig)window.__bzSetBossFig(p.fig);else if(!figHave())applyFig(p.fig);}}catch(e){}
   if(!handle()&&typeof p.handle==='string'&&/^[a-z0-9_]{3,20}$/.test(p.handle)){wr(HK,p.handle);wr(SK,'claimed');}
   /* v801: keep the name this read brought, so a phone with no local profile shows the right name and the
      desk labels stop falling back to the username. */
