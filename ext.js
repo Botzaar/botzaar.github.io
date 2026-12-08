@@ -5494,3 +5494,8 @@ setInterval(function(){if(!document.hidden)seed();},5000);
    b.parentNode.insertBefore(x,b.nextSibling);}
   var d=want()?'inline-block':'none';if(x.style.display!==d)x.style.display=d;}catch(e){}},2000);
 }catch(e){}})();
+
+/* v756: when a member signs out, the per-account records that carry a uid go with them. */
+(function(){try{var prev='',n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(FB){FB.A.onAuthStateChanged(FB.auth,function(u){if(u&&u.uid){prev=u.uid;return;}if(prev){prev='';try{['femo-consent','femo-consent-uid','bz-onboard-done'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}}});}).catch(function(){});}else if(n>80)clearInterval(t);},250);}catch(e){}})();
+/* v756: step 4. The message box scrolls inside itself, so Copy, Next and Back stay on screen. */
+(function(){try{var st=document.createElement('style');st.id='bz756gk';st.textContent='#gate #gKey{max-height:26vh!important;overflow-y:auto!important}';document.head.appendChild(st);}catch(e){}})();
