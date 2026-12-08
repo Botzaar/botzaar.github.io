@@ -2182,7 +2182,7 @@ function obRestart(){
   try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}
  }catch(e){}
 }
-function gateState(){if(gateOff||window.__gHideT)return;obRestart();var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
+function gateState(){/* v778: publish the account-read state so the username/avatar tick can tell "not known yet" and "server unreadable" apart from "safe to ask". */try{window.__bzApiState=apiErr?"err":(apiChecked?"ok":"pending");}catch(e){}if(gateOff||window.__gHideT)return;obRestart();var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
 var ret=false;try{ret=localStorage.getItem('femo-cloud')==='1'&&!gForce&&!gTouched;}catch(e){}var ld=document.getElementById('gLoad');/* v772: a member who has already finished onboarding must never be shown the loading screen; the office comes up and the gate stays out of the way. Only applies once the account is actually signed in, so a signed-out visitor is unaffected. */try{var _fin=!!(cUser&&localStorage.getItem('femo-handle-v1'));/* v773: the claimed flag lives on the phone and is missing on his, so requiring it put the splash back on every paint. A handle on a signed-in member is enough. */if(_fin){ld.style.display='none';var _g1=document.getElementById('gate');if(_g1)_g1.style.display='none';window.__bzGateBack=true;clearTimeout(gLT);return;}}catch(e){}
 if(ret&&!authRes&&Date.now()-gT0<20000){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,2500);return;}
 ld.style.display='none';
@@ -2244,7 +2244,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='777';
+   var cur='778';
    try{window.__bzBuild=cur;}catch(e){}
    function bzShowBuild(){var e=document.getElementById('bldno');if(e)e.textContent='Build '+cur;}
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bzShowBuild);else bzShowBuild();
@@ -2277,5 +2277,5 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><script src="ext.js?v=fe06b9b6d1"></script><script src="pi.js?v=b10ad61cd4"></script></body>
+</script><script src="ext.js?v=8d64835998"></script><script src="pi.js?v=b10ad61cd4"></script></body>
 </html>
