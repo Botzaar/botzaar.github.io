@@ -678,7 +678,7 @@ function onbDone6(){try{
  if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed')return true;
  if(_st==='step6'&&!_h)return true;
 }catch(e){}return false;}
-function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}/* v769: once the member dismisses this screen it stays dismissed until he opens it himself; it used to re-open on the next tick. */var need=(!handle()||!figHave())&&dashUp()&&!window.__bzGateBack&&!window.__bzGateDismissed&&(onbDone6()||user());
+function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}/* v769: once the member dismisses this screen it stays dismissed until he opens it himself; it used to re-open on the next tick. */var need=!handle()&&dashUp()&&!window.__bzGateBack&&!window.__bzGateDismissed&&user();/* v780: the onboarding frame opens for one reason only - a signed-in member with no username. The avatar step no longer opens it on its own, so a finished member is never walked through registration again; the avatar is still reachable from the profile button. */
  /* v778: the avatar/username screen must not open while the account read is still running or has failed. A member who has already finished onboarding was seeing the onboarding step frame flash over the office for two seconds on every load, and on a dead backend it could stay. Open the office instead; the avatar prompt returns as soon as the server answers. */
  if(window.__bzApiState!=='ok')need=false;
  /* v764: a signed-in member with no username never reaches the office - without a handle their comments are
