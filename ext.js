@@ -5726,7 +5726,7 @@ window.__bzLater=function(bot,task,ts){
    /* v795: drop the row at once, so the tap removes it on screen without waiting for the next feed event. */
    if(L&&L.waits){for(var wi=L.waits.length-1;wi>=0;wi--){var ww=L.waits[wi];if(ww&&ww.b===b&&String(ww.task)===t)L.waits.splice(wi,1);}}
    if(L&&L.a){L.a[b]={ts:rec.ts||now,status:'working',conn:1,task:t};}}catch(e0){}
-  try{if(window.dashRender)window.dashRender();}catch(e1){}
+  try{if(window.__bzDash)window.__bzDash();else if(window.dashRender)window.dashRender();}catch(e1){}
   try{var bx=document.getElementById('bzWaitAll');if(bx&&getComputedStyle(bx).display!=='none'&&window.__bzWaitAll)window.__bzWaitAll();}catch(e1b){}
   var u=null;try{u=window.__bz.user();}catch(e2){}
   if(u&&u.uid&&window.__bz&&window.__bz.fb){
