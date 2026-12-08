@@ -5749,8 +5749,18 @@ window.__bzLater=function(bot,task,ts){
   n++;var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
   if(!u||!window.__bz||!window.__bz.fb){if(n>400)clearInterval(iv);return;}
   clearInterval(iv);
-  window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid));})
-  .then(function(d){var x=(d&&d.exists&&d.exists())?(d.data()||{}):{};window.__bzSnooze=x.snooze||{};try{if(window.dashRender)window.dashRender();}catch(e){}})
+  /* v797: read this document from the server, not from the on device cache, or a snooze written on another
+     device is missed and a row the member already put off comes back. */
+  window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid),{source:'server'}).catch(function(){return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid));});})
+  .then(function(d){
+   var x=(d&&d.exists&&d.exists())?(d.data()||{}):{},sn=x.snooze||{};
+   window.__bzSnooze=sn;var now=Date.now();
+   try{var L=window.__bz.live();
+    if(L&&L.waits){for(var i=L.waits.length-1;i>=0;i--){var w=L.waits[i];var r=sn[window.__bzSnoozeKey(w.b,w.task)];if(r&&r.until>now)L.waits.splice(i,1);}}
+    if(L&&L.a){Object.keys(sn).forEach(function(k){var r=sn[k];if(!r||!r.until||r.until<=now)return;if(L.a[r.b]){L.a[r.b].status='working';L.a[r.b].task=r.t;}});}
+   }catch(e0){}
+   try{if(window.__bzDash)window.__bzDash();}catch(e1){}
+  })
   .catch(function(){});
  },400);
 }catch(e){}})();
