@@ -5799,8 +5799,13 @@ window.__bzProjSync=function(){
  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
  window.__bzProjBusy=1;
  window.__bz.fb().then(function(FB){
-  return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid),{source:'server'}).catch(function(){return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid));});
- }).then(function(d){
+  /* v806: a read that fails, or falls back to the on device cache, must not be read as "the account has no
+     projects" - that would push this device's list over the account and lose what another device saved.
+     Only a read the server answered is allowed to reconcile. */
+  return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid),{source:'server'}).then(function(d){return {ok:1,d:d};},function(er){return {ok:0,er:er};});
+ }).then(function(r){
+  if(!r||!r.ok){window.__bzProjState='readFailed';window.__bzProjBusy=0;return;}
+  var d=r.d;
   var x=(d&&d.exists&&d.exists())?(d.data()||{}):{};
   var PK2='femo-projects-v1',loc=[];try{loc=JSON.parse(localStorage.getItem(PK2)||'[]');}catch(e){}
   if(!Array.isArray(loc))loc=[];
