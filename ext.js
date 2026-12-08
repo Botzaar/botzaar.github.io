@@ -5552,3 +5552,28 @@ setInterval(function(){if(!document.hidden)seed();},5000);
 (function(){try{var prev='',n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(FB){FB.A.onAuthStateChanged(FB.auth,function(u){if(u&&u.uid){prev=u.uid;return;}if(prev){prev='';try{['femo-consent','femo-consent-uid','bz-onboard-done'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}}});}).catch(function(){});}else if(n>80)clearInterval(t);},250);}catch(e){}})();
 /* v756: step 4. The message box scrolls inside itself, so Copy, Next and Back stay on screen. */
 (function(){try{var st=document.createElement('style');st.id='bz756gk';st.textContent='#gate #gKey{max-height:26vh!important;overflow-y:auto!important}';document.head.appendChild(st);}catch(e){}})();
+
+/* v789: the avatar on the profile is the way to change your boss avatar. Before this a tap on it did
+   nothing unless Edit profile was open, and the picker lived inside the onboarding frame. Now the tap
+   opens the avatar sheet on its own, and Edit profile keeps its colour picker. */
+(function(){try{
+ var n=0;
+ var t=setInterval(function(){
+  n++;
+  var w=document.getElementById('xW'),head=document.getElementById('xHead');
+  if(!w||!head){if(n>300)clearInterval(t);return;}
+  clearInterval(t);
+  if(head.__bzAvTap)return;head.__bzAvTap=1;
+  head.addEventListener('click',function(e){
+   try{
+    var pe=document.getElementById('pp');
+    if(pe&&pe.classList.contains('editing'))return;
+    var tg=e.target;
+    if(tg&&tg.closest&&(tg.closest('#xSetUser')||tg.closest('#xCamB')||tg.closest('#xRobB')||tg.closest('#xCol')))return;
+    if(!(tg===w||(w.contains&&w.contains(tg))))return;
+    e.preventDefault();e.stopPropagation();
+    if(window.__bzOpenHandle)window.__bzOpenHandle();
+   }catch(x){}
+  },true);
+ },200);
+}catch(e){}})();
