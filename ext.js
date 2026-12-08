@@ -716,6 +716,9 @@ setInterval(function(){if(infDone)return;var u=user();if(!u||!Z.fb)return;if(fig
   if(!d||!d.exists||!d.exists())return;var p=d.data()||{};
   if(!figHave()&&(p.fig==='girl'||p.fig==='boy'))applyFig(p.fig);
   if(!handle()&&typeof p.handle==='string'&&/^[a-z0-9_]{3,20}$/.test(p.handle)){wr(HK,p.handle);wr(SK,'claimed');}
+  /* v801: keep the name this read brought, so a phone with no local profile shows the right name and the
+     desk labels stop falling back to the username. */
+  try{if(p.name){var _lp=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{};if(!String((_lp&&_lp.name)||'').trim()){_lp.name=String(p.name).replace(/[<>"&]/g,'').trim().slice(0,20);localStorage.setItem('femo-profile-v1',JSON.stringify(_lp));try{sync();}catch(e1){}}}}catch(e2){}
  }).catch(function(e0){infDone=false;if(Date.now()-_rT0>10000&&!window.__bzRestoreFail){window.__bzRestoreFail=true;try{var _c0=String(e0&&(e0.code||e0.message)||'unknown').replace(/^firestore\//,'').slice(0,60);ge.textContent='We could not check your saved username. '+claimWhy('err:get:'+_c0).replace(/Continue again/,'Retry').replace(/^The server refused to check this username/,'The server refused the check');gb.textContent='Retry';gb.onclick=function(){location.reload();};}catch(e){}}});},1500);
 setInterval(function(){if(!document.hidden)gateTick();},1200);
 /* public profile opt-in, in Settings */
