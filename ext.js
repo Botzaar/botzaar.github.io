@@ -944,7 +944,7 @@ try{
      var _cred=_A.EmailAuthProvider.credential(j.email,j.password);
      return bzLinkCred(_A,_cur,_cred).then(function(){
       _piM('Pi is now linked to this account.');
-      setTimeout(function(){location.reload();},1400);
+      setTimeout(function(){(window.__bzReload||function(){try{location.reload();}catch(e){}})('pilink',4);},1400);
      }).catch(function(e){
       var c=(e&&e.code)||'';
       if(/credential-already-in-use|email-already-in-use/.test(c)){_piM('This Pi login already belongs to a different Botzaar account, so nothing was changed here. To use that account, sign out and sign in with Pi. Your account and its data are untouched.',1);return;}
@@ -958,10 +958,10 @@ try{
      var c=(e&&e.code)||'';
      if(/invalid-credential|user-not-found|wrong-password|invalid-login-credentials/.test(c))return _A.createUserWithEmailAndPassword(FB.auth,j.email,j.password);
      throw e;
-    }).then(function(){setTimeout(function(){location.reload();},1200);});
+    }).then(function(){setTimeout(function(){(window.__bzReload||function(){try{location.reload();}catch(e){}})('pisignin',4);},1200);});
    }
    if(tk&&_A&&_A.signInWithCustomToken){
-    return _A.signInWithCustomToken(FB.auth,tk).then(function(){setTimeout(function(){location.reload();},1200);});
+    return _A.signInWithCustomToken(FB.auth,tk).then(function(){setTimeout(function(){(window.__bzReload||function(){try{location.reload();}catch(e){}})('pitoken',4);},1200);});
    }
    if(!r){_piM('Could not reach the Pi server. Try again in a moment.',1);return;}
    if(r.ok===false){
@@ -4252,7 +4252,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
     var n=parseInt(m[1],10),mine=parseInt(c,10);
     if(!isNaN(n)&&!isNaN(mine)&&n>mine){
      var key='bzReloadedTo';
-     if(sessionStorage.getItem(key)!==String(n)){sessionStorage.setItem(key,String(n));location.reload();}
+     if(sessionStorage.getItem(key)!==String(n)){sessionStorage.setItem(key,String(n));(window.__bzReload||function(){try{location.reload();}catch(e){}})('ver',2);}
     }
    }).catch(function(){});
   }catch(e){}
@@ -4688,7 +4688,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    the member's profile record; this reads it on every start. */
 (function(){try{
  var FBref=null,shown=false;
- function signOutAndReload(){try{FBref.A.signOut(FBref.auth);}catch(e){}try{location.reload();}catch(e2){}}
+ function signOutAndReload(){try{FBref.A.signOut(FBref.auth);}catch(e){}try{(window.__bzReload||function(){try{location.reload();}catch(e2){}})('suspout',4);}catch(e2){}}
  function show(){
   if(shown)return;shown=true;
   var w=document.createElement('div');w.id='bzSus';
@@ -4868,7 +4868,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var h=0;try{h=g.getBoundingClientRect().height;}catch(e){}
   return g.style.display!=='none'&&h>100;
  }
- function out(){try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e0){}try{FBref.A.signOut(FBref.auth);}catch(e2){}try{location.reload();}catch(e3){}}
+ function out(){try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e0){}try{FBref.A.signOut(FBref.auth);}catch(e2){}try{(window.__bzReload||function(){try{location.reload();}catch(e3){}})('out',4);}catch(e3){}}
  function ensure(){
   var u=null;try{u=(FBref&&FBref.auth&&FBref.auth.currentUser)||null;}catch(e){}
   if(!u||!gateShown()){if(btn&&btn.parentNode)btn.parentNode.removeChild(btn);btn=null;return;}
@@ -5034,7 +5034,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
     try{var CK=window.__bz.clk();CK.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
     try{localStorage.removeItem('bz-onboard-done');}catch(e){}
     msg.style.color='#7ee2a8';msg.textContent=fails2?'Account deleted. '+fails2+' item(s) could not be removed.':'Account deleted.';
-    setTimeout(function(){try{location.reload();}catch(e){}},900);
+    setTimeout(function(){try{(window.__bzReload||function(){try{location.reload();}catch(e){}})('acctdel',4);}catch(e){}},900);
    }).catch(function(e){
     busy=false;go.disabled=false;msg.style.color='#ff9a9a';
     var c=(e&&e.code)||'';
