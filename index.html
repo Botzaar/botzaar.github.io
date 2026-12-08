@@ -2176,7 +2176,7 @@ function obRestart(){
   /* v740: a reload must not throw the member back to step 2. If they already chose an assistant or gave
      consent, keep both and land them on the key step. Only a member who has done nothing is reset. */
   var _chosen=false,_cons=false;try{_chosen=localStorage.getItem('femo-assistant-set-v1')==='1';_cons=!!consentAt();}catch(e){}
-  if(_chosen||_cons){if(_cons){gP=3;gForce=true;}return;}
+  if(_chosen||_cons){/* v782: a member who already has a username never resumes the flow. This is the line that re-opened step 5 (connect a client) on every refresh for a finished member, because the consent flag alone set gForce and jumped the cursor to the key step. */var _fin2=false;try{var _hh=localStorage.getItem('femo-handle-v1');var _oo=localStorage.getItem('bz-onboard-done')||'';_fin2=!!((_hh&&String(_hh).replace(/["@]/g,'').trim().length>2)||(cUser&&_oo===cUser.uid));}catch(e2){}if(_fin2){gForce=false;gP=0;return;}if(_cons){gP=3;gForce=true;}return;}
   try{localStorage.removeItem('femo-assistant-set-v1');localStorage.removeItem('femo-assistant-perm-v1');localStorage.removeItem('femo-consent');}catch(e){}
   gForce=false;gP=0;apiNew=null;
   try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}
@@ -2244,7 +2244,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='781';
+   var cur='782';
    try{window.__bzBuild=cur;}catch(e){}
    function bzShowBuild(){var e=document.getElementById('bldno');if(e)e.textContent='Build '+cur;}
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bzShowBuild);else bzShowBuild();
