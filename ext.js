@@ -5597,7 +5597,8 @@ window.__bzWaitAll=function(){try{
  }
  document.getElementById('bzWaitAllT').textContent='Waiting for you ('+ws.length+')';
  function _hh(t){var v=(window.bzAnyTs?window.bzAnyTs(t):(+t||0));if(!v)return '';var d2=new Date(v);return ('0'+d2.getHours()).slice(-2)+':'+('0'+d2.getMinutes()).slice(-2);}
- document.getElementById('bzWaitAllL').innerHTML=ws.length?ws.map(function(w){var h=_hh(w.ts);return '<div style="border-top:1px solid #1b2338;padding:11px 2px;font-size:13px;color:#e8ecf4;line-height:1.45"><b style="color:#fff">'+de(dn(w.b))+'</b> '+de(w.task)+(h?' <span style="color:#8fa0c8;font-size:11px">\u00b7 '+h+'</span>':'')+'</div>';}).join(''):'<div class="em">All clear. Nothing needs your OK right now.</div>';
+ document.getElementById('bzWaitAllL').innerHTML=ws.length?ws.map(function(w){var h=_hh(w.ts);var bt='<button type="button" class="bzLater" data-b="'+de(w.b)+'" data-t="'+de(w.task)+'" data-ts="'+(w.ts||0)+'" style="float:right;margin-left:8px;padding:4px 10px;border-radius:8px;border:1px solid #2b3560;background:#131a2c;color:#c9d3ee;font:inherit;font-size:11px;font-weight:bold">Later</button>';
+  return '<div style="border-top:1px solid #1b2338;padding:11px 2px;font-size:13px;color:#e8ecf4;line-height:1.45"><b style="color:#fff">'+de(dn(w.b))+'</b> '+de(w.task)+(h?' <span style="color:#8fa0c8;font-size:11px">\u00b7 '+h+'</span>':'')+bt+'</div>';}).join(''):'<div class="em">All clear. Nothing needs your OK right now.</div>';
  box.style.display='flex';
 }catch(e){}};
 
@@ -5707,3 +5708,45 @@ window.__bzHistory=function(limit,force){
   });
  }catch(e){}
 };
+
+/* v794: Later. One tap hides the row from Waiting for you, puts that bot back to working in the office,
+   and stores a snooze expiry on the member's own users/<uid> document, so it survives a reload and is
+   the same on every device. The expiry is a stored timestamp, not a page timer. A second tap does
+   nothing and does not extend the three days. */
+window.__bzSnooze=window.__bzSnooze||{};
+window.__bzSnoozeKey=function(bot,task){return String(bot||'')+'|'+String(task||'').toLowerCase().replace(/\s+/g,' ');};
+window.__bzLater=function(bot,task,ts){
+ try{
+  var b=String(bot||''),t=String(task||''),k=window.__bzSnoozeKey(b,t),now=Date.now();
+  var cur=window.__bzSnooze[k];
+  if(cur&&cur.until>now)return false;
+  var rec={b:b,t:t,ts:+ts||0,until:now+259200000};
+  window.__bzSnooze[k]=rec;
+  try{var L=window.__bz&&window.__bz.live?window.__bz.live():null;if(L&&L.a){L.a[b]={ts:rec.ts||now,status:'working',conn:1,task:t};}}catch(e0){}
+  try{if(window.dashRender)window.dashRender();}catch(e1){}
+  var u=null;try{u=window.__bz.user();}catch(e2){}
+  if(u&&u.uid&&window.__bz&&window.__bz.fb){
+   var f={snooze:{}};f.snooze[k]=rec;
+   window.__bz.fb().then(function(FB){var F=FB.F,db=FB.db;return F.setDoc(F.doc(db,'users',u.uid),f,{merge:true});}).catch(function(){});
+  }
+  return true;
+ }catch(e){return false;}
+};
+(function(){try{
+ document.addEventListener('click',function(ev){
+  var t=ev.target;
+  while(t&&t!==document){
+   if(t.classList&&t.classList.contains('bzLater')){ev.preventDefault();ev.stopPropagation();
+    window.__bzLater(t.getAttribute('data-b'),t.getAttribute('data-t'),+t.getAttribute('data-ts'));return;}
+   t=t.parentNode;
+  }
+ },true);
+ var n=0,iv=setInterval(function(){
+  n++;var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
+  if(!u||!window.__bz||!window.__bz.fb){if(n>400)clearInterval(iv);return;}
+  clearInterval(iv);
+  window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid));})
+  .then(function(d){var x=(d&&d.exists&&d.exists())?(d.data()||{}):{};window.__bzSnooze=x.snooze||{};try{if(window.dashRender)window.dashRender();}catch(e){}})
+  .catch(function(){});
+ },400);
+}catch(e){}})();
