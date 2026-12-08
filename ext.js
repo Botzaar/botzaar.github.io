@@ -1072,7 +1072,7 @@ var permDone0=0;var CHK='femo-assistant-set-v1';var PERM='femo-assistant-perm-v1
 /* v613: the consent was a closure variable while the choice was stored, so a refresh on the message page
    dropped the member back onto the consent step once. Both are stored now. */
 try{var CK3=Z.clk();if(CK3.indexOf(CHK)<0)CK3.push(CHK);if(CK3.indexOf(PERM)<0)CK3.push(PERM);if(CK3.indexOf(AK)<0)CK3.push(AK);}catch(e){}
-var chosen=false;try{chosen=localStorage.getItem(CHK)==='1';}catch(e){}
+var chosen=false;try{chosen=localStorage.getItem(CHK)==='1'||!!localStorage.getItem('femo-consent');}catch(e){}
 try{var _sv=localStorage.getItem(AK);if(_sv){for(var _si=0;_si<A.length;_si++){if(A[_si].id===_sv){cur=A[_si];picked=true;break;}}}}catch(e){}
 var pl=document.createElement('div');pl.id='xPl';pl.innerHTML='<b style="color:#fff">Step 3 of 6.</b> Allow the connection.';var gCons=$('gCons'),gChk=$('gChk');
 if(gCons)s2.insertBefore(pl,gCons);
@@ -1131,7 +1131,7 @@ try{
      er.textContent=(window.__bzApiErr?String(window.__bzApiErr):T('Your key is still being made. Press Generate API key again in a moment.'));
    }catch(e){}},5000);},true);}
 }catch(e){}
-var permDone=false;try{permDone=localStorage.getItem(PERM)==='1';}catch(e){}
+var permDone=false;try{permDone=localStorage.getItem(PERM)==='1'||!!localStorage.getItem('femo-consent');}catch(e){}
 /* v615: called once per load by the gate for a member who has not finished onboarding. The choice and the
    consent are in memory as well as storage, so clearing storage alone would leave the gate mid-way. */
 /* v623: the Pi sign-in route must land on step 3 like every other route. Called by pi.js right after a
