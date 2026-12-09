@@ -5871,3 +5871,9 @@ var lock=function(){try{return document.body.classList.contains('bzSetOpen')&&hD
 Object.defineProperty(vv,'height',{configurable:true,get:function(){return lock()?window.innerHeight:hD.get.call(vv);}});
 Object.defineProperty(vv,'offsetTop',{configurable:true,get:function(){return lock()?0:oD.get.call(vv);}});
 }catch(e){}})();
+/* v834: the panel used to keep the bottom bar's 130px of padding even while it was the only thing on screen,
+   which left a dead dark band between the last card and the toolbar. With the bar hidden the panel now ends
+   just under its own content. */
+(function(){try{var st=document.createElement('style');st.id='bz834pad';st.textContent=
+'body.bzSetOpen #xSet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}'+
+'body.bzSetOpen #xSet.v3{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}';document.head.appendChild(st);}catch(e){}})();
