@@ -1712,19 +1712,12 @@ if(!bzDashVis())return;
 /* v709: nothing that looks like a dead or contradictory office. Until the first live snapshot has arrived
    (and the office layout is loaded), the counters read "Connecting" instead of zeros and stand-by rows. */
 var _FEED=!!(isConn()&&LIVE.ok);var _CONN=!_FEED;var _PEND=!!(isConn()||(cUser&&!apiChecked));
-/* v835: the staff list comes from the roster the member actually has (name map, order, bot map, and every bot that has ever sent an event), not from placed office objects. A missing object can no longer empty the panel; it only costs the row its desk and figure. */
-var _rn={},_ro=[];function _ra(n){n=String(n||'').trim();if(!n)return;var k=n.toLowerCase();if(_rn[k])return;_rn[k]=1;_ro.push(k);}
-try{Object.keys(EMPN||{}).forEach(_ra);}catch(e){}
-try{(EMPO||[]).forEach(_ra);}catch(e){}
-try{var _bm=JSON.parse(localStorage.getItem('femo-botmap')||'{}')||{};Object.keys(_bm).forEach(function(k){_ra(_bm[k]);});}catch(e){}
-try{(LIVE.ev||[]).forEach(function(x){if(x&&x.bot)_ra(x.bot);});}catch(e){}
-var _real={};try{objs.forEach(function(o){if(o&&String(o.id).indexOf('a_')===0)_real[String(o.id).slice(2).toLowerCase()]=o;});}catch(e){}
-var ags=_ro.filter(function(n){return bzVisible(n);}).map(function(n){return _real[n]||{id:'a_'+n,synth:1};});
+var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}).filter(function(o){return bzVisible(String(o.id).slice(2));});
 if(!ags.length&&isConn())_CONN=true;var rest=ags.filter(function(o){return o.id!=='a_femo';});rest.sort(function(a,b){var x=EMPO.indexOf(a.id.slice(2)),y=EMPO.indexOf(b.id.slice(2));if(x<0)x=999;if(y<0)y=999;return x-y;});ags=ags.filter(function(o){return o.id==='a_femo';}).concat(rest);
 var ST=stAg(),inp='',inO='',wt='',wt3='',dn='',chips='',nR=0,nW=0;
 ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});
 var f=empInfo[nm]||{},j=ST[nm]||{},N=dispN(nm);
-var _hasL=Object.prototype.hasOwnProperty.call(LIVE.a,nm);var stt=_hasL?agKind(nm,a,j):'nodata';if(o.synth&&stt==='nodesk')stt='nodata';
+var _hasL=Object.prototype.hasOwnProperty.call(LIVE.a,nm);var stt=_hasL?agKind(nm,a,j):'nodata';
 var OLDX=j.ts&&Date.now()-j.ts>3*3600000;if(OLDX){j={status:j.status,stale:false};}if(nm==='femo'&&stt==='sleep')stt='rest';var task=stt==='nodesk'?'No desk. Add a desk for this bot':!_FEED?'Waiting for your office':(isLive()?'':f.detail||f.status)||j.task||(stt==='sleep'?'Recharging':stt==='rest'?(nm==='femo'?'Waiting for tasks':'On a break'):(nm==='femo'?'Waiting for tasks':'Working at the desk'));
 chips+='<div class="chp'+(nm===String(window.__bzFocus||'')?' on':'')+'" data-n="'+nm+'"><i style="background:'+(stt==='nodata'?'#8fa0c8':({working:'#3ddc84',rest:'#3ddc84',waiting:'#5fd0c4',nodesk:'#5fd0c4',standby:'#ffd166',sleep:(j.stale?'#9aa3b8':'#ff4d4d')}[stt]||'#3ddc84'))+'"></i>'+N+'</div>';
 if(stt==='working'){nR++;var pr=(typeof j.progress==='number')?j.progress:null;inp+=empRow(nm,stt)+'<div class="t1"><span class="who">'+N+'</span>'+(pr!==null?'<span class="pct">'+Math.round(pr*100)+'%</span>':'<span class="pct" style="color:#3ddc84">working</span>')+'</div><div class="t2">'+dEsc(task)+tmTag(j)+'</div>'+(pr!==null?'<div class="bar"><i style="width:'+Math.round(pr*100)+'%"></i></div>':'')+'</div>';}
@@ -1744,7 +1737,7 @@ if(!empDrag){var iv=inp||'<div class="em">No employees yet. Open the office and 
 SW('dDone',dn||'<div class="em">Nothing yet.</div>');if(!window.__bzDoneBound){window.__bzDoneBound=1;var _dd=document.getElementById('dDone');if(_dd)_dd.addEventListener('click',function(e){var r=e.target.closest('.di');if(r&&window.__bzDoneSheet)window.__bzDoneSheet(+r.getAttribute('data-i'));});var _dh=document.getElementById('dHist');if(_dh)_dh.addEventListener('click',function(){if(window.__bzDoneSheet)window.__bzDoneSheet(-1);});}
 var pn='';try{pn=(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name)||'';}catch(e){}
 SW('dBr','<svg viewBox="0 0 6235 1280" style="height:22px;width:auto;display:inline-block;vertical-align:-2px" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>');
-var lv=document.getElementById('dLive')||{className:'',querySelector:function(){return null;}};lv.className='live'+(playing?'':' off');var on=isConn()&&LIVE.ok&&LIVE.ev.length>0,wt=isConn()&&!on,lastT=0,quiet=false;LIVE.ev.forEach(function(x){var v=validTs(x.ts);if(v>lastT)lastT=v;});quiet=on&&(!lastT||Date.now()-lastT>LIVE_EXP);lv.className='live'+(on&&!quiet?'':' off');document.getElementById('dUpd').textContent=_CONN?(_PEND?'Connecting to your office\u2026':'Office not connected'):on?(quiet?(lastT?bzU('QUIET_LAST','Quiet. Last update')+' '+agoTxt(lastT):bzU('QUIET_NONE','Quiet. No usable update time')):'API online'):(wt?((cUser&&apiChecked&&!apiTok)?(GATEMSG||GATE_DEFAULT):'Waiting for Instinct'):(everConn()?'API offline':'No agent yet'));var dot=lv.querySelector('i');if(dot)dot.style.background=_CONN?(_PEND?'#5fd0c4':'#8fa0c8'):on?(quiet?'#8fa0c8':'#3ddc84'):(wt?((cUser&&apiChecked&&!apiTok)?'#ff4d4d':'#5fd0c4'):(everConn()?'#ff4d4d':'#8fa0c8'));
+var lv=document.getElementById('dLive')||{className:'',querySelector:function(){return null;}};lv.className='live'+(playing?'':' off');var on=isConn()&&LIVE.ok&&LIVE.ev.length>0,wt=isConn()&&!on,lastT=0,quiet=false;LIVE.ev.forEach(function(x){var v=validTs(x.ts);if(v>lastT)lastT=v;});quiet=on&&(!lastT||Date.now()-lastT>LIVE_EXP);lv.className='live'+(on&&!quiet?'':' off');var _bzdu=document.getElementById('dUpd');if(_bzdu)_bzdu.textContent=_CONN?(_PEND?'Connecting to your office\u2026':'Office not connected'):on?(quiet?(lastT?bzU('QUIET_LAST','Quiet. Last update')+' '+agoTxt(lastT):bzU('QUIET_NONE','Quiet. No usable update time')):'API online'):(wt?((cUser&&apiChecked&&!apiTok)?(GATEMSG||GATE_DEFAULT):'Waiting for Instinct'):(everConn()?'API offline':'No agent yet'));var dot=lv.querySelector('i');if(dot)dot.style.background=_CONN?(_PEND?'#5fd0c4':'#8fa0c8'):on?(quiet?'#8fa0c8':'#3ddc84'):(wt?((cUser&&apiChecked&&!apiTok)?'#ff4d4d':'#5fd0c4'):(everConn()?'#ff4d4d':'#8fa0c8'));
 SW('dgPlay',playing?'&#9632; Stop':'&#9654; Play');
 var pb=document.getElementById('prof'),db=document.getElementById('dProf');if(db){var bk=(BOSSG?'g':'b')+pb.style.background+atlasReady;if(db.getAttribute('data-k')!==bk){db.setAttribute('data-k',bk);var cl=CELLS[BOSSG?'bossg':'femo'];if(cl&&atlasReady){var cv=document.createElement('canvas');cv.width=cv.height=80;var cg=cv.getContext('2d');cg.imageSmoothingEnabled=false;var sw=CELLW*0.78;cg.drawImage(atlas,cl[0]+(CELLW-sw)/2,cl[1]+CELLH*0.03,sw,sw,0,0,80,80);cv.style.cssText='width:100%;height:100%;display:block;border-radius:50%';db.innerHTML='';db.appendChild(cv);}else db.innerHTML=pb.innerHTML;}db.style.overflow='hidden';db.style.background=pb.style.background;db.style.color=pb.style.color;db.style.borderColor=pb.style.borderColor;if(db.firstChild&&db.firstChild.tagName==='CANVAS'){db.style.background='transparent';db.style.border='0';db.style.width=db.style.height='40px';db.style.overflow='hidden';db.style.position='relative';db.firstChild.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:50%';}try{if(db.firstChild&&db.firstChild.tagName==='CANVAS'&&(!pb.classList.contains('face')||pb.getAttribute('data-k')!==bk)){var c2=document.createElement('canvas');c2.width=c2.height=80;c2.getContext('2d').drawImage(db.firstChild,0,0);c2.style.cssText='width:100%;height:100%;display:block';pb.innerHTML='';pb.appendChild(c2);pb.classList.add('face');pb.setAttribute('data-k',bk);}}catch(e){window.__pfErr=String(e);}}
 dashMap();try{window.__bzFocusSync(window.__bzFocus);}catch(e){}
@@ -1984,7 +1977,7 @@ window.addEventListener('resize',function(){if(document.body.classList.contains(
 window.__fs={enter:enter,leave:leave,on:function(){return document.body.classList.contains('fs');}};
 })();
 var FBCFG={apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21",storageBucket:"agent-hq-a5d21.firebasestorage.app",messagingSenderId:"446684351514",appId:"1:446684351514:web:fef008fb619ccdc01a55a3"};
-var CLK=['femo-build-v3','femo-build-default-v1','femo-profile-v1','femo-profile-extra','femo-bossfig','femo-build-mode','femo-home-src','femo-consent','femo-empn-v1','femo-empo-v1','femo-robocol-v1','femo-photo-v1','femo-framecol-v1','femo-email-v1','femo-photo-bak-v1','femo-botmap'];
+var CLK=['femo-build-v3','femo-build-default-v1','femo-profile-v1','femo-profile-extra','femo-bossfig','femo-build-mode','femo-home-src','femo-consent','femo-empn-v1','femo-empo-v1','femo-robocol-v1','femo-photo-v1','femo-framecol-v1','femo-email-v1','femo-photo-bak-v1'];
 /* v724: local office state belongs to one account. On sign-out, and whenever a different account
    signs in, every femo-* office key is removed so one member's office can never appear in, or be
    uploaded to, another member's account. Only the language choice and the auth hint survive. */
@@ -2556,5 +2549,43 @@ b.onclick=function(e){try{e.preventDefault();}catch(x){}var h=document.getElemen
 row.appendChild(b);done=true;}catch(e){}}
 setInterval(add,500);add();})();</script><script>/* bz-profiletop: the profile page's top-right control, a bare three-line icon in a circle, is removed at the owner's request. The labelled Settings row inside the profile's button row is the settings entry now. The element stays in the DOM, hidden, because that row calls it. */
 (function(){try{var st=document.createElement('style');st.id='bzProfTop2';
-st.textContent='#xHam{display:none!important}#xHead{margin-top:0!important;padding-top:calc(6px + env(safe-area-inset-top,6px))!important}';document.head.appendChild(st);}catch(e){}})();</script></body>
+st.textContent='#xHam{display:none!important}#xHead{margin-top:0!important;padding-top:calc(6px + env(safe-area-inset-top,6px))!important}';document.head.appendChild(st);}catch(e){}})();</script><script>/* bz-profentry: the dashboard header that held the profile avatar was removed at the owner's request, and the stage's own profile button is hidden while the dashboard is on screen, so on the dashboard there was no way into the profile at all. This adds one fixed round avatar button at the top right of the dashboard, drawn with his own colour and initial, wired to the same profile screen. It sits outside every header container, so no later header change can remove it. It also puts a labelled Settings button at the top of the profile, so settings does not depend on the small three-line button that was removed. */
+(function(){
+try{var css=document.createElement('style');css.id='bzProfEntryCss';
+css.textContent='#bzProfBtn{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);z-index:130;width:46px;height:46px;box-shadow:0 4px 14px rgba(0,0,0,.45);border-radius:50%;border:2px solid #232c44;background:#10141f;color:#fff;font-size:16px;font-weight:bold;font-family:inherit;display:none;align-items:center;justify-content:center;padding:0;touch-action:manipulation;overflow:hidden;box-sizing:border-box}'+
+'#bzProfBtn.on{display:flex!important}body.fs #bzProfBtn{display:none!important}'+
+'#bzSetBtn{margin:0 0 12px;width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#dfe9ff;font:inherit;font-size:14px;font-weight:bold;touch-action:manipulation}';
+document.head.appendChild(css);}catch(e){}
+var PG='<svg width="60%" height="60%" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.5 8.5-7.5s8.5 2.9 8.5 7.5z"/></svg>';
+var b=document.createElement('button');b.id='bzProfBtn';b.type='button';b.setAttribute('aria-label','Profile');b.innerHTML=PG;
+b.onclick=function(){var p=document.getElementById('prof');if(p)p.click();};
+try{document.body.appendChild(b);}catch(e){}
+function paint(){
+ try{
+  var d=document.getElementById('dash'),st=document.getElementById('stage');
+  var pp=document.getElementById('pp');
+  var ppOpen=!!(pp&&getComputedStyle(pp).display!=='none');
+  var on=!!(d&&st&&d.contains(st)&&getComputedStyle(d).display!=='none'&&!document.body.classList.contains('fs')&&!ppOpen);
+  if(b.classList.contains('on')!==on)b.classList.toggle('on',on);
+  var p=document.getElementById('prof');
+  if(p){b.style.background=p.style.background||'#10141f';b.style.borderColor=p.style.borderColor||'#232c44';b.style.color=p.style.color||'#fff';
+   var t=(p.textContent||'').trim();
+   if(t){if(b.textContent!==t){b.textContent=t;}}else if(b.firstChild&&b.firstChild.tagName!=='svg'){b.innerHTML=PG;}}
+ }catch(e){}
+}
+function setBtn(){
+ try{
+  var pp=document.getElementById('pp');if(!pp||document.getElementById('bzSetBtn'))return;
+  var box=pp.querySelector('.box');if(!box)return;
+  var row=document.getElementById('xBtns');
+  if(row&&[].some.call(row.querySelectorAll('button'),function(x){return /settings/i.test(x.textContent||'');}))return;
+  var first=box.querySelector('.sec');
+  var btn=document.createElement('button');btn.id='bzSetBtn';btn.type='button';btn.textContent='Settings';
+  btn.onclick=function(){var s=document.getElementById('xSet');if(s){s.style.display='block';s.scrollTop=0;return;}var hm=document.getElementById('xHam');if(hm)hm.click();};
+  if(first)box.insertBefore(btn,first);else box.appendChild(btn);
+ }catch(e){}
+}
+setInterval(function(){paint();setBtn();},700);paint();setBtn();
+})();</script>
+</body>
 </html>
