@@ -280,7 +280,8 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
  function paint(){try{rf.style.clipPath='inset('+(100-Math.min(100,cur))+'% 0 0 0)';}catch(e){}}
  function say(x){if(x===last)return;last=x;try{bm.textContent=x;}catch(e){}}
  function step(st){if(st>=100){cur+=(100-cur)*0.35+1.5;}else{cur+=(st-cur)*0.12+0.25;if(cur>st)cur=st;}paint();}
- function done(notice){
+ function gateEnsure(){try{var g=document.getElementById('gate');if(!g)return;var st=String(window.__bzApiState||'');var fin=!!window.__bzOnbFin;if(!(st==='ok'&&fin)){if(getComputedStyle(g).display==='none'){g.style.display='flex';var h=document.getElementById('xGh');if(h&&st!=='ok')h.textContent='Checking your account\u2026';}}}catch(e){}}
+  function done(notice){gateEnsure();
   if(hiding)return;hiding=true;
   if(raf){try{cancelAnimationFrame(raf);}catch(e){}raf=0;}
   try{el.style.opacity='0';}catch(e){}
@@ -297,19 +298,19 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
   if(G()){done('');return;}
   var a=A(),u=U(),k=K(),d=D();
   if(a&&!u){say('Opening the sign-in');step(60);
-   if(T()>=CAP){done('');return;}
+   if(T()>=CAP){/* v821: the cap never opens the office. */say('Checking your sign-in');step(60);try{raf=requestAnimationFrame(tick);}catch(e){raf=setTimeout(tick,80);}return;}
    try{raf=requestAnimationFrame(tick);}catch(e){raf=setTimeout(tick,80);}return;}
   var st=8;if(a){st=k?(d?100:88):45;}
   say(!a?'Checking your sign-in':(!k?'Reading your account':(!d?'Reading your office':'Opening your office')));
   step(st);
   if(a&&u&&k&&d&&T()>=MIN){done('');return;}
-  if(T()>=CAP){done((a&&u&&k&&d)?'':'Botzaar could not read your account just now. Your office is open; some lists may look empty until it is back.');return;}
+  if(T()>=CAP){/* v821: the cap never opens the office; until the account read answers the boot waits behind the gate. */if(!(a&&u&&k)){say(a?'Reading your account':'Checking your sign-in');step(a?45:60);try{raf=requestAnimationFrame(tick);}catch(e){raf=setTimeout(tick,80);}return;}done(d?'':'Botzaar could not read your account just now. Your office is open; some lists may look empty until it is back.');return;}
   try{raf=requestAnimationFrame(tick);}catch(e){raf=setTimeout(tick,80);}
  }
  paint();
  try{raf=requestAnimationFrame(tick);}catch(e){raf=setTimeout(tick,80);}
  /* belt and braces: the screen never outlives the cap, whatever the page does. */
- setTimeout(function(){if(!hiding)done('');},CAP+1200);
+ setTimeout(function(){if(!hiding){var a2=A(),u2=U(),k2=K();if(!(a2&&u2&&k2))return;done('');}},CAP+1200);
 })();
 </script><div id="gate" style="position:fixed;inset:0;z-index:100000;background:#0b0e17;display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px 24px 120px;text-align:center;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4"><div id="gSp" style="flex:1 0 12px"></div><div id="gRb" style="width:60px;display:block;margin:0 auto 8px;position:relative"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==" style="width:60px;height:auto;display:block;image-rendering:pixelated;filter:grayscale(1);opacity:.3"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==" id="gRbF" style="width:60px;height:auto;display:block;image-rendering:pixelated;position:absolute;left:0;top:0;clip-path:inset(92% 0 0 0)"></div><div dir="ltr" id="gWm"><svg viewBox="0 0 6235 1280" style="height:37px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div><div id="gSub" style="font-size:12px;color:#8fa0c8;margin:8px 0 26px;display:none">Your bot office</div>
 <div id="gLoad" style="display:block"></div><script>(function(){var l=document.getElementById("gLoad"),r=document.getElementById("gRb"),rf=document.getElementById("gRbF");if(!l||!r||!rf)return;var sb=document.getElementById("gSub");
@@ -2140,7 +2141,7 @@ try{if(localStorage.getItem('femo-cloud')==='1')setTimeout(function(){fbLoad().c
 var _acPaint=acPaint;acPaint=function(){_acPaint();apiPaint();};
 var apiTok=window.__bzTok=null,apiNew=null,apiUnsub=null,apiFor=null,apiErr='',apiChecked=false,gDone=false;
 /* v227: never leave a signed-in visitor on the splash. If the keys check has not answered in 9s, open the office anyway. */
-setTimeout(function(){try{if(typeof cUser!=='undefined'&&cUser&&!apiChecked){apiChecked=true;if(!apiErr)apiErr='Could not read your keys in time. The office is open; API status may be out of date.';try{apiPaint();}catch(e){}try{gateState();}catch(e){}}}catch(e){}},2500);
+setTimeout(function(){try{if(typeof cUser!=='undefined'&&cUser&&!apiChecked){/* v821: the old watchdog set apiChecked=true here and permanently opened the app for that load. It now only re-runs the gate so the member sees the retry. */if(!apiErr)apiErr='Could not read your keys in time.';try{apiPaint();}catch(e){}try{gateState();}catch(e){}}}catch(e){}},2500);
 function connPaint(){var e=document.getElementById('iaRecv');if(!e)return;if(!cUser||!apiTok){e.style.display='none';return;}var n=LIVE.ev?LIVE.ev.length:0,t=0,h=function(x){var d=new Date(x);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);};(LIVE.ev||[]).forEach(function(x){var v=validTs(x.ts);if(v>t)t=v;});
 e.style.display='block';e.innerHTML='<b>Connection</b><br>Listening for updates: '+(LIVE.ok?'yes':'not yet')+'<br>Events received: '+n+(n>=600?'+':'')+'<br>Last event received: '+(t?(h(t)+', '+agoTxt(t)):(n?'time unknown':'none yet'))+'<div style="font-size:10px;color:#8fa0c8;margin-top:6px">This shows only what Botzaar received. It cannot tell whether your assistant is still running. Updates arrive when a task starts, finishes or waits for your approval, not on a timer and not instantly. No updates while your assistant has no task for you is normal. Revoke cuts the connection at once.</div>';}
 bzPark(function(){try{connPaint();}catch(x){}},60000);
@@ -2352,7 +2353,7 @@ ld.style.display='none';
 if(!cUser&&window.__bzSigning&&Date.now()-window.__bzSigning<120000){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,1500);return;}
 if(!cUser){window.__bzSigning=0;/* v784: a cached username means this phone knows the member even if Firebase has not answered yet - do not flash the sign-in form at them. */if(window.__bzOnbFin){var _g0b=document.getElementById('gate');if(_g0b)_g0b.style.display='none';clearTimeout(gLT);gLT=setTimeout(gateState,700);return;}var _gv0=document.getElementById('gate');if(_gv0)_gv0.style.display='flex';s1.style.display='';s2.style.display='none';b.disabled=false;b.textContent='Sign in / Sign up with Google';return;}
 var skip=false;try{skip=localStorage.getItem('femo-ia-skip')==='1';}catch(e){}
-if(!apiChecked){/* v722: a signed-in member never sees the sign-in form while the keys check is running. v774: and the gate stays out of the way until we actually know he needs it - no loading screen, no step frame. */s1.style.display='none';s2.style.display='none';clearTimeout(gLT);gLT=setTimeout(gateState,1000);if(cUser){ld.style.display='none';var _gm0=document.getElementById('gate');if(_gm0)_gm0.style.display='none';return;}ld.style.display='block';b.disabled=true;b.textContent='Opening your office...';return;}
+if(!apiChecked){/* v821: the office must not be revealed while the account read is still in flight. The gate stays up showing the check and is the only thing on screen until the read answers. */s1.style.display='none';s2.style.display='none';clearTimeout(gLT);gLT=setTimeout(gateState,1000);if(cUser){ld.style.display='none';var _gm0=document.getElementById('gate');if(_gm0)_gm0.style.display='flex';try{var _gs1=document.getElementById('xGs');if(_gs1)_gs1.textContent='Step 1 of 6';var _gh1=document.getElementById('xGh');if(_gh1){_gh1.textContent=apiErr?'Could not read your account. Tap to retry.':'Checking your account\u2026';if(apiErr){_gh1.style.cursor='pointer';_gh1.onclick=function(){location.reload();};}}}catch(e){}return;}ld.style.display='block';b.disabled=true;b.textContent='Opening your office...';return;}
 window.__bzSigning=0;
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
