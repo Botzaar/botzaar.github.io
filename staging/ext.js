@@ -273,7 +273,7 @@ pp.appendChild(set);
 [].slice.call(pp.querySelectorAll('.box .sec')).forEach(function(s){var h=s.querySelector('h3'),t=h?h.textContent.replace(/\s+/g,' ').trim():'';if(/^(HOME MAP|INSTINCT API|ACCOUNT)/.test(t)||(!h&&s.style.display==='none'))set.appendChild(s);});
 ['ver','verdbg'].forEach(function(id){var e=$(id);if(e)set.appendChild(e);});
 var ham=document.createElement('button');ham.id='xHam';ham.setAttribute('aria-label','Settings');ham.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';pp.appendChild(ham);
-ham.onclick=function(){set.style.display='block';set.scrollTop=0;window.__bzSetFrozen=1;try{document.body.classList.add('bzSetOpen');}catch(e){};};$('xSetX').onclick=function(){set.style.display='none';window.__bzSetFrozen=0;try{document.body.classList.remove('bzSetOpen');}catch(e){};};
+ham.onclick=function(){try{if(window.__bzSetOutMount)window.__bzSetOutMount();}catch(e){}set.style.display='block';if(set.scrollTop!==0)set.scrollTop=0;window.__bzSetFrozen=1;try{document.body.classList.add('bzSetOpen');}catch(e){};};$('xSetX').onclick=function(){set.style.display='none';window.__bzSetFrozen=0;try{document.body.classList.remove('bzSetOpen');}catch(e){};};
 /* members placeholder */
 var mem=document.createElement('div');mem.id='xMem';
 mem.innerHTML='<div dir="ltr" style="text-align:center"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div><div style="font-size:12px;color:#8fa0c8;margin:6px 0 4px">Members</div><div class="card"><b style="color:#fff">Coming later</b><br>Finding other Botzaar members, following them and messaging need a server that Botzaar does not have yet. Nothing is shown here until that exists, so no names or numbers are made up.</div>';
@@ -4918,9 +4918,13 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
 (function(){try{
  var FBref=null,btn=null;
  function gateShown(){
+  /* v837: no measurement unless the gate is actually displayed. This used to force a layout every
+     200ms while Settings was open, which is layout work under the member's finger. */
   var g=document.getElementById('gate');if(!g)return false;
+  if(g.style.display==='none')return false;
+  if(document.body&&document.body.classList.contains('bzSetOpen'))return false;
   var h=0;try{h=g.getBoundingClientRect().height;}catch(e){}
-  return g.style.display!=='none'&&h>100;
+  return h>100;
  }
  function out(){try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e0){}try{FBref.A.signOut(FBref.auth);}catch(e2){}try{(window.__bzReload||function(){try{location.reload();}catch(e3){}})('out',4);}catch(e3){}}
  function ensure(){
@@ -4933,19 +4937,22 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   document.body.appendChild(btn);
  }
  /* v640: the same way out, in Settings, where a member looks for it. */
- var setBtn=null;
+ var setBtn=null,openNow=false,wasOpen=false,openAt=0;
  function ensureSet(){
+  try{openNow=!!document.body&&document.body.classList.contains('bzSetOpen');}catch(e){}
   var set=document.getElementById('xSet');if(!set)return;
   /* v644: keep the block last, even when another section is added to Settings later. */
   /* v646: put the block after whatever section is visually last on the screen, whatever container it lives in. */
+  /* v837: the block used to be re-measured and re-parented on every 200ms tick. Which section sat lowest
+     changes as the panel scrolls, so the block moved between containers mid-scroll: a line that stayed put
+     while the rest moved, and a reflow every tick. Now it is mounted once, at the bottom of the panel, and
+     only re-appended (never measured) during the two seconds after the panel opens. */
+  if(openNow&&!wasOpen)openAt=Date.now();
+  wasOpen=openNow;
   var _sec=document.getElementById('bzSetOutSec');
   if(_sec){
-   var best=null,bt=-1;
-   [].forEach.call(set.querySelectorAll('.sec'),function(e){
-    if(e===_sec)return;var r=e.getBoundingClientRect();if(r.height<40)return;if(r.top>bt){bt=r.top;best=e;}
-   });
-   var _host=(best&&best.parentNode)||document.getElementById('xSetN')||set;
-   if(_host.lastElementChild!==_sec)_host.appendChild(_sec);
+   if(set.lastElementChild!==_sec&&Date.now()-openAt<2500)set.appendChild(_sec);
+   return;
   }
   /* v647: the old account block carried its own red Sign out. There must be one sign-out, at the bottom. */
   var _old=document.getElementById('acBtn');
@@ -4958,10 +4965,11 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   setBtn.onclick=function(){try{setBtn.disabled=true;setBtn.textContent='Signing out...';}catch(e){}out();};
   sec.appendChild(setBtn);
   /* v643: he wants Sign out last, so the block goes at the very bottom of the settings list. */
-  var _a=document.getElementById('bzPiSec');
-  var host=(_a&&_a.parentNode)||document.getElementById('xSetN')||set;
-  host.appendChild(sec);
+  set.appendChild(sec);
  }
+ /* v837: the panel is shown with its last block already in place, so nothing is added to it after it is
+    first laid out. */
+ try{window.__bzSetOutMount=ensureSet;}catch(e){}
  var n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(x){FBref=x;ensure();ensureSet();}).catch(function(){});}else if(n>80)clearInterval(t);},300);
  /* v721: the gate sign-out used to linger up to 900ms after the gate closed, which put a stray
     "Sign out" at the top of the app right after signing in. Remove it the moment the gate changes,
@@ -5876,4 +5884,31 @@ Object.defineProperty(vv,'offsetTop',{configurable:true,get:function(){return lo
    just under its own content. */
 (function(){try{var st=document.createElement('style');st.id='bz834pad';st.textContent=
 'body.bzSetOpen #xSet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}'+
-'body.bzSetOpen #xSet.v3{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}';document.head.appendChild(st);}catch(e){}})();
+'body.bzSetOpen #xSet.v3{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}';document.head.appendChild(st);}catch(e){}})();/* v836: on-demand diagnostic for the Settings scroll. Only runs with ?diag=1, only while the panel is open,
+   draws one high-contrast block at the top, and touches nothing else. Every element is tracked by index, so
+   two sections with the same class can never be confused for one collapsing. */
+(function(){try{
+if(!/[?&]diag=1/.test(location.search))return;
+var el=null,frames=0,prevST=null,maxJump=0,maxAt=0,scrollEv=0,progWrites=0,srcLast='-',vvChanges=0,vvLast=0,hgtLast='-',H={};
+function nm(e){try{if(!e)return '?';if(e.id)return '#'+e.id;var c=(e.className||'').toString().trim().split(/\s+/).filter(Boolean).slice(0,2).join('.');if(c)return e.tagName.toLowerCase()+'.'+c;var p=e.parentElement;while(p&&!p.id&&p!==document.body)p=p.parentElement;return e.tagName.toLowerCase()+'<'+(p&&p.id?'#'+p.id:'body');}catch(x){return '?';}}
+function box(){if(el&&el.parentNode)return el;el=document.createElement('div');el.id='bzDiag';
+ el.style.cssText='position:fixed;left:4px;right:4px;top:4px;z-index:2147483647;background:#000;color:#39ff88;font:12px/1.4 ui-monospace,Menlo,monospace;padding:6px 8px;border-radius:8px;white-space:pre-wrap;pointer-events:none;text-shadow:0 0 2px #000';
+ document.body.appendChild(el);return el;}
+var d=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop');
+if(d&&d.set&&d.get){Object.defineProperty(Element.prototype,'scrollTop',{configurable:true,get:d.get,set:function(v){try{if(this&&this.id==='xSet'){progWrites++;var st=new Error().stack||'';var L=String(st).split('\n');srcLast=(L[2]||L[1]||'-').replace(/^\s+at\s+/,'').replace(location.origin,'').slice(0,64);}}catch(e){}return d.set.call(this,v);}});}
+document.addEventListener('scroll',function(e){try{if(e.target&&e.target.id==='xSet')scrollEv++;}catch(x){}},true);
+try{var vv=window.visualViewport;if(vv){vvLast=vv.height;vv.addEventListener('resize',function(){vvChanges++;vvLast=vv.height;});}}catch(e){}
+setInterval(function(){try{var s=document.getElementById('xSet');if(!s)return;
+ /* v837: only count height changes while the panel is on screen; the first layout is not a change. */
+ if(getComputedStyle(s).display==='none'){H={};hgtLast='-';return;}
+ [].slice.call(s.children).forEach(function(c,i){var h=c.offsetHeight;if(H[i]===undefined){H[i]=h;return;}if(H[i]!==h){if(h!==0||H[i]!==0)hgtLast=nm(c)+' '+H[i]+'>'+h;H[i]=h;}});}catch(e){}},120);
+function tick(){frames++;try{var s=document.getElementById('xSet');var on=!!s&&getComputedStyle(s).display!=='none'&&document.body.classList.contains('bzSetOpen');
+ var b=box();
+ if(!on){b.style.display='none';}else{b.style.display='block';
+  var st=s?Math.round(s.scrollTop):0;
+  if(prevST!==null){var j=Math.abs(st-prevST);if(j>maxJump){maxJump=j;maxAt=frames;}}
+  prevST=st;
+  b.textContent='DIAG  frame '+frames+'\nst '+st+'   max jump '+maxJump+'px @frame '+maxAt+'\nscroll events '+scrollEv+'   not-by-finger '+progWrites+'\nwrite from '+srcLast+'\nheight '+(hgtLast||'none')+'\nvv '+Math.round(vvLast)+'  changes '+vvChanges;
+ }}catch(e){}requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+}catch(e){}})();
