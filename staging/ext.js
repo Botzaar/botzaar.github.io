@@ -1069,7 +1069,7 @@ if(ph){var vb=document.createElement('div');vb.id='xVer';vb.style.display='none'
  $('xVr').onclick=function(){var u=Z.user&&Z.user();if(!u||Date.now()<cool)return;cool=Date.now()+60000;Z.fb().then(function(FB){return FB.A.sendEmailVerification(u);}).then(function(){$('xVm').textContent='Link sent. Check your inbox and spam.';}).catch(function(e){$('xVm').textContent=(e&&e.code==='auth/too-many-requests')?'Too many requests. Try again later.':'Could not send the link.';});};
  $('xVc').onclick=function(){var u=Z.user&&Z.user();if(!u)return;Promise.resolve(u.reload&&u.reload()).then(function(){$('xVm').textContent=u.emailVerified?'Verified. Thank you.':'Not verified yet.';tickV();}).catch(function(){$('xVm').textContent='Could not check. Try again.';});};
  function tickV(){var u=Z.user&&Z.user(),pw=!!(u&&u.providerData&&u.providerData.some(function(p){return p.providerId==='password';}));var show=!!(u&&pw&&!u.emailVerified&&!/\.invalid$/i.test(String(u.email||'')));vb.style.display=show?'block':'none';if(show){var _em=String(u.email||'');var _m=_em;var _at=_em.indexOf('@');if(_at>0){_m=_em.slice(0,Math.min(2,_at))+'\u2022\u2022\u2022'+_em.slice(_at);}var _vAr=false;try{var _vS=localStorage.getItem('femo-lang-v1');if(_vS&&JSON.parse(_vS)==='ar')_vAr=true;}catch(e4){}if(!_vAr&&document.documentElement.getAttribute('lang')==='ar')_vAr=true;$('xVt').textContent=_vAr?'أرسلنا رابطًا إلى '+(_m||'بريدك')+'.':'We sent a link to '+(_m||'your email')+'.';}}
- setInterval(tickV,1500);tickV();}
+ setInterval(function(){if(window.__bzSetFrozen)return;tickV();},1500);tickV();}
 })();
 
 /* Step 2: choose your AI assistant. Message and notes adapt per choice. */
@@ -2417,7 +2417,8 @@ function save(){if(busy)return;var A=actual(),fails=[];busy=true;paint();var p=P
  if(D.hm!==A.hm)p=p.then(function(){var b=q(D.hm==='m'?'#hmM':'#hmD');if(b)b.click();return wait(300);});
  if(D.lang!==A.lang)p=p.then(function(){try{localStorage.setItem('femo-lang-v1',JSON.stringify(D.lang));}catch(e){}document.documentElement.setAttribute('lang',D.lang);document.documentElement.className=(document.documentElement.className||'').replace(/\blang-[a-z]{2}\b/g,'').trim()+(D.lang!=='en'?' lang-'+D.lang:'');var ap=function(){try{if(window.__bzApplyLang){window.__bzApplyLang(D.lang);return true;}}catch(e){}return false;};if(!ap()){try{var _s=document.createElement('script');_s.src='i18n.js?v=68';_s.onload=function(){ap();};document.head.appendChild(_s);}catch(e){}}try{var _p=function(){try{if(window.__bz&&__bz.push)__bz.push();}catch(e){}};if(window.requestAnimationFrame)requestAnimationFrame(function(){setTimeout(_p,0);});else setTimeout(_p,0);}catch(e){}});
  p.then(function(){busy=false;var m=$('xSetMsg');if(fails.length){D=actual();m.style.color='#ff9c9c';m.textContent='Not saved: '+fails.join(', ')+'. The server did not allow it.';}else{D=actual();m.textContent='';savedFlash=true;paint();setTimeout(function(){savedFlash=false;paint();},1500);}if(fails.length)paint();});}
-setInterval(function(){if(document.hidden)return;build();var sv=$('xSetSave');if(sv)sv.style.display=set.style.display==='block'?'block':'none';if(N&&!busy){var A=actual();if(set.style.display!=='block'){D=A;}paint();}},2000);
+/* v825: the panel used to be rebuilt every 2s, open or not. While it is open nothing rewrites it. */
+setInterval(function(){if(document.hidden)return;if(window.__bzSetFrozen)return;build();var sv=$('xSetSave');if(sv)sv.style.display=set.style.display==='block'?'block':'none';if(N&&!busy){var A=actual();if(set.style.display!=='block'){D=A;}paint();}},2000);
 try{new MutationObserver(function(){if(set.style.display==='block')build();}).observe(set,{attributes:true,attributeFilter:['style']});}catch(e){}
 })();
 
@@ -5587,7 +5588,7 @@ setInterval(function(){if(!document.hidden)seed();},5000);
 /* v747: a member with no username can always reach the picker from the profile. */
 (function(){try{
  /* v767: the button showed on a member who had already claimed a handle, because the claimed flag lives on this phone and never came with the account. A handle that exists is now treated as claimed unless the phone explicitly says the claim is unfinished. */function want(){try{var h=localStorage.getItem('femo-handle-v1');var st=localStorage.getItem('femo-handle-st-v1');if(!h||!String(h).replace(/^@/,'').trim())return true;if(st==='step6')return true;return false;}catch(e){return false;}}
- setInterval(function(){try{var b=document.getElementById('xSetNm');if(!b||!b.parentNode)return;
+ setInterval(function(){if(window.__bzSetFrozen)return;try{var b=document.getElementById('xSetNm');if(!b||!b.parentNode)return;
   var x=document.getElementById('xSetUser');
   if(!x){x=document.createElement('button');x.type='button';x.id='xSetUser';x.textContent='Choose your username';
    x.style.cssText='display:none;margin:8px auto 0;padding:9px 16px;border-radius:12px;border:1px solid #5fd0c4;background:transparent;color:#5fd0c4;font:inherit;font-size:13px;font-weight:bold;touch-action:manipulation';
