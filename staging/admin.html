@@ -575,6 +575,9 @@ th{font-size:10px;letter-spacing:.06em}
       else {h='Unidentified '+String(u.__id||'').slice(0,8);_identKind='none';}
       if(_identKind==='none')tr.setAttribute('data-unknown','1');else tr.setAttribute('data-ident',_identKind);
       var emRaw=_em1||_em2;
+      /* v823: the provider is shown per row, and never defaulted to Google when it is not known. */
+      var _prov=(_pu||_pn||/@pi\.botzaar\.invalid$/i.test(emRaw||''))?'pi':(_pv==='google'?'google':(emRaw?'email':'unknown'));
+      tr.setAttribute('data-prov',_prov);
       /* v821: an account with no username and no email is named as unknown, never left blank. */
       var unknownId=(_identKind==='none');
       var _mm=state.meta&&state.meta[u.__id]||{};var _pp=u.piUid||_mm.piUid||'';
@@ -585,6 +588,7 @@ th{font-size:10px;letter-spacing:.06em}
       var isPiAcct=!!_pp||/@pi\.botzaar\.invalid$/.test(emLow)||/^pi-[0-9a-f-]{8,}$/.test(emLow.split('@')[0]||'');
       /* v624: a Pi account's email column stays empty; the Pi column carries who they are. */
       var emTxt=isPiAcct?'<span class="tag pi">Pi account</span>':(emRaw?esc(emRaw):'<span class="mono">no email</span>');
+      emTxt+=' <span class="tag" data-provtag="'+_prov+'" style="margin-left:4px;opacity:.85">'+({"google":"Google","pi":"Pi","email":"Email","unknown":"Unknown"})[_prov]+'</span>';
       var pay=paidOf(u);
       var coin=(pay&&pay.live)?'<i class="pay" aria-label="paid" title="Paid, until '+fmt(pay.expires)+'">&#10003;</i>':'';
       var _m=state.meta&&state.meta[u.__id]||{};var _pu=u.piUid||_m.piUid||'',_pn=u.piUser||_m.piUser||'';
@@ -879,6 +883,40 @@ th{font-size:10px;letter-spacing:.06em}
     count();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+<script>
+/* v823: provider per row, and a filter whose counts are taken from the rows the table is showing. */
+(function(){
+  var LAB={all:'All',google:'Google',pi:'Pi',email:'Email',unknown:'Unknown'};
+  function rows(){return [].slice.call(document.querySelectorAll('#rows tr[data-uid]'));}
+  function counts(){var c={all:0,google:0,pi:0,email:0,unknown:0};
+    rows().forEach(function(r){var p=r.getAttribute('data-prov')||'unknown';if(c[p]===undefined)p='unknown';c.all++;c[p]++;});return c;}
+  var cur='all';
+  function build(){
+    var tb=document.getElementById('rows');if(!tb||document.getElementById('bzProv'))return;
+    var host=tb.closest('table')||tb.parentNode;
+    var bar=document.createElement('div');bar.id='bzProv';
+    bar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:#0b0e17;border-bottom:1px solid #1d2540';
+    bar.innerHTML=['all','google','pi','email','unknown'].map(function(k){
+      return '<button type="button" data-k="'+k+'" style="flex:1 1 auto;min-width:62px;padding:10px 8px;border-radius:10px;border:1px solid #2b3560;background:#10141f;color:#fff;font:inherit;font-size:12px;font-weight:bold">'+LAB[k]+' <span data-n="'+k+'">0</span></button>';}).join('');
+    host.parentNode.insertBefore(bar,host);
+    bar.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('button'):null;if(b)apply(b.getAttribute('data-k'));});
+  }
+  function apply(k){
+    cur=k||'all';var c=counts();
+    rows().forEach(function(r){var p=r.getAttribute('data-prov')||'unknown';r.style.display=(cur==='all'||p===cur)?'':'none';});
+    var bs=document.querySelectorAll('#bzProv button');
+    for(var i=0;i<bs.length;i++){var on=bs[i].getAttribute('data-k')===cur;bs[i].style.borderColor=on?'#5fd0c4':'#2b3560';bs[i].style.background=on?'#2a2410':'#10141f';}
+    var ns=document.querySelectorAll('#bzProv [data-n]');
+    for(var j=0;j<ns.length;j++){ns[j].textContent=String(c[ns[j].getAttribute('data-n')]||0);}
+    if(window.bzCount)try{window.bzCount();}catch(e){}
+  }
+  function boot(){build();apply(cur);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  var tb=document.getElementById('rows');
+  if(tb&&window.MutationObserver)new MutationObserver(function(){apply(cur);}).observe(tb,{childList:true});
+  window.bzProv=apply;
 })();
 </script>
 </body>
