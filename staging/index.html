@@ -20,7 +20,7 @@ window.__bzStoreOK={local:okL,session:okS};
    last repaint, and it stays on screen so the member can see how fresh the office is without pulling. */
 (function(){
  window.__bzTimers=[];window.__bzLastRead=0;window.__bzPulling=false;
- window.bzHold=function(fn){
+ window.bzPark=function(fn){
   try{
    if(typeof fn!=='function')return 0;
    var src=String(fn);
@@ -1772,7 +1772,7 @@ var ds=[];(LIVE.done||[]).slice(0,60).forEach(function(e){ds.push([e.bot,e.task,
 var ws=[];(LIVE.waits||[]).slice(0,60).forEach(function(e){ws.push([e.bot,e.task,e.ts].join('~'));});s+='|'+ws.join(';');
 s+='|'+objs.map(function(o){return o.id+':'+o.c+','+o.r;}).join(';');
 return s;}catch(e){return null;}}
-dashRender();dashS0=dashSig();dashN=0;clearInterval(dashT);dashT=bzHold(function(){if(window.__bzEmpEdit)return;dashN++;
+dashRender();dashS0=dashSig();dashN=0;clearInterval(dashT);dashT=bzPark(function(){if(window.__bzEmpEdit)return;dashN++;
 var s=dashSig();if(s===null||s!==dashS0||dashN>=20){dashN=0;dashS0=s;dashRender();}},1500);clearInterval(dashMapT);}
 function dashHide(){dashOn=false;window.__bzFocus='';document.getElementById('dash').style.display='none';var mn=document.getElementById('main'),st=document.getElementById('stage');if(st.parentNode!==mn)mn.appendChild(st);clearInterval(dashT);clearInterval(dashMapT);size();draw();}
 /* v348: the highlighted chip is the employee the strip is showing and the map is following,
@@ -1889,7 +1889,7 @@ card.appendChild(av);card.appendChild(tx);ecW.appendChild(card);ecW.style.displa
 clearTimeout(ecT);ecT=setTimeout(empCardHide,7000);
 }
 window.__empCard=empCard;
-function rpOpen(keep){if(!keep)rpDet='';if(isConn()&&LIVE.ev&&LIVE.ev.length){clearInterval(rpTm);return rpLive();}clearInterval(rpTm);rpTm=bzHold(rpTick,1000);document.getElementById('rpT').textContent='Report';var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}),ST=stAg(),h='';
+function rpOpen(keep){if(!keep)rpDet='';if(isConn()&&LIVE.ev&&LIVE.ev.length){clearInterval(rpTm);return rpLive();}clearInterval(rpTm);rpTm=bzPark(rpTick,1000);document.getElementById('rpT').textContent='Report';var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}),ST=stAg(),h='';
 ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});var f=empInfo[nm]||{},j=ST[nm]||{},N=dispN(nm);
 var now=a?agText(agKind(nm,a,j),nm):'';
 var task=(isLive()?'':f.detail||f.status)||j.task||(isLive()?'No task':'Office work');var pc=rpPct(nm,j);
@@ -2010,7 +2010,7 @@ var BZDEV={'bz-i18n-extra':1,'bz-pw-retry':1,'bz-lastvis':1};
 function bzScoped(k){if(!k)return false;if(k.indexOf('femo-')===0)return k!=='femo-lang-v1'&&k!=='femo-cloud';if(k.indexOf('bz-')===0)return !BZDEV[k];return false;}
 (function(){try{var _si=window.localStorage.setItem;Storage.prototype.setItem=function(k,v){try{if(window.__bzHold&&bzScoped(k))return;}catch(e){}return _si.call(this,k,v);};}catch(e){}})();
 function bzHold(ms){window.__bzHold=true;var t0=Date.now();if(window.__bzHoldT)clearInterval(window.__bzHoldT);
- window.__bzHoldT=bzHold(function(){if(window.__bzProfDocLoaded||Date.now()-t0>8000){window.__bzHold=false;clearInterval(window.__bzHoldT);}},200);}
+ window.__bzHoldT=setInterval(function(){if(window.__bzProfDocLoaded||Date.now()-t0>8000){window.__bzHold=false;clearInterval(window.__bzHoldT);}},200);}
 function bzWipeLocal(nu){var keep={'femo-lang-v1':1,'femo-cloud':1};
  /* v742/v743: the consent and the assistant choice must survive a reload while a member is still in onboarding.
     They are kept only when this device has no account recorded yet, so a real account switch still wipes.
@@ -2027,7 +2027,7 @@ function bzOwnLocal(uid){if(!uid)return false;var own=null;try{own=localStorage.
  try{[1200,4000].forEach(function(d){setTimeout(function(){try{if(window.__bzAcctPullNow)window.__bzAcctPullNow();}catch(e){}},d);});}catch(e){}
  /* v815: the avatar choice lives on the member's public profile, not in the account key map, so it needs the
     same treatment after a wipe: ask for it and set it, otherwise the office and the profile keep the robot. */
- try{var _fT=0;var _ft=bzHold(function(){_fT++;if(_fT>60){clearInterval(_ft);return;}
+ try{var _fT=0;var _ft=bzPark(function(){_fT++;if(_fT>60){clearInterval(_ft);return;}
   if(!window.__bz||!window.__bz.fb||!window.__bzSetBossFig)return;clearInterval(_ft);
   window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid),{source:'server'}).catch(function(){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid));});})
    .then(function(d){var p=(d&&d.exists&&d.exists())?d.data():null;if(p&&(p.fig==='boy'||p.fig==='girl')){try{window.__bzSetBossFig(p.fig);}catch(e){}}})
@@ -2143,7 +2143,7 @@ var apiTok=window.__bzTok=null,apiNew=null,apiUnsub=null,apiFor=null,apiErr='',a
 setTimeout(function(){try{if(typeof cUser!=='undefined'&&cUser&&!apiChecked){apiChecked=true;if(!apiErr)apiErr='Could not read your keys in time. The office is open; API status may be out of date.';try{apiPaint();}catch(e){}try{gateState();}catch(e){}}}catch(e){}},2500);
 function connPaint(){var e=document.getElementById('iaRecv');if(!e)return;if(!cUser||!apiTok){e.style.display='none';return;}var n=LIVE.ev?LIVE.ev.length:0,t=0,h=function(x){var d=new Date(x);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);};(LIVE.ev||[]).forEach(function(x){var v=validTs(x.ts);if(v>t)t=v;});
 e.style.display='block';e.innerHTML='<b>Connection</b><br>Listening for updates: '+(LIVE.ok?'yes':'not yet')+'<br>Events received: '+n+(n>=600?'+':'')+'<br>Last event received: '+(t?(h(t)+', '+agoTxt(t)):(n?'time unknown':'none yet'))+'<div style="font-size:10px;color:#8fa0c8;margin-top:6px">This shows only what Botzaar received. It cannot tell whether your assistant is still running. Updates arrive when a task starts, finishes or waits for your approval, not on a timer and not instantly. No updates while your assistant has no task for you is normal. Revoke cuts the connection at once.</div>';}
-bzHold(function(){try{connPaint();}catch(x){}},60000);
+bzPark(function(){try{connPaint();}catch(x){}},60000);
 function apiPaint(){try{if(dashOn)dashRender();}catch(x){}try{setTimeout(connPaint,0);}catch(x){}var st=document.getElementById('iaSt'),g=document.getElementById('iaGen'),r=document.getElementById('iaRev'),c=document.getElementById('iaCopy'),k=document.getElementById('iaKey'),ac=document.getElementById('ppAcct');
 if(ac)ac.textContent=cUser?(cUser.displayName||'Signed in'):'Not signed in';
 if(!cUser){st.textContent='Sign in first to create a connection key.';g.disabled=true;r.style.display=c.style.display=k.style.display='none';apiFor=null;apiTok=window.__bzTok=null;return;}
@@ -2274,7 +2274,7 @@ function apiMint(){/* v730: never a silent no-op. If the account is not adopted 
    say so in the panel, because a silent return is what made the gate print "try again" forever. */
 if(!cUser){try{cUser=(window.FB&&FB.auth&&FB.auth.currentUser)||null;}catch(e){}}
 if(!cUser){try{window.__bzApiErr='You are still signing in. The key will be made as soon as your account is ready.';apiErr=window.__bzApiErr;apiPaint();}catch(e){}
- try{if(!window.__bzApiWait){var _n=0;window.__bzApiWait=bzHold(function(){_n++;try{cUser=(window.FB&&window.FB.auth&&window.FB.auth.currentUser)||null;}catch(e){}
+ try{if(!window.__bzApiWait){var _n=0;window.__bzApiWait=bzPark(function(){_n++;try{cUser=(window.FB&&window.FB.auth&&window.FB.auth.currentUser)||null;}catch(e){}
   if(cUser){clearInterval(window.__bzApiWait);window.__bzApiWait=null;try{window.__bzApiErr='';apiErr='';}catch(e){}apiMint();}
   else if(_n>50){clearInterval(window.__bzApiWait);window.__bzApiWait=null;}},300);}}catch(e){}return;}if(!consentAt()){var _ck=false;try{_ck=!!((document.getElementById('iaChk')||{}).checked||(document.getElementById('gChk')||{}).checked||localStorage.getItem('femo-assistant-set-v1')==='1');}catch(e){}if(!_ck){try{window.__bzApiErr='Tick the consent box on the previous step first, then press Generate again.';apiErr=window.__bzApiErr;apiPaint();}catch(e){}return;}try{consentSet();}catch(e){}try{cPushT&&clearTimeout(cPushT);}catch(e){}}var g=document.getElementById('iaGen');g.disabled=true;var t=apiRand();
 apiDel().then(function(){return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()}).catch(function(e){return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()});});}).then(function(){apiTok=window.__bzTok=t;apiNew=t;apiErr='';try{window.__bzApiErr='';}catch(x){}return linkAgents(t);}).then(function(){apiPaint();apiListen();}).catch(function(e){apiErr='Could not create the key ('+(e&&e.code||'error')+').';try{window.__bzApiErr=apiErr;}catch(x){}apiNew=null;apiPaint();});}
@@ -2302,7 +2302,7 @@ window.__bzReload=function(tag,max){try{var lim=(typeof max==='number')?max:2;va
  location.reload();return true;}catch(e){return false;}};
 var gateOff=false;document.getElementById('gate').addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('button'))gTouched=true;},true);(function(){var g=document.getElementById('gate'),sp=document.createElement('div');sp.style.cssText='flex:1 0 24px';g.appendChild(sp);})();
 window.__bzGateReopen=function(){gateOff=false;gForce=true;gP=3;try{window.__gHideT=null;localStorage.removeItem('femo-entered');}catch(e){}var gt=document.getElementById('gate');gt.style.display='flex';gateState();gt.scrollTop=0;};window.__bzGateRefresh=function(){gTouched=false;gForce=false;gateState();};
-function gateHide(){gateOff=true;gForce=false;apiNew=null;try{window.__bzAvatarSheet=0;}catch(e){}try{window.__gHideT=null;}catch(e){}try{localStorage.removeItem('femo-reconn');}catch(e){}document.getElementById('gate').style.display='none';try{if(window.__bzHome)window.__bzHome();}catch(e){}try{var _pp=window.__bzPendingPv;if(_pp){window.__bzPendingPv=null;var _n9=0;var _iv9=bzHold(function(){var _u9=null;try{_u9=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}if(_u9||++_n9>40){clearInterval(_iv9);if(_u9&&window.__bzOpenPv)window.__bzOpenPv(_pp.uid,_pp.h,{});}},150);}else if(window.__bzOpenFromUrl){setTimeout(function(){try{window.__bzOpenFromUrl();}catch(e){}},400);}}catch(e){}}
+function gateHide(){gateOff=true;gForce=false;apiNew=null;try{window.__bzAvatarSheet=0;}catch(e){}try{window.__gHideT=null;}catch(e){}try{localStorage.removeItem('femo-reconn');}catch(e){}document.getElementById('gate').style.display='none';try{if(window.__bzHome)window.__bzHome();}catch(e){}try{var _pp=window.__bzPendingPv;if(_pp){window.__bzPendingPv=null;var _n9=0;var _iv9=bzPark(function(){var _u9=null;try{_u9=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}if(_u9||++_n9>40){clearInterval(_iv9);if(_u9&&window.__bzOpenPv)window.__bzOpenPv(_pp.uid,_pp.h,{});}},150);}else if(window.__bzOpenFromUrl){setTimeout(function(){try{window.__bzOpenFromUrl();}catch(e){}},400);}}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(!gateOff)return;var g=document.getElementById('gate');if(document.visibilityState==='hidden'){try{document.getElementById('gS1').style.display='none';document.getElementById('gS2').style.display='none';document.getElementById('gLoad').style.display='block';}catch(e){}g.style.display='flex';}else{g.style.display='none';}});
 var gP=0,gForce=false,gUrlDone=false;
 /* v615: onboarding does not resume. A member who has not finished starts at the first step every load,
@@ -2420,5 +2420,5 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><script src="ext.js?v=f598aab3cc"></script><script src="pi.js?v=b10ad61cd4"></script></body>
+</script><script src="ext.js?v=f7fd65f3cb"></script><script src="pi.js?v=b10ad61cd4"></script></body>
 </html>
