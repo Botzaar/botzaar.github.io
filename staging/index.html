@@ -2328,6 +2328,70 @@ document.addEventListener('visibilitychange',function(){if(!gateOff)return;var g
 var gP=0,gForce=false,gUrlDone=false;
 /* v615: onboarding does not resume. A member who has not finished starts at the first step every load,
    with nothing carried over. A member who has finished goes straight to the office, as before. */
+/* v822 controller: ONE step index for the six onboarding steps.
+   1 sign in, 2 choose your assistant, 3 consent, 4 message and key, 5 key ready, 6 username and avatar.
+   The furthest step reached is stored on the account (users/{uid}.acct['femo-step-v1'], merge only) and
+   mirrored in localStorage under the same uid, so a reload and a second tab agree on one number.
+   The step label is painted from that number by one writer. The office opens only at step 6. */
+var BZ_N=6;
+function bzKeyLS(){return cUser?('bz-step-v1-'+cUser.uid):'bz-step-v1-anon';}
+function bzIdxStored(){try{var v=parseInt(localStorage.getItem(bzKeyLS())||'0',10);return (v>=1&&v<=BZ_N)?v:0;}catch(e){return 0;}}
+function bzAssistChosen(){try{return localStorage.getItem('femo-assistant-set-v1')==='1';}catch(e){return false;}}
+function bzConsentGiven(){try{return !!(typeof consentAt==='function'&&consentAt());}catch(e){return false;}}
+function bzHaveKey(){try{return !!(apiTok||apiNew||window.__bzTok);}catch(e){return false;}}
+function bzHaveHandle(){try{return !!(typeof handle==='function'&&handle()&&typeof figHave==='function'&&figHave());}catch(e){return false;}}
+/* v823: a username cached on this device means this member finished, whatever the account read returns.
+   Same rule the gate already uses. A member with no username anywhere stays below 6, cached or not. */
+function bzCachedHandle(){try{return !!(localStorage.getItem('femo-handle-v1')||'').replace(/\s+/g,'');}catch(e){return false;}}
+function bzIdxComputed(){if(!cUser)return 1;if(bzCachedHandle())return 6;if(!bzAssistChosen())return 2;if(!bzConsentGiven())return 3;if(!bzHaveKey())return 4;return 5;}
+function bzIdx(){var c=bzIdxComputed(),s=bzIdxStored();if(!s&&c>=5&&bzHaveHandle()){bzIdxSet(6);return 6;}return c>s?c:s;}
+function bzIdxSet(n){n=Math.max(1,Math.min(BZ_N,n|0));try{if(localStorage.getItem(bzKeyLS())!==String(n))localStorage.setItem(bzKeyLS(),String(n));}catch(e){}
+ try{if(cUser&&FB&&FB.F&&FB.db&&window.__bzIdxSent!==n){window.__bzIdxSent=n;var _d=FB.F.doc(FB.db,'users',cUser.uid);FB.F.setDoc(_d,{acct:{'femo-step-v1':n}},{merge:true}).catch(function(){});}}catch(e){}
+ bzPaintIdx();}
+function bzPaintIdx(){
+ var n=bzIdx(),i;
+ try{var st=document.getElementById('gSt2');
+  if(st){var h=st.innerHTML;
+   if(/Step \d+ of \d+/.test(h)){var h2=h.replace(/Step \d+ of \d+/g,'Step '+n+' of '+BZ_N);if(h2!==h)st.innerHTML=h2;}
+   else if(n<=2&&st.style.display!=='none'){st.innerHTML='<b style="color:#fff">Step '+n+' of '+BZ_N+'.</b> '+(n===1?'Sign in to your account.':'Choose your AI assistant.');}}}
+ catch(e){}
+ try{var ah=document.getElementById('xAh');if(ah){var t=ah.innerHTML,t2=t.replace(/Step \d+ of \d+/g,'Step '+n+' of '+BZ_N);if(t2!==t)ah.innerHTML=t2;}}catch(e){}
+ try{var gh=document.getElementById('xGh');if(gh&&/Step \d+ of \d+/.test(gh.innerHTML)){var g2=gh.innerHTML.replace(/Step \d+ of \d+/g,'Step '+n+' of '+BZ_N);if(g2!==gh.innerHTML)gh.innerHTML=g2;}}catch(e){}
+ try{window.__bzStep=n;}catch(e){}
+}
+function bzApplyIdx(){
+ var n=bzIdx();
+ try{var s2=document.getElementById('gS2');
+  if(s2){var c=' '+(s2.className||'')+' ';c=c.replace(/\s+/g,' ').replace(/\s*(xp|xq)\s*/g,' ');if(n===2)c+=' xp ';else if(n===3)c+=' xq ';s2.className=c.replace(/^\s+|\s+$/g,'');}}
+ catch(e){}
+ bzPaintIdx();
+ try{bzHandleCtl();}catch(e){}
+}
+/* A member who never chose a username gets one control, above the profile card. It opens the existing step 6. */
+function bzHandleCtl(){
+ try{if(!cUser)return;var old=document.getElementById('bzSetUser');
+  if(bzHaveHandle()){if(old&&old.parentNode)old.parentNode.removeChild(old);return;}
+  var host=document.getElementById('prof')||document.getElementById('dProf');if(!host||!host.parentNode)return;
+  var b=old;
+  if(!b){b=document.createElement('button');b.type='button';b.id='bzSetUser';b.textContent='Set username';
+   b.style.cssText='display:block;width:calc(100% - 24px);margin:12px 12px 0;padding:12px;border-radius:12px;border:1px solid #5fd0c4;background:#10141f;color:#5fd0c4;font:inherit;font-size:13px;font-weight:bold;text-align:center';
+   b.onclick=function(){try{if(window.__bzOpenHandle)window.__bzOpenHandle();}catch(e){}};}
+  if(b.nextSibling!==host)host.parentNode.insertBefore(b,host);}
+ catch(e){}
+}
+/* one writer for the label: whatever the panels write, the number is repainted from the index. */
+try{var _st2=document.getElementById('gSt2');
+ if(_st2&&window.MutationObserver&&!_st2.__bzObs){_st2.__bzObs=new MutationObserver(function(){try{bzPaintIdx();}catch(e){}});_st2.__bzObs.observe(_st2,{childList:true,characterData:true,subtree:true});}}
+catch(e){}
+/* the office is closed until the index reaches 6, whichever path tries to open it. */
+try{if(typeof onbAllDone==='function'){var _oad=onbAllDone;onbAllDone=function(){var r=false;try{r=_oad.apply(this,arguments);}catch(e){return false;}if(!r)return false;return bzIdx()>=BZ_N;};}}catch(e){}
+try{if(typeof gateHide==='function'){var _gh=gateHide;gateHide=function(){if(bzIdx()<BZ_N){try{bzApplyIdx();}catch(e){}var g0=document.getElementById('gate');if(g0)g0.style.display='flex';return;}return _gh.apply(this,arguments);};}}catch(e){}
+try{var _gGoEl=document.getElementById('gGo');if(_gGoEl&&!_gGoEl.__bz6){_gGoEl.__bz6=1;_gGoEl.addEventListener('click',function(){try{bzIdxSet(6);}catch(e){}},true);}}catch(e){}
+try{window.__bzStepIdx=bzIdx;window.__bzStepSet=bzIdxSet;window.__bzStepApply=bzApplyIdx;}catch(e){}
+/* the controller re-applies the panels and the label after every gate paint. */
+try{if(typeof gateState==='function'){var _gs0=gateState;gateState=function(){var r=_gs0.apply(this,arguments);try{bzApplyIdx();}catch(e){}return r;};}}catch(e){}
+try{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){try{bzApplyIdx();}catch(e){}});else setTimeout(function(){try{bzApplyIdx();}catch(e){}},0);}catch(e){}
+
 function onbAllDone(){/* staging fix: a member is only finished when every step is recorded on this account. */try{if(typeof handle!=='function'||typeof figHave!=='function')return false;if(!handle())return false;if(!figHave())return false;if(!localStorage.getItem('femo-assistant-set-v1'))return false;if(!consentAt())return false;if(!(localStorage.getItem('femo-ia-skip')==='1'||localStorage.getItem('bz-ever-conn')||apiTok))return false;return true;}catch(e){return false;}}
 function obDone(){try{return !!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){return false;}}
 function obRestart(){
