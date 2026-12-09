@@ -2138,10 +2138,21 @@ function ownerMigrate(){if(_omDone||!FB||!cUser)return;_omDone=true;var me=cUser
 function fix(c){try{var q=FB.F.query(FB.F.collection(FB.db,c),FB.F.where('uid','==',me));
 FB.F.getDocs(q).then(function(sn){sn.forEach(function(d){var v=d.data()||{};if(v.ownerId!==me){try{FB.F.updateDoc(FB.F.doc(FB.db,c,d.id),{ownerId:me});}catch(e){}}});}).catch(function(e){});}catch(e){}}
 fix('agents');fix('inbox');}
-function apiLoad(){if(!FB||!cUser)return;/* v832: the key is read from the member's own account document, a single-document read the published rules already allow. The inbox list query is refused by those rules, which left a connected member looking unconnected. The list query stays as the fallback. */FB.F.getDoc(FB.F.doc(FB.db,'users',cUser.uid)).then(function(_d){var x=(_d&&_d.exists&&_d.exists())?_d.data():null;var k='';try{k=(x&&x.apiKey)||'';}catch(e){}
+function apiLoad(){if(!FB||!cUser)return;/* v833: the key comes from the member's own account document, a single-document read the published rules allow. Only a failed READ falls back to the inbox list query; a failure inside the connect steps must not, because that fallback clears the key it just found. */
+FB.F.getDoc(FB.F.doc(FB.db,'users',cUser.uid)).then(function(_d){var x=(_d&&_d.exists&&_d.exists())?_d.data():null;var k='';
+ try{k=(x&&x.apiKey)||'';}catch(e){}
  if(!k){try{k=(x&&x.acct&&x.acct['femo-apikey-v1'])||'';}catch(e){}}
- if(k&&String(k).length>=40){apiTok=window.__bzTok=String(k);apiErr='';apiChecked=true;try{window.bzMarkRead&&window.bzMarkRead();}catch(e){}try{localStorage.setItem('bz-ever-conn','1');}catch(e){}linkAgents(apiTok);try{if(localStorage.getItem('femo-reconn')==='1')apiNew=apiTok;}catch(e){}apiPaint();apiListen();ownerMigrate();try{if(dashOn)dashRender();}catch(e2){}return;}
- apiList();}).catch(function(){apiList();});}
+ if(k&&String(k).length>=40){apiTok=window.__bzTok=String(k);apiErr='';apiChecked=true;
+  try{window.bzMarkRead&&window.bzMarkRead();}catch(e){}
+  try{localStorage.setItem('bz-ever-conn','1');}catch(e){}
+  try{linkAgents(apiTok);}catch(e){}
+  try{if(localStorage.getItem('femo-reconn')==='1')apiNew=apiTok;}catch(e){}
+  try{apiPaint();}catch(e){}
+  try{apiListen();}catch(e){}
+  try{ownerMigrate();}catch(e){}
+  try{if(dashOn)dashRender();}catch(e){}
+  return;}
+ apiList();},function(){apiList();});}
 function apiList(){if(!FB||!cUser)return;var q=FB.F.query(FB.F.collection(FB.db,'inbox'),FB.F.where('uid','==',cUser.uid));
 FB.F.getDocs(q).then(function(sn){var ids=[];sn.forEach(function(d){ids.push(d.id);});apiTok=window.__bzTok=ids[0]||null;apiErr='';apiChecked=true;try{window.bzMarkRead&&window.bzMarkRead();}catch(e){}if(apiTok){try{localStorage.setItem('bz-ever-conn','1');}catch(e){}}if(apiTok)linkAgents(apiTok);try{if(apiTok&&localStorage.getItem('femo-reconn')==='1')apiNew=apiTok;}catch(e){}apiPaint();apiListen();ownerMigrate();try{if(dashOn)dashRender();}catch(e2){};}).catch(function(e){apiErr='Cannot read keys yet ('+(e&&e.code||'error')+'). The Firestore rules may not be pasted yet.';apiChecked=true;apiPaint();});}
 function apiListen(){if(apiUnsub){try{apiUnsub();}catch(e){}apiUnsub=null;}LIVE.a={};LIVE.done=[];LIVE.waits=[];LIVE.ev=[];LIVE.ok=false;if(!apiTok||!FB){try{liveFix();}catch(x){}try{if(dashOn)dashRender();}catch(x){}return;}
