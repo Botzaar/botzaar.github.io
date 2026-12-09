@@ -2541,51 +2541,43 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><script src="ext.js?v=3eb5c5e81a"></script><script src="pi.js?v=b10ad61cd4"></script><script>/* bz-topdiag: one short line at the top, only with ?diag=1. */(function(){try{if(!/[?&]diag=1/.test(location.search))return;}catch(e){return;}var d=document.createElement('div');d.id='bzTop';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:rgba(0,0,0,.86);color:#dfe9ff;font:10px/1.35 ui-monospace,Menlo,monospace;padding:4px 6px;white-space:pre-wrap';document.documentElement.appendChild(d);setInterval(function(){try{var u=(window.__bz&&window.__bz.user)?window.__bz.user():null;var g=window.__bzDiag||{};d.textContent='diag signed='+(u?((u.email&&u.email!=='')?u.email:'(no email)'):'none')+' anon='+(u&&u.isAnonymous?'yes':'no')+' keys='+(g.keys||'not read yet')+' handle='+(g.handle||'-')+' decision='+(g.decision||'-');}catch(e){}},500);})();</script><script>/* bz-settings: a labelled Settings row inside the profile, next to Edit profile and Share. The profile page is built by ext.js, so this adds the row to its existing button row and opens the same settings screen the settings button opens. */
-(function(){var done=false;function add(){try{if(done)return;var row=document.getElementById('xBtns');if(!row)return;if(document.getElementById('bzSettings')){done=true;return;}
-var b=document.createElement('button');b.type='button';b.id='bzSettings';b.textContent='Settings';
-b.style.cssText='flex:1;padding:10px 6px;border-radius:12px;border:2px solid #232c44;background:#10141f;color:#dfe9ff;font:inherit;font-size:13px;font-weight:bold;touch-action:manipulation';
-b.onclick=function(e){try{e.preventDefault();}catch(x){}var h=document.getElementById('xHam');if(h){h.click();return;}var x=document.getElementById('xSet');if(x){x.style.display='block';}};
-row.appendChild(b);done=true;}catch(e){}}
-setInterval(add,500);add();})();</script><script>/* bz-profiletop: the profile page's top-right control, a bare three-line icon in a circle, is removed at the owner's request. The labelled Settings row inside the profile's button row is the settings entry now. The element stays in the DOM, hidden, because that row calls it. */
+</script><script src="ext.js?v=3eb5c5e81a"></script><script src="pi.js?v=b10ad61cd4"></script><script>/* bz-topdiag: one short line at the top, only with ?diag=1. */(function(){try{if(!/[?&]diag=1/.test(location.search))return;}catch(e){return;}var d=document.createElement('div');d.id='bzTop';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:rgba(0,0,0,.86);color:#dfe9ff;font:10px/1.35 ui-monospace,Menlo,monospace;padding:4px 6px;white-space:pre-wrap';document.documentElement.appendChild(d);setInterval(function(){try{var u=(window.__bz&&window.__bz.user)?window.__bz.user():null;var g=window.__bzDiag||{};d.textContent='diag signed='+(u?((u.email&&u.email!=='')?u.email:'(no email)'):'none')+' anon='+(u&&u.isAnonymous?'yes':'no')+' keys='+(g.keys||'not read yet')+' handle='+(g.handle||'-')+' decision='+(g.decision||'-');}catch(e){}},500);})();</script><script>/* bz-profiletop: the profile page's top-right control, a bare three-line icon in a circle, is removed at the owner's request. The labelled Settings row inside the profile's button row is the settings entry now. The element stays in the DOM, hidden, because that row calls it. */
 (function(){try{var st=document.createElement('style');st.id='bzProfTop2';
-st.textContent='#xHam{display:none!important}#xHead{margin-top:0!important;padding-top:calc(6px + env(safe-area-inset-top,6px))!important}';document.head.appendChild(st);}catch(e){}})();</script><script>/* bz-profentry: the dashboard header that held the profile avatar was removed at the owner's request, and the stage's own profile button is hidden while the dashboard is on screen, so on the dashboard there was no way into the profile at all. This adds one fixed round avatar button at the top right of the dashboard, drawn with his own colour and initial, wired to the same profile screen. It sits outside every header container, so no later header change can remove it. It also puts a labelled Settings button at the top of the profile, so settings does not depend on the small three-line button that was removed. */
+st.textContent='#xHam{display:none!important}#xHead{margin-top:0!important;padding-top:calc(6px + env(safe-area-inset-top,6px))!important}';document.head.appendChild(st);}catch(e){}})();</script>
+<script>/* bz-bartop2: the floating profile button is gone. A slim bar at the top of the dashboard now carries the wordmark on the left, the profile button on the right and a three-dot menu at the far right. No header text, no Updated line, no live pill, no gear. The bar sits inside the dashboard card as its first row, so it needs no fixed positioning and cannot cover the office. */
 (function(){
-try{var css=document.createElement('style');css.id='bzProfEntryCss';
-css.textContent='#bzProfBtn{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);z-index:130;width:46px;height:46px;box-shadow:0 4px 14px rgba(0,0,0,.45);border-radius:50%;border:2px solid #232c44;background:#10141f;color:#fff;font-size:16px;font-weight:bold;font-family:inherit;display:none;align-items:center;justify-content:center;padding:0;touch-action:manipulation;overflow:hidden;box-sizing:border-box}'+
-'#bzProfBtn.on{display:flex!important}body.fs #bzProfBtn{display:none!important}'+
-'#bzSetBtn{margin:0 0 12px;width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#dfe9ff;font:inherit;font-size:14px;font-weight:bold;touch-action:manipulation}';
+try{var css=document.createElement('style');css.id='bzBarTopCss';
+css.textContent='#bzTop{display:flex;align-items:center;gap:8px;padding:2px 2px 8px;min-height:36px}'+
+'#bzTopLg{display:flex;align-items:center;color:#fff}'+
+'#bzTopSp{flex:1 1 auto}'+
+'#bzTopProf{width:34px;height:34px;border-radius:50%;border:2px solid #232c44;background:#10141f;color:#fff;font-family:inherit;font-size:15px;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;touch-action:manipulation;box-sizing:border-box}'+
+'#bzTopMore{width:34px;height:34px;border-radius:50%;border:1px solid #232c44;background:transparent;color:#c9d3ee;display:flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation;box-sizing:border-box}';
 document.head.appendChild(css);}catch(e){}
-var PG='<svg width="60%" height="60%" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.5 8.5-7.5s8.5 2.9 8.5 7.5z"/></svg>';
-var b=document.createElement('button');b.id='bzProfBtn';b.type='button';b.setAttribute('aria-label','Profile');b.innerHTML=PG;
-b.onclick=function(){var p=document.getElementById('prof');if(p)p.click();};
-try{document.body.appendChild(b);}catch(e){}
+function build(){
+ try{
+  var sc=document.querySelector('#dash .sc');if(!sc||document.getElementById('bzTop'))return;
+  var bar=document.createElement('div');bar.id='bzTop';
+  bar.innerHTML='<span id="bzTopLg" dir="ltr"><svg viewBox="0 0 6235 1280" style="height:16px;width:auto;display:block" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></span>'+
+  '<span id="bzTopSp"></span>'+
+  '<button type="button" id="bzTopProf" aria-label="Profile"><svg width="60%" height="60%" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.5 8.5-7.5s8.5 2.9 8.5 7.5z"/></svg></button>'+
+  '<button type="button" id="bzTopMore" aria-label="More"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>';
+  sc.insertBefore(bar,sc.firstChild);
+  var pb=bar.querySelector('#bzTopProf');
+  pb.onclick=function(){var p=document.getElementById('prof');if(p)p.click();};
+  var mb=bar.querySelector('#bzTopMore');
+  mb.onclick=function(){var s=document.getElementById('xSet');if(s){s.style.display='block';s.scrollTop=0;return;}var hm=document.getElementById('xHam');if(hm)hm.click();};
+ }catch(e){}
+}
 function paint(){
  try{
-  var d=document.getElementById('dash'),st=document.getElementById('stage');
-  var pp=document.getElementById('pp');
-  var ppOpen=!!(pp&&getComputedStyle(pp).display!=='none');
-  var on=!!(d&&st&&d.contains(st)&&getComputedStyle(d).display!=='none'&&!document.body.classList.contains('fs')&&!ppOpen);
-  if(b.classList.contains('on')!==on)b.classList.toggle('on',on);
+  var pb=document.getElementById('bzTopProf');if(!pb)return;
   var p=document.getElementById('prof');
-  if(p){b.style.background=p.style.background||'#10141f';b.style.borderColor=p.style.borderColor||'#232c44';b.style.color=p.style.color||'#fff';
+  if(p){pb.style.background=p.style.background||'#10141f';pb.style.borderColor=p.style.borderColor||'#232c44';pb.style.color=p.style.color||'#fff';
    var t=(p.textContent||'').trim();
-   if(t){if(b.textContent!==t){b.textContent=t;}}else if(b.firstChild&&b.firstChild.tagName!=='svg'){b.innerHTML=PG;}}
+   if(t){if(pb.textContent!==t){pb.textContent=t;}}else if(pb.firstChild&&pb.firstChild.tagName!=='svg'){pb.innerHTML='<svg width="60%" height="60%" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.5 8.5-7.5s8.5 2.9 8.5 7.5z"/></svg>';}}
  }catch(e){}
 }
-function setBtn(){
- try{
-  var pp=document.getElementById('pp');if(!pp||document.getElementById('bzSetBtn'))return;
-  var box=pp.querySelector('.box');if(!box)return;
-  var row=document.getElementById('xBtns');
-  if(row&&[].some.call(row.querySelectorAll('button'),function(x){return /settings/i.test(x.textContent||'');}))return;
-  var first=box.querySelector('.sec');
-  var btn=document.createElement('button');btn.id='bzSetBtn';btn.type='button';btn.textContent='Settings';
-  btn.onclick=function(){var s=document.getElementById('xSet');if(s){s.style.display='block';s.scrollTop=0;return;}var hm=document.getElementById('xHam');if(hm)hm.click();};
-  if(first)box.insertBefore(btn,first);else box.appendChild(btn);
- }catch(e){}
-}
-setInterval(function(){paint();setBtn();},700);paint();setBtn();
+build();setInterval(function(){build();paint();},700);paint();
 })();</script>
 </body>
 </html>
