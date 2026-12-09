@@ -16,7 +16,7 @@
     localStorage.setItem('maint-dev','1');
     localStorage.setItem('maint-last','0');
   }catch(e){}
-  var to='./';
+  var to=location.pathname.replace(/femogo\/?$/, '')||'/';
   try{location.replace(to);}catch(e){location.href=to;}
 })();
 </script>
