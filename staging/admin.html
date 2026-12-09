@@ -608,11 +608,10 @@ th{font-size:10px;letter-spacing:.06em}
       /* v752: the BOTZAAR badge is his alone, so only his row carries that switch; every row carries the Pi
          switch. Switching either one on writes the other off, so no account ever shows both. */
       var isOwnRow=(u.__id===ADMIN_UID||String(h||'').toLowerCase()==='femo');
-      var bzCell=isOwnRow
-        ? ' <button type="button" class="bzTgl'+(bzOn?' on':'')+'" title="BOTZAAR badge for @'+esc(h)+'" aria-pressed="'+(bzOn?'true':'false')+'">BOTZAAR '+(bzOn?'ON':'OFF')+'</button>'
-        : ' <span class="bzRo" title="The BOTZAAR badge is only on the owner account">BOTZAAR \u2014</span>';
-      var piCell=' <button type="button" class="piTgl'+(piOn?' on':'')+'" title="Pi badge for @'+esc(h)+'" aria-pressed="'+(piOn?'true':'false')+'">Pi '+(piOn?'ON':'OFF')+'</button>';
-      tr.innerHTML='<td data-l="Username"><i class="dot'+(onN?' on':'')+'" title="'+(onN?'Online now':'Offline')+'"></i>'+esc(h)+newTag+bzCell+piCell+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
+      /* v842: the Pi marker is read-only and only exists for an account that is really linked to Pi.
+         No PI OFF state, and no BOTZAAR badge anywhere. */
+      var piCell=(isPiRow||piLbl||piOn)?' <span class="tag pi" title="This account is linked to Pi">PI ON</span>':'';
+      tr.innerHTML='<td data-l="Username"><i class="dot'+(onN?' on':'')+'" title="'+(onN?'Online now':'Offline')+'"></i>'+esc(h)+newTag+piCell+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
       if(state.edit){
         var td=document.createElement('td');td.className='kebabcell';
         var kb=document.createElement('button');kb.type='button';kb.className='kebab';kb.setAttribute('aria-label','Actions for '+h);kb.textContent='\u22ee';
