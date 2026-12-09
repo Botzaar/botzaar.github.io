@@ -2350,6 +2350,8 @@ function bzAppFinished(){try{return !!(window.__bzOnbOrig&&window.__bzOnbOrig())
    who never picked an avatar is still finished and goes to HQ. */
 function bzFinished(){var u=false;try{u=!!(typeof handle==='function'&&handle());}catch(e){}
  if(!u)return false;if(!bzAssistChosen())return false;if(!bzHaveKey())return false;return true;}
+/* v827: index 6 is the username step, not "finished". The office opens on bzFinished() alone, so a member
+   with a key and an assistant but no username is held on step 6 instead of dropped into HQ nameless. */
 function bzIdxComputed(){if(!cUser)return 1;if(bzFinished())return 6;if(bzCachedHandle()&&bzHaveKey()&&bzAssistChosen())return 6;
  if(!bzAssistChosen())return 2;if(!bzConsentGiven())return 3;if(!bzHaveKey())return 4;return 6;}
 /* v826: the account state decides the index. A stored number is never consulted, so a stale 3 can never
@@ -2402,8 +2404,8 @@ try{var _st2=document.getElementById('gSt2');
  if(_st2&&window.MutationObserver&&!_st2.__bzObs){_st2.__bzObs=new MutationObserver(function(){try{bzPaintIdx();}catch(e){}});_st2.__bzObs.observe(_st2,{childList:true,characterData:true,subtree:true});}}
 catch(e){}
 /* the office is closed until the index reaches 6, whichever path tries to open it. */
-try{if(typeof onbAllDone==='function'){var _oad=onbAllDone;window.__bzOnbOrig=_oad;onbAllDone=function(){var r=false;try{r=_oad.apply(this,arguments);}catch(e){return false;}if(!r)return false;return bzIdx()>=BZ_N;};}}catch(e){}
-try{if(typeof gateHide==='function'){var _gh=gateHide;gateHide=function(){if(bzIdx()<BZ_N){try{bzApplyIdx();}catch(e){}var g0=document.getElementById('gate');if(g0)g0.style.display='flex';return;}return _gh.apply(this,arguments);};}}catch(e){}
+try{if(typeof onbAllDone==='function'){var _oad=onbAllDone;window.__bzOnbOrig=_oad;onbAllDone=function(){var r=false;try{r=_oad.apply(this,arguments);}catch(e){return false;}if(!r)return false;return bzFinished();};}}catch(e){}
+try{if(typeof gateHide==='function'){var _gh=gateHide;gateHide=function(){if(!bzFinished()){try{bzApplyIdx();}catch(e){}var g0=document.getElementById('gate');if(g0)g0.style.display='flex';return;}return _gh.apply(this,arguments);};}}catch(e){}
 try{var _gGoEl=document.getElementById('gGo');if(_gGoEl&&!_gGoEl.__bz6){_gGoEl.__bz6=1;_gGoEl.addEventListener('click',function(){try{bzIdxSet(6);}catch(e){}},true);}}catch(e){}
 try{window.__bzStepIdx=bzIdx;window.__bzStepSet=bzIdxSet;window.__bzStepApply=bzApplyIdx;}catch(e){}
 /* the controller re-applies the panels and the label after every gate paint. */
