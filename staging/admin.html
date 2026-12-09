@@ -554,11 +554,29 @@ th{font-size:10px;letter-spacing:.06em}
     list.slice(0,300).forEach(function(u){
       var tr=document.createElement('tr');
       tr.dataset.uid=u.__id;
-      var h=String(u.handle||u.username||u.name||'')||'(no username)';
-      var emRaw=cleanEmail(u.email||(state.emails&&state.emails[u.__id]));
+      /* v822: name the member from the first thing that actually exists: username or the handle mirror,
+         top-level email, the email mirror, Pi username or uid, provider, then the uid labelled unidentified.
+         An empty string is never an identity at any step. */
+      var _nz=function(v){return String(v==null?'':v).replace(/\s+/g,'');};
+      var _md=(u.data&&typeof u.data==='object')?u.data:{};
+      var _un=_nz(u.handle)||_nz(u.username)||_nz(u.name);
+      var _em1=_nz(cleanEmail(u.email));
+      var _em2=_nz(cleanEmail((state.emails&&state.emails[u.__id])||u['femo-email-v1']||_md['femo-email-v1']));
+      var _pn=_nz(u.piUser)||_nz(_md['femo-pi-v1']);
+      var _pu=_nz(u.piUid);
+      var _pv=_nz(u.provider)||_nz(_md['femo-provider-v1']);
+      var h,_identKind;
+      if(_un){h=String(u.handle||u.username||u.name);_identKind='username';}
+      else if(_em1){h=_em1;_identKind='email';}
+      else if(_em2){h=_em2;_identKind='email-mirror';}
+      else if(_pn){h='@'+_pn;_identKind='pi';}
+      else if(_pu){h='Pi '+String(_pu).slice(0,10);_identKind='pi-uid';}
+      else if(_pv){h='Unidentified ('+_pv+')';_identKind='provider';}
+      else {h='Unidentified '+String(u.__id||'').slice(0,8);_identKind='none';}
+      if(_identKind==='none')tr.setAttribute('data-unknown','1');else tr.setAttribute('data-ident',_identKind);
+      var emRaw=_em1||_em2;
       /* v821: an account with no username and no email is named as unknown, never left blank. */
-      var unknownId=!(String(u.handle||u.username||u.name||'').replace(/\s+/g,''))&&!emRaw;
-      if(unknownId){h='Unknown identity';tr.setAttribute('data-unknown','1');}
+      var unknownId=(_identKind==='none');
       var _mm=state.meta&&state.meta[u.__id]||{};var _pp=u.piUid||_mm.piUid||'';
       /* v623: a member with no email came in through Pi Network. Show that in the email column instead of a blank. */
       /* v624: a Pi account is recognised by its own markers, not by a missing email. The Pi sign-in mints
@@ -841,7 +859,9 @@ th{font-size:10px;letter-spacing:.06em}
     var el=document.getElementById('bzSignIn');
     var unk=0;for(var j=0;j<rows.length;j++)if(rows[j].getAttribute('data-unknown')==='1')unk++;
     if(el){var t='Signed in now: '+on+' (seen in the last 15 minutes) \u00b7 Seen today: '+today+' (since midnight, this device) \u00b7 Members listed: '+rows.length;
-      if(unk)t+=' \u00b7 Unknown identity: '+unk;
+      var named=0;for(var j2=0;j2<rows.length;j2++)if(rows[j2].getAttribute('data-ident'))named++;
+      t+=' \u00b7 Named: '+named+' of '+rows.length;
+      if(unk)t+=' \u00b7 Unidentified: '+unk;
       if(window.__bzLiveStale)t='LIVE UPDATES STOPPED, the numbers below are the last read. '+t;
       el.textContent=t;}
   }
