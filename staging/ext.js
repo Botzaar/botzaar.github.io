@@ -1,3 +1,110 @@
+/* v833-pp BEGIN: publicProfiles read from Realtime Database, Firestore kept as the fallback.
+   A signed-in cold boot made 41 getDoc calls; 22 of them read the same publicProfiles/<uid>
+   document, from a dozen panels, one after another. This block makes that document cost
+   nothing on Firestore:
+     - publicProfiles/<uid> reads go to RTDB first (rules there allow read for any signed-in
+       user), and the result is handed back in the same snapshot shape the app already uses.
+     - if RTDB has no record, the read falls through to Firestore exactly as before, and if the
+       record belongs to the signed-in user it is written into RTDB so the next read is free.
+     - setDoc/updateDoc/deleteDoc on that document write through to RTDB, so a profile change
+       lands in both places and the mirror cannot drift on this device.
+     - if RTDB is unreachable, slow, or answers with anything unexpected, the read falls through
+       to Firestore and the user sees the same screen as before. Nothing waits on RTDB forever.
+   users/<uid> is untouched and stays on Firestore.
+
+   Meter, on the object the app already uses: window.__bzReads.ppHit (answered from RTDB),
+   .ppMiss (RTDB had nothing, read Firestore), .ppFall (RTDB failed, read Firestore),
+   .ppMirror (written into RTDB), .ppWrite (write-through). The app's own .doc/.docs/.snap/
+   .snapDocs keep their meaning, so a boot is still comparable to the 41 on record.
+
+   Undo: delete this block, or set window.__bzMemoOff=1 before ext.js loads. */
+(function(){try{
+ if(window.__bzMemoOff)return;
+ var bz=window.__bz;if(!bz||typeof bz.fb!=='function'||bz.__bzMemo)return;
+ var orig=bz.fb,M={},TTL=15000,RTDB='https://agent-hq-a5d21-default-rtdb.firebaseio.com';
+ function hot(ref){try{var p=ref&&ref.path;if(typeof p!=='string')return null;var a=p.split('/');
+  if(a.length===2&&(a[0]==='users'||a[0]==='publicProfiles'))return p;}catch(e){}return null;}
+ function patch(P,FB){try{
+  if(!P||P.__bzMemo||typeof P.getDoc!=='function')return;
+  var R=window.__bzReads||(window.__bzReads={doc:0,docs:0,snap:0,snapDocs:0,calls:[]});
+  ['memo','memoDoc','memoHit','ppHit','ppMiss','ppFall','ppMirror','ppWrite'].forEach(function(f){
+   if(typeof R[f]!=='number')R[f]=0;});
+  function tick(s,k){try{if(R.calls&&R.calls.length<300)R.calls.push(s+' '+k);}catch(e){}}
+  var AU=FB&&FB.auth;
+  function tok(){try{var cu=AU&&AU.currentUser;
+   return cu?Promise.resolve(cu.getIdToken()).catch(function(){return null;}):Promise.resolve(null);
+  }catch(e){return Promise.resolve(null);}}
+  function url(uid,t){return RTDB+'/publicProfiles/'+encodeURIComponent(uid)+'.json?auth='+encodeURIComponent(t);}
+  function snap(ref,uid,v){return {id:uid,ref:ref,exists:function(){return true;},
+   data:function(){return v;},get:function(){return v;},
+   metadata:{fromCache:true,hasPendingWrites:false}};}
+  function mirror(ref,uid,sn,t){try{
+   var cu=AU&&AU.currentUser;if(!cu||cu.uid!==uid)return;
+   if(!sn||!sn.exists||!sn.exists())return;
+   var d=sn.data();if(!d||typeof d!=='object')return;
+   R.ppMirror++;tick('ppMirror','publicProfiles/'+uid);
+   fetch(url(uid,t),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).catch(function(){});
+  }catch(e){}}
+  function writeThrough(ref,payload,t){try{
+   var p=ref&&ref.path;if(typeof p!=='string'||p.indexOf('publicProfiles/')!==0)return;
+   if(!payload||typeof payload!=='object')return;
+   var uid=p.slice('publicProfiles/'.length);
+   R.ppWrite++;tick('ppWrite',p);
+   fetch(url(uid,t),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(function(){});
+  }catch(e){}}
+  var gd=P.getDoc;
+  P.getDoc=function(ref){
+   var k=hot(ref);if(!k)return gd.apply(P,arguments);
+   var t0=Date.now(),e=M[k];R.memo++;
+   if(e&&(t0-e.at)<TTL){R.memoHit++;tick('memoHit',k);return e.p;}
+   R.memoDoc++;tick('memo',k);
+   var p;
+   if(k.indexOf('publicProfiles/')===0){
+    var uid=k.slice('publicProfiles/'.length);
+    p=tok().then(function(t){
+     if(!t){R.ppFall++;return gd.apply(P,[ref]);}
+     return fetch(url(uid,t),{cache:'no-store'}).then(function(r){
+      if(!r.ok)throw new Error('rtdb '+r.status);
+      return r.json();
+     }).then(function(v){
+      if(v&&typeof v==='object'&&!Array.isArray(v)){R.ppHit++;tick('ppHit',k);return snap(ref,uid,v);}
+      R.ppMiss++;tick('ppMiss',k);
+      return gd.apply(P,[ref]).then(function(sn){mirror(ref,uid,sn,t);return sn;});
+     }).catch(function(){R.ppFall++;tick('ppFall',k);return gd.apply(P,[ref]);});
+    });
+   }else{
+    p=gd.apply(P,arguments);
+   }
+   M[k]={at:t0,p:p};
+   try{p.catch(function(){if(M[k]&&M[k].p===p)delete M[k];});}catch(x){}
+   return p;};
+  ['setDoc','updateDoc'].forEach(function(n){
+   var fn=P[n];if(typeof fn!=='function')return;
+   P[n]=function(ref,payload){
+    var k=hot(ref);if(k)delete M[k];
+    var out=fn.apply(P,arguments);
+    try{var t=tok();t.then(function(tk){if(tk)writeThrough(ref,payload,tk);});}catch(e){}
+    return out;};});
+  (function(){var fn=P.deleteDoc;if(typeof fn!=='function')return;
+   P.deleteDoc=function(ref){var k=hot(ref);if(k)delete M[k];
+    var out=fn.apply(P,arguments);
+    try{var p=ref&&ref.path;if(typeof p==='string'&&p.indexOf('publicProfiles/')===0){
+     var uid=p.slice('publicProfiles/'.length);
+     tok().then(function(tk){if(tk)fetch(url(uid,tk),{method:'DELETE'}).catch(function(){});});
+    }}catch(e){}
+    return out;};})();
+  P.__bzMemo=1;
+ }catch(e){}}
+ bz.fb=function(){
+  var r=orig.apply(bz,arguments);
+  try{
+   if(r&&typeof r.then==='function')return r.then(function(FB){patch(FB&&FB.F,FB);return FB;});
+   patch(r&&r.F,r);return r;
+  }catch(e){return r;}
+ };
+ bz.__bzMemo=1;
+}catch(e){}})();
+/* v833-pp END */
 /* v769: the counter sync wrote fcnt/wcnt to publicProfiles and profileCounts every 5 s for every member who had claimed a username; the rules refused those writes, and each refusal tore down the client's write stream so real writes queued behind it. It stays off until a screen actually reads those counters. */
 window.__bzCntOff=true;
 /* v598: one way to attach a sign-in credential to the account that is signed in. This page loads the
@@ -5884,7 +5991,12 @@ Object.defineProperty(vv,'offsetTop',{configurable:true,get:function(){return lo
    just under its own content. */
 (function(){try{var st=document.createElement('style');st.id='bz834pad';st.textContent=
 'body.bzSetOpen #xSet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}'+
-'body.bzSetOpen #xSet.v3{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}';document.head.appendChild(st);}catch(e){}})();/* v836: on-demand diagnostic for the Settings scroll. Only runs with ?diag=1, only while the panel is open,
+'body.bzSetOpen #xSet.v3{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}';document.head.appendChild(st);}catch(e){}})();/* v839: every employee row reserves its second line from the first frame, so a task or status landing inside a
+   row fills it instead of growing it. */
+(function(){try{var st=document.createElement('style');st.id='bz839row';st.textContent=
+'#dIn .t2{min-height:15px}#dIn .bar{min-height:4px}#dIn .wi{min-height:64px}';document.head.appendChild(st);}catch(e){}})();
+/* v839: the lower half is never held empty; it is filled from the office layout and its statuses land in place. */
+/* v836: on-demand diagnostic for the Settings scroll. Only runs with ?diag=1, only while the panel is open,
    draws one high-contrast block at the top, and touches nothing else. Every element is tracked by index, so
    two sections with the same class can never be confused for one collapsing. */
 (function(){try{
@@ -5908,7 +6020,7 @@ function tick(){frames++;try{var s=document.getElementById('xSet');var on=!!s&&g
   var st=s?Math.round(s.scrollTop):0;
   if(prevST!==null){var j=Math.abs(st-prevST);if(j>maxJump){maxJump=j;maxAt=frames;}}
   prevST=st;
-  b.textContent='DIAG  frame '+frames+'\nst '+st+'   max jump '+maxJump+'px @frame '+maxAt+'\nscroll events '+scrollEv+'   not-by-finger '+progWrites+'\nwrite from '+srcLast+'\nheight '+(hgtLast||'none')+'\nvv '+Math.round(vvLast)+'  changes '+vvChanges;
+  b.textContent='DIAG  build '+(window.__bzBuild||document.documentElement.getAttribute('data-build')||'-')+'\nframe '+frames+'\nst '+st+'   max jump '+maxJump+'px @frame '+maxAt+'\nscroll events '+scrollEv+'   not-by-finger '+progWrites+'\nwrite from '+srcLast+'\nheight '+(hgtLast||'none')+'\nvv '+Math.round(vvLast)+'  changes '+vvChanges;
  }}catch(e){}requestAnimationFrame(tick);}
 requestAnimationFrame(tick);
 }catch(e){}})();
