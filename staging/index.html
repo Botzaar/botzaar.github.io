@@ -54,8 +54,7 @@ window.__bzStoreOK={local:okL,session:okS};
   el.style.display='block';
   el.style.background=(s.id==='xTl')?'#000':'#0b0e17';
   var t;
-  if(window.__bzPulling)t='Refreshing\u2026';
-  else if(window.__bzLastRead){var d=new Date(window.__bzLastRead);
+  if(window.__bzLastRead){var d=new Date(window.__bzLastRead);
    t='Updated '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
   else t='Updated \u2014';
   if(el.textContent!==t)el.textContent=t;
@@ -2548,7 +2547,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><script src="ext.js?v=2b450dcb54"></script><script src="pi.js?v=b10ad61cd4"></script><script>/* bz-topdiag: one short line at the top, only with ?diag=1. */(function(){try{if(!/[?&]diag=1/.test(location.search))return;}catch(e){return;}var d=document.createElement('div');d.id='bzTop';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:rgba(0,0,0,.86);color:#dfe9ff;font:10px/1.35 ui-monospace,Menlo,monospace;padding:4px 6px;white-space:pre-wrap';document.documentElement.appendChild(d);setInterval(function(){try{var u=(window.__bz&&window.__bz.user)?window.__bz.user():null;var g=window.__bzDiag||{};d.textContent='diag signed='+(u?((u.email&&u.email!=='')?u.email:'(no email)'):'none')+' anon='+(u&&u.isAnonymous?'yes':'no')+' keys='+(g.keys||'not read yet')+' handle='+(g.handle||'-')+' decision='+(g.decision||'-');}catch(e){}},500);})();</script><script>/* bz-header: settings gear as a static flex sibling of the avatar in header.top .rt. */
+</script><script src="ext.js?v=3eb5c5e81a"></script><script src="pi.js?v=b10ad61cd4"></script><script>/* bz-topdiag: one short line at the top, only with ?diag=1. */(function(){try{if(!/[?&]diag=1/.test(location.search))return;}catch(e){return;}var d=document.createElement('div');d.id='bzTop';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:rgba(0,0,0,.86);color:#dfe9ff;font:10px/1.35 ui-monospace,Menlo,monospace;padding:4px 6px;white-space:pre-wrap';document.documentElement.appendChild(d);setInterval(function(){try{var u=(window.__bz&&window.__bz.user)?window.__bz.user():null;var g=window.__bzDiag||{};d.textContent='diag signed='+(u?((u.email&&u.email!=='')?u.email:'(no email)'):'none')+' anon='+(u&&u.isAnonymous?'yes':'no')+' keys='+(g.keys||'not read yet')+' handle='+(g.handle||'-')+' decision='+(g.decision||'-');}catch(e){}},500);})();</script><script>/* bz-header: settings gear as a static flex sibling of the avatar in header.top .rt. */
 (function(){function u(){try{return (window.__bz&&window.__bz.user)?window.__bz.user():null;}catch(e){return null;}}
 function sync(){try{var b=document.getElementById('bzGear');if(!b)return;var g=document.getElementById('gate');var gOn=!!(g&&getComputedStyle(g).display!=='none');if(u()&&!gOn)b.classList.add('on');else b.classList.remove('on');}catch(e){}}
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#bzGear');if(!b)return;e.preventDefault();e.stopPropagation();var x=document.getElementById('xSet');if(x){x.style.display='block';try{x.scrollTop=0;}catch(e){}return;}var p=document.getElementById('dProf');if(p)p.click();},true);
