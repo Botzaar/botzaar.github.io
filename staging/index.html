@@ -2343,12 +2343,23 @@ function bzHaveHandle(){try{return !!(typeof handle==='function'&&handle()&&type
 /* v823: a username cached on this device means this member finished, whatever the account read returns.
    Same rule the gate already uses. A member with no username anywhere stays below 6, cached or not. */
 function bzCachedHandle(){try{return !!(localStorage.getItem('femo-handle-v1')||'').replace(/\s+/g,'');}catch(e){return false;}}
-function bzIdxComputed(){if(!cUser)return 1;if(bzCachedHandle())return 6;if(!bzAssistChosen())return 2;if(!bzConsentGiven())return 3;if(!bzHaveKey())return 4;return 5;}
-function bzIdx(){var c=bzIdxComputed(),s=bzIdxStored();if(!s&&c>=5&&bzHaveHandle()){bzIdxSet(6);return 6;}return c>s?c:s;}
-function bzIdxSet(n){n=Math.max(1,Math.min(BZ_N,n|0));try{if(localStorage.getItem(bzKeyLS())!==String(n))localStorage.setItem(bzKeyLS(),String(n));}catch(e){}
- try{if(cUser&&FB&&FB.F&&FB.db&&window.__bzIdxSent!==n){window.__bzIdxSent=n;var _d=FB.F.doc(FB.db,'users',cUser.uid);FB.F.setDoc(_d,{acct:{'femo-step-v1':n}},{merge:true}).catch(function(){});}}catch(e){}
+/* v824: the app's own finished rule floors the index at 6, so a member the gate already treats as finished
+   can never be shown a lower step while their account state is still loading. */
+function bzAppFinished(){try{return !!(window.__bzOnbOrig&&window.__bzOnbOrig());}catch(e){return false;}}
+function bzIdxComputed(){if(!cUser)return 1;if(bzCachedHandle())return 6;if(bzAppFinished())return 6;if(!bzAssistChosen())return 2;if(!bzConsentGiven())return 3;if(!bzHaveKey())return 4;return 5;}
+function bzIdx(){var c=bzIdxComputed(),s=bzIdxStored();if(!s&&c>=5&&bzHaveHandle()){bzIdxSet(6,1);return 6;}return c>s?c:s;}
+function bzIdxSet(n,localOnly){n=Math.max(1,Math.min(BZ_N,n|0));try{if(localStorage.getItem(bzKeyLS())!==String(n))localStorage.setItem(bzKeyLS(),String(n));}catch(e){}
+ try{if(!localOnly&&cUser&&FB&&FB.F&&FB.db&&window.__bzIdxSent!==n){window.__bzIdxSent=n;var _d=FB.F.doc(FB.db,'users',cUser.uid);FB.F.setDoc(_d,{acct:{'femo-step-v1':n}},{merge:true}).catch(function(){});}}catch(e){}
  bzPaintIdx();}
+/* v824: the label must not paint until the index is settled. Before the session is restored cUser is null
+   and the computed index is 1, which painted "Step 1 of 6" over a finished member's screen. */
+function bzSettled(){try{if(bzIdxStored()>0)return true;}catch(e){}try{if(cUser)return true;}catch(e){}
+ try{if(typeof apiChecked!=='undefined'&&apiChecked)return true;}catch(e){}
+ /* the gate has decided there is no session once it shows the sign-in block; only then is 1 the true step. */
+ try{var s1=document.getElementById('s1');if(s1&&getComputedStyle(s1).display!=='none')return true;}catch(e){}
+ return false;}
 function bzPaintIdx(){
+ if(!bzSettled())return;
  var n=bzIdx(),i;
  try{var st=document.getElementById('gSt2');
   if(st){var h=st.innerHTML;
@@ -2384,7 +2395,7 @@ try{var _st2=document.getElementById('gSt2');
  if(_st2&&window.MutationObserver&&!_st2.__bzObs){_st2.__bzObs=new MutationObserver(function(){try{bzPaintIdx();}catch(e){}});_st2.__bzObs.observe(_st2,{childList:true,characterData:true,subtree:true});}}
 catch(e){}
 /* the office is closed until the index reaches 6, whichever path tries to open it. */
-try{if(typeof onbAllDone==='function'){var _oad=onbAllDone;onbAllDone=function(){var r=false;try{r=_oad.apply(this,arguments);}catch(e){return false;}if(!r)return false;return bzIdx()>=BZ_N;};}}catch(e){}
+try{if(typeof onbAllDone==='function'){var _oad=onbAllDone;window.__bzOnbOrig=_oad;onbAllDone=function(){var r=false;try{r=_oad.apply(this,arguments);}catch(e){return false;}if(!r)return false;return bzIdx()>=BZ_N;};}}catch(e){}
 try{if(typeof gateHide==='function'){var _gh=gateHide;gateHide=function(){if(bzIdx()<BZ_N){try{bzApplyIdx();}catch(e){}var g0=document.getElementById('gate');if(g0)g0.style.display='flex';return;}return _gh.apply(this,arguments);};}}catch(e){}
 try{var _gGoEl=document.getElementById('gGo');if(_gGoEl&&!_gGoEl.__bz6){_gGoEl.__bz6=1;_gGoEl.addEventListener('click',function(){try{bzIdxSet(6);}catch(e){}},true);}}catch(e){}
 try{window.__bzStepIdx=bzIdx;window.__bzStepSet=bzIdxSet;window.__bzStepApply=bzApplyIdx;}catch(e){}
