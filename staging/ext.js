@@ -5850,3 +5850,24 @@ try{setInterval(function(){try{if(!document.hidden&&window.__bzSnoozeLoad)window
 '#xSetMsg{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;z-index:auto!important;margin:12px 0 6px!important;box-shadow:none!important}'+
 '#xSet{overflow-anchor:none!important;overscroll-behavior:contain!important}'+
 '#xSetMsg:empty{display:none!important}';document.head.appendChild(st);}catch(e){}})();
+/* v832: the Settings panel is the only scroller while it is open. The page behind it is locked, so iOS has
+   nothing to bounce and no toolbar to collapse as he scrolls - that bounce is what re-laid the shell out
+   under his finger at the bottom of the panel. The panel itself is sized from the dynamic viewport with a
+   plain percentage fallback, and it keeps its own momentum scrolling. */
+(function(){try{var st=document.createElement('style');st.id='bz832vp';st.textContent=
+'body.bzSetOpen{overflow:hidden!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important}'+
+'html:has(body.bzSetOpen){overflow:hidden!important}'+
+'#xSet{height:100%!important;height:100dvh!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:auto!important}'+
+'#xSet *{touch-action:pan-y}';document.head.appendChild(st);}catch(e){}})();
+/* v833: while the Settings panel is open, the visual viewport reads as a full, unmoved viewport. Every
+   handler in the app that recomputes a height or repositions something on a visualViewport scroll or
+   resize (kh(), fit(), pin(), empCardPlace()) then computes a zero offset and does nothing, so nothing
+   re-lays out under his finger while he scrolls the panel. When a keyboard is up (height below 72% of the
+   window) the real values are passed through, so typing in the panel still lifts the layout as before. */
+(function(){try{var vv=window.visualViewport;if(!vv||!Object.defineProperty)return;
+var hD=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(vv),'height'),oD=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(vv),'offsetTop');
+if(!hD||!hD.get||!oD||!oD.get)return;
+var lock=function(){try{return document.body.classList.contains('bzSetOpen')&&hD.get.call(vv)>=window.innerHeight*0.72;}catch(e){return false;}};
+Object.defineProperty(vv,'height',{configurable:true,get:function(){return lock()?window.innerHeight:hD.get.call(vv);}});
+Object.defineProperty(vv,'offsetTop',{configurable:true,get:function(){return lock()?0:oD.get.call(vv);}});
+}catch(e){}})();
