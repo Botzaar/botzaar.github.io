@@ -5842,3 +5842,11 @@ window.__bzSnoozeLoad=function(force){
 };
 
 try{setInterval(function(){try{if(!document.hidden&&window.__bzSnoozeLoad)window.__bzSnoozeLoad();}catch(e){}},30000);}catch(e){}
+/* v830: two fixes in the Settings panel. 1) The status line was pinned to the viewport with position:fixed,
+   so it hung in place while the panel scrolled - the "line that stays fixed". It now sits in the flow and
+   scrolls with everything else. 2) Scroll anchoring is off on the panel, so a late size change above the
+   finger can never pull the content under it (that is the shake at the bottom). */
+(function(){try{var st=document.createElement('style');st.id='bz830set';st.textContent=
+'#xSetMsg{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;z-index:auto!important;margin:12px 0 6px!important;box-shadow:none!important}'+
+'#xSet{overflow-anchor:none!important;overscroll-behavior:contain!important}'+
+'#xSetMsg:empty{display:none!important}';document.head.appendChild(st);}catch(e){}})();
