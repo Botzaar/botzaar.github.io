@@ -904,8 +904,18 @@ th{font-size:10px;letter-spacing:.06em}
     var pub=$('sitePublic'),prv=$('sitePrivate');
     if(pub)pub.disabled=true;if(prv)prv.disabled=true;
     try{
-      var d=await db.collection('piLinks').doc('__maint').get();
-      sitePrivate=!!(d&&d.exists);sitePaint();siteNote('');
+      var flag=null;
+      try{var fr=await fetch('site.json?cb='+Date.now(),{cache:'no-store'});flag=fr.ok?await fr.json():null;}catch(e){flag=null;}
+      var filePriv=!!(flag&&flag.private===true),fileTs=Number((flag&&flag.ts)||0);
+      if(filePriv){
+        var pd=await db.collection('piLinks').doc('__public').get();
+        var pts=(pd&&pd.exists)?Number((pd.data()||{}).ts||0):0;
+        sitePrivate=!(pts>fileTs);
+      }else{
+        var md=await db.collection('piLinks').doc('__maint').get();
+        sitePrivate=!!(md&&md.exists);
+      }
+      sitePaint();siteNote('');
     }catch(e){
       siteNote('Could not read the site state: '+((e&&(e.code||e.message))||'refused'),'err');
     }
@@ -921,8 +931,10 @@ th{font-size:10px;letter-spacing:.06em}
     try{
       if(wantPrivate){
         await db.collection('piLinks').doc('__maint').set({uid:ADMIN_UID,piUid:'__maint',piUser:'maintenance',ts:Date.now()});
+        try{await db.collection('piLinks').doc('__public').delete();}catch(e){}
       }else{
-        await db.collection('piLinks').doc('__maint').delete();
+        await db.collection('piLinks').doc('__public').set({uid:ADMIN_UID,piUid:'__public',piUser:'public',ts:Date.now()});
+        try{await db.collection('piLinks').doc('__maint').delete();}catch(e){}
       }
       sitePrivate=wantPrivate;sitePaint();siteNote('');
       logAction(wantPrivate?'site-private':'site-public',{__id:ADMIN_UID,handle:'femo'});

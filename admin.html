@@ -13,6 +13,19 @@
 .piTgl{font:inherit;font-size:11px;font-weight:bold;letter-spacing:.04em;padding:3px 8px;border-radius:999px;border:1px solid #2b3560;background:#141a2b;color:#7d8aa8;cursor:pointer;vertical-align:middle;margin-left:4px}
 .piTgl.on{border-color:#f0b90b;background:#241d07;color:#f0b90b}
 .piTgl:active{transform:scale(.97)}
+.piTgl:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid #2b3560;border-radius:999px;overflow:hidden;background:#141a2b}
+.segb{font:inherit;font-size:11.5px;font-weight:bold;letter-spacing:.03em;padding:6px 13px;border:0;background:transparent;color:#7d8aa8;cursor:pointer}
+.segb+.segb{border-left:1px solid #2b3560}
+.segb.on{background:#0f2f2c;color:#5fd0c4}
+.segb.on.priv{background:#2a1420;color:#ff9db1}
+.segb:disabled{opacity:.55;cursor:not-allowed}
+.segb.on.off{background:#28324d;color:#e6ecf8}
+.segb.on.bz{background:#0f2f2c;color:#5fd0c4}
+.segb.on.pi{background:#241d07;color:#f0b90b}
+.brow{display:flex;align-items:center;gap:8px;margin:9px 0}
+.blab{flex:1 1 auto;font-size:12.5px;font-weight:600;color:#c9d2e6}
+.bprev{flex:0 0 auto;min-width:0}
   .bzRo{font-size:10px;letter-spacing:.04em;color:#5c6784;border:1px dashed #2b3560;border-radius:999px;padding:2px 7px;vertical-align:middle}
   .piRo{font-size:10px;font-weight:bold;letter-spacing:.04em;color:#5c6784;border:1px solid #2b3560;border-radius:999px;padding:2px 7px;vertical-align:middle;margin-left:4px}
   .piRo.on{color:#f0b90b;border-color:#8a6b12;background:#241d07}
@@ -49,8 +62,9 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #1d2440;vertical-align:middle}
 th{font-size:10.5px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;letter-spacing:.04em}
 .tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;white-space:nowrap}
-.tag.pi{background:#12281f;color:#5df2a0;border:1px solid #1f5a3f}
+.tag.pi{background:#241d07;color:#f0b90b;border:1px solid #6b5210}
 .tag.new{background:#3a2a00;color:#ffd166;border:1px solid #7a5c14}
+.tag.bz{background:#0f2f2c;color:#5fd0c4;border:1px solid #1b6b68}
 .tag.no{background:#161c2e;color:#8fa0c8;border:1px solid #232c44}
 .pay{display:inline-block;margin-left:5px;color:#3ddc84;font-size:10.5px;line-height:1;font-weight:800;vertical-align:1px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#ff5d6c;box-shadow:0 0 0 1px rgba(255,93,108,.35)}
@@ -201,6 +215,17 @@ th{font-size:10px;letter-spacing:.06em}
   </div>
 
   <div id="panel" class="hide">
+    <div class="card">
+      <div class="head">
+        <b>Site</b>
+        <div class="tools"><div class="seg" id="siteSeg" role="group" aria-label="Who can open the site">
+          <button type="button" class="segb" id="sitePublic" aria-pressed="false">Public</button>
+          <button type="button" class="segb priv" id="sitePrivate" aria-pressed="false">Private</button>
+        </div></div>
+      </div>
+      <div class="small" id="maintNote">Checking who can open the site…</div>
+    </div>
+
     <div id="who" class="small" style="margin-bottom:12px"></div>
     <div id="note" class="small" style="margin-bottom:12px"></div>
     <div class="grid" style="margin-bottom:14px">
@@ -235,7 +260,7 @@ th{font-size:10px;letter-spacing:.06em}
           <option value="desc">Z-A</option>
         </select>
       </div>
-      <div class="small" id="sortnote" style="margin-bottom:8px"></div>
+      <div class="small" id="sortnote" style="margin-bottom:8px"></div><div class="small" id="bzSignIn" style="margin-bottom:8px;font-weight:bold"></div><div class="small" id="bzStale" style="display:none;margin-bottom:8px;color:#ff8c8c;background:#2a1414;border:1px solid #5a2020;border-radius:8px;padding:8px">Live data is stale, tap <button id="bzReload" style="all:unset;color:#5fd0c4;font-weight:bold;cursor:pointer;text-decoration:underline">Reload</button></div>
       <div style="overflow-x:auto">
         <table>
           <thead><tr><th>Username</th><th>Email</th><th>Pi user</th><th class="actcol hide" style="width:1%"></th></tr></thead>
@@ -381,7 +406,7 @@ th{font-size:10px;letter-spacing:.06em}
       db.collection('publicProfiles').onSnapshot(function(sn){
         var profs=[];sn.forEach(function(d){var x=d.data()||{};x.__id=d.id;profs.push(x)});
         state.profsErr=false;state.profs=profs;paint();
-      },function(){});
+      },function(e){if(window.bzStale)bzStale((e&&(e.code||e.message))||'listener stopped');});
       db.collection('users').onSnapshot(function(sn){
         var emails={},meta={};
         sn.forEach(function(d){var x=d.data()||{};var e=cleanEmail(x.email||(x.data&&x.data['femo-email-v1']));
@@ -391,14 +416,14 @@ th{font-size:10px;letter-spacing:.06em}
         var rows=document.querySelectorAll('#rows tr[data-uid]');
         for(var i=0;i<rows.length;i++)rows[i].setAttribute('data-ls',String(lsOf(rows[i].getAttribute('data-uid'))));
         tickDots();paint();
-      },function(){});
+      },function(e){if(window.bzStale)bzStale((e&&(e.code||e.message))||'listener stopped');});
       db.collection('subs').onSnapshot(function(sn){
         var subsMap={},subsByPi={};
         sn.forEach(function(d){var x=d.data()||{};var exp=Number(x.expires||0);
           var rec={amount:Number(x.amount||0),paidAt:Number(x.paidAt||0),expires:exp,plan:String(x.plan||''),piUser:String(x.piUser||''),live:exp>Date.now()};
           subsMap[d.id]=rec;if(x.piUid)subsByPi[String(x.piUid)]=rec;});
         state.subs=subsMap;state.subsByPi=subsByPi;state.subsOk=true;state.subsN=sn.size;paint();
-      },function(){});
+      },function(e){if(window.bzStale)bzStale((e&&(e.code||e.message))||'listener stopped');});
     }catch(e){}
   }
   function paint(){
@@ -554,8 +579,32 @@ th{font-size:10px;letter-spacing:.06em}
     list.slice(0,300).forEach(function(u){
       var tr=document.createElement('tr');
       tr.dataset.uid=u.__id;
-      var h=String(u.handle||u.username||u.name||'')||'(no username)';
-      var emRaw=cleanEmail(u.email||(state.emails&&state.emails[u.__id]));
+      /* v822: name the member from the first thing that actually exists: username or the handle mirror,
+         top-level email, the email mirror, Pi username or uid, provider, then the uid labelled unidentified.
+         An empty string is never an identity at any step. */
+      var _nz=function(v){return String(v==null?'':v).replace(/\s+/g,'');};
+      var _md=(u.data&&typeof u.data==='object')?u.data:{};
+      var _un=_nz(u.handle)||_nz(u.username)||_nz(u.name);
+      var _em1=_nz(cleanEmail(u.email));
+      var _em2=_nz(cleanEmail((state.emails&&state.emails[u.__id])||u['femo-email-v1']||_md['femo-email-v1']));
+      var _pn=_nz(u.piUser)||_nz(_md['femo-pi-v1']);
+      var _pu=_nz(u.piUid);
+      var _pv=_nz(u.provider)||_nz(_md['femo-provider-v1']);
+      var h,_identKind;
+      if(_un){h=String(u.handle||u.username||u.name);_identKind='username';}
+      else if(_em1){h=_em1;_identKind='email';}
+      else if(_em2){h=_em2;_identKind='email-mirror';}
+      else if(_pn){h='@'+_pn;_identKind='pi';}
+      else if(_pu){h='Pi '+String(_pu).slice(0,10);_identKind='pi-uid';}
+      else if(_pv){h='Unidentified ('+_pv+')';_identKind='provider';}
+      else {h='Unidentified '+String(u.__id||'').slice(0,8);_identKind='none';}
+      if(_identKind==='none')tr.setAttribute('data-unknown','1');else tr.setAttribute('data-ident',_identKind);
+      var emRaw=_em1||_em2;
+      /* v823: the provider is shown per row, and never defaulted to Google when it is not known. */
+      var _prov=(_pu||_pn||/@pi\.botzaar\.invalid$/i.test(emRaw||''))?'pi':(_pv==='google'?'google':(emRaw?'email':'unknown'));
+      tr.setAttribute('data-prov',_prov);
+      /* v821: an account with no username and no email is named as unknown, never left blank. */
+      var unknownId=(_identKind==='none');
       var _mm=state.meta&&state.meta[u.__id]||{};var _pp=u.piUid||_mm.piUid||'';
       /* v623: a member with no email came in through Pi Network. Show that in the email column instead of a blank. */
       /* v624: a Pi account is recognised by its own markers, not by a missing email. The Pi sign-in mints
@@ -564,6 +613,7 @@ th{font-size:10px;letter-spacing:.06em}
       var isPiAcct=!!_pp||/@pi\.botzaar\.invalid$/.test(emLow)||/^pi-[0-9a-f-]{8,}$/.test(emLow.split('@')[0]||'');
       /* v624: a Pi account's email column stays empty; the Pi column carries who they are. */
       var emTxt=isPiAcct?'<span class="tag pi">Pi account</span>':(emRaw?esc(emRaw):'<span class="mono">no email</span>');
+      emTxt+=' <span class="tag" data-provtag="'+_prov+'" style="margin-left:4px;opacity:.85">'+({"google":"Google","pi":"Pi","email":"Email","unknown":"Unknown"})[_prov]+'</span>';
       var pay=paidOf(u);
       var coin=(pay&&pay.live)?'<i class="pay" aria-label="paid" title="Paid, until '+fmt(pay.expires)+'">&#10003;</i>':'';
       var _m=state.meta&&state.meta[u.__id]||{};var _pu=u.piUid||_m.piUid||'',_pn=u.piUser||_m.piUser||'';
@@ -583,11 +633,12 @@ th{font-size:10px;letter-spacing:.06em}
       /* v752: the BOTZAAR badge is his alone, so only his row carries that switch; every row carries the Pi
          switch. Switching either one on writes the other off, so no account ever shows both. */
       var isOwnRow=(u.__id===ADMIN_UID||String(h||'').toLowerCase()==='femo');
-      var bzCell=isOwnRow
-        ? ' <button type="button" class="bzTgl'+(bzOn?' on':'')+'" title="BOTZAAR badge for @'+esc(h)+'" aria-pressed="'+(bzOn?'true':'false')+'">BOTZAAR '+(bzOn?'ON':'OFF')+'</button>'
-        : ' <span class="bzRo" title="The BOTZAAR badge is only on the owner account">BOTZAAR \u2014</span>';
-      var piCell=' <button type="button" class="piTgl'+(piOn?' on':'')+'" title="Pi badge for @'+esc(h)+'" aria-pressed="'+(piOn?'true':'false')+'">Pi '+(piOn?'ON':'OFF')+'</button>';
-      tr.innerHTML='<td data-l="Username"><i class="dot'+(onN?' on':'')+'" title="'+(onN?'Online now':'Offline')+'"></i>'+esc(h)+newTag+bzCell+piCell+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
+      /* v842: the Pi marker is read-only and only exists for an account that is really linked to Pi.
+         No PI OFF state, and no BOTZAAR badge anywhere. */
+      var piCell=(((isPiRow||piLbl)&&u.piBadge!==false)||piOn)?' <span class="tag pi" title="The owner turned the Pi badge on for this account">PI ON</span>':'';
+      var bzCell=(u.bzBadge===true)?' <span class="tag bz" title="The owner turned the BOTZAAR badge on for this member">BOTZAAR</span>':'';
+      piCell=bzCell+piCell;
+      tr.innerHTML='<td data-l="Username"><i class="dot'+(onN?' on':'')+'" title="'+(onN?'Online now':'Offline')+'"></i>'+esc(h)+newTag+piCell+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
       if(state.edit){
         var td=document.createElement('td');td.className='kebabcell';
         var kb=document.createElement('button');kb.type='button';kb.className='kebab';kb.setAttribute('aria-label','Actions for '+h);kb.textContent='\u22ee';
@@ -627,6 +678,16 @@ th{font-size:10px;letter-spacing:.06em}
     var lsP=Number((ud&&ud.lastSeen)||lsOf(u.__id)||0),onP=isOn(lsP);
     var photo=String(p.photo||p.fig||'');
     var h='';
+    var piLinked=!!(p.piUid||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUid));
+    var piOnNow=(piLinked&&p.piBadge!==false);
+    var bzOnNow=(p.bzBadge===true);
+    function segHtml(prefix,on,color,locked){
+      var dis=locked?' disabled':'';
+      return '<span class="seg">'
+        +'<button type="button" class="segb off'+(on?'':' on')+'" id="'+prefix+'Off" aria-pressed="'+(on?'false':'true')+'"'+dis+'>Off</button>'
+        +'<button type="button" class="segb '+color+(on?' on':'')+'" id="'+prefix+'On" aria-pressed="'+(on?'true':'false')+'"'+dis+'>On</button>'
+        +'</span>';
+    }
     if(/^https?:/.test(photo)||/^data:image/.test(photo))h+='<img class="pfp" src="'+esc(photo)+'" alt="">';
     h+='<h2>'+esc(String(p.handle||p.name||u.__id))+'</h2><div class="small">'+esc(u.__id)+'</div>';
     h+='<div class="sect">Account</div><div class="dl">'
@@ -648,9 +709,15 @@ th{font-size:10px;letter-spacing:.06em}
     h+='<div class="sect">Pi</div><div class="dl">'
       +row('Pi user',(p.piUid||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUid))?('@'+esc(String(p.piUser||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUser)||p.piUid))):'not linked')
       +row('Pi uid',val(p.piUid||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUid)))
-      +row('Badge',p.piBadge===false?'off':'on')
       +row('Subscription',sb?('<span class="big">'+esc(String(sb.amount!=null?sb.amount:1))+' Pi</span> until '+fmt(sb.expires)):(ud&&ud.piSub?('1 Pi until '+fmt(ud.piSub.expires)):'<span class="mono">none recorded</span>'))
       +'</div>';
+    h+='<div class="sect">Badges</div>'
+      +'<div class="brow"><span class="blab">Botzaar badge</span>'+segHtml('bz',bzOnNow,'bz',false)
+      +'<span class="bprev" id="bzPrev">'+(bzOnNow?'<span class="tag bz">BOTZAAR</span>':'')+'</span></div>'
+      +'<div class="brow"><span class="blab">Pi badge</span>'+segHtml('pi',piOnNow,'pi',!piLinked)
+      +'<span class="bprev" id="piPrev">'+(piOnNow?'<span class="tag pi">PI ON</span>':'')+'</span></div>'
+      +'<div class="hint">Each switch turns that badge on or off for this member only, his own account included. A row shows a badge only when it is on here. The Pi switch stays off for an account that is not linked to Pi.</div>'
+      +'<div class="small" id="badgeMsg" style="margin-top:8px;min-height:16px"></div>';
     h+='<div class="sect">Everything else on the record</div><div class="dl">';
     var extra=[];
     Object.keys(p).forEach(function(k){
@@ -666,11 +733,43 @@ th{font-size:10px;letter-spacing:.06em}
     if(udErr)h+='<div class="hint">The account document behind this profile is not readable by the owner account ('+esc(udErr)+'). Projects, followers and bio above come from the public profile and the public counts.</div>';
     if(!sb)h+='<div class="hint">No subscription record found for this user. Subscriptions only appear after a confirmed 1 Pi payment and only once the rules allow the subscriptions collection.</div>';
     box.innerHTML=h;
+    function segPaint(prefix,on,color,locked){
+      var off=$(prefix+'Off'),onb=$(prefix+'On');
+      if(off){off.className='segb off'+(on?'':' on');off.setAttribute('aria-pressed',on?'false':'true');off.disabled=!!locked;}
+      if(onb){onb.className='segb '+color+(on?' on':'');onb.setAttribute('aria-pressed',on?'true':'false');onb.disabled=!!locked;}
+    }
+    function badgeWire(prefix,which,color,pill,locked,isOn){
+      function set(want){
+        var msg=$('badgeMsg');
+        segPaint(prefix,want,color,locked);
+        if(msg)msg.textContent='Saving…';
+        badgeSetOne(u,want,which).then(function(){
+          if(which==='pi'){p.piBadge=want;}else{p.bzBadge=want;}
+          segPaint(prefix,want,color,locked);
+          var pv=$(prefix+'Prev');if(pv)pv.innerHTML=want?pill:'';
+          if(msg)msg.textContent='Saved. '+(which==='pi'?'Pi badge':'Botzaar badge')+' is '+(want?'on':'off')+' for this member.';
+        }).catch(function(e){
+          segPaint(prefix,!want,color,locked);
+          if(msg)msg.textContent='Not saved: '+((e&&(e.code||e.message))||'refused');
+        });
+      }
+      var onb=$(prefix+'On'),off=$(prefix+'Off');
+      if(onb)onb.onclick=function(){if(isOn())return;set(true)};
+      if(off)off.onclick=function(){if(!isOn())return;set(false)};
+    }
+    badgeWire('bz','bz','bz','<span class="tag bz">BOTZAAR</span>',false,function(){return p.bzBadge===true});
+    badgeWire('pi','pi','pi','<span class="tag pi">PI ON</span>',!piLinked,function(){return piLinked&&p.piBadge!==false});
   }
 
   /* v703: one BOTZAAR badge switch per member, next to the member in the list. It writes bzBadge on
      that member's profile record, so the pill follows them to any device. The Pi circle is not here:
      it follows the Pi link. */
+  /* Sheet switches: each writes only its own flag, so the two never fight. */
+  async function badgeSetOne(u,on,which){
+    var patch={};patch[which==='pi'?'piBadge':'bzBadge']=!!on;
+    await db.collection('publicProfiles').doc(u.__id).set(patch,{merge:true});
+    logAction((which==='pi'?'pibadge-':'badge-')+(on?'on':'off'),u);load();
+  }
   async function badgeSet(u,on,which){
     var name=u.handle||u.username||u.__id;
     var w=(which==='pi')?'pi':'bz';
@@ -764,7 +863,7 @@ th{font-size:10px;letter-spacing:.06em}
     show('panel');
     $('who').textContent='Signed in as '+(u.email||'(no email)')+' · '+u.uid;
     SELF=u;stampSelf(u);
-    load();
+    load();siteSync();
   }
 
   $('go').onclick=function(){
@@ -784,6 +883,68 @@ th{font-size:10px;letter-spacing:.06em}
     location.reload();
   };
   $('reload').onclick=load;
+  /* Site visibility: Public means anyone who opens the site sees it as normal. Private means every
+     visitor sees the maintenance screen instead. The flag is a Firestore document the site can read
+     without signing in, and this page can write it as him. */
+  var sitePrivate=false;
+  function sitePaint(){
+    var pub=$('sitePublic'),prv=$('sitePrivate');
+    if(pub){pub.className='segb'+(sitePrivate?'':' on');pub.setAttribute('aria-pressed',sitePrivate?'false':'true');}
+    if(prv){prv.className='segb priv'+(sitePrivate?' on':'');prv.setAttribute('aria-pressed',sitePrivate?'true':'false');}
+  }
+  function siteNote(t,cls){
+    var n=$('maintNote');if(!n)return;
+    if(t){n.textContent=t;n.className=cls||'small';return;}
+    n.className='small';
+    n.textContent=sitePrivate
+      ?'Private: every visitor sees the maintenance screen until you switch this back to Public.'
+      :'Public: anyone who opens the site sees it as normal.';
+  }
+  async function siteSync(){
+    var pub=$('sitePublic'),prv=$('sitePrivate');
+    if(pub)pub.disabled=true;if(prv)prv.disabled=true;
+    try{
+      var flag=null;
+      try{var fr=await fetch('site.json?cb='+Date.now(),{cache:'no-store'});flag=fr.ok?await fr.json():null;}catch(e){flag=null;}
+      var filePriv=!!(flag&&flag.private===true),fileTs=Number((flag&&flag.ts)||0);
+      if(filePriv){
+        var pd=await db.collection('piLinks').doc('__public').get();
+        var pts=(pd&&pd.exists)?Number((pd.data()||{}).ts||0):0;
+        sitePrivate=!(pts>fileTs);
+      }else{
+        var md=await db.collection('piLinks').doc('__maint').get();
+        sitePrivate=!!(md&&md.exists);
+      }
+      sitePaint();siteNote('');
+    }catch(e){
+      siteNote('Could not read the site state: '+((e&&(e.code||e.message))||'refused'),'err');
+    }
+    if(pub)pub.disabled=false;if(prv)prv.disabled=false;
+  }
+  async function siteSet(wantPrivate){
+    if(wantPrivate===sitePrivate)return;
+    if(wantPrivate&&!confirm('Make the site Private now?\n\nEvery visitor sees the maintenance screen until you switch it back to Public. On your own device, add ?me=1 to the address to keep browsing the site.'))return;
+    if(!wantPrivate&&!confirm('Make the site Public again? Everyone can open it as normal.'))return;
+    var pub=$('sitePublic'),prv=$('sitePrivate');
+    if(pub)pub.disabled=true;if(prv)prv.disabled=true;
+    siteNote('Saving…','small');
+    try{
+      if(wantPrivate){
+        await db.collection('piLinks').doc('__maint').set({uid:ADMIN_UID,piUid:'__maint',piUser:'maintenance',ts:Date.now()});
+        try{await db.collection('piLinks').doc('__public').delete();}catch(e){}
+      }else{
+        await db.collection('piLinks').doc('__public').set({uid:ADMIN_UID,piUid:'__public',piUser:'public',ts:Date.now()});
+        try{await db.collection('piLinks').doc('__maint').delete();}catch(e){}
+      }
+      sitePrivate=wantPrivate;sitePaint();siteNote('');
+      logAction(wantPrivate?'site-private':'site-public',{__id:ADMIN_UID,handle:'femo'});
+    }catch(e){
+      siteNote('Not saved: '+((e&&(e.code||e.message))||'refused')+'. The Firestore rules do not allow this account to write that document.','err');
+    }
+    if(pub)pub.disabled=false;if(prv)prv.disabled=false;
+  }
+  $('sitePublic').onclick=function(){siteSet(false)};
+  $('sitePrivate').onclick=function(){siteSet(true)};
   $('logReload').onclick=loadLog;
   $('edit').onclick=function(){state.edit=!state.edit;this.classList.toggle('on',state.edit);this.textContent=state.edit?'Done':'Edit';renderRows()};
   $('q').oninput=function(){state.filter=this.value;renderRows()};
@@ -816,6 +977,82 @@ th{font-size:10px;letter-spacing:.06em}
     // V555: another account is signed in. Deny, and leave their session exactly as it was.
     deniedOnce=true;show('denied');
   }
+})();
+</script>
+<script>
+/* v820 staging: signed-in count, last-seen column, stale banner. Read-only, no new timers. */
+(function(){
+  function fmt(ms){if(!ms)return '-';var t=Date.now()-ms;
+    if(t<60000)return 'now';if(t<3600000)return Math.round(t/60000)+' min ago';
+    if(t<86400000)return Math.round(t/3600000)+' h ago';
+    var d=new Date(ms);return d.toLocaleDateString(undefined,{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});}
+  function count(){
+    var rows=document.querySelectorAll('#rows tr'),now=Date.now(),d0=new Date();d0.setHours(0,0,0,0);
+    var on=0,today=0,any=0;
+    for(var i=0;i<rows.length;i++){
+      var ls=Number(rows[i].getAttribute('data-ls')||0);
+      if(ls){any++;if(now-ls<=900000)on++;if(ls>=d0.getTime())today++;}
+      var td=rows[i].querySelector('td.lsCell');
+      if(!td){td=document.createElement('td');td.className='lsCell';rows[i].appendChild(td);}
+      td.textContent=ls?fmt(ls):'-';
+    }
+    var el=document.getElementById('bzSignIn');
+    var unk=0;for(var j=0;j<rows.length;j++)if(rows[j].getAttribute('data-unknown')==='1')unk++;
+    if(el){var t='Signed in now: '+on+' (seen in the last 15 minutes) \u00b7 Seen today: '+today+' (since midnight, this device) \u00b7 Members listed: '+rows.length;
+      var named=0;for(var j2=0;j2<rows.length;j2++)if(rows[j2].getAttribute('data-ident'))named++;
+      t+=' \u00b7 Named: '+named+' of '+rows.length;
+      if(unk)t+=' \u00b7 Unidentified: '+unk;
+      if(window.__bzLiveStale)t='LIVE UPDATES STOPPED, the numbers below are the last read. '+t;
+      el.textContent=t;}
+  }
+  /* v821: a listener that stops must be visible in the numbers themselves, not only in the banner. */
+  window.bzStale=function(why){window.__bzLiveStale=1;var b=document.getElementById('bzStale');
+    if(b){b.style.display='block';if(why)try{b.setAttribute('data-why',String(why).slice(0,140));}catch(e){}}
+    try{count();}catch(e){}};
+  window.bzCount=count;
+  function boot(){
+    var r=document.getElementById('bzReload');if(r)r.onclick=function(){location.reload();};
+    var h=document.querySelector('thead tr');
+    if(h&&!h.querySelector('th.lsHead')){var th=document.createElement('th');th.className='lsHead';th.textContent='Last seen';h.appendChild(th);}
+    var tb=document.getElementById('rows');
+    if(tb&&window.MutationObserver)new MutationObserver(count).observe(tb,{childList:true});
+    count();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+<script>
+/* v823: provider per row, and a filter whose counts are taken from the rows the table is showing. */
+(function(){
+  var LAB={all:'All',google:'Google',pi:'Pi',email:'Email',unknown:'Unknown'};
+  function rows(){return [].slice.call(document.querySelectorAll('#rows tr[data-uid]'));}
+  function counts(){var c={all:0,google:0,pi:0,email:0,unknown:0};
+    rows().forEach(function(r){var p=r.getAttribute('data-prov')||'unknown';if(c[p]===undefined)p='unknown';c.all++;c[p]++;});return c;}
+  var cur='all';
+  function build(){
+    var tb=document.getElementById('rows');if(!tb||document.getElementById('bzProv'))return;
+    var host=tb.closest('table')||tb.parentNode;
+    var bar=document.createElement('div');bar.id='bzProv';
+    bar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:#0b0e17;border-bottom:1px solid #1d2540';
+    bar.innerHTML=['all','google','pi','email','unknown'].map(function(k){
+      return '<button type="button" data-k="'+k+'" style="flex:1 1 auto;min-width:62px;padding:10px 8px;border-radius:10px;border:1px solid #2b3560;background:#10141f;color:#fff;font:inherit;font-size:12px;font-weight:bold">'+LAB[k]+' <span data-n="'+k+'">0</span></button>';}).join('');
+    host.parentNode.insertBefore(bar,host);
+    bar.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('button'):null;if(b)apply(b.getAttribute('data-k'));});
+  }
+  function apply(k){
+    cur=k||'all';var c=counts();
+    rows().forEach(function(r){var p=r.getAttribute('data-prov')||'unknown';r.style.display=(cur==='all'||p===cur)?'':'none';});
+    var bs=document.querySelectorAll('#bzProv button');
+    for(var i=0;i<bs.length;i++){var on=bs[i].getAttribute('data-k')===cur;bs[i].style.borderColor=on?'#5fd0c4':'#2b3560';bs[i].style.background=on?'#2a2410':'#10141f';}
+    var ns=document.querySelectorAll('#bzProv [data-n]');
+    for(var j=0;j<ns.length;j++){ns[j].textContent=String(c[ns[j].getAttribute('data-n')]||0);}
+    if(window.bzCount)try{window.bzCount();}catch(e){}
+  }
+  function boot(){build();apply(cur);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  var tb=document.getElementById('rows');
+  if(tb&&window.MutationObserver)new MutationObserver(function(){apply(cur);}).observe(tb,{childList:true});
+  window.bzProv=apply;
 })();
 </script>
 </body>
