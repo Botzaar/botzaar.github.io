@@ -381,7 +381,7 @@ th{font-size:10px;letter-spacing:.06em}
       db.collection('publicProfiles').onSnapshot(function(sn){
         var profs=[];sn.forEach(function(d){var x=d.data()||{};x.__id=d.id;profs.push(x)});
         state.profsErr=false;state.profs=profs;paint();
-      },function(){if(window.bzStale)bzStale();});
+      },function(e){if(window.bzStale)bzStale((e&&(e.code||e.message))||'listener stopped');});
       db.collection('users').onSnapshot(function(sn){
         var emails={},meta={};
         sn.forEach(function(d){var x=d.data()||{};var e=cleanEmail(x.email||(x.data&&x.data['femo-email-v1']));
@@ -391,14 +391,14 @@ th{font-size:10px;letter-spacing:.06em}
         var rows=document.querySelectorAll('#rows tr[data-uid]');
         for(var i=0;i<rows.length;i++)rows[i].setAttribute('data-ls',String(lsOf(rows[i].getAttribute('data-uid'))));
         tickDots();paint();
-      },function(){if(window.bzStale)bzStale();});
+      },function(e){if(window.bzStale)bzStale((e&&(e.code||e.message))||'listener stopped');});
       db.collection('subs').onSnapshot(function(sn){
         var subsMap={},subsByPi={};
         sn.forEach(function(d){var x=d.data()||{};var exp=Number(x.expires||0);
           var rec={amount:Number(x.amount||0),paidAt:Number(x.paidAt||0),expires:exp,plan:String(x.plan||''),piUser:String(x.piUser||''),live:exp>Date.now()};
           subsMap[d.id]=rec;if(x.piUid)subsByPi[String(x.piUid)]=rec;});
         state.subs=subsMap;state.subsByPi=subsByPi;state.subsOk=true;state.subsN=sn.size;paint();
-      },function(){if(window.bzStale)bzStale();});
+      },function(e){if(window.bzStale)bzStale((e&&(e.code||e.message))||'listener stopped');});
     }catch(e){}
   }
   function paint(){
@@ -556,6 +556,9 @@ th{font-size:10px;letter-spacing:.06em}
       tr.dataset.uid=u.__id;
       var h=String(u.handle||u.username||u.name||'')||'(no username)';
       var emRaw=cleanEmail(u.email||(state.emails&&state.emails[u.__id]));
+      /* v821: an account with no username and no email is named as unknown, never left blank. */
+      var unknownId=!(String(u.handle||u.username||u.name||'').replace(/\s+/g,''))&&!emRaw;
+      if(unknownId){h='Unknown identity';tr.setAttribute('data-unknown','1');}
       var _mm=state.meta&&state.meta[u.__id]||{};var _pp=u.piUid||_mm.piUid||'';
       /* v623: a member with no email came in through Pi Network. Show that in the email column instead of a blank. */
       /* v624: a Pi account is recognised by its own markers, not by a missing email. The Pi sign-in mints
@@ -836,9 +839,16 @@ th{font-size:10px;letter-spacing:.06em}
       td.textContent=ls?fmt(ls):'-';
     }
     var el=document.getElementById('bzSignIn');
-    if(el)el.textContent='Signed in now: '+on+' (last 15 min) \u00b7 Seen today: '+today+' \u00b7 Members listed: '+rows.length;
+    var unk=0;for(var j=0;j<rows.length;j++)if(rows[j].getAttribute('data-unknown')==='1')unk++;
+    if(el){var t='Signed in now: '+on+' (seen in the last 15 minutes) \u00b7 Seen today: '+today+' (since midnight, this device) \u00b7 Members listed: '+rows.length;
+      if(unk)t+=' \u00b7 Unknown identity: '+unk;
+      if(window.__bzLiveStale)t='LIVE UPDATES STOPPED, the numbers below are the last read. '+t;
+      el.textContent=t;}
   }
-  window.bzStale=function(){var b=document.getElementById('bzStale');if(b)b.style.display='block';};
+  /* v821: a listener that stops must be visible in the numbers themselves, not only in the banner. */
+  window.bzStale=function(why){window.__bzLiveStale=1;var b=document.getElementById('bzStale');
+    if(b){b.style.display='block';if(why)try{b.setAttribute('data-why',String(why).slice(0,140));}catch(e){}}
+    try{count();}catch(e){}};
   window.bzCount=count;
   function boot(){
     var r=document.getElementById('bzReload');if(r)r.onclick=function(){location.reload();};
