@@ -1275,7 +1275,7 @@ function lab(){if(!gSt2)return;var h=gSt2.innerHTML;
 function fixGo(){var gGo=$('gGo'),gG=$('gGen');if(!gGo||!gG)return;var on=s2.style.display!=='none'&&gG.style.display!=='none';var nx5=$('xNx5');
  if(!on){if(nx5)nx5.style.display='none';return;}
  gGo.style.display='none';
- if(!nx5){nx5=document.createElement('button');nx5.type='button';nx5.id='xNx5';nx5.textContent='Next';nx5.style.cssText='width:100%;margin-top:8px;padding:13px;border-radius:12px;border:0;background:#3ddc84;color:#111;font:inherit;font-size:14px;font-weight:bold';nx5.onclick=function(){try{if(window.__bzShow6)window.__bzShow6();}catch(e){}try{gGo.click();}catch(e){}};gGo.parentNode.appendChild(nx5);}
+ if(!nx5){nx5=document.createElement('button');nx5.type='button';nx5.id='xNx5';nx5.textContent='Next';nx5.style.cssText='width:100%;margin-top:8px;padding:13px;border-radius:12px;border:0;background:#3ddc84;color:#111;font:inherit;font-size:14px;font-weight:bold';nx5.onclick=function(){try{localStorage.setItem('femo-step4-v1','1');}catch(e){}try{if(window.__bzShow6)window.__bzShow6();}catch(e){}try{gGo.click();}catch(e){}};gGo.parentNode.appendChild(nx5);}
  nx5.style.display='';if(nx5.parentNode.lastChild!==nx5)nx5.parentNode.appendChild(nx5);}
 
 /* v424: right after an email signup the app has not registered the signed-in user yet, so the key button returns without doing anything. Reload once, and never silently. */
