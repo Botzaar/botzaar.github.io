@@ -5036,7 +5036,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var card=document.createElement('div');
   card.style.cssText='width:100%;max-width:360px;background:#121828;border:1px solid #2b3560;border-radius:18px;padding:18px;color:#e8eefc';
   var html='<div style="font-size:17px;font-weight:800;margin-bottom:8px">Delete your account?</div>'
-   +'<div style="font-size:12.5px;line-height:1.6;color:#c7d2ee">This deletes your Botzaar account and its data: your profile, your projects, your posts and your followers, on the server, not only on this phone. It cannot be undone.</div>';
+   +'<div style="font-size:11.5px;line-height:1.55;color:#8fa0c8;margin-bottom:8px">You confirm it is you first, with your password or your Google account. Nothing is deleted until you do.</div>'
+   +'<div style="font-size:12.5px;line-height:1.6;color:#c7d2ee">This deletes your Botzaar account on the server, not only on this phone: your public profile, your @username, your posts and public projects with the comments on them, your followers and follow requests, your friend requests, your notifications, your connection key and the events it sent, and your saved office. It cannot be undone.</div>'
+   +'<div style="font-size:11.5px;line-height:1.55;color:#8fa0c8;margin-top:8px">Three things the app is not allowed to reach, so they stay: the reports you sent (only the Firebase console can read them), your Pi subscription record (the Pi server writes it), and comments or likes you left on other members\' posts and projects.</div>';
   if(uname){
    html+='<div style="font-size:12.5px;color:#c7d2ee;margin:14px 0 6px">Type your username <b dir="ltr">@'+uname.replace(/[<>&"]/g,'')+'</b> to confirm.</div>'
     +'<input id="bzDelUn" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Your username" style="width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">';
@@ -5061,34 +5063,282 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    if(!uname){msg.textContent='Sign in again, then delete from Settings.';return;}
    if(!matches()){msg.style.color='#ff9a9a';msg.textContent='That is not your username, so nothing was deleted. Type @'+uname+' exactly.';return;}
    var A=FBref.A,F=FBref.F,db=FBref.db;
-   go.disabled=true;msg.style.color='#c7d2ee';msg.textContent='Deleting...';busy=true;
-   var piUid='';try{piUid=String((window.__bzPiLast&&window.__bzPiLast.uid)||'');}catch(e){}
-   var fails=0;function t(p){return p.catch(function(){fails++;});}
-   var jobs=[t(F.deleteDoc(F.doc(db,'publicProfiles',u.uid))),t(F.deleteDoc(F.doc(db,'users',u.uid))),t(F.deleteDoc(F.doc(db,'acct',u.uid)))];
-   if(piUid)jobs.push(t(F.deleteDoc(F.doc(db,'piLinks',piUid))));
-   Promise.all(jobs).then(function(){
-    return Promise.all([
-     F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',u.uid),F.limit(100))).catch(function(){return null;}),
-     F.getDocs(F.query(F.collection(db,'posts'),F.where('uid','==',u.uid),F.limit(100))).catch(function(){return null;})
-    ]);
-   }).then(function(rs){var d=[];rs.forEach(function(sn){if(!sn)return;sn.forEach(function(x){d.push(t(F.deleteDoc(x.ref)));});});return Promise.all(d);}).then(function(){
-    return FBref.A.deleteUser(u).then(function(){return fails;});
-   }).then(function(fails2){
-    try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e){}
-    try{var CK=window.__bz.clk();CK.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
-    try{localStorage.removeItem('bz-onboard-done');}catch(e){}
-    msg.style.color='#7ee2a8';msg.textContent=fails2?'Account deleted. '+fails2+' item(s) could not be removed.':'Account deleted.';
-    setTimeout(function(){try{(window.__bzReload||function(){try{location.reload();}catch(e){}})('acctdel',4);}catch(e){}},900);
+   go.disabled=true;msg.style.color='#c7d2ee';msg.textContent='Checking it is you...';busy=true;
+   /* v827: one shared delete, the same one the Privacy page uses, so the two buttons cannot disagree.
+      It asks for the password (or the Google popup) before a single document is deleted. */
+   if(!window.__bzDeleteAccount){busy=false;go.disabled=false;msg.style.color='#ff9a9a';msg.textContent='Delete is not ready yet. Reload the page and try again.';return;}
+   window.__bzDeleteAccount(function(t){msg.textContent=t+'...';}).then(function(R){
+    /* v827: a cancelled or refused confirmation must leave this phone exactly as it was. */
+    var did=!!(R.authDeleted||(R.removed&&Object.keys(R.removed).length));
+    if(did){
+     try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e){}
+     try{var CK=window.__bz.clk();CK.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+     try{localStorage.removeItem('bz-onboard-done');}catch(e){}
+    }else{busy=false;go.disabled=false;}
+    msg.style.color=R.ok?'#7ee2a8':'#ff9a9a';msg.textContent=window.__bzDeleteSummary(R);
+    if(did)setTimeout(function(){try{(window.__bzReload||function(){try{location.reload();}catch(e){}})('acctdel',4);}catch(e){}},R.authDeleted?1600:5000);
    }).catch(function(e){
     busy=false;go.disabled=false;msg.style.color='#ff9a9a';
-    var c=(e&&e.code)||'';
-    if(/requires-recent-login/.test(c))msg.textContent='This sign-in is too old to delete. Sign out, sign in again, then delete from Settings.';
-    else msg.textContent='Nothing was deleted. '+(c?('('+c+')'):'Try again.');
+    msg.textContent='Could not delete: '+((e&&e.code)||'error')+'. Nothing after that point was changed.';
    });
   };
  }
  var n=0,tm=bzPark(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(tm);window.__bz.fb().then(function(x){FBref=x;mount();}).catch(function(){});}else if(n>80)clearInterval(tm);},300);
  bzPark(function(){try{if(!document.hidden)mount();}catch(e){}},1200);
+}catch(e){}})();
+
+/* v826: ONE account delete, used by both delete buttons (Settings and the Privacy page). It removes every
+   record this member owns in every collection the app writes, every page of it rather than the first page,
+   then the sign-in account. It returns a plain report so each page can say exactly what happened instead of
+   promising everything. Nothing here runs until the member confirms in their own UI. */
+(function(){try{
+ var Z=window.__bz;if(!Z||!Z.fb)return;
+ function sha(u){
+  try{var e=u&&u.email;if(!e||/\.invalid$/i.test(String(e))||!window.crypto||!crypto.subtle)return Promise.resolve('');
+   return crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(e).toLowerCase().trim())).then(function(b){
+    return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');
+   }).catch(function(){return '';});
+  }catch(e){return Promise.resolve('');}
+ }
+ window.__bzDeleteAccount=function(onStep){
+  var say=function(t){try{if(onStep)onStep(String(t||''));}catch(e){}};
+  var R={removed:{},failed:[],skipped:[],authDeleted:false,ok:false,err:'',uid:''};
+  function note(c,n){if(n>0)R.removed[c]=(R.removed[c]||0)+n;}
+  function fail(w,e){R.failed.push({what:w,code:String((e&&(e.code||e.message))||e||'error').slice(0,90)});}
+  function skip(w,why){R.skipped.push({what:w,why:why});}
+  return Z.fb().then(function(FB){
+   var F=FB.F,db=FB.db,A=FB.A,u=A.auth&&A.auth.currentUser;
+   if(!u){R.err='not-signed-in';return R;}
+   var me=u.uid;R.uid=me;
+   function del(ref){return F.deleteDoc(ref);}
+   function docExists(path){return F.getDoc(F.doc(db,path)).then(function(s){return !!(s&&s.exists&&s.exists());},function(){return false;});}
+   function delDoc(path,label){
+    return docExists(path).then(function(has){
+     if(!has)return 0;
+     return del(F.doc(db,path)).then(function(){return 1;},function(e){fail(label,e);return 0;});
+    });
+   }
+   /* one collection, filtered to this member, every page, stopping when a pass removes nothing */
+   function purge(col,field,label){
+    var total=0;
+    function pass(){
+     return F.getDocs(F.query(F.collection(db,col),F.where(field,'==',me),F.limit(200))).then(function(sn){
+      if(!sn||!sn.size)return total;
+      var done=0;
+      return Promise.all(sn.docs.map(function(d){return del(d.ref).then(function(){done++;},function(e){fail(label,e);});})).then(function(){
+       total+=done;if(!done)return total;return pass();
+      });
+     },function(e){fail(label,e);return total;});
+    }
+    return pass().then(function(n){note(label,n);return n;});
+   }
+   /* everything under one of the member's own posts or projects: the comments on it, the likes on those
+      comments, and the member's own like and share. Other members' likes are theirs, so they are counted
+      and left, not deleted. */
+   function clearSub(path,label){
+    var st={mine:0,left:0};
+    return F.getDocs(F.collection(db,path,'comments')).catch(function(e){fail(label+' comments',e);return null;}).then(function(sn){
+     var jobs=(sn?sn.docs:[]).map(function(c){
+      return F.getDocs(F.collection(db,path+'/comments/'+c.id,'likes')).catch(function(){return {docs:[]};}).then(function(ls){
+       return Promise.all(ls.docs.map(function(l){
+        if(l.id!==me){st.left++;return null;}
+        return del(l.ref).then(function(){st.mine++;},function(e){fail(label+' comment likes',e);});
+       }));
+      }).then(function(){return del(c.ref).then(function(){st.mine++;},function(e){fail(label+' comments',e);});});
+     });
+     return Promise.all(jobs);
+    }).then(function(){
+     return Promise.all(['likes','shares'].map(function(nm){
+      return F.getDocs(F.collection(db,path,nm)).catch(function(){return {docs:[]};}).then(function(sn){
+       return Promise.all(sn.docs.map(function(d){
+        if(d.id!==me){st.left++;return null;}
+        return del(d.ref).then(function(){st.mine++;},function(e){fail(label+' '+nm,e);});
+       }));
+      });
+     }));
+    }).then(function(){return st;});
+   }
+   function purgeOwn(col,label){
+    var total=0,left=0;
+    function pass(){
+     return F.getDocs(F.query(F.collection(db,col),F.where('uid','==',me),F.limit(100))).then(function(sn){
+      if(!sn||!sn.size)return total;
+      var done=0;
+      return Promise.all(sn.docs.map(function(d){
+       return clearSub(col+'/'+d.id,label).then(function(st){
+        left+=st.left;
+        return del(d.ref).then(function(){done++;},function(e){fail(label,e);});
+       });
+      })).then(function(){total+=done;if(!done)return total;return pass();});
+     },function(e){fail(label,e);return total;});
+    }
+    return pass().then(function(n){
+     note(label,n);
+     return n;
+    });
+   }
+   /* v827: the two ways this app signs in are a password and Google. Either one is asked to prove it is the
+      member before a single document is deleted. */
+   var prov=(u.providerData||[]).map(function(p){return p&&p.providerId;});
+   function askPw(){
+    return new Promise(function(res,rej){
+     var o=document.createElement('div');
+     o.style.cssText='position:fixed;inset:0;z-index:100030;background:rgba(4,7,14,.72);display:flex;align-items:center;justify-content:center;padding:18px';
+     o.innerHTML='<div style="background:#10141f;border:1px solid #2c3656;border-radius:14px;padding:16px;max-width:340px;width:100%;color:#cfe;font-size:13px;line-height:1.5"><div>Enter your current password to confirm it is you. Nothing is deleted until you do.</div><input id="bzRaPw" type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;margin:10px 0;padding:8px;border-radius:8px;border:1px solid #2c3656;background:#0b0f19;color:#fff"><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="bzRaNo">Cancel</button><button type="button" id="bzRaOk">Confirm</button></div></div>';
+     document.body.appendChild(o);
+     var i=o.querySelector('#bzRaPw');try{i.focus();}catch(e){}
+     o.querySelector('#bzRaNo').onclick=function(){try{o.remove();}catch(e){}rej({code:'cancelled'});};
+     o.querySelector('#bzRaOk').onclick=function(){var v=i.value;try{o.remove();}catch(e){}if(!v){rej({code:'empty-password'});return;}res(v);};
+    });
+   }
+   function reAuth(){
+    if(prov.indexOf('password')>=0){
+     if(!u.email)return Promise.reject({code:'no-email'});
+     return askPw().then(function(pw){return A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,pw));});
+    }
+    if(prov.indexOf('google.com')>=0){
+     var pr=new A.GoogleAuthProvider();try{pr.setCustomParameters({prompt:'select_account'});}catch(e){}
+     var call=null;try{call=A.reauthenticateWithPopup?A.reauthenticateWithPopup(u,pr):(u.reauthenticateWithPopup?u.reauthenticateWithPopup(pr):null);}catch(e){}
+     return call||Promise.reject({code:'reauth-unavailable'});
+    }
+    return Promise.reject({code:'unsupported-provider'});
+   }
+   var handle='',piUid='',tok='',lc='';
+   var go=function(){
+   say('Reading your account');
+   return F.getDoc(F.doc(db,'publicProfiles',me)).catch(function(){return null;}).then(function(pp){
+    var x=(pp&&pp.exists&&pp.exists())?(pp.data()||{}):{};
+    if(x.handle)handle=String(x.handle);
+    if(x.piUid)piUid=String(x.piUid);
+    return F.getDoc(F.doc(db,'users',me)).catch(function(){return null;});
+   }).then(function(us){
+    var y=(us&&us.exists&&us.exists())?(us.data()||{}):{};
+    if(!handle&&y.handle)handle=String(y.handle);
+    if(!piUid&&y.piUid)piUid=String(y.piUid);
+    if(y.linkCode)lc=String(y.linkCode);
+    try{if(!handle)handle=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e){}
+    handle=String(handle||'').replace(/^@/,'').trim().toLowerCase();
+    if(!piUid){try{piUid=String((window.__bzPiLast&&window.__bzPiLast.uid)||'');}catch(e){}}
+    return F.getDocs(F.query(F.collection(db,'inbox'),F.where('uid','==',me),F.limit(5))).catch(function(e){fail('connection key lookup',e);return null;});
+   }).then(function(sn){
+    try{if(sn&&sn.docs&&sn.docs.length)tok=sn.docs[0].id;}catch(e){}
+    if(!tok){try{tok=String(window.__bzTok||'');}catch(e){}}
+    say('Deleting your posts and projects');
+    return purgeOwn('posts','posts');
+   }).then(function(){
+    return purgeOwn('publicProjects','public projects');
+   }).then(function(){
+    say('Deleting followers, requests and notifications');
+    return purge('follows','follower','follows');
+   }).then(function(){
+    return purge('follows','followee','follows where you are followed');
+   }).then(function(){
+    return purge('friendReqs','from','friend requests you sent');
+   }).then(function(){
+    return purge('friendReqs','to','friend requests you received');
+   }).then(function(){
+    return purge('notes','to','notifications to you');
+   }).then(function(){
+    return F.getDocs(F.query(F.collection(db,'notes'),F.where('from','==',me),F.limit(200))).then(function(sn){
+     return Promise.all(sn.docs.map(function(d){return del(d.ref).catch(function(){});})).then(function(){note('notifications you caused',sn.size);});
+    }).catch(function(){skip('notifications you caused in other members\' inboxes','the rules only let the receiver read them');});
+   }).then(function(){
+    return F.getDocs(F.query(F.collection(db,'blocks'),F.where('by','==',me),F.limit(200))).then(function(sn){
+     return Promise.all(sn.docs.map(function(d){return del(d.ref).catch(function(e){fail('members you blocked',e);});})).then(function(){note('members you blocked',sn.size);});
+    }).catch(function(){skip('members you blocked','a block is read by its document id, so the app cannot list yours');});
+   }).then(function(){
+    say('Deleting your profile, username and keys');
+    return delDoc('publicProfiles/'+me,'public profile');
+   }).then(function(n){
+    note('public profile',n);
+    if(!handle){skip('your @username','it could not be read on this device');return 0;}
+    return F.getDoc(F.doc(db,'handles',handle)).catch(function(){return null;}).then(function(s){
+     if(!s||!s.exists||!s.exists())return 0;
+     var own=String((s.data()||{}).uid||'');
+     if(own&&own!==me){skip('your @username','that name now belongs to another account');return 0;}
+     return del(F.doc(db,'handles',handle)).then(function(){return 1;},function(e){fail('your @username',e);return 0;});
+    });
+   }).then(function(n){
+    note('username',n);
+    return delDoc('users/'+me,'account record');
+   }).then(function(n){
+    note('account record',n);
+    return delDoc('acct/'+me,'account data');
+   }).then(function(n){
+    note('account data',n);
+    if(!piUid)return 0;
+    return delDoc('piLinks/'+piUid,'Pi link');
+   }).then(function(n){
+    note('Pi link',n);
+    return sha(u).then(function(h){
+     if(!h)return 0;
+     return delDoc('emailLookup/'+h,'email lookup');
+    });
+   }).then(function(n){
+    note('email lookup',n);
+    /* the linking code this member created for the Pi sign-in lives at linkCodes/<code>; the users record keeps
+       its value, so it can be reached even though the collection cannot be listed. */
+    var extra=[];
+    if(lc)extra.push(F.getDoc(F.doc(db,'linkCodes',lc)).catch(function(){return null;}).then(function(sn){
+     if(!sn||!sn.exists||!sn.exists())return 0;
+     if(String((sn.data()||{}).googleUid||'')!==me){skip('your linking code','that code belongs to another account now');return 0;}
+     return del(F.doc(db,'linkCodes',lc)).then(function(){return 1;},function(e){fail('your linking code',e);return 0;});
+    }).then(function(n2){note('linking code',n2);}));
+    extra.push(delDoc('profileCounts/'+me,'profile counts').then(function(n2){note('profile counts',n2);}));
+    return Promise.all(extra).then(function(){
+    if(!tok){skip('your connection key and its events','no key was found for this account');return 0;}
+    return F.getDocs(F.collection(db,'inbox',tok,'events')).then(function(sn){
+     return Promise.all(sn.docs.map(function(d){return del(d.ref).catch(function(e){fail('key events',e);});})).then(function(){note('key events',sn.size);});
+    }).catch(function(e){fail('key events',e);}).then(function(){
+     return delDoc('inbox/'+tok,'connection key');
+    }).then(function(n){
+     note('connection key',n);
+     return delDoc('agents/'+tok,'agent link');
+    }).then(function(n){note('agent link',n);});
+    });
+   }).then(function(){
+    say('Deleting your sign-in account');
+    return A.deleteUser(u).then(function(){R.authDeleted=true;},function(e){
+     var c=String((e&&e.code)||'');
+     R.err=/requires-recent-login/.test(c)?'requires-recent-login':(c||'auth-delete-failed');
+     fail('sign-in account',e);
+    });
+   }).then(function(){
+    skip('reports you sent','only the Firebase console can read or delete them');
+    skip('your Pi subscription record','the Pi server writes it, not the app');
+    skip('comments and likes you left on other members\' posts and projects','the rules do not let the app list them from your side');
+    R.ok=(R.failed.length===0&&R.authDeleted);
+    return R;
+   });
+   };
+   /* v827: prove it is the member BEFORE the first delete, so a borrowed or unattended session cannot wipe an
+      account, and a refused sign-in leaves every record exactly as it was. */
+   say('Checking it is you');
+   return reAuth().then(function(){return go();},function(e){
+    var c=String((e&&(e.code||e.message))||e||'error');
+    R.reauthCode=c;
+    R.err=(/cancel/i.test(c)||/popup-closed/i.test(c))?'reauth-cancelled':'reauth-failed';
+    return R;
+   });
+  }).catch(function(e){R.err=String((e&&(e.code||e.message))||e||'error');fail('delete',e);return R;});
+ };
+ /* One plain sentence both pages print, built from what actually happened. */
+ window.__bzDeleteSummary=function(R){
+  R=R||{removed:{},failed:[],skipped:[]};
+  if(R.err==='reauth-cancelled')return 'Nothing was deleted: you cancelled the check that it is you.';
+  if(R.err==='reauth-failed')return 'Nothing was deleted: it could not be confirmed that it is you ('+(R.reauthCode||'error')+'). Sign in again and try once more.';
+  var parts=[];
+  Object.keys(R.removed||{}).forEach(function(k){if(R.removed[k]>0)parts.push(k+' '+R.removed[k]);});
+  var s='Deleted: '+(parts.length?parts.join(', '):'nothing was found to delete')+'.';
+  if(R.authDeleted)s+=' Your sign-in account is deleted.';
+  else if(R.err==='requires-recent-login')s+=' Your sign-in account was not deleted: this sign-in is too old. Sign in again and delete once more.';
+  else if(R.err==='not-signed-in')s+=' You were not signed in, so nothing was deleted.';
+  else if(R.err)s+=' Your sign-in account was not deleted ('+R.err+').';
+  var ref=(R.failed||[]).filter(function(f){return f.what!=='sign-in account';});
+  if(ref.length)s+=' '+ref.length+' item(s) the server refused: '+ref.slice(0,4).map(function(f){return f.what+(f.code?' ('+f.code+')':'');}).join(', ')+(ref.length>4?', and more':'')+'.';
+  if(R.skipped&&R.skipped.length)s+=' Left in place, because the app cannot reach it: '+R.skipped.map(function(f){return f.what+' - '+f.why;}).join('; ')+'.';
+  return s;
+ };
 }catch(e){}})();
 
 /* v657: one owner for the Pi coin. The decision is data: the viewer's own row follows the viewer's link
