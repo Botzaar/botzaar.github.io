@@ -1712,12 +1712,19 @@ if(!bzDashVis())return;
 /* v709: nothing that looks like a dead or contradictory office. Until the first live snapshot has arrived
    (and the office layout is loaded), the counters read "Connecting" instead of zeros and stand-by rows. */
 var _FEED=!!(isConn()&&LIVE.ok);var _CONN=!_FEED;var _PEND=!!(isConn()||(cUser&&!apiChecked));
-var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}).filter(function(o){return bzVisible(String(o.id).slice(2));});
+/* v835: the staff list comes from the roster the member actually has (name map, order, bot map, and every bot that has ever sent an event), not from placed office objects. A missing object can no longer empty the panel; it only costs the row its desk and figure. */
+var _rn={},_ro=[];function _ra(n){n=String(n||'').trim();if(!n)return;var k=n.toLowerCase();if(_rn[k])return;_rn[k]=1;_ro.push(k);}
+try{Object.keys(EMPN||{}).forEach(_ra);}catch(e){}
+try{(EMPO||[]).forEach(_ra);}catch(e){}
+try{var _bm=JSON.parse(localStorage.getItem('femo-botmap')||'{}')||{};Object.keys(_bm).forEach(function(k){_ra(_bm[k]);});}catch(e){}
+try{(LIVE.ev||[]).forEach(function(x){if(x&&x.bot)_ra(x.bot);});}catch(e){}
+var _real={};try{objs.forEach(function(o){if(o&&String(o.id).indexOf('a_')===0)_real[String(o.id).slice(2).toLowerCase()]=o;});}catch(e){}
+var ags=_ro.filter(function(n){return bzVisible(n);}).map(function(n){return _real[n]||{id:'a_'+n,synth:1};});
 if(!ags.length&&isConn())_CONN=true;var rest=ags.filter(function(o){return o.id!=='a_femo';});rest.sort(function(a,b){var x=EMPO.indexOf(a.id.slice(2)),y=EMPO.indexOf(b.id.slice(2));if(x<0)x=999;if(y<0)y=999;return x-y;});ags=ags.filter(function(o){return o.id==='a_femo';}).concat(rest);
 var ST=stAg(),inp='',inO='',wt='',wt3='',dn='',chips='',nR=0,nW=0;
 ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});
 var f=empInfo[nm]||{},j=ST[nm]||{},N=dispN(nm);
-var _hasL=Object.prototype.hasOwnProperty.call(LIVE.a,nm);var stt=_hasL?agKind(nm,a,j):'nodata';
+var _hasL=Object.prototype.hasOwnProperty.call(LIVE.a,nm);var stt=_hasL?agKind(nm,a,j):'nodata';if(o.synth&&stt==='nodesk')stt='nodata';
 var OLDX=j.ts&&Date.now()-j.ts>3*3600000;if(OLDX){j={status:j.status,stale:false};}if(nm==='femo'&&stt==='sleep')stt='rest';var task=stt==='nodesk'?'No desk. Add a desk for this bot':!_FEED?'Waiting for your office':(isLive()?'':f.detail||f.status)||j.task||(stt==='sleep'?'Recharging':stt==='rest'?(nm==='femo'?'Waiting for tasks':'On a break'):(nm==='femo'?'Waiting for tasks':'Working at the desk'));
 chips+='<div class="chp'+(nm===String(window.__bzFocus||'')?' on':'')+'" data-n="'+nm+'"><i style="background:'+(stt==='nodata'?'#8fa0c8':({working:'#3ddc84',rest:'#3ddc84',waiting:'#5fd0c4',nodesk:'#5fd0c4',standby:'#ffd166',sleep:(j.stale?'#9aa3b8':'#ff4d4d')}[stt]||'#3ddc84'))+'"></i>'+N+'</div>';
 if(stt==='working'){nR++;var pr=(typeof j.progress==='number')?j.progress:null;inp+=empRow(nm,stt)+'<div class="t1"><span class="who">'+N+'</span>'+(pr!==null?'<span class="pct">'+Math.round(pr*100)+'%</span>':'<span class="pct" style="color:#3ddc84">working</span>')+'</div><div class="t2">'+dEsc(task)+tmTag(j)+'</div>'+(pr!==null?'<div class="bar"><i style="width:'+Math.round(pr*100)+'%"></i></div>':'')+'</div>';}
