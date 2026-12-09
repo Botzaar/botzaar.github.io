@@ -272,7 +272,7 @@ pp.appendChild(set);
 [].slice.call(pp.querySelectorAll('.box .sec')).forEach(function(s){var h=s.querySelector('h3'),t=h?h.textContent.replace(/\s+/g,' ').trim():'';if(/^(HOME MAP|INSTINCT API|ACCOUNT)/.test(t)||(!h&&s.style.display==='none'))set.appendChild(s);});
 ['ver','verdbg'].forEach(function(id){var e=$(id);if(e)set.appendChild(e);});
 var ham=document.createElement('button');ham.id='xHam';ham.setAttribute('aria-label','Settings');ham.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';pp.appendChild(ham);
-ham.onclick=function(){set.style.display='block';set.scrollTop=0;};$('xSetX').onclick=function(){set.style.display='none';};
+ham.onclick=function(){set.style.display='block';set.scrollTop=0;window.__bzSetFrozen=1;};$('xSetX').onclick=function(){set.style.display='none';window.__bzSetFrozen=0;};
 /* members placeholder */
 var mem=document.createElement('div');mem.id='xMem';
 mem.innerHTML='<div dir="ltr" style="text-align:center"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div><div style="font-size:12px;color:#8fa0c8;margin:6px 0 4px">Members</div><div class="card"><b style="color:#fff">Coming later</b><br>Finding other Botzaar members, following them and messaging need a server that Botzaar does not have yet. Nothing is shown here until that exists, so no names or numbers are made up.</div>';
@@ -742,7 +742,7 @@ if(set){var sec=document.createElement('div');sec.className='sec';sec.id='xPub';
   pt.innerHTML=(u?'':'Sign in first. ')+'When this is on, members can find you by <b dir="ltr">'+esc(handle()||'username')+'</b>. When this is on they also see your nickname and short bio. Your email and age are never shared.';}
  var sec2=document.createElement('div');sec2.className='sec';sec2.id='xPubP';sec2.innerHTML='<h3>SHOW MY PHOTO IN SEARCH</h3><div class="st" id="xPhT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xPubB" class="xpb" style=""></button>';sec.parentNode.insertBefore(sec2,sec.nextSibling);var pb2=sec2.querySelector('button');pb2.id='xPhB';var pht=$('xPhT');
  function paintPh(){var hid=rd(PVK,'')==='0',has=/^data:image\//.test(rd(PHK,''));pb2.className=hid?'':'on';pb2.textContent=hid?'Photo hidden (tap to show)':'Photo shown (tap to hide)';pht.innerHTML='Members who search for you see your <b>profile photo</b>'+(has?'':' (you have not added one, so they see your boss avatar)')+'. Hide it to show only your boss avatar. It is saved as a small 112 pixel copy. Turning it off removes it from search within a few seconds.';}
- pb2.onclick=function(){if(!user()||!handle())return;wr(PVK,rd(PVK,'')==='0'?'':'0');paintPh();if(!pubBusy)publish();};setInterval(function(){if(set.style.display==='block')paintPh();},2000);paintPh();
+ pb2.onclick=function(){if(!user()||!handle())return;wr(PVK,rd(PVK,'')==='0'?'':'0');paintPh();if(!pubBusy)publish();};setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen)paintPh();},2000);paintPh();
  var sec3=document.createElement('div');sec3.className='sec';sec3.id='xPubD';sec3.innerHTML='<h3>DELETE MY PUBLIC DATA</h3><div class="st" id="xDelT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xDelB" style="width:100%;padding:12px;border-radius:12px;border:1px solid #6b2b35;background:#2a1218;color:#ffb3bd;font:inherit;font-size:14px;font-weight:bold;margin-top:10px"></button><div id="xDelM" style="font-size:12px;margin-top:8px"></div>';sec2.parentNode.insertBefore(sec3,sec2.nextSibling);
 var EK='femo-emailfind-v1';
  var sec4=document.createElement('div');sec4.className='sec';sec4.id='xEmF';sec4.innerHTML='<h3>FIND ME BY EMAIL</h3><div class="st" id="xEmT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xEmB" class="xpb"></button><div id="xEmM" style="font-size:12px;margin-top:8px;color:#c9d3ee"></div>';sec2.parentNode.insertBefore(sec4,sec2.nextSibling);
@@ -753,7 +753,7 @@ var EK='femo-emailfind-v1';
   if(!on&&!u.emailVerified&&!/\.invalid$/i.test(String(u.email||''))){emM.style.color='#ff9c9c';emM.textContent='Verify your email first.';return;}
   emB.disabled=true;emM.style.color='#c9d3ee';emM.textContent='Saving...';
   emHash().then(function(hs){if(!hs)throw new Error('x');return Z.fb().then(function(FB){var F=FB.F,db=FB.db,ref=F.doc(db,'emailLookup',hs);return on?F.deleteDoc(ref):F.setDoc(ref,{uid:u.uid,handle:h});});}).then(function(){wr(EK,on?'':'1');emM.style.color='#7ee2a8';emM.textContent=on?'Off. People can no longer find you by email.':'On. People who type your full email can find you.';paintEm();}).catch(function(){emB.disabled=false;emM.style.color='#ff9c9c';emM.textContent='Not saved. The server did not allow it yet (it needs the new Firestore rules).';});};
- setInterval(function(){if(set.style.display==='block'&&emM.textContent.indexOf('Saving')<0)paintEm();},2000);paintEm();
+ setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen&&emM.textContent.indexOf('Saving')<0)paintEm();},2000);paintEm();
   var dt=$('xDelT'),dbn=$('xDelB'),dm=$('xDelM');
  function paintDel(){var hid=rd(OUTK,'')==='1';dt.textContent=hid?'You are hidden from Members and your public data was removed. Tap below to appear again.':'Removes you from Members search and deletes your public profile, public projects and friend requests from the server. Your @username stays yours. Likes and comments you wrote on other projects stay until you delete them in each project.';dbn.textContent=hid?'Show me in Members again':'Remove me from Members and delete my public data';}
  dbn.onclick=function(){var u=user();if(!u||!Z.fb){dm.textContent='Sign in first.';return;}
@@ -765,12 +765,12 @@ var EK='femo-emailfind-v1';
   Z.fb().then(function(FB){var F=FB.F,db=FB.db;
    return emHash().then(function(hs){if(rd(EK,'')==='1'&&hs){wr(EK,'');return t(F.deleteDoc(F.doc(db,'emailLookup',hs)));}}).then(function(){return t(F.deleteDoc(F.doc(db,'publicProfiles',u.uid)));}).then(function(){return Promise.all([F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',u.uid),F.limit(50))),F.getDocs(F.query(F.collection(db,'friendReqs'),F.where('from','==',u.uid))),F.getDocs(F.query(F.collection(db,'friendReqs'),F.where('to','==',u.uid)))]);}).then(function(r){var jobs=[];r.forEach(function(sn){sn.forEach(function(d){jobs.push(t(F.deleteDoc(d.ref)));});});return Promise.all(jobs);});
   }).then(function(){dbn.disabled=false;dm.style.color=fails?'#ff9c9c':'#7ee2a8';dm.textContent=fails?'Hidden, but some items could not be deleted (the server blocked them). Nothing new will be published.':'Done. You are hidden and your public data was deleted.';paintDel();}).catch(function(){dbn.disabled=false;dm.style.color='#ff9c9c';dm.textContent='Could not reach the server. You are hidden on this phone and nothing new will be published. Try the delete again later.';paintDel();});});};
- setInterval(function(){if(set.style.display==='block'&&!dbn.disabled)paintDel();},2000);paintDel();
+ setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen&&!dbn.disabled)paintDel();},2000);paintDel();
  pb.onclick=function(){var u=user();if(!u||!Z.fb||!handle())return;var on=pubOn();pb.disabled=true;var want=!on;wr(OK2,want?'1':'0');pubRec=want;
   /* v705: write the choice straight to the account record, so it holds after a refresh and on another device. */
   try{Z.fb().then(function(FB){return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',u.uid),{pub:want?1:0},{merge:true});}).catch(function(){});}catch(e){}
   publish(function(ok){pb.disabled=false;if(!ok){wr(OK2,on?'1':'0');pt.innerHTML='<span style="color:#ff8c8c">Not saved. The server does not allow it yet (it needs the Firestore rules). Nothing was published.</span>';return;}paintPub();});};
- setInterval(function(){if(set.style.display==='block'&&pt.textContent.indexOf('Not saved')<0)paintPub();},2000);paintPub();
+ setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen&&pt.textContent.indexOf('Not saved')<0)paintPub();},2000);paintPub();
  /* v817: the public record is read when Settings opens and after a save, not every five seconds. */
  try{loadPub(function(){try{paintPub();}catch(e){}});}catch(e){}
 }
@@ -1624,7 +1624,7 @@ function go(){
  var ah=ac.querySelector('h3');if(ah)ah.style.display='none';
 }
 function tagIa(){var rc=$('iaRecv');if(!rc)return;var ds=rc.querySelectorAll('div');for(var i=0;i<ds.length;i++){if(ds[i].textContent.indexOf('This shows only')===0&&!ds[i].classList.contains('iaD'))ds[i].classList.add('iaD');}}
-go();tagIa();setInterval(function(){if(document.hidden)return;var sb=document.getElementById('xSet');if(!sb||sb.style.display!=='block')return;go();tagIa();},4000);
+go();tagIa();setInterval(function(){if(document.hidden)return;var sb=document.getElementById('xSet');if(!sb||sb.style.display!=='block')return;go();if(window.__bzSetFrozen)return;tagIa();},4000);
 })();
 /* Timeline (option A on black, live data) */
 (function(){
@@ -2578,7 +2578,8 @@ document.addEventListener('click',function(e){
 },true);
 /* v68: the save icon must NOT persist the language before the settings save runs, or the language step sees no change and never applies. */
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('#xLgG button[data-l]'):null;if(!b)return;cur=b.getAttribute('data-l');dirty=(cur!==savedLang());paintGrid();/* v68: tapping a language previews it at once; the check icon commits it. */try{if(window.__bzApplyLang)window.__bzApplyLang(cur);}catch(x){}setTimeout(paintGrid,30);},true);
-setInterval(function(){if(document.hidden)return;bar();paintGrid();var _sv=document.getElementById('xSetSave'),_st=document.getElementById('xSet');if(_sv&&_st){var _open=false;try{_open=getComputedStyle(_st).display!=='none';}catch(e){}if(!_open)_sv.className='';}},900);
+/* v822: while the Settings panel is open nothing repaints it under his finger: no style writes, no grid re-insertion. */
+setInterval(function(){if(document.hidden)return;var _xo=document.getElementById('xSet');if(_xo&&_xo.style.display==='block')return;bar();paintGrid();var _sv=document.getElementById('xSetSave'),_st=document.getElementById('xSet');if(_sv&&_st){var _open=false;try{_open=getComputedStyle(_st).display!=='none';}catch(e){}if(!_open)_sv.className='';}},900);
 setTimeout(function(){bar();paintGrid();},800);
 })();
 
