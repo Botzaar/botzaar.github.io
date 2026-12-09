@@ -118,6 +118,7 @@ var css=document.createElement('style');css.textContent=
    On iOS a composited, fixed, overflow scroller is the classic will-not-scroll, rubber-bands case, so this scroller
    keeps no transform, no layer hint and no entrance animation. Geometry is unchanged. */
 '#xAdd,#xSet{animation:none!important;will-change:auto!important;transform:none!important}'+
+'body.bzSetOpen #xbar{display:none!important}'+
 '#xAdd .h,#xSet .h{position:relative;height:calc(env(safe-area-inset-top,0px) + 54px);padding-top:calc(env(safe-area-inset-top,0px) + 17px);background:#0b0e17;border-bottom:1px solid #1a2036;text-align:center;color:#e8ecf4;font-size:17px;font-weight:bold;z-index:2}'+
 '#xAdd .h button,#xSet .h button{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 10px);height:34px;padding:0 14px;border-radius:17px;border:1px solid #2c3656;background:#10141f;color:#cfe0ff;font-size:13px;font-weight:bold;font-family:inherit}'+
 '#xAdd label.l{display:block;font-size:11px;color:#8fa0c8;margin:10px 0 4px}#xAdd input.t,#xAdd textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #232c44;background:#10141f;color:#e8ecf4;font-size:16px;font-family:inherit;text-align:left}'+
@@ -272,7 +273,7 @@ pp.appendChild(set);
 [].slice.call(pp.querySelectorAll('.box .sec')).forEach(function(s){var h=s.querySelector('h3'),t=h?h.textContent.replace(/\s+/g,' ').trim():'';if(/^(HOME MAP|INSTINCT API|ACCOUNT)/.test(t)||(!h&&s.style.display==='none'))set.appendChild(s);});
 ['ver','verdbg'].forEach(function(id){var e=$(id);if(e)set.appendChild(e);});
 var ham=document.createElement('button');ham.id='xHam';ham.setAttribute('aria-label','Settings');ham.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';pp.appendChild(ham);
-ham.onclick=function(){set.style.display='block';set.scrollTop=0;window.__bzSetFrozen=1;};$('xSetX').onclick=function(){set.style.display='none';window.__bzSetFrozen=0;};
+ham.onclick=function(){set.style.display='block';set.scrollTop=0;window.__bzSetFrozen=1;try{document.body.classList.add('bzSetOpen');}catch(e){};};$('xSetX').onclick=function(){set.style.display='none';window.__bzSetFrozen=0;try{document.body.classList.remove('bzSetOpen');}catch(e){};};
 /* members placeholder */
 var mem=document.createElement('div');mem.id='xMem';
 mem.innerHTML='<div dir="ltr" style="text-align:center"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div><div style="font-size:12px;color:#8fa0c8;margin:6px 0 4px">Members</div><div class="card"><b style="color:#fff">Coming later</b><br>Finding other Botzaar members, following them and messaging need a server that Botzaar does not have yet. Nothing is shown here until that exists, so no names or numbers are made up.</div>';
@@ -414,15 +415,15 @@ try{var oo=(parseInt(getComputedStyle(b).order,10)||0)+1;if(sb.style.order!==Str
 /* v585: the prompt must not appear for a member who already has a name on the account. It used to look
    only at this device's local storage, so a member who set the name on another phone was asked again. */
 if(!pnm&&sync.__anm){pnm=sync.__anm;try{var _o=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');if(!_o.name){_o.name=pnm;localStorage.setItem('femo-profile-v1',JSON.stringify(_o));}}catch(e){}}
-var shw=(hd&&!pnm)?'block':'none';if(sb.style.display!==shw)sb.style.display=shw;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
+try{window.__bzNmT0=window.__bzNmT0||Date.now();}catch(e){}var shw=(hd&&!pnm&&(window.__bzAnmDone||(window.__bzNmT0&&Date.now()-window.__bzNmT0>2500)))?'block':'none';if(sb.style.display!==shw)sb.style.display=shw;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
 sync.__anm='';
 (function pullName(){
  var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
  window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){
   var x=d&&d.exists&&d.exists()?d.data():null;var nm=x&&x.name?String(x.name).trim():'';
-  if(nm){sync.__anm=nm;try{sync();}catch(e){}}
- }).catch(function(){});
+  if(nm){sync.__anm=nm;try{sync();}catch(e){}}window.__bzAnmDone=1;
+ }).catch(function(){window.__bzAnmDone=1;});
 })();
 setInterval(function(){if(!document.hidden)sync();},1500);sync();
 function J(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
@@ -2447,7 +2448,7 @@ function profCss(){var html=av(rd('femo-handle-v1','')||'?',58),m=/src="([^"]+)"
 var t0=0;function soon(){if(t0)return;t0=setTimeout(function(){t0=0;try{deco();}catch(e){}},150);}
 var seen={};
 function watch(){['dIn','dProf'].forEach(function(id){if(seen[id])return;var e=document.getElementById(id);if(!e)return;seen[id]=1;try{new MutationObserver(soon).observe(e,{childList:true,subtree:true});}catch(x){}});}
-setInterval(function(){if(document.hidden)return;watch();try{deco();}catch(e){}},2500);
+setInterval(function(){if(document.hidden)return;if(window.__bzSetFrozen)return;watch();try{deco();}catch(e){}},2500);
 try{deco();}catch(e){}
 try{if(window.__bzAvRefresh)window.__bzAvRefresh();}catch(e){}
 })();
@@ -3393,7 +3394,7 @@ document.head.appendChild(st);})();
   }
   /* v817: this row used to re-read the badge record every 20 seconds for as long as the page was open.
      It now paints from what is already in hand. The record is read on load, on sign in and when the member flips the switch. */
-  setInterval(function(){if(own)apply();},1500);
+  setInterval(function(){if(own&&!window.__bzSetFrozen)apply();},1500);
 
 
 
@@ -4512,7 +4513,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   window.__bzDoneLog=function(){return merged();};
   window.__bzDoneHarvest=harvest;
   harvest();
-  setInterval(harvest,2500);
+  setInterval(function(){if(window.__bzSetFrozen)return;harvest();},2500);
   /* open on the day that has items: today first, else the newest day with items */
   var wasOpen=false;
   function keyOf(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
@@ -5311,7 +5312,7 @@ window.__bzKeyWire=function(k){
    if(val&&val.__bzFull!==k){val.__bzFull=k;val.textContent=(btn&&btn.textContent==='Hide API key')?k:mask(k);}
   }catch(e){}
  }
- setInterval(scan,800);scan();setTimeout(scan,300);setTimeout(scan,1500);
+ setInterval(function(){if(window.__bzSetFrozen)return;scan();},800);scan();setTimeout(scan,300);setTimeout(scan,1500);
 }catch(e){}})();
 
 /* v694: move a Pi account into a Google account with a 7-character code.
