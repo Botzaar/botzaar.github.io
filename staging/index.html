@@ -14,6 +14,77 @@ if(!okL){var a=mem();try{Object.defineProperty(window,'localStorage',{configurab
 if(!okS){var b=mem();try{Object.defineProperty(window,'sessionStorage',{configurable:true,get:function(){return b;}});}catch(e){try{window.sessionStorage=b;}catch(e2){}}}
 window.__bzStoreOK={local:okL,session:okS};
 })();</script>
+<script>/* no automatic refresh. Every timer that used to re-read the account or the feed is registered
+   here instead of firing on a clock. The registered work runs on load, once after sign-in, and when the member
+   pulls the screen down. The line at the top shows the time of the last read that actually came back, not the
+   last repaint, and it stays on screen so the member can see how fresh the office is without pulling. */
+(function(){
+ window.__bzTimers=[];window.__bzLastRead=0;window.__bzPulling=false;
+ window.bzHold=function(fn){
+  try{
+   if(typeof fn!=='function')return 0;
+   var src=String(fn);
+   for(var i=0;i<window.__bzTimers.length;i++){if(String(window.__bzTimers[i])===src)return 0;}
+   window.__bzTimers.push(fn);
+  }catch(e){}
+  return 0;
+ };
+ function covered(){try{
+  var ids=['gate','xMem','xPv','info','xSet'];
+  for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);
+   if(e&&getComputedStyle(e).display!=='none')return true;}
+ }catch(e){}return false;}
+ function surface(){try{
+  if(covered())return null;
+  var d=document.getElementById('dash');if(d&&getComputedStyle(d).display!=='none')return d;
+  var t=document.getElementById('xTl');if(t&&getComputedStyle(t).display!=='none')return t;
+ }catch(e){}return null;}
+ function paintUpd(){try{
+  var el=document.getElementById('bzUpd');
+  if(!el){el=document.createElement('div');el.id='bzUpd';
+   el.style.cssText='position:fixed;left:0;right:0;top:0;box-sizing:border-box;'+
+   'padding-top:20px;padding-top:max(20px,env(safe-area-inset-top,20px));'+
+   'height:34px;height:calc(14px + max(20px,env(safe-area-inset-top,20px)));'+
+   'line-height:14px;text-align:center;'+
+   'font:10px/14px -apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.05em;'+
+   'color:#5d6a8c;z-index:99997;pointer-events:none;display:none';
+   document.body.appendChild(el);}
+  var s=surface();
+  if(!s){el.style.display='none';return;}
+  el.style.display='block';
+  el.style.background=(s.id==='xTl')?'#000':'#0b0e17';
+  var t;
+  if(window.__bzPulling)t='Refreshing\u2026';
+  else if(window.__bzLastRead){var d=new Date(window.__bzLastRead);
+   t='Updated '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+  else t='Updated \u2014';
+  if(el.textContent!==t)el.textContent=t;
+ }catch(e){}}
+ window.bzMarkRead=function(){window.__bzLastRead=Date.now();window.__bzPulling=false;paintUpd();};
+ window.bzUpdPaint=paintUpd;
+ window.__bzRefreshAll=function(){var n=0;window.__bzPulling=true;paintUpd();
+  (window.__bzTimers||[]).forEach(function(f){try{f();n++;}catch(e){}});
+  try{var rp=document.getElementById('rp');if(rp&&rp.style.display==='block'){var tt=document.getElementById('rpT');
+   var tx=tt?String(tt.textContent):'';
+   if(tx==='Report'&&window.rpOpen)window.rpOpen(1);else if(tx==='Done by day'&&window.histFill)window.histFill();}}catch(e){}
+  setTimeout(function(){if(window.__bzPulling){window.__bzPulling=false;paintUpd();}},8000);
+  return n;};
+ var y0=null,pull=false;
+ document.addEventListener('touchstart',function(ev){try{var el=surface();if(!el||!ev.touches||!ev.touches.length)return;
+  if((el.scrollTop||0)>0)return;y0=ev.touches[0].clientY;pull=true;}catch(e){}},{passive:true});
+ document.addEventListener('touchend',function(ev){try{if(!pull)return;pull=false;
+  var y=(ev.changedTouches&&ev.changedTouches[0])?ev.changedTouches[0].clientY:y0;
+  if(y0!=null&&y-y0>70){window.__bzRefreshAll();}else{paintUpd();}}catch(e){}y0=null;},{passive:true});
+ document.addEventListener('click',function(){setTimeout(paintUpd,60);},true);
+ document.addEventListener('visibilitychange',function(){paintUpd();});
+ window.addEventListener('pageshow',function(){paintUpd();});
+ try{var st=document.createElement('style');
+  st.textContent='#dash .sc{padding-top:34px!important;padding-top:calc(14px + max(20px,env(safe-area-inset-top,20px)))!important}'+
+  '#xTl{padding-top:calc(38px + max(20px,env(safe-area-inset-top,20px)))!important}';
+  document.head.appendChild(st);}catch(e){}
+ window.addEventListener('load',function(){setTimeout(function(){try{window.__bzRefreshAll();}catch(e){}},1200);});
+})();</script>
+
 
 <!-- v579: if this device's last known trial record says the trial is over, keep the office hidden until
      pi.js has the account state, so an expired member never sees the office for a moment. -->
@@ -1701,7 +1772,7 @@ var ds=[];(LIVE.done||[]).slice(0,60).forEach(function(e){ds.push([e.bot,e.task,
 var ws=[];(LIVE.waits||[]).slice(0,60).forEach(function(e){ws.push([e.bot,e.task,e.ts].join('~'));});s+='|'+ws.join(';');
 s+='|'+objs.map(function(o){return o.id+':'+o.c+','+o.r;}).join(';');
 return s;}catch(e){return null;}}
-dashRender();dashS0=dashSig();dashN=0;clearInterval(dashT);dashT=setInterval(function(){if(window.__bzEmpEdit)return;dashN++;
+dashRender();dashS0=dashSig();dashN=0;clearInterval(dashT);dashT=bzHold(function(){if(window.__bzEmpEdit)return;dashN++;
 var s=dashSig();if(s===null||s!==dashS0||dashN>=20){dashN=0;dashS0=s;dashRender();}},1500);clearInterval(dashMapT);}
 function dashHide(){dashOn=false;window.__bzFocus='';document.getElementById('dash').style.display='none';var mn=document.getElementById('main'),st=document.getElementById('stage');if(st.parentNode!==mn)mn.appendChild(st);clearInterval(dashT);clearInterval(dashMapT);size();draw();}
 /* v348: the highlighted chip is the employee the strip is showing and the map is following,
@@ -1818,7 +1889,7 @@ card.appendChild(av);card.appendChild(tx);ecW.appendChild(card);ecW.style.displa
 clearTimeout(ecT);ecT=setTimeout(empCardHide,7000);
 }
 window.__empCard=empCard;
-function rpOpen(keep){if(!keep)rpDet='';if(isConn()&&LIVE.ev&&LIVE.ev.length){clearInterval(rpTm);return rpLive();}clearInterval(rpTm);rpTm=setInterval(rpTick,1000);document.getElementById('rpT').textContent='Report';var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}),ST=stAg(),h='';
+function rpOpen(keep){if(!keep)rpDet='';if(isConn()&&LIVE.ev&&LIVE.ev.length){clearInterval(rpTm);return rpLive();}clearInterval(rpTm);rpTm=bzHold(rpTick,1000);document.getElementById('rpT').textContent='Report';var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}),ST=stAg(),h='';
 ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});var f=empInfo[nm]||{},j=ST[nm]||{},N=dispN(nm);
 var now=a?agText(agKind(nm,a,j),nm):'';
 var task=(isLive()?'':f.detail||f.status)||j.task||(isLive()?'No task':'Office work');var pc=rpPct(nm,j);
@@ -1939,7 +2010,7 @@ var BZDEV={'bz-i18n-extra':1,'bz-pw-retry':1,'bz-lastvis':1};
 function bzScoped(k){if(!k)return false;if(k.indexOf('femo-')===0)return k!=='femo-lang-v1'&&k!=='femo-cloud';if(k.indexOf('bz-')===0)return !BZDEV[k];return false;}
 (function(){try{var _si=window.localStorage.setItem;Storage.prototype.setItem=function(k,v){try{if(window.__bzHold&&bzScoped(k))return;}catch(e){}return _si.call(this,k,v);};}catch(e){}})();
 function bzHold(ms){window.__bzHold=true;var t0=Date.now();if(window.__bzHoldT)clearInterval(window.__bzHoldT);
- window.__bzHoldT=setInterval(function(){if(window.__bzProfDocLoaded||Date.now()-t0>8000){window.__bzHold=false;clearInterval(window.__bzHoldT);}},200);}
+ window.__bzHoldT=bzHold(function(){if(window.__bzProfDocLoaded||Date.now()-t0>8000){window.__bzHold=false;clearInterval(window.__bzHoldT);}},200);}
 function bzWipeLocal(nu){var keep={'femo-lang-v1':1,'femo-cloud':1};
  /* v742/v743: the consent and the assistant choice must survive a reload while a member is still in onboarding.
     They are kept only when this device has no account recorded yet, so a real account switch still wipes.
@@ -1956,7 +2027,7 @@ function bzOwnLocal(uid){if(!uid)return false;var own=null;try{own=localStorage.
  try{[1200,4000].forEach(function(d){setTimeout(function(){try{if(window.__bzAcctPullNow)window.__bzAcctPullNow();}catch(e){}},d);});}catch(e){}
  /* v815: the avatar choice lives on the member's public profile, not in the account key map, so it needs the
     same treatment after a wipe: ask for it and set it, otherwise the office and the profile keep the robot. */
- try{var _fT=0;var _ft=setInterval(function(){_fT++;if(_fT>60){clearInterval(_ft);return;}
+ try{var _fT=0;var _ft=bzHold(function(){_fT++;if(_fT>60){clearInterval(_ft);return;}
   if(!window.__bz||!window.__bz.fb||!window.__bzSetBossFig)return;clearInterval(_ft);
   window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid),{source:'server'}).catch(function(){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid));});})
    .then(function(d){var p=(d&&d.exists&&d.exists())?d.data():null;if(p&&(p.fig==='boy'||p.fig==='girl')){try{window.__bzSetBossFig(p.fig);}catch(e){}}})
@@ -2022,7 +2093,7 @@ if(!hasIdent()){done(false);return;}
 var lh='';try{lh=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){}
 FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(sn){var rh=sn.exists()?String((sn.data()||{}).handle||'').toLowerCase():'';if(rh&&lh&&rh===lh){done(false);}else{stashTo('legacy');restoreFrom(u.uid);done(true);}}).catch(function(){stashTo('legacy');restoreFrom(u.uid);done(true);});}catch(e){cb(false);}}
 FB.A.onAuthStateChanged(FB.auth,function(u){try{window.__bzAuth=1;window.__bzSignedIn=!!u;}catch(e0){}if(!u){cUser=null;authRes=true;try{localStorage.setItem('femo-cloud','0');}catch(e){}try{bzWipeLocal();localStorage.removeItem('femo-state-uid');}catch(e){}try{document.documentElement.classList.remove('bzpLock');}catch(e){}acPaint();return;}
-ownGate(u,function(rl){if(rl){window.__bzReload('owngate');return;}sanitize(u,function(bad){if(bad){window.__bzReload('sanitize');return;}try{bzOwnLocal(u.uid);}catch(e){}window.__bzProfDocLoaded=false;cUser=u;authRes=true;try{localStorage.setItem('femo-cloud','1');}catch(e){}acPaint();try{bzProfGate();}catch(e){}cloudSync();});});});
+ownGate(u,function(rl){if(rl){window.__bzReload('owngate');return;}sanitize(u,function(bad){if(bad){window.__bzReload('sanitize');return;}try{bzOwnLocal(u.uid);}catch(e){}window.__bzProfDocLoaded=false;cUser=u;authRes=true;setTimeout(function(){try{window.__bzRefreshAll&&window.__bzRefreshAll();}catch(e){}},1200);try{localStorage.setItem('femo-cloud','1');}catch(e){}acPaint();try{bzProfGate();}catch(e){}cloudSync();});});});
 return FB;}).catch(function(e){fbLoading=null;throw e;});return fbLoading;}
 function cloudCollect(){var o={};CLK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v;}catch(e){}});return o;}
 var IDK=/^femo-(profile-v1|profile-extra|bossfig|photo-v1|handle-v1|handle-st-v1|figchosen-v1|listed-v1)$/;
@@ -2030,7 +2101,7 @@ function cleanProj(v){try{var a=JSON.parse(v);if(!Array.isArray(a))return v;var 
 function cloudApply(d,legacy){var ch=false;CLK.forEach(function(k){if(typeof d[k]!=='string')return;if(legacy&&IDK.test(k))return;var v=d[k];if(k==='femo-projects-v1'){v=cleanProj(v);if(v===null)return;}try{if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);ch=true;}}catch(e){}});/* v765: the account copy used to land in localStorage only, so the name map the screen draws from kept the old names until something else rebuilt it. */try{EMPN=JSON.parse(localStorage.getItem('femo-empn-v1')||'{}')||{};EMPO=JSON.parse(localStorage.getItem('femo-empo-v1')||'[]')||[];}catch(e){}try{window.__bzSyncDone=true;}catch(e){}try{if(ch){dashRender();}}catch(e){}return ch;}
 function cloudSync(){if(!FB||!cUser||cBusy)return;cBusy=true;acSet('Syncing...');
 var ref=FB.F.doc(FB.db,'users',cUser.uid);
-FB.F.getDoc(ref).then(function(snap){
+FB.F.getDoc(ref).then(function(snap){try{window.bzMarkRead&&window.bzMarkRead();}catch(e){}
 try{if(snap.exists()&&snap.data().updated)localStorage.setItem('femo-rev-seen',String(snap.data().updated));}catch(e){}
 if(snap.exists()&&snap.data().data){var dd=snap.data().data,lg=snap.data().gen!==2,ch=false,chh='';try{chh=String(JSON.parse(dd['femo-handle-v1']||'""')||'').toLowerCase();}catch(e){}
 return (lg||!chh?Promise.resolve(false):window.__bzHOwn(cUser,chh)).then(function(okh){if(okh!==true)lg=true;ch=cloudApply(dd,lg);if(chh&&okh===false){try{FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).catch(function(){});window.__bzScrub(cUser);}catch(e){}}cBusy=false;acPaint();try{cloudPush();}catch(e){}
@@ -2072,7 +2143,7 @@ var apiTok=window.__bzTok=null,apiNew=null,apiUnsub=null,apiFor=null,apiErr='',a
 setTimeout(function(){try{if(typeof cUser!=='undefined'&&cUser&&!apiChecked){apiChecked=true;if(!apiErr)apiErr='Could not read your keys in time. The office is open; API status may be out of date.';try{apiPaint();}catch(e){}try{gateState();}catch(e){}}}catch(e){}},2500);
 function connPaint(){var e=document.getElementById('iaRecv');if(!e)return;if(!cUser||!apiTok){e.style.display='none';return;}var n=LIVE.ev?LIVE.ev.length:0,t=0,h=function(x){var d=new Date(x);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);};(LIVE.ev||[]).forEach(function(x){var v=validTs(x.ts);if(v>t)t=v;});
 e.style.display='block';e.innerHTML='<b>Connection</b><br>Listening for updates: '+(LIVE.ok?'yes':'not yet')+'<br>Events received: '+n+(n>=600?'+':'')+'<br>Last event received: '+(t?(h(t)+', '+agoTxt(t)):(n?'time unknown':'none yet'))+'<div style="font-size:10px;color:#8fa0c8;margin-top:6px">This shows only what Botzaar received. It cannot tell whether your assistant is still running. Updates arrive when a task starts, finishes or waits for your approval, not on a timer and not instantly. No updates while your assistant has no task for you is normal. Revoke cuts the connection at once.</div>';}
-setInterval(function(){try{connPaint();}catch(x){}},60000);
+bzHold(function(){try{connPaint();}catch(x){}},60000);
 function apiPaint(){try{if(dashOn)dashRender();}catch(x){}try{setTimeout(connPaint,0);}catch(x){}var st=document.getElementById('iaSt'),g=document.getElementById('iaGen'),r=document.getElementById('iaRev'),c=document.getElementById('iaCopy'),k=document.getElementById('iaKey'),ac=document.getElementById('ppAcct');
 if(ac)ac.textContent=cUser?(cUser.displayName||'Signed in'):'Not signed in';
 if(!cUser){st.textContent='Sign in first to create a connection key.';g.disabled=true;r.style.display=c.style.display=k.style.display='none';apiFor=null;apiTok=window.__bzTok=null;return;}
@@ -2086,9 +2157,9 @@ function fix(c){try{var q=FB.F.query(FB.F.collection(FB.db,c),FB.F.where('uid','
 FB.F.getDocs(q).then(function(sn){sn.forEach(function(d){var v=d.data()||{};if(v.ownerId!==me){try{FB.F.updateDoc(FB.F.doc(FB.db,c,d.id),{ownerId:me});}catch(e){}}});}).catch(function(e){});}catch(e){}}
 fix('agents');fix('inbox');}
 function apiLoad(){if(!FB||!cUser)return;var q=FB.F.query(FB.F.collection(FB.db,'inbox'),FB.F.where('uid','==',cUser.uid));
-FB.F.getDocs(q).then(function(sn){var ids=[];sn.forEach(function(d){ids.push(d.id);});apiTok=window.__bzTok=ids[0]||null;apiErr='';apiChecked=true;if(apiTok){try{localStorage.setItem('bz-ever-conn','1');}catch(e){}}if(apiTok)linkAgents(apiTok);try{if(apiTok&&localStorage.getItem('femo-reconn')==='1')apiNew=apiTok;}catch(e){}apiPaint();apiListen();ownerMigrate();try{if(dashOn)dashRender();}catch(e2){};}).catch(function(e){apiErr='Cannot read keys yet ('+(e&&e.code||'error')+'). The Firestore rules may not be pasted yet.';apiChecked=true;apiPaint();});}
+FB.F.getDocs(q).then(function(sn){var ids=[];sn.forEach(function(d){ids.push(d.id);});apiTok=window.__bzTok=ids[0]||null;apiErr='';apiChecked=true;try{window.bzMarkRead&&window.bzMarkRead();}catch(e){}if(apiTok){try{localStorage.setItem('bz-ever-conn','1');}catch(e){}}if(apiTok)linkAgents(apiTok);try{if(apiTok&&localStorage.getItem('femo-reconn')==='1')apiNew=apiTok;}catch(e){}apiPaint();apiListen();ownerMigrate();try{if(dashOn)dashRender();}catch(e2){};}).catch(function(e){apiErr='Cannot read keys yet ('+(e&&e.code||'error')+'). The Firestore rules may not be pasted yet.';apiChecked=true;apiPaint();});}
 function apiListen(){if(apiUnsub){try{apiUnsub();}catch(e){}apiUnsub=null;}LIVE.a={};LIVE.done=[];LIVE.waits=[];LIVE.ev=[];LIVE.ok=false;if(!apiTok||!FB){try{liveFix();}catch(x){}try{if(dashOn)dashRender();}catch(x){}return;}
-var F=FB.F;apiUnsub=F.onSnapshot(F.query(F.collection(FB.db,'inbox',apiTok,'events'),F.orderBy('ts','desc'),F.limit(100)),function(sn){LIVE.ok=true;try{window.__bzData=Date.now();}catch(e0){}apiBack=0;var ev=[],hqE=[],_hd=[];sn.forEach(function(d){var x=d.data();if(x&&typeof x.bot==='string'){if(x.bot.toLowerCase()==='hq')hqE.push(x);else ev.push(x);}try{_hd.push({id:d.id,x:x});}catch(e){}});ev.sort(function(p,q){return validTs(q.ts)-validTs(p.ts);});
+var F=FB.F;apiUnsub=F.onSnapshot(F.query(F.collection(FB.db,'inbox',apiTok,'events'),F.orderBy('ts','desc'),F.limit(100)),function(sn){LIVE.ok=true;try{window.__bzData=Date.now();}catch(e0){}try{window.bzMarkRead&&window.bzMarkRead();}catch(e){}apiBack=0;var ev=[],hqE=[],_hd=[];sn.forEach(function(d){var x=d.data();if(x&&typeof x.bot==='string'){if(x.bot.toLowerCase()==='hq')hqE.push(x);else ev.push(x);}try{_hd.push({id:d.id,x:x});}catch(e){}});ev.sort(function(p,q){return validTs(q.ts)-validTs(p.ts);});
 var a={},done=[],doneT=[],doneO=[],t0=new Date();t0.setHours(0,0,0,0);var MS={working:'working',waiting:'waiting',sleeping:'sleep',queued:'waiting'};
 var BN=objs.filter(function(o){return o.id.indexOf('a_')===0;}).map(function(o){return o.id.slice(2);}),BM={};try{BM=JSON.parse(localStorage.getItem('femo-botmap')||'{}');}catch(x){}
 var act={},seen={};ev.forEach(function(e){var n=String(e.bot).toLowerCase();if(seen[n])return;seen[n]=1;if(BN.indexOf(n)>=0)act[n]=1;});
@@ -2106,7 +2177,7 @@ var _dn=lastK[k]&&lastK[k].done,pick='';
 for(var i=0;i<POOL.length;i++){if(!usedT[POOL[i]]){pick=POOL[i];break;}}
 if(!pick){var best=1e9;POOL.forEach(function(c){var l=load[c]||0;if(l<best){best=l;pick=c;}});}
 if(!pick)return n;TM[k]=pick;try{var keep={};Object.keys(lastK).forEach(function(z){if(TM[z])keep[z]=TM[z];});keep[k]=pick;TM=keep;localStorage.setItem('femo-taskmap',JSON.stringify(TM));}catch(x){}return pick;}
-ev.forEach(function(e){var b=botFor(e.bot,e.task),al=String(e.bot).toLowerCase();if(!a[b])a[b]={ts:validTs(e.ts),status:(e.done?'standby':(MS[e.state]||'working')),conn:e.done?1:undefined,task:(e.done?(clnT(e.task,e.bot,b)||'Stand by'):clnT(e.task,e.bot,b)+(window.__bzAttr?window.__bzAttr(e.from,e.assignedBy):'')),progress:(typeof e.progress==='number'&&isFinite(e.progress)?Math.max(0,Math.min(100,e.progress))/100:undefined)};if(e.done){var _tv=(window.bzAnyTs?window.bzAnyTs(e.ts):validTs(e.ts)),_ob={title:clnT(e.task,e.bot,b),who:b,ts:_tv};if(_tv&&_tv>=t0.getTime()){done.push(dispN(b)+': '+clnT(e.task,e.bot,b)+(hhmm(e.ts)?' \u00b7 '+hhmm(e.ts):' \u00b7 no time'));doneT.push(_ob);}else if(_tv)doneO.push(_ob);}});
+ev.forEach(function(e){var b=botFor(e.bot,e.task),al=String(e.bot).toLowerCase();/* the one-time setup check is not work: never give it an employee or a finished row */if(al==='setup')return;if(!a[b])a[b]={ts:validTs(e.ts),status:(e.done?'standby':(MS[e.state]||'working')),conn:e.done?1:undefined,task:(e.done?(clnT(e.task,e.bot,b)||'Stand by'):clnT(e.task,e.bot,b)+(window.__bzAttr?window.__bzAttr(e.from,e.assignedBy):'')),progress:(typeof e.progress==='number'&&isFinite(e.progress)?Math.max(0,Math.min(100,e.progress))/100:undefined)};if(e.done){var _tv=(window.bzAnyTs?window.bzAnyTs(e.ts):validTs(e.ts)),_ob={title:clnT(e.task,e.bot,b),who:b,ts:_tv};if(_tv&&_tv>=t0.getTime()){done.push(dispN(b)+': '+clnT(e.task,e.bot,b)+(hhmm(e.ts)?' \u00b7 '+hhmm(e.ts):' \u00b7 no time'));doneT.push(_ob);}else if(_tv)doneO.push(_ob);}});
 /* v796: expose the repaint so a tap in ext.js can redraw the panels at once instead of waiting for the next tick. */try{window.__bzDash=function(){try{if(dashOn)dashRender();}catch(e){}};}catch(e){}if(apiTok&&!ev.length){var db0=BN.indexOf('hazel')>=0?'hazel':botFor('api');if(BN.indexOf(db0)>=0)a[db0]={ts:Date.now(),status:'standby',conn:1,task:'Stand by'};}try{var _sn3=window.__bzSnooze||{};Object.keys(_sn3).forEach(function(k){var r=_sn3[k];if(!r||!r.until||r.until<=Date.now())return;var bb=r.b;if(a[bb]){a[bb].status='working';a[bb].task=r.t;}else{a[bb]={ts:+r.ts||Date.now(),status:'working',conn:1,task:r.t};}});}catch(x){}BN.forEach(function(c){var dn=String(dispN(c)).toLowerCase();if((c==='hazel'||dn.indexOf('tamer')>=0)&&(!a[c]||a[c].status==='sleep'))a[c]={ts:(a[c]&&a[c].ts)||Date.now(),status:'standby',conn:1,task:'Stand by'};});
 var waits=[];try{var _cl={},_sw={},_n0=Date.now();ev.forEach(function(e){var b=botFor(e.bot,e.task),tx=String(clnT(e.task,e.bot,b)||e.task||'').trim(),tk=b+'|'+tx.toLowerCase().replace(/\s+/g,' ');if(e.state==='waiting'&&!e.done){if(_cl[tk]||_sw[tk])return;_sw[tk]=1;/* v788: a wait is only real while that bot's newest event still says waiting. A finished task whose wording changed by a word kept its row here for up to two days, so the count and the list showed work that was already done. *//* v794: a row the member tapped Later on stays hidden until its snooze expires. */var _sr=(window.__bzSnooze||{})[tk];if(_sr&&_sr.until>_n0)return;var _bs=a[b];if(_bs&&_bs.status!=='waiting')return;var tt=validTs(e.ts)||((typeof e.ts==='number'&&isFinite(e.ts))?e.ts:0);if(tt&&_n0-tt>172800000)return;if(tx)waits.push({b:b,task:tx,ts:tt});}else{_cl[tk]=1;}});}catch(x){}
 /* v794: a snooze that has expired comes back even if the feed has moved past that event, with its original task text and time. */try{var _sn2=window.__bzSnooze||{};Object.keys(_sn2).forEach(function(k){var r=_sn2[k];if(!r||!r.until||r.until>_n0)return;var dup=false;waits.forEach(function(w){if(w.b===r.b&&String(w.task)===String(r.t))dup=true;});if(!dup)waits.push({b:r.b,task:r.t,ts:+r.ts||0});});}catch(x){}LIVE.waits=waits;LIVE.a=a;LIVE.done=done;/* v798: now that the feed is live, bring in the snoozes stored on the account. */try{if(window.__bzSnoozeLoad)window.__bzSnoozeLoad();}catch(e){}/* v791: record every finished and needs-you event on the account itself, so history is not tied to this phone. */try{if(window.__bzHist)window.__bzHist(_hd);}catch(e){}LIVE.doneObj=doneT.concat(doneO);LIVE.ev=ev;try{bzDoneCel(ev,botFor);}catch(x){}try{window.__bzDoneEv=ev.filter(function(e){return e&&e.done;}).map(function(e){var b=botFor(e.bot,e.task);return {b:b,task:clnT(e.task,e.bot,b),ts:validTs(e.ts)};});}catch(x){}try{hqScan(hqE);}catch(x){}try{liveFix();}catch(x){}try{connPaint();}catch(x){}if(dashOn)dashRender();try{var rpE=document.getElementById('rp');if(rpE&&rpE.style.display==='block'){var tt=document.getElementById('rpT').textContent;if(tt==='Report')rpOpen(1);else if(tt==='Done by day')histFill();}}catch(x){}},function(e){LIVE.ok=false;try{window.__bzData=-1;}catch(e0){}apiErr='Live feed error: '+(e&&e.code||'error');apiPaint();if(dashOn)dashRender();apiRetry();});}
@@ -2203,7 +2274,7 @@ function apiMint(){/* v730: never a silent no-op. If the account is not adopted 
    say so in the panel, because a silent return is what made the gate print "try again" forever. */
 if(!cUser){try{cUser=(window.FB&&FB.auth&&FB.auth.currentUser)||null;}catch(e){}}
 if(!cUser){try{window.__bzApiErr='You are still signing in. The key will be made as soon as your account is ready.';apiErr=window.__bzApiErr;apiPaint();}catch(e){}
- try{if(!window.__bzApiWait){var _n=0;window.__bzApiWait=setInterval(function(){_n++;try{cUser=(window.FB&&window.FB.auth&&window.FB.auth.currentUser)||null;}catch(e){}
+ try{if(!window.__bzApiWait){var _n=0;window.__bzApiWait=bzHold(function(){_n++;try{cUser=(window.FB&&window.FB.auth&&window.FB.auth.currentUser)||null;}catch(e){}
   if(cUser){clearInterval(window.__bzApiWait);window.__bzApiWait=null;try{window.__bzApiErr='';apiErr='';}catch(e){}apiMint();}
   else if(_n>50){clearInterval(window.__bzApiWait);window.__bzApiWait=null;}},300);}}catch(e){}return;}if(!consentAt()){var _ck=false;try{_ck=!!((document.getElementById('iaChk')||{}).checked||(document.getElementById('gChk')||{}).checked||localStorage.getItem('femo-assistant-set-v1')==='1');}catch(e){}if(!_ck){try{window.__bzApiErr='Tick the consent box on the previous step first, then press Generate again.';apiErr=window.__bzApiErr;apiPaint();}catch(e){}return;}try{consentSet();}catch(e){}try{cPushT&&clearTimeout(cPushT);}catch(e){}}var g=document.getElementById('iaGen');g.disabled=true;var t=apiRand();
 apiDel().then(function(){return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()}).catch(function(e){return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()});});}).then(function(){apiTok=window.__bzTok=t;apiNew=t;apiErr='';try{window.__bzApiErr='';}catch(x){}return linkAgents(t);}).then(function(){apiPaint();apiListen();}).catch(function(e){apiErr='Could not create the key ('+(e&&e.code||'error')+').';try{window.__bzApiErr=apiErr;}catch(x){}apiNew=null;apiPaint();});}
@@ -2231,7 +2302,7 @@ window.__bzReload=function(tag,max){try{var lim=(typeof max==='number')?max:2;va
  location.reload();return true;}catch(e){return false;}};
 var gateOff=false;document.getElementById('gate').addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('button'))gTouched=true;},true);(function(){var g=document.getElementById('gate'),sp=document.createElement('div');sp.style.cssText='flex:1 0 24px';g.appendChild(sp);})();
 window.__bzGateReopen=function(){gateOff=false;gForce=true;gP=3;try{window.__gHideT=null;localStorage.removeItem('femo-entered');}catch(e){}var gt=document.getElementById('gate');gt.style.display='flex';gateState();gt.scrollTop=0;};window.__bzGateRefresh=function(){gTouched=false;gForce=false;gateState();};
-function gateHide(){gateOff=true;gForce=false;apiNew=null;try{window.__bzAvatarSheet=0;}catch(e){}try{window.__gHideT=null;}catch(e){}try{localStorage.removeItem('femo-reconn');}catch(e){}document.getElementById('gate').style.display='none';try{if(window.__bzHome)window.__bzHome();}catch(e){}try{var _pp=window.__bzPendingPv;if(_pp){window.__bzPendingPv=null;var _n9=0;var _iv9=setInterval(function(){var _u9=null;try{_u9=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}if(_u9||++_n9>40){clearInterval(_iv9);if(_u9&&window.__bzOpenPv)window.__bzOpenPv(_pp.uid,_pp.h,{});}},150);}else if(window.__bzOpenFromUrl){setTimeout(function(){try{window.__bzOpenFromUrl();}catch(e){}},400);}}catch(e){}}
+function gateHide(){gateOff=true;gForce=false;apiNew=null;try{window.__bzAvatarSheet=0;}catch(e){}try{window.__gHideT=null;}catch(e){}try{localStorage.removeItem('femo-reconn');}catch(e){}document.getElementById('gate').style.display='none';try{if(window.__bzHome)window.__bzHome();}catch(e){}try{var _pp=window.__bzPendingPv;if(_pp){window.__bzPendingPv=null;var _n9=0;var _iv9=bzHold(function(){var _u9=null;try{_u9=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}if(_u9||++_n9>40){clearInterval(_iv9);if(_u9&&window.__bzOpenPv)window.__bzOpenPv(_pp.uid,_pp.h,{});}},150);}else if(window.__bzOpenFromUrl){setTimeout(function(){try{window.__bzOpenFromUrl();}catch(e){}},400);}}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(!gateOff)return;var g=document.getElementById('gate');if(document.visibilityState==='hidden'){try{document.getElementById('gS1').style.display='none';document.getElementById('gS2').style.display='none';document.getElementById('gLoad').style.display='block';}catch(e){}g.style.display='flex';}else{g.style.display='none';}});
 var gP=0,gForce=false,gUrlDone=false;
 /* v615: onboarding does not resume. A member who has not finished starts at the first step every load,
@@ -2349,5 +2420,5 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><script src="ext.js?v=3b4f75b859"></script><script src="pi.js?v=b10ad61cd4"></script></body>
+</script><script src="ext.js?v=f598aab3cc"></script><script src="pi.js?v=b10ad61cd4"></script></body>
 </html>
