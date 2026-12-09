@@ -297,8 +297,8 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
   raf=0;if(hiding)return;
   if(G()||window.__bzClaimed){done('');return;}
   var a=A(),u=U(),k=K(),d=D();
-  if(a&&!u){say('Opening the sign-in');step(60);
-   if(T()>=CAP){/* v821: the cap never opens the office. */say('Checking your sign-in');step(60);if(T()>=CAP+2500){done('');return;}try{raf=requestAnimationFrame(tick);}catch(e){raf=setTimeout(tick,80);}return;}
+  if(a&&!u){var _st=String(window.__bzApiState||'');var _line=(_st==='err')?'Could not read your account. Opening your office.':((_st!=='ok')?'Checking the server':((!window.__bzClaimed&&!window.__bzOnbFin)?'Checking your username':(!window.__bzSyncDone?'Loading your office':'Opening your office')));say(_line);step(60);
+   if(T()>=CAP){/* v821: the cap never opens the office. */var _st=String(window.__bzApiState||'');var _line=(_st==='err')?'Could not read your account. Opening your office.':((_st!=='ok')?'Checking the server':((!window.__bzClaimed&&!window.__bzOnbFin)?'Checking your username':(!window.__bzSyncDone?'Loading your office':'Opening your office')));say(_line);step(60);if(T()>=CAP+2500){done('');return;}try{raf=requestAnimationFrame(tick);}catch(e){raf=setTimeout(tick,80);}return;}
    try{raf=requestAnimationFrame(tick);}catch(e){raf=setTimeout(tick,80);}return;}
   var st=8;if(a){st=k?(d?100:88):45;}
   say(!a?'Checking your sign-in':(!k?'Reading your account':(!d?'Reading your office':'Opening your office')));
