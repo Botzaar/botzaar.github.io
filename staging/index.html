@@ -2346,14 +2346,21 @@ function bzCachedHandle(){try{return !!(localStorage.getItem('femo-handle-v1')||
 /* v824: the app's own finished rule floors the index at 6, so a member the gate already treats as finished
    can never be shown a lower step while their account state is still loading. */
 function bzAppFinished(){try{return !!(window.__bzOnbOrig&&window.__bzOnbOrig());}catch(e){return false;}}
-function bzIdxComputed(){if(!cUser)return 1;if(bzCachedHandle())return 6;if(bzAppFinished())return 6;if(!bzAssistChosen())return 2;if(!bzConsentGiven())return 3;if(!bzHaveKey())return 4;return 5;}
-function bzIdx(){var c=bzIdxComputed(),s=bzIdxStored();if(!s&&c>=5&&bzHaveHandle()){bzIdxSet(6,1);return 6;}return c>s?c:s;}
+/* Finished means: a username, a live key, and an assistant choice. Nothing else is required, so a member
+   who never picked an avatar is still finished and goes to HQ. */
+function bzFinished(){var u=false;try{u=!!(typeof handle==='function'&&handle());}catch(e){}
+ if(!u)return false;if(!bzAssistChosen())return false;if(!bzHaveKey())return false;return true;}
+function bzIdxComputed(){if(!cUser)return 1;if(bzFinished())return 6;if(bzCachedHandle()&&bzHaveKey()&&bzAssistChosen())return 6;
+ if(!bzAssistChosen())return 2;if(!bzConsentGiven())return 3;if(!bzHaveKey())return 4;return 6;}
+/* v826: the account state decides the index. A stored number is never consulted, so a stale 3 can never
+   hold a finished member on a panel. */
+function bzIdx(){return bzIdxComputed();}
 function bzIdxSet(n,localOnly){n=Math.max(1,Math.min(BZ_N,n|0));try{if(localStorage.getItem(bzKeyLS())!==String(n))localStorage.setItem(bzKeyLS(),String(n));}catch(e){}
  try{if(!localOnly&&cUser&&FB&&FB.F&&FB.db&&window.__bzIdxSent!==n){window.__bzIdxSent=n;var _d=FB.F.doc(FB.db,'users',cUser.uid);FB.F.setDoc(_d,{acct:{'femo-step-v1':n}},{merge:true}).catch(function(){});}}catch(e){}
  bzPaintIdx();}
 /* v824: the label must not paint until the index is settled. Before the session is restored cUser is null
    and the computed index is 1, which painted "Step 1 of 6" over a finished member's screen. */
-function bzSettled(){try{if(bzIdxStored()>0)return true;}catch(e){}try{if(cUser)return true;}catch(e){}
+function bzSettled(){try{if(cUser)return true;}catch(e){}
  /* the gate has decided there is no session once it shows the sign-in block; only then is 1 the true step. */
  try{var s1=document.getElementById('s1');if(s1&&getComputedStyle(s1).display!=='none')return true;}catch(e){}
  return false;}
