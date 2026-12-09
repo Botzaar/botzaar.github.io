@@ -2388,9 +2388,12 @@ function bzApplyIdx(){
  try{bzIdentity();}catch(e){}
 }
 /* A member who never chose a username gets one control, above the profile card. It opens the existing step 6. */
+/* v828: the Set username control belongs only to a member with no username. It tested the username and the
+   avatar together, so a member with a username but no avatar was offered a username button above his own. */
+function bzUsername(){try{return !!(typeof handle==='function'&&handle());}catch(e){return false;}}
 function bzHandleCtl(){
  try{if(!cUser)return;var old=document.getElementById('bzSetUser');
-  if(bzHaveHandle()){if(old&&old.parentNode)old.parentNode.removeChild(old);return;}
+  if(bzUsername()){if(old&&old.parentNode)old.parentNode.removeChild(old);return;}
   var host=document.getElementById('prof')||document.getElementById('dProf');if(!host||!host.parentNode)return;
   var b=old;
   if(!b){b=document.createElement('button');b.type='button';b.id='bzSetUser';b.textContent='Set username';
