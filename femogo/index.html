@@ -12,11 +12,14 @@
 /* The owner's own door. Opening this address marks this device as his and sends him to the site,
    open, even while the site is Private for everyone else. */
 (function(){
+  var ok=false;
   try{
-    localStorage.setItem('maint-dev','1');
-    localStorage.setItem('maint-last','0');
-  }catch(e){}
-  var to=(location.pathname.replace(/femogo\/?$/, '')||'/')+'?me=1';
+    sessionStorage.setItem('maint-dev','1');
+    ok=sessionStorage.getItem('maint-dev')==='1';
+  }catch(e){ok=false;}
+  /* clear any mark left in localStorage by the earlier version, so a fresh tab at the plain address gets the wall */
+  try{localStorage.removeItem('maint-dev');localStorage.removeItem('maint-last');}catch(e){}
+  var to=(location.pathname.replace(/femogo\/?$/, '')||'/')+(ok?'':'?me=1');
   try{location.replace(to);}catch(e){location.href=to;}
 })();
 </script>

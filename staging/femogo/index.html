@@ -13,11 +13,13 @@
    open, even while the site is Private for everyone else. Nothing here reveals the site to anyone:
    whoever opens this address is treated as the owner's device, which is the point of the link. */
 (function(){
+  var ok=false;
   try{
-    localStorage.setItem('maint-dev','1');
-    localStorage.setItem('maint-last','0');
-  }catch(e){}
-  var to='../';
+    sessionStorage.setItem('maint-dev','1');
+    ok=sessionStorage.getItem('maint-dev')==='1';
+  }catch(e){ok=false;}
+  try{localStorage.removeItem('maint-dev');localStorage.removeItem('maint-last');}catch(e){}
+  var to='../'+(ok?'':'?me=1');
   try{location.replace(to);}catch(e){location.href=to;}
 })();
 </script>
