@@ -743,7 +743,7 @@ var gi=$('xGi'),ge=$('xGe'),gb=$('xGb'),gn=$('xGn');
 var gnm=$('xGnm');try{var _p0=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');if(_p0&&_p0.name)gnm.value=String(_p0.name).slice(0,20);}catch(e){}
 window.__bzApplyName=function(n){applyName(n);};
 function applyName(nm){try{var pr=$('prof'),pp=$('pp');pr.click();$('ppName').value=nm;$('ppOk').click();pp.style.display='none';}catch(e){}try{if(window.__bzSetBossName)window.__bzSetBossName(nm);}catch(e){}}
-$('xGk').onclick=function(){/* v769: Back hides the screen and keeps it hidden; it no longer pulls the other gate open. */try{window.__bzGateDismissed=1;window.__bzGateBack=true;g.style.display='none';}catch(e){g.style.display='block';}};
+$('xGk').onclick=function(){/* v769: Back hides the screen and keeps it hidden; it no longer pulls the other gate open. */try{window.__bzGateDismissed=1;window.__bzGateBack=true;window.__bzAvSheet=0;window.__bzForceStep6=0;g.style.display='none';}catch(e){g.style.display='block';}};
 /* v800: the note follows what the sheet is actually asking for. An avatar only sheet does not talk about usernames. */
 window.__bzGateNote=function(nu){try{gn.textContent=nu?'Your username is shown on your profile as @username. Other signed-in members can find you by it in Members search.':'This is your boss avatar in the office. You can change it any time from your profile.';}catch(e){}};
 window.__bzGateNote(true);
@@ -761,26 +761,26 @@ $('xFb').onclick=function(){setPick('boy');};$('xFg').onclick=function(){setPick
 /* v764: no "Later" escape - the office does not open until the username is claimed. */
 try{var _l6=document.getElementById('xLater6');if(_l6&&_l6.parentNode)_l6.parentNode.removeChild(_l6);}catch(e){}
 function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'bfG':'bfB')).click();$('ppOk').click();pp.style.display='none';}catch(e){try{localStorage.setItem('femo-bossfig',v);}catch(x){}}wr(FK,1);}
-function done(){ge.textContent='';gi.value='';g.style.display='none';window.__bzGateDismissed=1;}
+function done(){ge.textContent='';gi.value='';g.style.display='none';window.__bzGateDismissed=1;window.__bzAvSheet=0;}
 gb.onclick=function(){/* v684: while the background claim is in flight, say so instead of returning silently. */
   if(busy){gb.disabled=true;gb.textContent='Checking...';ge.textContent='Checking your username with the server. One moment.';
    var _wt=setInterval(function(){try{if(!busy){clearInterval(_wt);gb.disabled=false;gb.textContent='Continue';}}catch(e){clearInterval(_wt);}},300);
    return;}
-  var needU=!handle(),needF=!figHave();
+  var needU=!handle(),needF=!figHave();var avOpt=window.__bzAvSheet?1:0;
  /* v770: the username was checked after the display name, so an empty form complained about the name first. Username first, then the name. */
  var h=gi.value.trim().toLowerCase(),e=needU?valid(h):'';
  if(e){ge.textContent=e;try{gi.focus();}catch(x0){}return;}
  var nmv=gnm.value.replace(/[<>&"]/g,'').trim().slice(0,14);if(needU&&nmv.length<2){ge.textContent='Enter your Botzaar name (2 to 14 characters).';try{gnm.focus();}catch(x1){}return;}
  /* v770: choosing an avatar was a requirement nobody could see, so the screen now marks the avatar row and brings it into view instead of only printing a line under the button. */
  if(needF&&!pick){ge.textContent='Choose your avatar below.';try{var _fa=$('xFa');if(_fa){_fa.style.outline='2px solid #ff8c8c';_fa.style.outlineOffset='4px';_fa.scrollIntoView({block:'center'});}}catch(x2){}return;}
- if(!needU){if(needF)applyFig(pick);done();return;}
+ if(!needU){if((needF||avOpt)&&pick)applyFig(pick);done();return;}
  busy=true;gb.disabled=true;gb.textContent='Checking...';
  /* v604: if the claim never answers, this button used to stay disabled for good and every later tap
     returned at the first line with nothing on screen. Bounded wait, then a visible reason. */
  var _wd=setTimeout(function(){if(!busy)return;busy=false;gb.disabled=false;gb.textContent='Continue';ge.textContent='The server did not answer within 8 seconds (no-answer). Check your connection and tap Continue again.';},8000);
  claim(h,function(r){clearTimeout(_wd);busy=false;gb.disabled=false;gb.textContent='Continue';
   if(r==='taken'){ge.textContent='That username is taken. Try another.';return;}
-  if(r!=='ok'){ge.textContent=claimWhy(r);return;}wr(HK,h);wr(SK,'claimed');if(needF)applyFig(pick);applyName(nmv);done();publish();});};
+  if(r!=='ok'){ge.textContent=claimWhy(r);return;}wr(HK,h);wr(SK,'claimed');if((needF||avOpt)&&pick)applyFig(pick);applyName(nmv);done();publish();});};
 /* v654: the username/avatar screen is step 6 of the same flow, not a separate gate that can open over an
    unfinished flow. A member who has not chosen an assistant and given consent yet is taken through steps 2
    to 5 first, and this screen opens when that is done. Completion is read from the acct mirror, which is
@@ -815,14 +815,14 @@ if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.styl
 window.__bzShow6=function(){try{if((!handle()||!figHave())&&!window.__bzGateBack&&g){var nu=!handle(),nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';g.style.display='block';g.scrollTop=0;if(nf)paintF();}}catch(e){}};
 /* v747: one opener for the username/avatar step, usable from anywhere (the timeline refusal, the profile). */
 window.__bzOpenHandle=function(){try{var g2=document.getElementById('xGate')||g;if(!g2)return false;
- window.__bzForceStep6=1;window.__bzLater6=0;window.__bzGateDismissed=0;/* v786: this is the member asking for the avatar sheet, so it must survive the gate's own hide rule. */window.__bzAvatarSheet=1;try{var _gS=document.getElementById('xGate')||g;if(_gS)_gS.style.display='block';}catch(e5){}
- var nu=!handle(),nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */
+ window.__bzForceStep6=1;window.__bzLater6=0;window.__bzGateDismissed=0;/* v786: this is the member asking for the avatar sheet, so it must survive the gate's own hide rule. */window.__bzAvatarSheet=1;window.__bzAvSheet=1;try{var _gS=document.getElementById('xGate')||g;if(_gS)_gS.style.display='block';}catch(e5){}
+ var nu=!handle(),nf=true;/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */
  var u=$('xGu'),a=$('xGa'),h=$('xGh'),s6=$('xGs');
  if(u)u.style.display=nu?'block':'none';if(a)a.style.display=nf?'block':'none';
  if(h)h.textContent=(nu&&nf)?'Choose your username and avatar':(nu?'Choose your username':'Choose your avatar');try{if(window.__bzGateNote)window.__bzGateNote(nu);}catch(e){}
  if(s6)s6.style.display=(nu&&nf)?'block':'none';
  g2.style.display='block';g2.scrollTop=0;if(nf){try{paintF();}catch(e){}}return true;}catch(e){return false;}};
-setInterval(function(){try{if(window.__bzForceStep6&&handle()&&rd(SK,'')==='claimed')window.__bzForceStep6=0;}catch(e){}},1500);
+setInterval(function(){try{if(window.__bzForceStep6&&handle()&&rd(SK,'')==='claimed'&&!window.__bzAvSheet)window.__bzForceStep6=0;}catch(e){}},1500);
 setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK,'')!==sig()&&!pubBusy&&Date.now()-lastPub>300000)publish();},20000);
 /* restore boss figure and username from the member's own public profile on a new device */
 var infDone=false;
