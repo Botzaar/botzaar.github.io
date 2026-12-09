@@ -332,7 +332,7 @@ function tick(){var ppo=pp.style.display==='flex',memo=mem.style.display==='bloc
  var want=show?'flex':'none';if(bar.style.display!==want)bar.style.display=want;
  if(!ppo){add.style.display='none';set.style.display='none';}
  [].forEach.call(bar.children,function(b){var t=b.getAttribute('data-t');b.classList.toggle('on',fino?t==='mem':(tlo?t==='tl':(memo?(window.__bell?t==='bl':t==='mem'):(ppo?t==='pr':t==='hq'))));});}
-bzPark(function(){if(!document.hidden)tick();},400);
+setInterval(function(){if(!document.hidden)tick();},400);
 /* live updates: finished count, relabel agent projects */
 function after(){try{var n=0;var LV=Z.live();if(LV&&LV.ev)LV.ev.forEach(function(e){if(e.done&&String(e.bot).toLowerCase()!=='setup')n++;});$('xN2').textContent=n;}catch(e){}
  var sp=pp.querySelector('.sec[data-k="sp"]');if(sp){var h=sp.querySelector('h3');var has=!!sp.querySelector('#ppProj > div[style*="space-between"]');sp.style.display=has?'':'none';if(h&&h.firstChild&&h.firstChild.nodeType===3&&/^PROJECTS/.test(h.firstChild.nodeValue))h.firstChild.nodeValue='PROJECTS FROM YOUR AGENT ';}}
@@ -420,14 +420,14 @@ sync.__anm='';
   if(nm){sync.__anm=nm;try{sync();}catch(e){}}
  }).catch(function(){});
 })();
-bzPark(function(){if(!document.hidden)sync();},1500);sync();
+setInterval(function(){if(!document.hidden)sync();},1500);sync();
 function J(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function lbl(){var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}var h=J('femo-handle-v1',''),cl=J('femo-handle-st-v1','')==='claimed',hid=localStorage.getItem('femo-hidden-v1')==='1';
  var L=J('femo-projects-v1',[]);if(!Array.isArray(L))L=[];var np=L.filter(function(p){return p&&p.pub;}).length,t;
  if(!u||!h||!cl)t='Private profile (only on this phone)';else if(hid)t='Hidden from Members';else t='Visible to signed-in members as '+h+(np?' \u00b7 '+np+' public project'+(np>1?'s':''):'');
  var e=$('xPvl');if(e&&e.textContent!==t)e.textContent=t;
  var c=window.__bzCnt||{},f=$('xCf'),r=$('xCr'),q=$('xCp');if(!window.__bzFolCnt&&window.__bzFwLoad){var _nw=Date.now();if(!lbl.__fk||_nw-lbl.__fk>30000){try{var _fu=window.__bz.user&&window.__bz.user();if(_fu){lbl.__fk=_nw;window.__bzFwLoad(function(){try{lbl();}catch(e){}});}}catch(e){}}}var fc=window.__bzFolCnt;if(f)f.textContent=fc?String(fc.following):'-';if(r)r.textContent=fc?String(fc.followers):'-';if(q)q.textContent=String(L.length);var _n1=$('xN1');if(_n1)_n1.textContent=String(L.length);}
-bzPark(function(){if(!document.hidden)lbl();},2000);lbl();
+setInterval(function(){if(!document.hidden)lbl();},2000);lbl();
 })();
 
 /* required username, public-profile opt-in, Members search */
@@ -512,7 +512,7 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
    if(d&&d.exists&&d.exists()){done=true;var x=d.data()||{};apply(x);setTimeout(function(){try{apply(x);}catch(e){}},4000);}
   }).catch(function(){});
  }
- var _tickN=0,iv=bzPark(tick,1800);tick();
+ var _tickN=0,iv=setInterval(tick,1800);tick();
  /* v817: the public profile record is read on load only. The re-read on every screen focus is gone. */
 
 
@@ -595,7 +595,7 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
   if(!hasPi()){b.disabled=true;b.style.opacity='.6';window.__T(b,'Link Pi to this account');msg('Open Botzaar inside Pi Browser to link Pi.',0);return;}
   b.disabled=false;b.style.opacity='';window.__T(b,'Link Pi to this account');
  }
- bzPark(function(){if(!document.hidden)paint();},1500);paint();
+ setInterval(function(){if(!document.hidden)paint();},1500);paint();
 }catch(e){}})();
 /* v318: the Botzaar name follows the account. If this device has no name of its own,
    take the one saved on the account. A name typed on this device always wins. */
@@ -611,7 +611,7 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
    try{localStorage.setItem('femo-profile-v1',JSON.stringify(p));}catch(e){}
   }).catch(function(){seed.busy=0;});
  }
- setTimeout(seed,4000);bzPark(function(){if(!document.hidden)seed();},60000);
+ setTimeout(seed,4000);setInterval(function(){if(!document.hidden)seed();},60000);
 }catch(e){}})();
 var c2=document.createElement('style');c2.textContent='#xPiLink{display:none!important}'+
 '#xGate{position:fixed;inset:0;z-index:300;background:#0b0e17;display:none;overflow-y:auto;padding:70px 20px 40px;text-align:center;color:#e8ecf4}'+
@@ -652,7 +652,7 @@ function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'b
 function done(){ge.textContent='';gi.value='';g.style.display='none';window.__bzGateDismissed=1;}
 gb.onclick=function(){/* v684: while the background claim is in flight, say so instead of returning silently. */
   if(busy){gb.disabled=true;gb.textContent='Checking...';ge.textContent='Checking your username with the server. One moment.';
-   var _wt=bzPark(function(){try{if(!busy){clearInterval(_wt);gb.disabled=false;gb.textContent='Continue';}}catch(e){clearInterval(_wt);}},300);
+   var _wt=setInterval(function(){try{if(!busy){clearInterval(_wt);gb.disabled=false;gb.textContent='Continue';}}catch(e){clearInterval(_wt);}},300);
    return;}
   var needU=!handle(),needF=!figHave();
  /* v770: the username was checked after the display name, so an empty form complained about the name first. Username first, then the name. */
@@ -684,8 +684,8 @@ function onbDone6(){try{
 }catch(e){}return false;}
 window.__bzHealSt=function(){try{var raw=String(localStorage.getItem('femo-handle-st-v1')||'').replace(/^"|"$/g,'');if(raw==='step6'&&!window.__bzForceStep6){try{localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}catch(e){}return 'claimed';}return raw;}catch(e){return '';}};
 window.__bzHandleArrived=function(){try{if(!handle())return;window.__bzHealSt();var _gu=$('xGu');var _su=document.getElementById('xSetUser');if(_su)_su.style.display='none';if(_gu)_gu.style.display='none';var _gg=document.getElementById('xGate')||g;if(_gg&&_gg.style.display==='block'&&!window.__bzForceStep6){if(figHave()){_gg.style.display='none';}else{var _gh=$('xGh');if(_gh)_gh.textContent='Choose your avatar';}}}catch(e){}};
-function gateTick(){try{/* v829: a handle that is already here wins over a stale step6 flag and over an open username block. */if(handle()){window.__bzHealSt();var _gu0=$('xGu');if(_gu0)_gu0.style.display='none';}}catch(e){}
-if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}/* v769: once the member dismisses this screen it stays dismissed until he opens it himself; it used to re-open on the next tick. */var need=!!window.__bzAuthUser&&(!handle()||!figHave())&&dashUp()&&!window.__bzGateBack&&!window.__bzGateDismissed&&user();/* v787: never open the onboarding frame for a signed-in member; only a device with no auth user gets the flow. *//* v780: the onboarding frame opens for one reason only - a signed-in member with no username. The avatar step no longer opens it on its own, so a finished member is never walked through registration again; the avatar is still reachable from the profile button. */
+function gateTick(){/* v829: a handle that is already here wins over a stale step6 flag and over an open username block, so a member who has one never sees the username pill again. */try{if(handle()){window.__bzHealSt();var _gu0=$('xGu');if(_gu0)_gu0.style.display='none';}}catch(e){}
+if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}/* v769: once the member dismisses this screen it stays dismissed until he opens it himself; it used to re-open on the next tick. */var need=!window.__bzAuthUser&&!handle()&&dashUp()&&!window.__bzGateBack&&!window.__bzGateDismissed&&user();/* v787: never open the onboarding frame for a signed-in member; only a device with no auth user gets the flow. *//* v780: the onboarding frame opens for one reason only - a signed-in member with no username. The avatar step no longer opens it on its own, so a finished member is never walked through registration again; the avatar is still reachable from the profile button. */
  /* v778: the avatar/username screen must not open while the account read is still running or has failed. A member who has already finished onboarding was seeing the onboarding step frame flash over the office for two seconds on every load, and on a dead backend it could stay. Open the office instead; the avatar prompt returns as soon as the server answers. */
  if(window.__bzApiState!=='ok')need=false;
  /* v764: a signed-in member with no username never reaches the office - without a handle their comments are
@@ -693,29 +693,29 @@ if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.styl
  /* v618: this screen is for a signed-in member only. Signed out, the sign-in step comes first. A member whose
     handle exists in their public profile is held back until that lookup has answered, so they never see empty fields. */
  if(need&&!user())need=false;
- if(need&&!window.__bzRestoreDone&&!(window.__bzRestoreFail)){/* v820: never open the app while the account read is still pending. The old line set need=false here, which hid the gate and let a slow load drop a mid-onboarding member straight into the HQ. */try{var _g=document.getElementById('gate');if(_g){_g.style.display='block';_g.scrollTop=0;var _s=document.getElementById('xGs');if(_s)_s.textContent='Step 1 of 6';var _h=document.getElementById('xGh');if(_h)_h.textContent='Checking your account\u2026';}}catch(e){}}
+ if(need&&!window.__bzRestoreDone&&!(window.__bzRestoreFail))need=false;
  try{var _w=$('xWho');if(!_w){_w=document.createElement('div');_w.id='xWho';_w.style.cssText='font-size:12px;color:#8fa0c8;margin-bottom:6px';var _gs0=$('xGs');if(_gs0&&_gs0.parentNode)_gs0.parentNode.insertBefore(_w,_gs0);}var _u=user();if(_w&&_u)_w.textContent='Signed in as '+(_u.email||('a Pi account'));}catch(e){}
- var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;try{if(!handle()&&!rd(SK,'')&&window.__bzRestoreDone)wr(SK,'step6');}catch(e){}}if(need&&g.style.display==='block'){var nu=!handle(),nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';if(nf)paintF();}else if(!need&&shown&&!window.__bzForceStep6)g.style.display='none';
+ var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;try{if(!handle()&&!rd(SK,'')&&window.__bzRestoreDone)wr(SK,'step6');}catch(e){}}if(need&&g.style.display==='block'){var nu=!handle()&&!window.__bzOnbFin,nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';if(nf)paintF();}else if(!need&&shown&&!window.__bzForceStep6)g.style.display='none';
  /* once signed in, try to reserve a name that is only saved on this phone, at most every 5 minutes */
  var h=handle();if(h&&rd(SK,'')!=='claimed'&&user()&&!busy&&Date.now()-lastTry>300000){lastTry=Date.now();busy=true;
   var _wd2=setTimeout(function(){busy=false;},8000);
   claim(h,function(r){clearTimeout(_wd2);busy=false;if(r==='ok')wr(SK,'claimed');else if(r==='taken'){wr(HK,'');wr(SK,'');ge.textContent='Your username was taken by someone else. Pick a new one.';}});}}
-window.__bzShow6=function(){try{if((!handle()||!figHave())&&!window.__bzGateBack&&g){var nu=!handle(),nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';g.style.display='block';g.scrollTop=0;if(nf)paintF();}}catch(e){}};
+window.__bzShow6=function(){try{if((!handle()||!figHave())&&!window.__bzGateBack&&g){var nu=!handle()&&!window.__bzOnbFin,nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';g.style.display='block';g.scrollTop=0;if(nf)paintF();}}catch(e){}};
 /* v747: one opener for the username/avatar step, usable from anywhere (the timeline refusal, the profile). */
 window.__bzOpenHandle=function(){try{var g2=document.getElementById('xGate')||g;if(!g2)return false;
  window.__bzForceStep6=1;window.__bzLater6=0;window.__bzGateDismissed=0;/* v786: this is the member asking for the avatar sheet, so it must survive the gate's own hide rule. */window.__bzAvatarSheet=1;try{var _gS=document.getElementById('xGate')||g;if(_gS)_gS.style.display='block';}catch(e5){}
- var nu=!handle(),nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */
+ var nu=!handle()&&!window.__bzOnbFin,nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */
  var u=$('xGu'),a=$('xGa'),h=$('xGh'),s6=$('xGs');
  if(u)u.style.display=nu?'block':'none';if(a)a.style.display=nf?'block':'none';
  if(h)h.textContent=(nu&&nf)?'Choose your username and avatar':(nu?'Choose your username':'Choose your avatar');try{if(window.__bzGateNote)window.__bzGateNote(nu);}catch(e){}
  if(s6)s6.style.display=(nu&&nf)?'block':'none';
  g2.style.display='block';g2.scrollTop=0;if(nf){try{paintF();}catch(e){}}return true;}catch(e){return false;}};
-bzPark(function(){try{if(window.__bzForceStep6&&handle()&&rd(SK,'')==='claimed')window.__bzForceStep6=0;}catch(e){}},1500);
-bzPark(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK,'')!==sig()&&!pubBusy&&Date.now()-lastPub>300000)publish();},20000);
+setInterval(function(){try{if(window.__bzForceStep6&&handle()&&rd(SK,'')==='claimed')window.__bzForceStep6=0;}catch(e){}},1500);
+setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK,'')!==sig()&&!pubBusy&&Date.now()-lastPub>300000)publish();},20000);
 /* restore boss figure and username from the member's own public profile on a new device */
 var infDone=false;
 var _rT0=0;
-bzPark(function(){if(infDone)return;var u=user();if(!u||!Z.fb)return;if(figHave()&&handle()){infDone=true;window.__bzRestoreDone=true;window.__bzProfDocLoaded=true;try{window.bzProfGate&&window.bzProfGate();}catch(e){}return;}if(!_rT0)_rT0=Date.now();infDone=true;
+setInterval(function(){if(infDone)return;var u=user();if(!u||!Z.fb)return;if(figHave()&&handle()){infDone=true;window.__bzRestoreDone=true;window.__bzProfDocLoaded=true;try{window.bzProfGate&&window.bzProfGate();}catch(e){}return;}if(!_rT0)_rT0=Date.now();infDone=true;
  Z.fb().then(function(FB){var F=FB.F;return F.getDoc(F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){
   window.__bzRestoreDone=true;window.__bzProfDocLoaded=true;try{window.bzProfGate&&window.bzProfGate();}catch(e){}
   if(!d||!d.exists||!d.exists())return;var p=d.data()||{};
@@ -728,7 +728,7 @@ bzPark(function(){if(infDone)return;var u=user();if(!u||!Z.fb)return;if(figHave(
      desk labels stop falling back to the username. */
   try{if(p.name){var _lp=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{};if(!String((_lp&&_lp.name)||'').trim()){_lp.name=String(p.name).replace(/[<>"&]/g,'').trim().slice(0,20);localStorage.setItem('femo-profile-v1',JSON.stringify(_lp));try{sync();}catch(e1){}}}}catch(e2){}
  }).catch(function(e0){infDone=false;if(Date.now()-_rT0>10000&&!window.__bzRestoreFail){window.__bzRestoreFail=true;try{var _c0=String(e0&&(e0.code||e0.message)||'unknown').replace(/^firestore\//,'').slice(0,60);ge.textContent='We could not check your saved username. '+claimWhy('err:get:'+_c0).replace(/Continue again/,'Retry').replace(/^The server refused to check this username/,'The server refused the check');gb.textContent='Retry';gb.onclick=function(){location.reload();};}catch(e){}}});},1500);
-bzPark(function(){if(!document.hidden)gateTick();},1200);
+setInterval(function(){if(!document.hidden)gateTick();},1200);
 /* public profile opt-in, in Settings */
 var set=$('xSet');
 if(set){var sec=document.createElement('div');sec.className='sec';sec.id='xPub';sec.innerHTML='<h3>SHOW NICKNAME AND BIO IN SEARCH</h3><div class="st" id="xPubT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xPubB"></button>';var vis=$('xVis');if(vis)vis.parentNode.insertBefore(sec,vis.nextSibling);else set.appendChild(sec);
@@ -738,7 +738,7 @@ if(set){var sec=document.createElement('div');sec.className='sec';sec.id='xPub';
   pt.innerHTML=(u?'':'Sign in first. ')+'When this is on, members can find you by <b dir="ltr">'+esc(handle()||'username')+'</b>. When this is on they also see your nickname and short bio. Your email and age are never shared.';}
  var sec2=document.createElement('div');sec2.className='sec';sec2.id='xPubP';sec2.innerHTML='<h3>SHOW MY PHOTO IN SEARCH</h3><div class="st" id="xPhT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xPubB" class="xpb" style=""></button>';sec.parentNode.insertBefore(sec2,sec.nextSibling);var pb2=sec2.querySelector('button');pb2.id='xPhB';var pht=$('xPhT');
  function paintPh(){var hid=rd(PVK,'')==='0',has=/^data:image\//.test(rd(PHK,''));pb2.className=hid?'':'on';pb2.textContent=hid?'Photo hidden (tap to show)':'Photo shown (tap to hide)';pht.innerHTML='Members who search for you see your <b>profile photo</b>'+(has?'':' (you have not added one, so they see your boss avatar)')+'. Hide it to show only your boss avatar. It is saved as a small 112 pixel copy. Turning it off removes it from search within a few seconds.';}
- pb2.onclick=function(){if(!user()||!handle())return;wr(PVK,rd(PVK,'')==='0'?'':'0');paintPh();if(!pubBusy)publish();};bzPark(function(){if(set.style.display==='block')paintPh();},2000);paintPh();
+ pb2.onclick=function(){if(!user()||!handle())return;wr(PVK,rd(PVK,'')==='0'?'':'0');paintPh();if(!pubBusy)publish();};setInterval(function(){if(set.style.display==='block')paintPh();},2000);paintPh();
  var sec3=document.createElement('div');sec3.className='sec';sec3.id='xPubD';sec3.innerHTML='<h3>DELETE MY PUBLIC DATA</h3><div class="st" id="xDelT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xDelB" style="width:100%;padding:12px;border-radius:12px;border:1px solid #6b2b35;background:#2a1218;color:#ffb3bd;font:inherit;font-size:14px;font-weight:bold;margin-top:10px"></button><div id="xDelM" style="font-size:12px;margin-top:8px"></div>';sec2.parentNode.insertBefore(sec3,sec2.nextSibling);
 var EK='femo-emailfind-v1';
  var sec4=document.createElement('div');sec4.className='sec';sec4.id='xEmF';sec4.innerHTML='<h3>FIND ME BY EMAIL</h3><div class="st" id="xEmT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xEmB" class="xpb"></button><div id="xEmM" style="font-size:12px;margin-top:8px;color:#c9d3ee"></div>';sec2.parentNode.insertBefore(sec4,sec2.nextSibling);
@@ -749,7 +749,7 @@ var EK='femo-emailfind-v1';
   if(!on&&!u.emailVerified&&!/\.invalid$/i.test(String(u.email||''))){emM.style.color='#ff9c9c';emM.textContent='Verify your email first.';return;}
   emB.disabled=true;emM.style.color='#c9d3ee';emM.textContent='Saving...';
   emHash().then(function(hs){if(!hs)throw new Error('x');return Z.fb().then(function(FB){var F=FB.F,db=FB.db,ref=F.doc(db,'emailLookup',hs);return on?F.deleteDoc(ref):F.setDoc(ref,{uid:u.uid,handle:h});});}).then(function(){wr(EK,on?'':'1');emM.style.color='#7ee2a8';emM.textContent=on?'Off. People can no longer find you by email.':'On. People who type your full email can find you.';paintEm();}).catch(function(){emB.disabled=false;emM.style.color='#ff9c9c';emM.textContent='Not saved. The server did not allow it yet (it needs the new Firestore rules).';});};
- bzPark(function(){if(set.style.display==='block'&&emM.textContent.indexOf('Saving')<0)paintEm();},2000);paintEm();
+ setInterval(function(){if(set.style.display==='block'&&emM.textContent.indexOf('Saving')<0)paintEm();},2000);paintEm();
   var dt=$('xDelT'),dbn=$('xDelB'),dm=$('xDelM');
  function paintDel(){var hid=rd(OUTK,'')==='1';dt.textContent=hid?'You are hidden from Members and your public data was removed. Tap below to appear again.':'Removes you from Members search and deletes your public profile, public projects and friend requests from the server. Your @username stays yours. Likes and comments you wrote on other projects stay until you delete them in each project.';dbn.textContent=hid?'Show me in Members again':'Remove me from Members and delete my public data';}
  dbn.onclick=function(){var u=user();if(!u||!Z.fb){dm.textContent='Sign in first.';return;}
@@ -761,12 +761,12 @@ var EK='femo-emailfind-v1';
   Z.fb().then(function(FB){var F=FB.F,db=FB.db;
    return emHash().then(function(hs){if(rd(EK,'')==='1'&&hs){wr(EK,'');return t(F.deleteDoc(F.doc(db,'emailLookup',hs)));}}).then(function(){return t(F.deleteDoc(F.doc(db,'publicProfiles',u.uid)));}).then(function(){return Promise.all([F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',u.uid),F.limit(50))),F.getDocs(F.query(F.collection(db,'friendReqs'),F.where('from','==',u.uid))),F.getDocs(F.query(F.collection(db,'friendReqs'),F.where('to','==',u.uid)))]);}).then(function(r){var jobs=[];r.forEach(function(sn){sn.forEach(function(d){jobs.push(t(F.deleteDoc(d.ref)));});});return Promise.all(jobs);});
   }).then(function(){dbn.disabled=false;dm.style.color=fails?'#ff9c9c':'#7ee2a8';dm.textContent=fails?'Hidden, but some items could not be deleted (the server blocked them). Nothing new will be published.':'Done. You are hidden and your public data was deleted.';paintDel();}).catch(function(){dbn.disabled=false;dm.style.color='#ff9c9c';dm.textContent='Could not reach the server. You are hidden on this phone and nothing new will be published. Try the delete again later.';paintDel();});});};
- bzPark(function(){if(set.style.display==='block'&&!dbn.disabled)paintDel();},2000);paintDel();
+ setInterval(function(){if(set.style.display==='block'&&!dbn.disabled)paintDel();},2000);paintDel();
  pb.onclick=function(){var u=user();if(!u||!Z.fb||!handle())return;var on=pubOn();pb.disabled=true;var want=!on;wr(OK2,want?'1':'0');pubRec=want;
   /* v705: write the choice straight to the account record, so it holds after a refresh and on another device. */
   try{Z.fb().then(function(FB){return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',u.uid),{pub:want?1:0},{merge:true});}).catch(function(){});}catch(e){}
   publish(function(ok){pb.disabled=false;if(!ok){wr(OK2,on?'1':'0');pt.innerHTML='<span style="color:#ff8c8c">Not saved. The server does not allow it yet (it needs the Firestore rules). Nothing was published.</span>';return;}paintPub();});};
- bzPark(function(){if(set.style.display==='block'&&pt.textContent.indexOf('Not saved')<0)paintPub();},2000);paintPub();
+ setInterval(function(){if(set.style.display==='block'&&pt.textContent.indexOf('Not saved')<0)paintPub();},2000);paintPub();
  /* v817: the public record is read when Settings opens and after a save, not every five seconds. */
  try{loadPub(function(){try{paintPub();}catch(e){}});}catch(e){}
 }
@@ -790,7 +790,7 @@ if(mem){mem.innerHTML='<div dir="ltr" style="text-align:center"><svg viewBox="0 
  function fastFilt(v){v=(v||'').trim();if(!v){paintDir([],'');return;}if(!slM.getAttribute('data-b')){paintDir([],v);return;}var q=v.toLowerCase(),rs=slM.querySelectorAll('.mr[data-s]'),n=0;for(var i=0;i<rs.length;i++){var ok=rs[i].getAttribute('data-s').indexOf(q)>=0;rs[i].style.display=ok?'':'none';if(ok)n++;}var h=slM.querySelector('.xmh');if(h)h.style.display=n?'':'none';var e=slM.querySelector('.xnf');if(!n){if(!e){e=document.createElement('div');e.className='xnote xnf';e.style.cssText='text-align:left;margin-top:12px';slM.appendChild(e);}e.textContent='No member matches \u2018'+v+'\u2019.';}else if(e)e.parentNode.removeChild(e);}
  function maybeDir(){if(!dirTry){dirTry=true;loadDir();}}
  sr.addEventListener('focus',maybeDir);msg(HINT);
- bzPark(function(){if(mem.style.display==='block')maybeDir();},3000);
+ setInterval(function(){if(mem.style.display==='block')maybeDir();},3000);
  srx.onclick=function(){sr.value='';srx.style.display='none';slP.innerHTML='';fastFilt('');sr.focus();};
  function run(raw){if(raw.length<2){slP.innerHTML='';return;}var u=user();if(!u||!Z.fb)return;
   if(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(raw)){if(searches>=30){msg('Find limit reached for now. Try again later.');return;}searches++;msg('Searching...');
@@ -866,7 +866,7 @@ function paint(uid,h){cur={uid:uid,h:h};var w=document.getElementById('xFw');if(
   if(k==='req'){if(inn[uid])putBack(uid,h);else put(uid,h);}else if(k==='fb'){acc(uid);putBack(uid,h);}else if(k==='cancel'||k==='unf'){if(k==='unf'){__bzConfirm('Stop following '+h+'?','Stop',function(){del(u.uid,uid);});}else{del(u.uid,uid);}}else if(k==='dec')del(uid,u.uid);};});}
 window.__bzFw={paint:paint};window.__bzFwLoad=function(cb){load(cb);};window.__bzFwData=function(){return {out:out,inn:inn,loaded:loaded};};
 /* v354: follower/following counts are denormalized on the member's OWN profile doc, because the rules only let a member read their own follow rows. Each side writes only itself, so no rules change is needed. */
-window.__bzCntSync=function(){var u=me();if(!u||!Z.fb||!loaded)return;if(window.__bzCntOff)return;try{if(JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""')!=='claimed')return;}catch(e0){return;}var fi=0,fo=0;Object.keys(out).forEach(function(k){if(out[k].status==='accepted')fo++;});Object.keys(inn).forEach(function(k){if(inn[k].status==='accepted')fi++;});var pc=-1;try{var _pl=JSON.parse(localStorage.getItem('femo-projects-v1'));if(Array.isArray(_pl))pc=_pl.length;}catch(e){}var key='femo-cnt-v1',sig=fi+'/'+fo+'/'+pc;var old='';try{old=localStorage.getItem(key)||'';}catch(e){}if(old===sig)return;fb(function(F,db){var t=Date.now();return Promise.all([F.setDoc(F.doc(db,'publicProfiles',u.uid),{fcnt:fi,wcnt:fo,cntTs:t},{merge:true}),F.setDoc(F.doc(db,'profileCounts',u.uid),(pc>=0?{fcnt:fi,wcnt:fo,pcnt:pc,ts:t}:{fcnt:fi,wcnt:fo,ts:t}),{merge:true})]);}).then(function(){try{localStorage.setItem(key,sig);}catch(e){}}).catch(function(er){/* v760: the server rules refuse this write today. Retrying it every 5 s kept the write stream busy and delayed every other write (username, comment, like) by 3 to 6 s. Stop for this page load. */if(er&&er.code==='permission-denied')window.__bzCntOff=true;});};bzPark(function(){try{window.__bzCntSync();}catch(e){}},5000);
+window.__bzCntSync=function(){var u=me();if(!u||!Z.fb||!loaded)return;if(window.__bzCntOff)return;try{if(JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""')!=='claimed')return;}catch(e0){return;}var fi=0,fo=0;Object.keys(out).forEach(function(k){if(out[k].status==='accepted')fo++;});Object.keys(inn).forEach(function(k){if(inn[k].status==='accepted')fi++;});var pc=-1;try{var _pl=JSON.parse(localStorage.getItem('femo-projects-v1'));if(Array.isArray(_pl))pc=_pl.length;}catch(e){}var key='femo-cnt-v1',sig=fi+'/'+fo+'/'+pc;var old='';try{old=localStorage.getItem(key)||'';}catch(e){}if(old===sig)return;fb(function(F,db){var t=Date.now();return Promise.all([F.setDoc(F.doc(db,'publicProfiles',u.uid),{fcnt:fi,wcnt:fo,cntTs:t},{merge:true}),F.setDoc(F.doc(db,'profileCounts',u.uid),(pc>=0?{fcnt:fi,wcnt:fo,pcnt:pc,ts:t}:{fcnt:fi,wcnt:fo,ts:t}),{merge:true})]);}).then(function(){try{localStorage.setItem(key,sig);}catch(e){}}).catch(function(er){/* v760: the server rules refuse this write today. Retrying it every 5 s kept the write stream busy and delayed every other write (username, comment, like) by 3 to 6 s. Stop for this page load. */if(er&&er.code==='permission-denied')window.__bzCntOff=true;});};setInterval(function(){try{window.__bzCntSync();}catch(e){}},5000);
 /* v353: the profile counts must read the same store as the lists. This module's fb() points at the database the follow rows actually live in; the profile screen used a different helper and counted nothing. */
 /* v752: the follow graph for a member is read at most once every five minutes, and at most a hundred rows each
    way instead of two hundred. Opening the same profile twice used to cost the same reads twice. */
@@ -926,7 +926,7 @@ if(_pbOnly){/* v685: no Google buttons inside Pi Browser. One line of small prin
  /* v708: three lines on the Pi-only step that say what Botzaar is, between the Pi button and the sign-in link. */
  var _bzDesc=document.createElement('div');_bzDesc.id='xApiHint';_bzDesc.style.cssText='font-size:12px;color:#8fa0c8;text-align:center;line-height:1.5;margin:14px 0 2px;white-space:pre-line';_bzDesc.textContent='Botzaar is a small office of AI employees.\nYou hand them your tasks, and they do them.\nEverything they finish shows up in your office, live.';au.insertBefore(_bzDesc,_ft);
  /* v678: the step is rebuilt after this runs, which re-showed the password form. Put the fold back. */
- bzPark(function(){try{
+ setInterval(function(){try{
   var open=!!window.__bzPiPwOpen;
   _fold.forEach(function(i){var e=au.querySelector('#'+i);if(!e)return;var want=open?'':'none';if(e.style.display!==want)e.style.display=want;});
   var hh=au.querySelector('#xApiHint');if(hh&&hh.style.display==='none')hh.style.display='';
@@ -1055,7 +1055,7 @@ var _afg=$('xAfg');if(_afg)_afg.onclick=function(e){e.preventDefault();var em=E.
  Z.fb().then(function(FB){return FB.A.sendPasswordResetEmail(FB.auth,em);}).then(function(){msg('If that email has an account, a reset link is on its way. Check your inbox and spam.','k');}).catch(function(e){var c=e&&e.code||'';msg(c==='auth/invalid-email'?'That email does not look right.':c==='auth/operation-not-allowed'?'Email sign-in is not turned on yet. Use Google for now.':'If that email has an account, a reset link is on its way. Check your inbox and spam.',c==='auth/invalid-email'||c==='auth/operation-not-allowed'?'e':'k');});};
 function viaG(b){return function(){if(gBtn.disabled)return;window.__T(b,'Opening Google...');gBtn.click();setTimeout(function(){g1.textContent='Sign in with Google';g2.textContent='Sign up with Google';},4500);};}
 if(g1)g1.onclick=viaG(g1);if(g2)g2.onclick=viaG(g2);
-bzPark(function(){if(!g1||!g2||!gBtn)return;g1.disabled=g2.disabled=gBtn.disabled&&/Checking|Opening|No connection/.test(gBtn.textContent);if(/No connection/.test(gBtn.textContent))msg('Botzaar needs internet for the first sign-in. Connect and reload.','e');},400);
+setInterval(function(){if(!g1||!g2||!gBtn)return;g1.disabled=g2.disabled=gBtn.disabled&&/Checking|Opening|No connection/.test(gBtn.textContent);if(/No connection/.test(gBtn.textContent))msg('Botzaar needs internet for the first sign-in. Connect and reload.','e');},400);
 }
 /* verify-email notice for email accounts, in Profile */
 var ph=$('xHead');
@@ -1064,7 +1064,7 @@ if(ph){var vb=document.createElement('div');vb.id='xVer';vb.style.display='none'
  $('xVr').onclick=function(){var u=Z.user&&Z.user();if(!u||Date.now()<cool)return;cool=Date.now()+60000;Z.fb().then(function(FB){return FB.A.sendEmailVerification(u);}).then(function(){$('xVm').textContent='Link sent. Check your inbox and spam.';}).catch(function(e){$('xVm').textContent=(e&&e.code==='auth/too-many-requests')?'Too many requests. Try again later.':'Could not send the link.';});};
  $('xVc').onclick=function(){var u=Z.user&&Z.user();if(!u)return;Promise.resolve(u.reload&&u.reload()).then(function(){$('xVm').textContent=u.emailVerified?'Verified. Thank you.':'Not verified yet.';tickV();}).catch(function(){$('xVm').textContent='Could not check. Try again.';});};
  function tickV(){var u=Z.user&&Z.user(),pw=!!(u&&u.providerData&&u.providerData.some(function(p){return p.providerId==='password';}));var show=!!(u&&pw&&!u.emailVerified&&!/\.invalid$/i.test(String(u.email||'')));vb.style.display=show?'block':'none';if(show){var _em=String(u.email||'');var _m=_em;var _at=_em.indexOf('@');if(_at>0){_m=_em.slice(0,Math.min(2,_at))+'\u2022\u2022\u2022'+_em.slice(_at);}var _vAr=false;try{var _vS=localStorage.getItem('femo-lang-v1');if(_vS&&JSON.parse(_vS)==='ar')_vAr=true;}catch(e4){}if(!_vAr&&document.documentElement.getAttribute('lang')==='ar')_vAr=true;$('xVt').textContent=_vAr?'أرسلنا رابطًا إلى '+(_m||'بريدك')+'.':'We sent a link to '+(_m||'your email')+'.';}}
- bzPark(tickV,1500);tickV();}
+ setInterval(tickV,1500);tickV();}
 })();
 
 /* Step 2: choose your AI assistant. Message and notes adapt per choice. */
@@ -1201,7 +1201,7 @@ try{
    try{_gen3.disabled=true;_gen3.style.opacity='.6';_gen3.textContent=_gL('جارٍ إنشاء المفتاح…','Making your key…');}catch(e){}
    _gSay(_gL('جارٍ إنشاء المفتاح…','Making your key…'),'#aeb9d6');
    var _t0=Date.now();
-   var _iv=bzPark(function(){
+   var _iv=setInterval(function(){
     var made=!!window.__bzTok, err=window.__bzApiErr||null, dt=Date.now()-_t0;
     if(made){
      clearInterval(_iv);_gBusy=false;
@@ -1281,8 +1281,8 @@ bk.onclick=function(){var n=bkStep();
  else if(n===3){chosen=false;permDone=false;try{localStorage.removeItem(CHK);localStorage.removeItem(PERM);}catch(x){}tick();}
  else if(n===2){bk.disabled=true;window.__bz.fb().then(function(FB){return FB.A.signOut(FB.auth);}).catch(function(){}).then(function(){bk.disabled=false;setTimeout(function(){try{window.__bzGateRefresh();}catch(e){}},300);});}
  try{var gg=document.getElementById('gate');if(gg)gg.scrollTop=0;window.scrollTo(0,0);}catch(e){}setTimeout(bkPaint,50);};
-bzPark(bkPaint,250);
-bzPark(function(){if(!document.hidden)tick();},300);
+setInterval(bkPaint,250);
+setInterval(function(){if(!document.hidden)tick();},300);
 gc.addEventListener('click',function(e){if(cur.id==='instinct'&&!cur.off)return;e.stopImmediatePropagation();e.preventDefault();
  if(cur.mcp){var _k2=(typeof apiNew!=='undefined'&&apiNew)||(typeof apiTok!=='undefined'&&apiTok)||'';if(!_k2){gc.textContent='Make your key first';setTimeout(function(){gc.textContent='Copy MCP link';},1800);return;}
   var _u2='https://botzaar-mcp.femotest1.workers.dev/mcp/'+_k2;var _d2=function(){gc.textContent='Copied';setTimeout(function(){gc.textContent='Copy MCP link';},1500);};
@@ -1379,7 +1379,7 @@ new MutationObserver(function(){paintRows();}).observe(mem.querySelector('#xSl')
 /* show/hide the Alerts pane inside the Members page */
 var last=false;
 function sync(){var on=!!window.__bell&&mem.style.display==='block';if(on!==last){last=on;[].forEach.call(mem.children,function(c){if(c!==pane)c.style.display=on?'none':'';});pane.style.display=on?'block':'none';if(on){paint();load();}}}
-window.__bzSyncAlerts=sync;bzPark(function(){if(!document.hidden)sync();},1500);var _bzRn=0,_bzRv=bzPark(function(){_bzRn++;if(_bzRn>5){clearInterval(_bzRv);return;}if(me()&&!loaded&&!err&&!busy&&Date.now()-lastLoad>60000)load();},6000);
+window.__bzSyncAlerts=sync;setInterval(function(){if(!document.hidden)sync();},1500);var _bzRn=0,_bzRv=setInterval(function(){_bzRn++;if(_bzRn>5){clearInterval(_bzRv);return;}if(me()&&!loaded&&!err&&!busy&&Date.now()-lastLoad>60000)load();},6000);
 /* v817: the ten minute auto reload is off. Reads happen on load and on an explicit action. */
 setTimeout(function(){if(me())load();},2500);
 })();
@@ -1439,7 +1439,7 @@ function sync(){try{syncPc();}catch(e){}var u=me(),h=rd('femo-handle-v1','');if(
  .then(function(){syncing=false;wr(PBK,tr);showMsg();});}
 function showMsg(){var e=$('xPubMsg');if(e)e.textContent=msg;}
 window.__bzPubSync=function(){setTimeout(sync,50);};
-bzPark(function(){if(!document.hidden)sync();},600000);setTimeout(sync,3000);
+setInterval(function(){if(!document.hidden)sync();},600000);setTimeout(sync,3000);
 /* viewer */
 var cur=null;
 function pcHead(p,h){var rc=/^#[0-9A-Fa-f]{6}$/.test(p.rc||'')?p.rc:'';
@@ -1475,7 +1475,7 @@ function close(){pv.style.display='none';pv.innerHTML='';cur=null;try{pv.style.r
    .catch(function(){});
   }
   if(window.__bz&&window.__bz.fb&&window.__bzOpenPv){go();return true;}
-  var n=0;var t=bzPark(function(){n++;if(window.__bz&&window.__bz.fb&&window.__bzOpenPv){clearInterval(t);go();}else if(n>80){clearInterval(t);}},300);
+  var n=0;var t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb&&window.__bzOpenPv){clearInterval(t);go();}else if(n>80){clearInterval(t);}},300);
   return true;
  };
  var wasSigned=(function(){try{return localStorage.getItem('femo-cloud')==='1';}catch(e){return false;}})();
@@ -1494,7 +1494,7 @@ function open(uid,h,x){x=x||{};var u=me();
    L.innerHTML='<div class="pc" data-p="'+esc(sid)+'">'+pcHead(p,h)+'<div class="ac"><button class="lk" data-a="like">'+HEART+'<span>...</span></button></div><div class="cm" style="display:block"></div></div>';
    loadLikes(sid);loadCm(sid);}).catch(function(){var L=$('xPvL');if(L)L.innerHTML='<div class="er">Could not load this project.</div>';});return;}
   var av=(x&&x.photo&&x.photo.indexOf('data:image/jpeg;base64,')===0)?'<img alt="" src="'+x.photo+'">':(window.__bzRobotImg?window.__bzRobotImg(h||'?',110,''):esc((h||'?').charAt(0).toUpperCase()));
- pv.innerHTML=((isOther&&!pub)?'<button class="pvMn" data-a="blk" aria-label="More">&#8943;</button>':'')+'<div class="hd2"><div class="av2">'+av+'</div><div class="nm2" dir="ltr"><span class="nmx2">'+(window.__bzDN?window.__bzDN(h,'up'):esc(String(h).toUpperCase()))+'</span></div><div class="ln2" id="xPvNm">'+esc((x&&x.name)||'')+'</div><div class="bio2" id="xPvBio"></div><div class="cn2"><div><b id="xPcP"></b><span>Projects</span></div><div><b id="xPcR"></b><span>Followers</span></div><div><b id="xPcF"></b><span>Following</span></div></div></div>'+(isOther?'<div id="xFw"></div>':'')+(pub?'<div style="text-align:center;margin:0 0 10px"><button class="bk" data-a="back" type="button">Back to sign in</button></div>':'')+'<h4 id="xPvH">PUBLIC PROJECTS</h4><div id="xPvL"><div class="note">Loading...</div></div><div class="note">Only projects the member chose to make public are shown. Likes and comments here are real and visible to signed-in members.</div>';
+ pv.innerHTML=((isOther&&!pub)?'<button class="pvMn" data-a="blk" aria-label="More">&#8943;</button>':'')+'<div class="hd2"><div class="av2">'+av+'</div><div class="nm2" dir="ltr"><span class="nmx2">'+(window.__bzDN?window.__bzDN(h,'up'):esc(String(h).toUpperCase()))+'</span></div><div class="ln2" id="xPvNm">'+esc((x&&x.name)||'')+'</div><div class="bio2" id="xPvBio"></div><div class="cn2"><div><b id="xPcP">-</b><span>Projects</span></div><div><b id="xPcR">-</b><span>Followers</span></div><div><b id="xPcF">-</b><span>Following</span></div></div></div>'+(isOther?'<div id="xFw"></div>':'')+(pub?'<div style="text-align:center;margin:0 0 10px"><button class="bk" data-a="back" type="button">Back to sign in</button></div>':'')+'<h4 id="xPvH">PUBLIC PROJECTS</h4><div id="xPvL"><div class="note">Loading...</div></div><div class="note">Only projects the member chose to make public are shown. Likes and comments here are real and visible to signed-in members.</div>';
  if(isOther&&window.__bzFw)window.__bzFw.paint(uid,h);
  window.__bzPvPrivate=(x&&x._private)?1:0;
  try{var _cr=pv.querySelector('#xPcR'),_cf=pv.querySelector('#xPcF');
@@ -1526,9 +1526,7 @@ function open(uid,h,x){x=x||{};var u=me();
   var H0=$('xPvH');if(H0)H0.style.display='none';
   var N0=L0.nextElementSibling;if(N0&&N0.className==='note')N0.style.display='none';
   L0.innerHTML='<div style="text-align:center;margin-top:22px;color:#8fa0c8;line-height:1.6"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;margin:0 auto 8px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><b style="color:#c9d3ee">Private profile</b><div style="margin-top:6px;font-size:12.5px">This member keeps their profile private. Their name, bio and projects are hidden.</div></div>';}
- fbq(function(F,db){return F.getDoc(F.doc(db,'publicProfiles',uid));}).then(function(pd){var prof=pd&&pd.exists&&pd.exists()?pd.data():null;cur.pc=(prof&&typeof prof.pc==='number')?prof.pc:0;if(prof){var nm0=$('xPvNm');if(nm0&&!nm0.textContent&&prof.name)nm0.textContent=prof.name;var b0=$('xPvBio');if(b0&&prof.bio)b0.textContent=prof.bio;}_fillAv(prof);if(window.__bzPiPaintHeader){try{window.__bzPiPaintHeader(h,prof);}catch(e){}}(function(){/* v828: when the stored counters are absent, a visitor counts the follows rows live, so a member whose counters were never written still shows real numbers. Read only, cached five minutes in FOLC, capped at 100 rows a side, accepted rows only, and nothing is shown until the number is known. */
- function liveC(u2){if(!u2||!window.__bzFolCount)return;var Cr=$('xPcR'),Cf2=$('xPcF');if(!Cr||!Cf2)return;function cnt(sn){var n=0;try{sn.forEach(function(d){var x=d.data()||{};if(x.status==='accepted')n++;});}catch(e){}return n;}Promise.resolve(window.__bzFolCount(u2)).then(function(v){if(!cur||cur.uid!==u2)return;if(!v||!v[0]||!v[1])return;Cr.textContent=String(cnt(v[1]));Cf2.textContent=String(cnt(v[0]));}).catch(function(){});}
- function done(fi,fo,pc){if(!cur||cur.uid!==uid)return;var Cr=$('xPcR'),Cf2=$('xPcF'),Cp0=$('xPcP');if(Cr&&fi!=null)Cr.textContent=String(fi);if(Cf2&&fo!=null)Cf2.textContent=String(fo);if(Cp0&&pc!=null)Cp0.textContent=String(Math.max(pc,(cur&&cur.pc)||0));if(fi==null||fo==null)liveC(uid);}
+ fbq(function(F,db){return F.getDoc(F.doc(db,'publicProfiles',uid));}).then(function(pd){var prof=pd&&pd.exists&&pd.exists()?pd.data():null;cur.pc=(prof&&typeof prof.pc==='number')?prof.pc:0;if(prof){var nm0=$('xPvNm');if(nm0&&!nm0.textContent&&prof.name)nm0.textContent=prof.name;var b0=$('xPvBio');if(b0&&prof.bio)b0.textContent=prof.bio;}_fillAv(prof);if(window.__bzPiPaintHeader){try{window.__bzPiPaintHeader(h,prof);}catch(e){}}(function(){function done(fi,fo,pc){if(!cur||cur.uid!==uid)return;var Cr=$('xPcR'),Cf2=$('xPcF'),Cp0=$('xPcP');if(Cr)Cr.textContent=(fi==null?'-':String(fi));if(Cf2)Cf2.textContent=(fo==null?'-':String(fo));if(Cp0&&pc!=null)Cp0.textContent=String(Math.max(pc,(cur&&cur.pc)||0));}
  var my=null;try{my=window.__bz.user&&window.__bz.user();}catch(e){}
  if(my&&my.uid===uid&&window.__bzFolCnt){done(window.__bzFolCnt.followers,window.__bzFolCnt.following);return;}
  fbq(function(F,db){return F.getDoc(F.doc(db,'profileCounts',uid)).catch(function(){return null;});}).then(function(cd){var c=(cd&&cd.exists&&cd.exists())?(cd.data()||{}):{};if(typeof c.fcnt==='number'||typeof c.wcnt==='number'||(typeof c.pcnt==='number'&&c.pcnt>=0)){done((typeof c.fcnt==='number')?c.fcnt:null,(typeof c.wcnt==='number')?c.wcnt:null,(typeof c.pcnt==='number'&&c.pcnt>=0)?c.pcnt:null);return null;}return fbq(function(F,db){return F.getDoc(F.doc(db,'publicProfiles',uid));}).then(function(d){var p=(d&&d.exists&&d.exists())?(d.data()||{}):{};done((typeof p.fcnt==='number')?p.fcnt:null,(typeof p.wcnt==='number')?p.wcnt:null,(typeof p.pc==='number')?p.pc:null);});}).catch(function(){done(null,null,null);});})();if(pub){var _H1=$('xPvH');if(_H1)_H1.style.display='none';var _L1=$('xPvL');if(_L1)_L1.innerHTML='<div class="note" style="margin-top:2px">Public projects are visible to signed-in members. Sign in to see them.</div>';var _N1=_L1&&_L1.nextElementSibling;if(_N1&&_N1.className==='note')_N1.style.display='none';return;}var _pub=!prof||prof.pub===1||prof.pub===true||!('pub' in prof);if(x._unlocked)_pub=true;if(!_pub){if(uid!==u.uid){return fbq(function(F,db){return Promise.all([F.getDoc(F.doc(db,'follows',u.uid+'_'+uid)),F.getDoc(F.doc(db,'follows',uid+'_'+u.uid))]);}).then(function(rr){if(!cur||cur.uid!==uid)return;var fst=function(d){return (d&&d.exists&&d.exists())?String((d.data()||{}).status||''):'';};var fo=fst(rr[0]),fi=fst(rr[1]);var ok2=(fo==='accepted')||(fi==='accepted'&&(fo==='accepted'||fo==='pending'));x._unlocked=true;if(!ok2)x._private=true;open(uid,h,x);}).catch(function(){if(cur&&cur.uid===uid){x._unlocked=true;x._private=true;open(uid,h,x);}});}return;}return fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',uid),F.limit(20)));}).then(function(sn){
@@ -1622,7 +1620,7 @@ function go(){
  var ah=ac.querySelector('h3');if(ah)ah.style.display='none';
 }
 function tagIa(){var rc=$('iaRecv');if(!rc)return;var ds=rc.querySelectorAll('div');for(var i=0;i<ds.length;i++){if(ds[i].textContent.indexOf('This shows only')===0&&!ds[i].classList.contains('iaD'))ds[i].classList.add('iaD');}}
-go();tagIa();bzPark(function(){if(document.hidden)return;var sb=document.getElementById('xSet');if(!sb||sb.style.display!=='block')return;go();tagIa();},4000);
+go();tagIa();setInterval(function(){if(document.hidden)return;var sb=document.getElementById('xSet');if(!sb||sb.style.display!=='block')return;go();tagIa();},4000);
 })();
 /* Timeline (option A on black, live data) */
 (function(){
@@ -1920,7 +1918,7 @@ function tlCmWatch(p,panel){
    p._cm=a;paintRow(p);if(panel&&panel.style.display==='block'){try{cmDraw(p,panel);}catch(e){}}},function(){});
  }).catch(function(){});}catch(e){}
 }
-bzPark(function(){
+setInterval(function(){
  try{
   var on=tl&&tl.style.display==='block'&&!document.hidden;
   if(on){tlLiveStart();
@@ -2079,7 +2077,7 @@ var sin=$('xTlSIn');
 if(sin){sin.addEventListener('input',function(){clearTimeout(srchT);var v=sin.value.trim();srchT=setTimeout(function(){runSearch(v);},300);});sin.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();clearTimeout(srchT);runSearch(sin.value.trim());sin.blur();}});}
 var sx=$('xTlSX');if(sx)sx.onclick=function(){sin.value='';clearTimeout(srchT);runSearch('');};function closeFind(){var sp=$('xTlSP');if(sp)sp.style.display='none';setTimeout(function(){try{var _tc=document.getElementById('xTl');if(_tc){var _f=_tc.getAttribute('data-findonly');if(_f){_tc.removeAttribute('data-findonly');if(_f!=='tl')_tc.style.display='none';}}var _pt=window.__bzTabPrev;if(_pt&&_pt!=='mem'&&_pt!=='bl'){try{tabGo(_pt);}catch(xt2){}}}catch(xt){}},0);try{if(window.__navT)clearInterval(window.__navT);window.__navT=null;}catch(e){}__navMark(window.__navP===undefined||window.__navP===null?__navPrev():window.__navP);window.__navP=null;var i2=$('xTlSIn');if(i2)i2.value='';clearTimeout(srchT);runSearch('');}function __navPrev(){try{var b=document.getElementById('xbar');if(!b)return -1;for(var z=0;z<b.children.length;z++){if(b.children[z].classList&&b.children[z].classList.contains('on'))return z;}}catch(e){}return -1;}
 function __navMark(i){try{var b=document.getElementById('xbar');if(!b)return;var k=b.children;for(var z=0;z<k.length;z++){if(k[z].classList)k[z].classList.toggle('on',z===i);}}catch(e){}}
-window.__tlFind=function(){var sp=$('xTlSP');if(!sp)return;if(window.__navP===undefined||window.__navP===null)window.__navP=__navPrev();__navMark(2);try{if(window.__navT)clearInterval(window.__navT);window.__navT=bzPark(function(){var e=document.getElementById('xTlSP');if(!e||e.style.display==='none'){clearInterval(window.__navT);window.__navT=null;return;}__navMark(2);},250);}catch(e){}sp.style.display='block';var sr0=$('xTlSR'),i2=$('xTlSIn');if(i2)i2.focus();if(sr0&&!srchQ&&i2&&!i2.value)sr0.innerHTML='<div class="tlE">Type a username, a name, an email, or any word from a post.</div>';};var spx=$('xTlSPX');if(spx)spx.onclick=function(){closeFind();};var spr=$('xTlSR');if(spr)spr.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.tlPp');if(!r)return;var u=r.getAttribute('data-u')||'',hh=r.getAttribute('data-h')||'',pid=r.getAttribute('data-p')||'';if(!hh)return;closeFind();var pv0=document.getElementById('xPv');if(pv0)pv0.style.zIndex='145';if(window.__bzOpenPv)window.__bzOpenPv(u,hh,pid?{solo:pid}:{});});
+window.__tlFind=function(){var sp=$('xTlSP');if(!sp)return;if(window.__navP===undefined||window.__navP===null)window.__navP=__navPrev();__navMark(2);try{if(window.__navT)clearInterval(window.__navT);window.__navT=setInterval(function(){var e=document.getElementById('xTlSP');if(!e||e.style.display==='none'){clearInterval(window.__navT);window.__navT=null;return;}__navMark(2);},250);}catch(e){}sp.style.display='block';var sr0=$('xTlSR'),i2=$('xTlSIn');if(i2)i2.focus();if(sr0&&!srchQ&&i2&&!i2.value)sr0.innerHTML='<div class="tlE">Type a username, a name, an email, or any word from a post.</div>';};var spx=$('xTlSPX');if(spx)spx.onclick=function(){closeFind();};var spr=$('xTlSR');if(spr)spr.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.tlPp');if(!r)return;var u=r.getAttribute('data-u')||'',hh=r.getAttribute('data-h')||'',pid=r.getAttribute('data-p')||'';if(!hh)return;closeFind();var pv0=document.getElementById('xPv');if(pv0)pv0.style.zIndex='145';if(window.__bzOpenPv)window.__bzOpenPv(u,hh,pid?{solo:pid}:{});});
 window.__tlCompose=openSheet;
 window.__tlOpen=openTl;
 var ta=$('xTlCT');ta.addEventListener('input',function(){$('xTlCN').textContent=ta.value.length+'/280';});ta.addEventListener('focus',function(){setTimeout(function(){try{ta.scrollIntoView({block:'center'});}catch(e){}},350);});
@@ -2204,7 +2202,7 @@ window.__bzNotesHtml=function(){
   return '<div class="rw"><span class="lt">'+(window.__bzRobotImg?window.__bzRobotImg(n.fromHandle||'?',26,''):esc((n.fromHandle||'?').charAt(0).toUpperCase()))+'</span><b dir="ltr">'+(window.__bzDN&&n.fromHandle?window.__bzDN(n.fromHandle):esc(n.fromHandle))+' <span style="color:#8fa0c8;font-weight:normal">'+w+'</span></b><span style="color:#5d6a8c;font-size:11px;flex:none">'+ago(n.ts)+'</span></div>';
  }).join('');
 };
-bzPark(function(){var pane=$('xBp');if(pane&&pane.style.display==='block'&&LIST.length){var mx=Math.max.apply(null,LIST.map(function(n){return n.ts||0;}));if(mx>seen()){try{localStorage.setItem(SK,JSON.stringify(mx));}catch(e){}paintBadge2();}}},2000);
+setInterval(function(){var pane=$('xBp');if(pane&&pane.style.display==='block'&&LIST.length){var mx=Math.max.apply(null,LIST.map(function(n){return n.ts||0;}));if(mx>seen()){try{localStorage.setItem(SK,JSON.stringify(mx));}catch(e){}paintBadge2();}}},2000);
 /* v817: the two minute auto reload is off. */
 setTimeout(load,4000);
 })();
@@ -2414,7 +2412,7 @@ function save(){if(busy)return;var A=actual(),fails=[];busy=true;paint();var p=P
  if(D.hm!==A.hm)p=p.then(function(){var b=q(D.hm==='m'?'#hmM':'#hmD');if(b)b.click();return wait(300);});
  if(D.lang!==A.lang)p=p.then(function(){try{localStorage.setItem('femo-lang-v1',JSON.stringify(D.lang));}catch(e){}document.documentElement.setAttribute('lang',D.lang);document.documentElement.className=(document.documentElement.className||'').replace(/\blang-[a-z]{2}\b/g,'').trim()+(D.lang!=='en'?' lang-'+D.lang:'');var ap=function(){try{if(window.__bzApplyLang){window.__bzApplyLang(D.lang);return true;}}catch(e){}return false;};if(!ap()){try{var _s=document.createElement('script');_s.src='i18n.js?v=68';_s.onload=function(){ap();};document.head.appendChild(_s);}catch(e){}}try{var _p=function(){try{if(window.__bz&&__bz.push)__bz.push();}catch(e){}};if(window.requestAnimationFrame)requestAnimationFrame(function(){setTimeout(_p,0);});else setTimeout(_p,0);}catch(e){}});
  p.then(function(){busy=false;var m=$('xSetMsg');if(fails.length){D=actual();m.style.color='#ff9c9c';m.textContent='Not saved: '+fails.join(', ')+'. The server did not allow it.';}else{D=actual();m.textContent='';savedFlash=true;paint();setTimeout(function(){savedFlash=false;paint();},1500);}if(fails.length)paint();});}
-bzPark(function(){if(document.hidden)return;build();var sv=$('xSetSave');if(sv)sv.style.display=set.style.display==='block'?'block':'none';if(N&&!busy){var A=actual();if(set.style.display!=='block'){D=A;}paint();}},2000);
+setInterval(function(){if(document.hidden)return;build();var sv=$('xSetSave');if(sv)sv.style.display=set.style.display==='block'?'block':'none';if(N&&!busy){var A=actual();if(set.style.display!=='block'){D=A;}paint();}},2000);
 try{new MutationObserver(function(){if(set.style.display==='block')build();}).observe(set,{attributes:true,attributeFilter:['style']});}catch(e){}
 })();
 
@@ -2445,7 +2443,7 @@ function profCss(){var html=av(rd('femo-handle-v1','')||'?',58),m=/src="([^"]+)"
 var t0=0;function soon(){if(t0)return;t0=setTimeout(function(){t0=0;try{deco();}catch(e){}},150);}
 var seen={};
 function watch(){['dIn','dProf'].forEach(function(id){if(seen[id])return;var e=document.getElementById(id);if(!e)return;seen[id]=1;try{new MutationObserver(soon).observe(e,{childList:true,subtree:true});}catch(x){}});}
-bzPark(function(){if(document.hidden)return;watch();try{deco();}catch(e){}},2500);
+setInterval(function(){if(document.hidden)return;watch();try{deco();}catch(e){}},2500);
 try{deco();}catch(e){}
 try{if(window.__bzAvRefresh)window.__bzAvRefresh();}catch(e){}
 })();
@@ -2500,7 +2498,7 @@ function render(){
 }
 function open(i){
  close();
- try{clearInterval(window.__bzDT);window.__bzDT=bzPark(function(){if(!root){clearInterval(window.__bzDT);return;}if(dayKey(Date.now())!==window.__bzLT)render();},15000);}catch(e){}
+ try{clearInterval(window.__bzDT);window.__bzDT=setInterval(function(){if(!root){clearInterval(window.__bzDT);return;}if(dayKey(Date.now())!==window.__bzLT)render();},15000);}catch(e){}
  if(!document.getElementById('bzDoneCss')){var cs=document.createElement('style');cs.id='bzDoneCss';
   cs.textContent='#bzDoneOv{position:fixed;inset:0;z-index:100001;background:#0f1420;display:flex;align-items:stretch}#bzDoneOv .bzSheet{width:100%;height:100%;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch;background:#0f1420;border-radius:0;padding:calc(10px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.5);animation:bzUp .18s ease-out}#bzDoneOv .bzGrab{width:38px;height:4px;border-radius:2px;background:#2b3550;margin:6px auto 10px}#bzDoneOv .bzHd{display:flex;align-items:center;justify-content:space-between}#bzDoneOv .bzHd{justify-content:flex-start;gap:10px}#bzDoneOv .bzDn{min-height:44px;padding:0 16px 0 10px;border:0;border-radius:22px;background:#1b2338;color:#fff;font-size:16px;font-weight:bold;font-family:inherit;display:inline-flex;align-items:center;gap:6px;touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.3)}#bzDoneOv .bzDn:active{opacity:.6}#bzDoneOv .bzCv{font-size:24px;line-height:1;color:#5fd0c4;margin-top:-3px}#bzDoneOv .bzGrab{height:6px;cursor:pointer}#bzDoneOv .bzX{width:34px;height:34px;border:0;border-radius:50%;background:#1b2338;color:#c9d3ee;font-size:18px;line-height:1}#bzDoneOv .bzChips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}#bzDoneOv .bzChip{flex:none;border:1px solid #232c44;background:#131a2c;color:#c9d3ee;border-radius:99px;padding:6px 12px;font:inherit;font-size:12px;touch-action:manipulation}#bzDoneOv .bzChip.on{background:#5fd0c4;color:#08131a;border-color:#5fd0c4;font-weight:bold}#bzDoneOv .bzRow{border-bottom:1px solid #1b2338;padding:10px 0;touch-action:manipulation}#bzDoneOv .bzRt{color:#fff;font-size:13px;font-weight:bold}#bzDoneOv .bzRm{color:#8fa0c8;font-size:11px;margin-top:3px}#bzDoneOv .bzRd{display:none;color:#c9d3ee;font-size:12px;line-height:1.45;margin-top:6px;border-left:2px solid #5fd0c4;padding-left:8px}#bzDoneOv .bzRow.on .bzRd{display:block}#bzDoneOv .bzDay{color:#5fd0c4;font-size:12px;font-weight:bold;margin:16px 0 4px}#bzDoneOv .bzWho{color:#c9d3ee;font-size:12px;margin-bottom:2px}#bzDoneOv .bzRd{display:block!important;border-left:0;padding-left:0;color:#a9b6d4}#bzDoneOv .bzEmpty{color:#8fa0c8;font-size:12px;padding:14px 0}#bzDoneOv .bzFoot{color:#5d6a8c;font-size:10px;margin-top:12px}#bzDoneOv .bzHd .bzCt{margin-left:auto;margin-right:8px;color:#3ddc84;font-weight:bold;font-size:20px}#bzDoneOv .bzMo{color:#8fa0c8;font-size:10px;letter-spacing:.08em;margin:8px 0 0}#bzDoneOv .bzChips{display:flex;gap:6px;align-items:stretch;overflow:visible;padding:6px 0 4px}#bzDoneOv .bzChip{flex:1;min-width:0;border-radius:10px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}#bzDoneOv .bzChip .w{font-size:9px;color:#8fa0c8}#bzDoneOv .bzChip .n{font-size:15px;font-weight:bold;color:#fff}#bzDoneOv .bzChip.on .w,#bzDoneOv .bzChip.on .n{color:#08131a}#bzDoneOv .bzChip.today:after{content:"";position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:#3ddc84}#bzDoneOv .bzChip.today.on:after{background:#08131a}#bzDoneOv .bzNav{flex:none;width:22px;border:0;background:none;color:#8fa0c8;font-size:20px;padding:0;touch-action:manipulation}#bzDoneOv .bzDay{display:none}#bzDoneOv .bzRow{background:#131a2c;border:1px solid #1b2338;border-radius:8px;padding:9px 10px 9px 34px;margin-top:6px;position:relative}#bzDoneOv .bzRow:before{content:"\\2713";position:absolute;left:9px;top:9px;width:16px;height:16px;border-radius:50%;background:#1d5b3a;color:#3ddc84;font-size:10px;line-height:16px;text-align:center}@keyframes bzUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}';
   document.head.appendChild(cs);}
@@ -2524,7 +2522,7 @@ var cur=savedLang(),dirty=false,bypass=false;window.__bzLangCur=function(){retur
 if(!window.__bzI18N){var sc=document.createElement('script');sc.src='i18n.js?v=68';sc.onload=function(){try{if(cur!=='en')window.__bzApplyLang(cur);}catch(e){}};document.head.appendChild(sc);}
 /* v69: the saved language must be on screen from the first paint, not only after a manual switch. */
 function startLang(){if(cur==='en')return true;try{if(window.__bzApplyLang){window.__bzApplyLang(cur);document.documentElement.setAttribute('lang',cur);document.documentElement.className=(document.documentElement.className||'').replace(/\blang-[a-z]{2}\b/g,'').trim()+(cur!=='en'?' lang-'+cur:'');return true;}}catch(e){}return false;}
-if(!startLang()){var _k=0,_t=bzPark(function(){_k++;if(startLang()||_k>120)clearInterval(_t);},250);}
+if(!startLang()){var _k=0,_t=setInterval(function(){_k++;if(startLang()||_k>120)clearInterval(_t);},250);}
 function paintGrid(){
   [].forEach.call(document.querySelectorAll('#xLang .xlgb'),function(b){var c=NAMES[(b.textContent||'').trim()];var on=(c===cur);
     b.style.background=on?'#5fd0c4':'#161c2e';b.style.borderColor=on?'#5fd0c4':'#2b3560';b.style.color=on?'#000':'#fff';b.style.fontWeight=on?'bold':'normal';});
@@ -2576,7 +2574,7 @@ document.addEventListener('click',function(e){
 },true);
 /* v68: the save icon must NOT persist the language before the settings save runs, or the language step sees no change and never applies. */
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('#xLgG button[data-l]'):null;if(!b)return;cur=b.getAttribute('data-l');dirty=(cur!==savedLang());paintGrid();/* v68: tapping a language previews it at once; the check icon commits it. */try{if(window.__bzApplyLang)window.__bzApplyLang(cur);}catch(x){}setTimeout(paintGrid,30);},true);
-bzPark(function(){if(document.hidden)return;bar();paintGrid();var _sv=document.getElementById('xSetSave'),_st=document.getElementById('xSet');if(_sv&&_st){var _open=false;try{_open=getComputedStyle(_st).display!=='none';}catch(e){}if(!_open)_sv.className='';}},900);
+setInterval(function(){if(document.hidden)return;bar();paintGrid();var _sv=document.getElementById('xSetSave'),_st=document.getElementById('xSet');if(_sv&&_st){var _open=false;try{_open=getComputedStyle(_st).display!=='none';}catch(e){}if(!_open)_sv.className='';}},900);
 setTimeout(function(){bar();paintGrid();},800);
 })();
 
@@ -2650,9 +2648,9 @@ function paint(){
   var parts=String(fit).split(' '),k=0;
   el.textContent=parts[0]||'';el.style.opacity='1';
   if(parts.length<2)return;
-  timer=bzPark(function(){k++;if(k>=parts.length-1){clearInterval(timer);timer=null;el.textContent=fit;return;}el.textContent=parts.slice(0,k+1).join(' ');},260);
+  timer=setInterval(function(){k++;if(k>=parts.length-1){clearInterval(timer);timer=null;el.textContent=fit;return;}el.textContent=parts.slice(0,k+1).join(' ');},260);
 }
-bzPark(paint,4300);
+setInterval(paint,4300);
 setTimeout(paint,1500);
 })();
 
@@ -2689,7 +2687,7 @@ function merge(){
   for(var c in ADD){if(!I.D[c])I.D[c]={};for(var k in ADD[c])I.D[c][k]=ADD[c][k];}
   return true;
 }
-var n=0,iv=bzPark(function(){n++;if(merge()){mergeP();clearInterval(iv);try{var l=document.documentElement.getAttribute('lang')||'en';if(l!=='en'&&window.__bzApplyLang)window.__bzApplyLang(l);}catch(e){}}if(n>120)clearInterval(iv);},250);
+var n=0,iv=setInterval(function(){n++;if(merge()){mergeP();clearInterval(iv);try{var l=document.documentElement.getAttribute('lang')||'en';if(l!=='en'&&window.__bzApplyLang)window.__bzApplyLang(l);}catch(e){}}if(n>120)clearInterval(iv);},250);
 })();
 
 /* v68: the logo and the BOTZAAR wordmark never change with the language. Any element whose own text is
@@ -2699,7 +2697,7 @@ var store=new WeakMap(),busy=false,lastS=0,pendS=false;
 function scanSoon(){var nw=Date.now();if(nw-lastS>1500){lastS=nw;scan();}else if(!pendS){pendS=true;setTimeout(function(){pendS=false;lastS=Date.now();scan();},1600-(nw-lastS));}}
 function scan(){var all=document.body?document.body.querySelectorAll('*'):[];for(var i=0;i<all.length;i++){var e=all[i];if(e.children.length>2)continue;var t=(e.textContent||'').replace(/\s+/g,'');if(!t||t.length>12)continue;if(/^BOTZAAR$/i.test(t)){try{e.setAttribute('dir','ltr');e.style.unicodeBidi='isolate';}catch(x){}if(!store.has(e))store.set(e,e.innerHTML);else if(e.innerHTML!==store.get(e)&&!busy){busy=true;e.innerHTML=store.get(e);busy=false;}}}}
 function wrap(){var f=window.__bzApplyLang;if(!f||f.__bzBrandWrapped)return false;window.__bzApplyLang=function(l){try{return f(l);}finally{try{scan();}catch(e){}}};window.__bzApplyLang.__bzBrandWrapped=1;return true;}
-var n=0,iv=bzPark(function(){n++;wrap();scanSoon();if(n>50)clearInterval(iv);},1000);
+var n=0,iv=setInterval(function(){n++;wrap();scanSoon();if(n>50)clearInterval(iv);},1000);
 try{new MutationObserver(function(){if(!busy)scanSoon();}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(e){}
 setTimeout(scan,1500);
 })();
@@ -2721,7 +2719,7 @@ var ADD={
 };
 function tr(k){try{var L=document.documentElement.getAttribute('lang')||'en';var I=window.__bzI18N;if(L!=='en'&&I&&I.D&&I.D[L]&&I.D[L][k])return I.D[L][k];}catch(e){}return k;}
 window.__bzAttr=function(from,by){var p=[];if(from)p.push(tr('from')+' '+from);if(by)p.push(tr('assigned by')+' '+by);return p.length?(' · '+p.join(' · ')):'';};
-var n=0,iv=bzPark(function(){n++;var I=window.__bzI18N;if(I&&I.D){for(var c in ADD){if(!I.D[c])I.D[c]={};for(var k in ADD[c])I.D[c][k]=ADD[c][k];}clearInterval(iv);}if(n>120)clearInterval(iv);},250);
+var n=0,iv=setInterval(function(){n++;var I=window.__bzI18N;if(I&&I.D){for(var c in ADD){if(!I.D[c])I.D[c]={};for(var k in ADD[c])I.D[c][k]=ADD[c][k];}clearInterval(iv);}if(n>120)clearInterval(iv);},250);
 })();
 /* v71: no back pill on screens that the bottom bar already reaches; the settings panel keeps a bare arrow. */
 (function(){try{var st=document.createElement('style');st.id='bzBack71';st.textContent='#ppBack{display:none!important}'+'#xSetX{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;min-width:30px!important;width:30px!important;height:30px!important;font-size:0!important;line-height:1!important;display:flex!important;align-items:center!important;justify-content:center!important;color:#cfe0ff!important}'+'#xSetX::before{content:"\\2039";font-size:24px;line-height:1;color:#cfe0ff}';document.head.appendChild(st);}catch(e){}})();
@@ -2746,7 +2744,7 @@ function sync(){var s=document.getElementById('xSet');if(!s)return;var open=fals
  var h=document.documentElement;if(open)h.classList.add('bzSetOpen');else h.classList.remove('bzSetOpen');}
 setTimeout(function(){var s=document.getElementById('xSet');if(!s)return;
  try{new MutationObserver(sync).observe(s,{attributes:true,attributeFilter:['style','class']});}catch(e){}
- bzPark(function(){if(!document.hidden)sync();},700);sync();},2500);
+ setInterval(function(){if(!document.hidden)sync();},700);sync();},2500);
 }catch(e){}})();
 /* v77: the Done sheet speaks the app language, and long languages wrap instead of clipping. */
 (function(){try{var st=document.createElement('style');st.id='bzWrap77';
@@ -2776,7 +2774,7 @@ function hdr(){var p=document.getElementById('xBp');if(!p)return;
 }
 window.__bzHdr=hdr;try{var _bp=document.getElementById('xBp');if(_bp)new MutationObserver(function(){var hh=document.getElementById('xBpH');if(!hh||_bp.firstChild!==hh)hdr();}).observe(_bp,{childList:true});}catch(e){}
 hdr();
-bzPark(function(){if(!document.hidden)hdr();},700);setTimeout(hdr,1200);
+setInterval(function(){if(!document.hidden)hdr();},700);setTimeout(hdr,1200);
 })();
 
 /* v83: profile header badge is a full pixel wordmark, not a chip; the visibility line is hidden. */
@@ -2785,7 +2783,7 @@ bzPark(function(){if(!document.hidden)hdr();},700);setTimeout(hdr,1200);
 (function(){
 var st=document.createElement('style');st.id='bzBrand82';st.textContent='[data-bzword],[data-bzword] *{font-family:SilkB,Verdana,monospace!important;letter-spacing:2px!important;direction:ltr!important;unicode-bidi:isolate!important}';document.head.appendChild(st);
 function brand(){try{var all=document.querySelectorAll('div,span,h1,a');for(var i=0;i<all.length;i++){var el=all[i];if(el.children.length!==1)continue;if(el.classList&&el.classList.contains('bzW'))continue;var t=(el.textContent||'').replace(/\s+/g,'');if(!/ZAAR$/i.test(t)||t.length>12)continue;el.setAttribute('data-bzword','1');el.setAttribute('dir','ltr');try{el.style.setProperty('font-family','SilkB,Verdana,monospace','important');el.style.setProperty('letter-spacing','2px','important');el.style.setProperty('direction','ltr','important');el.style.setProperty('unicode-bidi','isolate','important');el.style.setProperty('border','0','important');el.style.setProperty('background','none','important');el.style.setProperty('padding','0','important');var sp0=el.children[0];if(sp0){sp0.style.setProperty('font-family','SilkB,Verdana,monospace','important');sp0.style.setProperty('color','#5fd0c4','important');}}catch(x){}var n=el.firstChild;if(n&&n.nodeType===3&&n.nodeValue.replace(/\s+/g,'')!=='BOT')n.nodeValue='BOT';var sp=el.children[0];if(sp&&sp.textContent.replace(/\s+/g,'')!=='ZAAR')sp.textContent='ZAAR';}}catch(e){}}
-bzPark(function(){if(!document.hidden)brand();},700);setTimeout(brand,1200);
+setInterval(function(){if(!document.hidden)brand();},700);setTimeout(brand,1200);
 })();
 /* v86: bottom bar answers on touch-down, no 300ms tap delay, no repaint stall. */
 (function(){var st=document.createElement('style');st.id='bzBar86';st.textContent='#xbar{touch-action:manipulation;-webkit-user-select:none;user-select:none;transform:translateZ(0)}'+
@@ -2813,10 +2811,10 @@ function tag(){var s=document.getElementById('xSet');if(!s)return;
  var n=document.getElementById('xSetN');
  if(n){if(d.parentNode!==n||n.firstChild!==d)n.insertBefore(d,n.firstChild);}
  else if(!d.parentNode)s.appendChild(d);}
-bzPark(function(){if(!document.hidden)tag();},900);setTimeout(tag,1500);})();
+setInterval(function(){if(!document.hidden)tag();},900);setTimeout(tag,1500);})();
 /* v89: the boss is always the first row in the employees list. */
 (function(){function bf(){try{var d=document.getElementById('dIn');if(!d)return;var f=d.querySelector('.task[data-n="femo"]');if(!f)return;if(d.firstElementChild!==f)d.insertBefore(f,d.firstElementChild);}catch(e){}}
-bzPark(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
+setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 /* v90: profile header order (avatar, name+badge, name/email, bio, stats) and golden-ratio spacing. */
 (function(){var st=document.createElement('style');st.id='bzPf90';st.textContent='#xHead{display:flex;flex-direction:column;align-items:center}'+
 '#xW{order:1;margin:0 auto 13px}'+
@@ -2838,7 +2836,7 @@ bzPark(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
 (function(){window.__bzBuild=(function(){try{var e=document.getElementById('bldno');var m=e&&String(e.textContent||'').match(/(\d+)/);if(m)return m[1];}catch(x){}return String(window.cur||window.BUILD||'158');})();
 function v(){var e=document.getElementById('ver');if(!e)return;var bzS=document.querySelector('script[src*="ext.js"]'),bzM=null,bzB=(function(){try{var e=document.getElementById('bldno');var m=e&&String(e.textContent||'').match(/(\d+)/);if(m)return m[1];}catch(x){}try{var c=window.cur||window.BUILD;if(c)return String(c);}catch(x){}return '?';})();var t='Botzaar \u00b7 build '+((window.__bzBuild)||bzB);if(e.textContent!==t)e.textContent=t;try{var st=document.getElementById('xSet');if(st){var f=document.getElementById('xVerF');if(!f){var sty=document.createElement('style');sty.textContent='#xSet #ver{display:none!important}#xVerF{text-align:center;color:#7f8db0;font-size:11px;padding:0 0 10px;letter-spacing:.04em}';document.head.appendChild(sty);f=document.createElement('div');f.id='xVerF';f.setAttribute('dir','ltr');}/* v345: the build number sits at the top of Settings, where it is seen without scrolling. */if(st.children[1]!==f)st.insertBefore(f,st.children[1]||null);if(f.textContent!==t)f.textContent=t;}}catch(x){}}
-bzPark(v,900);setTimeout(v,600);setTimeout(v,2000);})();
+setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
 /* v92: the BOTZAAR badge is one notch smaller everywhere, in every language. */
 (function(){var st=document.createElement('style');st.id='bzBz92';st.textContent=
@@ -2899,7 +2897,7 @@ function fix(){[].forEach.call(document.querySelectorAll('button'),function(b){
   if(!round)return;
   b.__bzPlus=1;b.innerHTML=PLUS;b.classList.add('bzPlusC');
 });}
-bzPark(function(){if(!document.hidden)fix();},900);setTimeout(fix,400);setTimeout(fix,1600);
+setInterval(function(){if(!document.hidden)fix();},900);setTimeout(fix,400);setTimeout(fix,1600);
 })();
 
 /* v93: a Done button in the bottom hint bar leaves Build/Edit mode and returns to the office dashboard. */
@@ -3262,7 +3260,7 @@ document.head.appendChild(st);})();
  }
  try{var _wst=document.createElement('style');_wst.id='bzWm622';_wst.textContent='#gate:has(#gS1:not([style*="display: none"]):not([style*="display:none"])) #gWm{display:none!important}';document.head.appendChild(_wst);}catch(x){}
  add();setTimeout(add,700);setTimeout(add,1800);setTimeout(add,3500);
- bzPark(function(){if(!document.hidden)add();},1500);
+ setInterval(function(){if(!document.hidden)add();},1500);
 })();
 
 /* v236: the badge is much smaller on both the own profile and the public profile. The earlier trims (v232, v235) were being overridden by older rules with the same specificity, so this block sets the size explicitly and runs last. */
@@ -3323,7 +3321,7 @@ document.head.appendChild(st);})();
     }
     return mark(hd);
   };
-  bzPark(function(){repaint(null);},1000);
+  setInterval(function(){repaint(null);},1000);
   document.addEventListener('click',function(e){
     var t=e.target&&e.target.closest?e.target.closest('#bzPiSw'):null;
     if(!t)return;
@@ -3390,7 +3388,7 @@ document.head.appendChild(st);})();
   }
   /* v817: this row used to re-read the badge record every 20 seconds for as long as the page was open.
      It now paints from what is already in hand. The record is read on load, on sign in and when the member flips the switch. */
-  bzPark(function(){if(own)apply();},1500);
+  setInterval(function(){if(own)apply();},1500);
 
 
 
@@ -3446,7 +3444,7 @@ function look(h){h=String(h).toLowerCase();var m=mine(h);if(m!==null){cache[h]=m
  }).catch(function(){}).then(function(){pend[h]=0;});}
 function label(h,m){var k=String(h).toLowerCase(),n=mine(k);if(n===null)n=cache[k];return n?n:(m==='up'?String(h).toUpperCase():String(h));}
 window.__bzDN=function(h,m){h=String(h||'');if(!h)return '';return '<span class="bzdn" data-h="'+esc2(h)+'" data-m="'+(m||'')+'">'+esc2(label(h,m))+'</span>';};
-bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.bzdn');for(var i=0;i<els.length;i++){var e=els[i],h=e.getAttribute('data-h'),m=e.getAttribute('data-m');look(h);var t=label(h,m);if(e.textContent!==t)e.textContent=t;}},3000);
+setInterval(function(){if(document.hidden)return;var els=document.querySelectorAll('.bzdn');for(var i=0;i<els.length;i++){var e=els[i],h=e.getAttribute('data-h'),m=e.getAttribute('data-m');look(h);var t=label(h,m);if(e.textContent!==t)e.textContent=t;}},3000);
 })();
 /* v323: account linking lives in Settings, not on the profile. The verify-email notice moves to
    Settings as well (only for real-email accounts). Pi and Google linking are one-time: no unlink,
@@ -3509,7 +3507,7 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
   b.disabled=false;b.style.opacity='';b.style.display='';
   if(!b.__armed)window.__T(b,'Link Google to this account');
  }
- bzPark(function(){if(!build())return;move();paint();},1200);build();move();paint();
+ setInterval(function(){if(!build())return;move();paint();},1200);build();move();paint();
 }catch(e){}})();
 /* v324: Pi gets the same one-line "can't be undone" confirm as Google before it links. */
 (function(){try{
@@ -3605,7 +3603,7 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
  function mark(i){try{var b=bar();if(!b||i<0)return;var k=b.children;for(var z=0;z<k.length;z++){if(k[z].classList)k[z].classList.toggle('on',z===i);}}catch(e){}}
  function findOpen(){var sp=document.getElementById('xTlSP');return !!sp&&sp.style.display==='block';}
  function closeFind(){if(!findOpen())return;var x=document.getElementById('xTlSPX');if(x){x.click();return;}var sp=document.getElementById('xTlSP');if(sp)sp.style.display='none';}
- bzPark(function(){if(window.__navT&&!findOpen())stop();},250);
+ setInterval(function(){if(window.__navT&&!findOpen())stop();},250);
  document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('#xbar>*'):null;if(!b)return;
   var par=b.parentNode,i=par?[].indexOf.call(par.children,b):-1;
@@ -3625,7 +3623,7 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
  if(typeof orig==='function'){
   window.__tlFind=function(){var r=orig.apply(this,arguments);stop();return r;};
  }
- bzPark(stop,400);
+ setInterval(stop,400);
  function findOpen(){var sp=document.getElementById('xTlSP');return !!sp&&sp.style.display==='block';}
  function closeFind(){if(!findOpen())return;var x=document.getElementById('xTlSPX');if(x){x.click();return;}var sp=document.getElementById('xTlSP');if(sp)sp.style.display='none';}
  document.addEventListener('click',function(e){
@@ -3673,7 +3671,7 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
  }
  var oe=window.empSave;
  window.empSave=function(){var r=oe?oe.apply(this,arguments):undefined;try{save();}catch(e){}return r;};
- bzPark(function(){if(!pulled)pull();},3000);pull();
+ setInterval(function(){if(!pulled)pull();},3000);pull();
 }catch(e){}})();
 /* v334: one Pi place. The old PI NETWORK card loses its Unlink (linking is permanent) and its
    badge switch moves into ACCOUNT LINKS; the rest of the card is hidden. Pi's own "Continue with Pi"
@@ -3696,7 +3694,7 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
   /* v609: nothing to dedupe and nothing to move any more. pi.js builds the only Continue with Pi,
      directly under Sign in, and this file no longer builds a second one. */
  }
- bzPark(tidy,1200);tidy();
+ setInterval(tidy,1200);tidy();
 }catch(e){}})();
 /* v335: the Pi badge switch that moved into ACCOUNT LINKS gets its own row styling there. */
 (function(){try{
@@ -3793,7 +3791,7 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
    if(gLinked)gb.style.display='none';
   }
  }
- bzPark(tick,1200);tick();
+ setInterval(tick,1200);tick();
 }catch(e){}})();
 /* v343: both link cards use the same pattern: "Linked with <provider> account" then the account
    value on its own line, styled identically. The duplicate Pi status line is hidden. */
@@ -3832,7 +3830,7 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
    var gb=document.getElementById('xGB');if(gb)gb.style.display='none';
   }
  }
- bzPark(tick,1200);tick();
+ setInterval(tick,1200);tick();
 }catch(e){}})();
 /* v426: the Pi badge switch explains itself when Pi is not linked, and the badge next to the name follows the switch. */
 (function(){try{
@@ -3872,7 +3870,7 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
    
    
  },true);
- bzPark(paint,1200);
+ setInterval(paint,1200);
  paint();
 }catch(e){}})();
 /* v427: the badge choice is saved on the account where the app is allowed to write (users/<uid>), not on publicProfiles, which the browser is not allowed to write. The Pi badge then shows next to the name wherever the badge is shown. */
@@ -3953,9 +3951,9 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
    });
  }
  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#xBadgeSw,#bzPiSw'):null;if(t){e.preventDefault();e.stopPropagation();}},true);
- bzPark(function(){if(st.loaded){paint();}},1200);
+ setInterval(function(){if(st.loaded){paint();}},1200);
  window.__bzPiDbg=st;
- var _tries=0;var _iv=bzPark(function(){_tries++;if(_tries>12){clearInterval(_iv);return;}if(st.loaded&&st.linked){clearInterval(_iv);return;}load();},3000);
+ var _tries=0;var _iv=setInterval(function(){_tries++;if(_tries>12){clearInterval(_iv);return;}if(st.loaded&&st.linked){clearInterval(_iv);return;}load();},3000);
  setTimeout(load,1200);
 }catch(e){}})();
 
@@ -4051,7 +4049,7 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
 (function(){try{
  function T(s){try{var l=document.documentElement.lang||'en';var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[l];return (d&&d[s])||s;}catch(e){return s;}}
  function fix(){var t=T('Founder');var els=document.querySelectorAll('.ceoB');for(var i=0;i<els.length;i++){if(els[i].textContent!==t)els[i].textContent=t;}}
- bzPark(fix,900);setTimeout(fix,700);setTimeout(fix,2000);
+ setInterval(fix,900);setTimeout(fix,700);setTimeout(fix,2000);
 }catch(e){}})();
 
 /* v449: a row that looks tappable is tappable. Alerts rows open the post or the member; Find PEOPLE rows open the member even when the row only carries a handle. */
@@ -4332,7 +4330,7 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#xBadgeSw,#bzPiSw'):null;if(t)window.__bzBadgeTouched=true;},true);
  /* run as soon as the state exists, not on a fixed guess: the first read of the record wins over the
     switch's own load, so the badge never lands on the wrong one and then corrects itself. */
- (function(){var n=0;var iv=bzPark(function(){n++;var s=window.__bzPiDbg;
+ (function(){var n=0;var iv=setInterval(function(){n++;var s=window.__bzPiDbg;
    if(s&&s.loaded){clearInterval(iv);reconcile();}else if(n>40)clearInterval(iv);},120);})();
  setTimeout(reconcile,200);setTimeout(reconcile,700);setTimeout(reconcile,1600);setTimeout(reconcile,3400);
  /* v817: no badge reconcile when the screen comes back. */
@@ -4373,7 +4371,7 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
    }
   }catch(e){}
  }
- bzPark(tidy,300);
+ setInterval(tidy,300);
  setTimeout(tidy,500);
  window.__bzBadgeTidy=tidy;
 }catch(e){}})();
@@ -4430,7 +4428,7 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
       t.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(m[1],t);}};
     });
   }
-  wire();bzPark(wire,1500);
+  wire();setInterval(wire,1500);
   try{var st=document.createElement('style');st.id='bzHqTile477';st.textContent='.counters .cnt.sel{border-color:#5fd0c4!important}';document.head.appendChild(st);}catch(e){}
 }catch(e){}})();
 
@@ -4509,7 +4507,7 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
   window.__bzDoneLog=function(){return merged();};
   window.__bzDoneHarvest=harvest;
   harvest();
-  bzPark(harvest,2500);
+  setInterval(harvest,2500);
   /* open on the day that has items: today first, else the newest day with items */
   var wasOpen=false;
   function keyOf(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
@@ -4532,7 +4530,7 @@ bzPark(function(){if(document.hidden)return;var els=document.querySelectorAll('.
       }catch(e){}
     },60);
   }
-  bzPark(nudge,600);
+  setInterval(nudge,600);
 }catch(e){}})();
 
 /* v488: pixel-art frame ring around the avatar, Frame colour picker, Email address field */
@@ -4565,7 +4563,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  var tt=0;function toast(){var t=$('bzToast');if(!t){t=document.createElement('div');t.id='bzToast';document.body.appendChild(t);}t.textContent=T('Copied');t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on');},1600);}
  function vis(e){return !!e&&e.style.display!=='none'&&e.offsetParent!==null;}
  var _upd=function(){var s2=$('gS2');if(!s2||s2.style.display==='none')return;var n=$('gNext'),g=$('gGen');var x4=vis(n),x5=!x4&&!!g&&g.style.display!=='none'&&!s2.classList.contains('xp')&&!s2.classList.contains('xq');if(s2.classList.contains('x4')!==x4)s2.classList.toggle('x4',x4);if(s2.classList.contains('x5')!==x5)s2.classList.toggle('x5',x5);var gk0=$('gKey');var x4c=x4&&!!gk0&&gk0.style.display!=='none'&&/^Hi/.test(gk0.textContent||'');if(s2.classList.contains('x4c')!==x4c)s2.classList.toggle('x4c',x4c);var hk=!!window.__bzTok;if(s2.classList.contains('hk')!==hk)s2.classList.toggle('hk',hk);};
- _upd();bzPark(_upd,1000);try{var _s2g=$('gS2');if(_s2g){var _mq=0;new MutationObserver(function(){if(_mq)return;_mq=1;_upd();_mq=0;}).observe(_s2g,{attributes:true,subtree:true,childList:true,attributeFilter:['style']});}}catch(e){}
+ _upd();setInterval(_upd,1000);try{var _s2g=$('gS2');if(_s2g){var _mq=0;new MutationObserver(function(){if(_mq)return;_mq=1;_upd();_mq=0;}).observe(_s2g,{attributes:true,subtree:true,childList:true,attributeFilter:['style']});}}catch(e){}
  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button'):null;if(!t)return;
   if(t.id==='gCopy'){var gk1=$('gKey');var txt1=gk1&&gk1.style.display!=='none'?(gk1.textContent||''):'';if(txt1&&!/\/mcp\//.test(txt1)){e.stopImmediatePropagation();e.preventDefault();var idle1=t.textContent;var done1=function(){t.textContent=T('Copied');toast();setTimeout(function(){t.textContent=idle1;},1500);};var legacy1=function(){try{var ta=document.createElement('textarea');ta.value=txt1;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:0;top:0;opacity:0;font-size:16px';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,txt1.length);var ok=document.execCommand('copy');ta.remove();return !!ok;}catch(x){return false;}};var bad1=function(){var old=$('cpFb');if(old)old.remove();var ta=document.createElement('textarea');ta.id='cpFb';ta.readOnly=true;ta.value=txt1;ta.style.cssText='display:block;width:100%;height:110px;margin-top:8px;box-sizing:border-box;background:#0b0e17;color:#fff;border:1px solid #5fd0c4;border-radius:8px;padding:8px;font:inherit;font-size:11px';t.parentNode.insertBefore(ta,t.nextSibling);try{ta.focus();ta.select();ta.setSelectionRange(0,txt1.length);}catch(x){}};try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt1).then(done1,function(){if(legacy1())done1();else bad1();});return;}}catch(x){}if(legacy1())done1();else bad1();return;}}
   /* v614: Next used to click Generate API key for the member 350ms later. A key is made only when the member taps it on the key page. */
@@ -4608,14 +4606,14 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   }).catch(function(){done=false;});
  }
  setTimeout(check,4000);
- bzPark(check,30000);
+ setInterval(check,30000);
  (function(){
   try{
    var gone=false;
    try{gone=sessionStorage.getItem('bz-removed')==='1'||/[?&]removed=1/.test(location.search);}catch(e){}
    if(!gone)return;
    try{sessionStorage.removeItem('bz-removed');}catch(e){}
-   var tries=0,iv=bzPark(function(){
+   var tries=0,iv=setInterval(function(){
     tries++;if(tries>40){clearInterval(iv);return;}
     var host=document.getElementById('gate')||document.body;
     if(!host)return;
@@ -4694,7 +4692,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   return true;
  }
  window.__bzAdminLink=mount;
- bzPark(function(){try{if(!document.hidden)mount();}catch(e){}},2000);
+ setInterval(function(){try{if(!document.hidden)mount();}catch(e){}},2000);
  mount();
 }catch(e){}})();
 
@@ -4711,7 +4709,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    try{FB.F.setDoc(FB.F.doc(FB.db,'users',u.uid),{email:em,emailTs:Date.now()},{merge:true}).catch(function(){});}catch(e){}
   });}catch(e){}
  }
- var n=0;var t=bzPark(function(){n++;
+ var n=0;var t=setInterval(function(){n++;
   if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(start).catch(function(){});}
   else if(n>80)clearInterval(t);},300);
 }catch(e){}})();
@@ -4741,7 +4739,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    }).catch(function(){});
   });}catch(e){}
  }
- var n=0;var t=bzPark(function(){n++;
+ var n=0;var t=setInterval(function(){n++;
   if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(start).catch(function(){});}
   else if(n>80)clearInterval(t);},300);
 }catch(e){}})();
@@ -4776,7 +4774,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   });return true;}catch(e){return false;}
  }
  var n=0;
- var t=bzPark(function(){
+ var t=setInterval(function(){
   n++;
   if(!(window.__bz&&window.__bz.fb)){if(n>200)clearInterval(t);return;}
   window.__bz.fb().then(function(FB){if(start(FB))clearInterval(t);}).catch(function(){});
@@ -4785,7 +4783,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(document.visibilityState!=='visible')return;
   window.__bz.fb().then(function(FB){last=0;try{beat(FB);}catch(e){}}).catch(function(){});
  });}catch(e){}
- try{bzPark(function(){
+ try{setInterval(function(){
   if(!uid)return;
   window.__bz.fb().then(function(FB){try{beat(FB);}catch(e){}}).catch(function(){});
  },20000);}catch(e){}
@@ -4859,7 +4857,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
      var m=merge(cur,v);
      if(m&&m!==cur)lset(k,m);
     });
-    KEYS.forEach(function(k){if(!blank(ls(k))&&blank(a[k]))push(k);});try{var _hv=a['femo-handle-v1'];if(!blank(_hv)){window.__bzHandleSrv=String(_hv).replace(/^"|"$/g,'').replace(/^@/,'');}}catch(e){}
+    KEYS.forEach(function(k){if(!blank(ls(k))&&blank(a[k]))push(k);});
     /* v807: the account's own copy of the projects list used to land in localStorage after the profile had
        already painted, so the profile showed an empty list until something else repainted it. Paint once
        when the account copy arrives. */
@@ -4880,7 +4878,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   }).catch(function(e){pulling=false;try{window.__bzAcctState.err=String((e&&(e.code||e.message))||e);}catch(x){}});
  }
  localStorage.setItem=function(k,v){RAW(k,v);if(KEYS.indexOf(String(k))>=0)sched(String(k));};
- bzPark(function(){
+ setInterval(function(){
   var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
   var id=(u&&u.uid)?String(u.uid):null;
   if(id!==uid){uid=id;atry=0;if(uid){pull(uid);}}
@@ -4903,7 +4901,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var gt=document.getElementById('gate');if(gt&&gt.style.display!=='none')gt.style.display='none';
   /* v758: his rule is that a signed-in member opens on HQ. The profile auto-open from v636 is removed. */if(!landed){landed=true;}
  }
- bzPark(tickOn,1200);setTimeout(tickOn,2500);
+ setInterval(tickOn,1200);setTimeout(tickOn,2500);
 }catch(e){}})();
 
 /* v640: a way out only where it is needed. The bright pill over the whole app is gone; it was clutter in
@@ -4957,11 +4955,11 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var host=(_a&&_a.parentNode)||document.getElementById('xSetN')||set;
   host.appendChild(sec);
  }
- var n=0,t=bzPark(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(x){FBref=x;ensure();ensureSet();}).catch(function(){});}else if(n>80)clearInterval(t);},300);
+ var n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(x){FBref=x;ensure();ensureSet();}).catch(function(){});}else if(n>80)clearInterval(t);},300);
  /* v721: the gate sign-out used to linger up to 900ms after the gate closed, which put a stray
     "Sign out" at the top of the app right after signing in. Remove it the moment the gate changes,
     and re-check often while the gate is up. */
- bzPark(function(){try{if(document.hidden)return;ensure();ensureSet();}catch(e){}},200);
+ setInterval(function(){try{if(document.hidden)return;ensure();ensureSet();}catch(e){}},200);
  try{var _g=document.getElementById('gate');
    if(_g&&window.MutationObserver){var _mo=new MutationObserver(function(){try{ensure();}catch(e){}});
      _mo.observe(_g,{attributes:true,attributeFilter:['style','class']});}
@@ -4981,7 +4979,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  document.addEventListener('click',function(e){try{var t=e.target;var id=t&&t.id||'';var p=t&&t.closest?t.closest('#xAgo,#xAg1,#xAg2,#piGo,#bzGateOut'):null;
   if(id==='bzGateOut')return; if(p||id==='xAgo'||id==='xAg1'||id==='xAg2'||id==='piGo')window.__bzManualOutClear();}catch(x){}},true);
  if(!manual())return;
- var n=0,t2=bzPark(function(){n++;
+ var n=0,t2=setInterval(function(){n++;
   if(window.__bz&&window.__bz.fb){clearInterval(t2);window.__bz.fb().then(function(FB){
    try{FB.A.onAuthStateChanged(FB.auth,function(u){if(u&&manual()){try{FB.A.signOut(FB.auth);}catch(e){}}});}catch(e){}
    try{if(FB.auth.currentUser&&manual())FB.A.signOut(FB.auth);}catch(e){}
@@ -5041,9 +5039,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var card=document.createElement('div');
   card.style.cssText='width:100%;max-width:360px;background:#121828;border:1px solid #2b3560;border-radius:18px;padding:18px;color:#e8eefc';
   var html='<div style="font-size:17px;font-weight:800;margin-bottom:8px">Delete your account?</div>'
-   +'<div style="font-size:11.5px;line-height:1.55;color:#8fa0c8;margin-bottom:8px">You confirm it is you first, with your password or your Google account. Nothing is deleted until you do.</div>'
-   +'<div style="font-size:12.5px;line-height:1.6;color:#c7d2ee">This deletes your Botzaar account on the server, not only on this phone: your public profile, your @username, your posts and public projects with the comments on them, your followers and follow requests, your friend requests, your notifications, your connection key and the events it sent, and your saved office. It cannot be undone.</div>'
-   +'<div style="font-size:11.5px;line-height:1.55;color:#8fa0c8;margin-top:8px">Three things the app is not allowed to reach, so they stay: the reports you sent (only the Firebase console can read them), your Pi subscription record (the Pi server writes it), and comments or likes you left on other members\' posts and projects.</div>';
+   +'<div style="font-size:12.5px;line-height:1.6;color:#c7d2ee">This deletes your Botzaar account and its data: your profile, your projects, your posts and your followers, on the server, not only on this phone. It cannot be undone.</div>';
   if(uname){
    html+='<div style="font-size:12.5px;color:#c7d2ee;margin:14px 0 6px">Type your username <b dir="ltr">@'+uname.replace(/[<>&"]/g,'')+'</b> to confirm.</div>'
     +'<input id="bzDelUn" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Your username" style="width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">';
@@ -5068,282 +5064,34 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    if(!uname){msg.textContent='Sign in again, then delete from Settings.';return;}
    if(!matches()){msg.style.color='#ff9a9a';msg.textContent='That is not your username, so nothing was deleted. Type @'+uname+' exactly.';return;}
    var A=FBref.A,F=FBref.F,db=FBref.db;
-   go.disabled=true;msg.style.color='#c7d2ee';msg.textContent='Checking it is you...';busy=true;
-   /* v827: one shared delete, the same one the Privacy page uses, so the two buttons cannot disagree.
-      It asks for the password (or the Google popup) before a single document is deleted. */
-   if(!window.__bzDeleteAccount){busy=false;go.disabled=false;msg.style.color='#ff9a9a';msg.textContent='Delete is not ready yet. Reload the page and try again.';return;}
-   window.__bzDeleteAccount(function(t){msg.textContent=t+'...';}).then(function(R){
-    /* v827: a cancelled or refused confirmation must leave this phone exactly as it was. */
-    var did=!!(R.authDeleted||(R.removed&&Object.keys(R.removed).length));
-    if(did){
-     try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e){}
-     try{var CK=window.__bz.clk();CK.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
-     try{localStorage.removeItem('bz-onboard-done');}catch(e){}
-    }else{busy=false;go.disabled=false;}
-    msg.style.color=R.ok?'#7ee2a8':'#ff9a9a';msg.textContent=window.__bzDeleteSummary(R);
-    if(did)setTimeout(function(){try{(window.__bzReload||function(){try{location.reload();}catch(e){}})('acctdel',4);}catch(e){}},R.authDeleted?1600:5000);
+   go.disabled=true;msg.style.color='#c7d2ee';msg.textContent='Deleting...';busy=true;
+   var piUid='';try{piUid=String((window.__bzPiLast&&window.__bzPiLast.uid)||'');}catch(e){}
+   var fails=0;function t(p){return p.catch(function(){fails++;});}
+   var jobs=[t(F.deleteDoc(F.doc(db,'publicProfiles',u.uid))),t(F.deleteDoc(F.doc(db,'users',u.uid))),t(F.deleteDoc(F.doc(db,'acct',u.uid)))];
+   if(piUid)jobs.push(t(F.deleteDoc(F.doc(db,'piLinks',piUid))));
+   Promise.all(jobs).then(function(){
+    return Promise.all([
+     F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',u.uid),F.limit(100))).catch(function(){return null;}),
+     F.getDocs(F.query(F.collection(db,'posts'),F.where('uid','==',u.uid),F.limit(100))).catch(function(){return null;})
+    ]);
+   }).then(function(rs){var d=[];rs.forEach(function(sn){if(!sn)return;sn.forEach(function(x){d.push(t(F.deleteDoc(x.ref)));});});return Promise.all(d);}).then(function(){
+    return FBref.A.deleteUser(u).then(function(){return fails;});
+   }).then(function(fails2){
+    try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e){}
+    try{var CK=window.__bz.clk();CK.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+    try{localStorage.removeItem('bz-onboard-done');}catch(e){}
+    msg.style.color='#7ee2a8';msg.textContent=fails2?'Account deleted. '+fails2+' item(s) could not be removed.':'Account deleted.';
+    setTimeout(function(){try{(window.__bzReload||function(){try{location.reload();}catch(e){}})('acctdel',4);}catch(e){}},900);
    }).catch(function(e){
     busy=false;go.disabled=false;msg.style.color='#ff9a9a';
-    msg.textContent='Could not delete: '+((e&&e.code)||'error')+'. Nothing after that point was changed.';
+    var c=(e&&e.code)||'';
+    if(/requires-recent-login/.test(c))msg.textContent='This sign-in is too old to delete. Sign out, sign in again, then delete from Settings.';
+    else msg.textContent='Nothing was deleted. '+(c?('('+c+')'):'Try again.');
    });
   };
  }
- var n=0,tm=bzPark(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(tm);window.__bz.fb().then(function(x){FBref=x;mount();}).catch(function(){});}else if(n>80)clearInterval(tm);},300);
- bzPark(function(){try{if(!document.hidden)mount();}catch(e){}},1200);
-}catch(e){}})();
-
-/* v826: ONE account delete, used by both delete buttons (Settings and the Privacy page). It removes every
-   record this member owns in every collection the app writes, every page of it rather than the first page,
-   then the sign-in account. It returns a plain report so each page can say exactly what happened instead of
-   promising everything. Nothing here runs until the member confirms in their own UI. */
-(function(){try{
- var Z=window.__bz;if(!Z||!Z.fb)return;
- function sha(u){
-  try{var e=u&&u.email;if(!e||/\.invalid$/i.test(String(e))||!window.crypto||!crypto.subtle)return Promise.resolve('');
-   return crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(e).toLowerCase().trim())).then(function(b){
-    return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');
-   }).catch(function(){return '';});
-  }catch(e){return Promise.resolve('');}
- }
- window.__bzDeleteAccount=function(onStep){
-  var say=function(t){try{if(onStep)onStep(String(t||''));}catch(e){}};
-  var R={removed:{},failed:[],skipped:[],authDeleted:false,ok:false,err:'',uid:''};
-  function note(c,n){if(n>0)R.removed[c]=(R.removed[c]||0)+n;}
-  function fail(w,e){R.failed.push({what:w,code:String((e&&(e.code||e.message))||e||'error').slice(0,90)});}
-  function skip(w,why){R.skipped.push({what:w,why:why});}
-  return Z.fb().then(function(FB){
-   var F=FB.F,db=FB.db,A=FB.A,u=A.auth&&A.auth.currentUser;
-   if(!u){R.err='not-signed-in';return R;}
-   var me=u.uid;R.uid=me;
-   function del(ref){return F.deleteDoc(ref);}
-   function docExists(path){return F.getDoc(F.doc(db,path)).then(function(s){return !!(s&&s.exists&&s.exists());},function(){return false;});}
-   function delDoc(path,label){
-    return docExists(path).then(function(has){
-     if(!has)return 0;
-     return del(F.doc(db,path)).then(function(){return 1;},function(e){fail(label,e);return 0;});
-    });
-   }
-   /* one collection, filtered to this member, every page, stopping when a pass removes nothing */
-   function purge(col,field,label){
-    var total=0;
-    function pass(){
-     return F.getDocs(F.query(F.collection(db,col),F.where(field,'==',me),F.limit(200))).then(function(sn){
-      if(!sn||!sn.size)return total;
-      var done=0;
-      return Promise.all(sn.docs.map(function(d){return del(d.ref).then(function(){done++;},function(e){fail(label,e);});})).then(function(){
-       total+=done;if(!done)return total;return pass();
-      });
-     },function(e){fail(label,e);return total;});
-    }
-    return pass().then(function(n){note(label,n);return n;});
-   }
-   /* everything under one of the member's own posts or projects: the comments on it, the likes on those
-      comments, and the member's own like and share. Other members' likes are theirs, so they are counted
-      and left, not deleted. */
-   function clearSub(path,label){
-    var st={mine:0,left:0};
-    return F.getDocs(F.collection(db,path,'comments')).catch(function(e){fail(label+' comments',e);return null;}).then(function(sn){
-     var jobs=(sn?sn.docs:[]).map(function(c){
-      return F.getDocs(F.collection(db,path+'/comments/'+c.id,'likes')).catch(function(){return {docs:[]};}).then(function(ls){
-       return Promise.all(ls.docs.map(function(l){
-        if(l.id!==me){st.left++;return null;}
-        return del(l.ref).then(function(){st.mine++;},function(e){fail(label+' comment likes',e);});
-       }));
-      }).then(function(){return del(c.ref).then(function(){st.mine++;},function(e){fail(label+' comments',e);});});
-     });
-     return Promise.all(jobs);
-    }).then(function(){
-     return Promise.all(['likes','shares'].map(function(nm){
-      return F.getDocs(F.collection(db,path,nm)).catch(function(){return {docs:[]};}).then(function(sn){
-       return Promise.all(sn.docs.map(function(d){
-        if(d.id!==me){st.left++;return null;}
-        return del(d.ref).then(function(){st.mine++;},function(e){fail(label+' '+nm,e);});
-       }));
-      });
-     }));
-    }).then(function(){return st;});
-   }
-   function purgeOwn(col,label){
-    var total=0,left=0;
-    function pass(){
-     return F.getDocs(F.query(F.collection(db,col),F.where('uid','==',me),F.limit(100))).then(function(sn){
-      if(!sn||!sn.size)return total;
-      var done=0;
-      return Promise.all(sn.docs.map(function(d){
-       return clearSub(col+'/'+d.id,label).then(function(st){
-        left+=st.left;
-        return del(d.ref).then(function(){done++;},function(e){fail(label,e);});
-       });
-      })).then(function(){total+=done;if(!done)return total;return pass();});
-     },function(e){fail(label,e);return total;});
-    }
-    return pass().then(function(n){
-     note(label,n);
-     return n;
-    });
-   }
-   /* v827: the two ways this app signs in are a password and Google. Either one is asked to prove it is the
-      member before a single document is deleted. */
-   var prov=(u.providerData||[]).map(function(p){return p&&p.providerId;});
-   function askPw(){
-    return new Promise(function(res,rej){
-     var o=document.createElement('div');
-     o.style.cssText='position:fixed;inset:0;z-index:100030;background:rgba(4,7,14,.72);display:flex;align-items:center;justify-content:center;padding:18px';
-     o.innerHTML='<div style="background:#10141f;border:1px solid #2c3656;border-radius:14px;padding:16px;max-width:340px;width:100%;color:#cfe;font-size:13px;line-height:1.5"><div>Enter your current password to confirm it is you. Nothing is deleted until you do.</div><input id="bzRaPw" type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;margin:10px 0;padding:8px;border-radius:8px;border:1px solid #2c3656;background:#0b0f19;color:#fff"><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="bzRaNo">Cancel</button><button type="button" id="bzRaOk">Confirm</button></div></div>';
-     document.body.appendChild(o);
-     var i=o.querySelector('#bzRaPw');try{i.focus();}catch(e){}
-     o.querySelector('#bzRaNo').onclick=function(){try{o.remove();}catch(e){}rej({code:'cancelled'});};
-     o.querySelector('#bzRaOk').onclick=function(){var v=i.value;try{o.remove();}catch(e){}if(!v){rej({code:'empty-password'});return;}res(v);};
-    });
-   }
-   function reAuth(){
-    if(prov.indexOf('password')>=0){
-     if(!u.email)return Promise.reject({code:'no-email'});
-     return askPw().then(function(pw){return A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,pw));});
-    }
-    if(prov.indexOf('google.com')>=0){
-     var pr=new A.GoogleAuthProvider();try{pr.setCustomParameters({prompt:'select_account'});}catch(e){}
-     var call=null;try{call=A.reauthenticateWithPopup?A.reauthenticateWithPopup(u,pr):(u.reauthenticateWithPopup?u.reauthenticateWithPopup(pr):null);}catch(e){}
-     return call||Promise.reject({code:'reauth-unavailable'});
-    }
-    return Promise.reject({code:'unsupported-provider'});
-   }
-   var handle='',piUid='',tok='',lc='';
-   var go=function(){
-   say('Reading your account');
-   return F.getDoc(F.doc(db,'publicProfiles',me)).catch(function(){return null;}).then(function(pp){
-    var x=(pp&&pp.exists&&pp.exists())?(pp.data()||{}):{};
-    if(x.handle)handle=String(x.handle);
-    if(x.piUid)piUid=String(x.piUid);
-    return F.getDoc(F.doc(db,'users',me)).catch(function(){return null;});
-   }).then(function(us){
-    var y=(us&&us.exists&&us.exists())?(us.data()||{}):{};
-    if(!handle&&y.handle)handle=String(y.handle);
-    if(!piUid&&y.piUid)piUid=String(y.piUid);
-    if(y.linkCode)lc=String(y.linkCode);
-    try{if(!handle)handle=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e){}
-    handle=String(handle||'').replace(/^@/,'').trim().toLowerCase();
-    if(!piUid){try{piUid=String((window.__bzPiLast&&window.__bzPiLast.uid)||'');}catch(e){}}
-    return F.getDocs(F.query(F.collection(db,'inbox'),F.where('uid','==',me),F.limit(5))).catch(function(e){fail('connection key lookup',e);return null;});
-   }).then(function(sn){
-    try{if(sn&&sn.docs&&sn.docs.length)tok=sn.docs[0].id;}catch(e){}
-    if(!tok){try{tok=String(window.__bzTok||'');}catch(e){}}
-    say('Deleting your posts and projects');
-    return purgeOwn('posts','posts');
-   }).then(function(){
-    return purgeOwn('publicProjects','public projects');
-   }).then(function(){
-    say('Deleting followers, requests and notifications');
-    return purge('follows','follower','follows');
-   }).then(function(){
-    return purge('follows','followee','follows where you are followed');
-   }).then(function(){
-    return purge('friendReqs','from','friend requests you sent');
-   }).then(function(){
-    return purge('friendReqs','to','friend requests you received');
-   }).then(function(){
-    return purge('notes','to','notifications to you');
-   }).then(function(){
-    return F.getDocs(F.query(F.collection(db,'notes'),F.where('from','==',me),F.limit(200))).then(function(sn){
-     return Promise.all(sn.docs.map(function(d){return del(d.ref).catch(function(){});})).then(function(){note('notifications you caused',sn.size);});
-    }).catch(function(){skip('notifications you caused in other members\' inboxes','the rules only let the receiver read them');});
-   }).then(function(){
-    return F.getDocs(F.query(F.collection(db,'blocks'),F.where('by','==',me),F.limit(200))).then(function(sn){
-     return Promise.all(sn.docs.map(function(d){return del(d.ref).catch(function(e){fail('members you blocked',e);});})).then(function(){note('members you blocked',sn.size);});
-    }).catch(function(){skip('members you blocked','a block is read by its document id, so the app cannot list yours');});
-   }).then(function(){
-    say('Deleting your profile, username and keys');
-    return delDoc('publicProfiles/'+me,'public profile');
-   }).then(function(n){
-    note('public profile',n);
-    if(!handle){skip('your @username','it could not be read on this device');return 0;}
-    return F.getDoc(F.doc(db,'handles',handle)).catch(function(){return null;}).then(function(s){
-     if(!s||!s.exists||!s.exists())return 0;
-     var own=String((s.data()||{}).uid||'');
-     if(own&&own!==me){skip('your @username','that name now belongs to another account');return 0;}
-     return del(F.doc(db,'handles',handle)).then(function(){return 1;},function(e){fail('your @username',e);return 0;});
-    });
-   }).then(function(n){
-    note('username',n);
-    return delDoc('users/'+me,'account record');
-   }).then(function(n){
-    note('account record',n);
-    return delDoc('acct/'+me,'account data');
-   }).then(function(n){
-    note('account data',n);
-    if(!piUid)return 0;
-    return delDoc('piLinks/'+piUid,'Pi link');
-   }).then(function(n){
-    note('Pi link',n);
-    return sha(u).then(function(h){
-     if(!h)return 0;
-     return delDoc('emailLookup/'+h,'email lookup');
-    });
-   }).then(function(n){
-    note('email lookup',n);
-    /* the linking code this member created for the Pi sign-in lives at linkCodes/<code>; the users record keeps
-       its value, so it can be reached even though the collection cannot be listed. */
-    var extra=[];
-    if(lc)extra.push(F.getDoc(F.doc(db,'linkCodes',lc)).catch(function(){return null;}).then(function(sn){
-     if(!sn||!sn.exists||!sn.exists())return 0;
-     if(String((sn.data()||{}).googleUid||'')!==me){skip('your linking code','that code belongs to another account now');return 0;}
-     return del(F.doc(db,'linkCodes',lc)).then(function(){return 1;},function(e){fail('your linking code',e);return 0;});
-    }).then(function(n2){note('linking code',n2);}));
-    extra.push(delDoc('profileCounts/'+me,'profile counts').then(function(n2){note('profile counts',n2);}));
-    return Promise.all(extra).then(function(){
-    if(!tok){skip('your connection key and its events','no key was found for this account');return 0;}
-    return F.getDocs(F.collection(db,'inbox',tok,'events')).then(function(sn){
-     return Promise.all(sn.docs.map(function(d){return del(d.ref).catch(function(e){fail('key events',e);});})).then(function(){note('key events',sn.size);});
-    }).catch(function(e){fail('key events',e);}).then(function(){
-     return delDoc('inbox/'+tok,'connection key');
-    }).then(function(n){
-     note('connection key',n);
-     return delDoc('agents/'+tok,'agent link');
-    }).then(function(n){note('agent link',n);});
-    });
-   }).then(function(){
-    say('Deleting your sign-in account');
-    return A.deleteUser(u).then(function(){R.authDeleted=true;},function(e){
-     var c=String((e&&e.code)||'');
-     R.err=/requires-recent-login/.test(c)?'requires-recent-login':(c||'auth-delete-failed');
-     fail('sign-in account',e);
-    });
-   }).then(function(){
-    skip('reports you sent','only the Firebase console can read or delete them');
-    skip('your Pi subscription record','the Pi server writes it, not the app');
-    skip('comments and likes you left on other members\' posts and projects','the rules do not let the app list them from your side');
-    R.ok=(R.failed.length===0&&R.authDeleted);
-    return R;
-   });
-   };
-   /* v827: prove it is the member BEFORE the first delete, so a borrowed or unattended session cannot wipe an
-      account, and a refused sign-in leaves every record exactly as it was. */
-   say('Checking it is you');
-   return reAuth().then(function(){return go();},function(e){
-    var c=String((e&&(e.code||e.message))||e||'error');
-    R.reauthCode=c;
-    R.err=(/cancel/i.test(c)||/popup-closed/i.test(c))?'reauth-cancelled':'reauth-failed';
-    return R;
-   });
-  }).catch(function(e){R.err=String((e&&(e.code||e.message))||e||'error');fail('delete',e);return R;});
- };
- /* One plain sentence both pages print, built from what actually happened. */
- window.__bzDeleteSummary=function(R){
-  R=R||{removed:{},failed:[],skipped:[]};
-  if(R.err==='reauth-cancelled')return 'Nothing was deleted: you cancelled the check that it is you.';
-  if(R.err==='reauth-failed')return 'Nothing was deleted: it could not be confirmed that it is you ('+(R.reauthCode||'error')+'). Sign in again and try once more.';
-  var parts=[];
-  Object.keys(R.removed||{}).forEach(function(k){if(R.removed[k]>0)parts.push(k+' '+R.removed[k]);});
-  var s='Deleted: '+(parts.length?parts.join(', '):'nothing was found to delete')+'.';
-  if(R.authDeleted)s+=' Your sign-in account is deleted.';
-  else if(R.err==='requires-recent-login')s+=' Your sign-in account was not deleted: this sign-in is too old. Sign in again and delete once more.';
-  else if(R.err==='not-signed-in')s+=' You were not signed in, so nothing was deleted.';
-  else if(R.err)s+=' Your sign-in account was not deleted ('+R.err+').';
-  var ref=(R.failed||[]).filter(function(f){return f.what!=='sign-in account';});
-  if(ref.length)s+=' '+ref.length+' item(s) the server refused: '+ref.slice(0,4).map(function(f){return f.what+(f.code?' ('+f.code+')':'');}).join(', ')+(ref.length>4?', and more':'')+'.';
-  if(R.skipped&&R.skipped.length)s+=' Left in place, because the app cannot reach it: '+R.skipped.map(function(f){return f.what+' - '+f.why;}).join('; ')+'.';
-  return s;
- };
+ var n=0,tm=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(tm);window.__bz.fb().then(function(x){FBref=x;mount();}).catch(function(){});}else if(n>80)clearInterval(tm);},300);
+ setInterval(function(){try{if(!document.hidden)mount();}catch(e){}},1200);
 }catch(e){}})();
 
 /* v657: one owner for the Pi coin. The decision is data: the viewer's own row follows the viewer's link
@@ -5414,7 +5162,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    var pi=root.querySelectorAll('.piB');
    for(var i=0;i<pi.length;i++){try{pi[i].parentNode.removeChild(pi[i]);}catch(e){}}
   }
-  bzPark(function(){
+  setInterval(function(){
    try{
     var own=document.getElementById('xNm');if(own)tidy(own);
     var rows=document.querySelectorAll('.nmx2,.nm2');
@@ -5484,7 +5232,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  }
  scan();
  try{new MutationObserver(function(){scan();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
- bzPark(scan,900);
+ setInterval(scan,900);
  window.addEventListener('resize',function(){try{var a=document.querySelectorAll('.bzEye');for(var i=0;i<a.length;i++)place(a[i].__inp,a[i]);}catch(e){}},{passive:true});
 }catch(e){}})();
 /* v675: reveal the API key from the Instinct connection card. Hidden by default, copy in one tap,
@@ -5558,7 +5306,7 @@ window.__bzKeyWire=function(k){
    if(val&&val.__bzFull!==k){val.__bzFull=k;val.textContent=(btn&&btn.textContent==='Hide API key')?k:mask(k);}
   }catch(e){}
  }
- bzPark(scan,800);scan();setTimeout(scan,300);setTimeout(scan,1500);
+ setInterval(scan,800);scan();setTimeout(scan,300);setTimeout(scan,1500);
 }catch(e){}})();
 
 /* v694: move a Pi account into a Google account with a 7-character code.
@@ -5802,7 +5550,7 @@ function guard(u){
  }).catch(function(){});
 }
 
-bzPark(function(){if(document.hidden)return;try{paint();tick();poll();}catch(e){}},3000);
+setInterval(function(){if(document.hidden)return;try{paint();tick();poll();}catch(e){}},3000);
 setTimeout(function(){try{paint();}catch(e){}},1500);
 setTimeout(function(){try{paint();}catch(e){}},4000);
 try{Z.fb().then(function(FB){FB.A.onAuthStateChanged(FB.auth,function(u){try{guard(u);}catch(e){}try{paint();}catch(e){}});}).catch(function(){});}catch(e){}
@@ -5827,13 +5575,13 @@ function seed(){
  }).catch(function(){busy=false;});
 }
 setTimeout(seed,2500);setTimeout(seed,6000);
-bzPark(function(){if(!document.hidden)seed();},5000);
+setInterval(function(){if(!document.hidden)seed();},5000);
 }catch(e){}})();
 
 /* v747: a member with no username can always reach the picker from the profile. */
 (function(){try{
- /* v767: the button showed on a member who had already claimed a handle, because the claimed flag lives on this phone and never came with the account. A handle that exists is now treated as claimed unless the phone explicitly says the claim is unfinished. */function want(){try{var h=localStorage.getItem('femo-handle-v1');var st=localStorage.getItem('femo-handle-st-v1');var hv=String(h||'').replace(/^"|"$/g,'').replace(/^@/,'').trim();var sv=String(st||'').replace(/^"|"$/g,'');if(!hv&&window.__bzHandleSrv){hv=String(window.__bzHandleSrv).replace(/^@/,'').trim();try{localStorage.setItem('femo-handle-v1',JSON.stringify(hv));}catch(e){}}if(!hv){var _st=window.__bzAcctState;if(_st&&!_st.err&&!(_st.pulled>0))return false;return true;}if(sv==='step6'&&!window.__bzForceStep6){/* v829: a handle that exists wins over a stale step6 flag, and the flag heals where it is read. */try{localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}catch(e){}return false;}return false;}catch(e){return false;}}
- bzPark(function(){try{var b=document.getElementById('xSetNm');if(!b||!b.parentNode)return;
+ /* v767: the button showed on a member who had already claimed a handle, because the claimed flag lives on this phone and never came with the account. A handle that exists is now treated as claimed unless the phone explicitly says the claim is unfinished. */function want(){try{var h=localStorage.getItem('femo-handle-v1');var st=localStorage.getItem('femo-handle-st-v1');if(!h||!String(h).replace(/^@/,'').trim())return true;if(st==='step6')return true;return false;}catch(e){return false;}}
+ setInterval(function(){try{var b=document.getElementById('xSetNm');if(!b||!b.parentNode)return;
   var x=document.getElementById('xSetUser');
   if(!x){x=document.createElement('button');x.type='button';x.id='xSetUser';x.textContent='Choose your username';
    x.style.cssText='display:none;margin:8px auto 0;padding:9px 16px;border-radius:12px;border:1px solid #5fd0c4;background:transparent;color:#5fd0c4;font:inherit;font-size:13px;font-weight:bold;touch-action:manipulation';
@@ -5843,7 +5591,7 @@ bzPark(function(){if(!document.hidden)seed();},5000);
 }catch(e){}})();
 
 /* v756: when a member signs out, the per-account records that carry a uid go with them. */
-(function(){try{var prev='',n=0,t=bzPark(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(FB){FB.A.onAuthStateChanged(FB.auth,function(u){if(u&&u.uid){prev=u.uid;return;}if(prev){prev='';try{['femo-consent','femo-consent-uid','bz-onboard-done'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}}});}).catch(function(){});}else if(n>80)clearInterval(t);},250);}catch(e){}})();
+(function(){try{var prev='',n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(FB){FB.A.onAuthStateChanged(FB.auth,function(u){if(u&&u.uid){prev=u.uid;return;}if(prev){prev='';try{['femo-consent','femo-consent-uid','bz-onboard-done'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}}});}).catch(function(){});}else if(n>80)clearInterval(t);},250);}catch(e){}})();
 /* v756: step 4. The message box scrolls inside itself, so Copy, Next and Back stay on screen. */
 (function(){try{var st=document.createElement('style');st.id='bz756gk';st.textContent='#gate #gKey{max-height:26vh!important;overflow-y:auto!important}';document.head.appendChild(st);}catch(e){}})();
 
@@ -5852,7 +5600,7 @@ bzPark(function(){if(!document.hidden)seed();},5000);
    opens the avatar sheet on its own, and Edit profile keeps its colour picker. */
 (function(){try{
  var n=0;
- var t=bzPark(function(){
+ var t=setInterval(function(){
   n++;
   var w=document.getElementById('xW'),head=document.getElementById('xHead');
   if(!w||!head){if(n>300)clearInterval(t);return;}
@@ -5936,7 +5684,7 @@ window.__bzHistLoad=function(cb){try{
    not from this phone, grouped by day: Today, Yesterday, then the date, newest first, twenty at a time. */
 window.__bzHistCache=null;
 (function(){try{
- var n=0,t=bzPark(function(){
+ var n=0,t=setInterval(function(){
   n++;var sec=document.getElementById('secDone');
   if(!sec||!sec.querySelector('h2')){if(n>400)clearInterval(t);return;}
   var h=sec.querySelector('h2');clearInterval(t);
@@ -6039,7 +5787,7 @@ window.__bzLater=function(bot,task,ts){
    t=t.parentNode;
   }
  },true);
- var n=0,iv=bzPark(function(){
+ var n=0,iv=setInterval(function(){
   n++;var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
   if(!u||!window.__bz||!window.__bz.fb){if(n>400)clearInterval(iv);return;}
   clearInterval(iv);
@@ -6086,198 +5834,4 @@ window.__bzSnoozeLoad=function(force){
  }catch(e){window.__bzSnoozeState='throw';}
 };
 
-try{bzPark(function(){try{if(!document.hidden&&window.__bzSnoozeLoad)window.__bzSnoozeLoad();}catch(e){}},30000);}catch(e){}
-
-/*BZA2-START*/
-/* Alerts v2: one real alerts screen. Needs you, what the office finished, and people.
-   Replaces the old pane that only listed friend requests and timeline notes. */
-(function(){
-if(window.__bzAlerts2)return;
-var $=function(id){return document.getElementById(id);};
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function isAR(){try{return (document.documentElement.getAttribute('lang')||'').slice(0,2)==='ar';}catch(e){return false;}}
-var S={
- en:{alerts:'Alerts',back:'Back',read:'Mark all read',needsYou:'NEEDS YOU',office:'YOUR OFFICE',people:'PEOPLE',
-  empty:'Nothing yet. Work your bots finish, anything waiting for your OK, and reactions on your posts show here.',
-  accept:'Accept',decline:'Decline',finished:'finished',needs:'needs your OK',today:'Today',yesterday:'Yesterday',
-  frq:'sent you a friend request',added:'added you',acc:'accepted your friend request',like:'liked your post',
-  reply:'replied to your comment',clike:'liked your comment',pcomment:'commented on your project',
-  comment:'commented on your post',share:'shared your post',signed:'Signed in to see your alerts.'},
- ar:{alerts:'الإشعارات',back:'رجوع',read:'تحديد الكل',needsYou:'بحاجة إليك',office:'مكتبك',people:'الأشخاص',
-  empty:'لا شيء بعد. يظهر هنا ما ينهيه موظفوك، وما ينتظر موافقتك، وتفاعل الناس مع منشوراتك.',
-  accept:'قبول',decline:'رفض',finished:'أنهى',needs:'ينتظر موافقتك',today:'اليوم',yesterday:'أمس',
-  frq:'بعتلك طلب صداقة',added:'بقى صاحبك',acc:'قبل طلب الصداقة بتاعك',like:'عمل لايك على البوست',
-  reply:'رد على تعليقك',clike:'عمل لايك على تعليقك',pcomment:'علّق على المشروع',
-  comment:'علّق على البوست',share:'شارك البوست',signed:'سجّل الدخول لعرض إشعاراتك.'}
-};
-function t(k){return (isAR()?S.ar:S.en)[k]||S.en[k];}
-function dn(b){try{if(window.dispN)return window.dispN(b);}catch(e){}var x=String(b||'');return x?x.charAt(0).toUpperCase()+x.slice(1):'';}
-function live(){try{return (window.__bz&&window.__bz.live&&window.__bz.live())||{};}catch(e){return {};}}
-function meUid(){try{var u=window.__bz&&window.__bz.user&&window.__bz.user();return u&&u.uid?u.uid:'';}catch(e){return '';}}
-function seenKey(){return 'bzA2seen:'+meUid();}
-function seenTs(){try{return parseInt(localStorage.getItem(seenKey())||'0',10)||0;}catch(e){return 0;}}
-function seenNow(){try{localStorage.setItem(seenKey(),String(Date.now()));}catch(e){}}
-function hhmm(ts){try{var d=new Date(ts);var n=new Date();var h=d.getHours(),m=d.getMinutes();
- var sameDay=d.toDateString()===n.toDateString();var y=new Date(n.getTime()-86400000);
- var pre=sameDay?'':(d.toDateString()===y.toDateString()?t('yesterday')+' ':(d.getMonth()+1)+'/'+d.getDate()+' ');
- return pre+(h<10?'0':'')+h+':'+(m<10?'0':'')+m;}catch(e){return '';}}
-var CSS='#xBp{margin:-24px -16px 0!important;padding:0 0 8px!important;text-align:left}'+
-'#xBpH{display:none!important}'+
-'#xBp .a2H{position:fixed;left:0;right:0;top:0;z-index:9;display:flex;align-items:center;gap:8px;background:#0b0e17;border-bottom:1px solid #1d2438;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px}'+
-'#xBp .a2H b{flex:1;text-align:center;font-size:16px;color:#fff;font-weight:bold}'+
-'#xBp .a2Bk{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;border:0;background:none;color:#e8ecf4;font:inherit;font-size:26px;line-height:1;border-radius:12px;touch-action:manipulation}'+
-'#xBp .a2Mr{border:0;background:none;color:#5fd0c4;font:inherit;font-size:12.5px;font-weight:bold;padding:10px 4px;border-radius:10px;touch-action:manipulation}'+
-'#xBp .a2Bd{padding:calc(env(safe-area-inset-top,0px) + 62px) 14px calc(120px + env(safe-area-inset-bottom,0px))}'+
-'#xBp .a2S{font-size:10px;letter-spacing:1.4px;color:#8fa0c8;font-weight:bold;margin:18px 2px 2px}'+
-'#xBp .a2S span{color:#5fd0c4}'+
-'#xBp .a2R{display:flex;gap:13px;align-items:flex-start;width:100%;box-sizing:border-box;text-align:left;background:#131a2c;border:1px solid #232c44;border-radius:14px;padding:13px;margin-top:8px;font:inherit;color:#e8ecf4;touch-action:manipulation}'+
-'#xBp .a2R.wait{border-color:#4a3f22;background:#191509}'+
-'#xBp .a2Ic{flex:none;width:34px;height:34px;border-radius:50%;background:#1b2338;color:#9fb0d8;font:bold 15px/34px Verdana;text-align:center;overflow:hidden}'+
-'#xBp .a2Ic img{width:34px;height:34px;object-fit:cover;display:block;border-radius:50%}'+
-'#xBp .a2R.wait .a2Ic{background:#2a2210;color:#e9b949}'+
-'#xBp .a2R.ok .a2Ic{background:#0f2a26;color:#5fd0c4}'+
-'#xBp .a2Tx{flex:1;min-width:0;font-size:13px;line-height:1.45}'+
-'#xBp .a2Tx b{color:#fff}'+
-'#xBp .a2Tx>span{display:block;color:#c9d3ee;margin-top:2px;overflow-wrap:anywhere}'+
-'#xBp .a2Tx em{display:block;color:#6b7aa0;font-size:11px;font-style:normal;margin-top:4px}'+
-'#xBp .a2Dot{flex:none;width:8px;height:8px;border-radius:50%;background:#5fd0c4;margin-top:8px}'+
-'#xBp .a2R.wait .a2Dot{background:#e9b949}'+
-'#xBp .a2Act{display:flex!important;gap:8px;margin-top:9px}'+
-'#xBp .a2Act button{padding:8px 12px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:12.5px;font-weight:bold;touch-action:manipulation}'+
-'#xBp .a2Act .y{background:#5fd0c4;border-color:#5fd0c4;color:#000}'+
-'#xBp .a2E{background:#131a2c;border:1px solid #232c44;border-radius:14px;padding:16px;margin-top:14px;color:#9fb0d8;font-size:13px;line-height:1.55}'+
-'html.lang-ar #xBp{direction:rtl;text-align:right}html.lang-ar #xBp .a2Bk svg{transform:scaleX(-1)}html.lang-ar #xBp .a2R{text-align:right}html.lang-ar #xBp .a2Tx b{unicode-bidi:isolate}';
-try{if(!document.getElementById('bzA2css')){var _st=document.createElement('style');_st.id='bzA2css';_st.textContent=CSS;document.head.appendChild(_st);}}catch(e){}
-var inc=[],pending=[],lastSig='',lastOffice={waits:[],done:[]};
-function mapReqs(sn){var a=[];sn.forEach(function(d){var x=d.data();if(x&&x.from&&x.to)a.push({id:d.id,from:x.from,to:x.to,fh:x.fromHandle||'',status:x.status,ts:x.ts||0});});return a;}
-function loadReqs(){
- var u=meUid();if(!u||!window.__bz||!window.__bz.fb)return;
- window.__bz.fb().then(function(FB){var F=FB.F;return F.getDocs(F.query(F.collection(FB.db,'friendReqs'),F.where('to','==',u)));})
- .then(function(sn){inc=mapReqs(sn);pending=inc.filter(function(r){return r.status==='pending';});render(1);})
- .catch(function(){});
-}
-function act(id,status){
- if(!window.__bz||!window.__bz.fb)return;
- window.__bz.fb().then(function(FB){return FB.F.updateDoc(FB.F.doc(FB.db,'friendReqs',id),{status:status});})
- .then(function(){loadReqs();}).catch(function(){});
-}
-function office(){
- var LV=live();var waits=[],done=[];
- (LV.waits||[]).forEach(function(w){waits.push({kind:'wait',bot:w.b,task:w.task,ts:w.ts||0});});
- (LV.doneObj||[]).forEach(function(d){done.push({kind:'done',bot:d.who,task:d.title,ts:d.ts||0});});
- waits.sort(function(a,b){return b.ts-a.ts;});
- done.sort(function(a,b){return b.ts-a.ts;});
- return {waits:waits.slice(0,6),done:done.slice(0,8)};
-}
-function notes(){try{return (window.__bzNotesList?window.__bzNotesList():[])||[];}catch(e){return [];}}
-function sig(){
- var o=office(),n=notes(),s='';
- s+=o.waits.map(function(x){return x.bot+x.task+x.ts;}).join(',')+'|';
- s+=o.done.map(function(x){return x.bot+x.task+x.ts;}).join(',')+'|';
- s+=n.map(function(x){return (x.fromHandle||'')+(x.kind||'')+(x.ts||0);}).join(',')+'|';
- s+=pending.map(function(x){return x.id;}).join(',')+'|'+seenTs();
- return s;
-}
-function av(h,size){
- try{if(window.__bzId&&window.__bzId.av)return window.__bzId.av(h||'?',size);}catch(e){}
- return esc((h||'?').charAt(0).toUpperCase());
-}
-function row(o){
- var seen=seenTs();
- var unread=o.ts>seen;
- var cls=o.kind==='wait'?'a2R wait':'a2R ok';
- var ic=o.kind==='wait'?'!':'\u2713';
- var body=o.kind==='wait'
-  ? '<b>'+esc(dn(o.bot))+'</b> '+esc(t('needs'))+'<span>'+esc(o.task)+'</span>'
-  : '<b>'+esc(dn(o.bot))+'</b> '+esc(t('finished'))+'<span>'+esc(o.task)+'</span>';
- return '<button type="button" class="'+cls+'" data-a="go" data-go="hq"><span class="a2Ic">'+ic+'</span>'+
-  '<span class="a2Tx">'+body+'<em>'+esc(hhmm(o.ts))+'</em></span>'+
-  (unread?'<span class="a2Dot"></span>':'')+'</button>';
-}
-function socialRow(n){
- var w=n.kind==='like'?t('like'):n.kind==='reply'?t('reply'):n.kind==='clike'?t('clike'):n.kind==='pcomment'?t('pcomment'):n.kind==='comment'?t('comment'):t('share');
- var seen=seenTs(),unread=(n.ts||0)>seen;
- return '<button type="button" class="a2R" data-a="note" data-p="'+esc(n.post||'')+'" data-k="'+esc(n.kind||'')+'" data-u="'+esc(n.uid||n.from||'')+'" data-h="'+esc(n.fromHandle||'')+'">'+
-  '<span class="a2Ic" style="overflow:hidden;padding:0">'+av(n.fromHandle,34)+'</span>'+
-  '<span class="a2Tx"><b dir="ltr">'+esc(n.fromHandle||'member')+'</b> '+esc(w)+'<em>'+esc(hhmm(n.ts||0))+'</em></span>'+
-  (unread?'<span class="a2Dot"></span>':'')+'</button>';
-}
-function frqRow(r){
- return '<div class="a2R"><span class="a2Ic" style="overflow:hidden;padding:0">'+av(r.fh,34)+'</span>'+
-  '<span class="a2Tx"><b dir="ltr">'+esc(r.fh||'member')+'</b> '+esc(t('frq'))+
-  '<span class="a2Act"><button type="button" class="y" data-a="ok" data-i="'+esc(r.id)+'">'+esc(t('accept'))+'</button>'+
-  '<button type="button" data-a="no" data-i="'+esc(r.id)+'">'+esc(t('decline'))+'</button></span>'+
-  '<em>'+esc(hhmm(r.ts||0))+'</em></span></div>';
-}
-function paintBadge(){
- var el=$('xBadge');if(!el)return;
- var seen=seenTs(),n=0;
- var o=office();
- o.waits.forEach(function(x){if(x.ts>seen)n++;});
- o.done.forEach(function(x){if(x.ts>seen)n++;});
- notes().forEach(function(x){if((x.ts||0)>seen)n++;});
- n+=pending.length;
- el.textContent=n>9?'9+':String(n);
- el.style.display=n?'block':'none';
-}
-function render(force){
- var p=$('xBp');if(!p)return;
- if(p.style.display!=='block')return;
- var s=sig();
- if(!p.querySelector('.a2H'))force=1;
- if(!force&&s===lastSig){paintBadge();return;}
- lastSig=s;
- var o=office(),ns=notes();
- var h='<div class="a2H"><button type="button" class="a2Bk" data-a="back" aria-label="'+esc(t('back'))+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'+
-  '<b>'+esc(t('alerts'))+'</b><button type="button" class="a2Mr" data-a="read">'+esc(t('read'))+'</button></div><div class="a2Bd">';
- var any=false;
- if(o.waits.length){any=true;h+='<div class="a2S">'+esc(t('needsYou'))+' <span>'+o.waits.length+'</span></div>'+o.waits.map(row).join('');}
- if(o.done.length){any=true;h+='<div class="a2S">'+esc(t('office'))+'</div>'+o.done.map(row).join('');}
- if(pending.length||ns.length){any=true;h+='<div class="a2S">'+esc(t('people'))+'</div>'+pending.map(frqRow).join('')+ns.map(socialRow).join('');}
- if(!any)h+='<div class="a2E">'+esc(t('empty'))+'</div>';
- h+='</div>';
- p.innerHTML=h;
- paintBadge();
-}
-function onTap(e){
- var b=e.target&&e.target.closest?e.target.closest('[data-a]'):null;
- if(!b)return;
- var a=b.getAttribute('data-a');
- if(a==='back'){e.preventDefault();try{var pv=window.__bzTabPrev||'hq';var tb=document.querySelector('#xbar button[data-t="'+pv+'"]');if(tb){tb.click();return;}}catch(x){}try{document.querySelector('#xbar button[data-t="hq"]').click();}catch(x2){}return;}
- if(a==='read'){e.preventDefault();seenNow();render(1);return;}
- if(a==='ok'){e.preventDefault();b.disabled=true;act(b.getAttribute('data-i'),'accepted');return;}
- if(a==='no'){e.preventDefault();b.disabled=true;act(b.getAttribute('data-i'),'declined');return;}
- if(a==='go'){e.preventDefault();try{document.querySelector('#xbar button[data-t="hq"]').click();}catch(x){}return;}
- if(a==='note'){
-  e.preventDefault();
-  var pid=b.getAttribute('data-p')||'',k=b.getAttribute('data-k')||'',uid=b.getAttribute('data-u')||'',hd=b.getAttribute('data-h')||'';
-  if(pid&&window.__bzOpenPost){try{window.__bzOpenPost(pid,k);return;}catch(x){}}
-  if(uid&&window.__bzOpenPv){try{window.__bzOpenPv(uid,hd,{});return;}catch(x2){}
-  }
- }
-}
-var st={};
-(function init(){
- var p=$('xBp');if(!p)return;
- p.addEventListener('click',onTap,false);
- var prev=window.__bzSyncAlerts;
- window.__bzSyncAlerts=function(){
-  try{if(prev)prev();}catch(e){}
-  var open=!!p&&p.style.display==='block';
-  if(open&&!st.was){if(!seenTs())seenNow();loadReqs();render(1);
-   /* the older alerts code repaints this pane when its own reads land; put ours back after it */
-   [300,900,2000,4000].forEach(function(ms){setTimeout(function(){try{if(p.style.display==='block')render(0);}catch(e){}},ms);});}
-  else if(open&&!p.querySelector('.a2H')){render(1);}
-  else if(open){render(0);}
-  if(!open&&st.was){seenNow();paintBadge();}
-  st.was=open;
- };
- window.__bzPaintAlerts=function(){render(0);};
- window.__bzAlerts2={render:render,seenNow:seenNow,office:office};
- try{window.__bz.wrap(function(){if(st.was)render(0);else paintBadge();});}catch(e){}
- bzPark(function(){try{if(document.hidden)return;if(st.was)render(0);else paintBadge();}catch(e){}},2500);
- paintBadge();
-})();
-})();
-/*BZA2-END*/
-
+try{setInterval(function(){try{if(!document.hidden&&window.__bzSnoozeLoad)window.__bzSnoozeLoad();}catch(e){}},30000);}catch(e){}
