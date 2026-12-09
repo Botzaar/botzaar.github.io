@@ -2377,6 +2377,7 @@ function bzApplyIdx(){
  catch(e){}
  bzPaintIdx();
  try{bzHandleCtl();}catch(e){}
+ try{bzIdentity();}catch(e){}
 }
 /* A member who never chose a username gets one control, above the profile card. It opens the existing step 6. */
 function bzHandleCtl(){
@@ -2402,6 +2403,20 @@ try{window.__bzStepIdx=bzIdx;window.__bzStepSet=bzIdxSet;window.__bzStepApply=bz
 /* the controller re-applies the panels and the label after every gate paint. */
 try{if(typeof gateState==='function'){var _gs0=gateState;gateState=function(){var r=_gs0.apply(this,arguments);try{bzApplyIdx();}catch(e){}return r;};}}catch(e){}
 try{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){try{bzApplyIdx();}catch(e){}});else setTimeout(function(){try{bzApplyIdx();}catch(e){}},0);}catch(e){}
+
+/* v825: the app writes the member's identity into their own users doc at sign-in, because the browser can
+   never read Auth and the admin page cannot see who an account belongs to without it. Their own doc, their
+   own write, merge only. An empty string is never treated as an identity. */
+function bzIdentity(){
+ try{if(!cUser||window.__bzIdDone)return;window.__bzIdDone=1;
+  var em=String(cUser.email||'').trim();
+  if(!em){try{var _le=String(localStorage.getItem('femo-email-v1')||'').trim();if(_le)em=_le;}catch(e){}}
+  var pid='';try{pid=String((cUser.providerData&&cUser.providerData[0]&&cUser.providerData[0].providerId)||'');}catch(e){}
+  var prov=/google/.test(pid)?'google':((/pi/.test(pid)||/@pi\.botzaar\.invalid$/i.test(em))?'pi':(pid==='password'||!pid?'email':pid));
+  var w={lastSeen:Date.now(),provider:prov,data:{'femo-provider-v1':prov}};
+  if(em)w.email=em;
+  try{if(FB&&FB.F&&FB.db)FB.F.setDoc(FB.F.doc(FB.db,'users',cUser.uid),w,{merge:true}).catch(function(){});}catch(e){}
+ }catch(e){}}
 
 function onbAllDone(){/* staging fix: a member is only finished when every step is recorded on this account. */try{if(typeof handle!=='function'||typeof figHave!=='function')return false;if(!handle())return false;if(!figHave())return false;if(!localStorage.getItem('femo-assistant-set-v1'))return false;if(!consentAt())return false;if(!(localStorage.getItem('femo-ia-skip')==='1'||localStorage.getItem('bz-ever-conn')||apiTok))return false;return true;}catch(e){return false;}}
 function obDone(){try{return !!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){return false;}}
