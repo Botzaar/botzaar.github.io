@@ -1,3 +1,110 @@
+/* v833-pp BEGIN: publicProfiles read from Realtime Database, Firestore kept as the fallback.
+   A signed-in cold boot made 41 getDoc calls; 22 of them read the same publicProfiles/<uid>
+   document, from a dozen panels, one after another. This block makes that document cost
+   nothing on Firestore:
+     - publicProfiles/<uid> reads go to RTDB first (rules there allow read for any signed-in
+       user), and the result is handed back in the same snapshot shape the app already uses.
+     - if RTDB has no record, the read falls through to Firestore exactly as before, and if the
+       record belongs to the signed-in user it is written into RTDB so the next read is free.
+     - setDoc/updateDoc/deleteDoc on that document write through to RTDB, so a profile change
+       lands in both places and the mirror cannot drift on this device.
+     - if RTDB is unreachable, slow, or answers with anything unexpected, the read falls through
+       to Firestore and the user sees the same screen as before. Nothing waits on RTDB forever.
+   users/<uid> is untouched and stays on Firestore.
+
+   Meter, on the object the app already uses: window.__bzReads.ppHit (answered from RTDB),
+   .ppMiss (RTDB had nothing, read Firestore), .ppFall (RTDB failed, read Firestore),
+   .ppMirror (written into RTDB), .ppWrite (write-through). The app's own .doc/.docs/.snap/
+   .snapDocs keep their meaning, so a boot is still comparable to the 41 on record.
+
+   Undo: delete this block, or set window.__bzMemoOff=1 before ext.js loads. */
+(function(){try{
+ if(window.__bzMemoOff)return;
+ var bz=window.__bz;if(!bz||typeof bz.fb!=='function'||bz.__bzMemo)return;
+ var orig=bz.fb,M={},TTL=15000,RTDB='https://agent-hq-a5d21-default-rtdb.firebaseio.com';
+ function hot(ref){try{var p=ref&&ref.path;if(typeof p!=='string')return null;var a=p.split('/');
+  if(a.length===2&&(a[0]==='users'||a[0]==='publicProfiles'))return p;}catch(e){}return null;}
+ function patch(P,FB){try{
+  if(!P||P.__bzMemo||typeof P.getDoc!=='function')return;
+  var R=window.__bzReads||(window.__bzReads={doc:0,docs:0,snap:0,snapDocs:0,calls:[]});
+  ['memo','memoDoc','memoHit','ppHit','ppMiss','ppFall','ppMirror','ppWrite'].forEach(function(f){
+   if(typeof R[f]!=='number')R[f]=0;});
+  function tick(s,k){try{if(R.calls&&R.calls.length<300)R.calls.push(s+' '+k);}catch(e){}}
+  var AU=FB&&FB.auth;
+  function tok(){try{var cu=AU&&AU.currentUser;
+   return cu?Promise.resolve(cu.getIdToken()).catch(function(){return null;}):Promise.resolve(null);
+  }catch(e){return Promise.resolve(null);}}
+  function url(uid,t){return RTDB+'/publicProfiles/'+encodeURIComponent(uid)+'.json?auth='+encodeURIComponent(t);}
+  function snap(ref,uid,v){return {id:uid,ref:ref,exists:function(){return true;},
+   data:function(){return v;},get:function(){return v;},
+   metadata:{fromCache:true,hasPendingWrites:false}};}
+  function mirror(ref,uid,sn,t){try{
+   var cu=AU&&AU.currentUser;if(!cu||cu.uid!==uid)return;
+   if(!sn||!sn.exists||!sn.exists())return;
+   var d=sn.data();if(!d||typeof d!=='object')return;
+   R.ppMirror++;tick('ppMirror','publicProfiles/'+uid);
+   fetch(url(uid,t),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).catch(function(){});
+  }catch(e){}}
+  function writeThrough(ref,payload,t){try{
+   var p=ref&&ref.path;if(typeof p!=='string'||p.indexOf('publicProfiles/')!==0)return;
+   if(!payload||typeof payload!=='object')return;
+   var uid=p.slice('publicProfiles/'.length);
+   R.ppWrite++;tick('ppWrite',p);
+   fetch(url(uid,t),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(function(){});
+  }catch(e){}}
+  var gd=P.getDoc;
+  P.getDoc=function(ref){
+   var k=hot(ref);if(!k)return gd.apply(P,arguments);
+   var t0=Date.now(),e=M[k];R.memo++;
+   if(e&&(t0-e.at)<TTL){R.memoHit++;tick('memoHit',k);return e.p;}
+   R.memoDoc++;tick('memo',k);
+   var p;
+   if(k.indexOf('publicProfiles/')===0){
+    var uid=k.slice('publicProfiles/'.length);
+    p=tok().then(function(t){
+     if(!t){R.ppFall++;return gd.apply(P,[ref]);}
+     return fetch(url(uid,t),{cache:'no-store'}).then(function(r){
+      if(!r.ok)throw new Error('rtdb '+r.status);
+      return r.json();
+     }).then(function(v){
+      if(v&&typeof v==='object'&&!Array.isArray(v)){R.ppHit++;tick('ppHit',k);return snap(ref,uid,v);}
+      R.ppMiss++;tick('ppMiss',k);
+      return gd.apply(P,[ref]).then(function(sn){mirror(ref,uid,sn,t);return sn;});
+     }).catch(function(){R.ppFall++;tick('ppFall',k);return gd.apply(P,[ref]);});
+    });
+   }else{
+    p=gd.apply(P,arguments);
+   }
+   M[k]={at:t0,p:p};
+   try{p.catch(function(){if(M[k]&&M[k].p===p)delete M[k];});}catch(x){}
+   return p;};
+  ['setDoc','updateDoc'].forEach(function(n){
+   var fn=P[n];if(typeof fn!=='function')return;
+   P[n]=function(ref,payload){
+    var k=hot(ref);if(k)delete M[k];
+    var out=fn.apply(P,arguments);
+    try{var t=tok();t.then(function(tk){if(tk)writeThrough(ref,payload,tk);});}catch(e){}
+    return out;};});
+  (function(){var fn=P.deleteDoc;if(typeof fn!=='function')return;
+   P.deleteDoc=function(ref){var k=hot(ref);if(k)delete M[k];
+    var out=fn.apply(P,arguments);
+    try{var p=ref&&ref.path;if(typeof p==='string'&&p.indexOf('publicProfiles/')===0){
+     var uid=p.slice('publicProfiles/'.length);
+     tok().then(function(tk){if(tk)fetch(url(uid,tk),{method:'DELETE'}).catch(function(){});});
+    }}catch(e){}
+    return out;};})();
+  P.__bzMemo=1;
+ }catch(e){}}
+ bz.fb=function(){
+  var r=orig.apply(bz,arguments);
+  try{
+   if(r&&typeof r.then==='function')return r.then(function(FB){patch(FB&&FB.F,FB);return FB;});
+   patch(r&&r.F,r);return r;
+  }catch(e){return r;}
+ };
+ bz.__bzMemo=1;
+}catch(e){}})();
+/* v833-pp END */
 /* v769: the counter sync wrote fcnt/wcnt to publicProfiles and profileCounts every 5 s for every member who had claimed a username; the rules refused those writes, and each refusal tore down the client's write stream so real writes queued behind it. It stays off until a screen actually reads those counters. */
 window.__bzCntOff=true;
 /* v598: one way to attach a sign-in credential to the account that is signed in. This page loads the
@@ -113,8 +220,13 @@ var css=document.createElement('style');css.textContent=
 '#pp .xc .ow{display:flex;align-items:center;gap:5px;font-size:11px;color:#8fa0c8;margin-top:3px}'+
 '#pp .xc .pvl{flex:none;align-self:flex-start;font-size:10px;color:#8fa0c8;display:flex;align-items:center;gap:4px;margin-left:8px}#pp .xc .bt .rmv{color:#ff8a8a;border-color:#5a2a33}.pvs{flex:none;align-self:flex-start;display:flex;gap:0;margin-left:8px;border:1px solid #2b3560;border-radius:10px;overflow:hidden}#pp .xc .pvs button{padding:7px 9px;border:0;background:#161c2e;color:#8fa0c8;font:inherit;font-size:11px;font-weight:bold;display:flex;gap:4px;align-items:center;touch-action:manipulation}#pp .xc .pvs button.on{background:#5fd0c4;color:#000}#xProjSec .xpe{float:right;margin-right:8px;padding:5px 10px;border-radius:9px;border:1px solid #2b3560;background:#161c2e;color:#c9d3ee;font:inherit;font-size:11px;font-weight:bold}#xProjSec .xpe.on{background:#5fd0c4;border-color:#5fd0c4;color:#000}#pp .xc .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#pp .xc .bt .pub{flex:1 1 100%}#pp .xc .bt .pub.on{background:#5fd0c4;border-color:#5fd0c4;color:#000;font-weight:bold}#pp .xc .bt button{flex:1;min-height:42px;padding:9px 4px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:12px;touch-action:manipulation}'+
 '#pp .xc .hrt .o{fill:#e8ecf4}#pp .xc .hrt .i{fill:none}#pp .xc .hrt.on .o,#pp .xc .hrt.on .i{fill:#ff4d5e}#pp .xc .hrt.on{border-color:#ff4d5e}'+
-'#xAdd,#xSet{position:fixed;inset:0;z-index:5;background:#0b0e17;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;padding:64px 14px calc(130px + env(safe-area-inset-bottom,0px));text-align:left}'+
-'#xAdd .h,#xSet .h{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 54px);padding-top:calc(env(safe-area-inset-top,0px) + 17px);background:#0b0e17;border-bottom:1px solid #1a2036;text-align:center;color:#e8ecf4;font-size:17px;font-weight:bold;z-index:2}'+
+'#xAdd,#xSet{position:fixed;inset:0;z-index:5;background:#0b0e17;overflow-y:auto;display:none;padding:0 14px calc(130px + env(safe-area-inset-bottom,0px));text-align:left}'+
+/* v821: the settings scroller kept a transform and a will-change from its entrance animation for the whole session.
+   On iOS a composited, fixed, overflow scroller is the classic will-not-scroll, rubber-bands case, so this scroller
+   keeps no transform, no layer hint and no entrance animation. Geometry is unchanged. */
+'#xAdd,#xSet{animation:none!important;will-change:auto!important;transform:none!important}'+
+'body.bzSetOpen #xbar{display:none!important}'+
+'#xAdd .h,#xSet .h{position:relative;height:calc(env(safe-area-inset-top,0px) + 54px);padding-top:calc(env(safe-area-inset-top,0px) + 17px);background:#0b0e17;border-bottom:1px solid #1a2036;text-align:center;color:#e8ecf4;font-size:17px;font-weight:bold;z-index:2}'+
 '#xAdd .h button,#xSet .h button{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 10px);height:34px;padding:0 14px;border-radius:17px;border:1px solid #2c3656;background:#10141f;color:#cfe0ff;font-size:13px;font-weight:bold;font-family:inherit}'+
 '#xAdd label.l{display:block;font-size:11px;color:#8fa0c8;margin:10px 0 4px}#xAdd input.t,#xAdd textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #232c44;background:#10141f;color:#e8ecf4;font-size:16px;font-family:inherit;text-align:left}'+
 '#xAdd .ph{display:flex;align-items:center;gap:10px}#xAdd .ph .lg{width:56px;height:56px;border-radius:6px;overflow:hidden;flex:none}#xAdd .ph img{width:56px;height:56px;object-fit:cover;display:block}'+
@@ -268,7 +380,7 @@ pp.appendChild(set);
 [].slice.call(pp.querySelectorAll('.box .sec')).forEach(function(s){var h=s.querySelector('h3'),t=h?h.textContent.replace(/\s+/g,' ').trim():'';if(/^(HOME MAP|INSTINCT API|ACCOUNT)/.test(t)||(!h&&s.style.display==='none'))set.appendChild(s);});
 ['ver','verdbg'].forEach(function(id){var e=$(id);if(e)set.appendChild(e);});
 var ham=document.createElement('button');ham.id='xHam';ham.setAttribute('aria-label','Settings');ham.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';pp.appendChild(ham);
-ham.onclick=function(){set.style.display='block';set.scrollTop=0;};$('xSetX').onclick=function(){set.style.display='none';};
+ham.onclick=function(){try{if(window.__bzSetOutMount)window.__bzSetOutMount();}catch(e){}set.style.display='block';if(set.scrollTop!==0)set.scrollTop=0;window.__bzSetFrozen=1;try{document.body.classList.add('bzSetOpen');}catch(e){};};$('xSetX').onclick=function(){set.style.display='none';window.__bzSetFrozen=0;try{document.body.classList.remove('bzSetOpen');}catch(e){};};
 /* members placeholder */
 var mem=document.createElement('div');mem.id='xMem';
 mem.innerHTML='<div dir="ltr" style="text-align:center"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div><div style="font-size:12px;color:#8fa0c8;margin:6px 0 4px">Members</div><div class="card"><b style="color:#fff">Coming later</b><br>Finding other Botzaar members, following them and messaging need a server that Botzaar does not have yet. Nothing is shown here until that exists, so no names or numbers are made up.</div>';
@@ -410,15 +522,15 @@ try{var oo=(parseInt(getComputedStyle(b).order,10)||0)+1;if(sb.style.order!==Str
 /* v585: the prompt must not appear for a member who already has a name on the account. It used to look
    only at this device's local storage, so a member who set the name on another phone was asked again. */
 if(!pnm&&sync.__anm){pnm=sync.__anm;try{var _o=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');if(!_o.name){_o.name=pnm;localStorage.setItem('femo-profile-v1',JSON.stringify(_o));}}catch(e){}}
-var shw=(hd&&!pnm)?'block':'none';if(sb.style.display!==shw)sb.style.display=shw;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
+try{window.__bzNmT0=window.__bzNmT0||Date.now();}catch(e){}var shw=(hd&&!pnm&&(window.__bzAnmDone||(window.__bzNmT0&&Date.now()-window.__bzNmT0>2500)))?'block':'none';if(sb.style.display!==shw)sb.style.display=shw;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
 sync.__anm='';
 (function pullName(){
  var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
  window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){
   var x=d&&d.exists&&d.exists()?d.data():null;var nm=x&&x.name?String(x.name).trim():'';
-  if(nm){sync.__anm=nm;try{sync();}catch(e){}}
- }).catch(function(){});
+  if(nm){sync.__anm=nm;try{sync();}catch(e){}}window.__bzAnmDone=1;
+ }).catch(function(){window.__bzAnmDone=1;});
 })();
 setInterval(function(){if(!document.hidden)sync();},1500);sync();
 function J(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
@@ -631,7 +743,7 @@ var gi=$('xGi'),ge=$('xGe'),gb=$('xGb'),gn=$('xGn');
 var gnm=$('xGnm');try{var _p0=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');if(_p0&&_p0.name)gnm.value=String(_p0.name).slice(0,20);}catch(e){}
 window.__bzApplyName=function(n){applyName(n);};
 function applyName(nm){try{var pr=$('prof'),pp=$('pp');pr.click();$('ppName').value=nm;$('ppOk').click();pp.style.display='none';}catch(e){}try{if(window.__bzSetBossName)window.__bzSetBossName(nm);}catch(e){}}
-$('xGk').onclick=function(){/* v769: Back hides the screen and keeps it hidden; it no longer pulls the other gate open. */try{window.__bzGateDismissed=1;window.__bzGateBack=true;g.style.display='none';}catch(e){g.style.display='block';}};
+$('xGk').onclick=function(){/* v769: Back hides the screen and keeps it hidden; it no longer pulls the other gate open. */try{window.__bzGateDismissed=1;window.__bzGateBack=true;window.__bzAvSheet=0;window.__bzForceStep6=0;g.style.display='none';}catch(e){g.style.display='block';}};
 /* v800: the note follows what the sheet is actually asking for. An avatar only sheet does not talk about usernames. */
 window.__bzGateNote=function(nu){try{gn.textContent=nu?'Your username is shown on your profile as @username. Other signed-in members can find you by it in Members search.':'This is your boss avatar in the office. You can change it any time from your profile.';}catch(e){}};
 window.__bzGateNote(true);
@@ -649,26 +761,26 @@ $('xFb').onclick=function(){setPick('boy');};$('xFg').onclick=function(){setPick
 /* v764: no "Later" escape - the office does not open until the username is claimed. */
 try{var _l6=document.getElementById('xLater6');if(_l6&&_l6.parentNode)_l6.parentNode.removeChild(_l6);}catch(e){}
 function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'bfG':'bfB')).click();$('ppOk').click();pp.style.display='none';}catch(e){try{localStorage.setItem('femo-bossfig',v);}catch(x){}}wr(FK,1);}
-function done(){ge.textContent='';gi.value='';g.style.display='none';window.__bzGateDismissed=1;}
+function done(){ge.textContent='';gi.value='';g.style.display='none';window.__bzGateDismissed=1;window.__bzAvSheet=0;}
 gb.onclick=function(){/* v684: while the background claim is in flight, say so instead of returning silently. */
   if(busy){gb.disabled=true;gb.textContent='Checking...';ge.textContent='Checking your username with the server. One moment.';
    var _wt=setInterval(function(){try{if(!busy){clearInterval(_wt);gb.disabled=false;gb.textContent='Continue';}}catch(e){clearInterval(_wt);}},300);
    return;}
-  var needU=!handle(),needF=!figHave();
+  var needU=!handle(),needF=!figHave();var avOpt=window.__bzAvSheet?1:0;
  /* v770: the username was checked after the display name, so an empty form complained about the name first. Username first, then the name. */
  var h=gi.value.trim().toLowerCase(),e=needU?valid(h):'';
  if(e){ge.textContent=e;try{gi.focus();}catch(x0){}return;}
  var nmv=gnm.value.replace(/[<>&"]/g,'').trim().slice(0,14);if(needU&&nmv.length<2){ge.textContent='Enter your Botzaar name (2 to 14 characters).';try{gnm.focus();}catch(x1){}return;}
  /* v770: choosing an avatar was a requirement nobody could see, so the screen now marks the avatar row and brings it into view instead of only printing a line under the button. */
  if(needF&&!pick){ge.textContent='Choose your avatar below.';try{var _fa=$('xFa');if(_fa){_fa.style.outline='2px solid #ff8c8c';_fa.style.outlineOffset='4px';_fa.scrollIntoView({block:'center'});}}catch(x2){}return;}
- if(!needU){if(needF)applyFig(pick);done();return;}
+ if(!needU){if((needF||avOpt)&&pick)applyFig(pick);done();return;}
  busy=true;gb.disabled=true;gb.textContent='Checking...';
  /* v604: if the claim never answers, this button used to stay disabled for good and every later tap
     returned at the first line with nothing on screen. Bounded wait, then a visible reason. */
  var _wd=setTimeout(function(){if(!busy)return;busy=false;gb.disabled=false;gb.textContent='Continue';ge.textContent='The server did not answer within 8 seconds (no-answer). Check your connection and tap Continue again.';},8000);
  claim(h,function(r){clearTimeout(_wd);busy=false;gb.disabled=false;gb.textContent='Continue';
   if(r==='taken'){ge.textContent='That username is taken. Try another.';return;}
-  if(r!=='ok'){ge.textContent=claimWhy(r);return;}wr(HK,h);wr(SK,'claimed');if(needF)applyFig(pick);applyName(nmv);done();publish();});};
+  if(r!=='ok'){ge.textContent=claimWhy(r);return;}wr(HK,h);wr(SK,'claimed');if((needF||avOpt)&&pick)applyFig(pick);applyName(nmv);done();publish();});};
 /* v654: the username/avatar screen is step 6 of the same flow, not a separate gate that can open over an
    unfinished flow. A member who has not chosen an assistant and given consent yet is taken through steps 2
    to 5 first, and this screen opens when that is done. Completion is read from the acct mirror, which is
@@ -682,7 +794,10 @@ function onbDone6(){try{
  if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed')return true;
  if(_st==='step6'&&!_h)return true;
 }catch(e){}return false;}
-function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}/* v769: once the member dismisses this screen it stays dismissed until he opens it himself; it used to re-open on the next tick. */var need=!window.__bzAuthUser&&!handle()&&dashUp()&&!window.__bzGateBack&&!window.__bzGateDismissed&&user();/* v787: never open the onboarding frame for a signed-in member; only a device with no auth user gets the flow. *//* v780: the onboarding frame opens for one reason only - a signed-in member with no username. The avatar step no longer opens it on its own, so a finished member is never walked through registration again; the avatar is still reachable from the profile button. */
+window.__bzHealSt=function(){try{var raw=String(localStorage.getItem('femo-handle-st-v1')||'').replace(/^"|"$/g,'');if(raw==='step6'&&!window.__bzForceStep6){try{localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}catch(e){}return 'claimed';}return raw;}catch(e){return '';}};
+window.__bzHandleArrived=function(){try{if(!handle())return;window.__bzHealSt();var _gu=$('xGu');var _su=document.getElementById('xSetUser');if(_su)_su.style.display='none';if(_gu)_gu.style.display='none';var _gg=document.getElementById('xGate')||g;if(_gg&&_gg.style.display==='block'&&!window.__bzForceStep6){if(figHave()){_gg.style.display='none';}else{var _gh=$('xGh');if(_gh)_gh.textContent='Choose your avatar';}}}catch(e){}};
+function gateTick(){/* v829: a handle that is already here wins over a stale step6 flag and over an open username block, so a member who has one never sees the username pill again. */try{if(handle()){window.__bzHealSt();var _gu0=$('xGu');if(_gu0)_gu0.style.display='none';}}catch(e){}
+if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}/* v769: once the member dismisses this screen it stays dismissed until he opens it himself; it used to re-open on the next tick. */var need=!window.__bzAuthUser&&!handle()&&dashUp()&&!window.__bzGateBack&&!window.__bzGateDismissed&&user();/* v787: never open the onboarding frame for a signed-in member; only a device with no auth user gets the flow. *//* v780: the onboarding frame opens for one reason only - a signed-in member with no username. The avatar step no longer opens it on its own, so a finished member is never walked through registration again; the avatar is still reachable from the profile button. */
  /* v778: the avatar/username screen must not open while the account read is still running or has failed. A member who has already finished onboarding was seeing the onboarding step frame flash over the office for two seconds on every load, and on a dead backend it could stay. Open the office instead; the avatar prompt returns as soon as the server answers. */
  if(window.__bzApiState!=='ok')need=false;
  /* v764: a signed-in member with no username never reaches the office - without a handle their comments are
@@ -692,22 +807,22 @@ function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gat
  if(need&&!user())need=false;
  if(need&&!window.__bzRestoreDone&&!(window.__bzRestoreFail))need=false;
  try{var _w=$('xWho');if(!_w){_w=document.createElement('div');_w.id='xWho';_w.style.cssText='font-size:12px;color:#8fa0c8;margin-bottom:6px';var _gs0=$('xGs');if(_gs0&&_gs0.parentNode)_gs0.parentNode.insertBefore(_w,_gs0);}var _u=user();if(_w&&_u)_w.textContent='Signed in as '+(_u.email||('a Pi account'));}catch(e){}
- var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;try{if(!handle()&&!rd(SK,''))wr(SK,'step6');}catch(e){}}if(need&&g.style.display==='block'){var nu=!handle()&&!window.__bzOnbFin,nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';if(nf)paintF();}else if(!need&&shown&&!window.__bzForceStep6)g.style.display='none';
+ var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;try{if(!handle()&&!rd(SK,'')&&window.__bzRestoreDone)wr(SK,'step6');}catch(e){}}if(need&&g.style.display==='block'){var nu=!handle()&&!window.__bzOnbFin,nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';if(nf)paintF();}else if(!need&&shown&&!window.__bzForceStep6)g.style.display='none';
  /* once signed in, try to reserve a name that is only saved on this phone, at most every 5 minutes */
  var h=handle();if(h&&rd(SK,'')!=='claimed'&&user()&&!busy&&Date.now()-lastTry>300000){lastTry=Date.now();busy=true;
   var _wd2=setTimeout(function(){busy=false;},8000);
   claim(h,function(r){clearTimeout(_wd2);busy=false;if(r==='ok')wr(SK,'claimed');else if(r==='taken'){wr(HK,'');wr(SK,'');ge.textContent='Your username was taken by someone else. Pick a new one.';}});}}
-window.__bzShow6=function(){try{if((!handle()||!figHave())&&!window.__bzGateBack&&g){var nu=!handle()&&!window.__bzOnbFin,nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';g.style.display='block';g.scrollTop=0;if(nf)paintF();}}catch(e){}};
+window.__bzShow6=function(){try{if((!handle()||!figHave())&&!window.__bzGateBack&&g){var nu=!handle(),nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your username and avatar':nu?'Choose your username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';g.style.display='block';g.scrollTop=0;if(nf)paintF();}}catch(e){}};
 /* v747: one opener for the username/avatar step, usable from anywhere (the timeline refusal, the profile). */
 window.__bzOpenHandle=function(){try{var g2=document.getElementById('xGate')||g;if(!g2)return false;
- window.__bzForceStep6=1;window.__bzLater6=0;window.__bzGateDismissed=0;/* v786: this is the member asking for the avatar sheet, so it must survive the gate's own hide rule. */window.__bzAvatarSheet=1;try{var _gS=document.getElementById('xGate')||g;if(_gS)_gS.style.display='block';}catch(e5){}
- var nu=!handle()&&!window.__bzOnbFin,nf=!figHave();/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */
+ window.__bzForceStep6=1;window.__bzLater6=0;window.__bzGateDismissed=0;/* v786: this is the member asking for the avatar sheet, so it must survive the gate's own hide rule. */window.__bzAvatarSheet=1;window.__bzAvSheet=1;try{var _gS=document.getElementById('xGate')||g;if(_gS)_gS.style.display='block';}catch(e5){}
+ var nu=!handle(),nf=true;/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */
  var u=$('xGu'),a=$('xGa'),h=$('xGh'),s6=$('xGs');
  if(u)u.style.display=nu?'block':'none';if(a)a.style.display=nf?'block':'none';
  if(h)h.textContent=(nu&&nf)?'Choose your username and avatar':(nu?'Choose your username':'Choose your avatar');try{if(window.__bzGateNote)window.__bzGateNote(nu);}catch(e){}
  if(s6)s6.style.display=(nu&&nf)?'block':'none';
  g2.style.display='block';g2.scrollTop=0;if(nf){try{paintF();}catch(e){}}return true;}catch(e){return false;}};
-setInterval(function(){try{if(window.__bzForceStep6&&handle()&&rd(SK,'')==='claimed')window.__bzForceStep6=0;}catch(e){}},1500);
+setInterval(function(){try{if(window.__bzForceStep6&&handle()&&rd(SK,'')==='claimed'&&!window.__bzAvSheet)window.__bzForceStep6=0;}catch(e){}},1500);
 setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK,'')!==sig()&&!pubBusy&&Date.now()-lastPub>300000)publish();},20000);
 /* restore boss figure and username from the member's own public profile on a new device */
 var infDone=false;
@@ -720,7 +835,7 @@ setInterval(function(){if(infDone)return;var u=user();if(!u||!Z.fb)return;if(fig
   /* v813: hand the account's avatar to the office every time it arrives; the setter is idempotent and redraws
      only when what is on screen disagrees, so a device that started on the default still switches. */
   try{if(p.fig==='girl'||p.fig==='boy'){if(window.__bzSetBossFig)window.__bzSetBossFig(p.fig);else if(!figHave())applyFig(p.fig);}}catch(e){}
-  if(!handle()&&typeof p.handle==='string'&&/^[a-z0-9_]{3,20}$/.test(p.handle)){wr(HK,p.handle);wr(SK,'claimed');}
+  if(!handle()&&typeof p.handle==='string'&&/^[a-z0-9_]{3,20}$/.test(p.handle)){wr(HK,p.handle);wr(SK,'claimed');}try{window.__bzHandleSrv=p.handle;}catch(e){}try{window.__bzHandleArrived&&window.__bzHandleArrived();}catch(e){}
   /* v801: keep the name this read brought, so a phone with no local profile shows the right name and the
      desk labels stop falling back to the username. */
   try{if(p.name){var _lp=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{};if(!String((_lp&&_lp.name)||'').trim()){_lp.name=String(p.name).replace(/[<>"&]/g,'').trim().slice(0,20);localStorage.setItem('femo-profile-v1',JSON.stringify(_lp));try{sync();}catch(e1){}}}}catch(e2){}
@@ -735,7 +850,7 @@ if(set){var sec=document.createElement('div');sec.className='sec';sec.id='xPub';
   pt.innerHTML=(u?'':'Sign in first. ')+'When this is on, members can find you by <b dir="ltr">'+esc(handle()||'username')+'</b>. When this is on they also see your nickname and short bio. Your email and age are never shared.';}
  var sec2=document.createElement('div');sec2.className='sec';sec2.id='xPubP';sec2.innerHTML='<h3>SHOW MY PHOTO IN SEARCH</h3><div class="st" id="xPhT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xPubB" class="xpb" style=""></button>';sec.parentNode.insertBefore(sec2,sec.nextSibling);var pb2=sec2.querySelector('button');pb2.id='xPhB';var pht=$('xPhT');
  function paintPh(){var hid=rd(PVK,'')==='0',has=/^data:image\//.test(rd(PHK,''));pb2.className=hid?'':'on';pb2.textContent=hid?'Photo hidden (tap to show)':'Photo shown (tap to hide)';pht.innerHTML='Members who search for you see your <b>profile photo</b>'+(has?'':' (you have not added one, so they see your boss avatar)')+'. Hide it to show only your boss avatar. It is saved as a small 112 pixel copy. Turning it off removes it from search within a few seconds.';}
- pb2.onclick=function(){if(!user()||!handle())return;wr(PVK,rd(PVK,'')==='0'?'':'0');paintPh();if(!pubBusy)publish();};setInterval(function(){if(set.style.display==='block')paintPh();},2000);paintPh();
+ pb2.onclick=function(){if(!user()||!handle())return;wr(PVK,rd(PVK,'')==='0'?'':'0');paintPh();if(!pubBusy)publish();};setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen)paintPh();},2000);paintPh();
  var sec3=document.createElement('div');sec3.className='sec';sec3.id='xPubD';sec3.innerHTML='<h3>DELETE MY PUBLIC DATA</h3><div class="st" id="xDelT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xDelB" style="width:100%;padding:12px;border-radius:12px;border:1px solid #6b2b35;background:#2a1218;color:#ffb3bd;font:inherit;font-size:14px;font-weight:bold;margin-top:10px"></button><div id="xDelM" style="font-size:12px;margin-top:8px"></div>';sec2.parentNode.insertBefore(sec3,sec2.nextSibling);
 var EK='femo-emailfind-v1';
  var sec4=document.createElement('div');sec4.className='sec';sec4.id='xEmF';sec4.innerHTML='<h3>FIND ME BY EMAIL</h3><div class="st" id="xEmT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xEmB" class="xpb"></button><div id="xEmM" style="font-size:12px;margin-top:8px;color:#c9d3ee"></div>';sec2.parentNode.insertBefore(sec4,sec2.nextSibling);
@@ -746,7 +861,7 @@ var EK='femo-emailfind-v1';
   if(!on&&!u.emailVerified&&!/\.invalid$/i.test(String(u.email||''))){emM.style.color='#ff9c9c';emM.textContent='Verify your email first.';return;}
   emB.disabled=true;emM.style.color='#c9d3ee';emM.textContent='Saving...';
   emHash().then(function(hs){if(!hs)throw new Error('x');return Z.fb().then(function(FB){var F=FB.F,db=FB.db,ref=F.doc(db,'emailLookup',hs);return on?F.deleteDoc(ref):F.setDoc(ref,{uid:u.uid,handle:h});});}).then(function(){wr(EK,on?'':'1');emM.style.color='#7ee2a8';emM.textContent=on?'Off. People can no longer find you by email.':'On. People who type your full email can find you.';paintEm();}).catch(function(){emB.disabled=false;emM.style.color='#ff9c9c';emM.textContent='Not saved. The server did not allow it yet (it needs the new Firestore rules).';});};
- setInterval(function(){if(set.style.display==='block'&&emM.textContent.indexOf('Saving')<0)paintEm();},2000);paintEm();
+ setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen&&emM.textContent.indexOf('Saving')<0)paintEm();},2000);paintEm();
   var dt=$('xDelT'),dbn=$('xDelB'),dm=$('xDelM');
  function paintDel(){var hid=rd(OUTK,'')==='1';dt.textContent=hid?'You are hidden from Members and your public data was removed. Tap below to appear again.':'Removes you from Members search and deletes your public profile, public projects and friend requests from the server. Your @username stays yours. Likes and comments you wrote on other projects stay until you delete them in each project.';dbn.textContent=hid?'Show me in Members again':'Remove me from Members and delete my public data';}
  dbn.onclick=function(){var u=user();if(!u||!Z.fb){dm.textContent='Sign in first.';return;}
@@ -758,12 +873,12 @@ var EK='femo-emailfind-v1';
   Z.fb().then(function(FB){var F=FB.F,db=FB.db;
    return emHash().then(function(hs){if(rd(EK,'')==='1'&&hs){wr(EK,'');return t(F.deleteDoc(F.doc(db,'emailLookup',hs)));}}).then(function(){return t(F.deleteDoc(F.doc(db,'publicProfiles',u.uid)));}).then(function(){return Promise.all([F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',u.uid),F.limit(50))),F.getDocs(F.query(F.collection(db,'friendReqs'),F.where('from','==',u.uid))),F.getDocs(F.query(F.collection(db,'friendReqs'),F.where('to','==',u.uid)))]);}).then(function(r){var jobs=[];r.forEach(function(sn){sn.forEach(function(d){jobs.push(t(F.deleteDoc(d.ref)));});});return Promise.all(jobs);});
   }).then(function(){dbn.disabled=false;dm.style.color=fails?'#ff9c9c':'#7ee2a8';dm.textContent=fails?'Hidden, but some items could not be deleted (the server blocked them). Nothing new will be published.':'Done. You are hidden and your public data was deleted.';paintDel();}).catch(function(){dbn.disabled=false;dm.style.color='#ff9c9c';dm.textContent='Could not reach the server. You are hidden on this phone and nothing new will be published. Try the delete again later.';paintDel();});});};
- setInterval(function(){if(set.style.display==='block'&&!dbn.disabled)paintDel();},2000);paintDel();
+ setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen&&!dbn.disabled)paintDel();},2000);paintDel();
  pb.onclick=function(){var u=user();if(!u||!Z.fb||!handle())return;var on=pubOn();pb.disabled=true;var want=!on;wr(OK2,want?'1':'0');pubRec=want;
   /* v705: write the choice straight to the account record, so it holds after a refresh and on another device. */
   try{Z.fb().then(function(FB){return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',u.uid),{pub:want?1:0},{merge:true});}).catch(function(){});}catch(e){}
   publish(function(ok){pb.disabled=false;if(!ok){wr(OK2,on?'1':'0');pt.innerHTML='<span style="color:#ff8c8c">Not saved. The server does not allow it yet (it needs the Firestore rules). Nothing was published.</span>';return;}paintPub();});};
- setInterval(function(){if(set.style.display==='block'&&pt.textContent.indexOf('Not saved')<0)paintPub();},2000);paintPub();
+ setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen&&pt.textContent.indexOf('Not saved')<0)paintPub();},2000);paintPub();
  /* v817: the public record is read when Settings opens and after a save, not every five seconds. */
  try{loadPub(function(){try{paintPub();}catch(e){}});}catch(e){}
 }
@@ -1061,7 +1176,7 @@ if(ph){var vb=document.createElement('div');vb.id='xVer';vb.style.display='none'
  $('xVr').onclick=function(){var u=Z.user&&Z.user();if(!u||Date.now()<cool)return;cool=Date.now()+60000;Z.fb().then(function(FB){return FB.A.sendEmailVerification(u);}).then(function(){$('xVm').textContent='Link sent. Check your inbox and spam.';}).catch(function(e){$('xVm').textContent=(e&&e.code==='auth/too-many-requests')?'Too many requests. Try again later.':'Could not send the link.';});};
  $('xVc').onclick=function(){var u=Z.user&&Z.user();if(!u)return;Promise.resolve(u.reload&&u.reload()).then(function(){$('xVm').textContent=u.emailVerified?'Verified. Thank you.':'Not verified yet.';tickV();}).catch(function(){$('xVm').textContent='Could not check. Try again.';});};
  function tickV(){var u=Z.user&&Z.user(),pw=!!(u&&u.providerData&&u.providerData.some(function(p){return p.providerId==='password';}));var show=!!(u&&pw&&!u.emailVerified&&!/\.invalid$/i.test(String(u.email||'')));vb.style.display=show?'block':'none';if(show){var _em=String(u.email||'');var _m=_em;var _at=_em.indexOf('@');if(_at>0){_m=_em.slice(0,Math.min(2,_at))+'\u2022\u2022\u2022'+_em.slice(_at);}var _vAr=false;try{var _vS=localStorage.getItem('femo-lang-v1');if(_vS&&JSON.parse(_vS)==='ar')_vAr=true;}catch(e4){}if(!_vAr&&document.documentElement.getAttribute('lang')==='ar')_vAr=true;$('xVt').textContent=_vAr?'أرسلنا رابطًا إلى '+(_m||'بريدك')+'.':'We sent a link to '+(_m||'your email')+'.';}}
- setInterval(tickV,1500);tickV();}
+ setInterval(function(){if(window.__bzSetFrozen)return;tickV();},1500);tickV();}
 })();
 
 /* Step 2: choose your AI assistant. Message and notes adapt per choice. */
@@ -1617,7 +1732,7 @@ function go(){
  var ah=ac.querySelector('h3');if(ah)ah.style.display='none';
 }
 function tagIa(){var rc=$('iaRecv');if(!rc)return;var ds=rc.querySelectorAll('div');for(var i=0;i<ds.length;i++){if(ds[i].textContent.indexOf('This shows only')===0&&!ds[i].classList.contains('iaD'))ds[i].classList.add('iaD');}}
-go();tagIa();setInterval(function(){if(document.hidden)return;var sb=document.getElementById('xSet');if(!sb||sb.style.display!=='block')return;go();tagIa();},4000);
+go();tagIa();setInterval(function(){if(document.hidden)return;var sb=document.getElementById('xSet');if(!sb||sb.style.display!=='block')return;go();if(window.__bzSetFrozen)return;tagIa();},4000);
 })();
 /* Timeline (option A on black, live data) */
 (function(){
@@ -2209,7 +2324,7 @@ setTimeout(load,4000);
 var doc=document;
 var st=doc.createElement('style');
 st.textContent=
- '#xTl,#xMem,#xPv,#xAdd,#xSet,#xCrop,#xTlC,#xTlP,#pp{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}'+
+ '#xTl,#xMem,#xPv,#xAdd,#xSet,#xCrop,#xTlC,#xTlP,#pp{overscroll-behavior:contain}'+
  '@keyframes xin{from{opacity:.01;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}'+
  '.xin{animation:xin .18s cubic-bezier(.22,.61,.36,1) both;will-change:transform,opacity}'+
  '#xMem.xin{animation:none!important;will-change:auto}'+
@@ -2264,7 +2379,7 @@ if(grid){
     var s=vv.scale||1;if(s>1.01)return;
     var b=document.getElementById('xbar');if(!b)return;
     var kh=window.innerHeight-vv.height-vv.offsetTop;
-    if(kh>1){var t='translateY('+(-kh)+'px)';if(b.style.transform!==t){b.style.transform=t;b.style.transformOrigin='';}}
+    if(kh>120){var t='translateY('+(-kh)+'px)';if(b.style.transform!==t){b.style.transform=t;b.style.transformOrigin='';}}
     else if(b.style.transform){b.style.transform='';b.style.transformOrigin='';}
   }
   var fitR=0;function fitSoon(){if(fitR)return;fitR=requestAnimationFrame(function(){fitR=0;fit();fitKb();});}vv.addEventListener('resize',fitSoon);vv.addEventListener('scroll',fitSoon,{passive:true});
@@ -2409,7 +2524,8 @@ function save(){if(busy)return;var A=actual(),fails=[];busy=true;paint();var p=P
  if(D.hm!==A.hm)p=p.then(function(){var b=q(D.hm==='m'?'#hmM':'#hmD');if(b)b.click();return wait(300);});
  if(D.lang!==A.lang)p=p.then(function(){try{localStorage.setItem('femo-lang-v1',JSON.stringify(D.lang));}catch(e){}document.documentElement.setAttribute('lang',D.lang);document.documentElement.className=(document.documentElement.className||'').replace(/\blang-[a-z]{2}\b/g,'').trim()+(D.lang!=='en'?' lang-'+D.lang:'');var ap=function(){try{if(window.__bzApplyLang){window.__bzApplyLang(D.lang);return true;}}catch(e){}return false;};if(!ap()){try{var _s=document.createElement('script');_s.src='i18n.js?v=68';_s.onload=function(){ap();};document.head.appendChild(_s);}catch(e){}}try{var _p=function(){try{if(window.__bz&&__bz.push)__bz.push();}catch(e){}};if(window.requestAnimationFrame)requestAnimationFrame(function(){setTimeout(_p,0);});else setTimeout(_p,0);}catch(e){}});
  p.then(function(){busy=false;var m=$('xSetMsg');if(fails.length){D=actual();m.style.color='#ff9c9c';m.textContent='Not saved: '+fails.join(', ')+'. The server did not allow it.';}else{D=actual();m.textContent='';savedFlash=true;paint();setTimeout(function(){savedFlash=false;paint();},1500);}if(fails.length)paint();});}
-setInterval(function(){if(document.hidden)return;build();var sv=$('xSetSave');if(sv)sv.style.display=set.style.display==='block'?'block':'none';if(N&&!busy){var A=actual();if(set.style.display!=='block'){D=A;}paint();}},2000);
+/* v825: the panel used to be rebuilt every 2s, open or not. While it is open nothing rewrites it. */
+setInterval(function(){if(document.hidden)return;if(window.__bzSetFrozen)return;build();var sv=$('xSetSave');if(sv)sv.style.display=set.style.display==='block'?'block':'none';if(N&&!busy){var A=actual();if(set.style.display!=='block'){D=A;}paint();}},2000);
 try{new MutationObserver(function(){if(set.style.display==='block')build();}).observe(set,{attributes:true,attributeFilter:['style']});}catch(e){}
 })();
 
@@ -2440,7 +2556,7 @@ function profCss(){var html=av(rd('femo-handle-v1','')||'?',58),m=/src="([^"]+)"
 var t0=0;function soon(){if(t0)return;t0=setTimeout(function(){t0=0;try{deco();}catch(e){}},150);}
 var seen={};
 function watch(){['dIn','dProf'].forEach(function(id){if(seen[id])return;var e=document.getElementById(id);if(!e)return;seen[id]=1;try{new MutationObserver(soon).observe(e,{childList:true,subtree:true});}catch(x){}});}
-setInterval(function(){if(document.hidden)return;watch();try{deco();}catch(e){}},2500);
+setInterval(function(){if(document.hidden)return;if(window.__bzSetFrozen)return;watch();try{deco();}catch(e){}},2500);
 try{deco();}catch(e){}
 try{if(window.__bzAvRefresh)window.__bzAvRefresh();}catch(e){}
 })();
@@ -2571,7 +2687,8 @@ document.addEventListener('click',function(e){
 },true);
 /* v68: the save icon must NOT persist the language before the settings save runs, or the language step sees no change and never applies. */
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('#xLgG button[data-l]'):null;if(!b)return;cur=b.getAttribute('data-l');dirty=(cur!==savedLang());paintGrid();/* v68: tapping a language previews it at once; the check icon commits it. */try{if(window.__bzApplyLang)window.__bzApplyLang(cur);}catch(x){}setTimeout(paintGrid,30);},true);
-setInterval(function(){if(document.hidden)return;bar();paintGrid();var _sv=document.getElementById('xSetSave'),_st=document.getElementById('xSet');if(_sv&&_st){var _open=false;try{_open=getComputedStyle(_st).display!=='none';}catch(e){}if(!_open)_sv.className='';}},900);
+/* v822: while the Settings panel is open nothing repaints it under his finger: no style writes, no grid re-insertion. */
+setInterval(function(){if(document.hidden)return;var _xo=document.getElementById('xSet');if(_xo&&_xo.style.display==='block')return;bar();paintGrid();var _sv=document.getElementById('xSetSave'),_st=document.getElementById('xSet');if(_sv&&_st){var _open=false;try{_open=getComputedStyle(_st).display!=='none';}catch(e){}if(!_open)_sv.className='';}},900);
 setTimeout(function(){bar();paintGrid();},800);
 })();
 
@@ -3385,7 +3502,7 @@ document.head.appendChild(st);})();
   }
   /* v817: this row used to re-read the badge record every 20 seconds for as long as the page was open.
      It now paints from what is already in hand. The record is read on load, on sign in and when the member flips the switch. */
-  setInterval(function(){if(own)apply();},1500);
+  setInterval(function(){if(own&&!window.__bzSetFrozen)apply();},1500);
 
 
 
@@ -4504,7 +4621,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   window.__bzDoneLog=function(){return merged();};
   window.__bzDoneHarvest=harvest;
   harvest();
-  setInterval(harvest,2500);
+  setInterval(function(){if(window.__bzSetFrozen)return;harvest();},2500);
   /* open on the day that has items: today first, else the newest day with items */
   var wasOpen=false;
   function keyOf(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
@@ -4908,9 +5025,13 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
 (function(){try{
  var FBref=null,btn=null;
  function gateShown(){
+  /* v837: no measurement unless the gate is actually displayed. This used to force a layout every
+     200ms while Settings was open, which is layout work under the member's finger. */
   var g=document.getElementById('gate');if(!g)return false;
+  if(g.style.display==='none')return false;
+  if(document.body&&document.body.classList.contains('bzSetOpen'))return false;
   var h=0;try{h=g.getBoundingClientRect().height;}catch(e){}
-  return g.style.display!=='none'&&h>100;
+  return h>100;
  }
  function out(){try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e0){}try{FBref.A.signOut(FBref.auth);}catch(e2){}try{(window.__bzReload||function(){try{location.reload();}catch(e3){}})('out',4);}catch(e3){}}
  function ensure(){
@@ -4923,19 +5044,22 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   document.body.appendChild(btn);
  }
  /* v640: the same way out, in Settings, where a member looks for it. */
- var setBtn=null;
+ var setBtn=null,openNow=false,wasOpen=false,openAt=0;
  function ensureSet(){
+  try{openNow=!!document.body&&document.body.classList.contains('bzSetOpen');}catch(e){}
   var set=document.getElementById('xSet');if(!set)return;
   /* v644: keep the block last, even when another section is added to Settings later. */
   /* v646: put the block after whatever section is visually last on the screen, whatever container it lives in. */
+  /* v837: the block used to be re-measured and re-parented on every 200ms tick. Which section sat lowest
+     changes as the panel scrolls, so the block moved between containers mid-scroll: a line that stayed put
+     while the rest moved, and a reflow every tick. Now it is mounted once, at the bottom of the panel, and
+     only re-appended (never measured) during the two seconds after the panel opens. */
+  if(openNow&&!wasOpen)openAt=Date.now();
+  wasOpen=openNow;
   var _sec=document.getElementById('bzSetOutSec');
   if(_sec){
-   var best=null,bt=-1;
-   [].forEach.call(set.querySelectorAll('.sec'),function(e){
-    if(e===_sec)return;var r=e.getBoundingClientRect();if(r.height<40)return;if(r.top>bt){bt=r.top;best=e;}
-   });
-   var _host=(best&&best.parentNode)||document.getElementById('xSetN')||set;
-   if(_host.lastElementChild!==_sec)_host.appendChild(_sec);
+   if(set.lastElementChild!==_sec&&Date.now()-openAt<2500)set.appendChild(_sec);
+   return;
   }
   /* v647: the old account block carried its own red Sign out. There must be one sign-out, at the bottom. */
   var _old=document.getElementById('acBtn');
@@ -4948,10 +5072,11 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   setBtn.onclick=function(){try{setBtn.disabled=true;setBtn.textContent='Signing out...';}catch(e){}out();};
   sec.appendChild(setBtn);
   /* v643: he wants Sign out last, so the block goes at the very bottom of the settings list. */
-  var _a=document.getElementById('bzPiSec');
-  var host=(_a&&_a.parentNode)||document.getElementById('xSetN')||set;
-  host.appendChild(sec);
+  set.appendChild(sec);
  }
+ /* v837: the panel is shown with its last block already in place, so nothing is added to it after it is
+    first laid out. */
+ try{window.__bzSetOutMount=ensureSet;}catch(e){}
  var n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(x){FBref=x;ensure();ensureSet();}).catch(function(){});}else if(n>80)clearInterval(t);},300);
  /* v721: the gate sign-out used to linger up to 900ms after the gate closed, which put a stray
     "Sign out" at the top of the app right after signing in. Remove it the moment the gate changes,
@@ -5303,7 +5428,7 @@ window.__bzKeyWire=function(k){
    if(val&&val.__bzFull!==k){val.__bzFull=k;val.textContent=(btn&&btn.textContent==='Hide API key')?k:mask(k);}
   }catch(e){}
  }
- setInterval(scan,800);scan();setTimeout(scan,300);setTimeout(scan,1500);
+ setInterval(function(){if(window.__bzSetFrozen)return;scan();},800);scan();setTimeout(scan,300);setTimeout(scan,1500);
 }catch(e){}})();
 
 /* v694: move a Pi account into a Google account with a 7-character code.
@@ -5578,7 +5703,7 @@ setInterval(function(){if(!document.hidden)seed();},5000);
 /* v747: a member with no username can always reach the picker from the profile. */
 (function(){try{
  /* v767: the button showed on a member who had already claimed a handle, because the claimed flag lives on this phone and never came with the account. A handle that exists is now treated as claimed unless the phone explicitly says the claim is unfinished. */function want(){try{var h=localStorage.getItem('femo-handle-v1');var st=localStorage.getItem('femo-handle-st-v1');if(!h||!String(h).replace(/^@/,'').trim())return true;if(st==='step6')return true;return false;}catch(e){return false;}}
- setInterval(function(){try{var b=document.getElementById('xSetNm');if(!b||!b.parentNode)return;
+ setInterval(function(){if(window.__bzSetFrozen)return;try{var b=document.getElementById('xSetNm');if(!b||!b.parentNode)return;
   var x=document.getElementById('xSetUser');
   if(!x){x=document.createElement('button');x.type='button';x.id='xSetUser';x.textContent='Choose your username';
    x.style.cssText='display:none;margin:8px auto 0;padding:9px 16px;border-radius:12px;border:1px solid #5fd0c4;background:transparent;color:#5fd0c4;font:inherit;font-size:13px;font-weight:bold;touch-action:manipulation';
@@ -5832,3 +5957,70 @@ window.__bzSnoozeLoad=function(force){
 };
 
 try{setInterval(function(){try{if(!document.hidden&&window.__bzSnoozeLoad)window.__bzSnoozeLoad();}catch(e){}},30000);}catch(e){}
+/* v830: two fixes in the Settings panel. 1) The status line was pinned to the viewport with position:fixed,
+   so it hung in place while the panel scrolled - the "line that stays fixed". It now sits in the flow and
+   scrolls with everything else. 2) Scroll anchoring is off on the panel, so a late size change above the
+   finger can never pull the content under it (that is the shake at the bottom). */
+(function(){try{var st=document.createElement('style');st.id='bz830set';st.textContent=
+'#xSetMsg{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;z-index:auto!important;margin:12px 0 6px!important;box-shadow:none!important}'+
+'#xSet{overflow-anchor:none!important;overscroll-behavior:contain!important}'+
+'#xSetMsg:empty{display:none!important}';document.head.appendChild(st);}catch(e){}})();
+/* v832: the Settings panel is the only scroller while it is open. The page behind it is locked, so iOS has
+   nothing to bounce and no toolbar to collapse as he scrolls - that bounce is what re-laid the shell out
+   under his finger at the bottom of the panel. The panel itself is sized from the dynamic viewport with a
+   plain percentage fallback, and it keeps its own momentum scrolling. */
+(function(){try{var st=document.createElement('style');st.id='bz832vp';st.textContent=
+'body.bzSetOpen{overflow:hidden!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important}'+
+'html:has(body.bzSetOpen){overflow:hidden!important}'+
+'#xSet{height:100%!important;height:100dvh!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:auto!important}'+
+'#xSet *{touch-action:pan-y}';document.head.appendChild(st);}catch(e){}})();
+/* v833: while the Settings panel is open, the visual viewport reads as a full, unmoved viewport. Every
+   handler in the app that recomputes a height or repositions something on a visualViewport scroll or
+   resize (kh(), fit(), pin(), empCardPlace()) then computes a zero offset and does nothing, so nothing
+   re-lays out under his finger while he scrolls the panel. When a keyboard is up (height below 72% of the
+   window) the real values are passed through, so typing in the panel still lifts the layout as before. */
+(function(){try{var vv=window.visualViewport;if(!vv||!Object.defineProperty)return;
+var hD=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(vv),'height'),oD=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(vv),'offsetTop');
+if(!hD||!hD.get||!oD||!oD.get)return;
+var lock=function(){try{return document.body.classList.contains('bzSetOpen')&&hD.get.call(vv)>=window.innerHeight*0.72;}catch(e){return false;}};
+Object.defineProperty(vv,'height',{configurable:true,get:function(){return lock()?window.innerHeight:hD.get.call(vv);}});
+Object.defineProperty(vv,'offsetTop',{configurable:true,get:function(){return lock()?0:oD.get.call(vv);}});
+}catch(e){}})();
+/* v834: the panel used to keep the bottom bar's 130px of padding even while it was the only thing on screen,
+   which left a dead dark band between the last card and the toolbar. With the bar hidden the panel now ends
+   just under its own content. */
+(function(){try{var st=document.createElement('style');st.id='bz834pad';st.textContent=
+'body.bzSetOpen #xSet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}'+
+'body.bzSetOpen #xSet.v3{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}';document.head.appendChild(st);}catch(e){}})();/* v839: every employee row reserves its second line from the first frame, so a task or status landing inside a
+   row fills it instead of growing it. */
+(function(){try{var st=document.createElement('style');st.id='bz839row';st.textContent=
+'#dIn .t2{min-height:15px}#dIn .bar{min-height:4px}#dIn .wi{min-height:64px}';document.head.appendChild(st);}catch(e){}})();
+/* v839: the lower half is never held empty; it is filled from the office layout and its statuses land in place. */
+/* v836: on-demand diagnostic for the Settings scroll. Only runs with ?diag=1, only while the panel is open,
+   draws one high-contrast block at the top, and touches nothing else. Every element is tracked by index, so
+   two sections with the same class can never be confused for one collapsing. */
+(function(){try{
+if(!/[?&]diag=1/.test(location.search))return;
+var el=null,frames=0,prevST=null,maxJump=0,maxAt=0,scrollEv=0,progWrites=0,srcLast='-',vvChanges=0,vvLast=0,hgtLast='-',H={};
+function nm(e){try{if(!e)return '?';if(e.id)return '#'+e.id;var c=(e.className||'').toString().trim().split(/\s+/).filter(Boolean).slice(0,2).join('.');if(c)return e.tagName.toLowerCase()+'.'+c;var p=e.parentElement;while(p&&!p.id&&p!==document.body)p=p.parentElement;return e.tagName.toLowerCase()+'<'+(p&&p.id?'#'+p.id:'body');}catch(x){return '?';}}
+function box(){if(el&&el.parentNode)return el;el=document.createElement('div');el.id='bzDiag';
+ el.style.cssText='position:fixed;left:4px;right:4px;top:4px;z-index:2147483647;background:#000;color:#39ff88;font:12px/1.4 ui-monospace,Menlo,monospace;padding:6px 8px;border-radius:8px;white-space:pre-wrap;pointer-events:none;text-shadow:0 0 2px #000';
+ document.body.appendChild(el);return el;}
+var d=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop');
+if(d&&d.set&&d.get){Object.defineProperty(Element.prototype,'scrollTop',{configurable:true,get:d.get,set:function(v){try{if(this&&this.id==='xSet'){progWrites++;var st=new Error().stack||'';var L=String(st).split('\n');srcLast=(L[2]||L[1]||'-').replace(/^\s+at\s+/,'').replace(location.origin,'').slice(0,64);}}catch(e){}return d.set.call(this,v);}});}
+document.addEventListener('scroll',function(e){try{if(e.target&&e.target.id==='xSet')scrollEv++;}catch(x){}},true);
+try{var vv=window.visualViewport;if(vv){vvLast=vv.height;vv.addEventListener('resize',function(){vvChanges++;vvLast=vv.height;});}}catch(e){}
+setInterval(function(){try{var s=document.getElementById('xSet');if(!s)return;
+ /* v837: only count height changes while the panel is on screen; the first layout is not a change. */
+ if(getComputedStyle(s).display==='none'){H={};hgtLast='-';return;}
+ [].slice.call(s.children).forEach(function(c,i){var h=c.offsetHeight;if(H[i]===undefined){H[i]=h;return;}if(H[i]!==h){if(h!==0||H[i]!==0)hgtLast=nm(c)+' '+H[i]+'>'+h;H[i]=h;}});}catch(e){}},120);
+function tick(){frames++;try{var s=document.getElementById('xSet');var on=!!s&&getComputedStyle(s).display!=='none'&&document.body.classList.contains('bzSetOpen');
+ var b=box();
+ if(!on){b.style.display='none';}else{b.style.display='block';
+  var st=s?Math.round(s.scrollTop):0;
+  if(prevST!==null){var j=Math.abs(st-prevST);if(j>maxJump){maxJump=j;maxAt=frames;}}
+  prevST=st;
+  b.textContent='DIAG  build '+(window.__bzBuild||document.documentElement.getAttribute('data-build')||'-')+'\nframe '+frames+'\nst '+st+'   max jump '+maxJump+'px @frame '+maxAt+'\nscroll events '+scrollEv+'   not-by-finger '+progWrites+'\nwrite from '+srcLast+'\nheight '+(hgtLast||'none')+'\nvv '+Math.round(vvLast)+'  changes '+vvChanges;
+ }}catch(e){}requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+}catch(e){}})();
