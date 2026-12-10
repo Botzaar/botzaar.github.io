@@ -5,8 +5,8 @@ var TESTNET=/[?&]pinet=test\b/.test(location.search)||(function(){try{var ao='';
 var isPi=/PiBrowser/i.test(UA)||/[?&]pi=1\b/.test(location.search)||/[?&]pimode=1\b/.test(location.search)||TESTNET;
 /* V571: the trial and its lock run in every browser. Only the Pi sign-in and the Pi payment are
    limited to Pi Browser, so a member cannot get an expired trial back by opening Safari. */
-var PI=!!isPi;
-var API=(window.BZ_PI_API||'https://botzaar-pi.femotest1.workers.dev').replace(/\/+$/,'');
+var PI=false;/* staging: Pi sign-in and payment are off */
+var API=(window.BZ_PI_API||'https://staging-disabled.invalid/pi').replace(/\/+$/,'');
 var PLAN={amount:1,memo:'Botzaar subscription, 30 days',days:30};
 var S={user:null,token:null,active:false,expires:0,busy:false,msg:'',ready:false,statusKnown:false,unreach:false};
 /* v565: the choice. A member either pays 1 Pi for 30 days or takes 3 days free first. The trial is

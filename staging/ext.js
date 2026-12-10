@@ -13,7 +13,7 @@
 (function(){try{
  if(window.__bzMemoOff)return;
  var bz=window.__bz;if(!bz||typeof bz.fb!=='function'||bz.__bzMemo)return;
- var orig=bz.fb,M={},TTL=15000,QCAP=100,RTDB='https://agent-hq-a5d21-default-rtdb.firebaseio.com';
+ var orig=bz.fb,M={},TTL=15000,QCAP=100,RTDB='https://staging-disabled.invalid';
  function R(){return window.__bzReads||(window.__bzReads={doc:0,docs:0,snap:0,snapDocs:0,calls:[]});}
  function bump(f){try{var r=R();r[f]=(r[f]||0)+1;}catch(e){}}
  function tick(s,k){try{var r=R();if(r.calls&&r.calls.length<300)r.calls.push(s+' '+k);}catch(e){}}
@@ -40,14 +40,14 @@
     return k.slice('users/'.length)===cu.uid;
    }catch(e){return false;}
   }
-  function mirror(ref,uid,sn,t){try{
+  function mirror(ref,uid,sn,t){try{return;
    var cu=AU&&AU.currentUser;if(!cu||cu.uid!==uid)return;
    if(!sn||!sn.exists||!sn.exists())return;
    var d=sn.data();if(!d||typeof d!=='object')return;
    bump('ppMirror');tick('ppMirror','publicProfiles/'+uid);
    fetch(url(uid,t),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).catch(function(){});
   }catch(e){}}
-  function writeThrough(ref,payload,t){try{
+  function writeThrough(ref,payload,t){try{return;
    var p=ref&&ref.path;if(typeof p!=='string'||p.indexOf('publicProfiles/')!==0)return;
    if(!payload||typeof payload!=='object')return;
    var uid=p.slice('publicProfiles/'.length);
@@ -66,7 +66,7 @@
    }
    bump('memoDoc');tick('memo',k);
    var pr;
-   if(k.indexOf('publicProfiles/')===0){
+   if(false&&k.indexOf('publicProfiles/')===0){
     var uid=k.slice('publicProfiles/'.length);
     pr=tok().then(function(t){
      if(!t)return gd.apply(P,[ref]);
@@ -111,7 +111,7 @@
     var out=gdel.apply(P,arguments);
     try{var p=ref&&ref.path;if(typeof p==='string'&&p.indexOf('publicProfiles/')===0){
      var uid=p.slice('publicProfiles/'.length);
-     tok().then(function(tk){if(tk)fetch(url(uid,tk),{method:'DELETE'}).catch(function(){});});
+     /* staging: no RTDB delete */
     }}catch(e){}
     return out;};})();
   (function(){var fn=P.getDocs;if(typeof fn!=='function')return;
@@ -957,7 +957,7 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
       slower than that. */
    piInit().then(function(){return window.Pi.authenticate(['username'],function(){});})
    .then(function(a){var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');msg('Linking...',0);
-    return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})});})
+    return fetch('https://staging-disabled.invalid/pi/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})});})
    .then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,j:j||{}};});})
    .then(function(r){var j=r.j||{};
     if(!r.ok||!j.email||!j.password){done('The Pi server did not answer with a login. Try again in a moment.',1);return;}
@@ -1375,7 +1375,7 @@ try{
   clearTimeout(_w);
    var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');
    _piM('Signing in...');
-   return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok,'X-Pi-Env':_test?'test':'main'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}};});});
+   return fetch('https://staging-disabled.invalid/pi/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok,'X-Pi-Env':_test?'test':'main'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}};});});
   }).then(function(r){
    var j=(r&&r.j)||{};
    var tk=j.customToken||j.token||j.firebaseToken;
@@ -1461,7 +1461,7 @@ go.onclick=function(){var em=E.value.trim(),pw=P.value;fclear();if(!em){fmsg('e'
  go.disabled=true;msg(mode==='in'?'Signing in...':'Creating your account...');
  if(!Z.fb){go.disabled=false;gmsg('Sign-in is not ready. Reload the page.');return;}
  Z.fb().then(function(FB){var A=FB.A;
-  var _isEm=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);var _un=em.replace(/^@/,'').toLowerCase();if(mode==='in'&&!_isEm&&!/^[a-z0-9_]{3,20}$/.test(_un)){go.disabled=false;fmsg('e','Type your email, or your @username.');return;}if(mode==='up'&&!_isEm){go.disabled=false;fmsg('e','Type your email.');return;}var p=mode==='in'?(_isEm?Promise.resolve(em):fetch('https://botzaar-pi.femotest1.workers.dev/auth/user',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:_un,password:pw})}).then(function(r){if(r.status===429){var x=new Error('t');x.code='auth/too-many-requests';throw x;}if(!r.ok){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return r.json();}).then(function(j){if(!j||!j.email){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return j.email;},function(e){if(e&&e.code)throw e;var z=new Error('n');z.code='auth/network-request-failed';throw z;})).then(function(_em2){return A.signInWithEmailAndPassword(FB.auth,_em2,pw);}):A.createUserWithEmailAndPassword(FB.auth,em,pw).then(function(r){try{A.sendEmailVerification(r.user).catch(function(){});}catch(x){}return r;});
+  var _isEm=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);var _un=em.replace(/^@/,'').toLowerCase();if(mode==='in'&&!_isEm&&!/^[a-z0-9_]{3,20}$/.test(_un)){go.disabled=false;fmsg('e','Type your email, or your @username.');return;}if(mode==='up'&&!_isEm){go.disabled=false;fmsg('e','Type your email.');return;}var p=mode==='in'?(_isEm?Promise.resolve(em):fetch('https://staging-disabled.invalid/pi/auth/user',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:_un,password:pw})}).then(function(r){if(r.status===429){var x=new Error('t');x.code='auth/too-many-requests';throw x;}if(!r.ok){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return r.json();}).then(function(j){if(!j||!j.email){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return j.email;},function(e){if(e&&e.code)throw e;var z=new Error('n');z.code='auth/network-request-failed';throw z;})).then(function(_em2){return A.signInWithEmailAndPassword(FB.auth,_em2,pw);}):A.createUserWithEmailAndPassword(FB.auth,em,pw).then(function(r){try{A.sendEmailVerification(r.user).catch(function(){});}catch(x){}return r;});
   return p.then(function(){P.value='';msg(mode==='up'?'Account created. We sent a verification link to your email.':'','k');go.disabled=false;});
  }).catch(function(e){go.disabled=false;var _c=(e&&e.code)||'';fclear();msg('');
   if(/invalid-email|email-already-in-use/.test(_c)){fmsg('e',err(e));}
@@ -1698,7 +1698,7 @@ function tick(){/* v748: a member is never parked on the assistant page when the
 function mcpBox(){var b=document.getElementById('gMcpC');if(b)return b;if(!gk||!gk.parentNode)return null;var wrap=document.createElement('div');wrap.id='gMcpW';wrap.style.cssText='position:relative;width:100%';gk.parentNode.insertBefore(wrap,gk);wrap.appendChild(gk);gk.style.paddingRight='70px';gk.style.position='relative';b=document.createElement('button');b.type='button';b.id='gMcpC';b.style.cssText='display:none;position:absolute;top:6px;right:6px;padding:7px 10px;border-radius:8px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:11px;font-weight:bold;cursor:pointer';wrap.appendChild(b);b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();var txt=gk.textContent.split('\n').filter(function(x){return x.indexOf('http')===0;})[0]||'';var done=function(){b.textContent=T('Copied');setTimeout(function(){b.textContent=T('Copy');},1400);};try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,done);}else{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}}catch(x){}};return b;}
 if(cur.mcp&&gk&&gk.style.display!=='none'){
  var _k=window.__bzTok||'';
- if(_k){var _u='https://botzaar-mcp.femotest1.workers.dev/mcp/'+_k;var _w=T('MCP link for')+' '+cur.n+'\n\n'+_u+'\n\n'+T('Copy it and paste it in')+' '+cur.n+'.';if(gk.textContent!==_w)gk.textContent=_w;gk.style.display='';}
+ if(_k){var _u='https://staging-disabled.invalid/mcp/mcp/'+_k;var _w=T('MCP link for')+' '+cur.n+'\n\n'+_u+'\n\n'+T('Copy it and paste it in')+' '+cur.n+'.';if(gk.textContent!==_w)gk.textContent=_w;gk.style.display='';}
  else {gk.style.display='none';if(gk.textContent.indexOf('/mcp/')<0)gk.textContent='';}
  var _cb=mcpBox();if(_cb){_cb.style.display=_k?'':'none';if(_k&&!_cb.textContent)_cb.textContent=T('Copy');}
  lbl=T('Copy MCP link');}
@@ -1720,7 +1720,7 @@ setInterval(bkPaint,250);
 setInterval(function(){if(!document.hidden)tick();},300);
 gc.addEventListener('click',function(e){if(cur.id==='instinct'&&!cur.off)return;e.stopImmediatePropagation();e.preventDefault();
  if(cur.mcp){var _k2=(typeof apiNew!=='undefined'&&apiNew)||(typeof apiTok!=='undefined'&&apiTok)||'';if(!_k2){gc.textContent='Make your key first';setTimeout(function(){gc.textContent='Copy MCP link';},1800);return;}
-  var _u2='https://botzaar-mcp.femotest1.workers.dev/mcp/'+_k2;var _d2=function(){gc.textContent='Copied';setTimeout(function(){gc.textContent='Copy MCP link';},1500);};
+  var _u2='https://staging-disabled.invalid/mcp/mcp/'+_k2;var _d2=function(){gc.textContent='Copied';setTimeout(function(){gc.textContent='Copy MCP link';},1500);};
   try{navigator.clipboard.writeText(_u2).then(_d2,function(){gc.textContent='Copy failed. Select the link above.';});}catch(x){gc.textContent='Copy failed. Select the link above.';}return;}
  if(cur.off||!base)return;var t=xf(base),old=gc.textContent;
  var done=function(){gc.textContent='Copied';setTimeout(function(){gc.textContent=old;},1500);};
@@ -3462,7 +3462,7 @@ function linkPi(){
  step.then(function(){return window.Pi.authenticate(['username'],function(){});}).then(function(a){
   var u=a&&a.user,tok=a&&a.accessToken;if(!u||!tok)throw new Error('nouser');
   M('Linking...',0);
-  return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})})
+  return fetch('https://staging-disabled.invalid/pi/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})})
    .then(function(r){return r.json().catch(function(){return{};});})
    .then(function(j){
     return br().then(function(FB){
