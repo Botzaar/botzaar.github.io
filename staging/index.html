@@ -1632,9 +1632,16 @@ var _FIRST=_KNOWN&&!ags.length&&!window.__bzHadAg;var rest=ags.filter(function(o
 var ST=stAg(),inp='',inO='',wt='',wt3='',dn='',chips='',nR=0,nW=0;
 ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});
 var f=empInfo[nm]||{},j=ST[nm]||{},N=dispN(nm);
-var _hasL=Object.prototype.hasOwnProperty.call(LIVE.a,nm);var stt=_hasL?agKind(nm,a,j):'nodata';
-var OLDX=j.ts&&Date.now()-j.ts>3*3600000;if(OLDX){j={status:j.status,stale:false};}if(nm==='femo'&&stt==='sleep')stt='rest';var task=stt==='nodesk'?'No desk. Add a desk for this bot':!_FEED?'Waiting for your office':(isLive()?'':f.detail||f.status)||j.task||(stt==='sleep'?'Recharging':stt==='rest'?(nm==='femo'?'Waiting for tasks':'On a break'):(nm==='femo'?'Waiting for tasks':'Working at the desk'));
-chips+='<div class="chp'+(nm===String(window.__bzFocus||'')?' on':'')+'" data-n="'+nm+'"><i style="background:'+(stt==='nodata'?'#8fa0c8':({working:'#3ddc84',rest:'#3ddc84',waiting:'#5fd0c4',nodesk:'#5fd0c4',standby:'#ffd166',sleep:(j.stale?'#9aa3b8':'#ff4d4d')}[stt]||'#3ddc84'))+'"></i>'+N+'</div>';
+var _hasL=Object.prototype.hasOwnProperty.call(LIVE.a,nm);var stt=_hasL?agKind(nm,a,j):'nodata';var OLDX=j.ts&&Date.now()-j.ts>3*3600000;if(OLDX){j={status:j.status,stale:false};}if(nm==='femo'&&stt==='sleep')stt='rest';var task=stt==='nodesk'?'No desk. Add a desk for this bot':!_FEED?'Waiting for your office':(isLive()?'':f.detail||f.status)||j.task||(stt==='sleep'?'Recharging':stt==='rest'?(nm==='femo'?'Waiting for tasks':'On a break'):(nm==='femo'?'Waiting for tasks':'Working at the desk'));chips+='<div class="chp'+(nm===String(window.__bzFocus||'')?' on':'')+'" data-n="'+nm+'"><i style="background:'+(stt==='nodata'?'#8fa0c8':({working:'#3ddc84',rest:'#3ddc84',waiting:'#5fd0c4',nodesk:'#5fd0c4',standby:'#ffd166',sleep:(j.stale?'#9aa3b8':'#ff4d4d')}[stt]||'#3ddc84'))+'"></i>'+N+'</div>';
+/* v853: the member's own line carries his own newest report, and it reads as his own line: his name, then his
+   assistant and what it is doing, not a bot name standing where a state belongs. */
+if(nm==='femo'&&stt==='nodata'&&_FEED&&LIVE.ev&&LIVE.ev.length){var _lu=null;
+ for(var _k9=0;_k9<LIVE.ev.length;_k9++){var _e9=LIVE.ev[_k9];if(!_lu||validTs(_e9.ts)>validTs(_lu.ts))_lu=_e9;}
+ if(_lu){var _bn9=window.__bzName?window.__bzName(String(_lu.bot||'')):String(_lu.bot||'');
+  var _st9=String(_lu.status||_lu.state||'');if(_lu.done)_st9='done';
+  var _wd9=_st9==='done'?'finished':(_st9==='waiting'?'needs your OK':(_st9==='working'?'working':(_st9==='queued'?'queued':'idle')));
+  inO+=empRow(nm,'rest')+'<div class="t1"><span class="who">'+N+'</span><span class="pct" style="color:#5fd0c4">'+dEsc(_bn9||'Your assistant')+'</span></div>'
+   +'<div class="t2 nw">'+dEsc(_wd9)+' \u00b7 '+dEsc(String(_lu.text||_lu.task||''))+' '+tmTag(_lu)+'</div></div>';return;}}
 if(stt==='working'){nR++;var pr=(typeof j.progress==='number')?j.progress:null;/* v839: rows keep the office order; a working bot no longer jumps to the top, so a status landing never moves a row */inO+=empRow(nm,stt)+'<div class="t1"><span class="who">'+N+'</span>'+(pr!==null?'<span class="pct">'+Math.round(pr*100)+'%</span>':'<span class="pct" style="color:#3ddc84">working</span>')+'</div><div class="t2">'+dEsc(task)+tmTag(j)+'</div>'+(pr!==null?'<div class="bar"><i style="width:'+Math.round(pr*100)+'%"></i></div>':'')+'</div>';}
 else if(stt==='waiting'){}
 else if(stt==='nodata'){inO+=empRow(nm,stt)+'<div class="t1"><span class="who">'+N+'</span><span class="pct" style="color:#8fa0c8">No update yet</span></div><div class="t2 nw"></div></div>';}
@@ -1669,6 +1676,10 @@ if(!empDrag&&_empReady){var iv=inp||((_KNOWN&&!window.__bzHadAg)?'<div class="em
 SW('dDone',dn||'<div class="em">Nothing yet.</div>');if(!window.__bzDoneBound){window.__bzDoneBound=1;var _dd=document.getElementById('dDone');if(_dd)_dd.addEventListener('click',function(e){var r=e.target.closest('.di');if(r&&window.__bzDoneSheet)window.__bzDoneSheet(+r.getAttribute('data-i'));});var _dh=document.getElementById('dHist');if(_dh)_dh.addEventListener('click',function(){if(window.__bzDoneSheet)window.__bzDoneSheet(-1);});}
 var pn='';try{pn=(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name)||'';}catch(e){}
 SW('dBr','<svg viewBox="0 0 6235 1280" style="height:22px;width:auto;display:inline-block;vertical-align:-2px" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>');
+/* v853: one newest-first list of his own updates, built where the live data is in scope, so the sheet behind
+   his row can show every update and not only the last one. */
+try{var _mu9=[];LIVE.ev.forEach(function(x){_mu9.push({bot:String(x.bot||''),text:String(x.text||x.task||''),ts:validTs(x.ts),st:String(x.status||'')});});
+_mu9.sort(function(p,q){return q.ts-p.ts;});window.__bzMyUpdates=_mu9;}catch(e){}
 var lv=document.getElementById('dLive');lv.className='live'+(playing?'':' off');var on=_LVDATA&&LIVE.ev.length>0,wt=_LVDATA&&!on,lastT=0,quiet=false;LIVE.ev.forEach(function(x){var v=validTs(x.ts);if(v>lastT)lastT=v;});quiet=on&&(!lastT||Date.now()-lastT>LIVE_EXP);lv.className='live'+(on&&!quiet?'':' off');var _pill='';
 if(_KNOWN){
  if(_LVDATA){_pill=on?(quiet?(lastT?bzU('QUIET_LAST','Quiet. Last update')+' '+agoTxt(lastT):bzU('QUIET_NONE','Quiet. No usable update time')):'API online'):(wt?'Waiting for Instinct':'API online');}
@@ -1742,6 +1753,23 @@ function open(nm){var sc0=document.getElementById('infoScrim');if(sc0)sc0.style.
 ensure();
 try{root.dir=/^(ar|he|fa|ur)$/.test(document.documentElement.getAttribute('lang')||'')?'rtl':'ltr';}catch(x){}
 var key=String(nm).toLowerCase(),list=BZT[key]||BZT[key.replace(/\s+/g,'')]||[];
+/* v853: his own line opens his own updates, newest first, so an earlier update and a finished task can be
+   found again. */
+if(key==='femo'&&window.__bzMyUpdates&&window.__bzMyUpdates.length){var _ul=window.__bzMyUpdates.slice(0,50);
+ var _uh='<div class="etSheet"><div class="etGrab"></div><div class="etHd"><b>'+esc(dispN('femo'))+'</b><button class="etX" aria-label="Close">\u00d7</button></div>';
+ _uh+=_ul.map(function(u){var bn=window.__bzName?window.__bzName(u.bot):u.bot;var col=u.st==='done'?'#5fd0c4':(u.st==='waiting'?'#ffd166':'#3ddc84');
+  return '<div class="etRow" dir="auto"><span class="etSt" style="color:'+col+';border:1px solid '+col+'">'+esc(bn||'\u2014')+'</span><span class="etTx">'+esc(u.text)+' <span style="color:#7d8bb0">'+esc(agoTxt(u.ts))+'</span></span></div>';}).join('');
+ _uh+='<button type="button" id="bzDelEv" style="width:100%;margin-top:14px;padding:11px;border-radius:12px;border:1px solid #3a4468;background:transparent;color:#c7d0ea;font:inherit;font-size:12.5px">Delete what my assistant sent</button>'
+  +'<div id="bzDelEvN" style="font-size:11px;color:#8fa0c8;margin-top:8px;text-align:left">Updates stay in your office until you delete them or revoke your key.</div>';
+ _uh+='</div>';ensure();root.innerHTML=_uh;root.style.display='flex';try{root.dir=/^(ar|he|fa|ur)$/.test(document.documentElement.getAttribute('lang')||'')?'rtl':'ltr';}catch(x){}
+ try{var _db=document.getElementById('bzDelEv');if(_db)_db.onclick=function(){var note=document.getElementById('bzDelEvN');
+  if(!cUser){if(note)note.textContent='Sign in first, then you can delete what your assistant sent.';return;}
+  if(!apiTok){if(note)note.textContent='There is no key to delete from.';return;}
+  __bzConfirm('Delete every update your assistant sent? This cannot be undone.','Delete',function(){if(note)note.textContent='Deleting\u2026';
+   window.__bzDelEvents().then(function(n){if(note)note.textContent=n?('Deleted '+n+' update'+(n===1?'':'s')+'.'):'There was nothing to delete.';try{if(window.__bzMyUpdates)window.__bzMyUpdates=[];dashRender();}catch(e){}})
+   .catch(function(e){if(note)note.textContent='Nothing was deleted. '+(e&&e.code?('('+e.code+')'):'The server refused the request.');});});};}catch(e){}
+ return;}
+
 var j=(stAg()[key]||{});
 var liveTask=(j.status==='working'||j.status==='waiting')?String(j.task||'').toLowerCase():'';
 var h='<div class="etSheet"><div class="etGrab"></div><div class="etHd"><b>'+esc(dispN(key))+'</b><button class="etX" aria-label="Close">×</button></div>';
@@ -2111,7 +2139,10 @@ function apiListen(){if(apiUnsub){try{apiUnsub();}catch(e){}apiUnsub=null;}/* v8
 var _pv=(LIVE.ok&&((LIVE.ev&&LIVE.ev.length)||(LIVE.waits&&LIVE.waits.length)||Object.keys(LIVE.a||{}).length))?{a:LIVE.a,done:LIVE.done,waits:LIVE.waits,ev:LIVE.ev}:null;
 LIVE.a={};LIVE.done=[];LIVE.waits=[];LIVE.ev=[];LIVE.ok=false;
 if(_pv){LIVE.a=_pv.a;LIVE.done=_pv.done;LIVE.waits=_pv.waits;LIVE.ev=_pv.ev;LIVE.ok=true;}if(!apiTok||!FB){try{liveFix();}catch(x){}try{if(dashOn)dashRender();}catch(x){}return;}
-var F=FB.F;apiUnsub=F.onSnapshot(F.query(F.collection(FB.db,'inbox',apiTok,'events'),F.orderBy('ts','desc'),F.limit(600)),function(sn){LIVE.ok=true;window.__bzLvSeen=1;window.__bzLvT=Date.now();try{window.__bzSnap={ev:(typeof ev!=='undefined'?ev.length:-1),n:(typeof sn!=='undefined'&&sn?sn.size:-1),fc:!!LIVE.fromCache,at:Date.now()};}catch(x){}if(!window.__bzFirstSnap)window.__bzFirstSnap=Date.now();try{LIVE.fromCache=!!(sn&&sn.metadata&&sn.metadata.fromCache);}catch(e){LIVE.fromCache=false;}apiBack=0;var ev=[],hqE=[],_hd=[];sn.forEach(function(d){var x=d.data();if(x&&typeof x.bot==='string'){if(x.bot.toLowerCase()==='hq')hqE.push(x);else ev.push(x);}try{_hd.push({id:d.id,x:x});}catch(e){}});ev.sort(function(p,q){return validTs(q.ts)-validTs(p.ts);});
+var F=FB.F;apiUnsub=F.onSnapshot(F.query(F.collection(FB.db,'inbox',apiTok,'events'),F.orderBy('ts','desc'),F.limit(600)),function(sn){LIVE.ok=true;window.__bzLvSeen=1;window.__bzLvT=Date.now();try{window.__bzSnap={ev:(typeof ev!=='undefined'?ev.length:-1),n:(typeof sn!=='undefined'&&sn?sn.size:-1),fc:!!LIVE.fromCache,at:Date.now()};}catch(x){}if(!window.__bzFirstSnap)window.__bzFirstSnap=Date.now();try{LIVE.fromCache=!!(sn&&sn.metadata&&sn.metadata.fromCache);}catch(e){LIVE.fromCache=false;}apiBack=0;var ev=[],hqE=[],_hd=[];sn.forEach(function(d){var x=d.data();if(x&&typeof x.bot==='string'){if(x.bot.toLowerCase()==='hq')hqE.push(x);else ev.push(x);}try{_hd.push({id:d.id,x:x});}catch(e){}});/* v854: keep the document references from the snapshot we already pay for, so deleting what an assistant sent
+   costs no reads at all. */
+try{window.__bzEvRefs=[];sn.forEach(function(d){if(d&&d.ref)window.__bzEvRefs.push(d.ref);});}catch(e){}
+ev.sort(function(p,q){return validTs(q.ts)-validTs(p.ts);});
 var a={},done=[],doneT=[],doneO=[],t0=new Date();t0.setHours(0,0,0,0);var MS={working:'working',waiting:'waiting',sleeping:'sleep',queued:'waiting'};
 var BN=objs.filter(function(o){return o.id.indexOf('a_')===0;}).map(function(o){return o.id.slice(2);}),BM={};try{BM=JSON.parse(localStorage.getItem('femo-botmap')||'{}');}catch(x){}
 var act={},seen={};ev.forEach(function(e){var n=String(e.bot).toLowerCase();if(seen[n])return;seen[n]=1;if(BN.indexOf(n)>=0)act[n]=1;});
@@ -2212,7 +2243,12 @@ function doCopy(text,btn,okLbl,idleLbl,after){var old=document.getElementById('c
 function keyBtn(id,after){var b=document.createElement('button');b.id=id;b.textContent='Copy API key';b.style.cssText='display:none;width:100%;margin-top:8px;padding:11px;border-radius:12px;border:1px solid #3a4468;background:#161c2e;color:#fff;font:inherit;font-size:13px';b.onclick=function(){doCopy(apiNew||apiTok,b,'Key copied','Copy API key');};var n=document.getElementById(after);n.parentNode.insertBefore(b,n.nextSibling);return b;}
 var iaCn=keyBtn('iaConn','iaRev');iaCn.textContent='Connect Instinct';iaCn.onclick=function(){try{localStorage.removeItem('femo-entered');if(window.__gHideT){clearTimeout(window.__gHideT);window.__gHideT=null;}}catch(e){}gateOff=false;gForce=true;gP=2;document.getElementById('gate').style.display='flex';gateState();};var gCK=keyBtn('gCopyK','gCopy'),iaCK=keyBtn('iaCopyK','iaCopy');
 function apiRand(){var u=new Uint8Array(24),s='';crypto.getRandomValues(u);for(var i=0;i<u.length;i++)s+=('0'+u[i].toString(16)).slice(-2);return s;}
-function apiDel(){if(!apiTok)return Promise.resolve();return FB.F.deleteDoc(FB.F.doc(FB.db,'inbox',apiTok));}
+/* v854: a revoked key takes its events with it, and the events go first so a half-finished delete never leaves a
+   key that can still post. Uses the refs the live snapshot already holds: 0 reads. */
+function bzDelEvents(){var refs=(window.__bzEvRefs||[]).slice();if(!refs.length)return Promise.resolve(0);
+ var F=FB.F,n=0;return refs.reduce(function(p,r){return p.then(function(){return F.deleteDoc(r).then(function(){n++;}).catch(function(){return null;});});},Promise.resolve()).then(function(){return n;});}
+window.__bzDelEvents=bzDelEvents;
+function apiDel(){if(!apiTok)return Promise.resolve();return bzDelEvents().then(function(){return FB.F.deleteDoc(FB.F.doc(FB.db,'inbox',apiTok));});}
 function linkAgents(tok){try{if(!FB||!cUser||!tok)return Promise.resolve(false);var F=FB.F,ref=F.doc(FB.db,'agents',tok);
 return F.setDoc(ref,{uid:cUser.uid,ownerId:cUser.uid,label:'status reporter',created:Date.now(),revoked:false},{merge:true}).then(function(){return F.setDoc(F.doc(FB.db,'inbox',tok),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()},{merge:true});}).then(function(){return true;}).catch(function(e){return F.setDoc(ref,{uid:cUser.uid,label:'status reporter',created:Date.now(),revoked:false},{merge:true}).then(function(){return true;}).catch(function(e2){try{console.log('agents link failed',e2&&e2.code);}catch(x){}return false;});});}catch(e){return Promise.resolve(false);}}
 /* v734: the mint is a function so it can run itself the moment the account is adopted. Pressing Generate
