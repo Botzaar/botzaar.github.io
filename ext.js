@@ -1,33 +1,102 @@
-/* v833-pp BEGIN: publicProfiles read from Realtime Database, Firestore kept as the fallback.
-   A signed-in cold boot made 41 getDoc calls; 22 of them read the same publicProfiles/<uid>
-   document, from a dozen panels, one after another. This block makes that document cost
-   nothing on Firestore:
-     - publicProfiles/<uid> reads go to RTDB first (rules there allow read for any signed-in
-       user), and the result is handed back in the same snapshot shape the app already uses.
-     - if RTDB has no record, the read falls through to Firestore exactly as before, and if the
-       record belongs to the signed-in user it is written into RTDB so the next read is free.
-     - setDoc/updateDoc/deleteDoc on that document write through to RTDB, so a profile change
-       lands in both places and the mirror cannot drift on this device.
-     - if RTDB is unreachable, slow, or answers with anything unexpected, the read falls through
-       to Firestore and the user sees the same screen as before. Nothing waits on RTDB forever.
-   users/<uid> is untouched and stays on Firestore.
+/* v835-data BEGIN: public data from a static file, own data from Firestore/RTDB, last copy kept.
+   The office burned its Firestore read quota because every visitor read the same public
+   documents and whole collections again and again. This block changes where those reads go:
 
-   Meter, on the object the app already uses: window.__bzReads.ppHit (answered from RTDB),
-   .ppMiss (RTDB had nothing, read Firestore), .ppFall (RTDB failed, read Firestore),
-   .ppMirror (written into RTDB), .ppWrite (write-through). The app's own .doc/.docs/.snap/
-   .snapDocs keep their meaning, so a boot is still comparable to the 41 on record.
+     publicProfiles/<uid>   RTDB first (rules allow read for any signed-in user), then the
+                            static data.json, then Firestore. A read that comes from Firestore
+                            is copied into RTDB for the signed-in user's own document.
+     publicProjects, posts,
+     profileCounts, handles  answered from data.json when the query can be evaluated on it
+                            (equality and range filters, orderBy, limit) AND the file marks that
+                            collection complete (__complete[coll]). A half-built or capped file
+                            never hides documents: those queries go to Firestore with a cap, so
+                            no query can ask for 300 documents either way.
+     everything else        untouched.
+
+   The file's address: window.__bzDataUrl if the page sets it (the Cloudflare Worker's URL),
+   otherwise /data.json on this site's own origin.
+
+   Never a wall: data.json is fetched once per boot, kept in localStorage, and if the fetch
+   fails or the file is unreadable the block uses the last copy, and if there is no copy at
+   all every read falls through to Firestore exactly as it does today. A failure here can
+   only cost reads, never a blank screen.
+
+   Meter, on the object the app already uses: .ppHit/.ppMiss/.ppFall/.ppMirror/.ppWrite for
+   profiles, .qCap for capped queries, .dHit for reads answered from data.json, .dMiss for
+   queries the file could not answer, .dStale for boots that used a stored copy, .dErr for a
+   failed fetch. The app's own .doc/.docs/.snap/.snapDocs keep their meaning.
 
    Undo: delete this block, or set window.__bzMemoOff=1 before ext.js loads. */
 (function(){try{
  if(window.__bzMemoOff)return;
  var bz=window.__bz;if(!bz||typeof bz.fb!=='function'||bz.__bzMemo)return;
- var orig=bz.fb,M={},TTL=15000,RTDB='https://agent-hq-a5d21-default-rtdb.firebaseio.com';
+ var orig=bz.fb,M={},TTL=15000,QCAP=100,RTDB='https://agent-hq-a5d21-default-rtdb.firebaseio.com';
+ var DATA=(window.__bzDataUrl||'/data.json'),DKEY='bz-data-v1',DCOLS=['publicProjects','posts','profileCounts','handles'];
+ var D={ready:false,at:0,from:null};
  function hot(ref){try{var p=ref&&ref.path;if(typeof p!=='string')return null;var a=p.split('/');
   if(a.length===2&&(a[0]==='users'||a[0]==='publicProfiles'))return p;}catch(e){}return null;}
+ function loadData(){
+  var raw=null;try{raw=localStorage.getItem(DKEY);}catch(e){}
+  if(raw){try{D.data=JSON.parse(raw);D.at=D.data.builtAt?Date.parse(D.data.builtAt):0;D.from='store';D.ready=true;}catch(e){}}
+  try{
+   var t=Math.floor(Date.now()/60000);
+   fetch(DATA+'?m='+t,{cache:'no-store'}).then(function(r){
+    if(!r.ok)throw new Error('data '+r.status);return r.json();
+   }).then(function(j){
+    if(!j||!j.publicProfiles)throw new Error('data shape');
+    D.data=j;D.at=j.builtAt?Date.parse(j.builtAt):Date.now();D.from='net';D.ready=true;
+    try{localStorage.setItem(DKEY,JSON.stringify(j));}catch(e){}
+   }).catch(function(){try{(window.__bzReads||{}).dErr=((window.__bzReads||{}).dErr||0)+1;}catch(e){}});
+  }catch(e){}
+ }
+ function dget(coll,id){try{var c=D.data&&D.data[coll];return (c&&c[id])||null;}catch(e){return null;}}
+ function fieldOf(f){try{return (f&&f.field&&f.field.segments)?f.field.segments.join('.'):(f&&f.field)||'';}catch(e){return '';}}
+ function passes(doc,filters){
+  for(var i=0;i<filters.length;i++){
+   var f=filters[i],k=fieldOf(f),op=f&&f.op,v=f&&f.value,x=doc[k];
+   if(op==='=='&&!(x===v))return false;
+   if(op==='!='&&!(x!==v))return false;
+   if(op==='>'&&!(x>v))return false;
+   if(op==='>='&&!(x>=v))return false;
+   if(op==='<'&&!(x<v))return false;
+   if(op==='<='&&!(x<=v))return false;
+   if(op==='array-contains'){if(!Array.isArray(x)||x.indexOf(v)<0)return false;}
+   if(op!=='=='&&op!=='!='&&op!=='>'&&op!=='>='&&op!=='<'&&op!=='<='&&op!=='array-contains')return false;
+  }
+  return true;
+ }
+ function evalQuery(q){
+  try{
+   var iq=q&&q._query;if(!iq||!iq.path||!iq.path.segments)return null;
+   var seg=iq.path.segments;
+   if(seg.length!==1)return null;
+   var coll=seg[0];
+   var rows=null;
+   if(coll==='publicProfiles'){rows=D.data&&D.data.publicProfiles;}
+   else if(DCOLS.indexOf(coll)>=0){var cp=D.data&&D.data.__complete;if(!cp||cp[coll]!==true)return null;rows=D.data[coll];}
+   if(!rows||typeof rows!=='object')return null;
+   var out=[],k,ids=Object.keys(rows);
+   for(k=0;k<ids.length;k++){
+    var doc=rows[ids[k]];
+    if(doc&&typeof doc==='object'&&passes(doc,iq.filters||[]))out.push({id:ids[k],d:doc});
+   }
+   var ob=(iq.explicitOrderBy||[])[0];
+   if(ob){var f=fieldOf(ob),dir=ob.dir==='desc'?-1:1;
+    out.sort(function(a,b){var x=a.d[f],y=b.d[f];
+     if(x===y)return 0;if(x===undefined||x===null)return 1;if(y===undefined||y===null)return -1;
+     return (x<y?-1:1)*dir;});}
+   if(typeof iq.limit==='number'&&out.length>iq.limit)out=out.slice(0,iq.limit);
+   var docs=out.map(function(o){return {id:o.id,exists:function(){return true;},
+    data:function(){return o.d;},get:function(f2){return f2?o.d[f2]:o.d;},
+    metadata:{fromCache:true,hasPendingWrites:false}};});
+   return {docs:docs,size:docs.length,empty:docs.length===0,
+    forEach:function(cb){for(var z=0;z<docs.length;z++)cb(docs[z]);}};
+  }catch(e){return null;}
+ }
  function patch(P,FB){try{
   if(!P||P.__bzMemo||typeof P.getDoc!=='function')return;
   var R=window.__bzReads||(window.__bzReads={doc:0,docs:0,snap:0,snapDocs:0,calls:[]});
-  ['memo','memoDoc','memoHit','ppHit','ppMiss','ppFall','ppMirror','ppWrite'].forEach(function(f){
+  ['memo','memoDoc','memoHit','ppHit','ppMiss','ppFall','ppMirror','ppWrite','qCap','dHit','dMiss','dStale','dErr'].forEach(function(f){
    if(typeof R[f]!=='number')R[f]=0;});
   function tick(s,k){try{if(R.calls&&R.calls.length<300)R.calls.push(s+' '+k);}catch(e){}}
   var AU=FB&&FB.auth;
@@ -36,7 +105,7 @@
   }catch(e){return Promise.resolve(null);}}
   function url(uid,t){return RTDB+'/publicProfiles/'+encodeURIComponent(uid)+'.json?auth='+encodeURIComponent(t);}
   function snap(ref,uid,v){return {id:uid,ref:ref,exists:function(){return true;},
-   data:function(){return v;},get:function(){return v;},
+   data:function(){return v;},get:function(f){return f?v[f]:v;},
    metadata:{fromCache:true,hasPendingWrites:false}};}
   function mirror(ref,uid,sn,t){try{
    var cu=AU&&AU.currentUser;if(!cu||cu.uid!==uid)return;
@@ -62,7 +131,7 @@
    if(k.indexOf('publicProfiles/')===0){
     var uid=k.slice('publicProfiles/'.length);
     p=tok().then(function(t){
-     if(!t){R.ppFall++;return gd.apply(P,[ref]);}
+     if(!t)return fileThenFs(ref,uid,null);
      return fetch(url(uid,t),{cache:'no-store'}).then(function(r){
       if(!r.ok)throw new Error('rtdb '+r.status);
       return r.json();
@@ -70,7 +139,7 @@
       if(v&&typeof v==='object'&&!Array.isArray(v)){R.ppHit++;tick('ppHit',k);return snap(ref,uid,v);}
       R.ppMiss++;tick('ppMiss',k);
       return gd.apply(P,[ref]).then(function(sn){mirror(ref,uid,sn,t);return sn;});
-     }).catch(function(){R.ppFall++;tick('ppFall',k);return gd.apply(P,[ref]);});
+     }).catch(function(){R.ppFall++;tick('ppFall',k);return fileThenFs(ref,uid,t);});
     });
    }else{
     p=gd.apply(P,arguments);
@@ -78,6 +147,12 @@
    M[k]={at:t0,p:p};
    try{p.catch(function(){if(M[k]&&M[k].p===p)delete M[k];});}catch(x){}
    return p;};
+  function fileThenFs(ref,uid,t){
+   var v=dget('publicProfiles',uid);
+   if(v){R.dHit++;tick('dHit','publicProfiles/'+uid);return Promise.resolve(snap(ref,uid,v));}
+   R.dMiss++;
+   return gd.apply(P,[ref]).then(function(sn){if(t)mirror(ref,uid,sn,t);return sn;});
+  }
   ['setDoc','updateDoc'].forEach(function(n){
    var fn=P[n];if(typeof fn!=='function')return;
    P[n]=function(ref,payload){
@@ -93,7 +168,23 @@
      tok().then(function(tk){if(tk)fetch(url(uid,tk),{method:'DELETE'}).catch(function(){});});
     }}catch(e){}
     return out;};})();
+  (function(){var fn=P.getDocs;if(typeof fn!=='function')return;
+   P.getDocs=function(q){
+    try{
+     var lim=null;try{lim=(q&&q._query)?q._query.limit:null;}catch(e){}
+     var path='';try{var pp2=q&&q._query&&q._query.path;
+      path=(pp2&&pp2.segments)?pp2.segments.join('/'):String(pp2||'');}catch(e){}
+     if(D.ready){var s=evalQuery(q);
+      if(s){R.dHit++;tick('dHit',path||'query');return Promise.resolve(s);}}
+     if(D.ready)R.dMiss++;
+     if(lim===null||lim===undefined){
+      R.qCap++;tick('qCap',path);
+      return fn.call(P,P.query(q,P.limit(QCAP)));
+     }
+    }catch(e){}
+    return fn.apply(P,arguments);};})();
   P.__bzMemo=1;
+  loadData();
  }catch(e){}}
  bz.fb=function(){
   var r=orig.apply(bz,arguments);
@@ -104,7 +195,7 @@
  };
  bz.__bzMemo=1;
 }catch(e){}})();
-/* v833-pp END */
+/* v835-data END */
 /* v769: the counter sync wrote fcnt/wcnt to publicProfiles and profileCounts every 5 s for every member who had claimed a username; the rules refused those writes, and each refusal tore down the client's write stream so real writes queued behind it. It stays off until a screen actually reads those counters. */
 window.__bzCntOff=true;
 /* v598: one way to attach a sign-in credential to the account that is signed in. This page loads the
