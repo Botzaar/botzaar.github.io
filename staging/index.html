@@ -1682,7 +1682,9 @@ try{var _mu9=[];LIVE.ev.forEach(function(x){_mu9.push({bot:String(x.bot||''),tex
 _mu9.sort(function(p,q){return q.ts-p.ts;});window.__bzMyUpdates=_mu9;}catch(e){}
 var lv=document.getElementById('dLive');lv.className='live'+(playing?'':' off');var on=_LVDATA&&LIVE.ev.length>0,wt=_LVDATA&&!on,lastT=0,quiet=false;LIVE.ev.forEach(function(x){var v=validTs(x.ts);if(v>lastT)lastT=v;});quiet=on&&(!lastT||Date.now()-lastT>LIVE_EXP);lv.className='live'+(on&&!quiet?'':' off');var _pill='';
 if(_KNOWN){
- if(_LVDATA){_pill=on?(quiet?(lastT?bzU('QUIET_LAST','Quiet. Last update')+' '+agoTxt(lastT):bzU('QUIET_NONE','Quiet. No usable update time')):'API online'):(wt?'Waiting for Instinct':'API online');}
+ /* v855: a key the member just deleted is not a loading state. Say it is disconnected and name the one thing that fixes it. */
+ if(window.__bzKeyGone){_pill='Office not connected. Set your key up again to bring your assistant back.';}
+ else if(_LVDATA){_pill=on?(quiet?(lastT?bzU('QUIET_LAST','Quiet. Last update')+' '+agoTxt(lastT):bzU('QUIET_NONE','Quiet. No usable update time')):'API online'):(wt?'Waiting for Instinct':'API online');}
  else if(_NOKEY){_pill=everConn()?'API offline':'Office not connected';}
  else {_pill='Loading your office\u2026';}
 }
@@ -1761,12 +1763,19 @@ if(key==='femo'&&window.__bzMyUpdates&&window.__bzMyUpdates.length){var _ul=wind
   return '<div class="etRow" dir="auto"><span class="etSt" style="color:'+col+';border:1px solid '+col+'">'+esc(bn||'\u2014')+'</span><span class="etTx">'+esc(u.text)+' <span style="color:#7d8bb0">'+esc(agoTxt(u.ts))+'</span></span></div>';}).join('');
  _uh+='<button type="button" id="bzDelEv" style="width:100%;margin-top:14px;padding:11px;border-radius:12px;border:1px solid #3a4468;background:transparent;color:#c7d0ea;font:inherit;font-size:12.5px">Delete what my assistant sent</button>'
   +'<div id="bzDelEvN" style="font-size:11px;color:#8fa0c8;margin-top:8px;text-align:left">Updates stay in your office until you delete them or revoke your key.</div>';
+ _uh+='<button type="button" id="bzRevKey" style="width:100%;margin-top:8px;padding:11px;border-radius:12px;border:1px solid #6b2a3a;background:transparent;color:#ffb3c1;font:inherit;font-size:12.5px">Delete my key (revoke my assistant)</button>';
  _uh+='</div>';ensure();root.innerHTML=_uh;root.style.display='flex';try{root.dir=/^(ar|he|fa|ur)$/.test(document.documentElement.getAttribute('lang')||'')?'rtl':'ltr';}catch(x){}
  try{var _db=document.getElementById('bzDelEv');if(_db)_db.onclick=function(){var note=document.getElementById('bzDelEvN');
   if(!cUser){if(note)note.textContent='Sign in first, then you can delete what your assistant sent.';return;}
   if(!apiTok){if(note)note.textContent='There is no key to delete from.';return;}
   __bzConfirm('Delete every update your assistant sent? This cannot be undone.','Delete',function(){if(note)note.textContent='Deleting\u2026';
    window.__bzDelEvents().then(function(n){if(note)note.textContent=n?('Deleted '+n+' update'+(n===1?'':'s')+'.'):'There was nothing to delete.';try{if(window.__bzMyUpdates)window.__bzMyUpdates=[];dashRender();}catch(e){}})
+   .catch(function(e){if(note)note.textContent='Nothing was deleted. '+(e&&e.code?('('+e.code+')'):'The server refused the request.');});});};}catch(e){}
+ try{var _rk=document.getElementById('bzRevKey');if(_rk)_rk.onclick=function(){var note=document.getElementById('bzDelEvN');
+  if(!cUser){if(note)note.textContent='Sign in first, then you can delete your key.';return;}
+  if(!apiTok){if(note)note.textContent='There is no key to delete.';return;}
+  __bzConfirm('Delete your key as well? Your assistant loses access, and you will have to set it up again before it can send updates.','Delete key',function(){if(note)note.textContent='Deleting\u2026';
+   apiDel().then(function(){if(note)note.textContent='Your key is deleted. Your assistant cannot send updates until you set it up again.';try{apiTok=null;window.__bzTok=null;window.__bzMyUpdates=[];window.__bzKeyGone=1;}catch(e){}try{dashRender();}catch(e){}})
    .catch(function(e){if(note)note.textContent='Nothing was deleted. '+(e&&e.code?('('+e.code+')'):'The server refused the request.');});});};}catch(e){}
  return;}
 
@@ -2133,7 +2142,7 @@ FB.F.getDocs(q).then(function(sn){var ids=[];sn.forEach(function(d){ids.push(d.i
  if(!ids.length&&_cached&&!window.__bzKeySrv){window.__bzKeySrv=1;
   try{FB.F.getDocs(q,{source:'server'}).then(function(s2){var i2=[];s2.forEach(function(d){i2.push(d.id);});apiTok=window.__bzTok=i2[0]||null;apiErr='';apiChecked=true;if(apiTok){try{localStorage.setItem('bz-ever-conn','1');}catch(e){}}if(apiTok)linkAgents(apiTok);apiPaint();apiListen();try{if(dashOn)dashRender();}catch(e3){}}).catch(function(){apiTok=window.__bzTok=null;apiErr='';apiChecked=true;apiPaint();apiListen();try{if(dashOn)dashRender();}catch(e4){}});return;
   }catch(e){}
- }apiTok=window.__bzTok=ids[0]||null;apiErr='';apiChecked=true;try{if(cUser)localStorage.setItem('bz-tok-'+cUser.uid,apiTok||'');}catch(e){}try{window.bzMarkRead&&window.bzMarkRead();}catch(e){}if(apiTok){try{localStorage.setItem('bz-ever-conn','1');}catch(e){}}if(apiTok)linkAgents(apiTok);try{if(apiTok&&localStorage.getItem('femo-reconn')==='1')apiNew=apiTok;}catch(e){}apiPaint();apiListen();ownerMigrate();try{if(dashOn)dashRender();}catch(e2){};}).catch(function(e){apiErr='Cannot read keys yet ('+(e&&e.code||'error')+'). The Firestore rules may not be pasted yet.';apiChecked=true;apiPaint();});}
+ }apiTok=window.__bzTok=ids[0]||null;apiErr='';apiChecked=true;if(apiTok)window.__bzKeyGone=0;try{if(cUser)localStorage.setItem('bz-tok-'+cUser.uid,apiTok||'');}catch(e){}try{window.bzMarkRead&&window.bzMarkRead();}catch(e){}if(apiTok){try{localStorage.setItem('bz-ever-conn','1');}catch(e){}}if(apiTok)linkAgents(apiTok);try{if(apiTok&&localStorage.getItem('femo-reconn')==='1')apiNew=apiTok;}catch(e){}apiPaint();apiListen();ownerMigrate();try{if(dashOn)dashRender();}catch(e2){};}).catch(function(e){apiErr='Cannot read keys yet ('+(e&&e.code||'error')+'). The Firestore rules may not be pasted yet.';apiChecked=true;apiPaint();});}
 function apiListen(){if(apiUnsub){try{apiUnsub();}catch(e){}apiUnsub=null;}/* v838: a re-listen no longer empties a screen that has already painted. The last live view is kept until the
    new listener's own first snapshot replaces it, so a refresh cannot blank the employee list or the counters. */
 var _pv=(LIVE.ok&&((LIVE.ev&&LIVE.ev.length)||(LIVE.waits&&LIVE.waits.length)||Object.keys(LIVE.a||{}).length))?{a:LIVE.a,done:LIVE.done,waits:LIVE.waits,ev:LIVE.ev}:null;
