@@ -181,6 +181,14 @@ th{font-size:10px;letter-spacing:.06em}
 #panel .card:last-child{margin-bottom:0}
 .brand{padding-bottom:12px;border-bottom:1px solid var(--edge2);margin-bottom:12px}
 .sub{margin-bottom:14px}
+
+.row2{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.row2 b{font-size:13px;letter-spacing:.02em}
+.sw{position:relative;flex:0 0 auto;width:46px;height:26px;border-radius:999px;background:#232c44;border:1px solid #2b3560;cursor:pointer;padding:0;transition:background .16s,border-color .16s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#7d8aa8;transition:transform .16s,background .16s}
+.sw.on{background:#0f2f2c;border-color:#1d6b5f}
+.sw.on:after{transform:translateX(20px);background:#5fd0c4}
+.sw:disabled{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -216,14 +224,16 @@ th{font-size:10px;letter-spacing:.06em}
 
   <div id="panel" class="hide">
     <div class="card">
-      <div class="head">
-        <b>Site</b>
-        <div class="tools"><div class="seg" id="siteSeg" role="group" aria-label="Who can open the site">
-          <button type="button" class="segb" id="sitePublic" aria-pressed="false">Public</button>
-          <button type="button" class="segb priv" id="sitePrivate" aria-pressed="false">Private</button>
-        </div></div>
+      <div class="head"><b>Site</b></div>
+      <div class="row2">
+        <div><b>Open</b><div class="small" style="margin-top:2px">On: site open to visitors. Off: wall up.</div></div>
+        <button type="button" class="sw" id="swOpen" role="switch" aria-checked="false" aria-label="Site open"></button>
       </div>
-      <div class="small" id="maintNote">Checking who can open the site…</div>
+      <div class="row2" style="margin-top:16px">
+        <div><b>Building</b><div class="small" style="margin-top:2px">On: Building screen. Off: Maintenance screen.</div></div>
+        <button type="button" class="sw" id="swBuild" role="switch" aria-checked="false" aria-label="Building wall"></button>
+      </div>
+      <div class="small" id="maintNote" style="margin-top:14px">Checking the site state…</div>
     </div>
 
     <div id="who" class="small" style="margin-bottom:12px"></div>
@@ -883,68 +893,94 @@ th{font-size:10px;letter-spacing:.06em}
     location.reload();
   };
   $('reload').onclick=load;
-  /* Site visibility: Public means anyone who opens the site sees it as normal. Private means every
-     visitor sees the maintenance screen instead. The flag is a Firestore document the site can read
-     without signing in, and this page can write it as him. */
-  var sitePrivate=false;
+  /* Site state. Open puts the site up for everyone; Building picks which wall visitors get while it is
+     closed. Both ride in the two Firestore documents the site already reads, using the fields the rules
+     already allow, so nothing has to be republished. */
+  var siteOpen=true, siteMode='building';
   function sitePaint(){
-    var pub=$('sitePublic'),prv=$('sitePrivate');
-    if(pub){pub.className='segb'+(sitePrivate?'':' on');pub.setAttribute('aria-pressed',sitePrivate?'false':'true');}
-    if(prv){prv.className='segb priv'+(sitePrivate?' on':'');prv.setAttribute('aria-pressed',sitePrivate?'true':'false');}
+    var o=$('swOpen'),b=$('swBuild');
+    if(o){o.className='sw'+(siteOpen?' on':'');o.setAttribute('aria-checked',siteOpen?'true':'false');}
+    if(b){b.className='sw'+(siteMode==='building'?' on':'');b.setAttribute('aria-checked',siteMode==='building'?'true':'false');}
   }
   function siteNote(t,cls){
     var n=$('maintNote');if(!n)return;
     if(t){n.textContent=t;n.className=cls||'small';return;}
     n.className='small';
-    n.textContent=sitePrivate
-      ?'Private: every visitor sees the maintenance screen until you switch this back to Public.'
-      :'Public: anyone who opens the site sees it as normal.';
+    n.textContent = siteOpen
+      ? 'Open. Visitors can use the site. When you close it they will see the '+(siteMode==='building'?'building':'maintenance')+' wall.'
+      : 'Closed. Visitors see the '+(siteMode==='building'?'building':'maintenance')+' wall.';
   }
   async function siteSync(){
-    var pub=$('sitePublic'),prv=$('sitePrivate');
-    if(pub)pub.disabled=true;if(prv)prv.disabled=true;
+    var o=$('swOpen'),b=$('swBuild');
+    if(o)o.disabled=true;if(b)b.disabled=true;
     try{
       var flag=null;
       try{var fr=await fetch('site.json?cb='+Date.now(),{cache:'no-store'});flag=fr.ok?await fr.json():null;}catch(e){flag=null;}
       var filePriv=!!(flag&&flag.private===true),fileTs=Number((flag&&flag.ts)||0);
+      siteMode=(flag&&flag.mode==='maintenance')?'maintenance':'building';
       if(filePriv){
         var pd=await db.collection('piLinks').doc('__public').get();
         var pts=(pd&&pd.exists)?Number((pd.data()||{}).ts||0):0;
-        sitePrivate=!(pts>fileTs);
-      }else{
+        var pubMode=(pd&&pd.exists)?((pd.data()||{}).piUser||''):'';
+        siteOpen=pts>fileTs;
         var md=await db.collection('piLinks').doc('__maint').get();
-        sitePrivate=!!(md&&md.exists);
+        var mm=(md&&md.exists)?((md.data()||{}).piUser||''):'';
+        if(mm==='maintenance'||mm==='building')siteMode=mm;
+        else if(pubMode==='maintenance'||pubMode==='building')siteMode=pubMode;
+      }else{
+        var md2=await db.collection('piLinks').doc('__maint').get();
+        siteOpen=!(md2&&md2.exists);
+        var pd2=await db.collection('piLinks').doc('__public').get();
+        var mm2=(pd2&&pd2.exists)?((pd2.data()||{}).piUser||''):'';
+        if(mm2==='maintenance'||mm2==='building')siteMode=mm2;
       }
       sitePaint();siteNote('');
     }catch(e){
       siteNote('Could not read the site state: '+((e&&(e.code||e.message))||'refused'),'err');
     }
-    if(pub)pub.disabled=false;if(prv)prv.disabled=false;
+    if(o)o.disabled=false;if(b)b.disabled=false;
   }
-  async function siteSet(wantPrivate){
-    if(wantPrivate===sitePrivate)return;
-    if(wantPrivate&&!confirm('Make the site Private now?\n\nEvery visitor sees the maintenance screen until you switch it back to Public. On your own device, add ?me=1 to the address to keep browsing the site.'))return;
-    if(!wantPrivate&&!confirm('Make the site Public again? Everyone can open it as normal.'))return;
-    var pub=$('sitePublic'),prv=$('sitePrivate');
-    if(pub)pub.disabled=true;if(prv)prv.disabled=true;
+  async function siteWrite(open,mode){
+    if(open){
+      await db.collection('piLinks').doc('__public').set({uid:ADMIN_UID,piUid:'__public',piUser:mode,ts:Date.now()});
+      try{await db.collection('piLinks').doc('__maint').delete();}catch(e){}
+    }else{
+      await db.collection('piLinks').doc('__maint').set({uid:ADMIN_UID,piUid:'__maint',piUser:mode,ts:Date.now()});
+      try{await db.collection('piLinks').doc('__public').delete();}catch(e){}
+    }
+  }
+  async function siteSetOpen(want){
+    if(want===siteOpen)return;
+    if(!want&&!confirm('Close the site now?\n\nVisitors will see the '+(siteMode==='building'?'building':'maintenance')+' wall. On your own device, add ?me=1 to the address to keep browsing.'))return;
+    if(want&&!confirm('Open the site again? Everyone can use it as normal.'))return;
+    var o=$('swOpen'),b=$('swBuild');if(o)o.disabled=true;if(b)b.disabled=true;
     siteNote('Saving…','small');
     try{
-      if(wantPrivate){
-        await db.collection('piLinks').doc('__maint').set({uid:ADMIN_UID,piUid:'__maint',piUser:'maintenance',ts:Date.now()});
-        try{await db.collection('piLinks').doc('__public').delete();}catch(e){}
-      }else{
-        await db.collection('piLinks').doc('__public').set({uid:ADMIN_UID,piUid:'__public',piUser:'public',ts:Date.now()});
-        try{await db.collection('piLinks').doc('__maint').delete();}catch(e){}
-      }
-      sitePrivate=wantPrivate;sitePaint();siteNote('');
-      logAction(wantPrivate?'site-private':'site-public',{__id:ADMIN_UID,handle:'femo'});
+      await siteWrite(want,siteMode);
+      siteOpen=want;sitePaint();siteNote('');
+      logAction(want?'site-open':'site-closed',{__id:ADMIN_UID,handle:'femo',mode:siteMode});
     }catch(e){
       siteNote('Not saved: '+((e&&(e.code||e.message))||'refused')+'. The Firestore rules do not allow this account to write that document.','err');
     }
-    if(pub)pub.disabled=false;if(prv)prv.disabled=false;
+    if(o)o.disabled=false;if(b)b.disabled=false;
   }
-  $('sitePublic').onclick=function(){siteSet(false)};
-  $('sitePrivate').onclick=function(){siteSet(true)};
+  async function siteSetBuilding(want){
+    var m=want?'building':'maintenance';
+    if(m===siteMode)return;
+    if(!confirm(want?'Show the Building wall while the site is closed?':'Show the Maintenance wall while the site is closed?'))return;
+    var o=$('swOpen'),b=$('swBuild');if(o)o.disabled=true;if(b)b.disabled=true;
+    siteNote('Saving…','small');
+    try{
+      await siteWrite(siteOpen,m);
+      siteMode=m;sitePaint();siteNote('');
+      logAction('site-wall',{__id:ADMIN_UID,handle:'femo',mode:m});
+    }catch(e){
+      siteNote('Not saved: '+((e&&(e.code||e.message))||'refused')+'. The Firestore rules do not allow this account to write that document.','err');
+    }
+    if(o)o.disabled=false;if(b)b.disabled=false;
+  }
+  $('swOpen').onclick=function(){siteSetOpen(!siteOpen)};
+  $('swBuild').onclick=function(){siteSetBuilding(siteMode!=='building')};
   $('logReload').onclick=loadLog;
   $('edit').onclick=function(){state.edit=!state.edit;this.classList.toggle('on',state.edit);this.textContent=state.edit?'Done':'Edit';renderRows()};
   $('q').oninput=function(){state.filter=this.value;renderRows()};
