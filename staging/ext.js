@@ -761,18 +761,26 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
  if(!ok&&pr&&pp&&pp.style.display!=='flex'){pr.click();pp.style.display='none';}
  cs.forEach(function(p){var src=p[1]&&p[1].querySelector('canvas'),dst=p[0].querySelector('canvas');if(src&&dst){var x=dst.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,92,128);x.drawImage(src,0,0);}});
  try{var d0=$('xFb').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,d1=$('xFg').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,n0=0,n1=0;for(var i=3;i<d0.length;i+=4){if(d0[i])n0++;if(d1[i])n1++;}if(n0>50&&n1<=50&&!window.atlasReady){var g0=$('xGate');if(g0&&g0.style.display==='block')setTimeout(paintF,500);}else if(n0>50){$('xFg').style.display=n1>50?'':'none';if(n1<=50&&pick==='girl')setPick('');}}catch(e){}}
-/* v851: the pinned Continue must never sit over a field. It stays pinned whenever it is clear of every\n   input, and drops back into the flow the moment it would cover one, so a field can always be tapped and\n   typed into without the bar on top of it. */
-try{if(!window.__bzGoGuard){window.__bzGoGuard=1;var _bzGoChk=function(){try{
- var s=document.getElementById('xGate');if(!s||getComputedStyle(s).display==='none')return;
- var go=document.getElementById('xGb');if(!go)return;
- /* decide from where the bar WOULD sit if pinned, not from where it is now, so the two states cannot flip back and forth */
- var h=go.offsetHeight||47,top=window.innerHeight-8-h,bot=top+h,bad=false;
- var fs=s.querySelectorAll('input,textarea,select,#xGa .xfg');
- for(var i=0;i<fs.length;i++){var b=fs[i].getBoundingClientRect();if(b.width&&b.height&&b.bottom>top+1&&b.top<bot-1){bad=true;break;}}
- go.style.position=bad?'static':'';}catch(e){}};
+/* v851: the pinned Continue must never sit over a field or an avatar card. It stays pinned whenever it is
+   clear of them, and drops back into the flow the moment it would cover one. Nothing runs while the sheet
+   is closed: the guard is switched on by the sheet opening and off by it closing, and the checks are driven
+   only by scroll, resize and focus events. There is no timer. */
+try{if(!window.__bzGoGuard){window.__bzGoGuard=1;var _bzGoOn=false;
+ var _bzGoChk=function(){if(!_bzGoOn)return;try{
+  var s=document.getElementById('xGate');if(!s)return;
+  var go=document.getElementById('xGb');if(!go)return;
+  var h=go.offsetHeight||47,top=window.innerHeight-8-h,bot=top+h,bad=false;
+  var fs=s.querySelectorAll('input,textarea,select,#xGa .xfg');
+  for(var k=0;k<fs.length;k++){var b=fs[k].getBoundingClientRect();if(b.width&&b.height&&b.bottom>top+1&&b.top<bot-1){bad=true;break;}}
+  go.style.position=bad?'static':'';}catch(e){}};
  document.addEventListener('scroll',_bzGoChk,true);window.addEventListener('resize',_bzGoChk);
  document.addEventListener('focusin',_bzGoChk,true);document.addEventListener('focusout',_bzGoChk,true);
- setInterval(_bzGoChk,500);}}catch(e){}
+ var _bzGoArmed=function(s){var upd=function(){var on=s.style.display==='block';if(on!==_bzGoOn){_bzGoOn=on;if(on)_bzGoChk();}};
+  upd();try{new MutationObserver(upd).observe(s,{attributes:true,attributeFilter:['style']});}catch(e){}};
+ (function arm(){var s=document.getElementById('xGate');if(s){_bzGoArmed(s);return;}
+  try{var mo=new MutationObserver(function(){var s2=document.getElementById('xGate');if(s2){mo.disconnect();_bzGoArmed(s2);}});
+   mo.observe(document.documentElement,{childList:true,subtree:true});}catch(e){}})();
+}}catch(e){}
 function setPick(v){pick=v;$('xFb').classList.toggle('on',v==='boy');$('xFg').classList.toggle('on',v==='girl');ge.textContent='';
  try{var _n=!v;$('xFb').classList.toggle('xneed',_n);$('xFg').classList.toggle('xneed',_n);
   var _ga=document.getElementById('xGa');if(_ga)_ga.classList.toggle('need',_n);
