@@ -106,7 +106,11 @@
 }catch(e){}})();
 /* v833-pp END */
 /* v769: the counter sync wrote fcnt/wcnt to publicProfiles and profileCounts every 5 s for every member who had claimed a username; the rules refused those writes, and each refusal tore down the client's write stream so real writes queued behind it. It stays off until a screen actually reads those counters. */
-window.__bzCntOff=true;
+/* v855: that park was set by hand here in v769 and never cleared, so fcnt/wcnt were never written and the
+   profile showed a dash for Followers and Following on every load. It was waiting on the publicProfiles rule
+   allowing a member to write their own counters; that ruleset is live now. The catch below still parks itself
+   for the page load on a permission-denied, so a ruleset that refuses again costs one refused write, not a loop. */
+window.__bzCntOff=window.__bzCntOff||false;
 /* v598: one way to attach a sign-in credential to the account that is signed in. This page loads the
    modular Firebase build, where linking is a function on the auth module: linkWithCredential(user, cred).
    The user object itself has no such method, and calling it there is what failed on his phone. */
