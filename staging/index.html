@@ -200,7 +200,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 #fsdbg{display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;font:8px/1.2 monospace;color:#ffb3b3;background:rgba(0,0,0,.65);padding:2px 4px;pointer-events:none;word-break:break-all}body.fs.dbg #fsdbg{display:block}
 </style>
 <style>button,.task,.chp,.mr,.ne{touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.22)}button:active,.task:active,.chp:active,.mr:active,.ne:active{opacity:.62}button{transition:opacity .05s linear}#dash .di{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;cursor:pointer}#dash .di .dm{color:#5d6a8c;font-size:10px;flex:none;margin-inline-start:auto}</style><link rel="stylesheet" href="fonts/fonts.css?v=2">
-<style>#infoDel,#infoDelNote{display:none!important}</style><style id="bzBootCss">body:not(.bzOk) #gate{display:flex!important}body:not(.bzOut) #gate #gS1{display:none!important}body:not(.bzOk) #gate #gRb,body:not(.bzOk) #gate #gWm,body:not(.bzOk) #gate #gLoad{display:block!important}body:not(.bzOk) #dash,body:not(.bzOk) #xbar{visibility:hidden!important}html.bzWarm #gate{display:none!important}html.bzWarm #dash,html.bzWarm #xbar{visibility:visible!important}
+<style id="bzBootCss">body:not(.bzOk) #gate{display:flex!important}body:not(.bzOut) #gate #gS1{display:none!important}body:not(.bzOk) #gate #gRb,body:not(.bzOk) #gate #gWm,body:not(.bzOk) #gate #gLoad{display:block!important}body:not(.bzOk) #dash,body:not(.bzOk) #xbar{visibility:hidden!important}html.bzWarm #gate{display:none!important}html.bzWarm #dash,html.bzWarm #xbar{visibility:visible!important}
 /* v826: the waiting row is two columns. The sentence wraps inside its own column and never runs
    under the buttons; the buttons stack in a column of their own on the right. */
 .wi{display:flex!important;align-items:flex-start;gap:9px}
@@ -2201,7 +2201,7 @@ function apiRetry(){clearTimeout(apiRT);apiBack=Math.min(60000,(apiBack||5000)*2
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){apiHid=Date.now();}/* v817: coming back to the screen no longer re-opens the live listener. It re-opens on pageshow and online, and on an explicit action. */});
 window.addEventListener('pageshow',function(ev){if(ev.persisted&&apiTok){try{apiRelisten();}catch(e){}}});window.addEventListener('online',function(){if(apiTok){try{apiRelisten();}catch(e){}}});
 (function(){
-var P='<h2>Privacy</h2><p>Botzaar is a small app. This is what it does with your data, as it works today.</p><h3>WHAT IS STORED</h3><ul><li>On this phone: your office layout, profile and settings (browser storage).</li><li>When you sign in with Google: your Google name, email and account id, kept by Google sign-in, and a copy of your office layout and profile in a private database that only your signed-in account can read and write.</li><li>If you create a connection key: the key, and the bot status events your Instinct sends (bot name, short task text, state, progress, done flag, time).</li></ul><h3>WHAT IS NOT DONE</h3><ul><li>Your data is not sold and not shared with anyone.</li><li>No ads and no tracking scripts are added by this app.</li><li>Nothing is stored about you unless you sign in.</li></ul><h3>WHO CAN SEE IT</h3><p>Only you, when signed in with your Google account, and the owner of the hosting database project. Anyone who holds your connection key can send status updates to your office. They cannot read anything with it. Revoke the key in Profile to cut it off.</p><h3>HOW TO DELETE YOUR DATA</h3><ul><li>Stop the feed: Profile, Instinct API, Revoke.</li><li>Delete everything stored in the cloud: sign in, then tap the button below. It deletes your status events, your key, and your saved office, then tries to delete your sign-in account and signs you out.</li><li>Data on this phone: clear this site data in your browser settings.</li></ul><p id="infoDelNote" style="color:#8fa0c8;font-size:11px">The delete button has not been tested on a real account yet. If it fails, it shows an error and nothing else changes.</p><button id="infoDel">Delete my cloud data</button><p id="infoSt" style="color:#8fa0c8;font-size:12px"></p>';
+var P='<h2>Privacy</h2><p>Botzaar is a small app. This is what it does with your data, as it works today.</p><h3>WHAT IS STORED</h3><ul><li>On this phone: your office layout, profile and settings (browser storage).</li><li>When you sign in with Google: your Google name, email and account id, kept by Google sign-in, and a copy of your office layout and profile in a private database that only your signed-in account can read and write.</li><li>If you create a connection key: the key, and the bot status events your Instinct sends (bot name, short task text, state, progress, done flag, time).</li></ul><h3>WHAT IS NOT DONE</h3><ul><li>Your data is not sold and not shared with anyone.</li><li>No ads and no tracking scripts are added by this app.</li><li>Nothing is stored about you unless you sign in.</li></ul><h3>WHO CAN SEE IT</h3><p>Only you, when signed in with your Google account, and the owner of the hosting database project. Anyone who holds your connection key can send status updates to your office. They cannot read anything with it. Revoke the key in Profile to cut it off.</p><h3>HOW TO DELETE YOUR DATA</h3><ul><li>Stop the feed: Profile, Instinct API, Revoke.</li><li>Delete your account and everything in it: sign in, then tap the button below. It removes your posts, your public projects, the follows and follower links you have, your friend requests, the notes other people sent you, your connection key and its status events, your Pi link, your email lookup, your account settings, your public profile, your @username and your saved office. Then it deletes your sign-in account and signs you out.</li><li>Your @username is released, so anyone can take it afterwards.</li><li>Two things this button cannot remove, and does not promise to: notes you wrote to other people (only the person who received one can delete it), and a friend request you sent that was declined.</li><li>Data on this phone: clear this site data in your browser settings.</li></ul><p id="infoDelNote" style="color:#8fa0c8;font-size:11px">If any part cannot be removed, the button says which part survived and your account keeps working, so you can try again. Nothing is signed out until the whole delete has gone through.</p><button id="infoDel">Delete my account and all its data</button><p id="infoSt" style="color:#8fa0c8;font-size:12px"></p>';
 var C='<h2>How to connect</h2><p>Connect your agent so the bots in this office show your real tasks.</p><ol><li>Sign in to Botzaar.</li><li>Instinct uses the API message in the INSTINCT block below. An MCP tool uses its own MCP link, in the MCP TOOLS block. If you have no key yet, make one in Profile, Instinct API.</li><li id="st3">Tell your Instinct: "Connect my Botzaar account." Give it the key through a private route, not a group chat.</li><li>Your Instinct sends status updates for each bot. Working bots sit at their desks with the task above their head. Bots with no task sleep.</li></ol><h3 id="instHd">INSTINCT (API)</h3><div id="instOut"><h3>FOR YOUR INSTINCT (STANDING INSTRUCTION)</h3><p>When you tap "Allow and connect", Botzaar makes a key and a ready message. You send that message to your Instinct. It contains this standing instruction:</p><ul><li>After "Connect my Botzaar account", for every task it works on, it sends an event: at start (state working), when progress changes (progress %), when it needs your OK (state waiting), and when finished (done true).</li><li>It sets state sleeping for a bot that is idle.</li><li>One bot name per task owner.</li></ul><p>Where it sends (POST, JSON body). Replace YOUR_KEY with the key:</p><code>https://firestore.googleapis.com/v1/projects/agent-hq-a5d21/databases/(default)/documents/inbox/YOUR_KEY/events</code><code>{"fields":{"bot":{"stringValue":"mia"},"task":{"stringValue":"Writing the script"},"state":{"stringValue":"working"},"progress":{"integerValue":"50"},"ts":{"integerValue":"1767000000000"}}}</code><ul><li>state is working, waiting or sleeping. progress is 0 to 100 (optional). task is up to 80 characters (optional).</li><li>Add "done":{"booleanValue":true} when a task is finished. ts is the time in milliseconds.</li></ul></div><h3 id="mcpHd">MCP TOOLS</h3><div id="mcpPick" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0"><button class="mcpCh" data-m="Claude Code" style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 6px;border-radius:999px;border:1px solid #232c44;background:#10141f;color:#aeb9d6;font:inherit;font-size:12px"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#fff;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)"><svg viewBox="0 0 24 24" width="14" height="14" fill="#D97757" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg></span>Claude Code</button><button class="mcpCh" data-m="Cursor" style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 6px;border-radius:999px;border:1px solid #232c44;background:#10141f;color:#aeb9d6;font:inherit;font-size:12px"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#fff;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)"><svg viewBox="0 0 24 24" width="14" height="14" fill="#000000" aria-hidden="true"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg></span>Cursor</button><button class="mcpCh" data-m="VS Code (Copilot)" style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 6px;border-radius:999px;border:1px solid #232c44;background:#10141f;color:#aeb9d6;font:inherit;font-size:12px"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#fff;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)"><svg viewBox="0 0 24 24" width="14" height="14" fill="#000000" aria-hidden="true"><path d="M23.922 16.997C23.061 18.492 18.063 22.02 12 22.02 5.937 22.02.939 18.492.078 16.997A.641.641 0 0 1 0 16.741v-2.869a.883.883 0 0 1 .053-.22c.372-.935 1.347-2.292 2.605-2.656.167-.429.414-1.055.644-1.517a10.098 10.098 0 0 1-.052-1.086c0-1.331.282-2.499 1.132-3.368.397-.406.89-.717 1.474-.952C7.255 2.937 9.248 1.98 11.978 1.98c2.731 0 4.767.957 6.166 2.093.584.235 1.077.546 1.474.952.85.869 1.132 2.037 1.132 3.368 0 .368-.014.733-.052 1.086.23.462.477 1.088.644 1.517 1.258.364 2.233 1.721 2.605 2.656a.841.841 0 0 1 .053.22v2.869a.641.641 0 0 1-.078.256Zm-11.75-5.992h-.344a4.359 4.359 0 0 1-.355.508c-.77.947-1.918 1.492-3.508 1.492-1.725 0-2.989-.359-3.782-1.259a2.137 2.137 0 0 1-.085-.104L4 11.746v6.585c1.435.779 4.514 2.179 8 2.179 3.486 0 6.565-1.4 8-2.179v-6.585l-.098-.104s-.033.045-.085.104c-.793.9-2.057 1.259-3.782 1.259-1.59 0-2.738-.545-3.508-1.492a4.359 4.359 0 0 1-.355-.508Zm2.328 3.25c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm-5 0c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm3.313-6.185c.136 1.057.403 1.913.878 2.497.442.544 1.134.938 2.344.938 1.573 0 2.292-.337 2.657-.751.384-.435.558-1.15.558-2.361 0-1.14-.243-1.847-.705-2.319-.477-.488-1.319-.862-2.824-1.025-1.487-.161-2.192.138-2.533.529-.269.307-.437.808-.438 1.578v.021c0 .265.021.562.063.893Zm-1.626 0c.042-.331.063-.628.063-.894v-.02c-.001-.77-.169-1.271-.438-1.578-.341-.391-1.046-.69-2.533-.529-1.505.163-2.347.537-2.824 1.025-.462.472-.705 1.179-.705 2.319 0 1.211.175 1.926.558 2.361.365.414 1.084.751 2.657.751 1.21 0 1.902-.394 2.344-.938.475-.584.742-1.44.878-2.497Z"/></svg></span>VS Code (Copilot)</button><button class="mcpCh" data-m="ChatGPT" style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 6px;border-radius:999px;border:1px solid #232c44;background:#10141f;color:#aeb9d6;font:inherit;font-size:12px"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#fff;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)"><svg viewBox="0 0 24 24" width="14" height="14" fill="#10A37F" aria-hidden="true"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>ChatGPT</button><button class="mcpCh" data-m="Gemini CLI" style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 6px;border-radius:999px;border:1px solid #232c44;background:#10141f;color:#aeb9d6;font:inherit;font-size:12px"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#fff;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)"><svg viewBox="0 0 24 24" width="14" height="14" fill="#8E75B2" aria-hidden="true"><path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></svg></span>Gemini CLI</button><button class="mcpCh" data-m="Codex" style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 6px;border-radius:999px;border:1px solid #232c44;background:#10141f;color:#aeb9d6;font:inherit;font-size:12px"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#fff;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)"><svg viewBox="0 0 24 24" width="14" height="14" fill="#10A37F" aria-hidden="true"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>Codex</button><button class="mcpCh" data-m="Devin (Windsurf)" style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 6px;border-radius:999px;border:1px solid #232c44;background:#10141f;color:#aeb9d6;font:inherit;font-size:12px"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#fff;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)"><svg viewBox="0 0 24 24" width="14" height="14" fill="#0B100F" aria-hidden="true"><path d="M23.55 5.067c-1.2038-.002-2.1806.973-2.1806 2.1765v4.8676c0 .972-.8035 1.7594-1.7597 1.7594-.568 0-1.1352-.286-1.4718-.7659l-4.9713-7.1003c-.4125-.5896-1.0837-.941-1.8103-.941-1.1334 0-2.1533.9635-2.1533 2.153v4.8957c0 .972-.7969 1.7594-1.7596 1.7594-.57 0-1.1363-.286-1.4728-.7658L.4076 5.1598C.2822 4.9798 0 5.0688 0 5.2882v4.2452c0 .2147.0656.4228.1884.599l5.4748 7.8183c.3234.462.8006.8052 1.3509.9298 1.3771.313 2.6446-.747 2.6446-2.0977v-4.893c0-.972.7875-1.7593 1.7596-1.7593h.003a1.798 1.798 0 0 1 1.4718.7658l4.9723 7.0994c.4135.5905 1.05.941 1.8093.941 1.1587 0 2.1515-.9645 2.1515-2.153v-4.8948c0-.972.7875-1.7594 1.7596-1.7594h.194a.22.22 0 0 0 .2204-.2202v-4.622a.22.22 0 0 0-.2203-.2203Z"/></svg></span>Devin (Windsurf)</button><button class="mcpCh" data-m="Zed" style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 6px;border-radius:999px;border:1px solid #232c44;background:#10141f;color:#aeb9d6;font:inherit;font-size:12px"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#fff;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)"><svg viewBox="0 0 24 24" width="14" height="14" fill="#084CCF" aria-hidden="true"><path d="M2.25 1.5a.75.75 0 0 0-.75.75v16.5H0V2.25A2.25 2.25 0 0 1 2.25 0h20.095c1.002 0 1.504 1.212.795 1.92L10.764 14.298h3.486V12.75h1.5v1.922a1.125 1.125 0 0 1-1.125 1.125H9.264l-2.578 2.578h11.689V9h1.5v9.375a1.5 1.5 0 0 1-1.5 1.5H5.185L2.562 22.5H21.75a.75.75 0 0 0 .75-.75V5.25H24v16.5A2.25 2.25 0 0 1 21.75 24H1.655C.653 24 .151 22.788.86 22.08L13.19 9.75H9.75v1.5h-1.5V9.375A1.125 1.125 0 0 1 9.375 8.25h5.314l2.625-2.625H5.625V15h-1.5V5.625a1.5 1.5 0 0 1 1.5-1.5h13.19L21.438 1.5z"/></svg></span>Zed</button></div><div id="mcpOut" style="display:none"><p id="mcpFor" style="margin:10px 0 0;font-size:12px;color:#9fb0d0">MCP link for <b></b></p><button id="mcpCopy" style="width:100%;margin-top:8px;padding:11px;border-radius:12px;border:1px solid #3a4468;background:#161c2e;color:#fff;font:inherit;font-size:13px">Copy MCP link</button><p id="mcpSt" style="color:#8fa0c8;font-size:11px">The link carries your key. Anyone who has it can send status to your office, so keep it private.</p></div><h3>WHAT IS SENT, AND YOUR CONSENT</h3><p>Only: bot name, task text, state, progress, done, time. You must tick the consent box before a key is made. The time of your consent is saved with your account.</p><p style="color:#8fa0c8;font-size:11px">This is an instruction, not a guarantee. Botzaar cannot force an Instinct to follow it. If it stops sending, the office shows no new activity and bots sleep. The office shows "API online" once the first event arrives. A first test event was accepted before (HTTP 200) and showed in the app. The new one-tap flow is not tested with a real sign-in yet.</p><h3>REVOKE</h3><p>Profile, Instinct API, Revoke. The key stops working at once.</p>';
 var inf=document.getElementById('info'),bd=document.getElementById('infoBody'),bk=document.getElementById('infoBack');
 function open(k){bd.innerHTML=k==='priv'?P:C;inf.style.display='block';bk.style.display='block';inf.scrollTop=0;var d=document.getElementById('infoDel');if(d)d.onclick=del;
@@ -2238,15 +2238,153 @@ if(b)doCopy('https://botzaar-mcp.femotest1.workers.dev/mcp/'+apiTok,b,'Copied','
 document.getElementById('infoBody').addEventListener('click',function(e){var t=e.target;while(t&&t!==this){if(t.id==='mcpCopy'){e.preventDefault();mcpCopy();return;}if(t.className&&(' '+t.className+' ').indexOf(' mcpCh ')>-1){e.preventDefault();mcpPick(t);return;}t=t.parentNode;}});
 [].forEach.call(document.querySelectorAll('.gl'),function(a){a.onclick=function(e){e.preventDefault();open(a.getAttribute('data-i'));};});
 document.getElementById('lkConn').onclick=function(e){e.preventDefault();open('conn');};document.getElementById('lkPriv').onclick=function(e){e.preventDefault();open('priv');};
+/* bz860: ONE delete path, used by the Privacy button, by Settings, and by Remove me from Members.
+   mode 'delete' removes everything the member owns, then the sign-in account, and only after every step
+   has returned. mode 'hide' stops before the account itself and only clears the public records.
+   Nothing here is silent: every step is counted, and a step that fails is named in the result. */
+window.__bzWipe=function(mode){
+ var hide=(mode==='hide');
+ var LB={posts:'posts',publicProjects:'public projects',follows:'follows',friendReqs:'friend requests',notes:'notes',emailLookup:'email lookup',piLinks:'Pi link',acct:'account settings',publicProfiles:'public profile',rtdb:'profile mirror',token:'the sign-in token, so the profile mirror was not removed (sign in again, then try again)',handles:'username',users:'saved office',inbox:'connection key',agents:'connection key',auth:'sign-in account'};
+ return new Promise(function(res){
+  var u=null;try{u=cUser;}catch(e){} if(!u){try{u=window.__bz.user();}catch(e2){}}
+  function gotFB(X){
+   var F=X&&X.F,db=X&&X.db,A=X&&X.A;
+   if(!u||!F||!db){res({ok:false,failed:['sign-in'],blocked:[],count:0});return;}
+   var uid=u.uid,count=0,failed=[],blocked=[];
+   function bad(k){if(failed.indexOf(LB[k]||k)<0)failed.push(LB[k]||k);}
+   function soft(k){if(blocked.indexOf(LB[k]||k)<0)blocked.push(LB[k]||k);}
+   function del1(path,label){return F.deleteDoc(F.doc.apply(null,[db].concat(String(path).split('/')))).then(function(){count++;},function(){bad(label);});}
+   /* read a whole filtered set, delete it, then read again: no 100-document ceiling anywhere. */
+   function drain(col,field,val,label,softFail){
+    var n=0;
+    function q(lim,after){
+     var parts=[F.collection(db,col)];
+     if(field)parts.push(F.where(field,'==',val));
+     if(after)parts.push(F.startAfter(after));
+     parts.push(F.limit(lim));
+     return F.getDocs(F.query.apply(null,parts));
+    }
+    function round(){
+     return q(200,null).then(function(s){
+      if(!s.size)return n;
+      var jobs=[],last=null;
+      s.forEach(function(d){last=d;jobs.push(F.deleteDoc(d.ref).then(function(){n++;count++;},function(){(softFail?soft:bad)(label);}));});
+      return Promise.all(jobs).then(function(){
+       if(s.size<200)return q(1,null).then(function(z){return z.size?round():n;},function(){return n;});
+       return round();
+      });
+     },function(){(softFail?soft:bad)(label);return n;});
+    }
+    return round();
+   }
+   function ownDoc(path){return F.getDoc(F.doc.apply(null,[db].concat(path.split('/')))).then(function(s){return (s&&s.exists())?s.data():null;},function(){return null;});}
+   var ctx={piUid:'',handle:'',hash:'',tok:''};
+   try{var lh=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');if(lh)ctx.handle=String(lh).replace(/^@/,'');}catch(e3){}
+   try{ctx.tok=String(window.__bzTok||apiTok||'');}catch(e4){}
+   function readCtx(){
+    var jobs=[];
+    jobs.push(ownDoc('publicProfiles/'+uid).then(function(d){if(d){if(d.piUid)ctx.piUid=String(d.piUid);if(d.handle&&!ctx.handle)ctx.handle=String(d.handle);}}));
+    jobs.push(ownDoc('users/'+uid).then(function(d){if(d){if(d.piUid)ctx.piUid=String(d.piUid);if(d.apiKey&&!ctx.tok)ctx.tok=String(d.apiKey);try{if(!ctx.handle&&d.data&&d.data['femo-handle-v1'])ctx.handle=String(JSON.parse(d.data['femo-handle-v1'])).replace(/^@/,'');}catch(e5){}}}));
+    if(u.email&&window.crypto&&crypto.subtle){jobs.push(crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(u.email).toLowerCase().trim())).then(function(b){ctx.hash=Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');},function(){}));}
+    return Promise.all(jobs);
+   }
+   function hideSteps(){
+    var p=Promise.resolve();
+    if(ctx.hash)p=p.then(function(){return ownDoc('emailLookup/'+ctx.hash).then(function(d){if(d&&d.uid===uid)return del1('emailLookup/'+ctx.hash,'emailLookup');});});
+    p=p.then(function(){return drain('publicProjects','uid',uid,'publicProjects',false);});
+    p=p.then(function(){return drain('friendReqs','from',uid,'friendReqs',true);});
+    p=p.then(function(){return drain('friendReqs','to',uid,'friendReqs',true);});
+    p=p.then(function(){return del1('publicProfiles/'+uid,'publicProfiles');});
+    return p;
+   }
+   function deleteSteps(){
+    var p=Promise.resolve();
+    p=p.then(function(){return drain('posts','uid',uid,'posts',false);});
+    p=p.then(function(){return drain('publicProjects','uid',uid,'publicProjects',false);});
+    p=p.then(function(){return drain('follows','follower',uid,'follows',false);});
+    p=p.then(function(){return drain('follows','followee',uid,'follows',false);});
+    p=p.then(function(){return drain('friendReqs','from',uid,'friendReqs',true);});
+    p=p.then(function(){return drain('friendReqs','to',uid,'friendReqs',true);});
+    p=p.then(function(){return drain('notes','to',uid,'notes',false);});
+    /* the keys: every inbox document that belongs to this member, its events, and its agent row,
+       which is the record that actually closes the write path. */
+    p=p.then(function(){
+     return F.getDocs(F.query(F.collection(db,'inbox'),F.where('ownerId','==',uid),F.limit(50))).then(function(s){
+      var toks=[];
+      s.forEach(function(d){toks.push(d.id);});
+      if(ctx.tok&&toks.indexOf(ctx.tok)<0)toks.push(ctx.tok);
+      var jobs=[];
+      toks.forEach(function(t){
+       jobs.push(drain('inbox/'+t+'/events',null,null,'inbox',false).then(function(){return del1('agents/'+t,'agents');}).then(function(){return del1('inbox/'+t,'inbox');}));
+      });
+      return Promise.all(jobs);
+     },function(){
+      if(!ctx.tok){soft('inbox');return null;}
+      return drain('inbox/'+ctx.tok+'/events',null,null,'inbox',false).then(function(){return del1('agents/'+ctx.tok,'agents');}).then(function(){return del1('inbox/'+ctx.tok,'inbox');});
+     });
+    });
+    p=p.then(function(){
+     if(!ctx.piUid)return null;
+     return ownDoc('piLinks/'+ctx.piUid).then(function(d){if(d&&d.uid===uid)return del1('piLinks/'+ctx.piUid,'piLinks');});
+    });
+    p=p.then(function(){
+     if(!ctx.hash)return null;
+     return ownDoc('emailLookup/'+ctx.hash).then(function(d){if(d&&d.uid===uid)return del1('emailLookup/'+ctx.hash,'emailLookup');});
+    });
+    p=p.then(function(){return del1('acct/'+uid,'acct');});
+    p=p.then(function(){return del1('publicProfiles/'+uid,'publicProfiles');});
+    p=p.then(function(){
+     /* the RTDB mirror of publicProfiles/<uid>. An absent node answers 200 with a null body, so removing
+        a node that is not there counts as done, and the rule is bound to the path, so this can only ever
+        remove the caller's own node. */
+     return new Promise(function(done){
+      var tp=null;
+      try{tp=u.getIdToken?u.getIdToken():null;}catch(e){tp=null;}
+      if(!tp&&A&&A.getIdToken){try{tp=A.getIdToken(u);}catch(e2){tp=null;}}
+      Promise.resolve(tp||'').then(function(tk){
+       if(!tk){bad('token');done();return null;}
+       return fetch('https://agent-hq-a5d21-default-rtdb.firebaseio.com/publicProfiles/'+encodeURIComponent(uid)+'.json?auth='+encodeURIComponent(tk),{method:'DELETE'})
+        .then(function(r){if(r&&r.ok){count++;}else{bad('rtdb');}done();},function(){bad('rtdb');done();});
+      });
+     });
+    });
+    p=p.then(function(){
+     if(!ctx.handle)return null;
+     return ownDoc('handles/'+ctx.handle).then(function(d){if(d&&d.uid===uid)return del1('handles/'+ctx.handle,'handles');});
+    });
+    p=p.then(function(){return del1('users/'+uid,'users');});
+    return p;
+   }
+   readCtx().then(function(){
+    return (hide?hideSteps():deleteSteps());
+   }).then(function(){
+    if(hide){res({ok:failed.length===0,failed:failed,blocked:blocked,count:count});return;}
+    if(failed.length){res({ok:false,failed:failed,blocked:blocked,count:count});return;}
+    var cu=null;try{cu=A.auth.currentUser||u;}catch(e6){cu=u;}
+    return A.deleteUser(cu).then(function(){count++;res({ok:true,failed:[],blocked:blocked,count:count});},function(err){
+     bad('auth');res({ok:false,failed:failed,blocked:blocked,count:count,err:(err&&err.code)||''});
+    });
+   }).catch(function(err){res({ok:false,failed:failed.concat([(err&&err.code)||'error']),blocked:blocked,count:count});});
+  }
+  var X=null;try{X=FB;}catch(e7){}
+  if(X){gotFB(X);return;}
+  try{window.__bz.fb().then(gotFB,function(){res({ok:false,failed:['sign-in'],blocked:[],count:0});});}catch(e8){res({ok:false,failed:['sign-in'],blocked:[],count:0});}
+ });
+};
+
 function del(){var st=document.getElementById('infoSt');
 if(!cUser||!FB){st.textContent='Sign in first.';return;}
-__bzConfirm('Delete your cloud data? This cannot be undone.','Delete',function(){
-st.textContent='Deleting...';var F=FB.F,u=cUser,tok=apiTok;
-var p=Promise.resolve();
-if(tok)p=F.getDocs(F.collection(FB.db,'inbox',tok,'events')).then(function(sn){var q=[];sn.forEach(function(d){q.push(F.deleteDoc(d.ref));});return Promise.all(q);}).then(function(){return F.deleteDoc(F.doc(FB.db,'inbox',tok));});
-p.then(function(){return F.deleteDoc(F.doc(FB.db,'users',u.uid));}).then(function(){
-return FB.A.deleteUser(u).then(function(){st.textContent='Done. Cloud data and your sign-in account were deleted.';},function(){st.textContent='Cloud data deleted. Could not delete the sign-in account itself (sign in again, then retry). Signing you out.';return FB.A.signOut(FB.auth);});
-}).catch(function(e){st.textContent='Could not delete: '+(e&&e.code||'error')+'. Nothing else was changed after that point.';});});}
+__bzConfirm('Delete your account and everything in it? This cannot be undone.','Delete',function(){
+st.textContent='Deleting...';
+window.__bzWipe('delete').then(function(r){r=r||{};
+ if(r.ok){
+  st.textContent='Account deleted.'+(r.blocked&&r.blocked.length?(' One part could not be removed by this button and stays on the server: '+r.blocked.join(', ')+'.'):'')+' Signing you out.';
+  setTimeout(function(){try{FB.A.signOut(FB.auth);}catch(e){}try{location.reload();}catch(e){}},2500);
+ }else{
+  st.textContent='Not deleted. '+((r.failed&&r.failed.length)?('These parts could not be removed: '+r.failed.join(', ')+'. '):'')+'Your account still works. Try again.';
+ }
+},function(err){st.textContent='Not deleted. '+((err&&err.code)||'Try again.')+' Your account still works.';});
+});}
 })();
 var lfO=null;
 function liveFix(){var secs=[].slice.call(document.querySelectorAll('#pp .sec'));function find(t,k){var x=document.querySelector('#pp .sec[data-k="'+k+'"]');if(x)return x;for(var i=0;i<secs.length;i++){var h=secs[i].querySelector('h3');if(h&&h.textContent.replace(/\s+/g,' ').indexOf(t)===0){secs[i].setAttribute('data-k',k);return secs[i];}}return null;}
@@ -2445,7 +2583,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
    Production keeps its worker. Every build also stamps itself: data-build carries the ext.js hash, so any
    screenshot can be tied to a build instead of a guess. */
 (function(){try{var m=(function(){var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var v=/ext\.js\?v=([0-9a-f]+)/.exec(a[i].src||'');if(v)return v[1];}return '';})();
- m='584835471eb21b7d';if(m)document.documentElement.setAttribute('data-build',m);
+ m='8ab1cdb425222090';if(m)document.documentElement.setAttribute('data-build',m);
  window.__bzBuild=m;window.__bzStg=/^\/staging(\/|$)/.test(location.pathname);
 }catch(e){}})();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){try{
@@ -2473,7 +2611,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=584835471eb21b7d"></script><script src="pi.js?v=b10ad61cd4"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=8ab1cdb425222090"></script><script src="pi.js?v=b10ad61cd4"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not

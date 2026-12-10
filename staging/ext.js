@@ -930,16 +930,17 @@ var EK='femo-emailfind-v1';
   emHash().then(function(hs){if(!hs)throw new Error('x');return Z.fb().then(function(FB){var F=FB.F,db=FB.db,ref=F.doc(db,'emailLookup',hs);return on?F.deleteDoc(ref):F.setDoc(ref,{uid:u.uid,handle:h});});}).then(function(){wr(EK,on?'':'1');emM.style.color='#7ee2a8';emM.textContent=on?'Off. People can no longer find you by email.':'On. People who type your full email can find you.';paintEm();}).catch(function(){emB.disabled=false;emM.style.color='#ff9c9c';emM.textContent='Not saved. The server did not allow it yet (it needs the new Firestore rules).';});};
  setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen&&emM.textContent.indexOf('Saving')<0)paintEm();},2000);paintEm();
   var dt=$('xDelT'),dbn=$('xDelB'),dm=$('xDelM');
- function paintDel(){var hid=rd(OUTK,'')==='1';dt.textContent=hid?'You are hidden from Members and your public data was removed. Tap below to appear again.':'Removes you from Members search and deletes your public profile, public projects and friend requests from the server. Your @username stays yours. Likes and comments you wrote on other projects stay until you delete them in each project.';dbn.textContent=hid?'Show me in Members again':'Remove me from Members and delete my public data';}
+ function paintDel(){var hid=rd(OUTK,'')==='1';dt.textContent=hid?'You are hidden from Members and your public data was removed. Tap below to appear again.':'Removes you from Members search and deletes your public profile, public projects, friend requests and your email lookup (if you turned it on) from the server. Your @username stays yours. Your account, your posts, your follows and the likes and comments you wrote on other projects stay until you delete them there or delete your account in Settings.';dbn.textContent=hid?'Show me in Members again':'Remove me from Members and delete my public data';}
  dbn.onclick=function(){var u=user();if(!u||!Z.fb){dm.textContent='Sign in first.';return;}
   if(rd(OUTK,'')==='1'){wr(OUTK,'');wr(LK,'');dm.textContent='You will appear in Members again shortly.';paintDel();publish();return;}
   __bzConfirm('Remove you from Members and delete your public profile, public projects and friend requests?','Remove',function(){
   dbn.disabled=true;dm.style.color='#c9d3ee';dm.textContent='Deleting...';wr(OUTK,'1');
   var pl=rd(PK,[]);if(Array.isArray(pl)){pl.forEach(function(x){if(x)x.pub=false;});wr(PK,pl);try{paintProj();}catch(e){}}wr('femo-pubprojs-v1',{});wr(LK,'');
-  var fails=0;function t(pr){return pr.catch(function(){fails++;});}
-  Z.fb().then(function(FB){var F=FB.F,db=FB.db;
-   return emHash().then(function(hs){if(rd(EK,'')==='1'&&hs){wr(EK,'');return t(F.deleteDoc(F.doc(db,'emailLookup',hs)));}}).then(function(){return t(F.deleteDoc(F.doc(db,'publicProfiles',u.uid)));}).then(function(){return Promise.all([F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',u.uid),F.limit(50))),F.getDocs(F.query(F.collection(db,'friendReqs'),F.where('from','==',u.uid))),F.getDocs(F.query(F.collection(db,'friendReqs'),F.where('to','==',u.uid)))]);}).then(function(r){var jobs=[];r.forEach(function(sn){sn.forEach(function(d){jobs.push(t(F.deleteDoc(d.ref)));});});return Promise.all(jobs);});
-  }).then(function(){dbn.disabled=false;dm.style.color=fails?'#ff9c9c':'#7ee2a8';dm.textContent=fails?'Hidden, but some items could not be deleted (the server blocked them). Nothing new will be published.':'Done. You are hidden and your public data was deleted.';paintDel();}).catch(function(){dbn.disabled=false;dm.style.color='#ff9c9c';dm.textContent='Could not reach the server. You are hidden on this phone and nothing new will be published. Try the delete again later.';paintDel();});});};
+window.__bzWipe('hide').then(function(r){r=r||{};
+   dbn.disabled=false;dm.style.color=r.ok?'#7ee2a8':'#ff9c9c';
+   dm.textContent=r.ok?('Done. You are hidden and your public data was deleted.'+(r.blocked&&r.blocked.length?(' One part could not be removed: '+r.blocked.join(', ')+'.'):'')):('Hidden, but these parts could not be deleted: '+((r.failed||[]).join(', ')||'the server blocked them')+'. Nothing new will be published.');
+   paintDel();
+  },function(){dbn.disabled=false;dm.style.color='#ff9c9c';dm.textContent='Could not reach the server. You are hidden on this phone and nothing new will be published. Try the delete again later.';paintDel();});});};
  setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen&&!dbn.disabled)paintDel();},2000);paintDel();
  pb.onclick=function(){var u=user();if(!u||!Z.fb||!handle())return;var on=pubOn();pb.disabled=true;var want=!on;wr(OK2,want?'1':'0');pubRec=want;
   /* v705: write the choice straight to the account record, so it holds after a refresh and on another device. */
@@ -5238,7 +5239,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var card=document.createElement('div');
   card.style.cssText='width:100%;max-width:360px;background:#121828;border:1px solid #2b3560;border-radius:18px;padding:18px;color:#e8eefc';
   var html='<div style="font-size:17px;font-weight:800;margin-bottom:8px">Delete your account?</div>'
-   +'<div style="font-size:12.5px;line-height:1.6;color:#c7d2ee">This deletes your Botzaar account and its data: your profile, your projects, your posts and your followers, on the server, not only on this phone. It cannot be undone.</div>';
+   +'<div style="font-size:12.5px;line-height:1.6;color:#c7d2ee">This deletes your Botzaar account and everything on the server: your posts, your public projects, your follows, your friend requests, the notes other people sent you, your connection key, your Pi link, your email lookup, your account settings, your public profile, your @username and your saved office. Then it deletes your sign-in account. Your @username is released for anyone to take. It cannot be undone. Notes you wrote to other people stay, because only the person who received one can delete it.</div>';
   if(uname){
    html+='<div style="font-size:12.5px;color:#c7d2ee;margin:14px 0 6px">Type your username <b dir="ltr">@'+uname.replace(/[<>&"]/g,'')+'</b> to confirm.</div>'
     +'<input id="bzDelUn" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Your username" style="width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">';
@@ -5262,30 +5263,21 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    if(!u){msg.textContent='Sign in first.';return;}
    if(!uname){msg.textContent='Sign in again, then delete from Settings.';return;}
    if(!matches()){msg.style.color='#ff9a9a';msg.textContent='That is not your username, so nothing was deleted. Type @'+uname+' exactly.';return;}
-   var A=FBref.A,F=FBref.F,db=FBref.db;
    go.disabled=true;msg.style.color='#c7d2ee';msg.textContent='Deleting...';busy=true;
-   var piUid='';try{piUid=String((window.__bzPiLast&&window.__bzPiLast.uid)||'');}catch(e){}
-   var fails=0;function t(p){return p.catch(function(){fails++;});}
-   var jobs=[t(F.deleteDoc(F.doc(db,'publicProfiles',u.uid))),t(F.deleteDoc(F.doc(db,'users',u.uid))),t(F.deleteDoc(F.doc(db,'acct',u.uid)))];
-   if(piUid)jobs.push(t(F.deleteDoc(F.doc(db,'piLinks',piUid))));
-   Promise.all(jobs).then(function(){
-    return Promise.all([
-     F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',u.uid),F.limit(100))).catch(function(){return null;}),
-     F.getDocs(F.query(F.collection(db,'posts'),F.where('uid','==',u.uid),F.limit(100))).catch(function(){return null;})
-    ]);
-   }).then(function(rs){var d=[];rs.forEach(function(sn){if(!sn)return;sn.forEach(function(x){d.push(t(F.deleteDoc(x.ref)));});});return Promise.all(d);}).then(function(){
-    return FBref.A.deleteUser(u).then(function(){return fails;});
-   }).then(function(fails2){
-    try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e){}
-    try{var CK=window.__bz.clk();CK.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
-    try{localStorage.removeItem('bz-onboard-done');}catch(e){}
-    msg.style.color='#7ee2a8';msg.textContent=fails2?'Account deleted. '+fails2+' item(s) could not be removed.':'Account deleted.';
-    setTimeout(function(){try{(window.__bzReload||function(){try{location.reload();}catch(e){}})('acctdel',4);}catch(e){}},900);
-   }).catch(function(e){
-    busy=false;go.disabled=false;msg.style.color='#ff9a9a';
-    var c=(e&&e.code)||'';
-    if(/requires-recent-login/.test(c))msg.textContent='This sign-in is too old to delete. Sign out, sign in again, then delete from Settings.';
-    else msg.textContent='Nothing was deleted. '+(c?('('+c+')'):'Try again.');
+   window.__bzWipe('delete').then(function(r){r=r||{};
+    if(r.ok){
+     try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e){}
+     try{var CK=window.__bz.clk();CK.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+     try{localStorage.removeItem('bz-onboard-done');}catch(e){}
+     msg.style.color='#7ee2a8';
+     msg.textContent='Account deleted.'+(r.blocked&&r.blocked.length?(' One part could not be removed by this button and stays on the server: '+r.blocked.join(', ')+'.'):'');
+     setTimeout(function(){try{(window.__bzReload||function(){try{location.reload();}catch(e){}})('acctdel',4);}catch(e){}},1600);
+    }else{
+     busy=false;go.disabled=false;msg.style.color='#ff9a9a';
+     msg.textContent='Not deleted. '+((r.failed&&r.failed.length)?('These parts could not be removed: '+r.failed.join(', ')+'. '):'')+'Your account still works and you are still signed in. Try again.';
+    }
+   },function(err){busy=false;go.disabled=false;msg.style.color='#ff9a9a';
+    msg.textContent='Not deleted. '+((err&&err.code)||'Try again.')+' Your account still works.';
    });
   };
  }
