@@ -734,7 +734,7 @@ var c2=document.createElement('style');c2.textContent='#xPiLink{display:none!imp
 '/* v850: an avatar that has not been picked must look unfinished, so the eye lands on it before Continue. */#xGate .xfg.xneed{border-style:dashed;border-color:#ffb86b}'+
 '#xGate #xGa.need{outline:1px dashed #ffb86b;outline-offset:10px;border-radius:14px}'+
 '/* v850: on a phone the on-screen keyboard cuts the height in half, and Continue was pushed off the\n   screen. The sheet gives its top space back on a short view and keeps Continue where the thumb is. */\n@media (max-height:720px){#xGate{padding-top:22px;padding-bottom:58px}}'+
-'/* v850: Continue only sticks when the on-screen keyboard has taken most of the height; on a full\n   phone screen it sits under the avatars where it belongs. The cards shrink at that height so the\n   button never covers the choice itself. */\n@media (max-height:520px){#xGate{padding-bottom:14px}#xGate .go{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 -14px 18px #0b0e17}#xGate #xGa{margin-bottom:64px}#xGate .xfg canvas{height:84px;width:60px}#xGate .xfg{padding:8px 6px}}'+
+'@media (max-height:520px){#xGate{padding-bottom:14px}#xGate .go{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 -14px 18px #0b0e17}#xGate #xGa{margin-bottom:64px}#xGate .xfg canvas{height:84px;width:60px}#xGate .xfg{padding:8px 6px}#xGate:focus-within .go{position:static;box-shadow:none}}'+
 
 '#xMem .sr{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #232c44;background:#10141f;color:#e8ecf4;font-size:16px;font-family:inherit;text-align:left;margin-top:14px}.sr::placeholder{color:#96a3c6;font-weight:400;opacity:1}'+
 '#xMem .mr{display:flex;gap:12px;align-items:center;background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:12px;margin-top:8px;text-align:left}#xMem .mr .tx{flex:1;min-width:0}#xMem .mr .av{flex:none;width:46px;height:64px;display:block;overflow:hidden}#xMem .mr .av canvas{width:46px;height:64px;image-rendering:pixelated;display:block}#xMem .mr .av.ph2{width:46px;height:46px;border-radius:50%}#xMem .mr .av.ph2 img{width:46px;height:46px;border-radius:50%;object-fit:cover;display:block}#xMem .mr .av.ph{width:46px;height:46px;border-radius:50%;background:#232c44;color:#8fa0c8;font:bold 20px/46px Verdana;text-align:center;font-style:normal}#xMem .mr b{color:#fff;font-size:15px}#xMem .mr span{display:block;font-size:12px;color:#c9d3ee;margin-top:3px}'+
@@ -761,6 +761,18 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
  if(!ok&&pr&&pp&&pp.style.display!=='flex'){pr.click();pp.style.display='none';}
  cs.forEach(function(p){var src=p[1]&&p[1].querySelector('canvas'),dst=p[0].querySelector('canvas');if(src&&dst){var x=dst.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,92,128);x.drawImage(src,0,0);}});
  try{var d0=$('xFb').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,d1=$('xFg').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,n0=0,n1=0;for(var i=3;i<d0.length;i+=4){if(d0[i])n0++;if(d1[i])n1++;}if(n0>50&&n1<=50&&!window.atlasReady){var g0=$('xGate');if(g0&&g0.style.display==='block')setTimeout(paintF,500);}else if(n0>50){$('xFg').style.display=n1>50?'':'none';if(n1<=50&&pick==='girl')setPick('');}}catch(e){}}
+/* v851: the pinned Continue must never sit over a field. It stays pinned whenever it is clear of every\n   input, and drops back into the flow the moment it would cover one, so a field can always be tapped and\n   typed into without the bar on top of it. */
+try{if(!window.__bzGoGuard){window.__bzGoGuard=1;var _bzGoChk=function(){try{
+ var s=document.getElementById('xGate');if(!s||getComputedStyle(s).display==='none')return;
+ var go=document.getElementById('xGb');if(!go)return;
+ /* decide from where the bar WOULD sit if pinned, not from where it is now, so the two states cannot flip back and forth */
+ var h=go.offsetHeight||47,top=window.innerHeight-8-h,bot=top+h,bad=false;
+ var fs=s.querySelectorAll('input,textarea,select,#xGa .xfg');
+ for(var i=0;i<fs.length;i++){var b=fs[i].getBoundingClientRect();if(b.width&&b.height&&b.bottom>top+1&&b.top<bot-1){bad=true;break;}}
+ go.style.position=bad?'static':'';}catch(e){}};
+ document.addEventListener('scroll',_bzGoChk,true);window.addEventListener('resize',_bzGoChk);
+ document.addEventListener('focusin',_bzGoChk,true);document.addEventListener('focusout',_bzGoChk,true);
+ setInterval(_bzGoChk,500);}}catch(e){}
 function setPick(v){pick=v;$('xFb').classList.toggle('on',v==='boy');$('xFg').classList.toggle('on',v==='girl');ge.textContent='';
  try{var _n=!v;$('xFb').classList.toggle('xneed',_n);$('xFg').classList.toggle('xneed',_n);
   var _ga=document.getElementById('xGa');if(_ga)_ga.classList.toggle('need',_n);
