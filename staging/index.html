@@ -2405,7 +2405,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><script src="ext.js?v=a5acae60401f133c"></script><script src="pi.js?v=b10ad61cd4"></script><script>
+</script><script src="ext.js?v=553c816e316ba33f"></script><script src="pi.js?v=b10ad61cd4"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -2420,7 +2420,10 @@ XX='مقفول';
   /* a username already chosen is proof that all six steps are behind this member: step six is the last
      one, so nothing earlier may pull him back into the flow. This is the rule he stated tonight. */
   if(handle()&&hst()==='claimed')return 7;
-  try{var _m=window.__bzAuthMeta;if(_m&&_m.u&&ls('bz-onboard-done')===_m.u)return 7;if(_m&&_m.u&&ls('femo-entered')===_m.u)return 7;}catch(e){}
+  /* "entered the office" is not proof that the six steps are done: the app writes it as soon as the key
+     exists, which used to open the office with step 6 (username and avatar) never shown. Those flags only
+     count when the account could not be read, so a returning member is not locked out during an outage. */
+  try{var _m=window.__bzAuthMeta;if(_m&&_m.u&&window.__bzApiState!=='ok'&&(ls('bz-onboard-done')===_m.u||ls('femo-entered')===_m.u))return 7;}catch(e){}
   if(ls('femo-assistant-set-v1')!=='1')return 2;
   if(ls('femo-assistant-perm-v1')!=='1')return 3;
   if(!window.__bzTok&&ls('femo-step4-v1')!=='1')return 4;
@@ -2433,14 +2436,27 @@ XX='مقفول';
  function enforce(){try{var n=step();if(n>=7)return false;if(marks())return true;return young();}catch(e){return false;}}
  window.__bzOnbBlock=function(){try{return enforce()&&step()<7;}catch(e){return false;}};
  function hold(){
-  try{document.documentElement.setAttribute('data-onb',String(step()));}catch(e){}
-  if(!enforce()){var d0=document.getElementById('dash');if(d0&&d0.__bzHeld){d0.style.display=d0.__bzPrev||'';d0.__bzHeld=0;}
+  var _n0=step();
+  try{document.documentElement.setAttribute('data-onb',String(_n0));}catch(e){}
+  /* a visitor who is not signed in has nothing to read and nothing to protect: draw step 1 straight away
+     instead of leaving him on the boot line while the account read is slow or the server is out. */
+  if(_n0===1&&(performance.now?performance.now():Date.now())>2500){
+   try{var _g1=document.getElementById('gate');if(_g1){_g1.style.setProperty('display','flex','important');_g1.__bzForced=1;}
+    var _l1=document.getElementById('gLoad');if(_l1){_l1.style.setProperty('display','none','important');}
+    var _b1=document.getElementById('bzBootMsg');if(_b1){_b1.style.setProperty('display','none','important');}
+    var _s1=document.getElementById('gS1');if(_s1)_s1.style.display='block';
+    var _d1=document.getElementById('dash');if(_d1&&getComputedStyle(_d1).display!=='none')_d1.style.display='none';
+   }catch(e){}
+   return;
+  }
+  if(!enforce()){try{window.__bzGateHold=0;}catch(e){}var d0=document.getElementById('dash');if(d0&&d0.__bzHeld){d0.style.display=d0.__bzPrev||'';d0.__bzHeld=0;}
    var g0=document.getElementById('gate');if(g0&&g0.__bzForced){try{g0.style.removeProperty('display');}catch(e){}g0.__bzForced=0;}
    return;}
   var n=step();window.__bzOnbStep=n;
   try{if(n<7&&n>1)localStorage.setItem('femo-onb-step-v1',String(n));}catch(e){}
   try{document.documentElement.setAttribute('data-onb',String(n));}catch(e){}
   var d=document.getElementById('dash'),g=document.getElementById('gate');
+  if(n>=4){try{window.__bzGateHold=0;}catch(e){}}
   if(n>=7){
    if(d&&d.__bzHeld){d.style.display=d.__bzPrev||'';d.__bzHeld=0;}
    return;
@@ -2449,6 +2465,15 @@ XX='مقفول';
      reachable by a tap, a keyboard or a screen reader while a step is missing */
   if(d&&!d.__bzHeld){d.__bzPrev=d.style.display||'';d.__bzHeld=1;}
   if(d&&d.style.display!=='none')d.style.display='none';
+  if(n===6){
+   /* the username sheet is its own layer at z-index 300 and the gate is at 100000, so an open gate hides
+      the very sheet it is asking for. At the last step the sheet is the step: close the gate, open it. */
+   if(g&&g.__bzForced){try{g.style.removeProperty('display');}catch(e){}g.__bzForced=0;}
+   try{if(window.__bzShow6)window.__bzShow6();}catch(e){}
+   try{var _xg0=document.getElementById('xGate');if(_xg0){_xg0.style.setProperty('display','block','important');_xg0.style.setProperty('z-index','100001','important');}}catch(e){}
+   return;
+  }
+  try{var _xg1=document.getElementById('xGate');if(_xg1&&_xg1.style.getPropertyValue('display')){_xg1.style.removeProperty('display');}}catch(e){}
   /* a plain inline display loses to the sheet's #gate{display:none!important} once the body is bzOk,
      so the door has to be opened with !important or it stays shut and the member sees an empty page */
   if(g&&getComputedStyle(g).display==='none'){try{g.style.setProperty('display','flex','important');g.__bzForced=1;}catch(e){g.style.display='flex';}}
@@ -2461,9 +2486,12 @@ XX='مقفول';
     s2x.style.display='block';
     s2x.classList.remove('xp','xq','x4','x4c','x5');
     s2x.classList.add(n===2?'xp':'xq');
+    /* ext's mode() decides which screen shows from whether #gNext is visible: if the app hid it, the gate
+       silently jumps past consent to the key screens. Keep the Next of the step he is really on visible. */
+    window.__bzGateHold=1;
    }
   }catch(e){}
-  if(n===6&&window.__bzShow6){try{window.__bzShow6();}catch(e){}}
+
  }
  var armed=false;
  function arm(){

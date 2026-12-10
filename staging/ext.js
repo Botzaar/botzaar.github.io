@@ -1359,7 +1359,9 @@ window.__bzOnboardReset=function(){
 /* v613: "Change assistant" is a real way back to step 2, so the gate follows it even when the step it was
    tapped on has no Next button to steer by. */
 var choosing=false;
-function mode(){var gN=$('gNext'),mp=!!gN&&gN.style.display!=='none';var xp=choosing?true:(mp?!chosen:false),xq=!choosing&&mp&&chosen&&!permDone;if(xp!==s2.classList.contains('xp'))s2.classList.toggle('xp',xp);if(xq!==s2.classList.contains('xq'))s2.classList.toggle('xq',xq);}
+function mode(){/* v848: while the six-step gate holds a member on steps 2-3, this function must not move
+   the screen underneath him. The gate sets __bzGateHold; without it the two writers flicker the page
+   between the consent step and the key step. */try{if(window.__bzGateHold)return;}catch(e0){}var gN=$('gNext'),mp=!!gN&&gN.style.display!=='none';var xp=choosing?true:(mp?!chosen:false),xq=!choosing&&mp&&chosen&&!permDone;if(xp!==s2.classList.contains('xp'))s2.classList.toggle('xp',xp);if(xq!==s2.classList.contains('xq'))s2.classList.toggle('xq',xq);}
 try{new MutationObserver(mode).observe(s2,{attributes:true,subtree:true,childList:true,attributeFilter:['style']});}catch(e){}
 if(!chosen)s2.classList.add('xp');
 function tick(){/* v748: a member is never parked on the assistant page when the only assistant cannot be picked:
