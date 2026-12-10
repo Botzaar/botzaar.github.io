@@ -6442,7 +6442,12 @@ requestAnimationFrame(tick);
    sec.appendChild(h3);sec.appendChild(note);sec.appendChild(b);sec.appendChild(d2);host.appendChild(sec);
   }catch(e){}
  }
- setInterval(function(){try{if(!document.hidden)mount();}catch(e){}},1500);
- setTimeout(mount,1500);
+ /* Mounted once now and again when the app opens Settings (body.bzSetOpen), so there is no
+    repeating timer: nothing here can turn into a poll. */
+ try{mount();}catch(e){}
+ try{
+  var mo=new MutationObserver(function(){try{if(document.body.classList.contains('bzSetOpen'))mount();}catch(e){}});
+  mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+ }catch(e){}
 }catch(e){}})();
 /* bz861-own END */
