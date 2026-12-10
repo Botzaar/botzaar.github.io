@@ -1640,6 +1640,14 @@ var _LVDATA=!!(LIVE.ok&&(!LIVE.fromCache||(LIVE.ev&&LIVE.ev.length)||(LIVE.waits
 /* v838: "there is no key" is only an answer when the keys check actually answered. A failed or empty read
    leaves the office unknown, so nothing is claimed about it. */
 var _NOKEY=!!(apiChecked&&!apiTok&&!apiErr);
+/* v859: one gate per source. The screen used to derive every panel from whichever flag happened to be set,
+   so the feed could fill the counters while the object store had not answered and the list still claimed
+   there was nobody. Each source now reports answered, failed or pending, a panel reads only answered
+   sources, and 12 seconds turns a silent source into a failed one so no skeleton waits forever. */
+var _T0=window.__bzBootT||(window.__bzBootT=Date.now());
+var _GFEED=LIVE.ok?1:0,_GOBJ=(window.__bzSyncDone||ags.length)?1:0,_GKEYS=apiChecked?1:0;
+if(Date.now()-_T0>12000){if(!_GFEED)_GFEED=2;if(!_GOBJ)_GOBJ=2;}
+var _FEEDOK=(_GFEED===1),_OBJOK=(_GOBJ!==0),_C=!!(_FEEDOK&&_OBJOK);
 var _KNOWN=!!(_LVDATA||_NOKEY||Date.now()-window.__bzBootT>7000);
 try{var _dEl=document.getElementById('dash');if(_dEl){if(_KNOWN)_dEl.classList.add('bzReady');else _dEl.classList.remove('bzReady');}}catch(e){}
 if(ags.length)window.__bzHadAg=1;
@@ -1665,7 +1673,7 @@ else inO+=empRow(nm,stt)+'<div class="t1"><span class="who">'+N+'</span><span cl
 });
 /* v839: before the account's own snapshot has arrived the rows are neutral placeholders, same height, no names.
    Names without numbers was the screen contradicting itself; a placeholder cannot contradict anything. */
-if(!_LVDATA){inp='';inO=ags.map(function(){return '<div class="task av"><div style="width:26px;height:26px;border-radius:50%;background:#1b2340;flex:none;margin-inline-start:3px;margin-inline-end:4px"></div><div class="tbx"><div class="t1"><span class="who">&nbsp;</span></div><div class="t2">&nbsp;</div></div></div>';}).join('');}
+if(!_OBJOK){inp='';inO=ags.map(function(){return '<div class="task av"><div style="width:26px;height:26px;border-radius:50%;background:#1b2340;flex:none;margin-inline-start:3px;margin-inline-end:4px"></div><div class="tbx"><div class="t1"><span class="who">&nbsp;</span></div><div class="t2">&nbsp;</div></div></div>';}).join('');}
 inp+=inO;var dl=LIVE.done.concat(isLive()?[]:((SJ&&SJ.doneList)||[]));if(window.__bzDoneSeed)dl=window.__bzDoneSeed;window.__bzDoneItems=(!window.__bzDoneSeed&&LIVE.doneObj&&LIVE.doneObj.length&&LIVE.doneObj.length>=dl.length)?LIVE.doneObj:dl;dl.forEach(function(t,i){var o=(t&&typeof t==='object')?t:null;var ti=o?(o.title||o.text||o.task||''):String(t);var who=o?(o.who||o.agent||o.name||''):'';var ts=o?(+o.ts||0):0;if(who&&window.__bzName)who=window.__bzName(who)||who;var meta=who?dEsc(who):'';if(ts)meta+=(meta?' \u00b7 ':'')+(window.__bzT?window.__bzT(ts):'');dn+='<div class="di" data-i="'+i+'">'+dEsc(ti)+(meta?'<span class="dm">'+meta+'</span>':'')+'</div>';});
 var nd=(LIVE.done.length||isLive())?dl.length:((SJ&&SJ.counters&&SJ.counters.done)||dl.length);
 /* v839: the counters are written at the end of the render, once every count is final and _LVDATA is known. */
@@ -1678,9 +1686,9 @@ window.__bzBootT=window.__bzBootT||Date.now();
    A cached result that carries data is the member's last known state and paints at once; an empty one is
    not an answer until the server confirms it. */
 ['cntRow','secWait','secDone','secRep'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display=_FIRST?'none':'';});var _dF=document.getElementById('dFirst'),_dI=document.getElementById('dIn'),_eb2=document.getElementById('empEd');if(_dF)_dF.style.display=_FIRST?'block':'none';if(_dI)_dI.style.display=_FIRST?'none':'';if(_eb2)_eb2.style.display=_FIRST?'none':'';var _lv0=document.getElementById('dLive'),_nr0=document.getElementById('nRun');if(_lv0)_lv0.style.display=_FIRST?'none':'';if(_nr0)_nr0.style.display=_FIRST?'none':'';if(_FIRST&&!_dF.__b){_dF.__b=1;_dF.querySelector('#frBtn').addEventListener('click',function(){try{var t=document.querySelector('[data-t="prof"]');if(t)t.click();setTimeout(function(){var g=document.getElementById('iaGen');if(g&&g.scrollIntoView)g.scrollIntoView({block:'center'});},400);}catch(e){}});}
-document.getElementById('nRun').textContent=_LVDATA?(nR+' working of '+ags.length):'';document.getElementById('nWait').textContent=_LVDATA?nW:'';document.getElementById('nDone').textContent=_LVDATA?nd:'';
+document.getElementById('nRun').textContent=_C?(nR+' working of '+ags.length):'';document.getElementById('nWait').textContent=_C?nW:'';document.getElementById('nDone').textContent=_C?nd:'';
 SW('dChips',chips);
-try{document.getElementById('cRun').textContent=_LVDATA?nR:'\u2014';document.getElementById('cDone').textContent=_LVDATA?nd:'\u2014';document.getElementById('cWait').textContent=_LVDATA?nW:'\u2014';}catch(e){}
+try{document.getElementById('cRun').textContent=_C?nR:'\u2014';document.getElementById('cDone').textContent=_C?nd:'\u2014';document.getElementById('cWait').textContent=_C?nW:'\u2014';}catch(e){}
 /* v839: the list paints at once from the office layout the phone already has, so the space is filled from the
    first frame and a status landing only fills text inside a row that does not move. */
 var _empReady=true;
@@ -2437,7 +2445,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
    Production keeps its worker. Every build also stamps itself: data-build carries the ext.js hash, so any
    screenshot can be tied to a build instead of a guess. */
 (function(){try{var m=(function(){var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var v=/ext\.js\?v=([0-9a-f]+)/.exec(a[i].src||'');if(v)return v[1];}return '';})();
- m='c3cdcdfe56886dfe';if(m)document.documentElement.setAttribute('data-build',m);
+ m='584835471eb21b7d';if(m)document.documentElement.setAttribute('data-build',m);
  window.__bzBuild=m;window.__bzStg=/^\/staging(\/|$)/.test(location.pathname);
 }catch(e){}})();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){try{
@@ -2465,7 +2473,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=c3cdcdfe56886dfe"></script><script src="pi.js?v=b10ad61cd4"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=584835471eb21b7d"></script><script src="pi.js?v=b10ad61cd4"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -2575,5 +2583,6 @@ XX='مقفول';
  }catch(x){}},true);}catch(e){}
 })();
 </script>
+<style id="bzFlickerCSS">#cRun,#cDone,#cWait{min-width:2.4ch;display:inline-block;text-align:center;font-variant-numeric:tabular-nums}#nRun,#nWait,#nDone{min-height:1.2em;display:inline-block}.bdgx,.piB{display:inline-block;vertical-align:middle}</style>
 </body>
 </html>

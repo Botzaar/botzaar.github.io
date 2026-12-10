@@ -523,7 +523,9 @@ xcol.innerHTML='<div class="fcL">Frame colour</div><div class="sw" data-k="f">'+
  rob.onclick=function(e){e.stopPropagation();xcol.setAttribute('data-m','');xcol.style.display=xcol.style.display==='none'?'block':'none';};
  xw.appendChild(cam);xw.appendChild(rob);var xh0=xw.parentNode;if(xh0&&xh0.id==='xHead'){xh0.insertBefore(xcol,xw.nextSibling);}else{xw.appendChild(xcol);}
 })();
-function paintHead(){var w=$('xW');if(!w)return;try{/* v829: a photo restored from the server landed unquoted, and rd() only reads JSON, so the circle stayed blank on a session with no local copy. Heal it here, once, before reading. */var _raw=localStorage.getItem('femo-photo-v1')||'';if(/^data:image\//.test(_raw)){localStorage.setItem('femo-photo-v1',JSON.stringify(_raw));}}catch(e){}var ph=rd('femo-photo-v1','')||'';var col=rd('femo-robocol-v1','')||'';var r=w.querySelector('#xRob');if(!r){r=document.createElement('div');r.id='xRob';r.style.cssText='position:absolute;inset:0;display:none;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:#0e0e10';w.appendChild(r);}
+function paintHead(){var w=$('xW');if(!w)return;try{/* v829: a photo restored from the server landed unquoted, and rd() only reads JSON, so the circle stayed blank on a session with no local copy. Heal it here, once, before reading. */var _raw=localStorage.getItem('femo-photo-v1')||'';if(/^data:image\//.test(_raw)){localStorage.setItem('femo-photo-v1',JSON.stringify(_raw));}}catch(e){}var ph=rd('femo-photo-v1','')||'';/* v859: once a photo has been drawn in this session, an empty store (a pull that lands before the local
+   copy, or a read that returns nothing) must not send the circle back to the placeholder. */
+if(!ph&&window.__bzPhotoShown)ph=window.__bzPhotoShown;if(ph)window.__bzPhotoShown=ph;var col=rd('femo-robocol-v1','')||'';var r=w.querySelector('#xRob');if(!r){r=document.createElement('div');r.id='xRob';r.style.cssText='position:absolute;inset:0;display:none;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:#0e0e10';w.appendChild(r);}
  var k=(ph?'p':'r')+col;if(r.__k!==k){if(ph){r.__k=k;w.classList.remove('robot');r.style.display='none';}else{if(!window.__bzRobotImg)return;r.__k=k;w.classList.add('robot');r.style.display='flex';var h=rd('femo-handle-v1','')||'?';r.innerHTML=window.__bzRobotImg(h,75,col);}}
  var fc=rd('femo-framecol-v1','')||'#eaf1ff';var pr2=w.querySelector('.pxR');if(!pr2){pr2=document.createElement('div');pr2.className='pxR';w.insertBefore(pr2,w.firstChild);}if(window.__bzPixRing)pr2.style.backgroundImage=window.__bzPixRing(fc);var em2=rd('femo-email-v1','')||'';var el2=$('xEmL');if(el2){if(em2){el2.style.display='block';el2.textContent=em2;el2.href='mailto:'+em2;}else{el2.style.display='none';el2.removeAttribute('href');}}var rb2=$('xRobB');if(rb2&&window.__bzRobotImg&&!rb2.__img){rb2.__img=1;rb2.innerHTML=window.__bzRobotImg('x',34,'');}[].forEach.call(xcol.querySelectorAll('button[data-c]'),function(b){b.classList.toggle('on',b.getAttribute('data-c')===fc);});var bk2=rd('femo-photo-bak-v1','')||'';[].forEach.call(xcol.querySelectorAll('button[data-r]'),function(b){b.classList.toggle('on',!ph&&b.getAttribute('data-r')===col);});var pb2=xcol.querySelector('button[data-ph]');if(pb2)pb2.style.display=(bk2&&!ph)?'block':'none';}
 window.__bzPaintHead=paintHead;
@@ -5307,11 +5309,13 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    if(!hd){var inr=el.querySelector('[data-h]');if(inr)hd=inr.getAttribute('data-h');}
    if(String(hd||'').toLowerCase()===h)out.push(el);}
   return out;}
- function paintNameRow(el,h){
+ function paintNameRow(el,h){/* v859: this rewrite used to wipe the Pi badge that syncBadge had just inserted, and syncBadge put it back
+   on its next 1.2s tick, so the badge blinked forever. The node is carried across the rewrite instead. */
+var _pi=null;try{_pi=el.querySelector('.piB');}catch(e){} 
   if(!el)return;
   var name=window.__bzDN?window.__bzDN(h,'up'):('<span class="bzdn" data-h="'+h+'" data-m="up">'+String(h).toUpperCase()+'</span>');
   var c=coinFor(h);
-  el.innerHTML=name+'<span class="bdgx">'+(c||'')+'</span>';
+  el.innerHTML=name+'<span class="bdgx">'+(c||'')+'</span>';try{if(_pi)el.appendChild(_pi);}catch(e){}
  }
  function paint(h){var r=rowsFor(h);for(var i=0;i<r.length;i++)paintNameRow(r[i],h);return r.length;}
  function want(h){ if(!h)return; var r=recs[h]; if(r&&(r.state==='inflight'||r.state==='ready'))return;
