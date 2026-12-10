@@ -1,104 +1,29 @@
-/* v835-data BEGIN: public data from a static file, own data from Firestore/RTDB, last copy kept.
-   The office burned its Firestore read quota because every visitor read the same public
-   documents and whole collections again and again. This block changes where those reads go:
-
-     publicProfiles/<uid>   RTDB first (rules allow read for any signed-in user), then the
-                            static data.json, then Firestore. A read that comes from Firestore
-                            is copied into RTDB for the signed-in user's own document.
-     publicProjects, posts,
-     profileCounts, handles  answered from data.json when the query can be evaluated on it
-                            (equality and range filters, orderBy, limit) AND the file marks that
-                            collection complete (__complete[coll]). A half-built or capped file
-                            never hides documents: those queries go to Firestore with a cap, so
-                            no query can ask for 300 documents either way.
-     everything else        untouched.
-
-   The file's address: window.__bzDataUrl if the page sets it (the Cloudflare Worker's URL),
-   otherwise /data.json on this site's own origin.
-
-   Never a wall: data.json is fetched once per boot, kept in localStorage, and if the fetch
-   fails or the file is unreadable the block uses the last copy, and if there is no copy at
-   all every read falls through to Firestore exactly as it does today. A failure here can
-   only cost reads, never a blank screen.
-
-   Meter, on the object the app already uses: .ppHit/.ppMiss/.ppFall/.ppMirror/.ppWrite for
-   profiles, .qCap for capped queries, .dHit for reads answered from data.json, .dMiss for
-   queries the file could not answer, .dStale for boots that used a stored copy, .dErr for a
-   failed fetch. The app's own .doc/.docs/.snap/.snapDocs keep their meaning.
-
+/* v858: the static data.json layer is gone. It never had a producer, so every boot asked for
+   a file that does not exist and fell through to Firestore: one wasted request and a 404 on
+   every load. Deleted outright rather than left to look like a working path.
+   What stays is the part that was doing work: publicProfiles/<uid> is read from Realtime
+   Database first, and the fifteen-second memo that keeps repeated reads of the same document
+   from reaching Firestore. The signed-in user's own users/<uid> document is memoised for the
+   whole session instead of fifteen seconds, because one boot was fetching it seven times:
+   every caller shares the first read, and any write to it clears the entry.
+   Meter, on window.__bzReads: .ppHit/.ppMiss/.ppFall/.ppMirror/.ppWrite for profiles, .qCap
+   for capped queries, .memoHit for reads the memo answered, .ownHit for the own-document memo.
+   The app's own .doc/.docs/.snap/.snapDocs keep their meaning.
    Undo: delete this block, or set window.__bzMemoOff=1 before ext.js loads. */
 (function(){try{
  if(window.__bzMemoOff)return;
  var bz=window.__bz;if(!bz||typeof bz.fb!=='function'||bz.__bzMemo)return;
  var orig=bz.fb,M={},TTL=15000,QCAP=100,RTDB='https://agent-hq-a5d21-default-rtdb.firebaseio.com';
- var DATA=(window.__bzDataUrl||'/data.json'),DKEY='bz-data-v1',DCOLS=['publicProjects','posts','profileCounts','handles'];
- var D={ready:false,at:0,from:null};
- function hot(ref){try{var p=ref&&ref.path;if(typeof p!=='string')return null;var a=p.split('/');
-  if(a.length===2&&(a[0]==='users'||a[0]==='publicProfiles'))return p;}catch(e){}return null;}
- function loadData(){
-  var raw=null;try{raw=localStorage.getItem(DKEY);}catch(e){}
-  if(raw){try{D.data=JSON.parse(raw);D.at=D.data.builtAt?Date.parse(D.data.builtAt):0;D.from='store';D.ready=true;}catch(e){}}
-  try{
-   var t=Math.floor(Date.now()/60000);
-   fetch(DATA+'?m='+t,{cache:'no-store'}).then(function(r){
-    if(!r.ok)throw new Error('data '+r.status);return r.json();
-   }).then(function(j){
-    if(!j||!j.publicProfiles)throw new Error('data shape');
-    D.data=j;D.at=j.builtAt?Date.parse(j.builtAt):Date.now();D.from='net';D.ready=true;
-    try{localStorage.setItem(DKEY,JSON.stringify(j));}catch(e){}
-   }).catch(function(){try{(window.__bzReads||{}).dErr=((window.__bzReads||{}).dErr||0)+1;}catch(e){}});
-  }catch(e){}
- }
- function dget(coll,id){try{var c=D.data&&D.data[coll];return (c&&c[id])||null;}catch(e){return null;}}
- function fieldOf(f){try{return (f&&f.field&&f.field.segments)?f.field.segments.join('.'):(f&&f.field)||'';}catch(e){return '';}}
- function passes(doc,filters){
-  for(var i=0;i<filters.length;i++){
-   var f=filters[i],k=fieldOf(f),op=f&&f.op,v=f&&f.value,x=doc[k];
-   if(op==='=='&&!(x===v))return false;
-   if(op==='!='&&!(x!==v))return false;
-   if(op==='>'&&!(x>v))return false;
-   if(op==='>='&&!(x>=v))return false;
-   if(op==='<'&&!(x<v))return false;
-   if(op==='<='&&!(x<=v))return false;
-   if(op==='array-contains'){if(!Array.isArray(x)||x.indexOf(v)<0)return false;}
-   if(op!=='=='&&op!=='!='&&op!=='>'&&op!=='>='&&op!=='<'&&op!=='<='&&op!=='array-contains')return false;
-  }
-  return true;
- }
- function evalQuery(q){
-  try{
-   var iq=q&&q._query;if(!iq||!iq.path||!iq.path.segments)return null;
-   var seg=iq.path.segments;
-   if(seg.length!==1)return null;
-   var coll=seg[0];
-   var rows=null;
-   if(coll==='publicProfiles'){rows=D.data&&D.data.publicProfiles;}
-   else if(DCOLS.indexOf(coll)>=0){var cp=D.data&&D.data.__complete;if(!cp||cp[coll]!==true)return null;rows=D.data[coll];}
-   if(!rows||typeof rows!=='object')return null;
-   var out=[],k,ids=Object.keys(rows);
-   for(k=0;k<ids.length;k++){
-    var doc=rows[ids[k]];
-    if(doc&&typeof doc==='object'&&passes(doc,iq.filters||[]))out.push({id:ids[k],d:doc});
-   }
-   var ob=(iq.explicitOrderBy||[])[0];
-   if(ob){var f=fieldOf(ob),dir=ob.dir==='desc'?-1:1;
-    out.sort(function(a,b){var x=a.d[f],y=b.d[f];
-     if(x===y)return 0;if(x===undefined||x===null)return 1;if(y===undefined||y===null)return -1;
-     return (x<y?-1:1)*dir;});}
-   if(typeof iq.limit==='number'&&out.length>iq.limit)out=out.slice(0,iq.limit);
-   var docs=out.map(function(o){return {id:o.id,exists:function(){return true;},
-    data:function(){return o.d;},get:function(f2){return f2?o.d[f2]:o.d;},
-    metadata:{fromCache:true,hasPendingWrites:false}};});
-   return {docs:docs,size:docs.length,empty:docs.length===0,
-    forEach:function(cb){for(var z=0;z<docs.length;z++)cb(docs[z]);}};
-  }catch(e){return null;}
- }
+ function R(){return window.__bzReads||(window.__bzReads={doc:0,docs:0,snap:0,snapDocs:0,calls:[]});}
+ function bump(f){try{var r=R();r[f]=(r[f]||0)+1;}catch(e){}}
+ function tick(s,k){try{var r=R();if(r.calls&&r.calls.length<300)r.calls.push(s+' '+k);}catch(e){}}
  function patch(P,FB){try{
   if(!P||P.__bzMemo||typeof P.getDoc!=='function')return;
-  var R=window.__bzReads||(window.__bzReads={doc:0,docs:0,snap:0,snapDocs:0,calls:[]});
-  ['memo','memoDoc','memoHit','ppHit','ppMiss','ppFall','ppMirror','ppWrite','qCap','dHit','dMiss','dStale','dErr'].forEach(function(f){
-   if(typeof R[f]!=='number')R[f]=0;});
-  function tick(s,k){try{if(R.calls&&R.calls.length<300)R.calls.push(s+' '+k);}catch(e){}}
+  var R2=R();
+  ['memo','memoDoc','memoHit','ownHit','ppHit','ppMiss','ppFall','ppMirror','ppWrite','qCap'].forEach(function(f){
+   if(typeof R2[f]!=='number')R2[f]=0;});
+  var gd=P.getDoc;
+  var OWN={k:null,d:null};
   var AU=FB&&FB.auth;
   function tok(){try{var cu=AU&&AU.currentUser;
    return cu?Promise.resolve(cu.getIdToken()).catch(function(){return null;}):Promise.resolve(null);
@@ -107,62 +32,83 @@
   function snap(ref,uid,v){return {id:uid,ref:ref,exists:function(){return true;},
    data:function(){return v;},get:function(f){return f?v[f]:v;},
    metadata:{fromCache:true,hasPendingWrites:false}};}
+  function hot(ref){try{var p=ref&&ref.path;if(typeof p!=='string')return null;var a=p.split('/');
+   if(a.length===2&&(a[0]==='users'||a[0]==='publicProfiles'))return p;}catch(e){}return null;}
+  function ownDoc(k){
+   try{if(k.indexOf('users/')!==0)return false;
+    var cu=AU&&AU.currentUser;if(!cu||!cu.uid)return false;
+    return k.slice('users/'.length)===cu.uid;
+   }catch(e){return false;}
+  }
   function mirror(ref,uid,sn,t){try{
    var cu=AU&&AU.currentUser;if(!cu||cu.uid!==uid)return;
    if(!sn||!sn.exists||!sn.exists())return;
    var d=sn.data();if(!d||typeof d!=='object')return;
-   R.ppMirror++;tick('ppMirror','publicProfiles/'+uid);
+   bump('ppMirror');tick('ppMirror','publicProfiles/'+uid);
    fetch(url(uid,t),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).catch(function(){});
   }catch(e){}}
   function writeThrough(ref,payload,t){try{
    var p=ref&&ref.path;if(typeof p!=='string'||p.indexOf('publicProfiles/')!==0)return;
    if(!payload||typeof payload!=='object')return;
    var uid=p.slice('publicProfiles/'.length);
-   R.ppWrite++;tick('ppWrite',p);
+   bump('ppWrite');tick('ppWrite',p);
    fetch(url(uid,t),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(function(){});
   }catch(e){}}
-  var gd=P.getDoc;
   P.getDoc=function(ref){
-   var k=hot(ref);if(!k)return gd.apply(P,arguments);
-   var t0=Date.now(),e=M[k];R.memo++;
-   if(e&&(t0-e.at)<TTL){R.memoHit++;tick('memoHit',k);return e.p;}
-   R.memoDoc++;tick('memo',k);
-   var p;
+   var k=hot(ref);
+   if(!k)return gd.apply(P,arguments);
+   var t0=Date.now(),e=M[k],own=ownDoc(k);
+   bump('memo');
+   if(e&&(own||(t0-e.at)<TTL)){
+    if(own)bump('ownHit');else bump('memoHit');
+    tick(own?'ownHit':'memoHit',k);
+    return e.p;
+   }
+   bump('memoDoc');tick('memo',k);
+   var pr;
    if(k.indexOf('publicProfiles/')===0){
     var uid=k.slice('publicProfiles/'.length);
-    p=tok().then(function(t){
-     if(!t)return fileThenFs(ref,uid,null);
+    pr=tok().then(function(t){
+     if(!t)return gd.apply(P,[ref]);
      return fetch(url(uid,t),{cache:'no-store'}).then(function(r){
       if(!r.ok)throw new Error('rtdb '+r.status);
       return r.json();
      }).then(function(v){
-      if(v&&typeof v==='object'&&!Array.isArray(v)){R.ppHit++;tick('ppHit',k);return snap(ref,uid,v);}
-      R.ppMiss++;tick('ppMiss',k);
+      if(v&&typeof v==='object'&&!Array.isArray(v)){bump('ppHit');tick('ppHit',k);return snap(ref,uid,v);}
+      bump('ppMiss');tick('ppMiss',k);
       return gd.apply(P,[ref]).then(function(sn){mirror(ref,uid,sn,t);return sn;});
-     }).catch(function(){R.ppFall++;tick('ppFall',k);return fileThenFs(ref,uid,t);});
+     }).catch(function(){bump('ppFall');tick('ppFall',k);
+      return gd.apply(P,[ref]).then(function(sn){mirror(ref,uid,sn,t);return sn;});});
     });
    }else{
-    p=gd.apply(P,arguments);
+    pr=gd.apply(P,arguments);
    }
-   M[k]={at:t0,p:p};
-   try{p.catch(function(){if(M[k]&&M[k].p===p)delete M[k];});}catch(x){}
-   return p;};
-  function fileThenFs(ref,uid,t){
-   var v=dget('publicProfiles',uid);
-   if(v){R.dHit++;tick('dHit','publicProfiles/'+uid);return Promise.resolve(snap(ref,uid,v));}
-   R.dMiss++;
-   return gd.apply(P,[ref]).then(function(sn){if(t)mirror(ref,uid,sn,t);return sn;});
-  }
+   if(own){try{pr.then(function(sn){try{if(sn&&sn.exists&&sn.exists()){OWN.k=k;OWN.d=sn.data()||{};}}catch(e){};return sn;}).catch(function(){});}catch(x){}}
+   M[k]={at:t0,p:pr};
+   try{pr.catch(function(){if(M[k]&&M[k].p===pr)delete M[k];});}catch(x){}
+   return pr;};
   ['setDoc','updateDoc'].forEach(function(n){
    var fn=P[n];if(typeof fn!=='function')return;
    P[n]=function(ref,payload){
-    var k=hot(ref);if(k)delete M[k];
+    var k=hot(ref),own=k&&ownDoc(k);
+    if(k&&!own)delete M[k];
     var out=fn.apply(P,arguments);
+    if(own&&OWN.d&&OWN.k===k&&payload&&typeof payload==='object'){
+     try{var m2={},ks=Object.keys(OWN.d);
+      for(var z=0;z<ks.length;z++)m2[ks[z]]=OWN.d[ks[z]];
+      var pk=Object.keys(payload);
+      for(var y=0;y<pk.length;y++)m2[pk[y]]=payload[pk[y]];
+      OWN.d=m2;
+      M[k]={at:Date.now(),p:Promise.resolve(snap(ref,k.slice('users/'.length),m2))};
+     }catch(e){}
+    }else if(own&&k){delete M[k];}
     try{var t=tok();t.then(function(tk){if(tk)writeThrough(ref,payload,tk);});}catch(e){}
     return out;};});
   (function(){var fn=P.deleteDoc;if(typeof fn!=='function')return;
-   P.deleteDoc=function(ref){var k=hot(ref);if(k)delete M[k];
-    var out=fn.apply(P,arguments);
+   var gdel=fn;
+   P.deleteDoc=function(ref){
+    var k=hot(ref);if(k)delete M[k];
+    var out=gdel.apply(P,arguments);
     try{var p=ref&&ref.path;if(typeof p==='string'&&p.indexOf('publicProfiles/')===0){
      var uid=p.slice('publicProfiles/'.length);
      tok().then(function(tk){if(tk)fetch(url(uid,tk),{method:'DELETE'}).catch(function(){});});
@@ -174,17 +120,13 @@
      var lim=null;try{lim=(q&&q._query)?q._query.limit:null;}catch(e){}
      var path='';try{var pp2=q&&q._query&&q._query.path;
       path=(pp2&&pp2.segments)?pp2.segments.join('/'):String(pp2||'');}catch(e){}
-     if(D.ready){var s=evalQuery(q);
-      if(s){R.dHit++;tick('dHit',path||'query');return Promise.resolve(s);}}
-     if(D.ready)R.dMiss++;
      if(lim===null||lim===undefined){
-      R.qCap++;tick('qCap',path);
+      bump('qCap');tick('qCap',path);
       return fn.call(P,P.query(q,P.limit(QCAP)));
      }
     }catch(e){}
     return fn.apply(P,arguments);};})();
   P.__bzMemo=1;
-  loadData();
  }catch(e){}}
  bz.fb=function(){
   var r=orig.apply(bz,arguments);
@@ -195,7 +137,7 @@
  };
  bz.__bzMemo=1;
 }catch(e){}})();
-/* v835-data END */
+/* v858 END */
 /* v769: the counter sync wrote fcnt/wcnt to publicProfiles and profileCounts every 5 s for every member who had claimed a username; the rules refused those writes, and each refusal tore down the client's write stream so real writes queued behind it. It stays off until a screen actually reads those counters. */
 /* v855: that park was set by hand here in v769 and never cleared, so fcnt/wcnt were never written and the
    profile showed a dash for Followers and Following on every load. It was waiting on the publicProfiles rule
@@ -581,7 +523,7 @@ xcol.innerHTML='<div class="fcL">Frame colour</div><div class="sw" data-k="f">'+
  rob.onclick=function(e){e.stopPropagation();xcol.setAttribute('data-m','');xcol.style.display=xcol.style.display==='none'?'block':'none';};
  xw.appendChild(cam);xw.appendChild(rob);var xh0=xw.parentNode;if(xh0&&xh0.id==='xHead'){xh0.insertBefore(xcol,xw.nextSibling);}else{xw.appendChild(xcol);}
 })();
-function paintHead(){var w=$('xW');if(!w)return;var ph=rd('femo-photo-v1','')||'';var col=rd('femo-robocol-v1','')||'';var r=w.querySelector('#xRob');if(!r){r=document.createElement('div');r.id='xRob';r.style.cssText='position:absolute;inset:0;display:none;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:#0e0e10';w.appendChild(r);}
+function paintHead(){var w=$('xW');if(!w)return;try{/* v829: a photo restored from the server landed unquoted, and rd() only reads JSON, so the circle stayed blank on a session with no local copy. Heal it here, once, before reading. */var _raw=localStorage.getItem('femo-photo-v1')||'';if(/^data:image\//.test(_raw)){localStorage.setItem('femo-photo-v1',JSON.stringify(_raw));}}catch(e){}var ph=rd('femo-photo-v1','')||'';var col=rd('femo-robocol-v1','')||'';var r=w.querySelector('#xRob');if(!r){r=document.createElement('div');r.id='xRob';r.style.cssText='position:absolute;inset:0;display:none;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:#0e0e10';w.appendChild(r);}
  var k=(ph?'p':'r')+col;if(r.__k!==k){if(ph){r.__k=k;w.classList.remove('robot');r.style.display='none';}else{if(!window.__bzRobotImg)return;r.__k=k;w.classList.add('robot');r.style.display='flex';var h=rd('femo-handle-v1','')||'?';r.innerHTML=window.__bzRobotImg(h,75,col);}}
  var fc=rd('femo-framecol-v1','')||'#eaf1ff';var pr2=w.querySelector('.pxR');if(!pr2){pr2=document.createElement('div');pr2.className='pxR';w.insertBefore(pr2,w.firstChild);}if(window.__bzPixRing)pr2.style.backgroundImage=window.__bzPixRing(fc);var em2=rd('femo-email-v1','')||'';var el2=$('xEmL');if(el2){if(em2){el2.style.display='block';el2.textContent=em2;el2.href='mailto:'+em2;}else{el2.style.display='none';el2.removeAttribute('href');}}var rb2=$('xRobB');if(rb2&&window.__bzRobotImg&&!rb2.__img){rb2.__img=1;rb2.innerHTML=window.__bzRobotImg('x',34,'');}[].forEach.call(xcol.querySelectorAll('button[data-c]'),function(b){b.classList.toggle('on',b.getAttribute('data-c')===fc);});var bk2=rd('femo-photo-bak-v1','')||'';[].forEach.call(xcol.querySelectorAll('button[data-r]'),function(b){b.classList.toggle('on',!ph&&b.getAttribute('data-r')===col);});var pb2=xcol.querySelector('button[data-ph]');if(pb2)pb2.style.display=(bk2&&!ph)?'block':'none';}
 window.__bzPaintHead=paintHead;
@@ -5108,7 +5050,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
     /* v807: the account's own copy of the projects list used to land in localStorage after the profile had
        already painted, so the profile showed an empty list until something else repainted it. Paint once
        when the account copy arrives. */
-    try{if(typeof paintProj==='function')paintProj();else if(window.__bzPaintProj)window.__bzPaintProj();}catch(e){}
+    try{if(typeof paintProj==='function')paintProj();else if(window.__bzPaintProj)window.__bzPaintProj();}catch(e){}try{/* v829: the pull repaired the photo but repainted nothing, so a fresh session kept an empty circle. */if(!blank(ls('femo-photo-v1'))){if(window.__bzShowPhoto)window.__bzShowPhoto();if(window.__bzPaintHead)window.__bzPaintHead();}}catch(e){}
     pulling=false;try{window.__bzAcctState.pulled++;window.__bzAcctState.keys=Object.keys(a).length;}catch(e){}
     if(pend){var q=pend;pend=null;setTimeout(function(){pull(q);},300);return;}
     /* v751: an empty acct map used to be re-read six times at 2.5 second gaps, which is 12 reads on every sign-in
