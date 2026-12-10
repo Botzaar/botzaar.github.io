@@ -4395,7 +4395,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#xBadgeSw,#bzPiSw'):null;if(t){e.preventDefault();e.stopPropagation();}},true);
  setInterval(function(){if(st.loaded){paint();}},1200);
  window.__bzPiDbg=st;
- var _tries=0;var _iv=setInterval(function(){_tries++;if(_tries>12){clearInterval(_iv);return;}if(st.loaded&&st.linked){clearInterval(_iv);return;}load();},3000);
+ var _tries=0;var _iv=setInterval(function(){_tries++;if(_tries>2){clearInterval(_iv);return;} /* v868: 2 retries, not 12. Each retry cost 2 reads. */if(st.loaded&&st.linked){clearInterval(_iv);return;}load();},3000);
  setTimeout(load,1200);
 }catch(e){}})();
 
@@ -6017,8 +6017,7 @@ function seed(){
   busy=false;
  }).catch(function(){busy=false;});
 }
-setTimeout(seed,2500);setTimeout(seed,6000);
-setInterval(function(){if(!document.hidden)seed();},5000);
+setTimeout(seed,2500);setTimeout(seed,6000); /* v868: two tries, not a poll. The 5s interval re-read publicProfiles/<uid> forever on any device without a stored handle. */
 }catch(e){}})();
 
 /* v747: a member with no username can always reach the picker from the profile. */
