@@ -138,6 +138,251 @@
  bz.__bzMemo=1;
 }catch(e){}})();
 /* v858 END */
+/* v836-agg BEGIN (v3): public collections from one aggregate document, and the member's own slice written back.
+   The office burned its Firestore read quota because every visitor's browser read the same public
+   collections again and again. The v833-pp block above already took publicProfiles/<uid> to RTDB.
+   This block takes the collections:
+
+     posts                  answered from the document's posts map when the document marks it complete,
+                            and only for an unfiltered query whose limit is inside the 50-entry window.
+     publicProfiles (list)  answered from the document's profile summaries, only when complete,
+                            because a partial copy must never make a member search show fewer people.
+                            The unfiltered list is answered here; the filtered search queries go to
+                            Firestore, because a short search result is worse than a read.
+     publicProjects (list)  answered from the document's projects map, only when complete, and only for
+                            an unfiltered query whose limit is inside the 40-entry window. A query filtered
+                            by uid (a member's own list, the account-delete sweep) reads Firestore.
+     handles, profileCounts NOT served from the document: those queries keep going to Firestore.
+
+   The document: publicProjects/_public, one getDoc per boot, always, so a boot costs exactly one read
+   for all of it. schema, rev, touchedAt and __complete come from the owner's compact pass. A flag that
+   is missing or not true means "not complete", and the query goes to Firestore.
+
+   Writing back: after the app's own write to posts/<id>, publicProjects/<id>, publicProfiles/<uid> or
+   handles/<h> succeeds, this block makes one updateDoc on the document: the member's own slice entry,
+   rev+1, touchedAt, and lastKey naming the key it added. The rules cannot see which key changed inside a
+   map, so lastKey is what lets the write through. When that slice is already at its cap the write also
+   carries dropKey and removes that one older entry. Fire and forget: it never blocks, and a refusal
+   never touches the app's write.
+
+   Two things a future reader will get wrong:
+     - A removal is deleteField(). Writing {'posts.seed0': null} sets the key to null, it does not remove
+       it, and the rules refuse it as a value edit. The post then silently falls back to Firestore.
+     - profiles (200) and handles (2,000) have no displacement. They are keyed per member, so displacing
+       someone's profile or handle makes no sense. If either fills, the compact pass has to prune, and
+       until it does that slice refuses new entries. The pass must set __complete false for a collection
+       it cannot hold in full, so the client answers from Firestore instead of showing a short list.
+
+   Meter, on window.__bzReads: .dAggHit (reads answered from the document), .dAggMiss (queries it could not
+   answer), .dAggStale (a boot served from a stored or old copy), .dAggErr (the document read failed),
+   .dAggWrite (writes made to the document), .dAggWErr (writes the document refused), .dAggCap (queries capped).
+
+   Undo: delete this block, or set window.__bzMemoOff=1 before ext.js loads. */
+(function(){try{
+ if(window.__bzMemoOff)return;
+ var bz=window.__bz;if(!bz||typeof bz.fb!=='function'||bz.__bzMemoAgg)return;
+ var orig=bz.fb,AGG=['publicProjects','_public'],DKEY='bz-agg-v1',MAXAGE=600000,QCAP=100;
+ var CAPK={posts:'posts',publicProjects:'projects',publicProfiles:'profiles'};
+ var D={ready:false,loaded:false,at:0,from:null,stale:false,data:null};
+ function meter(f,n){try{var R=window.__bzReads||(window.__bzReads={doc:0,docs:0,snap:0,snapDocs:0,calls:[]});
+  if(typeof R[f]!=='number')R[f]=0;R[f]=R[f]+(n||1);}catch(e){}}
+ function tick(s,k){try{var R=window.__bzReads;if(R&&R.calls&&R.calls.length<300)R.calls.push(s+' '+k);}catch(e){}}
+ function stamp(j){try{var t=j&&j.touchedAt;
+  if(t&&typeof t.toMillis==='function')return t.toMillis();
+  if(typeof t==='number')return t;
+  if(typeof t==='string')return Date.parse(t)||0;
+ }catch(e){}return 0;}
+ function keep(j){try{D.data=j;D.at=stamp(j);D.ready=true;
+  try{localStorage.setItem(DKEY,JSON.stringify(j));}catch(e){}}catch(e){}}
+ function loadDoc(P){ if(D.loaded)return; D.loaded=true;
+  var raw=null;try{raw=localStorage.getItem(DKEY);}catch(e){}
+  if(raw){try{D.data=JSON.parse(raw);D.at=stamp(D.data);D.from='store';D.ready=true;}catch(e){}}
+  try{
+   P.getDoc(P.doc(P.db,AGG[0],AGG[1])).then(function(sn){
+    if(!sn||typeof sn.exists!=='function'||!sn.exists())throw new Error('no aggregate');
+    var j=sn.data()||{};
+    if(j.schema!==1)throw new Error('schema '+j.schema);
+    D.from='doc';keep(j);
+    D.stale=!(D.at&&(Date.now()-D.at)<MAXAGE);
+    if(D.stale){meter('dAggStale');tick('dAggStale','doc');}
+   }).catch(function(){meter('dAggErr');
+    if(D.from==='store'){D.stale=true;meter('dAggStale');}
+   });
+  }catch(e){meter('dAggErr');}
+ }
+ function http(u){return typeof u==='string'&&u.length<=300&&/^https?:\/\/.+/.test(u);}
+ function ppMap(){var out={},p=(D.data&&D.data.profiles)||{};
+  for(var uid in p){var e=p[uid]||{};
+   out[uid]={uid:uid,handle:e.h||'',name:e.n||'',bio:e.b||'',photo:e.a||''};}
+  return out;}
+ function projMap(){var out={},p=(D.data&&D.data.projects)||{};
+  for(var id in p){var e=p[id]||{},o={uid:e.uid||'',handle:e.handle||'',title:e.title||'',note:e.note||'',ts:e.ts||0};
+   if(typeof e.created==='number')o.created=e.created;
+   if(typeof e.rc==='number')o.rc=e.rc;
+   if(http(e.link))o.link=e.link;
+   if(http(e.photo))o.photo=e.photo;      // a data URI in the document is dropped, not shown
+   out[id]=o;}
+  return out;}
+ function served(coll){
+  var c=D.data&&D.data.__complete;
+  if(!D.ready||!c)return null;
+  if(coll==='posts')return c.posts===true?((D.data&&D.data.posts)||{}):null;
+  if(coll==='publicProfiles')return c.profiles===true?ppMap():null;
+  if(coll==='publicProjects')return c.projects===true?projMap():null;
+  return null;}
+ function fieldOf(f){try{return (f&&f.field&&f.field.segments)?f.field.segments.join('.'):(f&&f.field)||'';}catch(e){return '';}}
+ function passes(doc,filters){
+  for(var i=0;i<filters.length;i++){
+   var f=filters[i],k=fieldOf(f),op=f&&f.op,v=f&&f.value,x=doc[k];
+   if(op==='=='&&!(x===v))return false;
+   if(op==='!='&&!(x!==v))return false;
+   if(op==='>'&&!(x>v))return false;
+   if(op==='>='&&!(x>=v))return false;
+   if(op==='<'&&!(x<v))return false;
+   if(op==='<='&&!(x<=v))return false;
+   if(op==='array-contains'){if(!Array.isArray(x)||x.indexOf(v)<0)return false;}
+   if(op!=='=='&&op!=='!='&&op!=='>'&&op!=='>='&&op!=='<'&&op!=='<='&&op!=='array-contains')return false;
+  }
+  return true;}
+ function evalQuery(q){
+  try{
+   var iq=q&&q._query;if(!iq||!iq.path||!iq.path.segments)return null;
+   var seg=iq.path.segments;if(seg.length!==1)return null;
+   // Only a query the document can answer in full: no filters, and a limit inside the slice cap.
+   // A filtered query wants rows the newest window may not hold (a member's own posts, their projects
+   // list, the account-delete sweep, the profile search), and a short list looks exactly like a
+   // correct one, so every filtered query reads Firestore instead.
+   var flt=iq.filters||[],lim=iq.limit,capc=CAP[CAPK[seg[0]]];
+   if(flt.length)return null;
+   if(typeof lim!=='number'||lim<=0||!(capc>0)||lim>capc)return null;
+   var rows=served(seg[0]);
+   if(!rows||typeof rows!=='object')return null;
+   var out=[],ids=Object.keys(rows),k;
+   for(k=0;k<ids.length;k++){var doc=rows[ids[k]];
+    if(doc&&typeof doc==='object'&&passes(doc,iq.filters||[]))out.push({id:ids[k],d:doc});}
+   var ob=(iq.explicitOrderBy||[])[0];
+   if(ob){var f=fieldOf(ob),dir=ob.dir==='desc'?-1:1;
+    out.sort(function(a,b){var x=a.d[f],y=b.d[f];
+     if(x===y)return 0;if(x===undefined||x===null)return 1;if(y===undefined||y===null)return -1;
+     return (x<y?-1:1)*dir;});}
+   if(typeof iq.limit==='number'&&out.length>iq.limit)out=out.slice(0,iq.limit);
+   var docs=out.map(function(o){return {id:o.id,exists:function(){return true;},
+    data:function(){return o.d;},get:function(f2){return f2?o.d[f2]:o.d;},
+    metadata:{fromCache:true,hasPendingWrites:false}};});
+   return {docs:docs,size:docs.length,empty:docs.length===0,
+    forEach:function(cb){for(var z=0;z<docs.length;z++)cb(docs[z]);}};
+  }catch(e){return null;}}
+ // ---- writing the member's own slice back into the document
+ var CAP={posts:50,projects:40,profiles:200,handles:2000};
+ function trim(s,n){return typeof s==='string'?s.slice(0,n):'';}
+ function entry(slice,key,p){
+  p=p||{};
+  if(slice==='posts'){var o={uid:p.uid||'',handle:trim(p.handle,40),kind:trim(p.kind,20),text:trim(p.text,2000),ts:typeof p.ts==='number'?p.ts:0};
+   if(http(p.photo))o.photo=p.photo; if(http(p.link))o.link=p.link; if(typeof p.rc==='number')o.rc=p.rc;
+   return o;}
+  if(slice==='projects'){var o2={uid:p.uid||'',handle:trim(p.handle,40),title:trim(p.title,80),note:trim(p.note,240),ts:typeof p.ts==='number'?p.ts:0};
+   if(typeof p.created==='number')o2.created=p.created; if(typeof p.rc==='number')o2.rc=p.rc;
+   if(http(p.link))o2.link=p.link; if(http(p.photo))o2.photo=p.photo;
+   return o2;}
+  if(slice==='profiles')return {n:trim(p.n,60),h:trim(p.h,40),b:trim(p.b,240),a:http(p.a)?p.a:''};
+  return typeof p==='string'?p:(p&&p.uid)||'';}
+ function sliceOf(path){
+  if(typeof path!=='string')return null;
+  var a=path.split('/');if(a.length!==2)return null;
+  if(a[0]==='posts')return {s:'posts',k:a[1]};
+  if(a[0]==='publicProjects'&&a[1]!=='_public')return {s:'projects',k:a[1]};
+  if(a[0]==='publicProfiles')return {s:'profiles',k:a[1]};
+  if(a[0]==='handles')return {s:'handles',k:a[1]};
+  return null;}
+ function oldest(slice,addTs){
+  var cur=(D.data&&D.data[slice])||{},best=null,bt=null;
+  for(var k in cur){var t=cur[k]&&cur[k].ts;
+   if(typeof t!=='number')continue;
+   if(bt===null||t<bt){bt=t;best=k;}}
+  if(best===null||typeof addTs!=='number'||!(addTs>bt))return null;
+  return best;}
+ // A write only becomes an entry when it carries the entry's own content. The app also writes counters
+ // to these same paths: publicProfiles/<uid> with {pc:n} or {fcnt,wcnt,cntTs}, posts/<id> with a likes
+ // array, a project with a bumped read count. Those would build an entry with empty fields, and an
+ // empty profile entry is a blank card in every member's search, which is the one failure nobody
+ // reports. So a write without the fields that identify the entry is left to Firestore.
+ function carries(slice,p){
+  if(slice==='handles')return typeof p==='string'&&p.length>0;
+  if(!p||typeof p!=='object')return false;
+  if(slice==='posts')return typeof p.text==='string'&&p.text.length>0;
+  if(slice==='projects')return typeof p.title==='string'&&p.title.length>0;
+  if(slice==='profiles')return (typeof p.n==='string'&&p.n.length>0)||(typeof p.h==='string'&&p.h.length>0);
+  return true;}
+ function writeBack(F,P,path,payload){
+  try{
+   var sl=sliceOf(path);if(!sl)return;
+   if(!F||typeof F.updateDoc!=='function'||!F.doc)return;
+   if(!carries(sl.s,payload))return;                  // a counter write, not an entry
+   if(!D.ready||!D.data)return;                       // no document yet: nothing to write into
+   // An edit sends only what changed (the app edits a post with {text, ts, edited}), so the entry is
+   // built from the copy already in the document and the payload on top. Without this the edit entry
+   // carries an empty uid and the rules refuse it, which is how an edited post keeps its old text.
+   var base=(D.data[sl.s]||{})[sl.k],src=payload;
+   if(base&&typeof base==='object'&&payload&&typeof payload==='object')src=Object.assign({},base,payload);
+   var upd={},e=entry(sl.s,sl.k,src);
+   upd[sl.s+'.'+sl.k]=e;
+   upd.rev=F.increment(1);upd.touchedAt=F.serverTimestamp();upd.lastKey=sl.k;
+   var cur=D.data[sl.s]||{},size=0,k2;
+   for(k2 in cur)size++;
+   var cap=CAP[sl.s];
+   if(cap&&size>=cap&&!cur[sl.k]){      // only a NEW key displaces: an edit of a key already here never drops another entry
+    var drop=oldest(sl.s,e&&e.ts);
+    if(drop){upd.dropKey=drop;upd[sl.s+'.'+drop]=F.deleteField();}
+   }
+   var ref=F.doc(P.db,AGG[0],AGG[1]);
+   F.updateDoc(ref,upd).then(function(){
+    meter('dAggWrite');tick('dAggWrite',sl.s);
+    try{var nd=D.data;nd[sl.s]=nd[sl.s]||{};nd[sl.s][sl.k]=e;
+     if(upd.dropKey)delete nd[sl.s][upd.dropKey];
+     nd.rev=(typeof nd.rev==='number'?nd.rev+1:1);
+     keep(nd);}catch(e2){}
+   }).catch(function(){meter('dAggWErr');tick('dAggWErr',sl.s);});
+  }catch(e){}
+ }
+ function patch(P,FB){try{
+  if(!P||P.__bzMemoAgg||typeof P.getDocs!=='function')return;
+  var F=FB&&FB.F;
+  var gds=P.getDocs;
+  P.getDocs=function(q){
+   try{
+    var lim=null;try{lim=(q&&q._query)?q._query.limit:null;}catch(e){}
+    var path='';try{var pp=q&&q._query&&q._query.path;
+     path=(pp&&pp.segments)?pp.segments.join('/'):String(pp||'');}catch(e){}
+    if(D.ready){var s=evalQuery(q);
+     if(s){meter('dAggHit');tick('dAggHit',path||'query');return Promise.resolve(s);}}
+    if(D.ready){meter('dAggMiss');tick('dAggMiss',path||'query');}
+    if(lim===null||lim===undefined){
+     meter('dAggCap');tick('dAggCap',path);
+     return gds.call(P,P.query(q,P.limit(QCAP)));}
+   }catch(e){}
+   return gds.apply(P,arguments);};
+  ['setDoc','updateDoc'].forEach(function(n){
+   var fn=P[n];if(typeof fn!=='function')return;
+   P[n]=function(ref,payload){
+    var out=fn.apply(P,arguments);
+    try{var p=ref&&ref.path;
+     if(typeof p==='string'&&(p.indexOf('posts/')===0||p.indexOf('publicProjects/')===0||p.indexOf('publicProfiles/')===0||p.indexOf('handles/')===0)){
+      var go=function(){writeBack(F,P,p,payload);};
+      if(out&&typeof out.then==='function')out.then(go,function(){});else go();
+     }}catch(e){}
+    return out;};});
+  P.__bzMemoAgg=1;
+  loadDoc(P);
+ }catch(e){}}
+ bz.fb=function(){
+  var r=orig.apply(bz,arguments);
+  try{
+   if(r&&typeof r.then==='function')return r.then(function(FB){patch(FB&&FB.F,FB);return FB;});
+   patch(r&&r.F,r);return r;
+  }catch(e){return r;}};
+ bz.__bzMemoAgg=1;
+}catch(e){}})();
+/* v836-agg END */
 /* v769: the counter sync wrote fcnt/wcnt to publicProfiles and profileCounts every 5 s for every member who had claimed a username; the rules refused those writes, and each refusal tore down the client's write stream so real writes queued behind it. It stays off until a screen actually reads those counters. */
 /* v855: that park was set by hand here in v769 and never cleared, so fcnt/wcnt were never written and the
    profile showed a dash for Followers and Following on every load. It was waiting on the publicProfiles rule
@@ -6095,3 +6340,109 @@ function tick(){frames++;try{var s=document.getElementById('xSet');var on=!!s&&g
  }}catch(e){}requestAnimationFrame(tick);}
 requestAnimationFrame(tick);
 }catch(e){}})();
+/* bz861-own BEGIN: the owner's one-time rebuild of publicProjects/_public.
+   Owner only, gated in code on the owner uid; the rules enforce the same thing on the write, so a
+   member who finds the button gets nothing. One run builds the document from Firestore. Running it
+   again rebuilds it, nothing is added twice. A flag in __complete is true only for a slice this run
+   filled in full: a read that failed, came back truncated at the page limit, or was capped is false,
+   and the client answers that collection from Firestore instead. */
+(function(){try{
+ var OWNER_UID='w4MIjWy7tubfZfU3sxnapdK1GSy1';
+ var CAP={posts:50,projects:40,profiles:200,timeline:100,handles:2000};
+ var busy=false;
+ function el(id){return document.getElementById(id);}
+ function who(){var u=null;try{u=(window.__bz&&window.__bz.user&&window.__bz.user())||null;}catch(e){}return u;}
+ function isOwner(){var u=who();return !!(u&&u.uid===OWNER_UID);}
+ function st(t,c){var d=el('bzAggSt');if(d){d.textContent=t;d.style.color=c||'#8fa0c8';}}
+ function http(s){return typeof s==='string'&&/^https?:\/\//i.test(s);}
+ function trim(s,n){return typeof s==='string'?s.slice(0,n):'';}
+ function idle(){busy=false;var go=el('bzAggGo');if(go){go.disabled=false;go.textContent='Rebuild the public aggregate';}}
+ function q(F,db,coll,ord,lim){
+  return new Promise(function(res){
+   try{
+    var parts=[F.collection(db,coll)];
+    if(ord&&F.orderBy)parts.push(F.orderBy(ord,'desc'));
+    parts.push(F.limit(lim));
+    F.getDocs(F.query.apply(null,parts)).then(function(s){
+     var a=[];s.forEach(function(d){a.push({id:d.id,d:d.data()||{}});});res(a);
+    },function(){res(null);});
+   }catch(e){res(null);}
+  });
+ }
+ function postEntry(p){var o={uid:String(p.uid||''),handle:trim(p.handle,40),kind:trim(p.kind,20),text:trim(p.text,2000),ts:typeof p.ts==='number'?p.ts:0};
+  if(http(p.photo))o.photo=p.photo;if(http(p.link))o.link=p.link;if(typeof p.rc==='number')o.rc=p.rc;return o;}
+ function projEntry(p){var o={uid:String(p.uid||''),handle:trim(p.handle,40),title:trim(p.title,80),note:trim(p.note,240),ts:typeof p.ts==='number'?p.ts:0};
+  if(typeof p.created==='number')o.created=p.created;if(typeof p.rc==='number')o.rc=p.rc;
+  if(http(p.link))o.link=p.link;if(http(p.photo))o.photo=p.photo;return o;}
+ function profEntry(p){return {n:trim(p.name,60),h:trim(p.handle,40),b:trim(p.bio,240),a:http(p.photo)?p.photo:''};}
+ function run(){
+  if(busy||!isOwner())return;
+  if(!who()){st('Sign in first.','#ff9a9a');return;}
+  busy=true;var go=el('bzAggGo');if(go){go.disabled=true;go.textContent='Rebuilding...';}
+  st('Reading the collections...','#c7d2ee');
+  window.__bz.fb().then(function(X){
+   var F=X.F,db=X.db;
+   var out={schema:1,lastKey:'',__complete:{posts:false,projects:false,profiles:false,timeline:false,handles:false},profileCounts:{},posts:{},projects:{},profiles:{},timeline:{},handles:{}};
+   q(F,db,'publicProjects','ts',CAP.projects+1).then(function(rows){
+    if(rows){var n=0,k;for(k=0;k<rows.length;k++){var r=rows[k];if(r.id==='_public')continue;n++;if(n<=CAP.projects)out.projects[r.id]=projEntry(r.d);}
+     out.__complete.projects=(n<=CAP.projects);st('Projects: '+Math.min(n,CAP.projects)+(out.__complete.projects?'':' (capped)'),'#c7d2ee');}
+    else st('Projects: read failed, flag stays false','#ff9a9a');
+    return q(F,db,'posts','ts',CAP.timeline+1);
+   }).then(function(rows){
+    if(rows){var n=0,k;for(k=0;k<rows.length;k++){var r=rows[k];n++;if(n<=CAP.posts)out.posts[r.id]=postEntry(r.d);if(n<=CAP.timeline)out.timeline[r.id]={uid:String(r.d.uid||''),ts:typeof r.d.ts==='number'?r.d.ts:0};}
+     out.__complete.posts=(n<=CAP.posts);out.__complete.timeline=(n<=CAP.timeline);
+     st('Posts: '+Math.min(n,CAP.posts)+', timeline: '+Math.min(n,CAP.timeline),'#c7d2ee');}
+    else st('Posts: read failed, flag stays false','#ff9a9a');
+    return q(F,db,'publicProfiles','ts',CAP.profiles+1);
+   }).then(function(rows){
+    if(rows){var k;for(k=0;k<rows.length&&k<CAP.profiles;k++){var r=rows[k];out.profiles[r.id]=profEntry(r.d);}
+     out.__complete.profiles=(rows.length<=CAP.profiles);st('Profiles: '+Math.min(rows.length,CAP.profiles)+(out.__complete.profiles?'':' (capped)'),'#c7d2ee');}
+    else st('Profiles: read failed, flag stays false','#ff9a9a');
+    return q(F,db,'handles',null,CAP.handles+1);
+   }).then(function(rows){
+    if(rows){var k;for(k=0;k<rows.length&&k<CAP.handles;k++){var r=rows[k];var uid=r.d&&r.d.uid;if(typeof uid==='string'&&uid)out.handles[r.id]=uid;}
+     out.__complete.handles=(rows.length<=CAP.handles);st('Handles: '+Math.min(rows.length,CAP.handles)+(out.__complete.handles?'':' (capped)'),'#c7d2ee');}
+    else st('Handles: read failed, flag stays false','#ff9a9a');
+    return q(F,db,'profileCounts',null,2001);
+   }).then(function(rows){
+    if(rows){var k;for(k=0;k<rows.length&&k<2000;k++){out.profileCounts[rows[k].id]=rows[k].d;}}
+    return F.getDoc(F.doc(db,'publicProjects','_public')).then(function(s){
+     try{return (s&&s.exists()&&s.data()&&typeof s.data().rev==='number')?s.data().rev:null;}catch(e){return null;}
+    },function(){return null;});
+   }).then(function(prev){
+    out.rev=(typeof prev==='number'?prev+1:0);
+    out.touchedAt=F.serverTimestamp();
+    st('Writing the document...','#c7d2ee');
+    return F.setDoc(F.doc(db,'publicProjects','_public'),out);
+   }).then(function(){
+    var c=out.__complete,p=[];
+    ['posts','projects','profiles','timeline','handles'].forEach(function(k){p.push(k+' '+(c[k]?'complete':'not complete'));});
+    st('Done. '+p.join(', ')+'.','#7ee2a8');
+    idle();
+   },function(e){
+    st('Not written: '+((e&&e.code)||'error')+'. Nothing was changed.','#ff9a9a');
+    idle();
+   });
+  }).catch(function(){st('Could not reach the server. Nothing was changed.','#ff9a9a');idle();});
+ }
+ function mount(){
+  try{
+   if(!isOwner())return;
+   var host=el('xSet');if(!host)return;
+   if(el('bzAggCard'))return;
+   var sec=document.createElement('div');sec.className='sec';sec.id='bzAggCard';
+   var h3=document.createElement('h3');h3.textContent='PUBLIC AGGREGATE';
+   var note=document.createElement('div');
+   note.style.cssText='font-size:12px;color:#c9d3ee;line-height:1.5';
+   note.textContent='Builds the one document every member reads instead of the public collections: posts, projects, profiles, timeline and handles. One run. Safe to run again, it rebuilds rather than adding. A collection that could not be read in full is marked not complete and the site reads it from Firestore as before.';
+   var b=document.createElement('button');b.type='button';b.id='bzAggGo';b.textContent='Rebuild the public aggregate';
+   b.style.cssText='width:100%;margin-top:10px;padding:13px;border-radius:12px;border:1px solid #2b3560;background:#121828;color:#dfe6f6;font:inherit;font-size:14px;font-weight:800';
+   b.onclick=run;
+   var d2=document.createElement('div');d2.id='bzAggSt';d2.style.cssText='font-size:12px;color:#8fa0c8;margin-top:8px;min-height:16px;line-height:1.5';
+   sec.appendChild(h3);sec.appendChild(note);sec.appendChild(b);sec.appendChild(d2);host.appendChild(sec);
+  }catch(e){}
+ }
+ setInterval(function(){try{if(!document.hidden)mount();}catch(e){}},1500);
+ setTimeout(mount,1500);
+}catch(e){}})();
+/* bz861-own END */
