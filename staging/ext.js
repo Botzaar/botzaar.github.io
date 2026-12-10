@@ -886,7 +886,7 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
   window.__bzRec=x;
   var ch=false;
   try{
-   if(x.photo&&String(x.photo).indexOf('data:image/')===0&&!localStorage.getItem('femo-photo-v1')){localStorage.setItem('femo-photo-v1',String(x.photo));ch=true;}
+   if(x.photo&&String(x.photo).indexOf('data:image/')===0&&!localStorage.getItem('femo-photo-v1')){localStorage.setItem('femo-photo-v1',JSON.stringify(String(x.photo)));ch=true;}
    if(x.robotColour&&/^#[0-9A-Fa-f]{6}$/.test(String(x.robotColour))&&!localStorage.getItem('femo-robocol-v1')){localStorage.setItem('femo-robocol-v1',String(x.robotColour));ch=true;}
    var pf={};try{pf=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{};}catch(e){}
    if(x.name&&!String(pf.name||'').trim()){pf.name=String(x.name).slice(0,20);localStorage.setItem('femo-profile-v1',JSON.stringify(pf));ch=true;}
@@ -5282,7 +5282,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
     try{window.__bzAcctState.hadProj=!!a['femo-projects-v1'];}catch(e){}
     return F.getDoc(F.doc(FB.db,'publicProfiles',u)).then(function(pd){
      var p2=(pd&&pd.exists&&pd.exists())?pd.data():null;
-     if(p2&&p2.photo&&blank(ls('femo-photo-v1')))lset('femo-photo-v1',String(p2.photo));
+     if(p2&&p2.photo&&blank(ls('femo-photo-v1')))lset('femo-photo-v1',JSON.stringify(String(p2.photo)));
      if(p2&&p2.robotColour&&blank(ls('femo-robocol-v1')))lset('femo-robocol-v1',String(p2.robotColour));
      return a;
     }).catch(function(e){try{if(window.__bzReadFail)window.__bzReadFail(e);}catch(x){}return a;});
