@@ -411,6 +411,8 @@ th{font-size:10px;letter-spacing:.06em}
   var LIVE={on:false,seen:{},marked:false};
   /* v624: the list and the counters subscribe to the data instead of waiting for a Reload tap. */
   function liveStart(){
+    /* quota: whole-collection listeners on users, publicProfiles and subs stay off unless the owner turns them on. */
+    if(!window.__bzAdminLive)return;
     if(LIVE.on)return;LIVE.on=true;
     try{
       db.collection('publicProfiles').onSnapshot(function(sn){
@@ -1004,7 +1006,7 @@ th{font-size:10px;letter-spacing:.06em}
   try{syncDir();$('sortnote').textContent=sortNote();}catch(e){}
   setInterval(function(){try{if(state.users.length&&document.visibilityState!=='hidden')tickDots();}catch(e){}},15000);
   setInterval(function(){try{if(document.visibilityState!=='hidden'&&SELF)stampSelf(SELF);}catch(e){}},60000);
-  setInterval(function(){try{if(state.users.length&&document.visibilityState!=='hidden')refreshUsers();}catch(e){}},60000);
+  /* quota: the whole /users collection is no longer re-read every minute. Reload does it once, on demand. */
   if(auth){
     var startGate=function(){auth.onAuthStateChanged(gate)};
     if(persistReady&&persistReady.then)persistReady.then(startGate,startGate);else startGate();
