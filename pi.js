@@ -19,6 +19,7 @@ var HQPAY=true;
 var TRIAL_MS=TRIAL_DAYS*24*60*60*1000;
 var TD=TRIAL_DAYS+' day'+(TRIAL_DAYS===1?'':'s');
 var T={end:0,used:false,known:false};
+var SETTLED=false;/* v872: once the card has settled in this page load, a later status retry must not un-settle it. */
 var PAID=0,TT=0;
 var LINKED=false;
 /* v579: nothing that depends on the account paints until the account is known. FBU is the Firebase
@@ -26,7 +27,7 @@ var LINKED=false;
    FORCE ends the wait after 10 seconds so a stuck read can never leave the loader up. */
 var FBU=(function(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0)return null;}}catch(e){return null;}return false;})();
 var FORCE=false;setTimeout(function(){FORCE=true;try{paint();}catch(e){}},10000);
-function resolved(){if(FORCE)return true;if(!T.known)return false;if(!PI)return true;return !!S.authDone&&(!S.token||!!S.statusDone);}
+function resolved(){if(FORCE)return true;if(SETTLED)return true;if(!T.known)return false;if(!PI)return true;return !!S.authDone&&(!S.token||!!S.statusDone);}
 var $=function(i){return document.getElementById(i);};
 /* v589: the card speaks the UI language. */
 function tr(s){try{var lg=(document.documentElement.getAttribute('lang')||'en').slice(0,2);var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[lg];if(d&&d[s])return d[s];}catch(e){}return s;}
@@ -200,7 +201,7 @@ return call('/status','GET').then(function(j){S.active=!!(j&&j.active&&j.expires
 touch the plan record on the device because a check failed. */
 S.statusKnown=false;S.statusDone=true;S.unreach=(e&&e.message!=='no-backend');if(!S.unreach)S.msg='Could not check your subscription. Try again.';else S.msg='';paint();});
 }
-function retryStatus(){S.unreach=false;S.statusDone=false;S.msg='';paint();try{refresh();}catch(e){}
+function retryStatus(){S.unreach=false;if(!SETTLED)S.statusDone=false;S.msg='';paint();try{refresh();}catch(e){}
 
 }
 
@@ -262,7 +263,7 @@ tag();
 /* In Pi Browser an unsubscribed member is locked out as before. Everywhere else only a trial that has
    ended locks the office, so a paying member reading in Safari is never shut out on an unverifiable state. */
 var paid=trialOn()||PAID>Date.now();
-var res=resolved(),out=(FBU===false);
+var res=resolved(),out=(FBU===false);if(res)SETTLED=true;
 var lock=(HQPAY||!PI)?false:(res&&!out&&!(S.active||paid));
 document.body.classList.toggle('pi-lock',lock);
 /* v584: the office itself stays shut until the member has paid, and the subscribe card on HQ is the

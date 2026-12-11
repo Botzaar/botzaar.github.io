@@ -546,7 +546,7 @@ function hydrateProj(){
  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
  window.__bz.fb().then(function(FB){var F=FB.F;
   return F.getDocs(F.query(F.collection(FB.db,'publicProjects'),F.where('uid','==',u.uid),F.limit(50))).then(function(s){
-   var a=[];s.forEach(function(d){var x=d.data()||{};a.push({id:d.id,name:x.title||'',link:x.link||'',desc:x.note||'',ts:x.ts||x.created||0,photo:x.photo||'',rc:x.rc||'',uid:x.uid||u.uid,handle:x.handle||''});});
+   var a=[];s.forEach(function(d){var x=d.data()||{},id=String(d.id||'');if(u.uid&&id.indexOf(u.uid+'_')===0)id=id.slice(u.uid.length+1);a.push({id:id,name:x.title||'',link:x.link||'',desc:x.note||'',ts:x.ts||x.created||0,photo:x.photo||'',rc:x.rc||'',uid:x.uid||u.uid,handle:x.handle||'',pub:true});});
    try{window.__bzProjOk=1;window.__bzProjFail=0;}catch(e){}
    if(!a.length){try{if(typeof paintProj==='function')paintProj();}catch(e){}return;}
    a.sort(function(p,q){return (q.ts||0)-(p.ts||0);});
@@ -6103,6 +6103,7 @@ window.__bzHist=function(rows){try{
   if(!id||window.__bzHistSeen[id])continue;
   window.__bzHistSeen[id]=1;
   if(!(x.done||x.state==='waiting'))continue;
+  if(x.done&&window.__bzAutoPub){try{window.__bzAutoPub(x);}catch(e){}}
   hist[id]={b:String(x.bot||'').slice(0,40),t:String(x.task||'').slice(0,140),s:String(x.state||''),d:x.done?1:0,ts:(window.bzAnyTs?window.bzAnyTs(x.ts):(+x.ts||0))};
   if(++n>=60)break;
  }
@@ -6112,6 +6113,36 @@ window.__bzHist=function(rows){try{
  }).then(function(){window.__bzHistErr='';})
  .catch(function(er){window.__bzHistErr=String(er&&(er.code||er.message)||'err');});
 }catch(e){}};
+/* v873: a finished project publishes itself to the member's profile. Femo, Dec 9: the work is done,
+   so he should not have to open the project and tap Make public. The row is added to this phone's
+   project list with pub:1, which is also what keeps sync() from pruning it: sync publishes what the
+   local list marks public and deletes anything else it once wrote. Ids are derived from the event so
+   the same finished row arriving twice cannot make two projects. */
+window.__bzAutoPub=function(x){try{
+ var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
+ if(!u||!u.uid)return;
+ var LS=null;try{LS=window.localStorage;}catch(e){return;}
+ function g(k){try{var v=JSON.parse(LS.getItem(k));return v==null?'':v;}catch(e){return '';}}
+ if(String(g('femo-hidden-v1'))==='1')return;
+ if(String(g('femo-handle-st-v1'))!=='claimed'||!String(g('femo-handle-v1')))return;
+ var bot=String((x&&(x.bot||x.who))||'').trim().toLowerCase();
+ if(!bot||bot==='setup')return;
+ var t=String((x&&(x.task||x.title))||'').trim().replace(/\s+/g,' ');
+ if(!t)return;
+ t=t.slice(0,40);
+ var id='a'+hx(bot+'|'+t);
+ var L=[];try{L=JSON.parse(LS.getItem('femo-projects-v1')||'[]');}catch(e){L=[];}
+ if(!Array.isArray(L))L=[];
+ for(var i=0;i<L.length;i++){if(L[i]&&L[i].id===id)return;}
+ var na=0;for(var j=0;j<L.length;j++){if(L[j]&&L[j].auto)na++;}
+ if(na>=24)return;
+ var lk=String((x&&x.link)||'');if(!/^https?:\/\/[^\s]+$/i.test(lk)||lk.length>200)lk='';
+ var ds=String((x&&(x.detail||x.note))||'').trim().slice(0,120);
+ L.push({id:id,name:t,desc:ds,link:lk,rc:'',photo:'',ts:(+x.ts||Date.now()),pub:true,auto:1});
+ try{LS.setItem('femo-projects-v1',JSON.stringify(L));}catch(e){return;}
+ if(window.__bzPubSync){try{window.__bzPubSync();}catch(e){}}
+}catch(e){}};
+function hx(s){var h=5381,i;for(i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0;}h=h>>>0;return h.toString(36);}
 window.__bzHistLoad=function(cb){try{
  var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
  if(!u||!u.uid||!window.__bz||!window.__bz.fb){if(cb)cb([],'no user');return;}
