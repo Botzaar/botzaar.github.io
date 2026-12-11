@@ -474,6 +474,18 @@ th{font-size:10px;letter-spacing:.06em}
   
       profs.sort(function(a,b){ return (b.__actT||0)-(a.__actT||0); });
       state.users=profs;
+      /* v871 option (b): a Pi member who has not picked a username yet has no public profile, so this page
+         dropped them. Add a row for every member record carrying a piUid with no profile, so the list is
+         every profile plus every Pi-only member. Those rows are Pi-only and never count as verified Pi. */
+      try{
+        var _seen={};state.users.forEach(function(u){_seen[u.__id]=1;});
+        var _extra=[];
+        Object.keys(state.meta||{}).forEach(function(uid){
+          var m=state.meta[uid]||{};
+          if(!_seen[uid]&&String(m.piUid||''))_extra.push({__id:uid,piUid:String(m.piUid||''),piUser:String(m.piUser||''),email:String(m.email||''),__piOnly:true});
+        });
+        if(_extra.length)state.users=state.users.concat(_extra);
+      }catch(e){}
       syncDir();$('sortnote').textContent=sortNote();
       renderRows();
     liveStart();

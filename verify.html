@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Botzaar - verify your ownership</title>
+<meta name="theme-color" content="#000000">
+<style>
+:root{--bg:#0b0e17;--card:#131a2c;--edge:#232c44;--ink:#e8ecf4;--dim:#8fa0c8;--acc:#5fd0c4;--bad:#ff9c9c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{padding:26px 18px 40px;max-width:520px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.robot{width:44px;height:auto;image-rendering:pixelated}
+.word{height:20px;width:auto}
+h1{font-size:18px;margin:6px 0 6px}
+p.lead{color:var(--dim);font-size:13px;line-height:1.5;margin:0 0 18px}
+label{display:block;font-size:12px;color:var(--dim);margin:14px 0 6px}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--edge);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em}
+button{margin-top:18px;width:100%;padding:14px;border-radius:12px;border:0;background:var(--acc);color:#000;font-weight:700;font-size:15px}
+button:disabled{opacity:.6}
+#out{margin-top:16px;font-size:13px;line-height:1.5;min-height:44px}
+.ok{color:var(--acc)} .no{color:var(--bad)} .dim{color:var(--dim)}
+.step{background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--dim);line-height:1.5;margin-bottom:8px}
+.step b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="top">
+  <img class="robot" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==">
+  <svg class="word" viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR"><defs><g id="bzLG"><g fill="#fff"><path transform="translate(0 1030) scale(1 -1)" d="M125 0V625H625V500H750V125H625V0ZM375 375H495V500H375ZM375 125H495V250H375Z"/><path transform="translate(935 1030) scale(1 -1)" d="M250 0V125H125V500H250V625H625V500H750V125H625V0ZM375 130H500V495H375Z"/><path transform="translate(1870 1030) scale(1 -1)" d="M250 0V500H125V625H625V500H500V0Z"/></g><g fill="#5fd0c4"><path transform="translate(2680 1030) scale(1 -1)" d="M125 0V250H250V375H375V500H125V625H625V375H500V250H375V125H625V0Z"/><path transform="translate(3490 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(4425 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(5360 1030) scale(1 -1)" d="M125 0V625H625V500H750V375H625V125H750V0H500V125H375V0ZM375 375H500V500H375Z"/></g></g><</defs><use href="#bzLG"/></svg>
+</div>
+
+<h1>Verify your ownership</h1>
+<p class="lead">Paste the code you were given, put it where you can be found, then press Verify. Nothing is stored.</p>
+
+<div class="step"><b>1.</b> Copy your code.</div>
+<div class="step"><b>2.</b> Put it in one place: a public GitHub file or gist, your site, or your channel bio.</div>
+<div class="step"><b>3.</b> Choose that place below and press Verify.</div>
+
+<label for="code">Your code</label>
+<input id="code" class="code" placeholder="BZ-XXXX-XXXX" autocomplete="off" spellcheck="false">
+
+<label for="where">Where you put it</label>
+<select id="where">
+  <option value="gist">GitHub gist</option>
+  <option value="repo">File in a public GitHub repo</option>
+  <option value="site">A page on my own site</option>
+  <option value="channel">My channel bio</option>
+</select>
+
+<label for="target" id="targetLabel">Gist id or link</label>
+<input id="target" placeholder="e.g. 4f1c9a2e7b3d5c6a8e0f1b2c3d4e5f60" autocomplete="off" spellcheck="false">
+
+<button id="go">Verify</button>
+<div id="out"></div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var out=$('out');
+  function say(cls,msg){out.className=cls;out.textContent=msg;}
+  function normCode(s){return String(s||'').trim().toUpperCase().replace(/\s+/g,'');}
+  function normTarget(v){
+    var t=String(v||'').trim();
+    if(/gist\.github\.com\/(?:[^\/]+\/)?([0-9a-f]+)/i.test(t))return t.match(/gist\.github\.com\/(?:[^\/]+\/)?([0-9a-f]+)/i)[1];
+    return t.replace(/\/$/,'');
+  }
+  function checkGist(id,code){
+    return fetch('https://api.github.com/gists/'+encodeURIComponent(id),{headers:{Accept:'application/vnd.github+json'}})
+      .then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})})
+      .then(function(x){
+        if(x.s!==200)throw new Error('GitHub answered '+x.s+(x.j&&x.j.message?': '+x.j.message:''));
+        var files=x.j.files||{},hit=false,where='';
+        Object.keys(files).forEach(function(k){
+          var c=(files[k].content||'');
+          if(c.toUpperCase().indexOf(code)>=0){hit=true;where=k;}
+        });
+        return {hit:hit,where:where};
+      });
+  }
+  function checkRepo(path,code){
+    var p=path.replace(/^https?:\/\/github\.com\//i,'').replace(/^\/+/,'');
+    var m=p.match(/^([^\/]+)\/([^\/]+)(?:\/(?:blob\/[^\/]+\/)?(.+))?$/);
+    if(!m)throw new Error('Give it as owner/repo/path/to/file');
+    var url='https://api.github.com/repos/'+m[1]+'/'+m[2]+'/contents/'+(m[3]||'');
+    return fetch(url,{headers:{Accept:'application/vnd.github+json'}})
+      .then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})})
+      .then(function(x){
+        if(x.s!==200)throw new Error('GitHub answered '+x.s+(x.j&&x.j.message?': '+x.j.message:''));
+        var list=Array.isArray(x.j)?x.j:[x.j];
+        var texts=list.filter(function(f){return f&&f.type==='file'&&f.content}).map(function(f){
+          try{return atob(f.content.replace(/\n/g,''))}catch(e){return ''}
+        });
+        if(!texts.length)throw new Error('No readable file content at that path');
+        var hit=texts.some(function(t){return t.toUpperCase().indexOf(code)>=0});
+        return {hit:hit,where:list.map(function(f){return f.name}).join(', ')};
+      });
+  }
+  function checkSite(url,code){
+    return fetch(url,{mode:'cors'}).then(function(r){
+      if(!r.ok)throw new Error('That page answered '+r.status);
+      return r.text();
+    }).then(function(t){
+      return {hit:t.toUpperCase().indexOf(code)>=0,where:url};
+    });
+  }
+  var LABEL={gist:'Gist id or link',repo:'owner/repo/path/to/file',site:'Full page address (https://…)',channel:'Channel handle'};
+  $('where').onchange=function(){
+    $('targetLabel').textContent=LABEL[$('where').value]||'Where to look';
+    $('target').placeholder = $('where').value==='repo'?'e.g. femo/my-site/verify.txt':
+      ($('where').value==='site'?'e.g. https://femo.dev/verify.txt':'');
+  };
+  $('go').onclick=function(){
+    var code=normCode($('code').value), where=$('where').value, target=normTarget($('target').value);
+    if(!code){say('no','Put your code in first.');return;}
+    if(!target){say('no','Tell me where the code is.');return;}
+    if(where==='channel'){say('dim','A channel bio cannot be read from the browser: it needs a server that fetches the channel page. Nothing was checked.');return;}
+    if(where==='site'){
+      say('dim','Checking…');
+      checkSite(target,code).then(function(r){
+        if(r.hit)say('ok','Found it on that page. Ownership confirmed.');
+        else say('no','The page loaded but the code is not on it.');
+      }).catch(function(e){
+        say('no','The page could not be read from the browser ('+(e&&e.message?e.message:'blocked')+'). A site that does not allow cross-site reads needs the server check. Nothing was confirmed.');
+      });
+      return;
+    }
+    $('go').disabled=true;say('dim','Checking…');
+    var p = where==='gist' ? checkGist(target,code) : checkRepo(target,code);
+    p.then(function(r){
+      $('go').disabled=false;
+      if(r.hit)say('ok','Found it'+(r.where?' in '+r.where:'')+'. Ownership confirmed.');
+      else say('no','The place was read and the code is not in it.');
+    }).catch(function(e){
+      $('go').disabled=false;
+      say('no','Could not check: '+(e&&e.message?e.message:'unknown error'));
+    });
+  };
+})();
+</script>
+</body>
+</html>
