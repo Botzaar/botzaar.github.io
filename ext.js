@@ -1555,13 +1555,14 @@ var pn=document.createElement('button');pn.type='button';pn.id='xPn';pn.textCont
 if(gCons)s2.insertBefore(pn,gCons.nextSibling);
 function pnState(){if(consentOk()&&gChk)gChk.checked=true;var ok=!!(gChk&&gChk.checked)||!!consentOk();pn.disabled=!ok;pn.style.opacity=ok?'1':'.45';pn.style.background=ok?'#5fd0c4':'#1b2238';pn.style.color=ok?'#111':'#6f7da3';}
 function consentOk(){try{return gCons&&gCons.style.display==='none'&&!(gChk&&gChk.checked);}catch(e){return false;}}
-pn.onclick=function(){pnState();if(pn.disabled)return;permDone=true;try{localStorage.setItem(PERM,'1');}catch(x){}mode();window.scrollTo(0,0);};
+pn.onclick=function(){pnState();if(pn.disabled)return;permDone=true;try{localStorage.setItem(PERM,'1');}catch(x){}if(window.__bzOnbMove)window.__bzOnbMove(4);if(window.__bzOnbHold)window.__bzOnbHold();if(window.__bzGateRender)window.__bzGateRender();mode();window.scrollTo(0,0);};
 if(gChk)gChk.addEventListener('change',pnState);
 var ch=document.createElement('div');ch.id='xCh';ch.innerHTML='<a href="#">Change assistant</a>';s2.insertBefore(ch,bx.nextSibling);
 ch.firstChild.onclick=function(e){
  e.preventDefault();
  choosing=true;chosen=false;permDone=false;
- try{localStorage.removeItem(CHK);localStorage.removeItem(PERM);}catch(x){}
+ try{localStorage.removeItem(CHK);localStorage.removeItem(PERM);localStorage.removeItem('femo-step4-v1');}catch(x){}
+ if(window.__bzOnbMove)window.__bzOnbMove(2);
  /* put the gate back on the step it came from, so the choice page can actually show */
  try{
   var _s2=document.getElementById('gS2');
@@ -1571,7 +1572,7 @@ ch.firstChild.onclick=function(e){
  }catch(x){}
  tick();window.scrollTo(0,0);
 };
-$('xAx').onclick=function(){if(cur.off)return;chosen=true;choosing=false;/* v622: step 3 always comes after step 2. A consent flag stored from an earlier session must not skip it. */permDone=false;try{localStorage.removeItem(PERM);}catch(x){}try{localStorage.setItem(CHK,'1');}catch(x){}tick();var g=document.getElementById('gate');window.scrollTo(0,0);try{s2.scrollIntoView();}catch(x){}};
+$('xAx').onclick=function(){if(cur.off)return;chosen=true;choosing=false;/* v622: step 3 always comes after step 2. A consent flag stored from an earlier session must not skip it. */permDone=false;try{localStorage.removeItem(PERM);}catch(x){}try{localStorage.setItem(CHK,'1');}catch(x){}if(window.__bzOnbMove)window.__bzOnbMove(3);if(window.__bzOnbHold)window.__bzOnbHold();tick();var g=document.getElementById('gate');window.scrollTo(0,0);try{s2.scrollIntoView();}catch(x){}};
 var base='',orig=new WeakMap();
 function xf(t){if(cur.id==='instinct')return t;
  t=t.replace(/1\. Connect securely\. Create a secure link[^\n]*/,'1. Handle my key safely. First tell me plainly whether you can send web requests with a JSON body from this chat or setup. If you cannot, say so now and stop, and do not say it is on. If you can, tell me where I should enter my Botzaar API key safely (a secure form, or a secrets or environment setting). Please do not ask me to paste the key in this chat. The website is https://botzaar.github.io/.');
@@ -1588,15 +1589,18 @@ function bzGenName(){try{var e=document.getElementById('gGen');var t=e&&e.textCo
 try{window.__bzGenName=bzGenName;}catch(x){}
 try{if(gSt2){var _ihd=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(gSt2,'innerHTML',{configurable:true,get:function(){return _ihd.get.call(this);},set:function(v){_ihd.set.call(this,v);try{lab();}catch(e){}}});}}catch(e){}
 function lab(){if(!gSt2)return;var h=gSt2.innerHTML;
+ if(window.__bzGateHold&&window.__bzOnbStep===4&&window.__bzTok){var t='<b style="color:#fff">Step 4 of 6.</b> Your key is ready. Press Next to copy it.';if(h!==t)gSt2.innerHTML=t;return;}
+ if(window.__bzGateHold&&window.__bzOnbStep===5&&window.__bzTok){var t='<b style="color:#fff">Step 5 of 6.</b> Copy your key and enter it in the secure link from Instinct, then press Next.';if(h!==t)gSt2.innerHTML=t;return;}
+
  if(!window.__bzTok&&s2.style.display!=='none'){/* v850: the number is the flow's own step, not a guess from
    which button happens to be visible, and the sentence names the button that is on the screen. */
 var _stp=String(window.__bzOnbStep||'4');if(_stp!=='4'&&_stp!=='5')_stp='4';var _bn=bzGenName();
 var _msg=cur.mcp?(T('Press ')+_bn+T('. The MCP link for')+' '+cur.n+' '+T('appears here next, ready to copy.')):(T('Press ')+_bn+T(' to make your key, then copy the message and send it to your Instinct.'));var _t='<b style="color:#fff">Step '+_stp+' of 6.</b> '+_msg;if(gSt2.innerHTML!==_t)gSt2.innerHTML=_t;return;}
  var n=h.replace('Then press Enter my office, or wait: the office opens by itself on the first event. Do not press the Replace button unless you want a new key: it stops the old one.',T('Then press Next.')).replace('Step 2 of 3','Step 4 of 6').replace('Step 3 of 3','Step 5 of 6').replace('Tick the box, copy this message','Copy this message').replace('press Enter my office','press Next');if(n!==h)gSt2.innerHTML=n;}
-function fixGo(){var gGo=$('gGo'),gG=$('gGen');if(!gGo||!gG)return;var on=s2.style.display!=='none'&&gG.style.display!=='none';var nx5=$('xNx5');
+function fixGo(){var gGo=$('gGo'),gG=$('gGen');if(!gGo||!gG)return;var managed=window.__bzGateHold,n=window.__bzOnbStep;var on=s2.style.display!=='none'&&(managed?(n===4||n===5)&&!!window.__bzTok:gG.style.display!=='none');var nx5=$('xNx5');
  if(!on){if(nx5)nx5.style.display='none';return;}
  gGo.style.display='none';
- if(!nx5){nx5=document.createElement('button');nx5.type='button';nx5.id='xNx5';nx5.textContent='Next';nx5.style.cssText='width:100%;margin-top:8px;padding:13px;border-radius:12px;border:0;background:#3ddc84;color:#111;font:inherit;font-size:14px;font-weight:bold';nx5.onclick=function(){try{localStorage.setItem('femo-step4-v1','1');}catch(e){}try{if(window.__bzShow6)window.__bzShow6();}catch(e){}try{gGo.click();}catch(e){}};gGo.parentNode.appendChild(nx5);}
+ if(!nx5){nx5=document.createElement('button');nx5.type='button';nx5.id='xNx5';nx5.textContent='Next';nx5.style.cssText='width:100%;margin-top:8px;padding:13px;border-radius:12px;border:0;background:#3ddc84;color:#111;font:inherit;font-size:14px;font-weight:bold';nx5.onclick=function(){if(window.__bzGateHold){if(!window.__bzTok)return;if(window.__bzOnbStep===4){window.__bzOnbMove(5);window.__bzOnbHold();window.__bzGateRender();return;}if(window.__bzOnbStep!==5)return;window.__bzOnbMove(6);}try{localStorage.setItem('femo-step4-v1','1');}catch(e){}try{if(window.__bzShow6)window.__bzShow6();}catch(e){}try{gGo.click();}catch(e){}};gGo.parentNode.appendChild(nx5);}
  nx5.style.display='';if(nx5.parentNode.lastChild!==nx5)nx5.parentNode.appendChild(nx5);}
 
 /* v424: right after an email signup the app has not registered the signed-in user yet, so the key button returns without doing anything. Reload once, and never silently. */
@@ -1689,7 +1693,7 @@ function tick(){/* v748: a member is never parked on the assistant page when the
    with one assistant the choice is trivial, so it is made for them and the flow moves to the consent step. */
  try{if(choosing&&cur&&cur.off){chosen=true;choosing=false;try{localStorage.setItem(CHK,'1');}catch(e){}}}catch(e){}
  mode();if(s2.style.display==='none')return;
- var gNx2=$('gNext'),msgPage=!!gNx2&&gNx2.style.display!=='none';var xp=choosing?true:(msgPage?!chosen:false);if(xp!==s2.classList.contains('xp'))s2.classList.toggle('xp',xp);lab();fixGo();ch.style.display=(msgPage&&!xp)?'block':'none';pnState();
+ var gNx2=$('gNext'),msgPage=!!gNx2&&gNx2.style.display!=='none';var xp=window.__bzGateHold?window.__bzOnbStep===2:(choosing?true:(msgPage?!chosen:false));if(!window.__bzGateHold&&xp!==s2.classList.contains('xp'))s2.classList.toggle('xp',xp);lab();fixGo();ch.style.display=(msgPage&&!xp)?'block':'none';pnState();
  if(gk.textContent.indexOf('Create a secure link for me')>=0||gk.textContent.indexOf('Handle my key safely')<0&&gk.textContent.length>200&&/^Hi[ ,]/.test(gk.textContent)){var t=gk.textContent;if(t.indexOf('Handle my key safely')<0)base=t;}
  if(base&&gk.style.display!=='none'){var want=xf(base);if(gk.textContent!==want)gk.textContent=want;}
  names();
@@ -1708,12 +1712,13 @@ if(gc.textContent==='Copy message for my Instinct'||/^Copy message for my /.test
 /* v306: one Back button for onboarding steps 2 to 5 (step 6 has its own below). */
 var bk=document.createElement('button');bk.type='button';bk.id='xBk';bk.textContent='Back';bk.style.cssText='display:none;width:100%;max-width:302px;margin-top:14px;padding:12px;border-radius:12px;border:1px solid #3a4468;background:transparent;color:#c7d0ea;font:inherit;font-size:14px;font-weight:bold;touch-action:manipulation';
 var gt0=document.getElementById('gate');if(gt0)gt0.appendChild(bk);
-function bkStep(){if(s2.style.display==='none')return 0;var gG2=$('gGen'),gN2=$('gNext');if(gG2&&gG2.style.display!=='none')return 5;if(s2.classList.contains('xp'))return 2;if(s2.classList.contains('xq'))return 3;if(gN2&&gN2.style.display!=='none')return 4;return 0;}
+function bkStep(){if(s2.style.display==='none')return 0;if(window.__bzGateHold)return window.__bzOnbStep;var gG2=$('gGen'),gN2=$('gNext');if(gG2&&gG2.style.display!=='none')return 5;if(s2.classList.contains('xp'))return 2;if(s2.classList.contains('xq'))return 3;if(gN2&&gN2.style.display!=='none')return 4;return 0;}
 function bkPaint(){var n=bkStep();var d=n?'block':'none';if(bk.style.display!==d)bk.style.display=d;if(bk.parentNode&&bk.parentNode.lastChild!==bk)bk.parentNode.appendChild(bk);var o=document.getElementById('gBack');if(o&&o.style.display!=='none')o.style.display='none';}
 bk.onclick=function(){var n=bkStep();
- if(n===5){var o=document.getElementById('gBack');if(o)o.onclick();}
- else if(n===4){permDone=false;try{localStorage.removeItem(PERM);}catch(x){}mode();tick();}
- else if(n===3){chosen=false;permDone=false;try{localStorage.removeItem(CHK);localStorage.removeItem(PERM);}catch(x){}tick();}
+ if(n===5&&window.__bzGateHold){window.__bzOnbMove(4);window.__bzOnbHold();window.__bzGateRender();}
+ else if(n===5){var o=document.getElementById('gBack');if(o)o.onclick();}
+ else if(n===4){permDone=false;try{localStorage.removeItem(PERM);localStorage.removeItem('femo-step4-v1');}catch(x){}if(window.__bzOnbMove)window.__bzOnbMove(3);if(window.__bzOnbHold)window.__bzOnbHold();mode();tick();}
+ else if(n===3){chosen=false;permDone=false;try{localStorage.removeItem(CHK);localStorage.removeItem(PERM);localStorage.removeItem('femo-step4-v1');}catch(x){}if(window.__bzOnbMove)window.__bzOnbMove(2);if(window.__bzOnbHold)window.__bzOnbHold();tick();}
  else if(n===2){bk.disabled=true;window.__bz.fb().then(function(FB){return FB.A.signOut(FB.auth);}).catch(function(){}).then(function(){bk.disabled=false;setTimeout(function(){try{window.__bzGateRefresh();}catch(e){}},300);});}
  try{var gg=document.getElementById('gate');if(gg)gg.scrollTop=0;window.scrollTo(0,0);}catch(e){}setTimeout(bkPaint,50);};
 setInterval(bkPaint,250);
@@ -4390,7 +4395,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#xBadgeSw,#bzPiSw'):null;if(t){e.preventDefault();e.stopPropagation();}},true);
  setInterval(function(){if(st.loaded){paint();}},1200);
  window.__bzPiDbg=st;
- var _tries=0;var _iv=setInterval(function(){_tries++;if(_tries>12){clearInterval(_iv);return;}if(st.loaded&&st.linked){clearInterval(_iv);return;}load();},3000);
+ var _tries=0;var _iv=setInterval(function(){_tries++;if(_tries>2){clearInterval(_iv);return;} /* v868: 2 retries, not 12. Each retry cost 2 reads. */if(st.loaded&&st.linked){clearInterval(_iv);return;}load();},3000);
  setTimeout(load,1200);
 }catch(e){}})();
 
@@ -6012,8 +6017,7 @@ function seed(){
   busy=false;
  }).catch(function(){busy=false;});
 }
-setTimeout(seed,2500);setTimeout(seed,6000);
-setInterval(function(){if(!document.hidden)seed();},5000);
+setTimeout(seed,2500);setTimeout(seed,6000); /* v868: two tries, not a poll. The 5s interval re-read publicProfiles/<uid> forever on any device without a stored handle. */
 }catch(e){}})();
 
 /* v747: a member with no username can always reach the picker from the profile. */

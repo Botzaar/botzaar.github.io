@@ -2180,7 +2180,7 @@ function apiListen(){if(apiUnsub){try{apiUnsub();}catch(e){}apiUnsub=null;}/* v8
 var _pv=(LIVE.ok&&((LIVE.ev&&LIVE.ev.length)||(LIVE.waits&&LIVE.waits.length)||Object.keys(LIVE.a||{}).length))?{a:LIVE.a,done:LIVE.done,waits:LIVE.waits,ev:LIVE.ev}:null;
 LIVE.a={};LIVE.done=[];LIVE.waits=[];LIVE.ev=[];LIVE.ok=false;
 if(_pv){LIVE.a=_pv.a;LIVE.done=_pv.done;LIVE.waits=_pv.waits;LIVE.ev=_pv.ev;LIVE.ok=true;}if(!apiTok||!FB){try{liveFix();}catch(x){}try{if(dashOn)dashRender();}catch(x){}return;}
-var F=FB.F;apiUnsub=F.onSnapshot(F.query(F.collection(FB.db,'inbox',apiTok,'events'),F.orderBy('ts','desc'),F.limit(600)),function(sn){LIVE.ok=true;window.__bzLvSeen=1;window.__bzLvT=Date.now();try{window.__bzSnap={ev:(typeof ev!=='undefined'?ev.length:-1),n:(typeof sn!=='undefined'&&sn?sn.size:-1),fc:!!LIVE.fromCache,at:Date.now()};}catch(x){}if(!window.__bzFirstSnap)window.__bzFirstSnap=Date.now();try{LIVE.fromCache=!!(sn&&sn.metadata&&sn.metadata.fromCache);}catch(e){LIVE.fromCache=false;}apiBack=0;var ev=[],hqE=[],_hd=[];sn.forEach(function(d){var x=d.data();if(x&&typeof x.bot==='string'){if(x.bot.toLowerCase()==='hq')hqE.push(x);else ev.push(x);}try{_hd.push({id:d.id,x:x});}catch(e){}});/* v854: keep the document references from the snapshot we already pay for, so deleting what an assistant sent
+var F=FB.F;apiUnsub=F.onSnapshot(F.query(F.collection(FB.db,'inbox',apiTok,'events'),F.orderBy('ts','desc'),F.limit(25)),function(sn){LIVE.ok=true;window.__bzLvSeen=1;window.__bzLvT=Date.now();try{window.__bzSnap={ev:(typeof ev!=='undefined'?ev.length:-1),n:(typeof sn!=='undefined'&&sn?sn.size:-1),fc:!!LIVE.fromCache,at:Date.now()};}catch(x){}if(!window.__bzFirstSnap)window.__bzFirstSnap=Date.now();try{LIVE.fromCache=!!(sn&&sn.metadata&&sn.metadata.fromCache);}catch(e){LIVE.fromCache=false;}apiBack=0;var ev=[],hqE=[],_hd=[];sn.forEach(function(d){var x=d.data();if(x&&typeof x.bot==='string'){if(x.bot.toLowerCase()==='hq')hqE.push(x);else ev.push(x);}try{_hd.push({id:d.id,x:x});}catch(e){}});/* v854: keep the document references from the snapshot we already pay for, so deleting what an assistant sent
    costs no reads at all. */
 try{window.__bzEvRefs=[];sn.forEach(function(d){if(d&&d.ref)window.__bzEvRefs.push(d.ref);});}catch(e){}
 ev.sort(function(p,q){return validTs(q.ts)-validTs(p.ts);});
@@ -2508,7 +2508,7 @@ function obRestart(){
 }
 function gateState(){/* v778: publish the account-read state so the username/avatar tick can tell "not known yet" and "server unreadable" apart from "safe to ask". */try{window.__bzApiState=apiErr?"err":(apiChecked?"ok":"pending");}catch(e){}try{window.__bzAuthUser=!!cUser;}catch(e){}try{window.__bzAuthMeta=cUser&&cUser.metadata?{c:cUser.metadata.creationTime||'',l:cUser.metadata.lastSignInTime||'',u:cUser.uid||''}:null;}catch(e){}/* v780: the one rule for a returning member - a handle cached on this phone is the whole decision. It is checked before every other branch, so no step frame and no loading screen can appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here and still gets the sign-in form. */try{var _ch=localStorage.getItem("femo-handle-v1");var _od="";try{_od=localStorage.getItem("bz-onboard-done")||"";}catch(e){}var _pn='';try{var _pj=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');_pn=(_pj&&(_pj.name||_pj.nm||_pj.botzaarName))||'';}catch(e4){}window.__bzOnbFin=!!((_ch&&_ch.length>2&&_ch!="null")||(_pn&&String(_pn).trim())||(cUser&&_od===cUser.uid));/* v787: one rule. Onboarding opens only when there is no Firebase Auth user on this device. If there is one,
    the member goes to the office whatever the local keys say and whatever the account read returns. A missing
-   profile is a degraded office with a notice, never a registration flow. */if(cUser&&!gForce&&window.__bzAvatarSheet!==1){var _l0=document.getElementById("gLoad");var _gx=document.getElementById("gate");if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_l0)_l0.style.display="none";if(_gx)_gx.style.display="none";}window.__bzGateBack=true;clearTimeout(gLT);if(!authRes)gLT=setTimeout(gateState,700);return;}}catch(e){}if(gateOff||window.__gHideT)return;obRestart();var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
+   profile is a degraded office with a notice, never a registration flow. */if(cUser&&!gForce&&window.__bzAvatarSheet!==1&&!(window.__bzOnbBlock&&window.__bzOnbBlock())){var _l0=document.getElementById("gLoad");var _gx=document.getElementById("gate");if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_l0)_l0.style.display="none";if(_gx)_gx.style.display="none";}window.__bzGateBack=true;clearTimeout(gLT);if(!authRes)gLT=setTimeout(gateState,700);return;}}catch(e){}if(gateOff||window.__gHideT)return;obRestart();var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
 var ret=false;try{ret=localStorage.getItem('femo-cloud')==='1'&&!gForce&&!gTouched;}catch(e){}var ld=document.getElementById('gLoad');/* v772: a member who has already finished onboarding must never be shown the loading screen; the office comes up and the gate stays out of the way. Only applies once the account is actually signed in, so a signed-out visitor is unaffected. */try{var _fin=!!localStorage.getItem('femo-handle-v1');/* v773: the claimed flag lives on the phone and is missing on his, so requiring it put the splash back on every paint. A handle on a signed-in member is enough. */if(_fin&&!gForce){/* v779: the decision is the cached handle, not a document read and not the auth callback. A phone that has a handle cached goes straight to the office, so the splash and the step frames never appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here. */ld.style.display='none';var _g1=document.getElementById('gate');if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_g1)_g1.style.display='none';}window.__bzGateBack=true;clearTimeout(gLT);if(authRes)return;/* auth not known yet: keep the office up, then re-check so a signed-out phone still gets the sign-in form */gLT=setTimeout(gateState,700);return;}}catch(e){}
 if(ret&&!authRes&&Date.now()-gT0<20000){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,2500);return;}
 ld.style.display='none';
@@ -2554,6 +2554,7 @@ if(apiErr&&step===1){gT.textContent=apiErr;}}
 document.getElementById('gCopy').onclick=function(){var _t=tkGet();if(_t&&_t!=='Instinct'){doCopy('https://botzaar-mcp.femotest1.workers.dev/mcp/'+(apiNew||apiTok||''),this,'Copied','Copy MCP link',function(){gateState();});return;}doCopy(assistMsg(),this,'Copied','Copy message for my Instinct',function(){gateState();});};
 document.getElementById('gChk').addEventListener('change',function(){gateState();});
 var _lf0=liveFix;liveFix=function(){_lf0.apply(this,arguments);gateState();};
+window.__bzGateRender=gateState;
 var _acPaint2=acPaint;acPaint=function(){_acPaint2();gateState();};
 var _apiPaint=apiPaint;apiPaint=function(){_apiPaint();var _k=document.getElementById('iaKey'),_c=document.getElementById('iaCopy');if(_k)_k.style.display='none';if(_c)_c.style.display='none';if(typeof iaCK!=='undefined'&&iaCK)iaCK.style.display='none';var _s=document.getElementById('iaSt'),_gn=document.getElementById('iaGen');if(_gn)_gn.style.display='none';['iaCons','iaConsOk'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display='none';});if(_s&&cUser){if(apiTok){if(_s.getAttribute('data-k')!==apiTok){_s.setAttribute('data-k',apiTok);_s.innerHTML='<b style="color:#3ddc84">API linked</b><div id="bzKeyRow" style="margin-top:8px"><button type="button" id="bzKeyShow" style="padding:9px 14px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#cfe0ff;font:inherit;font-size:13px">Show API key</button><div id="bzKeyBox" style="display:none;margin-top:8px"><div id="bzKeyVal" style="word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;color:#5fd0c4;background:#0b0e17;border:1px solid #2b3560;border-radius:10px;padding:10px;text-align:left"></div><button type="button" id="bzKeyCopy" style="margin-top:8px;padding:9px 14px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#cfe0ff;font:inherit;font-size:13px">Copy</button></div></div>';}try{window.__bzKeyWire(apiTok);}catch(e){}}else{if(_s)_s.removeAttribute('data-k');if(apiChecked&&!apiErr)_s.textContent='API not linked.';}}if(typeof iaCn!=='undefined'&&iaCn)iaCn.textContent=apiTok?'Show Instinct message (steps 2 and 3)':'Connect Instinct';iaCn.style.display=(cUser&&apiChecked)?'block':'none';gateState();};
 document.getElementById('gBtn').onclick=function(){var b=this;b.disabled=true;b.textContent='Opening Google...';document.getElementById('acBtn').click();setTimeout(function(){gateState();},4000);};
@@ -2592,7 +2593,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
    Production keeps its worker. Every build also stamps itself: data-build carries the ext.js hash, so any
    screenshot can be tied to a build instead of a guess. */
 (function(){try{var m=(function(){var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var v=/ext\.js\?v=([0-9a-f]+)/.exec(a[i].src||'');if(v)return v[1];}return '';})();
- m='cdef8a00bf373d41';if(m)document.documentElement.setAttribute('data-build',m);
+ m='7961aa5d542f79a6';if(m)document.documentElement.setAttribute('data-build',m);
  window.__bzBuild=m;window.__bzStg=/^\/staging(\/|$)/.test(location.pathname);
 }catch(e){}})();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){try{
@@ -2620,7 +2621,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=cdef8a00bf373d41"></script><script src="pi.js?v=436104857f1c2872"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=7961aa5d542f79a6"></script><script src="pi.js?v=436104857f1c2872"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -2630,8 +2631,15 @@ XX='مقفول';
  function j(k){try{var v=ls(k);if(!v)return '';var o=JSON.parse(v);return o==null?'':o;}catch(e){return '';}}
  function handle(){var v=j('femo-handle-v1');if(!v){v=String(ls('femo-handle-v1')||'').replace(/^"|"$/g,'');}return String(v||'').replace(/^@/,'').trim();}
  function hst(){var v=j('femo-handle-st-v1');if(!v){v=String(ls('femo-handle-st-v1')||'').replace(/^"|"$/g,'');}return String(v||'');}
+ var flowUid='',flowFloor=0,reviewKey=false,manual=0;
+ function flowAccount(){
+  var uid=window.__bzAuthUser&&window.__bzAuthMeta&&window.__bzAuthMeta.u||'';
+  if(uid!==flowUid){flowUid=uid;flowFloor=0;reviewKey=false;manual=0;}
+  return uid;
+ }
+ window.__bzOnbMove=function(n){if(!flowAccount())return;flowFloor=n;manual=n<=3?n:0;reviewKey=n===4&&!!window.__bzTok;};
  function step(){
-  if(!window.__bzAuthUser)return 1;
+  if(!flowAccount())return 1;
   /* a username already chosen is proof that all six steps are behind this member: step six is the last
      one, so nothing earlier may pull him back into the flow. This is the rule he stated tonight. */
   if(handle()&&hst()==='claimed')return 7;
@@ -2639,16 +2647,21 @@ XX='مقفول';
      exists, which used to open the office with step 6 (username and avatar) never shown. Those flags only
      count when the account could not be read, so a returning member is not locked out during an outage. */
   try{var _m=window.__bzAuthMeta;if(_m&&_m.u&&window.__bzApiState!=='ok'&&(ls('bz-onboard-done')===_m.u||ls('femo-entered')===_m.u))return 7;}catch(e){}
-  if(ls('femo-assistant-set-v1')!=='1')return 2;
-  if(ls('femo-assistant-perm-v1')!=='1')return 3;
-  if(!window.__bzTok&&ls('femo-step4-v1')!=='1')return 4;
-  if(!window.__bzTok)return 5;
+  if(manual)return manual;
+  /* Keep confirmed choices for this sign-in even if a background read briefly replaces local flags. */
+  if(flowFloor<3&&ls('femo-assistant-set-v1')!=='1')return 2;
+  flowFloor=Math.max(flowFloor,3);
+  if(flowFloor<4&&ls('femo-assistant-perm-v1')!=='1')return 3;
+  flowFloor=Math.max(flowFloor,4);
+  if(flowFloor>=6)return 6;
+  if(!window.__bzTok||reviewKey)return 4;
+  if(flowFloor===5||ls('femo-step4-v1')!=='1')return 5;
   if(!handle()||hst()!=='claimed')return 6;
   return 7;
  }
  function marks(){try{return !!(ls('femo-assistant-set-v1')||ls('femo-assistant-perm-v1')||ls('femo-step4-v1')||ls('femo-onb-step-v1')||ls('femo-consent')||ls('femo-handle-st-v1'));}catch(e){return false;}}
  function young(){try{var m=window.__bzAuthMeta;if(!m||!m.c)return false;var t=Date.parse(m.c);return !!t&&(Date.now()-t)<1800000;}catch(e){return false;}}
- function enforce(){try{var n=step();if(n>=7)return false;if(marks())return true;return young();}catch(e){return false;}}
+ function enforce(){try{var n=step();if(n>=7||n===1)return false;if(flowFloor>=3||marks())return true;return young();}catch(e){return false;}}
  window.__bzOnbBlock=function(){try{return enforce()&&step()<7;}catch(e){return false;}};
  function hold(){
   var _n0=step();
@@ -2664,14 +2677,14 @@ XX='مقفول';
    }catch(e){}
    return;
   }
-  if(!enforce()){try{window.__bzGateHold=0;}catch(e){}var d0=document.getElementById('dash');if(d0&&d0.__bzHeld){d0.style.display=d0.__bzPrev||'';d0.__bzHeld=0;}
+  if(!enforce()){try{window.__bzGateHold=0;window.__bzOnbStep=_n0;}catch(e){}var d0=document.getElementById('dash');if(d0&&d0.__bzHeld){d0.style.display=d0.__bzPrev||'';d0.__bzHeld=0;}
    var g0=document.getElementById('gate');if(g0&&g0.__bzForced){try{g0.style.removeProperty('display');}catch(e){}g0.__bzForced=0;}
    return;}
   var n=step();window.__bzOnbStep=n;
   try{if(n<7&&n>1)localStorage.setItem('femo-onb-step-v1',String(n));}catch(e){}
   try{document.documentElement.setAttribute('data-onb',String(n));}catch(e){}
   var d=document.getElementById('dash'),g=document.getElementById('gate');
-  if(n>=4){try{window.__bzGateHold=0;}catch(e){}}
+  window.__bzGateHold=n>=2&&n<=5;
   if(n>=7){
    if(d&&d.__bzHeld){d.style.display=d.__bzPrev||'';d.__bzHeld=0;}
    return;
@@ -2697,13 +2710,11 @@ XX='مقفول';
   try{var s1x=document.getElementById('gS1'),ldx=document.getElementById('gLoad'),s2x=document.getElementById('gS2');
    if(s1x)s1x.style.display='none';
    if(ldx&&ldx.getAttribute('data-done')!=='1')ldx.style.display='none';
-   if(s2x&&n>=2&&n<=3){
-    s2x.style.display='block';
-    s2x.classList.remove('xp','xq','x4','x4c','x5');
-    s2x.classList.add(n===2?'xp':'xq');
-    /* ext's mode() decides which screen shows from whether #gNext is visible: if the app hid it, the gate
-       silently jumps past consent to the key screens. Keep the Next of the step he is really on visible. */
-    window.__bzGateHold=1;
+   if(s2x&&n>=2&&n<=5){
+    if(s2x.style.display!=='block')s2x.style.display='block';
+    s2x.classList.toggle('xp',n===2);
+    s2x.classList.toggle('xq',n===3);
+    s2x.classList.toggle('bz-key-review',n===4&&!!window.__bzTok);
    }
   }catch(e){}
 
