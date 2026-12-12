@@ -1,6 +1,33 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
+<script>/* v890: the boot overlay stays until the office has content, and it leaves because the office
+ filled, not because a timer ran or the gate went away. Once it has left it never comes back, so it can
+ never cover a drawn office or sit over one that filled and then emptied. */
+(function(){try{
+ var d=document.createElement('div');d.id='bzBootOv';
+ d.style.cssText='position:fixed;inset:0;z-index:100000;background:#0b0e17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:Inter,system-ui,-apple-system,Arial,sans-serif';
+ d.innerHTML='<svg width="132" height="26" viewBox="0 0 132 26" aria-hidden="true" style="opacity:.95"><use href="#bzLG"/></svg><div id="bzBootOvL" dir="auto" style="font-size:13px;color:#8fa0c8;min-height:18px;text-align:center;padding:0 24px"></div>';
+ document.documentElement.appendChild(d);
+ var EN=['Opening your office\u2026','Loading your bots and your projects\u2026','Still loading your office. If this stays up, the connection is slow.'];
+ var AR=['\u0628\u0641\u062a\u062d \u0645\u0643\u062a\u0628\u0643\u2026','\u0628\u062d\u0645\u0651\u0644 \u0627\u0644\u0628\u0648\u062a\u0633 \u0648\u0627\u0644\u0645\u0634\u0627\u0631\u064a\u0639\u2026','\u0644\u0633\u0651\u0647 \u0628\u062d\u0645\u0651\u0644 \u0627\u0644\u0645\u0643\u062a\u0628. \u0644\u0648 \u0641\u0636\u0644 \u0643\u062f\u0647\u060c \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0637\u064a\u0621.'];
+ var ar=false;try{ar=(JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar');}catch(e){}
+ var L=ar?AR:EN,t0=Date.now(),seen=false,gone=false;
+ function say(i){var el=document.getElementById('bzBootOvL');if(el&&el.textContent!==L[i])el.textContent=L[i];}
+ say(0);
+ var iv=setInterval(function(){try{
+  if(gone){clearInterval(iv);return;}
+  var g=document.getElementById('gate'),dash=document.getElementById('dash');
+  var gvis=!!(g&&getComputedStyle(g).display!=='none');
+  var dvis=!!(dash&&getComputedStyle(dash).display!=='none');
+  var len=((document.body&&document.body.innerText)||'').length;
+  if(dvis&&len>=150)seen=true;
+  if(seen||gvis){gone=true;window.__bzBootOvGone=Date.now();try{d.remove();}catch(e){}clearInterval(iv);return;}
+  var ms=Date.now()-t0;
+  say(ms<4000?0:(ms<9000?1:2));
+ }catch(e){}},120);
+}catch(e){}})();</script>
+
 <style id="bzNoGateCss">html[data-bzm] body #gate{display:none!important}</style>
 <script>(function(){try{var h=localStorage.getItem('femo-handle-v1');if(h&&h.length>2&&h!=='null')document.documentElement.setAttribute('data-bzm','1');}catch(e){}})();</script>
 <script>/* v823: coming back to the app is not a cold start. If this tab has already been inside the office,
