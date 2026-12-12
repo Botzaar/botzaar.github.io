@@ -2000,7 +2000,8 @@ function bzWipeLocal(nu){var keep={'femo-lang-v1':1,'femo-cloud':1};
  /* v742/v743: the consent and the assistant choice must survive a reload while a member is still in onboarding.
     They are kept only when this device has no account recorded yet, so a real account switch still wipes.
     v743: the loop now skips every kept key first; bzScoped() alone was removing them anyway. */
- try{var _own=localStorage.getItem('femo-state-uid'),_bu=localStorage.getItem('bzu-uid');if((!_own||(nu&&_own===nu))&&(!_bu||(nu&&_bu===nu))){keep['femo-consent']=1;keep['femo-assistant-set-v1']=1;keep['femo-assistant-perm-v1']=1;keep['femo-assistant-v1']=1;keep['femo-consent-uid']=1;}}catch(e){}try{var ks=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(!k)continue;if(keep[k])continue;if((k.indexOf('femo-')===0&&!keep[k])||bzScoped(k)||k==='bz-ever-conn'||k.indexOf('bz-bak-')===0)ks.push(k);}ks.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});if(ks.length)bzHold();}catch(e){}}
+ try{var _own=localStorage.getItem('femo-state-uid'),_bu=localStorage.getItem('bzu-uid');if((!_own||(nu&&_own===nu))&&(!_bu||(nu&&_bu===nu))){keep['femo-consent']=1;keep['femo-assistant-set-v1']=1;keep['femo-assistant-perm-v1']=1;keep['femo-assistant-v1']=1;keep['femo-consent-uid']=1;/* v879: the boot wipe deleted the member's onboarding progress too, so a reload landed one step early.
+   The step he reached belongs to him like the consent flags do, under the same uid guard. */keep['femo-onb-step-v1']=1;keep['femo-step4-v1']=1;}}catch(e){}try{var ks=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(!k)continue;if(keep[k])continue;if((k.indexOf('femo-')===0&&!keep[k])||bzScoped(k)||k==='bz-ever-conn'||k.indexOf('bz-bak-')===0)ks.push(k);}ks.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});if(ks.length)bzHold();}catch(e){}}
 function bzOwnLocal(uid){if(!uid)return false;var own=null;try{own=localStorage.getItem('femo-state-uid');}catch(e){}
  if(own===uid){try{localStorage.setItem('bzu-uid',uid);}catch(e){}return false;}bzWipeLocal(uid);
  try{/* v746: consent never crosses accounts, even when the device wipe left it in place. */
@@ -2475,7 +2476,9 @@ if(!took&&el>400&&ins>1){took=true;var st=ins,st0=Date.now();
 var an=function(){var k=Math.min(1,(Date.now()-st0)/320);try{rf.style.clipPath='inset('+(st*(1-k))+'% 0 0 0)';}catch(e){}if(k<1)requestAnimationFrame(an);else ins=0;};an();}
 try{var d=document.getElementById('dash');var cs=d?getComputedStyle(d):null;vis=!!(cs&&cs.visibility!=='hidden'&&cs.display!=='none');}catch(e){}
 try{ok=!!(window.LIVE&&window.LIVE.ok)||((typeof isConn==='function')&&isConn());}catch(e){}
-if((ins<=1&&vis&&ok)||el>2500){clearInterval(iv);window.__bzGateHolding=0;window.__bzGateFilled=Math.round(100-ins);window.__bzGateWaited=el;
+if((ins<=1&&vis&&ok)||el>2500){/* v879: the finish line must not close the door while a setup step is still
+   owed, or a signed-in member lands in the office at step 3. */try{if(window.__bzOnbBlock&&window.__bzOnbBlock())return;}catch(e){}
+clearInterval(iv);window.__bzGateHolding=0;window.__bzGateFilled=Math.round(100-ins);window.__bzGateWaited=el;
 try{if(ld)ld.style.display='none';}catch(e){}try{g.style.display='none';}catch(e){}try{if(window.__bzHome)window.__bzHome();}catch(e){}}
 },100);return true;}catch(e){return false;}};
 function gateHide(){
@@ -2617,7 +2620,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=dbc3510e1411f4bc"></script><script src="pi.js?v=60b3ef2a9b"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=fade3f970347619d"></script><script src="pi.js?v=60b3ef2a9b"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
