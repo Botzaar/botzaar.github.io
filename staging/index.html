@@ -2126,7 +2126,7 @@ try{if(localStorage.getItem('femo-cloud')==='1')setTimeout(function(){fbLoad().c
 var _acPaint=acPaint;acPaint=function(){_acPaint();apiPaint();};
 var apiTok=window.__bzTok=null,apiNew=null,apiUnsub=null,apiFor=null,apiErr='',apiChecked=false,gDone=false;
 /* v227: never leave a signed-in visitor on the splash. If the keys check has not answered in 9s, open the office anyway. */
-setTimeout(function(){try{if(typeof cUser!=='undefined'&&cUser&&!apiChecked){apiChecked=true;if(!apiErr)apiErr='Could not read your keys in time. The office is open; API status may be out of date.';try{apiPaint();}catch(e){}try{gateState();}catch(e){}}}catch(e){}},2500);
+setTimeout(function(){try{if(typeof cUser!=='undefined'&&cUser&&!apiChecked){apiChecked=true;if(!apiErr)apiErr='Could not read your keys in time. The office is open; API status may be out of date.';try{apiPaint();}catch(e){}}}catch(e){}},2500);
 function connPaint(){var e=document.getElementById('iaRecv');if(!e)return;if(!cUser||!apiTok){e.style.display='none';return;}var n=LIVE.ev?LIVE.ev.length:0,t=0,h=function(x){var d=new Date(x);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);};(LIVE.ev||[]).forEach(function(x){var v=validTs(x.ts);if(v>t)t=v;});
 e.style.display='block';e.innerHTML='<b>Connection</b><br>Listening for updates: '+(LIVE.ok?'yes':'not yet')+'<br>Events received: '+n+(n>=600?'+':'')+'<br>Last event received: '+(t?(h(t)+', '+agoTxt(t)):(n?'time unknown':'none yet'))+'<div style="font-size:10px;color:#8fa0c8;margin-top:6px">This shows only what Botzaar received. It cannot tell whether your assistant is still running. Updates arrive when a task starts, finishes or waits for your approval, not on a timer and not instantly. No updates while your assistant has no task for you is normal. Revoke cuts the connection at once.</div>';}
 setInterval(function(){try{connPaint();}catch(x){}},60000);
@@ -2507,7 +2507,7 @@ function obRestart(){
 }
 function gateState(){/* v778: publish the account-read state so the username/avatar tick can tell "not known yet" and "server unreadable" apart from "safe to ask". */try{window.__bzApiState=apiErr?"err":(apiChecked?"ok":"pending");}catch(e){}try{window.__bzAuthUser=!!cUser;}catch(e){}try{window.__bzAuthMeta=cUser&&cUser.metadata?{c:cUser.metadata.creationTime||'',l:cUser.metadata.lastSignInTime||'',u:cUser.uid||''}:null;}catch(e){}/* v780: the one rule for a returning member - a handle cached on this phone is the whole decision. It is checked before every other branch, so no step frame and no loading screen can appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here and still gets the sign-in form. */try{var _ch=localStorage.getItem("femo-handle-v1");var _od="";try{_od=localStorage.getItem("bz-onboard-done")||"";}catch(e){}var _pn='';try{var _pj=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');_pn=(_pj&&(_pj.name||_pj.nm||_pj.botzaarName))||'';}catch(e4){}window.__bzOnbFin=!!((_ch&&_ch.length>2&&_ch!="null")||(_pn&&String(_pn).trim())||(cUser&&_od===cUser.uid));/* v787: one rule. Onboarding opens only when there is no Firebase Auth user on this device. If there is one,
    the member goes to the office whatever the local keys say and whatever the account read returns. A missing
-   profile is a degraded office with a notice, never a registration flow. */if(cUser&&!gForce&&window.__bzAvatarSheet!==1&&!(window.__bzOnbBlock&&window.__bzOnbBlock())){var _l0=document.getElementById("gLoad");var _gx=document.getElementById("gate");if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_l0)_l0.style.display="none";if(_gx)_gx.style.display="none";}window.__bzGateBack=true;clearTimeout(gLT);if(!authRes)gLT=setTimeout(gateState,700);return;}}catch(e){}if(gateOff||window.__gHideT)return;obRestart();var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
+   profile is a degraded office with a notice, never a registration flow. */if(cUser&&!gForce&&!window.__bzAcctNoHandle&&window.__bzAvatarSheet!==1&&!(window.__bzOnbBlock&&window.__bzOnbBlock())){var _l0=document.getElementById("gLoad");var _gx=document.getElementById("gate");if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_l0)_l0.style.display="none";if(_gx)_gx.style.display="none";}window.__bzGateBack=true;clearTimeout(gLT);if(!authRes)gLT=setTimeout(gateState,700);return;}}catch(e){}if(gateOff||window.__gHideT)return;obRestart();var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
 var ret=false;try{ret=localStorage.getItem('femo-cloud')==='1'&&!gForce&&!gTouched;}catch(e){}var ld=document.getElementById('gLoad');/* v772: a member who has already finished onboarding must never be shown the loading screen; the office comes up and the gate stays out of the way. Only applies once the account is actually signed in, so a signed-out visitor is unaffected. */try{var _fin=!!localStorage.getItem('femo-handle-v1');/* v773: the claimed flag lives on the phone and is missing on his, so requiring it put the splash back on every paint. A handle on a signed-in member is enough. */if(_fin&&!gForce){/* v779: the decision is the cached handle, not a document read and not the auth callback. A phone that has a handle cached goes straight to the office, so the splash and the step frames never appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here. */ld.style.display='none';var _g1=document.getElementById('gate');if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_g1)_g1.style.display='none';}window.__bzGateBack=true;clearTimeout(gLT);if(authRes)return;/* auth not known yet: keep the office up, then re-check so a signed-out phone still gets the sign-in form */gLT=setTimeout(gateState,700);return;}}catch(e){}
 if(ret&&!authRes&&Date.now()-gT0<20000){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,2500);return;}
 ld.style.display='none';
@@ -2636,9 +2636,39 @@ XX='مقفول';
   if(uid!==flowUid){flowUid=uid;flowFloor=0;reviewKey=false;manual=0;}
   return uid;
  }
+ /* v880: one decision at boot. The account record decides; the device is a cache written from it. A record
+   with a claimed handle means the app, and the app is opened by one call that no early return can skip. */
+ (function(){try{
+  function openApp(){try{if(window.__bzHome)window.__bzHome();}catch(e){}
+   try{var g=document.getElementById('gate');if(g){try{g.style.removeProperty('display');}catch(e2){}g.__bzForced=0;if(getComputedStyle(g).display!=='none')g.style.display='none';}}catch(e){}
+   try{var _dd=document.getElementById('dash');if(_dd&&getComputedStyle(_dd).display==='none')_dd.style.display='flex';}catch(e){}
+   try{if(window.__bz&&window.__bz.show)window.__bz.show();}catch(e){}}
+  function run(){
+   var uid=window.__bzAuthUser&&window.__bzAuthMeta&&window.__bzAuthMeta.u||'';
+   if(!uid||!window.__bz||!window.__bz.fb)return false;
+   window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid));}).then(function(d){
+    var h='';try{h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
+    window.__bzAcctOnb=1;
+    if(h){try{localStorage.setItem('femo-handle-v1',JSON.stringify(h));localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}catch(e){}
+     window.__bzAcctOnbDone=1;window.__bzAcctNoHandle=0;openApp();}else{window.__bzAcctNoHandle=1;}
+    try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}
+   }).catch(function(){window.__bzAcctOnb=1;try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}});
+   return true;
+  }
+  if(!run()){var n=0;var iv=setInterval(function(){n++;if(run()||n>40)clearInterval(iv);},250);}
+ }catch(e){window.__bzAcctOnb=1;}})();
+ /* v880: mechanical guarantee. After boot settles, if no app section is visible the office is opened.
+    A state where nothing is selected is a failure, not a screen. */
+ setTimeout(function(){try{
+  var ids=['dash','pp','bot','rp','top'],vis=0;
+  for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&getComputedStyle(e).display!=='none')vis++;}
+  var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
+  if(u&&!vis){try{if(window.__bzHome)window.__bzHome();}catch(e){}try{var _dw=document.getElementById('dash');if(_dw&&getComputedStyle(_dw).display==='none')_dw.style.display='flex';}catch(e){}}
+ }catch(e){}},3000);
  window.__bzOnbMove=function(n){if(!flowAccount())return;flowFloor=n;manual=n<=3?n:0;reviewKey=n===4&&!!window.__bzTok;};
  function step(){
   if(!flowAccount())return 1;
+  if(window.__bzAcctOnbDone)return 7;
   /* a username already chosen is proof that all six steps are behind this member: step six is the last
      one, so nothing earlier may pull him back into the flow. This is the rule he stated tonight. */
   if(handle()&&hst()==='claimed')return 7;
@@ -2660,19 +2690,25 @@ XX='مقفول';
  }
  function marks(){try{return !!(ls('femo-assistant-set-v1')||ls('femo-assistant-perm-v1')||ls('femo-step4-v1')||ls('femo-onb-step-v1')||ls('femo-consent')||ls('femo-handle-st-v1'));}catch(e){return false;}}
  function young(){try{var m=window.__bzAuthMeta;if(!m||!m.c)return false;var t=Date.parse(m.c);return !!t&&(Date.now()-t)<1800000;}catch(e){return false;}}
- function enforce(){try{var n=step();if(n>=7||n===1)return false;if(flowFloor>=3||marks())return true;return young();}catch(e){return false;}}
- window.__bzOnbBlock=function(){try{return enforce()&&step()<7;}catch(e){return false;}};
+ function enforce(){/* v880: nothing is decided before the account read answers. */
+  if(!window.__bzAcctOnb)return false;
+  try{var n=step();if(n>=7||n===1)return false;if(flowFloor>=3||marks())return true;return young();}catch(e){return false;}}
+ window.__bzOnbBlock=function(){try{if(window.__bzAcctOnbDone)return false;return enforce()&&step()<7;}catch(e){return false;}};
+ /* v883: a forced screen is only for a visitor with no account. Auth resolved and no user is the only
+   thing that counts as a visitor; an unanswered read is not a visitor. */
+ function _bzVisitor(){try{return !!(typeof authRes!=='undefined'&&authRes)&&!(typeof cUser!=='undefined'&&cUser);}catch(e){return false;}}
+ function _bzDashUp(){try{var d=document.getElementById('dash');return !!(d&&getComputedStyle(d).display!=='none');}catch(e){return false;}}
  function hold(){
   var _n0=step();
   try{document.documentElement.setAttribute('data-onb',String(_n0));}catch(e){}
   /* a visitor who is not signed in has nothing to read and nothing to protect: draw step 1 straight away
      instead of leaving him on the boot line while the account read is slow or the server is out. */
-  if(_n0===1&&(performance.now?performance.now():Date.now())>2500){
+  if(_n0===1&&_bzVisitor()&&!_bzDashUp()&&(performance.now?performance.now():Date.now())>2500){
    try{var _g1=document.getElementById('gate');if(_g1){_g1.style.setProperty('display','flex','important');_g1.__bzForced=1;}
     var _l1=document.getElementById('gLoad');if(_l1){_l1.style.setProperty('display','none','important');}
     var _b1=document.getElementById('bzBootMsg');if(_b1){_b1.style.setProperty('display','none','important');}
     var _s1=document.getElementById('gS1');if(_s1)_s1.style.display='block';
-    var _d1=document.getElementById('dash');if(_d1&&getComputedStyle(_d1).display!=='none')_d1.style.display='none';
+    var _d1=document.getElementById('dash');if(_d1&&getComputedStyle(_d1).display!=='none'){_d1.__bzPrev=getComputedStyle(_d1).display;_d1.__bzHeld=1;_d1.style.display='none';}
    }catch(e){}
    return;
   }
