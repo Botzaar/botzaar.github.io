@@ -1865,17 +1865,21 @@ function syncPc(){var u=me();if(!u||!Z.fb||rd('femo-hidden-v1','')==='1'||Date.n
  }).catch(function(){pcFailAt=Date.now();});}
 function sync(){try{syncPc();}catch(e){}var u=me(),h=rd('femo-handle-v1','');if(rd('femo-hidden-v1','')==='1'||!u||!h||rd('femo-handle-st-v1','')!=='claimed'||!Z.fb||syncing)return;
  var list=rd(PKK,[]);if(!Array.isArray(list))list=[];var tr=rd(PBK,{});if(!tr||typeof tr!=='object')tr={};
- var want={};list.forEach(function(p){if(p&&p.pub!==false&&p.id&&/^[A-Za-z0-9_]+$/.test(p.id))want[p.id]=p;});
+ /* v899: one id shape everywhere, the long uid-prefixed one, because that is what the document path needs.
+    A legacy short key in the tracker is migrated to the long key on read, never deleted through. */
+ var _pre=String(u.uid)+'_';function _N(x){var v=String(x||'');while(v.indexOf(_pre)===0)v=v.slice(_pre.length);return _pre+v;}
+ var _tr2={};Object.keys(tr).forEach(function(k){var nk=_N(k);if(!(nk in _tr2))_tr2[nk]=tr[k];});tr=_tr2;
+ var want={};list.forEach(function(p){if(p&&p.pub!==false&&p.id&&/^[A-Za-z0-9_]+$/.test(p.id))want[_N(p.id)]=p;});
  var jobs=[];Object.keys(want).forEach(function(id){var p=want[id],sg=(p.name||'')+'|'+(p.desc||'')+'|'+(p.link||'')+'|'+(p.rc||'')+'|'+(p.photo?p.photo.length:0)+'|'+(p.ts||0);if(tr[id]===sg||(tr[id]===sg+'|L'&&Date.now()-fullFailAt<600000))return;jobs.push(['set',id,p,sg]);});
  Object.keys(tr).forEach(function(id){if(!want[id])jobs.push(['del',id]);});
  if(!jobs.length)return;syncing=true;
- fbq(function(F,db){return jobs.reduce(function(pr,j){return pr.then(function(){var ref=F.doc(db,'publicProjects',u.uid+'_'+j[1]);
+ fbq(function(F,db){return jobs.reduce(function(pr,j){return pr.then(function(){var ref=F.doc(db,'publicProjects',j[1]);
   if(j[0]==='set'){var q=j[2],vd={uid:u.uid,handle:h,title:String(q.name||'').slice(0,40),note:String(q.desc||'').slice(0,120),ts:Date.now()};
    var fd={uid:u.uid,handle:h,title:vd.title,note:String(q.desc||'').slice(0,300),ts:vd.ts,created:q.ts||vd.ts};if(q.link)fd.link=String(q.link).slice(0,200);if(/^#[0-9A-Fa-f]{6}$/.test(q.rc||''))fd.rc=q.rc;if(q.photo&&String(q.photo).length<=12000&&String(q.photo).indexOf('data:image/jpeg;base64,')===0)fd.photo=q.photo;
    var legacy=function(){fullFailAt=Date.now();return F.setDoc(ref,vd).then(function(){tr[j[1]]=j[3]+'|L';});};
    if(Date.now()-fullFailAt<600000)return legacy();
-   return F.setDoc(ref,fd).then(function(){tr[j[1]]=j[3];return upPosts(F,db,u.uid,j[1],fd).catch(function(){});},legacy);}
-  return F.deleteDoc(ref).then(function(){delete tr[j[1]];return delPosts(F,db,u.uid,j[1]).catch(function(){});});});},Promise.resolve());})
+   return F.setDoc(ref,fd).then(function(){tr[j[1]]=j[3];return upPosts(F,db,u.uid,String(j[1]).slice(_pre.length),fd).catch(function(){});},legacy);}
+  return F.deleteDoc(ref).then(function(){delete tr[j[1]];return delPosts(F,db,u.uid,String(j[1]).slice(_pre.length)).catch(function(){});});});},Promise.resolve());})
  .then(function(){msg='';}).catch(function(){msg='Not saved. The server does not allow public projects yet (it needs the new Firestore rules).';})
  .then(function(){syncing=false;wr(PBK,tr);showMsg();});}
 function showMsg(){var e=$('xPubMsg');if(e)e.textContent=msg;}
