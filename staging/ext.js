@@ -1,3 +1,4 @@
+function rcOK(v){return typeof v==='number'||(typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v));}
 /* v858: the static data.json layer is gone. It never had a producer, so every boot asked for
    a file that does not exist and fell through to Firestore: one wasted request and a 404 on
    every load. Deleted outright rather than left to look like a working path.
@@ -218,7 +219,7 @@
  function projMap(){var out={},p=(D.data&&D.data.projects)||{};
   for(var id in p){var e=p[id]||{},o={uid:e.uid||'',handle:e.handle||'',title:e.title||'',note:e.note||'',ts:e.ts||0};
    if(typeof e.created==='number')o.created=e.created;
-   if(typeof e.rc==='number')o.rc=e.rc;
+   if(rcOK(e.rc))o.rc=e.rc;
    if(http(e.link))o.link=e.link;
    if(http(e.photo))o.photo=e.photo;      // a data URI in the document is dropped, not shown
    out[id]=o;}
@@ -278,10 +279,10 @@
  function entry(slice,key,p){
   p=p||{};
   if(slice==='posts'){var o={uid:p.uid||'',handle:trim(p.handle,40),kind:trim(p.kind,20),text:trim(p.text,2000),ts:typeof p.ts==='number'?p.ts:0};
-   if(http(p.photo))o.photo=p.photo; if(http(p.link))o.link=p.link; if(typeof p.rc==='number')o.rc=p.rc;
+   if(http(p.photo))o.photo=p.photo; if(http(p.link))o.link=p.link; if(rcOK(p.rc))o.rc=p.rc;
    return o;}
   if(slice==='projects'){var o2={uid:p.uid||'',handle:trim(p.handle,40),title:trim(p.title,80),note:trim(p.note,240),ts:typeof p.ts==='number'?p.ts:0};
-   if(typeof p.created==='number')o2.created=p.created; if(typeof p.rc==='number')o2.rc=p.rc;
+   if(typeof p.created==='number')o2.created=p.created; if(rcOK(p.rc))o2.rc=p.rc;
    if(http(p.link))o2.link=p.link; if(http(p.photo))o2.photo=p.photo;
    return o2;}
   if(slice==='profiles')return {n:trim(p.n,60),h:trim(p.h,40),b:trim(p.b,240),a:http(p.a)?p.a:''};
@@ -6379,9 +6380,9 @@ requestAnimationFrame(tick);
   });
  }
  function postEntry(p){var o={uid:String(p.uid||''),handle:trim(p.handle,40),kind:trim(p.kind,20),text:trim(p.text,2000),ts:typeof p.ts==='number'?p.ts:0};
-  if(http(p.photo))o.photo=p.photo;if(http(p.link))o.link=p.link;if(typeof p.rc==='number')o.rc=p.rc;return o;}
+  if(http(p.photo))o.photo=p.photo;if(http(p.link))o.link=p.link;if(rcOK(p.rc))o.rc=p.rc;return o;}
  function projEntry(p){var o={uid:String(p.uid||''),handle:trim(p.handle,40),title:trim(p.title,80),note:trim(p.note,240),ts:typeof p.ts==='number'?p.ts:0};
-  if(typeof p.created==='number')o.created=p.created;if(typeof p.rc==='number')o.rc=p.rc;
+  if(typeof p.created==='number')o.created=p.created;if(rcOK(p.rc))o.rc=p.rc;
   if(http(p.link))o.link=p.link;if(http(p.photo))o.photo=p.photo;return o;}
  function profEntry(p){return {n:trim(p.name,60),h:trim(p.handle,40),b:trim(p.bio,240),a:http(p.photo)?p.photo:''};}
  function run(){
