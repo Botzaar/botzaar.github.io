@@ -2498,7 +2498,11 @@ function obRestart(){
      consent, keep both and land them on the key step. Only a member who has done nothing is reset. */
   var _chosen=false,_cons=false;try{_chosen=localStorage.getItem('femo-assistant-set-v1')==='1';_cons=!!consentAt();}catch(e){}
   if(_chosen||_cons){/* v782: a member who already has a username never resumes the flow. This is the line that re-opened step 5 (connect a client) on every refresh for a finished member, because the consent flag alone set gForce and jumped the cursor to the key step. */var _fin2=false;try{var _hh=localStorage.getItem('femo-handle-v1');var _oo=localStorage.getItem('bz-onboard-done')||'';_fin2=!!((_hh&&String(_hh).replace(/["@]/g,'').trim().length>2)||(cUser&&_oo===cUser.uid));}catch(e2){}if(_fin2){gForce=false;gP=0;return;}
-  try{var _sr=parseInt(localStorage.getItem('femo-onb-step-v1')||'0',10);if(_sr>=3){gForce=true;gP=3;return;}if(_sr===2){gForce=true;gP=0;return;}}catch(e3){}
+  try{var _sr=parseInt(localStorage.getItem('femo-onb-step-v1')||'0',10);/* v879: this forced the gate to step 3 for any device whose saved step was 3 or more, which is how a
+   finished member was sent back to Connect Instinct. A completed record is handled before this line. */
+if(window.__bzAcctOnbDone){gForce=false;gP=0;/* v879: returning here left no screen selected at all - the gate was the thing that opened the office,
+   so a finished member got an empty page. The office is opened explicitly instead. */
+try{if(window.__bzGateFinish)window.__bzGateFinish();}catch(e){}try{if(window.__bzHome)window.__bzHome();}catch(e){}try{var _g8=document.getElementById('gate');if(_g8)_g8.style.display='none';}catch(e){}return;}if(_sr>=3){gForce=true;gP=3;return;}if(_sr===2){gForce=true;gP=0;return;}}catch(e3){}
   if(_cons){gP=3;gForce=true;}return;}
   try{localStorage.removeItem('femo-assistant-set-v1');localStorage.removeItem('femo-assistant-perm-v1');localStorage.removeItem('femo-consent');}catch(e){}
   gForce=false;gP=0;apiNew=null;
@@ -2636,9 +2640,27 @@ XX='مقفول';
   if(uid!==flowUid){flowUid=uid;flowFloor=0;reviewKey=false;manual=0;}
   return uid;
  }
+ /* v879: one read at boot, before the flow decides anything. A record with a claimed username is proof the
+   member finished, so the device is corrected from it and the flow never reopens. */
+ (function(){try{
+  function run(){
+   var uid=window.__bzAuthUser&&window.__bzAuthMeta&&window.__bzAuthMeta.u||'';
+   if(!uid||!window.__bz||!window.__bz.fb)return false;
+   window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid));}).then(function(d){
+    var h='';try{h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
+    if(h){try{localStorage.setItem('femo-handle-v1',JSON.stringify(h));localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}catch(e){}
+     window.__bzAcctOnbDone=1;}
+    window.__bzAcctOnb=1;
+    try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}
+   }).catch(function(){window.__bzAcctOnb=1;try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}});
+   return true;
+  }
+  if(!run()){var n=0;var iv=setInterval(function(){n++;if(run()||n>40)clearInterval(iv);},250);}
+ }catch(e){window.__bzAcctOnb=1;}})();
  window.__bzOnbMove=function(n){if(!flowAccount())return;flowFloor=n;manual=n<=3?n:0;reviewKey=n===4&&!!window.__bzTok;};
  function step(){
   if(!flowAccount())return 1;
+  if(window.__bzAcctOnbDone)return 7;
   /* a username already chosen is proof that all six steps are behind this member: step six is the last
      one, so nothing earlier may pull him back into the flow. This is the rule he stated tonight. */
   if(handle()&&hst()==='claimed')return 7;
@@ -2660,7 +2682,10 @@ XX='مقفول';
  }
  function marks(){try{return !!(ls('femo-assistant-set-v1')||ls('femo-assistant-perm-v1')||ls('femo-step4-v1')||ls('femo-onb-step-v1')||ls('femo-consent')||ls('femo-handle-st-v1'));}catch(e){return false;}}
  function young(){try{var m=window.__bzAuthMeta;if(!m||!m.c)return false;var t=Date.parse(m.c);return !!t&&(Date.now()-t)<1800000;}catch(e){return false;}}
- function enforce(){try{var n=step();if(n>=7||n===1)return false;if(flowFloor>=3||marks())return true;return young();}catch(e){return false;}}
+ function enforce(){/* v879: the record is the truth. Until the account read answers, the gate decides nothing
+  and the loading state stays up, so a completed member never sees a signup step. */
+  if(!window.__bzAcctOnb)return false;
+  try{var n=step();if(n>=7||n===1)return false;if(flowFloor>=3||marks())return true;return young();}catch(e){return false;}}
  window.__bzOnbBlock=function(){try{return enforce()&&step()<7;}catch(e){return false;}};
  function hold(){
   var _n0=step();
