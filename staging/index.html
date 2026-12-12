@@ -1,34 +1,8 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
-<script>/* v890: the boot overlay stays until the office has content, and it leaves because the office
- filled, not because a timer ran or the gate went away. Once it has left it never comes back, so it can
- never cover a drawn office or sit over one that filled and then emptied. */
-(function(){try{
- var d=document.createElement('div');d.id='bzBootOv';
- d.style.cssText='position:fixed;inset:0;z-index:100000;background:#0b0e17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:Inter,system-ui,-apple-system,Arial,sans-serif';
- d.innerHTML='<svg width="132" height="26" viewBox="0 0 132 26" aria-hidden="true" style="opacity:.95"><use href="#bzLG"/></svg><div id="bzBootOvL" dir="auto" style="font-size:13px;color:#8fa0c8;min-height:18px;text-align:center;padding:0 24px"></div>';
- document.documentElement.appendChild(d);
- var EN=['Opening your office\u2026','Loading your bots and your projects\u2026','Still loading your office. If this stays up, the connection is slow.'];
- var AR=['\u0628\u0641\u062a\u062d \u0645\u0643\u062a\u0628\u0643\u2026','\u0628\u062d\u0645\u0651\u0644 \u0627\u0644\u0628\u0648\u062a\u0633 \u0648\u0627\u0644\u0645\u0634\u0627\u0631\u064a\u0639\u2026','\u0644\u0633\u0651\u0647 \u0628\u062d\u0645\u0651\u0644 \u0627\u0644\u0645\u0643\u062a\u0628. \u0644\u0648 \u0641\u0636\u0644 \u0643\u062f\u0647\u060c \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0637\u064a\u0621.'];
- var ar=false;try{ar=(JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar');}catch(e){}
- var L=ar?AR:EN,t0=Date.now(),seen=false,gone=false;
- function say(i){var el=document.getElementById('bzBootOvL');if(el&&el.textContent!==L[i])el.textContent=L[i];}
- say(0);
- var iv=setInterval(function(){try{
-  if(gone){clearInterval(iv);return;}
-  var g=document.getElementById('gate'),dash=document.getElementById('dash');
-  var gvis=!!(g&&getComputedStyle(g).display!=='none');
-  var dvis=!!(dash&&getComputedStyle(dash).display!=='none');
-  var len=((document.body&&document.body.innerText)||'').length;
-  if(dvis&&len>=150)seen=true;
-  if(seen||gvis){gone=true;window.__bzBootOvGone=Date.now();try{d.remove();}catch(e){}clearInterval(iv);return;}
-  var ms=Date.now()-t0;
-  say(ms<4000?0:(ms<9000?1:2));
- }catch(e){}},120);
-}catch(e){}})();</script>
-
 <style id="bzNoGateCss">html[data-bzm] body #gate{display:none!important}</style>
+<style id="bzClaimCss">html:not([data-bzc]) #xSetUser{display:none!important}</style>
 <script>(function(){try{var h=localStorage.getItem('femo-handle-v1');if(h&&h.length>2&&h!=='null')document.documentElement.setAttribute('data-bzm','1');}catch(e){}})();</script>
 <script>/* v823: coming back to the app is not a cold start. If this tab has already been inside the office,
    the return paints the office from its local copy instead of showing the loader again. */
@@ -2824,43 +2798,18 @@ XX='مقفول';
 })();
 </script>
 <style id="bzFlickerCSS">#gS2.bz-key-review #gKF,#gS2.bz-key-review #gCopyK{display:none!important}#cRun,#cDone,#cWait{min-width:2.4ch;display:inline-block;text-align:center;font-variant-numeric:tabular-nums}#nRun,#nWait,#nDone{min-height:1.2em;display:inline-block}.bdgx,.piB{display:inline-block;vertical-align:middle}</style>
-<script>/* v889: one-time backfill. The finished bots already in the account (users/<uid>.hist, done rows)
- are written to the public profile once, under the member's own sign-in, and only when the account has a
- claimed handle. It never runs for a member with no claimed handle, and it never runs twice. */
+<script>/* v892: the claimed state comes from the record. The "Choose your username" button is drawn by the
+ app's own 2s tick from whatever the device holds, so it is held back here until the account read has answered:
+ a member whose record carries a handle never sees it, and a member whose record carries none sees it once the
+ answer is in. Nothing else in this bundle is changed. */
 (function(){try{
- if(localStorage.getItem('femo-backfill-v1'))return;
- var tries=0;
- var iv=setInterval(function(){tries++;var done=false;try{done=run();}catch(e){}if(done||tries>120)clearInterval(iv);},500);
- function claimed(){try{var h=localStorage.getItem('femo-handle-v1')||'',st=localStorage.getItem('femo-handle-st-v1')||'';try{h=JSON.parse(h);}catch(e){}try{st=JSON.parse(st);}catch(e){}return !!(h&&String(h).length>2&&String(h)!=='null'&&st==='claimed');}catch(e){return false;}}
- function h32(x){var h=5381;for(var i=0;i<x.length;i++){h=((h<<5)+h+x.charCodeAt(i))>>>0;}return h.toString(36);}
- function finish(n,ok,elig){try{if(ok&&elig>0)localStorage.setItem('femo-backfill-v1',JSON.stringify({n:n,ok:1,ts:Date.now()}));else if(!ok&&tries>10)localStorage.setItem('femo-backfill-v1',JSON.stringify({n:0,ok:0,ts:Date.now()}));}catch(e){}window.__bzBackfill={n:n,ok:!!ok,elig:elig||0};if(ok&&n>0){try{window.__bzPubSync&&window.__bzPubSync();}catch(e){}}}
- function run(){
-  var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
-  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return false;
-  if(!claimed())return false;
-  var uid=u.uid,handle='';try{handle=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e){}
-  window.__bz.fb().then(function(FB){
-   var F=FB.F,db=FB.db;
-   return F.getDoc(F.doc(db,'users',uid)).then(function(d){
-    var hist=(d&&d.exists()?((d.data()||{}).hist||{}):{});
-    return F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',uid))).then(function(sn){
-     var have={};sn.forEach(function(x){var t=String((x.data()||{}).title||'').toLowerCase();if(t)have[t]=1;});
-     var jobs=[],n=0,elig=0;
-     Object.keys(hist).forEach(function(k){
-      if(n>=24)return;
-      var x=hist[k]||{};if(!x.d)return;elig++;
-      var title=String(x.t||'').slice(0,40);if(!title)return;
-      if(have[title.toLowerCase()])return;
-      var id='h'+h32(String(x.b||'')+'|'+title);
-      var fd={uid:uid,handle:handle,title:title,note:'',ts:Date.now(),created:Number(x.ts)||Date.now()};
-      jobs.push(F.setDoc(F.doc(db,'publicProjects',uid+'_'+id),fd).then(function(){n++;},function(){}));
-     });
-     return Promise.all(jobs).then(function(){finish(n,true,elig);});
-    });
-   });
-  }).catch(function(){finish(0,false,0);});
-  return true;
- }
+ setInterval(function(){try{
+  var b=document.getElementById('xSetUser');if(!b)return;
+  var allow=!!(window.__bzAcctOnb&&window.__bzAcctNoHandle);
+  try{if(allow)document.documentElement.setAttribute('data-bzc','1');else document.documentElement.removeAttribute('data-bzc');}catch(e){}
+  var d=allow?'inline-block':'none';
+  if(b.style.display!==d)b.style.display=d;
+ }catch(e){}},150);
 }catch(e){}})();</script>
 </body>
 </html>
