@@ -2636,9 +2636,37 @@ XX='مقفول';
   if(uid!==flowUid){flowUid=uid;flowFloor=0;reviewKey=false;manual=0;}
   return uid;
  }
+ /* v880: one decision at boot. The account record decides; the device is a cache written from it. A record
+   with a claimed handle means the app, and the app is opened by one call that no early return can skip. */
+ (function(){try{
+  function openApp(){try{if(window.__bzHome)window.__bzHome();}catch(e){}
+   try{var g=document.getElementById('gate');if(g&&getComputedStyle(g).display!=='none')g.style.display='none';}catch(e){}}
+  function run(){
+   var uid=window.__bzAuthUser&&window.__bzAuthMeta&&window.__bzAuthMeta.u||'';
+   if(!uid||!window.__bz||!window.__bz.fb)return false;
+   window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid));}).then(function(d){
+    var h='';try{h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
+    window.__bzAcctOnb=1;
+    if(h){try{localStorage.setItem('femo-handle-v1',JSON.stringify(h));localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}catch(e){}
+     window.__bzAcctOnbDone=1;openApp();}
+    try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}
+   }).catch(function(){window.__bzAcctOnb=1;try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}});
+   return true;
+  }
+  if(!run()){var n=0;var iv=setInterval(function(){n++;if(run()||n>40)clearInterval(iv);},250);}
+ }catch(e){window.__bzAcctOnb=1;}})();
+ /* v880: mechanical guarantee. After boot settles, if no app section is visible the office is opened.
+    A state where nothing is selected is a failure, not a screen. */
+ setTimeout(function(){try{
+  var ids=['dash','pp','bot','rp','top'],vis=0;
+  for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&getComputedStyle(e).display!=='none')vis++;}
+  var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
+  if(u&&!vis){try{if(window.__bzHome)window.__bzHome();}catch(e){}}
+ }catch(e){}},3000);
  window.__bzOnbMove=function(n){if(!flowAccount())return;flowFloor=n;manual=n<=3?n:0;reviewKey=n===4&&!!window.__bzTok;};
  function step(){
   if(!flowAccount())return 1;
+  if(window.__bzAcctOnbDone)return 7;
   /* a username already chosen is proof that all six steps are behind this member: step six is the last
      one, so nothing earlier may pull him back into the flow. This is the rule he stated tonight. */
   if(handle()&&hst()==='claimed')return 7;
@@ -2660,8 +2688,10 @@ XX='مقفول';
  }
  function marks(){try{return !!(ls('femo-assistant-set-v1')||ls('femo-assistant-perm-v1')||ls('femo-step4-v1')||ls('femo-onb-step-v1')||ls('femo-consent')||ls('femo-handle-st-v1'));}catch(e){return false;}}
  function young(){try{var m=window.__bzAuthMeta;if(!m||!m.c)return false;var t=Date.parse(m.c);return !!t&&(Date.now()-t)<1800000;}catch(e){return false;}}
- function enforce(){try{var n=step();if(n>=7||n===1)return false;if(flowFloor>=3||marks())return true;return young();}catch(e){return false;}}
- window.__bzOnbBlock=function(){try{return enforce()&&step()<7;}catch(e){return false;}};
+ function enforce(){/* v880: nothing is decided before the account read answers. */
+  if(!window.__bzAcctOnb)return false;
+  try{var n=step();if(n>=7||n===1)return false;if(flowFloor>=3||marks())return true;return young();}catch(e){return false;}}
+ window.__bzOnbBlock=function(){try{if(window.__bzAcctOnbDone)return false;return enforce()&&step()<7;}catch(e){return false;}};
  function hold(){
   var _n0=step();
   try{document.documentElement.setAttribute('data-onb',String(_n0));}catch(e){}
