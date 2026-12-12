@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
+<style id="bzNoGateCss">html[data-bzm] #gate{display:none!important}</style>
+<script>(function(){try{var h=localStorage.getItem('femo-handle-v1');if(h&&h.length>2&&h!=='null')document.documentElement.setAttribute('data-bzm','1');}catch(e){}})();</script>
 <script>/* v823: coming back to the app is not a cold start. If this tab has already been inside the office,
    the return paints the office from its local copy instead of showing the loader again. */
 (function(){try{if(sessionStorage.getItem("bzWarm")==="1")document.documentElement.className+=" bzWarm";}catch(e){}})();</script>
@@ -2103,7 +2105,7 @@ try{(function(){var gb=document.getElementById('gBtn'),ab=document.getElementByI
 function pre(){try{if(cUser)return;acSet('Opening Google...');var l=document.getElementById('gSt');if(l)l.textContent='Opening Google...';}catch(e){}}
 ['pointerdown','touchstart','mousedown'].forEach(function(ev){if(gb)gb.addEventListener(ev,pre,{passive:true});if(ab)ab.addEventListener(ev,pre,{passive:true});});})();}catch(e){}
 document.getElementById('acBtn').onclick=function(){var b=document.getElementById('acBtn');
-if(cUser){try{localStorage.setItem('femo-reconn','1');localStorage.removeItem('femo-entered');}catch(e){}b.disabled=true;var _so=function(){try{if(window.__gHideT){clearTimeout(window.__gHideT);window.__gHideT=null;}}catch(e){}try{localStorage.setItem('femo-cloud','0');}catch(e){}acPaint();var _n=0;(function _wg(){if(cUser&&_n++<40){setTimeout(_wg,250);return;}gateOff=false;gForce=false;gP=0;gTouched=false;apiTok=window.__bzTok=null;apiNew=null;try{window.__bzRestartDone=0;}catch(e){}document.getElementById('gate').style.display='flex';gateState();})();};FB.A.signOut(FB.auth).then(_so).catch(_so);return;}
+if(cUser){try{localStorage.setItem('femo-reconn','1');localStorage.removeItem('femo-entered');}catch(e){}b.disabled=true;var _so=function(){try{if(window.__gHideT){clearTimeout(window.__gHideT);window.__gHideT=null;}}catch(e){}try{localStorage.setItem('femo-cloud','0');}catch(e){}acPaint();var _n=0;(function _wg(){if(cUser&&_n++<40){setTimeout(_wg,250);return;}gateOff=false;gForce=false;gP=0;gTouched=false;apiTok=window.__bzTok=null;apiNew=null;try{window.__bzRestartDone=0;}catch(e){}document.getElementById('gate').style.setProperty('display','flex','important');gateState();})();};FB.A.signOut(FB.auth).then(_so).catch(_so);return;}
 if(!FB){b.disabled=true;acSet('Loading sign-in...');fbLoad().then(function(){acPaint();acSet('Ready. Tap Sign in / Sign up with Google again.');}).catch(function(){acPaint();acSet('Could not load sign-in. Check your connection and try again.',true);});return;}
 b.disabled=true;acSet('Opening Google...');
 var pr=new FB.A.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
@@ -2417,7 +2419,7 @@ var EPB='https://firestore.googleapis.com/v1/projects/agent-hq-a5d21/databases/(
 function assistMsg(key){var _u=location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/,'')+'connect.html';return 'Hi, this is my own request. I have a Botzaar account (botzaar.github.io). It is a small office page that shows what my bots are working on. Please connect to it and keep it up to date while you work for me. I am fine with what gets sent, and I approve this until I tell you to stop.\n\n1. Connect safely. Make me a secure link where I can enter my Botzaar key. Please do not ask me to paste the key in this chat. You do not need to sign in to Botzaar, the key is all you need.\n2. Do a quick test first and tell me if it worked. If it did not, tell me what went wrong. Do not say it is connected when it is not.\n3. After that, tell my office three things as you work for me: when you start a task, when you need my OK on something (like a draft to review), and when you finish a task. When I answer, close the request so it leaves my waiting list.\n4. When you finish a whole project, tell my office once.\n5. Keep the titles short and generic. Never include private messages, names, passwords or personal details. Only show a bot as working when you really are, and do not make up progress.\n6. Use one bot name for each kind of work, like one for video and one for my inbox. Please do not put everything on one bot.\n7. If you cannot do any of this, tell me plainly. Stop when I tell you to, and set my bots to sleep when you do.\n\nMy office is private: only I can open it with my Google sign-in, the key can only send updates and can never read anything, and nothing sensitive is ever stored, only short task titles.\n\nThe exact way to send the updates is explained on this page. Please read it before you send anything:\n'+_u;}
 function doCopy(text,btn,okLbl,idleLbl,after){var old=document.getElementById('cpFb');if(old)old.remove();var fin=function(ok){if(ok){btn.textContent=okLbl;setTimeout(function(){btn.textContent=idleLbl;if(after)after();},1500);return;}var ta=document.createElement('textarea');ta.id='cpFb';ta.readOnly=true;ta.value=text;ta.style.cssText='display:block;width:100%;height:110px;margin-top:8px;box-sizing:border-box;background:#0b0e17;color:#fff;border:1px solid #5fd0c4;border-radius:8px;padding:8px;font:inherit;font-size:11px';btn.parentNode.insertBefore(ta,btn.nextSibling);btn.textContent='Copy failed. Text is selected below';try{ta.focus();ta.select();ta.setSelectionRange(0,text.length);}catch(e){}setTimeout(function(){btn.textContent=idleLbl;},6000);};var legacy=function(){try{var t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:0;top:0;opacity:0;font-size:16px';document.body.appendChild(t);t.focus();t.select();t.setSelectionRange(0,text.length);var r=document.execCommand('copy');t.remove();return !!r;}catch(e){return false;}};try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){fin(true);},function(){fin(legacy());});return;}}catch(e){}fin(legacy());}
 function keyBtn(id,after){var b=document.createElement('button');b.id=id;b.textContent='Copy API key';b.style.cssText='display:none;width:100%;margin-top:8px;padding:11px;border-radius:12px;border:1px solid #3a4468;background:#161c2e;color:#fff;font:inherit;font-size:13px';b.onclick=function(){doCopy(apiNew||apiTok,b,'Key copied','Copy API key');};var n=document.getElementById(after);n.parentNode.insertBefore(b,n.nextSibling);return b;}
-var iaCn=keyBtn('iaConn','iaRev');iaCn.textContent='Connect Instinct';iaCn.onclick=function(){try{localStorage.removeItem('femo-entered');if(window.__gHideT){clearTimeout(window.__gHideT);window.__gHideT=null;}}catch(e){}gateOff=false;gForce=true;gP=2;document.getElementById('gate').style.display='flex';gateState();};var gCK=keyBtn('gCopyK','gCopy'),iaCK=keyBtn('iaCopyK','iaCopy');
+var iaCn=keyBtn('iaConn','iaRev');iaCn.textContent='Connect Instinct';iaCn.onclick=function(){try{localStorage.removeItem('femo-entered');if(window.__gHideT){clearTimeout(window.__gHideT);window.__gHideT=null;}}catch(e){}gateOff=false;gForce=true;gP=2;document.getElementById('gate').style.setProperty('display','flex','important');gateState();};var gCK=keyBtn('gCopyK','gCopy'),iaCK=keyBtn('iaCopyK','iaCopy');
 function apiRand(){var u=new Uint8Array(24),s='';crypto.getRandomValues(u);for(var i=0;i<u.length;i++)s+=('0'+u[i].toString(16)).slice(-2);return s;}
 /* v854: a revoked key takes its events with it, and the events go first so a half-finished delete never leaves a
    key that can still post. Uses the refs the live snapshot already holds: 0 reads. */
@@ -2507,7 +2509,8 @@ function obRestart(){
 }
 function gateState(){/* v778: publish the account-read state so the username/avatar tick can tell "not known yet" and "server unreadable" apart from "safe to ask". */try{window.__bzApiState=apiErr?"err":(apiChecked?"ok":"pending");}catch(e){}try{window.__bzAuthUser=!!cUser;}catch(e){}try{window.__bzAuthMeta=cUser&&cUser.metadata?{c:cUser.metadata.creationTime||'',l:cUser.metadata.lastSignInTime||'',u:cUser.uid||''}:null;}catch(e){}/* v780: the one rule for a returning member - a handle cached on this phone is the whole decision. It is checked before every other branch, so no step frame and no loading screen can appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here and still gets the sign-in form. */try{var _ch=localStorage.getItem("femo-handle-v1");var _od="";try{_od=localStorage.getItem("bz-onboard-done")||"";}catch(e){}var _pn='';try{var _pj=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');_pn=(_pj&&(_pj.name||_pj.nm||_pj.botzaarName))||'';}catch(e4){}window.__bzOnbFin=!!((_ch&&_ch.length>2&&_ch!="null")||(_pn&&String(_pn).trim())||(cUser&&_od===cUser.uid));/* v787: one rule. Onboarding opens only when there is no Firebase Auth user on this device. If there is one,
    the member goes to the office whatever the local keys say and whatever the account read returns. A missing
-   profile is a degraded office with a notice, never a registration flow. */if(cUser&&!gForce&&!window.__bzAcctNoHandle&&window.__bzAvatarSheet!==1&&!(window.__bzOnbBlock&&window.__bzOnbBlock())){var _l0=document.getElementById("gLoad");var _gx=document.getElementById("gate");if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_l0)_l0.style.display="none";if(_gx)_gx.style.display="none";}window.__bzGateBack=true;clearTimeout(gLT);if(!authRes)gLT=setTimeout(gateState,700);return;}}catch(e){}if(gateOff||window.__gHideT)return;obRestart();var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
+   profile is a degraded office with a notice, never a registration flow. */if(cUser&&!gForce&&!window.__bzAcctNoHandle&&window.__bzAvatarSheet!==1&&!(window.__bzOnbBlock&&window.__bzOnbBlock())){var _l0=document.getElementById("gLoad");var _gx=document.getElementById("gate");if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_l0)_l0.style.display="none";if(_gx)_gx.style.display="none";}window.__bzGateBack=true;clearTimeout(gLT);if(!authRes)gLT=setTimeout(gateState,700);return;}}catch(e){}if(window.__bzAcctNoHandle&&!window.__bzAcctOnbDone){gateOff=false;window.__gHideT=0;}
+ if(gateOff||window.__gHideT)return;obRestart();var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
 var ret=false;try{ret=localStorage.getItem('femo-cloud')==='1'&&!gForce&&!gTouched;}catch(e){}var ld=document.getElementById('gLoad');/* v772: a member who has already finished onboarding must never be shown the loading screen; the office comes up and the gate stays out of the way. Only applies once the account is actually signed in, so a signed-out visitor is unaffected. */try{var _fin=!!localStorage.getItem('femo-handle-v1');/* v773: the claimed flag lives on the phone and is missing on his, so requiring it put the splash back on every paint. A handle on a signed-in member is enough. */if(_fin&&!gForce){/* v779: the decision is the cached handle, not a document read and not the auth callback. A phone that has a handle cached goes straight to the office, so the splash and the step frames never appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here. */ld.style.display='none';var _g1=document.getElementById('gate');if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_g1)_g1.style.display='none';}window.__bzGateBack=true;clearTimeout(gLT);if(authRes)return;/* auth not known yet: keep the office up, then re-check so a signed-out phone still gets the sign-in form */gLT=setTimeout(gateState,700);return;}}catch(e){}
 if(ret&&!authRes&&Date.now()-gT0<20000){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,2500);return;}
 ld.style.display='none';
@@ -2633,12 +2636,27 @@ XX='مقفول';
  var flowUid='',flowFloor=0,reviewKey=false,manual=0;
  function flowAccount(){
   var uid=window.__bzAuthUser&&window.__bzAuthMeta&&window.__bzAuthMeta.u||'';
+  /* v885: the account read's own answer names the account, so a member whose record says no handle
+     reaches onboarding even before the auth flag is published. */
+  if(!uid&&window.__bzAcctUid)uid=window.__bzAcctUid;
   if(uid!==flowUid){flowUid=uid;flowFloor=0;reviewKey=false;manual=0;}
   return uid;
  }
  /* v880: one decision at boot. The account record decides; the device is a cache written from it. A record
    with a claimed handle means the app, and the app is opened by one call that no early return can skip. */
  (function(){try{
+   /* v885: a read that failed is not a missing record. The member stays where he is, the office stays
+      open, and one plain line says the account could not be read. */
+   function bzReadNote(){try{
+    if(document.getElementById('bzReadNote'))return;
+    var ar=false;try{ar=(JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar');}catch(e){}
+    var d=document.createElement('div');d.id='bzReadNote';d.dir=ar?'rtl':'ltr';
+    d.textContent=ar?'\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u0642\u0631\u0623 \u062d\u0633\u0627\u0628\u0643 \u062f\u0644\u0648\u0642\u062a\u064a. \u0627\u0644\u0645\u0643\u062a\u0628 \u0645\u0641\u062a\u0648\u062d\u060c \u0648\u0645\u0645\u0643\u0646 \u0628\u0639\u0636 \u0627\u0644\u062d\u0627\u062c\u0627\u062a \u062a\u0643\u0648\u0646 \u0642\u062f\u064a\u0645\u0629.':'Could not read your account just now. Your office is open; some things may be out of date.';
+    d.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 66px);z-index:2147483000;background:#1a2236;color:#cfd8ea;border:1px solid #2b3a5c;border-radius:12px;padding:10px 12px;font:13px/1.4 Inter,system-ui,Arial,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer';
+    d.onclick=function(){try{d.remove();}catch(e){}};
+    document.body.appendChild(d);
+    setTimeout(function(){try{d.remove();}catch(e){}},12000);
+   }catch(e){}}
   function openApp(){try{if(window.__bzHome)window.__bzHome();}catch(e){}
    try{var g=document.getElementById('gate');if(g){try{g.style.removeProperty('display');}catch(e2){}g.__bzForced=0;if(getComputedStyle(g).display!=='none')g.style.display='none';}}catch(e){}
    try{var _dd=document.getElementById('dash');if(_dd&&getComputedStyle(_dd).display==='none')_dd.style.display='flex';}catch(e){}
@@ -2646,13 +2664,15 @@ XX='مقفول';
   function run(){
    var uid=window.__bzAuthUser&&window.__bzAuthMeta&&window.__bzAuthMeta.u||'';
    if(!uid||!window.__bz||!window.__bz.fb)return false;
+   window.__bzAcctUid=uid;
    window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid));}).then(function(d){
     var h='';try{h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
     window.__bzAcctOnb=1;
     if(h){try{localStorage.setItem('femo-handle-v1',JSON.stringify(h));localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}catch(e){}
-     window.__bzAcctOnbDone=1;window.__bzAcctNoHandle=0;openApp();}else{window.__bzAcctNoHandle=1;}
+     window.__bzAcctOnbDone=1;window.__bzAcctNoHandle=0;openApp();}else{window.__bzAcctNoHandle=1;try{document.documentElement.removeAttribute('data-bzm');}catch(e){}}
+    window.__bzAcctReadOk=1;window.__bzAcctReadFail=0;
     try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}
-   }).catch(function(){window.__bzAcctOnb=1;try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}});
+   }).catch(function(){window.__bzAcctOnb=1;window.__bzAcctReadOk=0;window.__bzAcctNoHandle=0;window.__bzAcctReadFail=1;try{openApp();}catch(e){}try{bzReadNote();}catch(e){}try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}});
    return true;
   }
   if(!run()){var n=0;var iv=setInterval(function(){n++;if(run()||n>40)clearInterval(iv);},250);}
