@@ -577,7 +577,7 @@ function cmRender(box,i){var p=projs()[i];if(!p)return;box._i=i;box._edit=null;b
  if(!p.pub){var n=Array.isArray(p.notes)?p.notes:[];
   box.innerHTML='<div class="cn">Private project. Only you can see these comments. Nobody else can find this project.</div>'+(n.length?n.map(function(x,k){return '<div class="cr">'+esc(x.text)+'<a class="x" data-k="pedit" data-j="'+k+'">Edit</a><a class="x" data-k="del" data-j="'+k+'">Delete</a><div class="cd">'+esc(new Date(x.ts||0).toLocaleString())+'</div></div>';}).join(''):'<div class="cn">No comments yet.</div>')+'<div class="ci"><input maxlength="300" placeholder="Write a comment (only you see it)" aria-label="Comment"><button data-k="send">Send</button></div><div class="er"></div>';return;}
  var u=me2(),h=rd('femo-handle-v1','');
- if(!u||!h||!/^[A-Za-z0-9]+$/.test(p.id||'')){box.innerHTML='<div class="cn">Sign in and pick a username to read and write comments on a Public project.</div>';return;}
+ if(!u||!h||!/^[A-Za-z0-9_]+$/.test(p.id||'')){box.innerHTML='<div class="cn">Sign in and pick a username to read and write comments on a Public project.</div>';return;}
  box.innerHTML='<div class="cn">Loading comments...</div>';var pid=u.uid+'_'+p.id;
  fbq2(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects',pid,'comments'),F.orderBy('ts','desc'),F.limit(30)));}).then(function(sn){
   var a=cmRows(sn).sort(function(x,y){return (x.ts||0)-(y.ts||0);});box._cm=a;
@@ -1865,7 +1865,7 @@ function syncPc(){var u=me();if(!u||!Z.fb||rd('femo-hidden-v1','')==='1'||Date.n
  }).catch(function(){pcFailAt=Date.now();});}
 function sync(){try{syncPc();}catch(e){}var u=me(),h=rd('femo-handle-v1','');if(rd('femo-hidden-v1','')==='1'||!u||!h||rd('femo-handle-st-v1','')!=='claimed'||!Z.fb||syncing)return;
  var list=rd(PKK,[]);if(!Array.isArray(list))list=[];var tr=rd(PBK,{});if(!tr||typeof tr!=='object')tr={};
- var want={};list.forEach(function(p){if(p&&p.pub!==false&&p.id&&/^[A-Za-z0-9]+$/.test(p.id))want[p.id]=p;});
+ var want={};list.forEach(function(p){if(p&&p.pub!==false&&p.id&&/^[A-Za-z0-9_]+$/.test(p.id))want[p.id]=p;});
  var jobs=[];Object.keys(want).forEach(function(id){var p=want[id],sg=(p.name||'')+'|'+(p.desc||'')+'|'+(p.link||'')+'|'+(p.rc||'')+'|'+(p.photo?p.photo.length:0)+'|'+(p.ts||0);if(tr[id]===sg||(tr[id]===sg+'|L'&&Date.now()-fullFailAt<600000))return;jobs.push(['set',id,p,sg]);});
  Object.keys(tr).forEach(function(id){if(!want[id])jobs.push(['del',id]);});
  if(!jobs.length)return;syncing=true;
