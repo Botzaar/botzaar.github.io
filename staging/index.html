@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
-<style id="bzNoGateCss">html[data-bzm] #gate{display:none!important}</style>
+<style id="bzNoGateCss">html[data-bzm] body #gate{display:none!important}</style>
 <script>(function(){try{var h=localStorage.getItem('femo-handle-v1');if(h&&h.length>2&&h!=='null')document.documentElement.setAttribute('data-bzm','1');}catch(e){}})();</script>
 <script>/* v823: coming back to the app is not a cold start. If this tab has already been inside the office,
    the return paints the office from its local copy instead of showing the loader again. */
@@ -2481,12 +2481,12 @@ try{ok=!!(window.LIVE&&window.LIVE.ok)||((typeof isConn==='function')&&isConn())
 if((ins<=1&&vis&&ok)||el>2500){/* v879: the finish line must not close the door while a setup step is still
    owed, or a signed-in member lands in the office at step 3. */try{if(window.__bzOnbBlock&&window.__bzOnbBlock())return;}catch(e){}
 clearInterval(iv);window.__bzGateHolding=0;window.__bzGateFilled=Math.round(100-ins);window.__bzGateWaited=el;
-try{if(ld)ld.style.display='none';}catch(e){}try{g.style.display='none';}catch(e){}try{if(window.__bzHome)window.__bzHome();}catch(e){}}
+try{if(ld)ld.style.display='none';}catch(e){}try{g.style.setProperty('display','none','important');}catch(e){}try{if(window.__bzHome)window.__bzHome();}catch(e){}}
 },100);return true;}catch(e){return false;}};
 function gateHide(){
 try{if(window.__bzOnbBlock&&window.__bzOnbBlock())return;}catch(e){}
 gateOff=true;gForce=false;apiNew=null;try{window.__bzAvatarSheet=0;}catch(e){}try{window.__gHideT=null;}catch(e){}try{localStorage.removeItem('femo-reconn');}catch(e){}if(!(window.__bzGateFinish&&window.__bzGateFinish())){document.getElementById('gate').style.display='none';try{if(window.__bzHome)window.__bzHome();}catch(e){}}try{var _pp=window.__bzPendingPv;if(_pp){window.__bzPendingPv=null;var _n9=0;var _iv9=setInterval(function(){var _u9=null;try{_u9=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}if(_u9||++_n9>40){clearInterval(_iv9);if(_u9&&window.__bzOpenPv)window.__bzOpenPv(_pp.uid,_pp.h,{});}},150);}else if(window.__bzOpenFromUrl){setTimeout(function(){try{window.__bzOpenFromUrl();}catch(e){}},400);}}catch(e){}}
-document.addEventListener('visibilitychange',function(){if(!gateOff)return;var g=document.getElementById('gate');if(document.visibilityState==='hidden'){try{document.getElementById('gS1').style.display='none';document.getElementById('gS2').style.display='none';document.getElementById('gLoad').style.display='block';}catch(e){}g.style.display='flex';}else{g.style.display='none';}});
+document.addEventListener('visibilitychange',function(){if(!gateOff)return;var g=document.getElementById('gate');if(document.visibilityState==='hidden'){try{document.getElementById('gS1').style.display='none';document.getElementById('gS2').style.display='none';document.getElementById('gLoad').style.display='block';}catch(e){}g.style.setProperty('display','flex','important');}else{g.style.setProperty('display','none','important');}});
 var gP=0,gForce=false,gUrlDone=false;
 /* v615: onboarding does not resume. A member who has not finished starts at the first step every load,
    with nothing carried over. A member who has finished goes straight to the office, as before. */
@@ -2658,7 +2658,7 @@ XX='مقفول';
     setTimeout(function(){try{d.remove();}catch(e){}},12000);
    }catch(e){}}
   function openApp(){try{if(window.__bzHome)window.__bzHome();}catch(e){}
-   try{var g=document.getElementById('gate');if(g){try{g.style.removeProperty('display');}catch(e2){}g.__bzForced=0;if(getComputedStyle(g).display!=='none')g.style.display='none';}}catch(e){}
+   try{var g=document.getElementById('gate');if(g){try{g.style.removeProperty('display');}catch(e2){}g.__bzForced=0;if(getComputedStyle(g).display!=='none')g.style.setProperty('display','none','important');}}catch(e){}
    try{var _dd=document.getElementById('dash');if(_dd&&getComputedStyle(_dd).display==='none')_dd.style.display='flex';}catch(e){}
    try{if(window.__bz&&window.__bz.show)window.__bz.show();}catch(e){}}
   function run(){
@@ -2759,7 +2759,7 @@ XX='مقفول';
   try{var _xg1=document.getElementById('xGate');if(_xg1&&_xg1.style.getPropertyValue('display')){_xg1.style.removeProperty('display');}}catch(e){}
   /* a plain inline display loses to the sheet's #gate{display:none!important} once the body is bzOk,
      so the door has to be opened with !important or it stays shut and the member sees an empty page */
-  if(g&&getComputedStyle(g).display==='none'){try{g.style.setProperty('display','flex','important');g.__bzForced=1;}catch(e){g.style.display='flex';}}
+  if(g&&getComputedStyle(g).display==='none'){try{g.style.setProperty('display','flex','important');g.__bzForced=1;}catch(e){g.style.setProperty('display','flex','important');}}
   /* put the member on the screen that belongs to the step he is really on, so a reload, a back
      button or a typed address lands him on his own step instead of an empty frame */
   try{var s1x=document.getElementById('gS1'),ldx=document.getElementById('gLoad'),s2x=document.getElementById('gS2');
