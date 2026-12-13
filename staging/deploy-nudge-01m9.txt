@@ -1,1 +1,2 @@
 Pages deploy nudge, 21:44 EET - delete after the production promote publishes.
+republish nudge, 22:45 EET - force a clean Pages publish after zero-byte CDN objects on the root path.
