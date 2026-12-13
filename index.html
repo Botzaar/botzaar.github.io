@@ -2699,7 +2699,7 @@ XX='مقفول';
   function run(){
    var uid=window.__bzAuthUser&&window.__bzAuthMeta&&window.__bzAuthMeta.u||'';
    if(!uid||!window.__bz||!window.__bz.fb)return false;
-   window.__bzAcctUid=uid;
+   window.__bzAcctUid=uid;/* v907: an owner flag left on this device belongs to one account, not to the browser. A different account must not inherit the owner surface. */try{var _owuid=localStorage.getItem("femo-owner-uid")||"";if(uid!==_owuid){sessionStorage.removeItem("maint-dev");if(document.documentElement.getAttribute("data-owner")==="1")document.documentElement.removeAttribute("data-owner");}}catch(e){}
    window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid));}).then(function(d){
     var h='';try{h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
     window.__bzAcctOnb=1;
