@@ -1,4 +1,4 @@
-<!doctype html><!--b.title=P.name||'Profile';} window.__bzProfileReload=function(){try{var _d=JSON.parse(localStorage.getItem(K)||'null');if(_d&&typeof _d==='object'){P.name=String(_d.name||'').slice(0,20);if(COLS.indexOf(_d.col)>=0)P.col=_d.col;cur=P.col;}paint();}catch(e){}};<!doctype html>-->
+<!doctype html>
 <html lang="en" dir="ltr">
 <head><script>try{document.documentElement.setAttribute("data-maint-pending","1")}catch(e){}</script>
 <style id="bzNoGateCss">
@@ -877,7 +877,7 @@ function snapshot(){undo.push(JSON.stringify({p:pairs,r:rooms,o:objs.map(functio
 var saveBtn=document.getElementById('save');
 function persist(){if(homeDef&&!homeMine())return;try{localStorage.setItem(KEYS[curMode],JSON.stringify({v:3,p:pairs,r:rooms,o:objs.map(function(o){var c={};for(var k in o)if(k!=='lv')c[k]=o[k];return c;})}));saveBtn.textContent='Saved \u2713';saveBtn.className='ok';}catch(e){saveBtn.textContent='Not saved';saveBtn.className='';}}
 function changed(){saveBtn.textContent='Save';saveBtn.className='';persist();rebuild();draw();}
-var homeDef=false,realMode='def';function homeMine(){try{return localStorage.getItem('femo-home-src')!=='default';}catch(e){return true;}}
+window.__bzOfficeReload=function(){try{load();rebuild();draw();}catch(e){}};var homeDef=false,realMode='def';function homeMine(){try{return localStorage.getItem('femo-home-src')!=='default';}catch(e){return true;}}
 function load(){var ok=false;KEY=KEYS[curMode];mq=[];pend=null;try{var d=(homeDef&&!homeMine())?null:JSON.parse(localStorage.getItem(KEYS[curMode])||'null');if(d&&d.r&&d.o){pairs=(d.p&&typeof d.p==='object')?d.p:null;rooms=d.r.map(function(r){if(ZMAP[r.id]){return {id:'room',sc:r.sc,sr:r.sr,col:ZMAP[r.id]};}return r;}).filter(function(r){return r.id==='room';});objs=d.o.filter(function(o){return BY[o.id];});if(rooms.length===1&&objs.length===3&&objs.some(function(o){return o.id==='orb'&&o.rot===0&&((o.c===25&&o.r===26)||(o.c===24&&o.r===26));}))objs=objs.filter(function(o){return o.id!=='orb';});ok=true;if(curMode==='def')rooms.forEach(function(r){if(r.sc===4&&r.sr===1&&String(r.col).toLowerCase()==='#2ee6c8'&&objs.some(function(o){return o.id==='a_emma';}))r.col='#4de3c2';});}}catch(e){}if(!ok)preset();else if(!pairs)migratePairs();rebuild();}
 var VW=302,VH=400,dpr=1,VOID='#0d1320',MINTS=7,MAXTS=88;
 function toWorld(x,y){var a=(x-PX)/TS,b=(y-PY)/(TS/2);return [(a+b)/2,(b-a)/2];}
@@ -1545,7 +1545,7 @@ var SVGP='<svg width="60%" height="60%" viewBox="0 0 24 24" fill="currentColor">
 function ini(n){n=n.trim();return n?n.charAt(0).toUpperCase():null;}
 function setI(el,n){if(el.classList&&el.classList.contains('face'))return;var t=ini(n);if(t===null)el.innerHTML=SVGP;else el.textContent=t;}
 function lt(c){return ['#f5c60f','#5fd0c4','#8affc0','#2ee6c8','#5dd8ff'].indexOf(c)>=0?'#000':'#fff';}
-function paint(){b.style.color=lt(P.col);b.style.background=P.col;b.style.borderColor=P.col;setI(b,P.name);b.title=P.name||'Profile';}
+function paint(){b.style.color=lt(P.col);b.style.background=P.col;b.style.borderColor=P.col;setI(b,P.name);b.title=P.name||'Profile';} window.__bzProfileReload=function(){try{var _d=JSON.parse(localStorage.getItem(K)||'null');if(_d&&typeof _d==='object'){P.name=String(_d.name||'').slice(0,20);if(COLS.indexOf(_d.col)>=0)P.col=_d.col;cur=P.col;}paint();}catch(e){}};
 function pv(){av.style.background=cur;av.style.color=lt(cur);setI(av,inp.value);[].forEach.call(cs.children,function(x){x.classList.toggle('on',x.dataset.c===cur);});}
 COLS.forEach(function(c){var x=document.createElement('button');x.style.background=c;x.dataset.c=c;x.onclick=function(){cur=c;pv();};cs.appendChild(x);});
 function bfDraw(btn,cellId,lbl){btn.innerHTML='';var c=document.createElement('canvas');c.width=92;c.height=128;var g=c.getContext('2d');g.imageSmoothingEnabled=false;var cl=CELLS[cellId];if(cl&&atlasReady)g.drawImage(atlas,cl[0],cl[1],CELLW,CELLH,0,0,92,128);btn.appendChild(c);btn.setAttribute('aria-label',lbl);}
@@ -2128,7 +2128,7 @@ FB.F.getDoc(ref).then(function(snap){
 try{if(snap.exists()&&snap.data().updated)localStorage.setItem('femo-rev-seen',String(snap.data().updated));}catch(e){}
 if(snap.exists()&&snap.data().data){var dd=snap.data().data,lg=snap.data().gen!==2,ch=false,chh='';try{chh=String(JSON.parse(dd['femo-handle-v1']||'""')||'').toLowerCase();}catch(e){}
 return (lg||!chh?Promise.resolve(false):window.__bzHOwn(cUser,chh)).then(function(okh){if(okh!==true)lg=true;ch=cloudApply(dd,lg);if(chh&&okh===false){try{FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).catch(function(){});window.__bzScrub(cUser);}catch(e){}}cBusy=false;acPaint();try{cloudPush();}catch(e){}
-if(ch&&!sessionStorage.getItem('femo-cloud-reload')){sessionStorage.setItem('femo-cloud-reload','1');if(window.__bzPersist==='memory'){try{window.__bzPaintHead&&window.__bzPaintHead();}catch(e){}try{if(window.__bz&&window.__bz.show)window.__bz.show('home');}catch(e){}return;}setTimeout(function(){window.__bzReload('cloud');},1200);return;}
+/* v903: the account copy is applied in place, no page reload. */if(ch){var _ap=0;try{if(window.__bzOfficeReload){window.__bzOfficeReload();_ap++;}if(window.__bzProfileReload){window.__bzProfileReload();_ap++;}if(window.__bzSetBossFig){window.__bzSetBossFig(localStorage.getItem('femo-bossfig')==='girl'?'girl':'boy');_ap++;}try{if(window.__bzDash)window.__bzDash();}catch(e2){}try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e3){}}catch(e){_ap=-99;}if(_ap<3&&!sessionStorage.getItem('femo-cloud-reload')){sessionStorage.setItem('femo-cloud-reload','1');setTimeout(function(){window.__bzReload('cloud');},1200);return;}}
 /* v752: the guard is not removed inside the same session, so a sync that keeps finding a difference cannot reload twice. */if(snap.data().gen!==2){try{cloudPush();}catch(e){}}});}
 else{return FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2},{merge:true}).then(function(){cBusy=false;acPaint();});}
 }).catch(function(e){cBusy=false;acSet('Could not sync: '+dEsc(e&&e.code||e&&e.message||'error')+'. Your changes stay on this phone.',true);});}
