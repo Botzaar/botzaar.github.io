@@ -2933,5 +2933,26 @@ XX='مقفول';
 #xNm>.nmx>.bdgx .bzW.bzrbw svg,
 #xPv .nm2>.nmx2>.bzW svg.bzrb,
 #xPv .nm2>.nmx2>.bzW.bzrbw svg{height:14px!important;width:12px!important;display:block!important;vertical-align:middle!important}</style>
+<style id="bzAggHide899">/* v899: the public-aggregate control is not shown in the admin UI at all. The mechanism stays
+   reachable through window.__bzAggRun(), and a run that fails or comes back partial leaves its message
+   on screen, so hiding the button cannot hide a failure. */
+#bzAggCard>h3,
+#bzAggCard>div:not(#bzAggSt),
+#bzAggCard>#bzAggGo{display:none!important}
+#bzAggCard{padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important}
+#bzAggSt{margin-top:0!important;min-height:0!important;font-size:11px!important}
+#bzAggSt:empty{display:none!important}</style>
+<script id="bzAggRunner899">/* v899: run the aggregate with no visible control. A good run leaves nothing on screen; a failure or a
+   partial result stays visible and is also kept on window.__bzAggLast. Nothing runs by itself. */
+(function(){try{
+ window.__bzAggRun=function(){var b=document.getElementById('bzAggGo');if(!b)return 'no admin section on this page';b.click();return 'started';};
+ function watch(){var d=document.getElementById('bzAggSt');if(!d){setTimeout(watch,1500);return;}
+  var apply=function(){var t=(d.textContent||'').trim();window.__bzAggLast=t;
+   if(!t){d.style.display='none';return;}
+   d.style.display=/^Done./.test(t)?'none':'block';};
+  try{new MutationObserver(apply).observe(d,{childList:true,characterData:true,subtree:true});}catch(e){}
+  apply();}
+ watch();
+}catch(e){}})();</script>
 </body>
 </html>
