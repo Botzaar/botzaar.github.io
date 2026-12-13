@@ -2911,8 +2911,13 @@ XX='مقفول';
  window.__bz.fb=function(){var p=f.apply(this,arguments);
   try{return p.then(function(FB){try{if(FB&&FB.F&&!FB.F.db)FB.F.db=FB.db;}catch(e){}return FB;});}catch(e){return p;}};
 }catch(e){}})();</script>
-<style id="bzBadgeNoBox">/* v895: the Botzaar badge sits beside the name with no box around it. Border, fill, padding and
-   radius are removed here; the artwork keeps its own size and its baseline. */
-.bzW,.bzW.on{border:0!important;background:transparent!important;padding:0!important;border-radius:0!important;box-shadow:none!important}</style>
+<style id="bzBadgeSize896">/* v896: the robot badge is three quarters of the 24px name text, so it sits in proportion with the
+   name. Same baseline and the same rule for the profile header and the feed rows. */
+.bzW.bzrbw svg.bzrb,
+#xNm .bzW svg.bzrb,
+#xNm>.nmx>.bdgx .bzW svg.bzrb,
+#xNm>.nmx>.bdgx .bzW.bzrbw svg,
+#xPv .nm2>.nmx2>.bzW svg.bzrb,
+#xPv .nm2>.nmx2>.bzW.bzrbw svg{height:18px!important;width:15px!important;display:block!important;vertical-align:middle!important}</style>
 </body>
 </html>
