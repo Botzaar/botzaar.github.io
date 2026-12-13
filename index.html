@@ -2068,7 +2068,7 @@ function bzProfGate(u){/* v727: called the moment cUser is set, before this acco
  try{root.classList.add('bzpLock');}catch(e){}
  if(window.__bzProfGateT)clearTimeout(window.__bzProfGateT);
  window.__bzProfGateT=setTimeout(function(){window.__bzProfDocLoaded=true;try{root.classList.remove('bzpLock');}catch(e){}},6000);}
-window.bzProfGate=bzProfGate;
+window.bzProfGate=bzProfGate;/* v905: a warm boot must hold the profile head before the first paint, not after the auth read. */try{if(localStorage.getItem("femo-profile-v1")&&(localStorage.getItem("femo-state-uid")||localStorage.getItem("bzu-uid"))){bzProfGate("warm");}}catch(e){}
 try{var _bk=[];for(var _i=0;_i<localStorage.length;_i++){var _k=localStorage.key(_i);if(_k&&_k.indexOf('femo-bak-')===0)_bk.push(_k);}_bk.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}
 var authRes=false,gTouched=false,gT0=Date.now(),gLT=0,FB=null,fbLoading=null,cUser=null,cPushT=0,cBusy=false;
 function acSet(t,er){var e=document.getElementById('acSt');e.innerHTML=t;e.className='st'+(er?' er':'');}
