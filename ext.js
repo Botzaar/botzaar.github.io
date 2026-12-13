@@ -1,3 +1,4 @@
+function rcOK(v){return typeof v==='number'||(typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v));}
 /* v858: the static data.json layer is gone. It never had a producer, so every boot asked for
    a file that does not exist and fell through to Firestore: one wasted request and a 404 on
    every load. Deleted outright rather than left to look like a working path.
@@ -40,14 +41,14 @@
     return k.slice('users/'.length)===cu.uid;
    }catch(e){return false;}
   }
-  function mirror(ref,uid,sn,t){try{
+  function mirror(ref,uid,sn,t){try{return;
    var cu=AU&&AU.currentUser;if(!cu||cu.uid!==uid)return;
    if(!sn||!sn.exists||!sn.exists())return;
    var d=sn.data();if(!d||typeof d!=='object')return;
    bump('ppMirror');tick('ppMirror','publicProfiles/'+uid);
    fetch(url(uid,t),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).catch(function(){});
   }catch(e){}}
-  function writeThrough(ref,payload,t){try{
+  function writeThrough(ref,payload,t){try{return;
    var p=ref&&ref.path;if(typeof p!=='string'||p.indexOf('publicProfiles/')!==0)return;
    if(!payload||typeof payload!=='object')return;
    var uid=p.slice('publicProfiles/'.length);
@@ -66,7 +67,7 @@
    }
    bump('memoDoc');tick('memo',k);
    var pr;
-   if(k.indexOf('publicProfiles/')===0){
+   if(false&&k.indexOf('publicProfiles/')===0){
     var uid=k.slice('publicProfiles/'.length);
     pr=tok().then(function(t){
      if(!t)return gd.apply(P,[ref]);
@@ -111,7 +112,7 @@
     var out=gdel.apply(P,arguments);
     try{var p=ref&&ref.path;if(typeof p==='string'&&p.indexOf('publicProfiles/')===0){
      var uid=p.slice('publicProfiles/'.length);
-     tok().then(function(tk){if(tk)fetch(url(uid,tk),{method:'DELETE'}).catch(function(){});});
+     /* staging: no RTDB delete */
     }}catch(e){}
     return out;};})();
   (function(){var fn=P.getDocs;if(typeof fn!=='function')return;
@@ -218,7 +219,7 @@
  function projMap(){var out={},p=(D.data&&D.data.projects)||{};
   for(var id in p){var e=p[id]||{},o={uid:e.uid||'',handle:e.handle||'',title:e.title||'',note:e.note||'',ts:e.ts||0};
    if(typeof e.created==='number')o.created=e.created;
-   if(typeof e.rc==='number')o.rc=e.rc;
+   if(rcOK(e.rc))o.rc=e.rc;
    if(http(e.link))o.link=e.link;
    if(http(e.photo))o.photo=e.photo;      // a data URI in the document is dropped, not shown
    out[id]=o;}
@@ -278,10 +279,10 @@
  function entry(slice,key,p){
   p=p||{};
   if(slice==='posts'){var o={uid:p.uid||'',handle:trim(p.handle,40),kind:trim(p.kind,20),text:trim(p.text,2000),ts:typeof p.ts==='number'?p.ts:0};
-   if(http(p.photo))o.photo=p.photo; if(http(p.link))o.link=p.link; if(typeof p.rc==='number')o.rc=p.rc;
+   if(http(p.photo))o.photo=p.photo; if(http(p.link))o.link=p.link; if(rcOK(p.rc))o.rc=p.rc;
    return o;}
   if(slice==='projects'){var o2={uid:p.uid||'',handle:trim(p.handle,40),title:trim(p.title,80),note:trim(p.note,240),ts:typeof p.ts==='number'?p.ts:0};
-   if(typeof p.created==='number')o2.created=p.created; if(typeof p.rc==='number')o2.rc=p.rc;
+   if(typeof p.created==='number')o2.created=p.created; if(rcOK(p.rc))o2.rc=p.rc;
    if(http(p.link))o2.link=p.link; if(http(p.photo))o2.photo=p.photo;
    return o2;}
   if(slice==='profiles')return {n:trim(p.n,60),h:trim(p.h,40),b:trim(p.b,240),a:http(p.a)?p.a:''};
@@ -546,7 +547,7 @@ function hydrateProj(){
  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
  window.__bz.fb().then(function(FB){var F=FB.F;
   return F.getDocs(F.query(F.collection(FB.db,'publicProjects'),F.where('uid','==',u.uid),F.limit(50))).then(function(s){
-   var a=[];s.forEach(function(d){var x=d.data()||{},id=String(d.id||'');if(u.uid&&id.indexOf(u.uid+'_')===0)id=id.slice(u.uid.length+1);a.push({id:id,name:x.title||'',link:x.link||'',desc:x.note||'',ts:x.ts||x.created||0,photo:x.photo||'',rc:x.rc||'',uid:x.uid||u.uid,handle:x.handle||'',pub:true});});
+   var a=[];s.forEach(function(d){var x=d.data()||{};a.push({id:d.id,name:x.title||'',link:x.link||'',desc:x.note||'',ts:x.ts||x.created||0,photo:x.photo||'',rc:x.rc||'',uid:x.uid||u.uid,handle:x.handle||''});});
    try{window.__bzProjOk=1;window.__bzProjFail=0;}catch(e){}
    if(!a.length){try{if(typeof paintProj==='function')paintProj();}catch(e){}return;}
    a.sort(function(p,q){return (q.ts||0)-(p.ts||0);});
@@ -577,7 +578,7 @@ function cmRender(box,i){var p=projs()[i];if(!p)return;box._i=i;box._edit=null;b
  if(!p.pub){var n=Array.isArray(p.notes)?p.notes:[];
   box.innerHTML='<div class="cn">Private project. Only you can see these comments. Nobody else can find this project.</div>'+(n.length?n.map(function(x,k){return '<div class="cr">'+esc(x.text)+'<a class="x" data-k="pedit" data-j="'+k+'">Edit</a><a class="x" data-k="del" data-j="'+k+'">Delete</a><div class="cd">'+esc(new Date(x.ts||0).toLocaleString())+'</div></div>';}).join(''):'<div class="cn">No comments yet.</div>')+'<div class="ci"><input maxlength="300" placeholder="Write a comment (only you see it)" aria-label="Comment"><button data-k="send">Send</button></div><div class="er"></div>';return;}
  var u=me2(),h=rd('femo-handle-v1','');
- if(!u||!h||!/^[A-Za-z0-9]+$/.test(p.id||'')){box.innerHTML='<div class="cn">Sign in and pick a username to read and write comments on a Public project.</div>';return;}
+ if(!u||!h||!/^[A-Za-z0-9_]+$/.test(p.id||'')){box.innerHTML='<div class="cn">Sign in and pick a username to read and write comments on a Public project.</div>';return;}
  box.innerHTML='<div class="cn">Loading comments...</div>';var pid=u.uid+'_'+p.id;
  fbq2(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects',pid,'comments'),F.orderBy('ts','desc'),F.limit(30)));}).then(function(sn){
   var a=cmRows(sn).sort(function(x,y){return (x.ts||0)-(y.ts||0);});box._cm=a;
@@ -632,20 +633,20 @@ sec.addEventListener('click',function(e){var cb=e.target.closest&&e.target.close
   try{navigator.clipboard.writeText(tx).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Share';},1500);});}catch(x){}}});
 /* add project screen */
 var add=document.createElement('div');add.id='xAdd';
-add.innerHTML='<div class="h"><button id="xAddX">Cancel</button>Add project</div><label class="l">Project name</label><input class="t" id="pjN" maxlength="40" placeholder="e.g. Channel report bot" autocomplete="off"><label class="l">Project link (optional, https://)</label><input class="t" id="xAl" maxlength="200" placeholder="https://" autocomplete="off" inputmode="url"><label class="l">Description (optional)</label><textarea id="xAd" rows="3" maxlength="200" placeholder="What does this project do?" style="resize:none"></textarea><label class="l">Project photo (optional)</label><div class="ph"><div class="lg" id="pjP"></div><label class="up">Upload photo<input type="file" accept="image/*" id="xAf" style="display:none"></label></div><div id="xAcol" style="display:none;flex-wrap:wrap;gap:10px;margin-top:12px"></div><div class="xnote" style="margin-top:8px">Without a photo a pixel robot is used. Tap the robot to pick its color. <span id="xAhint">The created date is today.</span></div><div id="pjE" class="xnote" style="color:#ff8c8c;display:none"></div><div class="bb"><button id="xAc">Cancel</button><button class="y" id="pjS">Save project</button></div>';
+add.innerHTML='<div class="h"><button id="xAddX">Cancel</button>Add project</div><label class="l">Project name</label><input class="t" id="pjN" maxlength="40" placeholder="e.g. Channel report bot" autocomplete="off"><label class="l">Project link (optional, https://)</label><input class="t" id="xAl" maxlength="200" placeholder="https://" autocomplete="off" inputmode="url"><label class="l">Description (optional)</label><textarea id="xAd" rows="3" maxlength="200" placeholder="What does this project do?" style="resize:none"></textarea><label class="l">Project photo (optional)</label><div class="ph"><div class="lg" id="pjP"></div><label class="up">Upload photo<input type="file" accept="image/*" id="xAf" style="display:none"></label></div><div class="l" id="xAcolLabel" style="margin-top:12px">Robot colour</div><div id="xAcol" role="group" aria-labelledby="xAcolLabel" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px"></div><div class="xnote" style="margin-top:8px">Without a photo a pixel robot is used. <span id="xAhint">The created date is today.</span></div><div id="pjE" class="xnote" style="color:#ff8c8c;display:none"></div><div class="bb"><button id="xAc">Cancel</button><button class="y" id="pjS">Save project</button></div>';
 pp.appendChild(add);
 var aph=null;
-function resetAdd(){add.querySelector('#pjN').value='';add.querySelector('#xAl').value='';add.querySelector('#xAd').value='';aph=null;arc='';var cx=add.querySelector('#xAcol');if(cx)cx.style.display='none';add.querySelector('#pjP').innerHTML=robot('new',42);add.querySelector('#pjE').style.display='none';}
+function resetAdd(){add.querySelector('#pjN').value='';add.querySelector('#xAl').value='';add.querySelector('#xAd').value='';aph=null;arc='';add.querySelector('#pjP').innerHTML=robot('new',42);add.querySelector('#pjE').style.display='none';}
 var editI=-1,arc='';
 var RCOLS=['#5fd0c4','#5da9ff','#2ee6c8','#ff8c8c','#b58cff','#ffd166','#ff9f43','#ff6bd6','#ffffff'];
 function normLink(l){l=String(l||'').trim();if(!l)return '';if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(l))l='https://'+l.replace(/^\/+/,'');return l.replace(/^(https?):\/\/([^\/?#]+)/i,function(m,sc,h){return sc.toLowerCase()+'://'+h.toLowerCase();});}
 function paintAp(){var el=add.querySelector('#pjP');if(!el)return;if(aph){el.innerHTML='<img src="'+aph+'" alt="">';}else{var nv=add.querySelector('#pjN');el.innerHTML=robot((nv&&nv.value.trim())||'new',42,arc);}}
-function paintCol(){var c=add.querySelector('#xAcol');if(!c)return;c.innerHTML=RCOLS.map(function(k){return '<button type="button" data-c="'+k+'" aria-label="Color" style="width:34px;height:34px;border-radius:50%;background:'+k+';border:2px solid '+(arc===k?'#fff':'#2c3656')+';padding:0;touch-action:manipulation"></button>';}).join('');}
-(function(){var ap=add.querySelector('#pjP'),cl=add.querySelector('#xAcol');if(ap)ap.onclick=function(){if(aph)return;if(cl.style.display==='flex'){cl.style.display='none';}else{paintCol();cl.style.display='flex';}};if(cl)cl.onclick=function(e){var b=e.target.closest?e.target.closest('button[data-c]'):null;if(!b)return;arc=b.getAttribute('data-c');paintAp();cl.style.display='none';};add.addEventListener('click',function(e){if(!cl||cl.style.display==='none')return;var t=e.target;if(t.closest&&(t.closest('#xAp')||t.closest('#xAcol')))return;cl.style.display='none';});})();
+function paintCol(){var c=add.querySelector('#xAcol');if(!c)return;var ar=/^ar\b/i.test(document.documentElement.lang||'');add.querySelector('#xAcolLabel').textContent=ar?'لون الروبوت':'Robot colour';var names=ar?['تركواز','أزرق','أخضر نعناعي','أحمر فاتح','بنفسجي','أصفر','برتقالي','وردي','أبيض']:['Turquoise','Blue','Mint','Light red','Purple','Yellow','Orange','Pink','White'];c.innerHTML=RCOLS.map(function(k,i){return '<button type="button" data-c="'+k+'" aria-label="'+names[i]+'" aria-pressed="'+(arc===k)+'" style="width:34px;height:34px;border-radius:50%;background:'+k+';border:2px solid '+(arc===k?'#fff':'#2c3656')+';padding:0;touch-action:manipulation"></button>';}).join('');}
+(function(){var ap=add.querySelector('#pjP'),cl=add.querySelector('#xAcol');if(ap)ap.onclick=function(){if(aph||!cl)return;var b=cl.querySelector('[aria-pressed=true]')||cl.querySelector('button');if(b)b.focus();};if(cl)cl.onclick=function(e){var b=e.target.closest?e.target.closest('button[data-c]'):null;if(!b)return;arc=b.getAttribute('data-c');paintAp();cl.querySelectorAll('button[data-c]').forEach(function(x){var active=x===b;x.setAttribute('aria-pressed',active);x.style.borderColor=active?'#fff':'#2c3656';});};})();
 setTimeout(function(){try{if(rd('femo-fix147','')==='1')return;var a=projs();if(!a.length)return;var ch=false;a.forEach(function(p){if(!p)return;if(/^\s*botzaart\s*$/i.test(p.name||'')){p.name='Botzaar';ch=true;}if(/botzaart\.github\.(com|io)/i.test(p.link||'')){p.link='https://botzaar.github.io';ch=true;}});if(ch){wr(PK,a);try{paintProj();}catch(e){}try{window.__bzPubSync();}catch(e){}}wr('femo-fix147','1');}catch(e){}},4000);setTimeout(function(){try{if(rd('femo-fix160','')==='1')return;var a=projs();if(!a.length)return;var ch=false;a.forEach(function(p){if(!p)return;if(/^(https?:\/\/)?(www\.)?botzaart?\.github\.(com|io)(\/.*)?$/i.test(String(p.link||'').trim())){p.link='https://botzaar.github.io/';ch=true;}});if(ch){wr(PK,a);try{paintProj();}catch(e){}try{window.__bzPubSync();}catch(e){}}wr('femo-fix160','1');}catch(e){}},4500);
 function addTitle(t,b){var h=add.querySelector('.h');if(h&&h.lastChild)h.lastChild.textContent=t;var sb=add.querySelector('button.y');if(sb)sb.textContent=b;var hh=add.querySelector('#xAhint');if(hh)hh.textContent=t==='Edit project'?'The created date stays the same.':'The created date is today.';}
-function openAdd(){editI=-1;addTitle('Add project','Save project');resetAdd();add.style.display='block';add.scrollTop=0;}
-function openEdit(i){var p=projs()[i];if(!p)return;resetAdd();editI=i;addTitle('Edit project','Save changes');add.querySelector('#pjN').value=p.name||'';add.querySelector('#xAl').value=p.link||'';add.querySelector('#xAd').value=p.desc||'';aph=p.photo||null;arc=p.rc||'';paintAp();add.style.display='block';add.scrollTop=0;}
+function openAdd(){editI=-1;addTitle('Add project','Save project');resetAdd();paintCol();add.style.display='block';add.scrollTop=0;}
+function openEdit(i){var p=projs()[i];if(!p)return;resetAdd();editI=i;addTitle('Edit project','Save changes');add.querySelector('#pjN').value=p.name||'';add.querySelector('#xAl').value=p.link||'';add.querySelector('#xAd').value=p.desc||'';aph=p.photo||null;arc=p.rc||'';paintAp();paintCol();add.style.display='block';add.scrollTop=0;}
 function closeAdd(){add.style.display='none';}
 add.querySelector('#xAddX').onclick=add.querySelector('#xAc').onclick=closeAdd;
 add.querySelector('#xAf').onchange=function(){var f=this.files&&this.files[0],self=this;shrink(f,96,function(u){if(!u){__bzToast('Could not read that photo.');return;}aph=u;add.querySelector('#pjP').innerHTML='<img src="'+u+'" alt="">';});self.value='';};
@@ -654,10 +655,8 @@ add.querySelector('#pjS').onclick=function(){var n=add.querySelector('#pjN').val
  l=normLink(l);if(l&&!/^https?:\/\/[^\s]+\.[^\s]+$/i.test(l)){e.textContent='The link must start with https:// or leave it empty.';e.style.display='block';return;}
  var a=projs();if(editI>=0){var q=a[editI];if(!q){closeAdd();return;}if(!q.uid){var mu2=me2();q.uid=(mu2&&mu2.uid)||'';q.handle=q.handle||rd('femo-handle-v1','')||'';}if(q.pub===undefined)q.pub=true;q.name=n.slice(0,40);q.link=l;q.desc=add.querySelector('#xAd').value.trim().slice(0,200);q.photo=aph||'';q.rc=arc||'';wr(PK,a);paintProj();closeAdd();try{window.__bzPubSync();}catch(x){}return;}
  if(a.length>=20){e.textContent='You can keep up to 20 projects.';e.style.display='block';return;}
- var mu=me2();a.unshift({id:'p'+Date.now(),name:n.slice(0,40),link:l,desc:add.querySelector('#xAd').value.trim().slice(0,200),ts:Date.now(),photo:aph||'',rc:arc||'',fav:false,/* v879: a project saved here is public - the card says so and the profile counts it - but the flag the
-   account sync looks for was never written, so every project a member added stayed on that phone and the
-   account kept none. It is written now, and the save pushes to the account straight away instead of
-   waiting for the next ten-minute pass. */pub:true,uid:(mu&&mu.uid)||'',handle:rd('femo-handle-v1','')||''});wr(PK,a);paintProj();closeAdd();try{if(window.__bzPubSync)window.__bzPubSync();}catch(x){};};
+ var mu=me2();a.unshift({id:'p'+Date.now(),name:n.slice(0,40),link:l,desc:add.querySelector('#xAd').value.trim().slice(0,200),ts:Date.now(),photo:aph||'',rc:arc||'',fav:false,/* v879: a saved project is public, but the flag the account sync looks for was never written, so projects
+   stayed on the phone. It is written now, and the save pushes to the account at once. */pub:true,uid:(mu&&mu.uid)||'',handle:rd('femo-handle-v1','')||''});wr(PK,a);paintProj();closeAdd();try{if(window.__bzPubSync)window.__bzPubSync();}catch(x){};};
 /* settings screen */
 var set=document.createElement('div');set.id='xSet';
 set.innerHTML='<div class="h"><button id="xSetX">&larr; Back</button>Settings</div><div class="sec" id="xVis"><h3>PROFILE VISIBILITY</h3><div class="st" style="font-size:12px;color:#c9d3ee;line-height:1.5"><b style="color:#5fd0c4">Private.</b> Only you see your profile. Public profiles are not available yet.</div></div>';
@@ -698,7 +697,16 @@ function tabGo(t){if(Date.now()-tabT>600)unexpl('tabGo('+t+') with no tab tap, b
 var tabT=0;
 try{(function(){var _b=document.getElementById('xbar');if(!_b)return;_b.addEventListener('pointerdown',function(){try{var o=_b.querySelector('button.on');window.__bzTabPrev=o?o.getAttribute('data-t'):'';}catch(e){}},true);})();}catch(e){}
 var lastTab='';
-window.__bzHome=function(){try{tabGo('hq');}catch(x){try{closeAll();if(!dashUp())Z.show();}catch(y){}}};
+/* This browser tab remembers its last top-level view for the signed-in account only. */
+var bzTabKey='bz-open-tab:'+location.pathname;
+function bzTabValid(t){return /^(hq|tl|mem|bl|pr)$/.test(t||'');}
+function bzTabUid(){try{var u=Z.user();return u&&u.uid||'';}catch(e){return '';}}
+function bzTabRemember(t){try{var uid=bzTabUid();if(uid&&bzTabValid(t))sessionStorage.setItem(bzTabKey,JSON.stringify({uid:uid,tab:t}));}catch(e){}}
+function bzTabRecall(){try{var uid=bzTabUid(),v=uid&&JSON.parse(sessionStorage.getItem(bzTabKey)||'null');if(v&&v.uid===uid&&bzTabValid(v.tab))return v.tab;}catch(e){}return 'hq';}
+window.__bzHome=function(){try{var target=bzTabRecall();var active=bar.querySelector('button.on');
+ if(target!=='hq'&&active&&active.getAttribute('data-t')===target&&(target==='pr'?pp.style.display==='flex':target==='bl'?mem.style.display==='block':target==='mem'?!!($('xTlSP')&&$('xTlSP').style.display==='block'):!!($('xTl')&&$('xTl').style.display==='block')))return;
+ tabGo(target);
+ }catch(x){try{closeAll();if(!dashUp())Z.show();}catch(y){}}};
 if(/[?&]bv=1/.test(location.search)){setTimeout(function(){try{var bd=document.createElement('div');bd.textContent='build '+(window.__bzBuild||'?');bd.style.cssText='position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:2147483647;background:rgba(0,0,0,.7);color:#7CFC9A;font:10px monospace;padding:1px 6px;border-radius:6px;pointer-events:none';document.body.appendChild(bd);}catch(x){}},800);}
 function stk(){try{return (new Error().stack||'').split('\n').slice(2,4).map(function(l){return l.replace(/https?:[^ )]*\//,'').replace(/^\s*at\s*/,'').replace(/\(ext.js[^)]*\)/,'').slice(0,28);}).join('<');}catch(x){return '?';}}
 var __dbgOn=/[?&]tabdbg=1/.test(location.search),__dbgEl=null,__frz=false,__dbgL=[],__dbg0=Date.now();
@@ -714,7 +722,7 @@ if(__dbgOn){['pointerdown','pointerup','pointercancel','touchstart','touchend','
  window.addEventListener('resize',function(){dbg('resize '+innerWidth+'x'+innerHeight+(window.visualViewport?' vv='+Math.round(visualViewport.height)+' off='+Math.round(visualViewport.offsetTop):''));});}
 function tabFrom(e){var b=e.target.closest&&e.target.closest('button');if(!b)return false;var t=b.getAttribute('data-t')||'';
  if(t===lastTab&&Date.now()-tabT<150){tabT=Date.now();return true;}
- lastTab=t;tabT=Date.now();dbg('tabFrom->'+t+' evt='+(e.type||'?'));
+ lastTab=t;tabT=Date.now();bzTabRemember(t);dbg('tabFrom->'+t+' evt='+(e.type||'?'));
  try{var _rp=document.getElementById('rp');if(_rp&&_rp.style.display==='block'){var _rx=document.getElementById('rpX');if(_rx)_rx.click();else _rp.style.display='none';}}catch(x){}
  try{[].forEach.call(bar.children,function(x){x.classList.toggle('on',x.getAttribute('data-t')===t);});}catch(x){}
  try{tabGo(t);}catch(x){try{requestAnimationFrame(function(){try{tabGo(t);}catch(y){}});}catch(y){}}
@@ -754,7 +762,7 @@ css2.textContent+='.tlAc{margin-inline-start:auto;display:inline-flex;gap:6px}.t
 /* FOUNDER badge is kept but hidden; Femo asked for the small BOTZAAR wordmark in its place (2:53). Set window.__bzFounder=true to show it again. */
 window.__bzCeo=function(h){if(String(h||'').toLowerCase()!=='femo')return '';if(window.__bzFounder)return '<span class="ceoB">FOUNDER</span>';return '<span class="bzW" dir="ltr"><svg viewBox="0 0 6235 1280" style="height:1.2em;width:auto;display:inline-block;vertical-align:-0.18em" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></span>';};
 var head=document.createElement('div');head.id='xHead';
-head.innerHTML='<div class="xw" id="xW"></div><div class="nm" id="xNm"></div><div class="ln" id="xLn"></div><a class="eml" id="xEmL" dir="ltr" style="display:none"></a><div class="pv" id="xPvl">Private profile</div><div class="xcn" id="xCn"><div><b id="xCp">0</b><span>Projects</span></div><div><b id="xCr" style="display:inline-block;min-width:1.2em">&#8203;</b><span>Followers</span></div><div><b id="xCf" style="display:inline-block;min-width:1.2em">&#8203;</b><span>Following</span></div></div><div class="bio" id="xBio"></div>';
+head.innerHTML='<div class="xw" id="xW"></div><div class="nm" id="xNm"></div><div class="ln" id="xLn"></div><a class="eml" id="xEmL" dir="ltr" style="display:none"></a><div class="pv" id="xPvl">Private profile</div><div class="xcn" id="xCn"><div><b id="xCp">0</b><span>Projects</span></div><div><b id="xCr">-</b><span>Followers</span></div><div><b id="xCf">-</b><span>Following</span></div></div><div class="bio" id="xBio"></div>';
 box.insertBefore(head,card);try{var _cnD=head.querySelectorAll('#xCn > div');if(_cnD[1]){_cnD[1].style.cursor='pointer';_cnD[1].setAttribute('role','button');_cnD[1].onclick=function(){if(window.__bzOpenFl)window.__bzOpenFl('followers');};}if(_cnD[2]){_cnD[2].style.cursor='pointer';_cnD[2].setAttribute('role','button');_cnD[2].onclick=function(){if(window.__bzOpenFl)window.__bzOpenFl('following');};}}catch(e){}
 /* move the existing photo wrapper (canvas, uploaded photo, camera badge, file input) into the header */
 (function(){var f=$('ppFace');if(!f)return;var wr0=f.parentNode;if(wr0&&wr0.id!=='xW'){var xw=$('xW');xw.style.cssText='';while(wr0.firstChild)xw.appendChild(wr0.firstChild);}})();
@@ -825,7 +833,7 @@ function lbl(){var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user(
  var L=J('femo-projects-v1',[]);if(!Array.isArray(L))L=[];var np=L.filter(function(p){return p&&p.pub;}).length,t;
  if(!u||!h||!cl)t='Private profile (only on this phone)';else if(hid)t='Hidden from Members';else t='Visible to signed-in members as '+h+(np?' \u00b7 '+np+' public project'+(np>1?'s':''):'');
  var e=$('xPvl');if(e&&e.textContent!==t)e.textContent=t;
- var c=window.__bzCnt||{},f=$('xCf'),r=$('xCr'),q=$('xCp');if(!window.__bzFolCnt&&window.__bzFwLoad){var _nw=Date.now();if(!lbl.__fk||_nw-lbl.__fk>30000){try{var _fu=window.__bz.user&&window.__bz.user();if(_fu){lbl.__fk=_nw;window.__bzFwLoad(function(){try{lbl();}catch(e){}});}}catch(e){}}}var fc=window.__bzFolCnt;if(f)f.textContent=fc?String(fc.following):'';if(r)r.textContent=fc?String(fc.followers):'';if(q)q.textContent=String(L.length);var _n1=$('xN1');if(_n1)_n1.textContent=String(L.length);}
+ var c=window.__bzCnt||{},f=$('xCf'),r=$('xCr'),q=$('xCp');if(!window.__bzFolCnt&&window.__bzFwLoad){var _nw=Date.now();if(!lbl.__fk||_nw-lbl.__fk>30000){try{var _fu=window.__bz.user&&window.__bz.user();if(_fu){lbl.__fk=_nw;window.__bzFwLoad(function(){try{lbl();}catch(e){}});}}catch(e){}}}var fc=window.__bzFolCnt;if(f)f.textContent=fc?String(fc.following):'-';if(r)r.textContent=fc?String(fc.followers):'-';if(q)q.textContent=String(L.length);var _n1=$('xN1');if(_n1)_n1.textContent=String(L.length);}
 setInterval(function(){if(!document.hidden)lbl();},2000);lbl();
 })();
 
@@ -1529,9 +1537,9 @@ if(LEGACY){A=A.concat([
 var eg=false;try{eg=Intl.DateTimeFormat().resolvedOptions().timeZone==='Africa/Cairo';}catch(e){}
 A.forEach(function(x){if(x.id==='muse')x.note=eg?'Coming soon. Muse (Meta) is not available in Egypt yet, and we have not confirmed it can send updates to a web address you give it. Only Instinct is supported today.':'Coming soon. Muse (Meta) is only available in some countries so far, and we have not confirmed it can send updates to a web address you give it. Only Instinct is supported today.';});
 var cur=A[0];var savedOld='';try{var sv=localStorage.getItem(AK);if(sv)savedOld=sv;A.forEach(function(a){if(a.id===sv)cur=a;});}catch(e){}
-/* v604: only one card is selectable (every other one is off). Preselect it, so the step opens with
-   "Next" already enabled instead of waiting for a click. */
-try{var _on=A.filter(function(x){return !x.off&&!x.mcp&&!x.soon;});if(_on.length===1){cur=_on[0];picked=true;try{localStorage.setItem(AK,cur.id);}catch(e){}}}catch(e){}
+/* v902: nothing is preselected on this step. The single enabled card is the starting point for the
+   message text, but the member must tap it: Next stays disabled until he does, so the choice is his. */
+try{var _on=A.filter(function(x){return !x.off&&!x.mcp&&!x.soon;});if(_on.length===1){cur=_on[0];}}catch(e){}
 /* Muse, Grok and Other are no longer offered. If an old account still has one saved it is ignored here,
    the saved value is left in place, and the account is simply asked to pick one of the nine. */
 var st=document.createElement('style');st.textContent='#xAs{margin:0 0 12px;text-align:left}#xAs .row{display:flex;flex-wrap:wrap;gap:8px}#xAs button{flex:1 1 30%;min-width:84px;padding:9px 4px;border-radius:12px;border:2px solid #2b3560;background:#10141f;color:#fff;font:inherit;font-size:12px;font-weight:bold;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}#xAs button.on{border-color:#5fd0c4;background:#2a2410}#xAs .xl{width:22px;height:22px;border-radius:6px;background:#2b3560;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold}#xAs i.bt{background:#1d3a66;color:#bfdcff}#xAs i{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:9px;background:#5a2a2a;color:#ffb3b3;border-radius:8px;padding:1px 6px}#xAn{margin-top:10px;font-size:11.5px;line-height:1.5;padding:9px 10px;border-radius:10px;border:1px solid}#xAn.ok{border-color:#2d6b45;background:#0f2418;color:#bdeccb}#xAn.maybe{border-color:#7a6a20;background:#241f0c;color:#5fd0c4}#xAn.no{border-color:#7a3030;background:#2a1313;color:#ffc4c4}#xAs small{display:block;font-size:10px;color:#6f7da3;margin-top:6px}';
@@ -1548,9 +1556,9 @@ var permDone0=0;var CHK='femo-assistant-set-v1';var PERM='femo-assistant-perm-v1
    dropped the member back onto the consent step once. Both are stored now. */
 try{var CK3=Z.clk();if(CK3.indexOf(CHK)<0)CK3.push(CHK);if(CK3.indexOf(PERM)<0)CK3.push(PERM);if(CK3.indexOf(AK)<0)CK3.push(AK);}catch(e){}
 var chosen=false;try{chosen=localStorage.getItem(CHK)==='1'||!!localStorage.getItem('femo-consent');}catch(e){}
-/* v748: there is one assistant and its tile is not selectable, so the choice page must never block the flow.
-   A member who has not chosen is treated as having Instinct and moves on to the consent step. */
-try{if(!chosen){chosen=true;try{localStorage.setItem(CHK,'1');}catch(e){}}}catch(e){}
+/* v901: a new member must see the choose-your-tool page and pick a tool. v748 used to mark the choice
+   as made on load and send him straight to the consent step, so step 2 of 6 never appeared. The choice
+   is now recorded only when he taps a tool and presses Next. */
 try{var _sv=localStorage.getItem(AK);if(_sv){for(var _si=0;_si<A.length;_si++){if(A[_si].id===_sv){cur=A[_si];picked=true;break;}}}}catch(e){}
 var pl=document.createElement('div');pl.id='xPl';pl.innerHTML='<b style="color:#fff">Step 3 of 6.</b> Allow the connection.';var gCons=$('gCons'),gChk=$('gChk');
 if(gCons)s2.insertBefore(pl,gCons);
@@ -1867,17 +1875,21 @@ function syncPc(){var u=me();if(!u||!Z.fb||rd('femo-hidden-v1','')==='1'||Date.n
  }).catch(function(){pcFailAt=Date.now();});}
 function sync(){try{syncPc();}catch(e){}var u=me(),h=rd('femo-handle-v1','');if(rd('femo-hidden-v1','')==='1'||!u||!h||rd('femo-handle-st-v1','')!=='claimed'||!Z.fb||syncing)return;
  var list=rd(PKK,[]);if(!Array.isArray(list))list=[];var tr=rd(PBK,{});if(!tr||typeof tr!=='object')tr={};
- var want={};list.forEach(function(p){if(p&&p.pub!==false&&p.id&&/^[A-Za-z0-9]+$/.test(p.id))want[p.id]=p;});
+ /* v899: one id shape everywhere, the long uid-prefixed one, because that is what the document path needs.
+    A legacy short key in the tracker is migrated to the long key on read, never deleted through. */
+ var _pre=String(u.uid)+'_';function _N(x){var v=String(x||'');while(v.indexOf(_pre)===0)v=v.slice(_pre.length);return _pre+v;}
+ var _tr2={};Object.keys(tr).forEach(function(k){var nk=_N(k);if(!(nk in _tr2))_tr2[nk]=tr[k];});tr=_tr2;
+ var want={};list.forEach(function(p){if(p&&p.pub!==false&&p.id&&/^[A-Za-z0-9_]+$/.test(p.id))want[_N(p.id)]=p;});
  var jobs=[];Object.keys(want).forEach(function(id){var p=want[id],sg=(p.name||'')+'|'+(p.desc||'')+'|'+(p.link||'')+'|'+(p.rc||'')+'|'+(p.photo?p.photo.length:0)+'|'+(p.ts||0);if(tr[id]===sg||(tr[id]===sg+'|L'&&Date.now()-fullFailAt<600000))return;jobs.push(['set',id,p,sg]);});
  Object.keys(tr).forEach(function(id){if(!want[id])jobs.push(['del',id]);});
  if(!jobs.length)return;syncing=true;
- fbq(function(F,db){return jobs.reduce(function(pr,j){return pr.then(function(){var ref=F.doc(db,'publicProjects',u.uid+'_'+j[1]);
+ fbq(function(F,db){return jobs.reduce(function(pr,j){return pr.then(function(){var ref=F.doc(db,'publicProjects',j[1]);
   if(j[0]==='set'){var q=j[2],vd={uid:u.uid,handle:h,title:String(q.name||'').slice(0,40),note:String(q.desc||'').slice(0,120),ts:Date.now()};
    var fd={uid:u.uid,handle:h,title:vd.title,note:String(q.desc||'').slice(0,300),ts:vd.ts,created:q.ts||vd.ts};if(q.link)fd.link=String(q.link).slice(0,200);if(/^#[0-9A-Fa-f]{6}$/.test(q.rc||''))fd.rc=q.rc;if(q.photo&&String(q.photo).length<=12000&&String(q.photo).indexOf('data:image/jpeg;base64,')===0)fd.photo=q.photo;
    var legacy=function(){fullFailAt=Date.now();return F.setDoc(ref,vd).then(function(){tr[j[1]]=j[3]+'|L';});};
    if(Date.now()-fullFailAt<600000)return legacy();
-   return F.setDoc(ref,fd).then(function(){tr[j[1]]=j[3];return upPosts(F,db,u.uid,j[1],fd).catch(function(){});},legacy);}
-  return F.deleteDoc(ref).then(function(){delete tr[j[1]];return delPosts(F,db,u.uid,j[1]).catch(function(){});});});},Promise.resolve());})
+   return F.setDoc(ref,fd).then(function(){tr[j[1]]=j[3];return upPosts(F,db,u.uid,String(j[1]).slice(_pre.length),fd).catch(function(){});},legacy);}
+  return F.deleteDoc(ref).then(function(){delete tr[j[1]];return delPosts(F,db,u.uid,String(j[1]).slice(_pre.length)).catch(function(){});});});},Promise.resolve());})
  .then(function(){msg='';}).catch(function(){msg='Not saved. The server does not allow public projects yet (it needs the new Firestore rules).';})
  .then(function(){syncing=false;wr(PBK,tr);showMsg();});}
 function showMsg(){var e=$('xPubMsg');if(e)e.textContent=msg;}
@@ -5570,13 +5582,13 @@ var _pi=null;try{_pi=el.querySelector('.piB');}catch(e){}
    }).then(function(sn){var d=null;sn.forEach(function(x){if(!d)d=x;});
     var p=(d&&d.exists&&d.exists())?(d.data()||{}):{};
     recs[h]={state:'ready',piUid:String(p.piUid||''),piVerified:p.piVerified===true,bzBadge:p.bzBadge===true,piBadge:(typeof p.piBadge==='boolean')?p.piBadge:true};
-  if(String(h||'').toLowerCase()==='femo')window.__bzBzOff=(p.bzBadge!==true);
+  if(String(h||'').toLowerCase()==='femo'&&typeof p.bzBadge==='boolean')window.__bzBzOff=(p.bzBadge!==true);
     paint(h);
    }).catch(function(){recs[h]={state:'ready',piUid:'',piBadge:true};});
   }catch(e){recs[h]={state:'ready',piUid:'',piBadge:true};} }
  var prevCeo=window.__bzCeo;
  function seed(h,rec){ if(!rec)return; recs[h]={state:'ready',piUid:String(rec.piUid||''),piVerified:rec.piVerified===true,bzBadge:rec.bzBadge===true,piBadge:(typeof rec.piBadge==='boolean')?rec.piBadge:true};
-  if(String(h||'').toLowerCase()==='femo')window.__bzBzOff=(rec.bzBadge!==true); }
+  if(String(h||'').toLowerCase()==='femo'&&typeof rec.bzBadge==='boolean')window.__bzBzOff=(rec.bzBadge!==true); }
  window.__bzCeo=function(h,rec){
   var hd=String(h||'').toLowerCase();
   if(rec&&typeof rec==='object')seed(hd,rec);
@@ -6106,7 +6118,6 @@ window.__bzHist=function(rows){try{
   if(!id||window.__bzHistSeen[id])continue;
   window.__bzHistSeen[id]=1;
   if(!(x.done||x.state==='waiting'))continue;
-  if(x.done&&window.__bzAutoPub){try{window.__bzAutoPub(x);}catch(e){}}
   hist[id]={b:String(x.bot||'').slice(0,40),t:String(x.task||'').slice(0,140),s:String(x.state||''),d:x.done?1:0,ts:(window.bzAnyTs?window.bzAnyTs(x.ts):(+x.ts||0))};
   if(++n>=60)break;
  }
@@ -6116,36 +6127,6 @@ window.__bzHist=function(rows){try{
  }).then(function(){window.__bzHistErr='';})
  .catch(function(er){window.__bzHistErr=String(er&&(er.code||er.message)||'err');});
 }catch(e){}};
-/* v873: a finished project publishes itself to the member's profile. Femo, Dec 9: the work is done,
-   so he should not have to open the project and tap Make public. The row is added to this phone's
-   project list with pub:1, which is also what keeps sync() from pruning it: sync publishes what the
-   local list marks public and deletes anything else it once wrote. Ids are derived from the event so
-   the same finished row arriving twice cannot make two projects. */
-window.__bzAutoPub=function(x){try{
- var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
- if(!u||!u.uid)return;
- var LS=null;try{LS=window.localStorage;}catch(e){return;}
- function g(k){try{var v=JSON.parse(LS.getItem(k));return v==null?'':v;}catch(e){return '';}}
- if(String(g('femo-hidden-v1'))==='1')return;
- if(String(g('femo-handle-st-v1'))!=='claimed'||!String(g('femo-handle-v1')))return;
- var bot=String((x&&(x.bot||x.who))||'').trim().toLowerCase();
- if(!bot||bot==='setup')return;
- var t=String((x&&(x.task||x.title))||'').trim().replace(/\s+/g,' ');
- if(!t)return;
- t=t.slice(0,40);
- var id='a'+hx(bot+'|'+t);
- var L=[];try{L=JSON.parse(LS.getItem('femo-projects-v1')||'[]');}catch(e){L=[];}
- if(!Array.isArray(L))L=[];
- for(var i=0;i<L.length;i++){if(L[i]&&L[i].id===id)return;}
- var na=0;for(var j=0;j<L.length;j++){if(L[j]&&L[j].auto)na++;}
- if(na>=24)return;
- var lk=String((x&&x.link)||'');if(!/^https?:\/\/[^\s]+$/i.test(lk)||lk.length>200)lk='';
- var ds=String((x&&(x.detail||x.note))||'').trim().slice(0,120);
- L.push({id:id,name:t,desc:ds,link:lk,rc:'',photo:'',ts:(+x.ts||Date.now()),pub:true,auto:1});
- try{LS.setItem('femo-projects-v1',JSON.stringify(L));}catch(e){return;}
- if(window.__bzPubSync){try{window.__bzPubSync();}catch(e){}}
-}catch(e){}};
-function hx(s){var h=5381,i;for(i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0;}h=h>>>0;return h.toString(36);}
 window.__bzHistLoad=function(cb){try{
  var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
  if(!u||!u.uid||!window.__bz||!window.__bz.fb){if(cb)cb([],'no user');return;}
@@ -6408,9 +6389,9 @@ requestAnimationFrame(tick);
   });
  }
  function postEntry(p){var o={uid:String(p.uid||''),handle:trim(p.handle,40),kind:trim(p.kind,20),text:trim(p.text,2000),ts:typeof p.ts==='number'?p.ts:0};
-  if(http(p.photo))o.photo=p.photo;if(http(p.link))o.link=p.link;if(typeof p.rc==='number')o.rc=p.rc;return o;}
+  if(http(p.photo))o.photo=p.photo;if(http(p.link))o.link=p.link;if(rcOK(p.rc))o.rc=p.rc;return o;}
  function projEntry(p){var o={uid:String(p.uid||''),handle:trim(p.handle,40),title:trim(p.title,80),note:trim(p.note,240),ts:typeof p.ts==='number'?p.ts:0};
-  if(typeof p.created==='number')o.created=p.created;if(typeof p.rc==='number')o.rc=p.rc;
+  if(typeof p.created==='number')o.created=p.created;if(rcOK(p.rc))o.rc=p.rc;
   if(http(p.link))o.link=p.link;if(http(p.photo))o.photo=p.photo;return o;}
  function profEntry(p){return {n:trim(p.name,60),h:trim(p.handle,40),b:trim(p.bio,240),a:http(p.photo)?p.photo:''};}
  function run(){
