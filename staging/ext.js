@@ -1556,9 +1556,9 @@ var permDone0=0;var CHK='femo-assistant-set-v1';var PERM='femo-assistant-perm-v1
    dropped the member back onto the consent step once. Both are stored now. */
 try{var CK3=Z.clk();if(CK3.indexOf(CHK)<0)CK3.push(CHK);if(CK3.indexOf(PERM)<0)CK3.push(PERM);if(CK3.indexOf(AK)<0)CK3.push(AK);}catch(e){}
 var chosen=false;try{chosen=localStorage.getItem(CHK)==='1'||!!localStorage.getItem('femo-consent');}catch(e){}
-/* v748: there is one assistant and its tile is not selectable, so the choice page must never block the flow.
-   A member who has not chosen is treated as having Instinct and moves on to the consent step. */
-try{if(!chosen){chosen=true;try{localStorage.setItem(CHK,'1');}catch(e){}}}catch(e){}
+/* v901: a new member must see the choose-your-tool page and pick a tool. v748 used to mark the choice
+   as made on load and send him straight to the consent step, so step 2 of 6 never appeared. The choice
+   is now recorded only when he taps a tool and presses Next. */
 try{var _sv=localStorage.getItem(AK);if(_sv){for(var _si=0;_si<A.length;_si++){if(A[_si].id===_sv){cur=A[_si];picked=true;break;}}}}catch(e){}
 var pl=document.createElement('div');pl.id='xPl';pl.innerHTML='<b style="color:#fff">Step 3 of 6.</b> Allow the connection.';var gCons=$('gCons'),gChk=$('gChk');
 if(gCons)s2.insertBefore(pl,gCons);
