@@ -2949,7 +2949,7 @@ XX='مقفول';
  function watch(){var d=document.getElementById('bzAggSt');if(!d){setTimeout(watch,1500);return;}
   var apply=function(){var t=(d.textContent||'').trim();window.__bzAggLast=t;
    if(!t){d.style.display='none';return;}
-   d.style.display=/^Done./.test(t)?'none':'block';};
+   d.style.display=(t.indexOf('Done.')===0&&t.indexOf('not complete')<0&&t.indexOf('failed')<0)?'none':'block';};
   try{new MutationObserver(apply).observe(d,{childList:true,characterData:true,subtree:true});}catch(e){}
   apply();}
  watch();
