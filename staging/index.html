@@ -2902,5 +2902,14 @@ XX='مقفول';
   '#xNm .bzW svg.bzrb,#xNm>.nmx>.bdgx .bzW svg.bzrb,#xNm>.nmx>.bdgx .bzW.bzrbw svg,#xPv .nm2>.nmx2>.bzW svg.bzrb,#xPv .nm2>.nmx2>.bzW.bzrbw svg{height:24px!important;width:20px!important;display:block!important}';
  document.head.appendChild(st);
 }catch(e){}})();</script>
+<script>/* v894: the older badge path asked for the member's record through FB.F.db, which the Firestore module copy
+ does not carry, so the read threw, the cache stayed empty and the name row kept an empty badge while
+ __bzMarks answered from a record handed to it. FB.db is the instance; this gives that copy the instance so
+ the path answers from the same record. It changes no badge rule. */
+(function(){try{
+ var f=window.__bz&&window.__bz.fb;if(typeof f!=='function')return;
+ window.__bz.fb=function(){var p=f.apply(this,arguments);
+  try{return p.then(function(FB){try{if(FB&&FB.F&&!FB.F.db)FB.F.db=FB.db;}catch(e){}return FB;});}catch(e){return p;}};
+}catch(e){}})();</script>
 </body>
 </html>
