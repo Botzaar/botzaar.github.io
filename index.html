@@ -2075,7 +2075,7 @@ function acSet(t,er){var e=document.getElementById('acSt');e.innerHTML=t;e.class
 function acPaint(){var b=document.getElementById('acBtn');if(cUser){acSet('Signed in as <b>'+dEsc(cUser.email||'your account')+'</b>. Your office and profile are saved to your account, on any device you sign in on.');b.textContent='Sign out';b.className='so';b.style.cssText='background:#2a1418;color:#ff8a8a;border:2px solid #ff5a5a;font-weight:bold;font-size:15px;padding:13px';}else{acSet('Not signed in. New here? Google creates your account automatically the first time you sign in.');b.textContent='Sign in / Sign up with Google';b.className='';b.style.cssText='';}b.disabled=false;}
 function gMask(v){v=String(v==null?'':v);if(!v)return '';if(v.length<=4)return '\u2022'.repeat(v.length);return '\u2022'.repeat(Math.min(28,Math.max(8,v.length-4)))+v.slice(-4);}
 function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/firebasejs/13.4.0/';
-fbLoading=Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js')]).then(function(m){
+fbLoading=Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
    getDoc and getDocs calls, and the documents a live listener delivers. It changes no data path and costs
