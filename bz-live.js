@@ -1,0 +1,133 @@
+// Cutover client: reads answer from D1, writes go to Firestore first and are then mirrored to D1.
+// Why writes still go to Firestore: it is what makes the switch one line to undo. Revert the import
+// and the app is exactly as it is today, with every write made in the meantime already in Firestore.
+//
+// Every reference is built twice, once for D1 and once for Firestore, and the pair travels together.
+// That is what lets a failed D1 read fall back to the same query on Firestore instead of failing:
+// a D1 reference cannot be handed to the Firestore SDK.
+
+import * as F from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import * as D from './bz-d1.js';
+
+let DB = null;
+let FDB = null;
+
+export function getFirestore(app) {
+  FDB = F.getFirestore(app);
+  try { DB = D.getFirestore(app); } catch (e) { DB = null; }
+  return FDB;
+}
+
+const tag = (inner, alt) => ({ __bz: true, inner, alt: alt || inner });
+const isTag = (x) => !!(x && x.__bz);
+const innerOf = (x) => (isTag(x) ? x.inner : x);
+const altOf = (x) => (isTag(x) ? x.alt : x);
+const pathOf = (x) => {
+  const i = innerOf(x);
+  if (!i) return '';
+  return i.__path || i.path || (i._query && i._query.path && i._query.path.canonicalString && i._query.path.canonicalString()) || '';
+};
+
+function note(name, e) {
+  try { (window.__bzMirror = window.__bzMirror || []).push(name + ': ' + ((e && e.code) || e) + ' | ' + ((e && e.message) || '')); } catch (x) {}
+}
+
+function fDocFromPath(path) {
+  const parts = String(path).split('/').filter(Boolean);
+  return F.doc(FDB, parts[0], ...parts.slice(1));
+}
+
+export function collection(parent, ...parts) {
+  return tag(D.collection(DB, ...parts), F.collection(FDB, ...parts));
+}
+
+export function doc(parent, ...parts) {
+  if (isTag(parent)) {
+    const p = pathOf(parent);
+    const path = [p, ...parts.filter(Boolean)].join('/');
+    return tag(D.doc(DB, ...path.split('/')), fDocFromPath(path));
+  }
+  const path = parts.filter(Boolean).join('/');
+  return tag(D.doc(DB, ...path.split('/')), fDocFromPath(path));
+}
+
+export function where(...args) { return { __bzC: 'where', args }; }
+export function orderBy(...args) { return { __bzC: 'orderBy', args }; }
+export function limit(...args) { return { __bzC: 'limit', args }; }
+
+export function query(ref, ...cs) {
+  const build = (mod) => cs.map((c) => (c && c.__bzC ? mod[c.__bzC](...c.args) : c));
+  return tag(D.query(innerOf(ref), ...build(D)), F.query(altOf(ref), ...build(F)));
+}
+
+async function readD(name, dCall, fCall) {
+  try {
+    return await dCall();
+  } catch (e) {
+    note('read-fallback ' + name, e);
+    return await fCall();
+  }
+}
+
+export function getDoc(ref) {
+  // A document D1 does not hold is not an error there, but today's app would still find it in
+  // Firestore (the directory's RTDB copy can lag), so a miss asks Firestore the same way a failure does.
+  return readD('get ' + pathOf(ref), async () => {
+    const got = await D.getDoc(innerOf(ref));
+    if (!got || typeof got.exists !== 'function' || got.exists()) return got;
+    const fb = await F.getDoc(altOf(ref));
+    if (fb && typeof fb.exists === 'function' && fb.exists()) note('read-fallback miss ' + pathOf(ref), { code: 'not-in-d1' });
+    return fb;
+  }, () => F.getDoc(altOf(ref)));
+}
+
+export function getDocFromServer(ref) {
+  return readD('get ' + pathOf(ref), () => (D.getDocFromServer ? D.getDocFromServer(innerOf(ref)) : D.getDoc(innerOf(ref))), () => F.getDocFromServer(altOf(ref)));
+}
+
+export function getDocs(q) {
+  return readD('query ' + pathOf(q), () => D.getDocs(innerOf(q)), () => F.getDocs(altOf(q)));
+}
+
+export function onSnapshot(ref, cb, err) {
+  try {
+    return D.onSnapshot(innerOf(ref), cb, (e) => {
+      note('listen ' + pathOf(ref), e);
+      try { return F.onSnapshot(altOf(ref), cb, err); } catch (x) { if (err) err(x); }
+    });
+  } catch (e) {
+    note('listen ' + pathOf(ref), e);
+    return F.onSnapshot(altOf(ref), cb, err);
+  }
+}
+
+function mirror(name, fn) {
+  try {
+    const p = fn();
+    if (p && p.catch) p.catch((e) => note(name, e));
+  } catch (e) { note(name, e); }
+}
+
+export async function setDoc(ref, data, opts) {
+  const r = await F.setDoc(altOf(ref), data, opts);
+  mirror('set ' + pathOf(ref), () => D.setDoc(D.doc(DB, ...pathOf(ref).split('/')), data, opts));
+  return r;
+}
+
+export async function updateDoc(ref, data) {
+  const r = await F.updateDoc(altOf(ref), data);
+  mirror('update ' + pathOf(ref), () => D.updateDoc(D.doc(DB, ...pathOf(ref).split('/')), data));
+  return r;
+}
+
+export async function deleteDoc(ref) {
+  const r = await F.deleteDoc(altOf(ref));
+  mirror('delete ' + pathOf(ref), () => D.deleteDoc(D.doc(DB, ...pathOf(ref).split('/'))));
+  return r;
+}
+
+export async function addDoc(col, data) {
+  const ref = await F.addDoc(altOf(col), data);
+  mirror('add ' + ref.path, () => D.setDoc(D.doc(DB, ...ref.path.split('/')), data));
+  return ref;
+}
