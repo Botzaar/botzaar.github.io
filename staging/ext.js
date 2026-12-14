@@ -6501,7 +6501,11 @@ requestAnimationFrame(tick);
    var e=document.getElementById('bzKeyNote');
    if(e)e.textContent='Your key was not made, so your signup is not finished. Press Back and try again.';
   }
-  window.__bzDiag={keySeen:!!window.__bzKeySeen,keyLen:kl,tok:!!window.__bzTok,onKey:onKey,done:!!localStorage.getItem(DONE),page:window.__bzPage||null,step:window.__bzOnbStep||null};
+  var claimed=((localStorage.getItem('femo-handle-st-v1')||'').replace(/"/g,'')==='claimed');
+  if(claimed&&(window.__bzOnbStep>5||document.body.classList.contains('bzOk'))){
+   if(document.body.classList.contains('bzStep5'))document.body.classList.remove('bzStep5');
+  }
+  window.__bzDiag={keySeen:!!window.__bzKeySeen,keyLen:kl,tok:!!window.__bzTok,onKey:onKey,claimed:claimed,done:!!localStorage.getItem(DONE),page:window.__bzPage||null,step:window.__bzOnbStep||null};
  }catch(e){}},900);
 }catch(e){}})();
 /* bz-stage1 END */
