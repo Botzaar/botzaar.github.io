@@ -1605,8 +1605,8 @@ function lab(){if(!gSt2)return;var h=gSt2.innerHTML;
 
  if(!window.__bzTok&&s2.style.display!=='none'){/* v850: the number is the flow's own step, not a guess from
    which button happens to be visible, and the sentence names the button that is on the screen. */
-var _stp=String(window.__bzOnbStep||'4');if(_stp!=='4'&&_stp!=='5')_stp='4';var _bn=bzGenName();
-var _msg=cur.mcp?(T('Press ')+_bn+T('. The MCP link for')+' '+cur.n+' '+T('appears here next, ready to copy.')):(T('Press ')+_bn+T(' to make your key, then copy the message and send it to your Instinct.'));var _t='<b style="color:#fff">Step '+_stp+' of 6.</b> '+_msg;if(gSt2.innerHTML!==_t)gSt2.innerHTML=_t;return;}
+var _stp=String(window.__bzOnbStep||'4');if(_stp==='4')_stp='3';else if(_stp==='5')_stp='4';else if(_stp==='6')_stp='5';else _stp='3';var _bn=bzGenName();
+var _msg=cur.mcp?(T('Press ')+_bn+T('. The MCP link for')+' '+cur.n+' '+T('appears here next, ready to copy.')):(T('Press ')+_bn+T(' to make your key, then copy the message and send it to your Instinct.'));var _t='<b style="color:#fff">Step '+_stp+' of 5.</b> '+_msg;if(gSt2.innerHTML!==_t)gSt2.innerHTML=_t;return;}
  var n=h.replace('Then press Enter my office, or wait: the office opens by itself on the first event. Do not press the Replace button unless you want a new key: it stops the old one.',T('Then press Next.')).replace('Step 2 of 3','Step 3 of 5').replace('Step 3 of 3','Step 4 of 5').replace('Tick the box, copy this message','Copy this message').replace('press Enter my office','press Next');if(n!==h)gSt2.innerHTML=n;}
 function fixGo(){var gGo=$('gGo'),gG=$('gGen');if(!gGo||!gG)return;var managed=window.__bzGateHold,n=window.__bzOnbStep;var on=s2.style.display!=='none'&&(managed?(n===4||n===5)&&!!window.__bzTok:gG.style.display!=='none');var nx5=$('xNx5');
  if(!on){if(nx5)nx5.style.display='none';return;}
