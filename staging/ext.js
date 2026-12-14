@@ -6577,3 +6577,56 @@ requestAnimationFrame(tick);
  }catch(e){}}
  window.__bzHandleScope=chk8;chk8();var n8=0;var t8=setInterval(function(){n8++;chk8();if(n8>=40)clearInterval(t8);},1000);
 }catch(e){}})();
+
+/* bz-fix9: step 2 on a phone. The consent block and its tick box belong on step 2, directly above the
+   button that they gate, and the assistant tiles must take a tap on their logo. The step 4 key box must
+   show the key, not the message, on narrow screens. */
+(function(){try{
+ function g(i){return document.getElementById(i);}
+ function vis(e){try{var r=e.getBoundingClientRect();return !!(r.width&&r.height);}catch(x){return false;}}
+ var moved=false;
+ function step2(){
+  try{
+   var s2=g('gS2'),cons=g('gCons'),btn=g('xAx');
+   if(!s2||!cons||!btn||!vis(s2))return;
+   var box=btn.parentNode;
+   if(box&&cons.parentNode!==box){box.insertBefore(cons,btn);moved=true;}
+   else if(box&&cons.nextElementSibling!==btn){box.insertBefore(cons,btn);}
+   var lab=cons.querySelector('label');
+   if(lab){lab.style.minHeight='44px';lab.style.alignItems='center';lab.style.padding='8px 0';lab.style.cursor='pointer';}
+   cons.style.margin='12px 0 4px';cons.style.fontSize='12px';
+  }catch(e){}
+ }
+ function tiles(){
+  try{
+   var imgs=document.querySelectorAll('#xAsI img,#xAsM img,#xAsI svg,#xAsM svg,#xAsI i,#xAsM i');
+   for(var i=0;i<imgs.length;i++){imgs[i].style.pointerEvents='none';}
+   var rows=[g('xAsI'),g('xAsM')];
+   rows.forEach(function(r){
+    if(!r||r.__bzTap)return;r.__bzTap=1;
+    r.addEventListener('click',function(ev){
+     var t=ev.target&&ev.target.closest?ev.target.closest('button[id^="xAs_"]'):null;
+     if(!t){var n=ev.target;while(n&&n!==r&&!(n.id&&n.id.indexOf('xAs_')===0))n=n.parentNode;t=n&&n.id&&n.id.indexOf('xAs_')===0?n:null;}
+     if(t&&!t.__bzSel){t.__bzSel=1;setTimeout(function(){t.__bzSel=0;},50);try{t.click();}catch(e){}}
+    },true);
+   });
+  }catch(e){}
+ }
+ function keybox(){
+  try{
+   var st=g('gSt2'),k=g('gKey'),tok=window.__bzTok;
+   if(!st||!k||!tok)return;
+   var t=(st.textContent||'');
+   if(t.indexOf('Step 4')<0)return;
+   var txt=(k.textContent||'');
+   if(txt.indexOf(String(tok))>=0)return;
+   k.textContent=String(tok);
+   k.style.wordBreak='break-all';
+  }catch(e){}
+ }
+ function tick(){step2();tiles();keybox();}
+ tick();
+ var n=0,iv=setInterval(function(){n++;tick();if(n>1200)clearInterval(iv);},500);
+ document.addEventListener('click',function(){setTimeout(tick,60);},true);
+ window.__bzFix9=tick;
+}catch(e){}})();
