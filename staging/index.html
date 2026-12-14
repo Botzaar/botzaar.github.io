@@ -2899,9 +2899,10 @@ XX='مقفول';
  a member whose record carries a handle never sees it, and a member whose record carries none sees it once the
  answer is in. This is the only addition to this bundle. */
 (function(){try{
+ try{var _mo=new MutationObserver(function(ms){try{for(var _i=0;_i<ms.length;_i++){var _an=ms[_i].addedNodes;for(var _j=0;_j<_an.length;_j++){var _n=_an[_j];if(_n&&_n.id==='xSetUser'){_n.style.setProperty('display','none','important');}}}}catch(e){}});_mo.observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
  setInterval(function(){try{
   var b=document.getElementById('xSetUser');if(!b)return;
-  var allow=!!(window.__bzAcctOnb&&window.__bzAcctNoHandle);
+  var allow=false;/* v944: the six steps are the only route to a username now, so this control has nothing left to do. A tap opened the sheet and it closed again in under a tenth of a second, which is worse than no control. */
   try{if(allow)document.documentElement.setAttribute('data-bzc','1');else document.documentElement.removeAttribute('data-bzc');}catch(e){}
   var d=allow?'inline-block':'none';
   if(b.style.display!==d)b.style.display=d;
