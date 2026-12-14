@@ -22,7 +22,7 @@ jobs:
           if r.returncode: sys.exit('syntax')
           h=hashlib.sha256(open(P,'rb').read()).hexdigest(); ver=hashlib.sha1(open(P,'rb').read()).hexdigest()[:16]
           print('staging',h,ver)
-          if h!='e3e564d5dbd60b6b740be14a5c139359d7d16377cf883f70cc3b7c3fa118203a': sys.exit('unexpected '+h)
+          if h!='51c4250a3b4f5733ffe08c6c987662f4c9c0803c8d3b8fa02c7ca0773f0dcbc7': sys.exit('unexpected '+h)
           q=open(I,encoding='utf-8').read()
           if q.count('ext.js?v=4a2ce56b9e113f5c')!=1: sys.exit('pin anchor')
           open(I,'w',encoding='utf-8').write(q.replace('ext.js?v=4a2ce56b9e113f5c','ext.js?v='+ver,1))
@@ -38,7 +38,7 @@ jobs:
         run: |
           python3 - <<'P11V'
           import time, urllib.request, hashlib
-          want='e3e564d5dbd60b6b740be14a5c139359d7d16377cf883f70cc3b7c3fa118203a'
+          want='51c4250a3b4f5733ffe08c6c987662f4c9c0803c8d3b8fa02c7ca0773f0dcbc7'
           for i in range(40):
               try:
                   b=urllib.request.urlopen('https://botzaar.github.io/staging/ext.js?cb=g11'+str(i),timeout=20).read()
@@ -59,7 +59,7 @@ jobs:
           python3 - <<'P11P'
           import hashlib, subprocess, sys
           S='staging/ext.js'; P='ext.js'; I='index.html'
-          if hashlib.sha256(open(S,'rb').read()).hexdigest()!='e3e564d5dbd60b6b740be14a5c139359d7d16377cf883f70cc3b7c3fa118203a':
+          if hashlib.sha256(open(S,'rb').read()).hexdigest()!='51c4250a3b4f5733ffe08c6c987662f4c9c0803c8d3b8fa02c7ca0773f0dcbc7':
               sys.exit('staging is not fix11')
           if hashlib.sha256(open(P,'rb').read()).hexdigest()!='8aad15bb8e59a03dcadbafa5c3556cd10185d56361ee3341cdad0844674b5936':
               sys.exit('production is not fix9')
@@ -74,7 +74,7 @@ jobs:
           if r.returncode: sys.exit('syntax')
           h=hashlib.sha256(open(P,'rb').read()).hexdigest(); ver=hashlib.sha1(open(P,'rb').read()).hexdigest()[:16]
           print('prod',h,ver)
-          if h!='dd7b296925d47dd3f7d14f38a55be00b90de9b53c8e8055e32851173f7bee200': sys.exit('unexpected '+h)
+          if h!='e6bed28f5ba670f6b576963e65b4647e6ce2248a224bf1e87382c3208c6b60e0': sys.exit('unexpected '+h)
           q=open(I,encoding='utf-8').read()
           if q.count('ext.js?v=307d123fda7061c4')!=1: sys.exit('pin anchor')
           q2=q.replace('ext.js?v=307d123fda7061c4','ext.js?v='+ver,1)
@@ -95,7 +95,7 @@ jobs:
         run: |
           python3 - <<'P11W'
           import time, urllib.request, hashlib
-          want='dd7b296925d47dd3f7d14f38a55be00b90de9b53c8e8055e32851173f7bee200'
+          want='e6bed28f5ba670f6b576963e65b4647e6ce2248a224bf1e87382c3208c6b60e0'
           for i in range(40):
               try:
                   b=urllib.request.urlopen('https://botzaar.github.io/ext.js?cb=h11'+str(i),timeout=20).read()
