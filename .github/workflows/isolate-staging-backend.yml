@@ -61,7 +61,11 @@ jobs:
               if p=='staging/index.html':
                   if s.count(OLD_LOG)!=2: sys.exit('LOG anchor count %d'%s.count(OLD_LOG))
                   s=s.replace(OLD_LOG,'var LOG="/__bz-no-log";')
-              if 'workers.dev' in s: sys.exit('%s still calls a workers.dev endpoint'%p)
+              ERRLOG='https://botzaar-errors.femotest1.workers.dev/log'
+              if ERRLOG in s: sys.exit('%s still posts to the shared error log'%p)
+              if p in ('staging/diag.html','staging/beat.html','staging/probe.html'):
+                  if s.count('botzaar-mcp.femotest1.workers.dev/mcp/')!=2:
+                      sys.exit('%s MCP link changed unexpectedly'%p)
               open(p,'w',encoding='utf-8').write(s)
               m=re.search(r'\{apiKey:"[^"]+",authDomain:"[^"]+"[^}]*\}',s)
               if m:
