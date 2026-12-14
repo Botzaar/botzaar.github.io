@@ -2431,6 +2431,13 @@ window.__bzWipe=function(mode){
     p=p.then(function(){return del1('users/'+uid,'users');});
     return p;
    }
+   /* v927: a delete that cannot finish the sign-in leaves the member signed in with no identity, and the
+      next attempt cannot even name them because the profile is already gone. Checked before anything is
+      removed: the server only accepts removing a sign-in that was used a moment ago. */
+   if(!hide){
+    var _age=-1;try{var _ls=u&&u.metadata&&u.metadata.lastSignInTime;if(_ls){var _d=Date.parse(_ls);if(_d)_age=Date.now()-_d;}}catch(e9){}
+    if(_age>240000){res({ok:false,staleSignIn:true,failed:[],blocked:[],count:0,ageMs:_age});return;}
+   }
    readCtx().then(function(){
     return (hide?hideSteps():deleteSteps());
    }).then(function(){
@@ -2461,7 +2468,13 @@ window.__bzWipe('delete').then(function(r){if(_bzDlDone)return;_bzDlDone=true;cl
   st.textContent='Account deleted.'+(r.blocked&&r.blocked.length?(' One part could not be removed by this button and stays on the server: '+r.blocked.join(', ')+'.'):'')+' Signing you out.';
   setTimeout(function(){try{FB.A.signOut(FB.auth);}catch(e){}try{location.reload();}catch(e){}},2500);
  }else{
+  if(r.staleSignIn){
+   st.textContent='Nothing was deleted. This sign-in is too old for the server to remove it, so sign out, sign in again, then press Delete once more straight away.';
+  }else if(r.onlyAuth){
+   st.textContent='Everything else is deleted. Only your sign-in is left, and the server would not remove it because this sign-in is old. Sign out, sign in again, then press Delete once more straight away.';
+  }else{
   st.textContent='Not deleted. '+((r.failed&&r.failed.length)?('These parts could not be removed: '+r.failed.join(', ')+'. '):'')+'Your account still works. Try again.';
+  }
  }
 },function(err){if(_bzDlDone)return;_bzDlDone=true;clearTimeout(_bzDlT);st.textContent='Not deleted. '+((err&&err.code)||'Try again.')+' Your account still works.';});
 });}

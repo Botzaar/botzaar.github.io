@@ -5493,6 +5493,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var h='';
   try{h=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e){}
   if(!h){try{h=String((window.__bzPiLast&&window.__bzPiLast.username)||'');}catch(e){}}
+  /* v927: the handle lives on the member's own account record, and this used to look only at the copy this
+     phone kept. A member whose local copy was cleared was told their username could not be read and could
+     not delete, even though the server had it. The account record is read on mount into this cache. */
+  if(!h){try{h=String(window.__bzHandleCache||'');}catch(e){}}
   return String(h).replace(/^@/,'').trim();
  }
  function close(){var w=el('bzDelW');if(w&&w.parentNode)w.parentNode.removeChild(w);}
@@ -5538,15 +5542,35 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
      msg.textContent='Account deleted.'+(r.blocked&&r.blocked.length?(' One part could not be removed by this button and stays on the server: '+r.blocked.join(', ')+'.'):'');
      setTimeout(function(){try{(window.__bzReload||function(){try{location.reload();}catch(e){}})('acctdel',4);}catch(e){}},1600);
     }else{
-     busy=false;go.disabled=false;msg.style.color='#ff9a9a';
+     busy=false;go.disabled=false;
+     if(r.staleSignIn){
+      msg.style.color='#ffd08a';
+      msg.textContent='Nothing was deleted. This sign-in is too old for the server to remove it, so sign out, sign in again, then press Delete once more straight away.';
+     }else if(r.onlyAuth){
+      msg.style.color='#ffd08a';
+      msg.textContent='Everything else is deleted. Only your sign-in is left, and the server would not remove it because this sign-in is old. Sign out, sign in again, then press Delete once more straight away.';
+     }else{
+     msg.style.color='#ff9a9a';
      msg.textContent='Not deleted. '+((r.failed&&r.failed.length)?('These parts could not be removed: '+r.failed.join(', ')+'. '):'')+'Your account still works and you are still signed in. Try again.';
+     }
     }
    },function(err){busy=false;go.disabled=false;msg.style.color='#ff9a9a';
     msg.textContent='Not deleted. '+((err&&err.code)||'Try again.')+' Your account still works.';
    });
   };
  }
- var n=0,tm=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(tm);window.__bz.fb().then(function(x){FBref=x;mount();}).catch(function(){});}else if(n>80)clearInterval(tm);},300);
+ var n=0,tm=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(tm);window.__bz.fb().then(function(x){FBref=x;mount();try{readHandle(x);}catch(e){}}).catch(function(){});}else if(n>80)clearInterval(tm);},300);
+ function readHandle(x){
+  try{
+   var A=x&&x.A,F=x&&x.F,db=x&&x.db;
+   var cu=A&&A.auth&&A.auth.currentUser;if(!cu||!F||!db)return;
+   var uid=cu.uid;
+   F.getDoc(F.doc(db,'publicProfiles',uid)).then(function(sn){
+    var h='';try{h=sn&&sn.exists&&sn.exists()?String((sn.data()||{}).handle||''):'';}catch(e){}
+    if(h){window.__bzHandleCache=h;try{if(el('bzDelW'))open();}catch(e){}}
+   }).catch(function(){});
+  }catch(e){}
+ }
  setInterval(function(){try{if(!document.hidden)mount();}catch(e){}},1200);
 }catch(e){}})();
 
