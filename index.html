@@ -2106,7 +2106,9 @@ function restoreFrom(tag){var s=localStorage.getItem('femo-bak-'+tag);if(!s)retu
 /* v908: a fresh sign-in starts fresh. Sign-out and an account change drop everything this app owns
    on the device: every localStorage key (the origin belongs to the app alone), every sessionStorage
    key, and on sign-out the app IndexedDB stores as well. No backups, no carry-over. */
-function bzHardResetLocal(){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k)ks.push(k);}ks.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}try{sessionStorage.clear();}catch(e){}}
+/* v909: the language is a device preference, not account data. It is the one key that survives
+   the hard reset; nothing else does. */
+function bzHardResetLocal(){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k!=="femo-lang-v1")ks.push(k);}ks.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}try{sessionStorage.clear();}catch(e){}}
 function bzHardResetAll(){bzHardResetLocal();
  var go=function(){try{location.replace(location.pathname+(location.hash||""));}catch(e){try{location.reload();}catch(e2){}}};
  try{if(window.indexedDB&&indexedDB.databases){indexedDB.databases().then(function(dbs){var n=(dbs||[]).length,done=0;if(!n){go();return;}
