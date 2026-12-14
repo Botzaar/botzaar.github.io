@@ -2628,7 +2628,7 @@ function obRestart(){
   try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}
  }catch(e){}
 }
-function gateState(){/* v778: publish the account-read state so the username/avatar tick can tell "not known yet" and "server unreadable" apart from "safe to ask". */try{window.__bzApiState=apiErr?"err":(apiChecked?"ok":"pending");}catch(e){}try{window.__bzAuthUser=!!cUser;}catch(e){}try{window.__bzAuthMeta=cUser&&cUser.metadata?{c:cUser.metadata.creationTime||'',l:cUser.metadata.lastSignInTime||'',u:cUser.uid||''}:null;}catch(e){}/* v780: the one rule for a returning member - a handle cached on this phone is the whole decision. It is checked before every other branch, so no step frame and no loading screen can appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here and still gets the sign-in form. */try{var _ch=localStorage.getItem("femo-handle-v1");var _od="";try{_od=localStorage.getItem("bz-onboard-done")||"";}catch(e){}var _pn='';try{var _pj=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');_pn=(_pj&&(_pj.name||_pj.nm||_pj.botzaarName))||'';}catch(e4){}window.__bzOnbFin=!!((_ch&&_ch.length>2&&_ch!="null")||(_pn&&String(_pn).trim())||(cUser&&_od===cUser.uid));/* v787: one rule. Onboarding opens only when there is no Firebase Auth user on this device. If there is one,
+function gateState(){/* v778: publish the account-read state so the username/avatar tick can tell "not known yet" and "server unreadable" apart from "safe to ask". */try{window.__bzApiState=apiErr?"err":(apiChecked?"ok":"pending");}catch(e){}try{window.__bzAuthUser=!!cUser;}catch(e){}try{window.__bzAuthMeta=cUser&&cUser.metadata?{c:cUser.metadata.creationTime||'',l:cUser.metadata.lastSignInTime||'',u:cUser.uid||''}:null;}catch(e){}/* v780: the one rule for a returning member - a handle cached on this phone is the whole decision. It is checked before every other branch, so no step frame and no loading screen can appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here and still gets the sign-in form. */try{var _ch=localStorage.getItem("femo-handle-v1");var _od="";try{_od=localStorage.getItem("bz-onboard-done")||"";}catch(e){}var _pn='';try{var _pj=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');_pn=(_pj&&(_pj.name||_pj.nm||_pj.botzaarName))||'';}catch(e4){}window.__bzOnbFin=!!((_ch&&_ch.length>2&&_ch!="null")||(_pn&&String(_pn).trim())||(cUser&&_od===cUser.uid&&!window.__bzAcctNoHandle));/* v937: a done flag is not a handle. An account with no handle on the server is not finished, whatever this phone remembers, so it goes back to the six steps instead of opening an office with no record behind it. *//* v787: one rule. Onboarding opens only when there is no Firebase Auth user on this device. If there is one,
    the member goes to the office whatever the local keys say and whatever the account read returns. A missing
    profile is a degraded office with a notice, never a registration flow. */if(cUser&&window.__bzAcctOnb&&(window.__bzEnteredOffice||(!gForce&&!window.__bzAcctNoHandle&&window.__bzAvatarSheet!==1&&!(window.__bzOnbBlock&&window.__bzOnbBlock())))){/* v915: once a member has been put in his office in this session, a late account read must not pull
    him back into onboarding. Skip, or a step he already left, is a decision, not a pending state. */window.__bzEnteredOffice=true;var _l0=document.getElementById("gLoad");var _gx=document.getElementById("gate");if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_l0)_l0.style.display="none";if(_gx&&!(window.__bzNativeBoot&&window.__bzNativeBoot()))_gx.style.display="none";}window.__bzGateBack=true;clearTimeout(gLT);if(!authRes)gLT=setTimeout(gateState,700);return;}}catch(e){}if(window.__bzAcctNoHandle&&!window.__bzAcctOnbDone){gateOff=false;window.__gHideT=0;}
@@ -3080,6 +3080,25 @@ XX='مقفول';
   try{new MutationObserver(apply).observe(d,{childList:true,characterData:true,subtree:true});}catch(e){}
   apply();}
  watch();
+}catch(e){}})();</script>
+<script id="bzBootGuard">/* v937: the boot can wait on two things that have no deadline: the first auth answer, and the account read once a member is signed in. When either never comes the page keeps the loading caption and paints nothing, which reads as a hang with no way forward. This gives that wait a hard end: after eight seconds with no auth answer and no account read, the sign-in form is painted with one plain line. It also clears the caption once the app has resolved, because a stale caption on a working screen looks like a hang too. */
+(function(){try{
+  function hideCap(){try{var b=document.getElementById("bzBootMsg");if(b)b.style.setProperty("display","none","important");var l=document.getElementById("gLoad");if(l&&document.body.classList.contains("bzAuth"))l.style.setProperty("display","none","important");}catch(e){}}
+  function resolved(){try{if(document.body.classList.contains("bzAuth"))return true;var g=document.getElementById("gate");var gd=g?getComputedStyle(g).display:"none";if(gd==="none")return true;if(document.body.classList.contains("bzOk"))return true;var d=document.getElementById("dash");if(d&&getComputedStyle(d).display!=="none")return true;}catch(e){return true;}return false;}
+  function done(){return !!(window.__bzAuthUser||window.__bzApiState==="ok"||window.__bzApiState==="err"||resolved());}
+  function paintSignIn(){try{
+    window.__bzBootTimedOut=1;
+    var g=document.getElementById("gate");if(g){g.style.setProperty("display","flex","important");g.__bzForced=1;}
+    var s=document.getElementById("gS1");if(s)s.style.display="block";
+    try{document.body.classList.add("bzAuth","bzOut");document.body.classList.remove("bzOk");}catch(e){}
+    hideCap();
+    var m=document.getElementById("bzBootMsg");
+    if(m){m.style.setProperty("display","block","important");m.textContent="We could not open your account. Sign in again.";}
+  }catch(e){}}
+  function check(){try{if(done()){hideCap();return;}if(window.__bzBootTimedOut)return;paintSignIn();}catch(e){}}
+  window.__bzBootGuard=check;
+  setTimeout(check,8000);
+  var n=0,t=setInterval(function(){n++;try{if(done()){hideCap();clearInterval(t);}}catch(e){}if(n>40)clearInterval(t);},1000);
 }catch(e){}})();</script>
 </body>
 </html>
