@@ -22,7 +22,7 @@ jobs:
           if s.count(old)!=1: sys.exit('rule count wrong')
           if s.count('</body>')!=1: sys.exit('body count wrong')
           s=s.replace(old,new,1).replace('</body>',guard+'</body>',1)
-          if s.count('bzBootGuard')!=1: sys.exit('guard missing')
+          if s.count('bzBootGuard')<2: sys.exit('guard missing')
           if s.count('__bzAcctNoHandle')<2: sys.exit('handle guard missing')
           open(p,'w',encoding='utf-8').write(s)
           for f in glob.glob('/tmp/blk*.js'): os.remove(f)
