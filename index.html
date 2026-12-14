@@ -2549,7 +2549,10 @@ function obRestart(){
      step marker, the assistant choice, the consent, the half-written profile and the entered
      flags go, and the member lands on step 1. A member who finished onboarding never reaches
      this line. Auth is untouched, so he does not sign in again. */
-  if(!window.__bzOnbFin){try{["femo-onb-step-v1","femo-step4-v1","femo-assistant-set-v1","femo-assistant-perm-v1","femo-assistant-v1","femo-consent","femo-consent-uid","femo-entered","bz-onboard-done","femo-profile-v1"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}try{apiTok=window.__bzTok=null;apiNew=null;}catch(e){}try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}gForce=false;gP=0;return;}
+  if(!window.__bzOnbFin){/* v914: local keys alone must never decide that a member has not finished onboarding. After a
+   device switch the local copy is gone until the account read answers, and deciding early is
+   what took a finished member office away. The restart runs only when the account record
+   itself says there is no handle. */if(!(window.__bzAcctOnb&&window.__bzAcctNoHandle)){window.__bzRestartDone=0;return;}try{["femo-onb-step-v1","femo-step4-v1","femo-assistant-set-v1","femo-assistant-perm-v1","femo-assistant-v1","femo-consent","femo-consent-uid","femo-entered","bz-onboard-done","femo-profile-v1"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}try{apiTok=window.__bzTok=null;apiNew=null;}catch(e){}try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}gForce=false;gP=0;return;}
   /* v740: a reload must not throw the member back to step 2. If they already chose an assistant or gave
      consent, keep both and land them on the key step. Only a member who has done nothing is reset. */
   var _chosen=false,_cons=false;try{_chosen=localStorage.getItem('femo-assistant-set-v1')==='1';_cons=!!consentAt();}catch(e){}
