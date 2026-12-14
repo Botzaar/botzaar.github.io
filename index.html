@@ -3100,5 +3100,26 @@ XX='مقفول';
   setTimeout(check,8000);
   var n=0,t=setInterval(function(){n++;try{if(done()){hideCap();clearInterval(t);}}catch(e){}if(n>40)clearInterval(t);},1000);
 }catch(e){}})();</script>
+<script id="bzMile">/* v940: boot milestones, a stall watchdog and a longtask observer. A hang is not an error, so nothing in the error capture can name it. These rows make a freeze legible: the last milestone before it, a "stalled at" row when the next one never comes, and a longtask row proving the thread was blocked. No personal data, same masking rules as the capture. */
+(function(){try{
+  var LOG="https://botzaar-errors.femotest1.workers.dev/log";
+  var last="boot-start",lastAt=Date.now(),sent={},stalled=0,settled=0;
+  function build(){try{var s=document.getElementById("bzStampS");var t=s&&(s.textContent||"").trim();return (t&&t.length<=16)?t:"unknown";}catch(e){return "unknown";}}
+  function post(kind,name){try{var p={kind:kind,build:build(),page:(location.pathname+location.hash).slice(0,120),step:(document.documentElement.getAttribute("data-onb")||""),message:String(name).slice(0,200),stack:"",origin:location.origin};var body=JSON.stringify(p);if(navigator.sendBeacon){navigator.sendBeacon(LOG,new Blob([body],{type:"text/plain"}));return;}fetch(LOG,{method:"POST",headers:{"Content-Type":"text/plain"},body:body,keepalive:true})["catch"](function(){});}catch(e){}}
+  function m(name){if(sent[name])return;sent[name]=1;last=name;lastAt=Date.now();post("milestone",name);}
+  m("boot-start");
+  var t=setInterval(function(){try{
+    if(document.body.classList.contains("bzAuth"))m("auth-answered");
+    if(window.__bzApiState==="ok"||window.__bzApiState==="err")m("account-read");
+    var g=document.getElementById("gate");var gd=g?getComputedStyle(g).display:"";
+    if(gd==="none"){m("office-painted");settled=1;}
+    if(window.__bzTok)m("api-key-present");
+    var ob=document.documentElement.getAttribute("data-onb");
+    if(ob&&ob!=="0"){m("step-"+ob);settled=1;}
+    if(!stalled&&!settled&&Date.now()-lastAt>12000){stalled=1;post("stall","stalled at "+last);}
+  }catch(e){}},1000);
+  setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
+  try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
+}catch(e){}})();</script>
 </body>
 </html>
