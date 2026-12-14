@@ -2598,6 +2598,7 @@ try{if(ld)ld.style.display='none';}catch(e){}try{if(!(window.__bzNativeBoot&&win
 },100);return true;}catch(e){return false;}};
 function gateHide(){
 try{if(window.__bzOnbBlock&&window.__bzOnbBlock())return;}catch(e){}
+if(window.__bzAcctNoHandle===1&&cUser){try{gateState();}catch(e){}return;}
 gateOff=true;gForce=false;apiNew=null;try{window.__bzAvatarSheet=0;}catch(e){}try{window.__gHideT=null;}catch(e){}try{localStorage.removeItem('femo-reconn');}catch(e){}if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(!(window.__bzNativeBoot&&window.__bzNativeBoot()))document.getElementById('gate').style.display='none';try{if(window.__bzHome)window.__bzHome();}catch(e){}}try{var _pp=window.__bzPendingPv;if(_pp){window.__bzPendingPv=null;var _n9=0;var _iv9=setInterval(function(){var _u9=null;try{_u9=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}if(_u9||++_n9>40){clearInterval(_iv9);if(_u9&&window.__bzOpenPv)window.__bzOpenPv(_pp.uid,_pp.h,{});}},150);}else if(window.__bzOpenFromUrl){setTimeout(function(){try{window.__bzOpenFromUrl();}catch(e){}},400);}}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(!gateOff)return;var g=document.getElementById('gate');if(document.visibilityState==='hidden'){try{document.getElementById('gS1').style.display='none';document.getElementById('gS2').style.display='none';document.getElementById('gLoad').style.display='block';}catch(e){}g.style.setProperty('display','flex','important');}else{if(!(window.__bzNativeBoot&&window.__bzNativeBoot()))g.style.setProperty('display','none','important');}});
 var gP=0,gForce=false,gUrlDone=false;
@@ -2628,7 +2629,7 @@ function obRestart(){
   try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}
  }catch(e){}
 }
-function gateState(){/* v778: publish the account-read state so the username/avatar tick can tell "not known yet" and "server unreadable" apart from "safe to ask". */try{window.__bzApiState=apiErr?"err":(apiChecked?"ok":"pending");}catch(e){}try{window.__bzAuthUser=!!cUser;}catch(e){}try{window.__bzAuthMeta=cUser&&cUser.metadata?{c:cUser.metadata.creationTime||'',l:cUser.metadata.lastSignInTime||'',u:cUser.uid||''}:null;}catch(e){}/* v780: the one rule for a returning member - a handle cached on this phone is the whole decision. It is checked before every other branch, so no step frame and no loading screen can appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here and still gets the sign-in form. */try{var _ch=localStorage.getItem("femo-handle-v1");var _od="";try{_od=localStorage.getItem("bz-onboard-done")||"";}catch(e){}var _pn='';try{var _pj=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');_pn=(_pj&&(_pj.name||_pj.nm||_pj.botzaarName))||'';}catch(e4){}window.__bzOnbFin=!!((_ch&&_ch.length>2&&_ch!="null")||(_pn&&String(_pn).trim())||(cUser&&_od===cUser.uid&&!window.__bzAcctNoHandle));/* v937: a done flag is not a handle. An account with no handle on the server is not finished, whatever this phone remembers, so it goes back to the six steps instead of opening an office with no record behind it. *//* v787: one rule. Onboarding opens only when there is no Firebase Auth user on this device. If there is one,
+function gateState(){if(cUser&&window.__bzAcctNoHandle===1){try{var _nh1=document.getElementById("gS1");if(_nh1)_nh1.style.display="none";var _nh2=document.getElementById("gS2");if(_nh2)_nh2.style.display="block";var _nh3=document.getElementById("gLoad");if(_nh3)_nh3.style.display="none";var _nh4=document.getElementById("gate");if(_nh4)_nh4.style.setProperty("display","flex","important");}catch(e){}window.__gHideT=0;try{clearTimeout(gLT);}catch(e){}return;}/* v778: publish the account-read state so the username/avatar tick can tell "not known yet" and "server unreadable" apart from "safe to ask". */try{window.__bzApiState=apiErr?"err":(apiChecked?"ok":"pending");}catch(e){}try{window.__bzAuthUser=!!cUser;}catch(e){}try{if(cUser&&window.__bzAcctRun&&window.__bzAcctOnb!==1){window.__bzAcctRun();}}catch(e){}try{window.__bzAuthMeta=cUser&&cUser.metadata?{c:cUser.metadata.creationTime||'',l:cUser.metadata.lastSignInTime||'',u:cUser.uid||''}:null;}catch(e){}/* v780: the one rule for a returning member - a handle cached on this phone is the whole decision. It is checked before every other branch, so no step frame and no loading screen can appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here and still gets the sign-in form. */try{var _ch=localStorage.getItem("femo-handle-v1");var _od="";try{_od=localStorage.getItem("bz-onboard-done")||"";}catch(e){}var _pn='';try{var _pj=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');_pn=(_pj&&(_pj.name||_pj.nm||_pj.botzaarName))||'';}catch(e4){}window.__bzOnbFin=!!((_ch&&_ch.length>2&&_ch!="null")||(_pn&&String(_pn).trim())||(cUser&&_od===cUser.uid&&!window.__bzAcctNoHandle));/* v937: a done flag is not a handle. An account with no handle on the server is not finished, whatever this phone remembers, so it goes back to the six steps instead of opening an office with no record behind it. *//* v787: one rule. Onboarding opens only when there is no Firebase Auth user on this device. If there is one,
    the member goes to the office whatever the local keys say and whatever the account read returns. A missing
    profile is a degraded office with a notice, never a registration flow. */if(cUser&&window.__bzAcctOnb&&(window.__bzEnteredOffice||(!gForce&&!window.__bzAcctNoHandle&&window.__bzAvatarSheet!==1&&!(window.__bzOnbBlock&&window.__bzOnbBlock())))){/* v915: once a member has been put in his office in this session, a late account read must not pull
    him back into onboarding. Skip, or a step he already left, is a decision, not a pending state. */window.__bzEnteredOffice=true;var _l0=document.getElementById("gLoad");var _gx=document.getElementById("gate");if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_l0)_l0.style.display="none";if(_gx&&!(window.__bzNativeBoot&&window.__bzNativeBoot()))_gx.style.display="none";}window.__bzGateBack=true;clearTimeout(gLT);if(!authRes)gLT=setTimeout(gateState,700);return;}}catch(e){}if(window.__bzAcctNoHandle&&!window.__bzAcctOnbDone){gateOff=false;window.__gHideT=0;}
@@ -2779,13 +2780,13 @@ XX='مقفول';
     document.body.appendChild(d);
     setTimeout(function(){try{d.remove();}catch(e){}},12000);
    }catch(e){}}
-  function openApp(){try{if(window.__bzHome)window.__bzHome();}catch(e){}
+  function openApp(){if(window.__bzAcctNoHandle===1&&cUser){try{gateState();}catch(e){}return;}try{if(window.__bzHome)window.__bzHome();}catch(e){}
    try{var g=document.getElementById('gate');if(g&&!(window.__bzNativeBoot&&window.__bzNativeBoot())){try{g.style.removeProperty('display');}catch(e2){}g.__bzForced=0;if(getComputedStyle(g).display!=='none')g.style.setProperty('display','none','important');}}catch(e){}
    try{var _dd=document.getElementById('dash');if(_dd&&getComputedStyle(_dd).display==='none')_dd.style.display='flex';}catch(e){}
    try{if(window.__bz&&window.__bz.show)window.__bz.show();}catch(e){}}
   function run(){
    var uid=window.__bzAuthUser&&window.__bzAuthMeta&&window.__bzAuthMeta.u||'';
-   if(!uid||!window.__bz||!window.__bz.fb)return false;
+   if(window.__bzAcctReadStarted)return true;if(!uid||!window.__bz||!window.__bz.fb)return false;window.__bzAcctReadStarted=1;
    window.__bzAcctUid=uid;/* v907: an owner flag left on this device belongs to one account, not to the browser. A different account must not inherit the owner surface. */try{var _owuid=localStorage.getItem("femo-owner-uid")||"";if(uid!==_owuid){if(document.documentElement.getAttribute("data-owner")==="1")document.documentElement.removeAttribute("data-owner");}}catch(e){}
    window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid)).then(function(d){
       var h='';try{h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
@@ -2799,7 +2800,7 @@ XX='مقفول';
       }).catch(function(){return '';});
     });}).then(function(h){
     var h='';try{h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
-    window.__bzAcctOnb=1;
+    window.__bzAcctReadStarted=0;window.__bzAcctOnb=1;
     /* v930: an office is not carried across accounts. A brand new account signing in on a device that had
        just been in another office kept the "already entered" flag and landed in HQ with no username instead
        of the six steps. A change of account drops that flag and the tab's stale entry. */
@@ -2809,12 +2810,13 @@ XX='مقفول';
      if(uid)localStorage.setItem('femo-uid-v1',String(uid));
     }catch(e1){}
     if(h){try{localStorage.setItem('femo-handle-v1',JSON.stringify(h));localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}catch(e){}
-     window.__bzAcctOnbDone=1;window.__bzAcctNoHandle=0;try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){openApp();}}else{window.__bzAcctNoHandle=1;try{document.documentElement.removeAttribute('data-bzm');}catch(e){}}
+     window.__bzAcctOnbDone=1;window.__bzAcctNoHandle=0;try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){openApp();}}else{window.__bzAcctNoHandle=1;try{gateOff=false;gForce=true;gTouched=false;window.__gHideT=0;}catch(e){}try{gateState();}catch(e){}try{var _gg=document.getElementById("gate");if(_gg)_gg.style.setProperty("display","flex","important");var _s1b=document.getElementById("gS1");if(_s1b)_s1b.style.display="none";var _s2b=document.getElementById("gS2");if(_s2b)_s2b.style.display="block";var _ldb=document.getElementById("gLoad");if(_ldb)_ldb.style.display="none";}catch(e){}try{document.documentElement.removeAttribute('data-bzm');}catch(e){}}
     window.__bzAcctReadOk=1;window.__bzAcctReadFail=0;
     try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}
-   }).catch(function(){window.__bzAcctOnb=1;window.__bzAcctReadOk=0;window.__bzAcctNoHandle=0;window.__bzAcctReadFail=1;try{openApp();}catch(e){}try{bzReadNote();}catch(e){}try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}});
+   }).catch(function(){window.__bzAcctReadStarted=0;window.__bzAcctOnb=1;window.__bzAcctReadOk=0;window.__bzAcctNoHandle=0;window.__bzAcctReadFail=1;try{openApp();}catch(e){}try{bzReadNote();}catch(e){}try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}});
    return true;
   }
+  window.__bzAcctRun=run;
   if(!run()){var n=0;var iv=setInterval(function(){n++;if(run()||n>40)clearInterval(iv);},250);}
  }catch(e){window.__bzAcctOnb=1;}})();
  /* v880: mechanical guarantee. After boot settles, if no app section is visible the office is opened.
