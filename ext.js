@@ -1047,7 +1047,7 @@ $('xGk').onclick=function(){/* v769: Back hides the screen and keeps it hidden; 
 /* v800: the note follows what the sheet is actually asking for. An avatar only sheet does not talk about usernames. */
 window.__bzGateNote=function(nu){try{gn.textContent=nu?'Your username is shown on your profile as @username. Other signed-in members can find you by it in Members search.':'This is your boss avatar in the office. You can change it any time from your profile.';}catch(e){}};
 window.__bzGateNote(true);
-gi.oninput=function(){var v=gi.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==gi.value)gi.value=v;ge.textContent=v.length>=3?valid(v):'';};
+gi.oninput=function(){/* bz-fix8: keep the typed username across any repaint. */try{window.__bzUn=gi.value;}catch(e){}var v=gi.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==gi.value)gi.value=v;ge.textContent=v.length>=3?valid(v):'';};
 var pick='';
 function figHave(){/* v812: an existing but empty key is not a chosen avatar. Only a real choice counts. */try{if(rd(FK,''))return true;var _b=localStorage.getItem('femo-bossfig');return _b==='boy'||_b==='girl';}catch(e){return false;}}
 function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
@@ -1076,7 +1076,7 @@ try{if(!window.__bzGoGuard){window.__bzGoGuard=1;var _bzGoOn=false;
   try{var mo=new MutationObserver(function(){var s2=document.getElementById('xGate');if(s2){mo.disconnect();_bzGoArmed(s2);}});
    mo.observe(document.documentElement,{childList:true,subtree:true});}catch(e){}})();
 }}catch(e){}
-function setPick(v){pick=v;$('xFb').classList.toggle('on',v==='boy');$('xFg').classList.toggle('on',v==='girl');ge.textContent='';
+function setPick(v){pick=v;/* bz-fix8: an avatar tap must not wipe what was typed into the username. */try{if(gi&&!gi.value&&window.__bzUn)gi.value=window.__bzUn;}catch(e){}$('xFb').classList.toggle('on',v==='boy');$('xFg').classList.toggle('on',v==='girl');ge.textContent='';
  try{var _n=!v;$('xFb').classList.toggle('xneed',_n);$('xFg').classList.toggle('xneed',_n);
   var _ga=document.getElementById('xGa');if(_ga)_ga.classList.toggle('need',_n);
   var _h=document.getElementById('xGah');if(_h)_h.style.display=_n?'':'none';}catch(e){} }
@@ -1103,7 +1103,7 @@ gb.onclick=function(){/* v684: while the background claim is in flight, say so i
  var _wd=setTimeout(function(){if(!busy)return;busy=false;gb.disabled=false;gb.textContent='Continue';ge.textContent='The server did not answer within 8 seconds (no-answer). Check your connection and tap Continue again.';},8000);
  claim(h,function(r){clearTimeout(_wd);busy=false;gb.disabled=false;gb.textContent='Continue';
   if(r==='taken'){ge.textContent='That username is taken. Try another.';return;}
-  if(r!=='ok'){ge.textContent=claimWhy(r);return;}wr(HK,h);wr(SK,'claimed');if((needF||avOpt)&&pick)applyFig(pick);applyName(nmv);done();publish();});};
+  if(r!=='ok'){ge.textContent=claimWhy(r);return;}wr(HK,h);wr(SK,'claimed');/* bz-fix8: remember which account claimed it. */try{localStorage.setItem('femo-handle-uid-v1',String((user()||{}).uid||localStorage.getItem('bzu-uid')||''));}catch(e){}if((needF||avOpt)&&pick)applyFig(pick);applyName(nmv);done();publish();});};
 /* v654: the username/avatar screen is step 6 of the same flow, not a separate gate that can open over an
    unfinished flow. A member who has not chosen an assistant and given consent yet is taken through steps 2
    to 5 first, and this screen opens when that is done. Completion is read from the acct mirror, which is
@@ -1114,8 +1114,9 @@ function onbDone6(){try{
  /* bz-fix4: the key step is not the end of onboarding; completion needs the claimed username from step 5. */
  var _h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');
  var _st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');
- if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed')return true;
- if(_st==='step6'&&!_h)return true;
+ /* bz-fix8: completion needs a claimed handle that belongs to this account. The old step6 escape let an empty username finish. */
+ var _hu8='',_me8='';try{_hu8=String(localStorage.getItem('femo-handle-uid-v1')||'');_me8=String(localStorage.getItem('bzu-uid')||'');}catch(e){}
+ if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed'&&_hu8&&_me8&&_hu8===_me8)return true;
 }catch(e){}return false;}
 window.__bzHealSt=function(){try{var raw=String(localStorage.getItem('femo-handle-st-v1')||'').replace(/^"|"$/g,'');if(raw==='step6'&&!window.__bzForceStep6){try{localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}catch(e){}return 'claimed';}return raw;}catch(e){return '';}};
 window.__bzHandleArrived=function(){try{if(!handle())return;window.__bzHealSt();var _gu=$('xGu');var _su=document.getElementById('xSetUser');if(_su)_su.style.display='none';if(_gu)_gu.style.display='none';var _gg=document.getElementById('xGate')||g;if(_gg&&_gg.style.display==='block'&&!window.__bzForceStep6){if(figHave()){_gg.style.display='none';}else{var _gh=$('xGh');if(_gh)_gh.textContent='Choose your avatar';}}}catch(e){}};
@@ -1140,7 +1141,7 @@ window.__bzShow6=function(){try{if((!handle()||!figHave())&&!window.__bzGateBack
 window.__bzOpenHandle=function(){try{var g2=document.getElementById('xGate')||g;if(!g2)return false;
  window.__bzForceStep6=1;window.__bzLater6=0;window.__bzGateDismissed=0;/* v786: this is the member asking for the avatar sheet, so it must survive the gate's own hide rule. */window.__bzAvatarSheet=1;window.__bzAvSheet=1;try{var _gS=document.getElementById('xGate')||g;if(_gS)_gS.style.display='block';}catch(e5){}
  var nu=!handle(),nf=true;/* v785: a member this phone already knows is finished never gets the username block back, even when the stored username is missing. */
- var u=$('xGu'),a=$('xGa'),h=$('xGh'),s6=$('xGs');
+ var u=$('xGu'),a=$('xGa'),h=$('xGh'),s6=$('xGs');try{if(gi&&!gi.value&&window.__bzUn)gi.value=window.__bzUn;}catch(e){}
  if(u)u.style.display=nu?'block':'none';if(a)a.style.display=nf?'block':'none';
  if(h)h.textContent=(nu&&nf)?'Choose your username and avatar':(nu?'Choose your username':'Choose your avatar');try{if(window.__bzGateNote)window.__bzGateNote(nu);}catch(e){}
  if(s6)s6.style.display=(nu&&nf)?'block':'none';
@@ -5349,10 +5350,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  function tickOn(){
   var u=uid();if(!u)return;
   var done=false;try{done=localStorage.getItem('bz-onboard-done')===u;}catch(e){}
-  if(!done&&window.__bzTok){try{var _h5=JSON.parse(localStorage.getItem('femo-handle-v1')||'""'),_s5=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');if(_h5&&String(_h5).replace(/^@/,'')&&_s5==='claimed'){localStorage.setItem('bz-onboard-done',u);done=true;}}catch(e){}}
+  if(!done&&window.__bzTok){try{var _h5=JSON.parse(localStorage.getItem('femo-handle-v1')||'""'),_s5=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');if(_h5&&String(_h5).replace(/^@/,'')&&_s5==='claimed'&&localStorage.getItem('femo-handle-uid-v1')===u){localStorage.setItem('bz-onboard-done',u);done=true;}}catch(e){}}
   /* v636: a member who already has a claimed username has finished onboarding, on this device or another one,
      so opening the app signed in lands on their own profile. */
-  if(!done){try{var _h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');var _st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed'){try{localStorage.setItem('bz-onboard-done',u);}catch(e2){}done=true;}}catch(e){}}
+  if(!done){try{var _h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');var _st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed'&&localStorage.getItem('femo-handle-uid-v1')===u){try{localStorage.setItem('bz-onboard-done',u);}catch(e2){}done=true;}}catch(e){}}
   if(!done)return;
   var g2=document.getElementById('gS2');if(g2&&g2.style.display!=='none')g2.style.display='none';
   var gt=document.getElementById('gate');if(gt&&gt.style.display!=='none')gt.style.display='none';
@@ -6560,3 +6561,19 @@ requestAnimationFrame(tick);
 
 
 
+
+/* bz-fix8: a stored handle belongs to the account that claimed it. A fresh account on a phone that still holds someone else's handle starts unclaimed, so the username step cannot be skipped and completion cannot be recorded without one. */
+(function(){try{
+ function uid8(){try{var u=(window.__bz&&window.__bz.user)?window.__bz.user():null;if(u&&u.uid)return String(u.uid);}catch(e){}
+  try{var b=localStorage.getItem('bzu-uid');if(b)return String(b);}catch(e){}
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid)return String(o.uid);}}}catch(e){}
+  return '';}
+ function drop8(){try{localStorage.removeItem('femo-handle-v1');localStorage.removeItem('femo-handle-st-v1');localStorage.removeItem('femo-handle-uid-v1');localStorage.removeItem('bz-onboard-done');}catch(e){}}
+ function chk8(){try{var u=uid8();if(!u)return;var h='';try{h=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e){h='';}
+  var hu='';try{hu=String(localStorage.getItem('femo-handle-uid-v1')||'');}catch(e){}
+  var dn='';try{dn=String(localStorage.getItem('bz-onboard-done')||'');}catch(e){}
+  if(h&&!hu){if(dn===u){try{localStorage.setItem('femo-handle-uid-v1',u);}catch(e){}}else drop8();}
+  else if(h&&hu&&hu!==u){drop8();}
+ }catch(e){}}
+ window.__bzHandleScope=chk8;chk8();var n8=0;var t8=setInterval(function(){n8++;chk8();if(n8>=40)clearInterval(t8);},1000);
+}catch(e){}})();
