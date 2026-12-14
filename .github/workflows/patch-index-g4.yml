@@ -1,0 +1,70 @@
+name: patch-index-g4
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: the username button follows any handle the app can see
+        run: |
+          python3 - <<'PY'
+          import glob, hashlib, os, re, subprocess, sys
+          p = 'index.html'
+          s = open(p, encoding='utf-8').read()
+          base = hashlib.sha256(s.encode()).hexdigest()
+          if base != 'd7b5b6ae2872626d4ff12c26a10bb16754dbc468647c66f102e3c7f324fc1153':
+              sys.exit('unexpected base sha %s' % base)
+          old = ("  var allow=!!(window.__bzAcctOnb&&window.__bzAcctNoHandle);\n"
+                 "  try{if(allow)document.documentElement.setAttribute('data-bzc','1');else document.documentElement.removeAttribute('data-bzc');}catch(e){}\n"
+                 "  var d=allow?'inline-block':'none';\n"
+                 "  if(b.style.display!==d)b.style.display=d;")
+          if s.count(old) != 1:
+              sys.exit('anchor count %d' % s.count(old))
+          new = ("  var allow=!!(window.__bzAcctOnb&&window.__bzAcctNoHandle);\n"
+                 "  /* v917: ext.js draws this button from the local handle key alone and sets display plainly, so two\n"
+                 "     writers fought over it and a member whose handle is on his account but not on this device kept\n"
+                 "     seeing it. Any handle the app can see wins: the local key, the account read, or the handle\n"
+                 "     already shown in the profile head. */\n"
+                 "  try{if(localStorage.getItem('femo-handle-v1'))allow=false;}catch(e){}\n"
+                 "  try{var _hdh=document.getElementById('xHead');if(_hdh&&/@[a-z0-9_]{3,20}/i.test(_hdh.textContent||''))allow=false;}catch(e){}\n"
+                 "  try{if(allow)document.documentElement.setAttribute('data-bzc','1');else document.documentElement.removeAttribute('data-bzc');}catch(e){}\n"
+                 "  var d=allow?'inline-block':'none';\n"
+                 "  if(b.style.getPropertyValue('display')!==d||b.style.getPropertyPriority('display')!=='important')b.style.setProperty('display',d,'important');")
+          out = s.replace(old, new, 1)
+          for needle in ['v917: ext.js draws this button', "b.style.setProperty('display',d,'important')"]:
+              if out.count(needle) != 1:
+                  sys.exit('marker %r count %d' % (needle, out.count(needle)))
+          if not out.startswith('<!doctype html>\n<html'):
+              sys.exit('doctype not first')
+          for f in glob.glob('/tmp/blk*.js'):
+              os.remove(f)
+          for k, m in enumerate(re.finditer(r'<script\b([^>]*)>(.*?)</script>', out, re.S | re.I)):
+              if 'src=' in m.group(1).lower():
+                  continue
+              open('/tmp/blk%d.js' % k, 'w', encoding='utf-8').write(m.group(2))
+          blocks = sorted(glob.glob('/tmp/blk*.js'))
+          bad = []
+          for f in blocks:
+              r = subprocess.run(['node', '--check', f], capture_output=True, text=True)
+              if r.returncode != 0:
+                  bad.append((f, r.stderr.strip()[:300]))
+          if bad:
+              for f, e in bad:
+                  print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed, nothing written')
+          open(p, 'w', encoding='utf-8').write(out)
+          print('inline blocks checked:', len(blocks))
+          print('new size', len(out.encode()))
+          print('new sha', hashlib.sha256(out.encode()).hexdigest())
+          PY
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "v917: the choose-your-username button follows any handle the app can see"
+          git push
