@@ -31,6 +31,12 @@ test('member journey end to end', async ({ page }) => {
 
   // 1. open and create the account
   await mark(page, 'open');
+  // The site can be Private, which hides the whole app behind the maintenance screen and makes Settings
+  // unreachable for reasons that have nothing to do with the code under test. The owner door sets a
+  // session mark that opens the app for this browser only, so the journey always runs against a usable app.
+  const ownerDoor = new URL('femogo/', BASE).href;
+  await page.goto(ownerDoor, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(2500);
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(3000);
   await shot(page, '01-open');
@@ -116,6 +122,7 @@ test('member journey end to end', async ({ page }) => {
   await page.waitForTimeout(2500);
   await page.getByRole('button', { name: 'Settings' }).first().click();
   await page.waitForTimeout(2500);
+  await page.locator('#bzStamp').waitFor({ state: 'visible', timeout: 20000 }).catch(() => {});
   const stampText = await page.locator('#bzStamp').innerText().catch(() => '');
   console.log('BUILD STAMP:', stampText);
   await page.locator('#bzStamp').scrollIntoViewIfNeeded().catch(() => {});
@@ -163,6 +170,8 @@ test('member journey end to end', async ({ page }) => {
 
   // 10. the sign-in account is gone
   await mark(page, 'sign-in-after-delete');
+  await page.goto(ownerDoor, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1500);
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(6000);
   const afterBody = await visibleText(page);
