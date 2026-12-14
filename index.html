@@ -3083,7 +3083,7 @@ XX='مقفول';
 }catch(e){}})();</script>
 <script id="bzBootGuard">/* v937: the boot can wait on two things that have no deadline: the first auth answer, and the account read once a member is signed in. When either never comes the page keeps the loading caption and paints nothing, which reads as a hang with no way forward. This gives that wait a hard end: after eight seconds with no auth answer and no account read, the sign-in form is painted with one plain line. It also clears the caption once the app has resolved, because a stale caption on a working screen looks like a hang too. */
 (function(){try{
-  function hideCap(){try{var b=document.getElementById("bzBootMsg");if(b)b.style.setProperty("display","none","important");var l=document.getElementById("gLoad");if(l&&document.body.classList.contains("bzAuth"))l.style.setProperty("display","none","important");}catch(e){}}
+  function hideCap(){try{var b=document.getElementById("bzBootMsg");if(b&&b.style.display!=="none")b.style.setProperty("display","none","important");var l=document.getElementById("gLoad");if(l&&document.body.classList.contains("bzAuth"))l.style.setProperty("display","none","important");}catch(e){}}
   function resolved(){try{if(document.body.classList.contains("bzAuth"))return true;var g=document.getElementById("gate");var gd=g?getComputedStyle(g).display:"none";if(gd==="none")return true;if(document.body.classList.contains("bzOk"))return true;var d=document.getElementById("dash");if(d&&getComputedStyle(d).display!=="none")return true;}catch(e){return true;}return false;}
   function done(){return !!(window.__bzAuthUser||window.__bzApiState==="ok"||window.__bzApiState==="err"||resolved());}
   function paintSignIn(){try{
@@ -3096,7 +3096,7 @@ XX='مقفول';
     if(m){m.style.setProperty("display","block","important");m.textContent="We could not open your account. Sign in again.";}
   }catch(e){}}
   function check(){try{if(done()){hideCap();return;}if(window.__bzBootTimedOut)return;paintSignIn();}catch(e){}}
-  window.__bzBootGuard=check;
+  window.__bzBootGuard=check;try{var _cap=document.getElementById("bzBootMsg");if(_cap&&window.MutationObserver){new MutationObserver(function(){try{if(done())hideCap();}catch(e){}}).observe(_cap,{attributes:true,attributeFilter:["style"],childList:true,characterData:true,subtree:true});}}catch(e){}
   setTimeout(check,8000);
   var n=0,t=setInterval(function(){n++;try{if(done()){hideCap();clearInterval(t);}}catch(e){}if(n>40)clearInterval(t);},1000);
 }catch(e){}})();</script>
