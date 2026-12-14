@@ -6495,6 +6495,7 @@ requestAnimationFrame(tick);
   var kl=gk?(gk.textContent||'').replace(/\s/g,'').length:0;
   if(kl>8||window.__bzTok)window.__bzKeySeen=true;
   var onKey=(window.__bzOnbStep===5&&!document.body.classList.contains('bzStep5'));
+  if(onKey){try{if(gk){if(getComputedStyle(gk).display==='none')gk.style.display='block';if((gk.textContent||'').trim().length<8&&window.__bzTok){gk.textContent=window.__bzTok;}}var kn2=document.getElementById('bzKeyNext');if(kn2&&window.__bzTok&&kn2.disabled){kn2.disabled=false;kn2.style.opacity='1';}}catch(e2){}}
   if(onKey&&!window.__bzKeySeen&&localStorage.getItem(DONE)){
    localStorage.removeItem(DONE);
    var e=document.getElementById('bzKeyNote');
