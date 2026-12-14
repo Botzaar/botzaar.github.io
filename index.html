@@ -2772,6 +2772,14 @@ XX='مقفول';
     });}).then(function(h){
     var h='';try{h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
     window.__bzAcctOnb=1;
+    /* v930: an office is not carried across accounts. A brand new account signing in on a device that had
+       just been in another office kept the "already entered" flag and landed in HQ with no username instead
+       of the six steps. A change of account drops that flag and the tab's stale entry. */
+    try{
+     var _lu=(typeof uid!=='undefined'&&uid)?localStorage.getItem('femo-uid-v1'):null;
+     if(uid&&_lu!==String(uid)){window.__bzEnteredOffice=false;try{sessionStorage.removeItem('bz-open-tab:/');}catch(e2){}}
+     if(uid)localStorage.setItem('femo-uid-v1',String(uid));
+    }catch(e1){}
     if(h){try{localStorage.setItem('femo-handle-v1',JSON.stringify(h));localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}catch(e){}
      window.__bzAcctOnbDone=1;window.__bzAcctNoHandle=0;openApp();}else{window.__bzAcctNoHandle=1;try{document.documentElement.removeAttribute('data-bzm');}catch(e){}}
     window.__bzAcctReadOk=1;window.__bzAcctReadFail=0;
