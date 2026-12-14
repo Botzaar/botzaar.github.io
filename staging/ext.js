@@ -6471,21 +6471,36 @@ requestAnimationFrame(tick);
 }catch(e){}})();
 /* bz861-own END */
 
-/* bz-stage1: an interrupted signup walks back to stage 1 when the member returns. */
+/* bz-stage1: an exit restarts an unfinished signup at stage 1; a reload keeps its place. */
 (function(){try{
- var DONE='bz-onboard-done',STEP='femo-onb-step-v1',HB='bz-hb-v1';
- function au(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
-  if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid)return o.uid;}}}catch(e){}return null;}
- var u=au();if(u&&localStorage.getItem(DONE)===u)return;
- var now=Date.now(),last=+(localStorage.getItem(HB)||0);
- try{localStorage.setItem(HB,String(now));}catch(e){}
- if(last&&(now-last)<=90000)return;
- try{localStorage.setItem(STEP,':1');}catch(e){}
- var n=0,iv=setInterval(function(){try{
-  var u2=au();if(u2&&localStorage.getItem(DONE)===u2){clearInterval(iv);return;}
-  var b=document.getElementById('xBk');
-  if(b&&b.offsetParent!==null){b.click();}
-  if(++n>10)clearInterval(iv);
- }catch(e){clearInterval(iv);}},1200);
+ var DONE='bz-onboard-done',STEP='femo-onb-step-v1',SESS='bz-sess';
+ function au(){try{var u=localStorage.getItem('bzu-uid');if(u)return u;}catch(e){}return null;}
+ function isDone(){try{var u=au();return !!(u&&localStorage.getItem(DONE)===u);}catch(e){return false;}}
+ window.__bzKeySeen=!!window.__bzTok;
+ var first=false;
+ try{first=!sessionStorage.getItem(SESS);sessionStorage.setItem(SESS,'1');}catch(e){}
+ if(first&&!isDone()){
+  try{localStorage.setItem(STEP,':1');}catch(e){}
+  var n=0,iv=setInterval(function(){try{
+   if(isDone()){clearInterval(iv);return;}
+   var em=document.getElementById('xAe');
+   if(em&&em.offsetParent!==null){clearInterval(iv);return;}
+   var b=document.getElementById('xBk');
+   if(b&&b.offsetParent!==null){b.click();}
+   if(++n>10)clearInterval(iv);
+  }catch(e){clearInterval(iv);}},1200);
+ }
+ setInterval(function(){try{
+  var gk=document.getElementById('gKey');
+  var kl=gk?(gk.textContent||'').replace(/\s/g,'').length:0;
+  if(kl>8||window.__bzTok)window.__bzKeySeen=true;
+  var onKey=(window.__bzOnbStep===5&&!document.body.classList.contains('bzStep5'));
+  if(onKey&&!window.__bzKeySeen&&localStorage.getItem(DONE)){
+   localStorage.removeItem(DONE);
+   var e=document.getElementById('bzKeyNote');
+   if(e)e.textContent='Your key was not made, so your signup is not finished. Press Back and try again.';
+  }
+  window.__bzDiag={keySeen:!!window.__bzKeySeen,keyLen:kl,tok:!!window.__bzTok,onKey:onKey,done:!!localStorage.getItem(DONE),page:window.__bzPage||null,step:window.__bzOnbStep||null};
+ }catch(e){}},900);
 }catch(e){}})();
 /* bz-stage1 END */
