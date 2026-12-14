@@ -1,0 +1,46 @@
+name: staging-error-capture
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: the capture script registers before any other script on the page
+        run: |
+          python3 - <<'PYEOF'
+          import base64, hashlib, glob, os, re, subprocess, sys
+          p='staging/index.html'
+          if hashlib.sha256(open(p,'rb').read()).hexdigest() != '86f482068b3e7539bb5b7137e9de641eebc691359d01700bf6f380f353d0d718': sys.exit('base sha mismatch')
+          s=open(p,encoding='utf-8').read()
+          if s.count('id="bzErrCap"')!=0: sys.exit('capture already present')
+          cap=base64.b64decode('PHNjcmlwdCBpZD0iYnpFcnJDYXAiPi8qIHY5MzU6IHJlcG9ydCB1bmNhdWdodCBlcnJvcnMgYW5kIHVuaGFuZGxlZCByZWplY3Rpb25zIHRvIHRoZSBlcnJvciBsb2cgV29ya2VyIHNvIGEgZmF1bHQgc2VlbiBvbiBhIHBob25lIGNhbiBiZSBmb3VuZCBhZnRlcndhcmRzLiBObyBwZXJzb25hbCBkYXRhOiBlbWFpbHMgYW5kIGxvbmcga2V5LWxpa2Ugc3RyaW5ncyBhcmUgbWFza2VkLCBtZXNzYWdlIGN1dCBhdCA1MDAgY2hhcnMsIHN0YWNrIGF0IDMwMDAuICovCihmdW5jdGlvbigpe3RyeXsKICBpZih3aW5kb3cuX19iekVyckNhcClyZXR1cm47d2luZG93Ll9fYnpFcnJDYXA9MTsKICB2YXIgTE9HPSJodHRwczovL2JvdHphYXItZXJyb3JzLmZlbW90ZXN0MS53b3JrZXJzLmRldi9sb2ciOwogIHZhciBzZW50PTA7CiAgZnVuY3Rpb24gYnVpbGQoKXt0cnl7dmFyIHM9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImJ6U3RhbXBTIik7dmFyIHQ9cyYmKHMudGV4dENvbnRlbnR8fCIiKS50cmltKCk7aWYodCYmdC5sZW5ndGg8PTE2KXJldHVybiB0O31jYXRjaChlKXt9cmV0dXJuICJ1bmtub3duIjt9CiAgZnVuY3Rpb24gd2hlcmUoKXt0cnl7dmFyIGVsPWRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoIi5zZWMub24sLnBhZ2Uub24sW2RhdGEtYnotc3RlcF0iKTtyZXR1cm4gZWw/KGVsLmlkfHxlbC5nZXRBdHRyaWJ1dGUoImRhdGEtYnotc3RlcCIpfHwiIik6IiI7fWNhdGNoKGUpe3JldHVybiAiIjt9fQogIGZ1bmN0aW9uIG1hc2sodil7cmV0dXJuIFN0cmluZyh2PT1udWxsPyIiOnYpLnJlcGxhY2UoL1tBLVphLXowLTkuXyUrLV0rQFtBLVphLXowLTkuLV0rXC5bQS1aYS16XXsyLH0vZywiW2VtYWlsXSIpLnJlcGxhY2UoL1tBLVphLXowLTlfLV17NDAsfS9nLCJba2V5XSIpO30KICBmdW5jdGlvbiBzZW5kKGtpbmQsbXNnLHN0YWNrKXsKICAgIGlmKHNlbnQ+PTE1KXJldHVybjtzZW50Kys7CiAgICB2YXIgcD17a2luZDpraW5kLGJ1aWxkOmJ1aWxkKCkscGFnZToobG9jYXRpb24ucGF0aG5hbWUrbG9jYXRpb24uaGFzaCkuc2xpY2UoMCwxMjApLHN0ZXA6d2hlcmUoKSxtZXNzYWdlOm1hc2sobXNnKS5zbGljZSgwLDUwMCksc3RhY2s6bWFzayhzdGFjaykuc2xpY2UoMCwzMDAwKSxvcmlnaW46bG9jYXRpb24ub3JpZ2lufTsKICAgIHRyeXsKICAgICAgdmFyIGJvZHk9SlNPTi5zdHJpbmdpZnkocCk7CiAgICAgIGlmKG5hdmlnYXRvci5zZW5kQmVhY29uKXtuYXZpZ2F0b3Iuc2VuZEJlYWNvbihMT0csbmV3IEJsb2IoW2JvZHldLHt0eXBlOiJ0ZXh0L3BsYWluIn0pKTtyZXR1cm47fQogICAgICBmZXRjaChMT0cse21ldGhvZDoiUE9TVCIsaGVhZGVyczp7IkNvbnRlbnQtVHlwZSI6InRleHQvcGxhaW4ifSxib2R5OmJvZHksa2VlcGFsaXZlOnRydWV9KVsiY2F0Y2giXShmdW5jdGlvbigpe30pOwogICAgfWNhdGNoKGUpe30KICB9CiAgd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoImVycm9yIixmdW5jdGlvbihlKXt0cnl7aWYoIWUpcmV0dXJuO3NlbmQoImVycm9yIixlLm1lc3NhZ2V8fCJlcnJvciIsKGUuZXJyb3ImJmUuZXJyb3Iuc3RhY2spfHwoKGUuZmlsZW5hbWV8fCIiKSsiOiIrKGUubGluZW5vfHwwKSkpO31jYXRjaCh4KXt9fSx0cnVlKTsKICB3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigidW5oYW5kbGVkcmVqZWN0aW9uIixmdW5jdGlvbihlKXt0cnl7dmFyIHI9ZSYmZS5yZWFzb247c2VuZCgicmVqZWN0aW9uIiwociYmci5tZXNzYWdlKXx8U3RyaW5nKHJ8fCJyZWplY3Rpb24iKSwociYmci5zdGFjayl8fCIiKTt9Y2F0Y2goeCl7fX0pOwp9KSgpOzwvc2NyaXB0Pgo=').decode()
+          anchor=base64.b64decode('PHNjcmlwdD4oZnVuY3Rpb24oKXt0cnl7dmFyIGg9bG9jYWxTdG9yYWdlLmdldEl0ZW0oJ2ZlbW8taGFuZGxlLXYxJyk7').decode()
+          if s.count(anchor)!=1: sys.exit('anchor count wrong')
+          s=s.replace(anchor,cap+anchor,1)
+          if s.count('id="bzErrCap"')!=1: sys.exit('capture placement wrong')
+          if s.count('botzaar-errors.femotest1.workers.dev/log')!=1: sys.exit('log url count wrong')
+          open(p,'w',encoding='utf-8').write(s)
+          for f in glob.glob('/tmp/blk*.js'): os.remove(f)
+          for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
+              if 'src=' in m.group(1).lower(): continue
+              open('/tmp/blk%d.js'%k,'w',encoding='utf-8').write(m.group(2))
+          blocks=sorted(glob.glob('/tmp/blk*.js')); bad=[]
+          for f in blocks:
+              rr=subprocess.run(['node','--check',f],capture_output=True,text=True)
+              if rr.returncode: bad.append((f,rr.stderr.strip()[:200]))
+          if bad:
+              for f,e in bad: print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed')
+          print('inline ok:', len(blocks), 'file', len(s.encode()))
+          PYEOF
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/index.html
+          git commit -m "staging: uncaught errors and rejections post to the error log worker"
+          git push
