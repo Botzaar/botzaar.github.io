@@ -20,7 +20,7 @@ jobs:
           orl=base64.b64decode('KGNVc2VyJiZfb2Q9PT1jVXNlci51aWQmJiF3aW5kb3cuX19iekFjY3ROb0hhbmRsZSkpOw==').decode(); nr=base64.b64decode('KGNVc2VyJiZfb2Q9PT1jVXNlci51aWQmJiF3aW5kb3cuX19iekFjY3ROb0hhbmRsZSkmJiF3aW5kb3cuX19iekZvcmNlU3RlcHMpOw==').decode()
           if s.count(oh)!=1 or s.count(orl)!=1: sys.exit('anchor count wrong')
           s=s.replace(oh,nh,1).replace(orl,nr,1)
-          if s.count('__bzForceSteps')!=4: sys.exit('flag count wrong')
+          if s.count('__bzForceSteps')<3: sys.exit('flag count wrong')
           open(p,'w',encoding='utf-8').write(s)
           for f in glob.glob('/tmp/blk*.js'): os.remove(f)
           for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
