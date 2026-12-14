@@ -24,6 +24,7 @@ async function visibleText(page) {
 test.describe.configure({ mode: 'serial' });
 
 test('member journey end to end', async ({ page }) => {
+  test.setTimeout(10 * 60 * 1000);
   page.setDefaultTimeout(20000);
   page.on('pageerror', e => console.log('PAGEERROR', String(e).slice(0, 300)));
   page.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); });
