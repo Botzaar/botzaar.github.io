@@ -2820,7 +2820,9 @@ XX='مقفول';
    /* the username sheet is its own layer at z-index 300 and the gate is at 100000, so an open gate hides
       the very sheet it is asking for. At the last step the sheet is the step: close the gate, open it. */
    if(g&&g.__bzForced){try{g.style.removeProperty('display');}catch(e){}g.__bzForced=0;}
-   try{if(window.__bzShow6)window.__bzShow6();}catch(e){}
+   /* v916: hold() runs on a 250ms tick and on every style change. Calling the username sheet every
+   time rebuilt it under the member fingers, so the step flickered and could not be typed in.
+   The sheet is only asked for when it is not already open. */try{var _xgA=document.getElementById("xGate");if(window.__bzShow6&&!(_xgA&&_xgA.style.display==="block"))window.__bzShow6();}catch(e){}
    try{var _xg0=document.getElementById('xGate');if(_xg0){_xg0.style.setProperty('display','block','important');_xg0.style.setProperty('z-index','100001','important');}}catch(e){}
    return;
   }
