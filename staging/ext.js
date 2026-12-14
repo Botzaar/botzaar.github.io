@@ -5349,7 +5349,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  function tickOn(){
   var u=uid();if(!u)return;
   var done=false;try{done=localStorage.getItem('bz-onboard-done')===u;}catch(e){}
-  if(!done&&window.__bzTok){try{localStorage.setItem('bz-onboard-done',u);}catch(e){}done=true;}
+  if(!done&&window.__bzTok){try{var _h5=JSON.parse(localStorage.getItem('femo-handle-v1')||'""'),_s5=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');if(_h5&&String(_h5).replace(/^@/,'')&&_s5==='claimed'){localStorage.setItem('bz-onboard-done',u);done=true;}}catch(e){}}
   /* v636: a member who already has a claimed username has finished onboarding, on this device or another one,
      so opening the app signed in lands on their own profile. */
   if(!done){try{var _h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');var _st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed'){try{localStorage.setItem('bz-onboard-done',u);}catch(e2){}done=true;}}catch(e){}}
@@ -6529,45 +6529,40 @@ requestAnimationFrame(tick);
  }catch(e){}},900);
 }catch(e){}})();
 /* bz-stage1 END */
-/* bz-fix2: a member who leaves mid-signup starts again at step 1, and the office clears the last step screen. */
+/* bz-fix3: an account that left mid-signup reads as unfinished everywhere, so a fresh session starts at step 1. */
 (function(){try{
- var SK='bz-sess-v2';
+ var SK='bz-sess-v3';
  var first=false;
  try{first=!sessionStorage.getItem(SK);sessionStorage.setItem(SK,'1');}catch(e){}
- function step(){try{return window.__bzOnbStep||0;}catch(e){return 0;}}
- function gateEmail(){try{var e=document.getElementById('xAe');return !!(e&&e.offsetParent!==null);}catch(e){return false;}}
- function clear5(){try{if(document.body.classList.contains('bzStep5'))document.body.classList.remove('bzStep5');}catch(e){}}
- function hideFlow(){try{var w=document.getElementById('bzMsgWrap');if(w)w.style.display='none';var k=document.getElementById('bzKeyBox');if(k)k.style.display='none';var k2=document.getElementById('bzKeyNext');if(k2)k2.style.display='none';}catch(e){}}
+ function uid(){try{return localStorage.getItem('bzu-uid')||'';}catch(e){return '';}}
+ function finished(){
+  try{
+   var h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');
+   var st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');
+   return !!(h&&String(h).replace(/^@/,'')&&st==='claimed');
+  }catch(e){return false;}
+ }
+ function clearKey(k){try{localStorage.removeItem(k);}catch(e){}}
+ function drop(id){try{var e=document.getElementById(id);if(e&&e.parentNode)e.parentNode.removeChild(e);}catch(e){}}
  if(first){
-  var tries=0;
+  var waited=0;
   var iv=setInterval(function(){
    try{
-    tries++;
-    var st=step();
-    if(st>5){clearInterval(iv);return;}
-    if(st>=2&&st<=5){
-     clearInterval(iv);
-     hideFlow();clear5();
-     var n=0;
-     var bk=setInterval(function(){
-      try{
-       if(gateEmail()&&step()<=1){clearInterval(bk);return;}
-       try{localStorage.setItem('femo-onb-step-v1',':1');}catch(e){}
-       try{localStorage.removeItem('bz-onboard-done');}catch(e){}
-       try{window.__bzOnbStep=1;}catch(e){}
-       hideFlow();clear5();
-       var b=document.getElementById('xBk');
-       if(b&&b.offsetParent!==null){try{b.click();}catch(e){}}
-       if(++n>22)clearInterval(bk);
-      }catch(e){clearInterval(bk);}
-     },450);
-     return;
-    }
-    if(tries>24)clearInterval(iv);
+    waited++;
+    if(!uid()){if(waited>40)clearInterval(iv);return;}
+    if(finished()){clearInterval(iv);return;}
+    if(waited<10)return;
+    clearInterval(iv);
+    clearKey('femo-assistant-set-v1');clearKey('femo-assistant-perm-v1');clearKey('femo-consent');clearKey('femo-step4-v1');clearKey('femo-onb-step-v1');clearKey('bz-onboard-done');
+    drop('bzMsgWrap');drop('bzKeyBox');drop('bzKeyNext');drop('bzHdr');drop('bzKeyNote');
+    try{document.body.classList.remove('bzStep5');}catch(e){}
+    try{window.__bzOnbStep=1;}catch(e){}
+    try{window.__bz.fb().then(function(FB){return FB.A.signOut(FB.auth);}).catch(function(){});}catch(e){}
    }catch(e){clearInterval(iv);}
-  },400);
+  },500);
  }
- setInterval(function(){try{if(step()>5)clear5();}catch(e){}},700);
+ setInterval(function(){try{if((window.__bzOnbStep||0)>5&&document.body.classList.contains('bzStep5'))document.body.classList.remove('bzStep5');}catch(e){}},700);
 }catch(e){}})();
-/* bz-fix2 END */
+/* bz-fix3 END */
+
 
