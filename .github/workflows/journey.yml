@@ -1,0 +1,44 @@
+name: journey
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: URL the journey runs against
+        required: false
+        default: https://botzaar.github.io/staging/
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: install playwright
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm i -D @playwright/test@1.49.1 >/dev/null 2>&1
+          npx playwright install --with-deps chromium >/dev/null 2>&1
+      - name: run the journey
+        env:
+          BASE_URL: ${{ github.event.inputs.base_url || 'https://botzaar.github.io/staging/' }}
+        run: |
+          mkdir -p shots
+          npx playwright test tests/journey.spec.mjs --reporter=list --workers=1 2>&1 | tee journey.log
+          echo "---- steps reached ----"
+          grep -E '^STEP:|^BUILD STAMP:|^DELETE RESULT:|^HANDLE IN STORAGE:|^NEW ACCOUNT PAGE:|^FAILED AT:' journey.log || true
+      - name: keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journey-shots
+          path: |
+            shots
+            journey.log
+          if-no-files-found: ignore
