@@ -1111,7 +1111,7 @@ gb.onclick=function(){/* v684: while the background claim is in flight, say so i
 function onbDone6(){try{
  /* v655: consent alone is not the end of the flow - the key step comes after it, so step 6 waits for the key
     (or for a claimed username, which a returning member already has). */
- if(localStorage.getItem('femo-assistant-set-v1')==='1'&&localStorage.getItem('femo-assistant-perm-v1')==='1'&&window.__bzTok)return true;
+ /* bz-fix4: the key step is not the end of onboarding; completion needs the claimed username from step 5. */
  var _h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');
  var _st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');
  if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed')return true;
@@ -6529,40 +6529,34 @@ requestAnimationFrame(tick);
  }catch(e){}},900);
 }catch(e){}})();
 /* bz-stage1 END */
-/* bz-fix3: an account that left mid-signup reads as unfinished everywhere, so a fresh session starts at step 1. */
+/* bz-fix4: an account that left mid-signup is unfinished everywhere, so a fresh session starts at step 1. */
 (function(){try{
- var SK='bz-sess-v3';
+ var SK='bz-sess-v4';
  var first=false;
  try{first=!sessionStorage.getItem(SK);sessionStorage.setItem(SK,'1');}catch(e){}
+ if(!first)return;
  function uid(){try{return localStorage.getItem('bzu-uid')||'';}catch(e){return '';}}
- function finished(){
+ function finished(){try{var h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');var st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');return !!(h&&String(h).replace(/^@/,'')&&st==='claimed');}catch(e){return false;}}
+ var waited=0;
+ var iv=setInterval(function(){
   try{
-   var h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');
-   var st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');
-   return !!(h&&String(h).replace(/^@/,'')&&st==='claimed');
-  }catch(e){return false;}
- }
- function clearKey(k){try{localStorage.removeItem(k);}catch(e){}}
- function drop(id){try{var e=document.getElementById(id);if(e&&e.parentNode)e.parentNode.removeChild(e);}catch(e){}}
- if(first){
-  var waited=0;
-  var iv=setInterval(function(){
-   try{
-    waited++;
-    if(!uid()){if(waited>40)clearInterval(iv);return;}
-    if(finished()){clearInterval(iv);return;}
-    if(waited<10)return;
-    clearInterval(iv);
-    clearKey('femo-assistant-set-v1');clearKey('femo-assistant-perm-v1');clearKey('femo-consent');clearKey('femo-step4-v1');clearKey('femo-onb-step-v1');clearKey('bz-onboard-done');
-    drop('bzMsgWrap');drop('bzKeyBox');drop('bzKeyNext');drop('bzHdr');drop('bzKeyNote');
-    try{document.body.classList.remove('bzStep5');}catch(e){}
-    try{window.__bzOnbStep=1;}catch(e){}
-    try{window.__bz.fb().then(function(FB){return FB.A.signOut(FB.auth);}).catch(function(){});}catch(e){}
-   }catch(e){clearInterval(iv);}
-  },500);
- }
+   waited++;
+   if(!uid()){if(waited>40)clearInterval(iv);return;}
+   if(finished()){clearInterval(iv);return;}
+   if(waited<10)return;
+   clearInterval(iv);
+   try{localStorage.setItem('bz-manual-out','1');}catch(e){}
+   try{localStorage.removeItem('femo-assistant-set-v1');}catch(e){}
+   try{localStorage.removeItem('femo-assistant-perm-v1');}catch(e){}
+   try{localStorage.removeItem('femo-step4-v1');}catch(e){}
+   try{localStorage.removeItem('femo-onb-step-v1');}catch(e){}
+   try{localStorage.removeItem('bz-onboard-done');}catch(e){}
+   try{window.__bz.fb().then(function(FB){return FB.A.signOut(FB.auth);}).catch(function(){});}catch(e){}
+  }catch(e){clearInterval(iv);}
+ },500);
  setInterval(function(){try{if((window.__bzOnbStep||0)>5&&document.body.classList.contains('bzStep5'))document.body.classList.remove('bzStep5');}catch(e){}},700);
 }catch(e){}})();
-/* bz-fix3 END */
+/* bz-fix4 END */
+
 
 
