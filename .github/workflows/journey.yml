@@ -30,6 +30,7 @@ jobs:
           BASE_URL: ${{ github.event.inputs.base_url || 'https://botzaar.github.io/staging/' }}
         run: |
           mkdir -p shots
+          set -o pipefail
           npx playwright test tests/journey.spec.mjs --reporter=list --workers=1 2>&1 | tee journey.log
           echo "---- steps reached ----"
           grep -E '^STEP:|^BUILD STAMP:|^DELETE RESULT:|^HANDLE IN STORAGE:|^NEW ACCOUNT PAGE:|^FAILED AT:' journey.log || true
