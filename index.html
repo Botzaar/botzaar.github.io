@@ -2330,15 +2330,21 @@ window.__bzWipe=function(mode){
      return F.getDocs(F.query.apply(null,parts));
     }
     function round(){
-     var _bzN0=n;
+     var _bzN0=n,_bzM0=0;
      return q(200,null).then(function(s){
       if(!s.size)return n;
       var jobs=[],last=null;
-      s.forEach(function(d){last=d;jobs.push(F.deleteDoc(d.ref).then(function(){n++;count++;},function(){(softFail?soft:bad)(label);}));});
+      s.forEach(function(d){last=d;
+       /* v924: never delete a document that is not this member's. The read layer once answered a filtered
+          query with the whole collection, and this loop then asked the rules to delete other people's rows. */
+       if(field){var _v;try{_v=d.get(field);}catch(e){_v=undefined;}if(_v!==val)return;}
+       _bzM0++;
+       jobs.push(F.deleteDoc(d.ref).then(function(){n++;count++;},function(){(softFail?soft:bad)(label);}));});
       return Promise.all(jobs).then(function(){
        /* v922: a document the rules refuse to delete comes back in the next read for ever, and this
           loop retried it without end - that is the delete dialog that never finished. If a round
           removed nothing, stop and name the part instead of spinning. */
+       if(!_bzM0)return n;
        if(n===_bzN0){(softFail?soft:bad)(label);return n;}
        if(s.size<200)return q(1,null).then(function(z){return z.size?round():n;},function(){return n;});
        return round();
@@ -2809,7 +2815,13 @@ XX='مقفول';
      first paint could show the API page and then settle elsewhere. Until the account read answers,
      no step is painted at all and the loading screen stays up. The read always sets __bzAcctOnb,
      on success and on failure, so this can never strand a member. */
-  if(cUser&&!window.__bzAcctOnb){try{window.__bzOnbStep=0;}catch(e){}return;}
+  if(cUser&&!window.__bzAcctOnb&&!window.__bzOnbLate){
+   /* v924: the safety net under v923. The account read sets the flag on success and on failure, but if the
+      client never starts at all the flag never comes, so after six seconds the step is painted anyway. */
+   if(!window.__bzOnbT0)window.__bzOnbT0=Date.now();
+   if(Date.now()-window.__bzOnbT0<6000){try{window.__bzOnbStep=0;}catch(e){}return;}
+   window.__bzOnbLate=1;
+  }
   try{document.documentElement.setAttribute('data-onb',String(_n0));}catch(e){}
   /* a visitor who is not signed in has nothing to read and nothing to protect: draw step 1 straight away
      instead of leaving him on the boot line while the account read is slow or the server is out. */

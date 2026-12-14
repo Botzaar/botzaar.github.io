@@ -105,7 +105,11 @@ export function where(field, op, value) { return { __type: 'where', f: field, op
 export function orderBy(field, dir) { return { __type: 'orderBy', f: field, dir: dir || 'asc' }; }
 export function limit(n) { return { __type: 'limit', n }; }
 export function query(ref, ...cs) {
-  return { __type: 'query', __path: ref && ref.__path ? ref.__path : '', cs: cs.filter(Boolean) };
+  // v924: a query built on top of another query used to throw the first query's constraints away, and the
+  // app's own 100-row cap builds exactly that kind of query. Every filtered read then asked the server for
+  // the whole collection, so a member's delete sweep saw other members' rows and never finished.
+  const base = (ref && ref.__type === 'query' && Array.isArray(ref.cs)) ? ref.cs : [];
+  return { __type: 'query', __path: ref && ref.__path ? ref.__path : '', cs: base.concat(cs.filter(Boolean)) };
 }
 
 function snap(id, data, path) {
