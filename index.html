@@ -2805,6 +2805,11 @@ XX='مقفول';
  function _bzDashUp(){try{var d=document.getElementById('dash');return !!(d&&getComputedStyle(d).display!=='none');}catch(e){return false;}}
  function hold(){
   var _n0=step();
+  /* v923: step() reads the key state, and on a refresh that state arrives a moment after boot, so the
+     first paint could show the API page and then settle elsewhere. Until the account read answers,
+     no step is painted at all and the loading screen stays up. The read always sets __bzAcctOnb,
+     on success and on failure, so this can never strand a member. */
+  if(cUser&&!window.__bzAcctOnb){try{window.__bzOnbStep=0;}catch(e){}return;}
   try{document.documentElement.setAttribute('data-onb',String(_n0));}catch(e){}
   /* a visitor who is not signed in has nothing to read and nothing to protect: draw step 1 straight away
      instead of leaving him on the boot line while the account read is slow or the server is out. */
