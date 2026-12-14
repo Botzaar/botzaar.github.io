@@ -86,7 +86,20 @@ export function getDocFromServer(ref) {
 }
 
 export function getDocs(q) {
-  return readD('query ' + pathOf(q), () => D.getDocs(innerOf(q)), () => F.getDocs(altOf(q)));
+  // v925: the documents a query returns carried a bare {id, path} as their ref, so any delete or update built
+  // from one went to Firestore as an object it does not accept and was refused. The account-delete sweep deletes
+  // exactly that way, so every collection it read back reported "could not be removed". Each ref is now the same
+  // D1-and-Firestore pair every other reference in this file is, so it can be deleted through either side.
+  return readD('query ' + pathOf(q), async () => {
+    const s = await D.getDocs(innerOf(q));
+    try {
+      const arr = (s && s.docs) || [];
+      for (const d of arr) {
+        try { if (d && d.ref && d.ref.path) d.ref = tag(d.ref, fDocFromPath(d.ref.path)); } catch (e) {}
+      }
+    } catch (e) {}
+    return s;
+  }, () => F.getDocs(altOf(q)));
 }
 
 export function onSnapshot(ref, cb, err) {
