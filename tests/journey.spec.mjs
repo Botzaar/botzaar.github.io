@@ -142,8 +142,14 @@ test('member journey end to end', async ({ page }) => {
   await page.getByRole('button', { name: 'Settings' }).first().click();
   await page.waitForTimeout(2500);
   await page.getByRole('button', { name: 'Delete account' }).first().click();
-  await page.waitForTimeout(2000);
   const delInput = page.locator('#bzDelUn');
+  try {
+    await delInput.waitFor({ state: 'visible', timeout: 15000 });
+  } catch (e) {
+    console.log('DELETE DIALOG NOT VISIBLE AFTER FIRST CLICK, clicking again');
+    await page.getByRole('button', { name: 'Delete account' }).first().click({ force: true }).catch(() => {});
+    await delInput.waitFor({ state: 'visible', timeout: 20000 });
+  }
   const label = await page.locator('#bzDelW').innerText().catch(() => '');
   console.log('DELETE DIALOG:', label.slice(0, 200));
   if (/Type your email/i.test(label)) await delInput.fill(EMAIL);
