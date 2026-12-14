@@ -6630,3 +6630,23 @@ requestAnimationFrame(tick);
  document.addEventListener('click',function(){setTimeout(tick,60);},true);
  window.__bzFix9=tick;
 }catch(e){}})();
+
+/* bz-fix10: on a phone the step 4 key field is empty, so the Next button stays disabled even though the
+   key was made. Fill the key field from the key itself so the button can unlock, and keep the key visible. */
+(function(){try{
+ function g(i){return document.getElementById(i);}
+ function tick(){
+  try{
+   var st=g('gSt2');if(!st)return;
+   if((st.textContent||'').indexOf('Step 4')<0)return;
+   var tok=window.__bzTok;if(!tok)return;
+   var kf=g('gKF');
+   if(kf){var t=(kf.textContent||'').replace(/\s/g,'');if(t.length<11){kf.textContent=String(tok);kf.style.display='block';}}
+   var kn=g('bzKeyNext');
+   if(kn&&kn.disabled&&kf&&(kf.textContent||'').replace(/\s/g,'').length>10){kn.disabled=false;kn.style.opacity='1';}
+  }catch(e){}
+ }
+ tick();var n=0,iv=setInterval(function(){n++;tick();if(n>1200)clearInterval(iv);},400);
+ document.addEventListener('click',function(){setTimeout(tick,80);},true);
+ window.__bzFix10=tick;
+}catch(e){}})();
