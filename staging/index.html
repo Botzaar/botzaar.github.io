@@ -2914,6 +2914,8 @@ XX='مقفول';
 (function(){try{
  setInterval(function(){try{
   if(window.__bzAcctNoHandle!==1)return;
+  if(!(window.__bzOnbStep>=2&&window.__bzOnbStep<=5))return;
+  if(!window.__bzGateHold)return;
   var g=document.getElementById('gate');if(!g)return;
   if(getComputedStyle(g).display!=='flex')g.style.setProperty('display','flex','important');
   var s1=document.getElementById('gS1');if(s1&&s1.style.display!=='none')s1.style.display='none';
