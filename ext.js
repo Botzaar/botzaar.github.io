@@ -5503,26 +5503,32 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  function open(){
   close();
   var uname=myHandle();
+  /* v928: when the account record no longer carries a username, the member confirms with the email they signed
+     in with. A member whose profile was already removed used to be stuck here: no username to type, and the
+     Delete button greyed out, with the sign-in account still alive and no way to finish. */
+  var email='';try{email=String((FBref&&FBref.auth&&FBref.auth.currentUser&&FBref.auth.currentUser.email)||'');}catch(e){}
+  var target=uname?uname.toLowerCase():String(email||'').trim().toLowerCase();
   var w=document.createElement('div');w.id='bzDelW';
   w.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(6,9,16,.86);display:flex;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif';
   var card=document.createElement('div');
   card.style.cssText='width:100%;max-width:360px;background:#121828;border:1px solid #2b3560;border-radius:18px;padding:18px;color:#e8eefc';
   var html='<div style="font-size:17px;font-weight:800;margin-bottom:8px">Delete your account?</div>'
    +'<div style="font-size:12.5px;line-height:1.6;color:#c7d2ee">This deletes your Botzaar account and everything on the server: your posts, your public projects, your follows, your friend requests, the notes other people sent you, your connection key, your Pi link, your email lookup, your account settings, your public profile, your @username and your saved office. Then it deletes your sign-in account. Your @username is released for anyone to take. It cannot be undone. Notes you wrote to other people stay, because only the person who received one can delete it.</div>';
-  if(uname){
-   html+='<div style="font-size:12.5px;color:#c7d2ee;margin:14px 0 6px">Type your username <b dir="ltr">@'+uname.replace(/[<>&"]/g,'')+'</b> to confirm.</div>'
-    +'<input id="bzDelUn" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Your username" style="width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">';
+  if(uname||email){
+   var _lab=uname?('Type your username <b dir="ltr">@'+uname.replace(/[<>&"]/g,'')+'</b> to confirm.'):('Type your email <b dir="ltr">'+String(email).replace(/[<>&"]/g,'')+'</b> to confirm.');
+   html+='<div style="font-size:12.5px;color:#c7d2ee;margin:14px 0 6px">'+_lab+'</div>'
+    +'<input id="bzDelUn" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="'+(uname?'Your username':'Your email')+'" style="width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">';
   }else{
-   html+='<div style="font-size:12.5px;color:#ff9a9a;margin:14px 0 6px">Your username could not be read on this phone, so there is nothing to confirm against. Sign in again and try from Settings.</div>';
+   html+='<div style="font-size:12.5px;color:#ff9a9a;margin:14px 0 6px">Sign in again, then delete from Settings.</div>';
   }
   html+='<div id="bzDelM" style="font-size:12px;margin:10px 0 0;min-height:16px;color:#ff9a9a"></div>'
-   +'<button id="bzDelGo" type="button" style="width:100%;margin-top:12px;padding:13px;border-radius:12px;border:1px solid #6b2b33;background:#2a1418;color:#ff9a9a;font:inherit;font-size:14px;font-weight:800'+(uname?'':';opacity:.5')+'">Delete my account</button>'
+   +'<button id="bzDelGo" type="button" style="width:100%;margin-top:12px;padding:13px;border-radius:12px;border:1px solid #6b2b33;background:#2a1418;color:#ff9a9a;font:inherit;font-size:14px;font-weight:800'+((uname||email)?'':';opacity:.5')+'">Delete my account</button>'
    +'<button id="bzDelNo" type="button" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid #2b3560;background:transparent;color:#dfe6f6;font:inherit;font-size:13.5px;font-weight:bold">Keep my account</button>';
   card.innerHTML=html;w.appendChild(card);document.body.appendChild(w);
   el('bzDelNo').onclick=close;
   var go=el('bzDelGo'),msg=el('bzDelM'),inp=el('bzDelUn');
   function typed(){return String((inp&&inp.value)||'').replace(/^@/,'').trim().toLowerCase();}
-  function matches(){return !!uname&&typed()===uname.toLowerCase();}
+  function matches(){return !!target&&typed()===target;}
   /* v649: the rejection must never sit under a value that is now right, so any edit clears it. */
   function paintGo(){if(!go)return;go.style.opacity=matches()?'1':'.5';if(msg&&matches()){msg.textContent='';}}
   if(inp){inp.oninput=function(){if(msg)msg.textContent='';paintGo();};setTimeout(function(){try{inp.focus();}catch(e){}},150);}
@@ -5530,8 +5536,8 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   go.onclick=function(){
    if(busy)return;var u=null;try{u=FBref.auth.currentUser;}catch(e){}
    if(!u){msg.textContent='Sign in first.';return;}
-   if(!uname){msg.textContent='Sign in again, then delete from Settings.';return;}
-   if(!matches()){msg.style.color='#ff9a9a';msg.textContent='That is not your username, so nothing was deleted. Type @'+uname+' exactly.';return;}
+   if(!target){msg.textContent='Sign in again, then delete from Settings.';return;}
+   if(!matches()){msg.style.color='#ff9a9a';msg.textContent='That is not '+(uname?'your username':'your email')+', so nothing was deleted.'+(uname?(' Type @'+uname+' exactly.'):'');return;}
    go.disabled=true;msg.style.color='#c7d2ee';msg.textContent='Deleting...';busy=true;
    window.__bzWipe('delete').then(function(r){r=r||{};
     if(r.ok){
