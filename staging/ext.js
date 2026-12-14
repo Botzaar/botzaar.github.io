@@ -6551,7 +6551,7 @@ requestAnimationFrame(tick);
    try{localStorage.removeItem('femo-step4-v1');}catch(e){}
    try{localStorage.removeItem('femo-onb-step-v1');}catch(e){}
    try{localStorage.removeItem('bz-onboard-done');}catch(e){}
-   try{window.__bz.fb().then(function(FB){return FB.A.signOut(FB.auth);}).catch(function(){});}catch(e){}
+   try{window.__bz.fb().then(function(FB){return FB.A.signOut(FB.auth);}).catch(function(){}).then(function(){try{setTimeout(function(){try{location.reload();}catch(e){}},350);}catch(e){}});}catch(e){}/* bz-fix7: after the restart sign-out, reload so the app paints its own sign-in step instead of pinning the old one. */
   }catch(e){clearInterval(iv);}
  },500);
  setInterval(function(){try{if((window.__bzOnbStep||0)>5&&document.body.classList.contains('bzStep5'))document.body.classList.remove('bzStep5');}catch(e){}},700);
