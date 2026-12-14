@@ -12,6 +12,26 @@ html[data-bznative="1"] #gate #gRb,html[data-bznative="1"] #gate #bzBootMsg{disp
 html[data-bznative="1"] #gate #gSp{flex:0 0 calc(38.2vh - 89px)!important}
 </style>
 <style id="bzClaimCss">html:not([data-bzc]) #xSetUser{display:none!important}</style>
+<script id="bzErrCap">/* v935: report uncaught errors and unhandled rejections to the error log Worker so a fault seen on a phone can be found afterwards. No personal data: emails and long key-like strings are masked, message cut at 500 chars, stack at 3000. */
+(function(){try{
+  if(window.__bzErrCap)return;window.__bzErrCap=1;
+  var LOG="https://botzaar-errors.femotest1.workers.dev/log";
+  var sent=0;
+  function build(){try{var s=document.getElementById("bzStampS");var t=s&&(s.textContent||"").trim();if(t&&t.length<=16)return t;}catch(e){}return "unknown";}
+  function where(){try{var el=document.querySelector(".sec.on,.page.on,[data-bz-step]");return el?(el.id||el.getAttribute("data-bz-step")||""):"";}catch(e){return "";}}
+  function mask(v){return String(v==null?"":v).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,"[email]").replace(/[A-Za-z0-9_-]{40,}/g,"[key]");}
+  function send(kind,msg,stack){
+    if(sent>=15)return;sent++;
+    var p={kind:kind,build:build(),page:(location.pathname+location.hash).slice(0,120),step:where(),message:mask(msg).slice(0,500),stack:mask(stack).slice(0,3000),origin:location.origin};
+    try{
+      var body=JSON.stringify(p);
+      if(navigator.sendBeacon){navigator.sendBeacon(LOG,new Blob([body],{type:"text/plain"}));return;}
+      fetch(LOG,{method:"POST",headers:{"Content-Type":"text/plain"},body:body,keepalive:true})["catch"](function(){});
+    }catch(e){}
+  }
+  window.addEventListener("error",function(e){try{if(!e)return;send("error",e.message||"error",(e.error&&e.error.stack)||((e.filename||"")+":"+(e.lineno||0)));}catch(x){}},true);
+  window.addEventListener("unhandledrejection",function(e){try{var r=e&&e.reason;send("rejection",(r&&r.message)||String(r||"rejection"),(r&&r.stack)||"");}catch(x){}});
+}catch(e){}})();</script>
 <script>(function(){try{var h=localStorage.getItem('femo-handle-v1');if(h&&h.length>2&&h!=='null'){document.documentElement.setAttribute('data-bzm','1');if(!/[?&](?:pv|u|handle|preview)=/.test(location.search)&&!location.hash)document.documentElement.setAttribute('data-bznative','1');}}catch(e){}})();</script>
 <script>/* v823: coming back to the app is not a cold start. If this tab has already been inside the office,
    the return paints the office from its local copy instead of showing the loader again. */
