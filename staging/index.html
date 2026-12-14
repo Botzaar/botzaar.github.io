@@ -2774,7 +2774,8 @@ XX='مقفول';
    thing that counts as a visitor; an unanswered read is not a visitor. */
  function _bzVisitor(){try{return !!(typeof authRes!=='undefined'&&authRes)&&!(typeof cUser!=='undefined'&&cUser);}catch(e){return false;}}
  function _bzDashUp(){try{var d=document.getElementById('dash');return !!(d&&getComputedStyle(d).display!=='none');}catch(e){return false;}}
- function hold(){
+ function hold(){/* v939: cUser is read all over this file but declared nowhere, so a press that reached hold() before any code had assigned it threw ReferenceError and aborted the handler halfway, which is how a screen paints and then dies. Resolve it here, from the live auth user, so hold() can never throw on it. */   var cUser=null;try{cUser=(window.cUser||null)||((window.FB&&window.FB.auth&&window.FB.auth.currentUser)||null);}catch(e0){}
+  
   var _n0=step();
   try{document.documentElement.setAttribute('data-onb',String(_n0));}catch(e){}
   /* a visitor who is not signed in has nothing to read and nothing to protect: draw step 1 straight away
