@@ -2108,7 +2108,10 @@ function restoreFrom(tag){var s=localStorage.getItem('femo-bak-'+tag);if(!s)retu
    key, and on sign-out the app IndexedDB stores as well. No backups, no carry-over. */
 /* v909: the language is a device preference, not account data. It is the one key that survives
    the hard reset; nothing else does. */
-function bzHardResetLocal(){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k!=="femo-lang-v1")ks.push(k);}ks.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}try{sessionStorage.clear();}catch(e){}}
+/* v920: the language choice and the owner door mark are device facts, not account data. Both survive
+   the reset, so a member who came in through /femogo is not dropped at a walled root afterwards. */
+function bzHardResetLocal(){var _dv="";try{_dv=sessionStorage.getItem("maint-dev")||"";}catch(e){}
+ try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k!=="femo-lang-v1")ks.push(k);}ks.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}try{sessionStorage.clear();}catch(e){}try{if(_dv==="1")sessionStorage.setItem("maint-dev","1");}catch(e){}}
 /* v912: the browser storage this app owns is localStorage and sessionStorage. IndexedDB is never
    touched: it is where the sign-in SDK keeps its own state, and deleting it can leave a sign-in
    that never completes. */
@@ -2433,14 +2436,18 @@ function del(){var st=document.getElementById('infoSt');
 if(!cUser||!FB){st.textContent='Sign in first.';return;}
 __bzConfirm('Delete your account and everything in it? This cannot be undone.','Delete',function(){
 st.textContent='Deleting...';
-window.__bzWipe('delete').then(function(r){r=r||{};
+/* v918: the wipe can stall on a network call that never settles, and the dialog then says
+   Deleting... for ever. After 25 seconds it says so and asks for a retry instead of hanging. */
+var _bzDlDone=false;
+var _bzDlT=setTimeout(function(){if(_bzDlDone)return;_bzDlDone=true;st.textContent='This is taking far too long, so it probably did not finish. Your account is most likely still there. Try again, or ask for a check before you do.';},25000);
+window.__bzWipe('delete').then(function(r){if(_bzDlDone)return;_bzDlDone=true;clearTimeout(_bzDlT);r=r||{};
  if(r.ok){
   st.textContent='Account deleted.'+(r.blocked&&r.blocked.length?(' One part could not be removed by this button and stays on the server: '+r.blocked.join(', ')+'.'):'')+' Signing you out.';
   setTimeout(function(){try{FB.A.signOut(FB.auth);}catch(e){}try{location.reload();}catch(e){}},2500);
  }else{
   st.textContent='Not deleted. '+((r.failed&&r.failed.length)?('These parts could not be removed: '+r.failed.join(', ')+'. '):'')+'Your account still works. Try again.';
  }
-},function(err){st.textContent='Not deleted. '+((err&&err.code)||'Try again.')+' Your account still works.';});
+},function(err){if(_bzDlDone)return;_bzDlDone=true;clearTimeout(_bzDlT);st.textContent='Not deleted. '+((err&&err.code)||'Try again.')+' Your account still works.';});
 });}
 })();
 var lfO=null;
@@ -2722,7 +2729,7 @@ XX='مقفول';
   function run(){
    var uid=window.__bzAuthUser&&window.__bzAuthMeta&&window.__bzAuthMeta.u||'';
    if(!uid||!window.__bz||!window.__bz.fb)return false;
-   window.__bzAcctUid=uid;/* v907: an owner flag left on this device belongs to one account, not to the browser. A different account must not inherit the owner surface. */try{var _owuid=localStorage.getItem("femo-owner-uid")||"";if(uid!==_owuid){sessionStorage.removeItem("maint-dev");if(document.documentElement.getAttribute("data-owner")==="1")document.documentElement.removeAttribute("data-owner");}}catch(e){}
+   window.__bzAcctUid=uid;/* v907: an owner flag left on this device belongs to one account, not to the browser. A different account must not inherit the owner surface. */try{var _owuid=localStorage.getItem("femo-owner-uid")||"";if(uid!==_owuid){if(document.documentElement.getAttribute("data-owner")==="1")document.documentElement.removeAttribute("data-owner");}}catch(e){}
    window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid)).then(function(d){
       var h='';try{h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
       if(h)return h;
