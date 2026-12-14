@@ -2725,7 +2725,7 @@ XX='مقفول';
     var h='';try{h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
     window.__bzAcctReadStarted=0;window.__bzAcctOnb=1;
     if(h){try{localStorage.setItem('femo-handle-v1',JSON.stringify(h));localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}catch(e){}
-     window.__bzAcctOnbDone=1;window.__bzAcctNoHandle=0;openApp();}else{window.__bzAcctNoHandle=1;try{document.documentElement.removeAttribute('data-bzm');}catch(e){}}
+     window.__bzAcctOnbDone=1;window.__bzAcctNoHandle=0;openApp();}else{window.__bzAcctNoHandle=1;try{gateOff=false;gForce=true;gTouched=false;window.__gHideT=0;}catch(e){}try{gateState();}catch(e){}try{var _gg=document.getElementById("gate");if(_gg)_gg.style.setProperty("display","flex","important");var _s1b=document.getElementById("gS1");if(_s1b)_s1b.style.display="none";var _s2b=document.getElementById("gS2");if(_s2b)_s2b.style.display="block";var _ldb=document.getElementById("gLoad");if(_ldb)_ldb.style.display="none";}catch(e){}try{document.documentElement.removeAttribute('data-bzm');}catch(e){}}
     window.__bzAcctReadOk=1;window.__bzAcctReadFail=0;
     try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}
    }).catch(function(){window.__bzAcctReadStarted=0;window.__bzAcctOnb=1;window.__bzAcctReadOk=0;window.__bzAcctNoHandle=0;window.__bzAcctReadFail=1;try{openApp();}catch(e){}try{bzReadNote();}catch(e){}try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}});
