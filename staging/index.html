@@ -2320,7 +2320,7 @@ window.__bzWipe=function(mode){
    function del1(path,label){return F.deleteDoc(F.doc.apply(null,[db].concat(String(path).split('/')))).then(function(){count++;},function(){bad(label);});}
    /* read a whole filtered set, delete it, then read again: no 100-document ceiling anywhere. */
    function drain(col,field,val,label,softFail){
-    var n=0;
+    var n=0,rds=0;
     function q(lim,after){
      var parts=[F.collection(db,col)];
      if(field)parts.push(F.where(field,'==',val));
@@ -2328,7 +2328,7 @@ window.__bzWipe=function(mode){
      parts.push(F.limit(lim));
      return F.getDocs(F.query.apply(null,parts));
     }
-    function round(){
+    function round(){rds++;if(rds>8)return n;
      return q(200,null).then(function(s){
       if(!s.size)return n;
       var jobs=[],last=null;
@@ -2436,6 +2436,7 @@ window.__bzWipe=function(mode){
  });
 };
 
+(function(){try{var _w=window.__bzWipe;if(!_w||_w.__bzT)return;window.__bzWipe=function(mode){var p=_w.apply(this,arguments);return new Promise(function(res){var done=false;function fin(x){if(done)return;done=true;res(x);}var t=setTimeout(function(){fin({ok:false,failed:['the wipe did not finish in 25 seconds'],blocked:[],count:0});},25000);p.then(function(r){clearTimeout(t);fin(r);},function(e){clearTimeout(t);fin({ok:false,failed:[String((e&&e.code)||e)],blocked:[],count:0});});});};window.__bzWipe.__bzT=1;}catch(e){}})();
 function del(){var st=document.getElementById('infoSt');
 if(!cUser||!FB){st.textContent='Sign in first.';return;}
 __bzConfirm('Delete your account and everything in it? This cannot be undone.','Delete',function(){
