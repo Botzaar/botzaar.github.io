@@ -6502,8 +6502,17 @@ requestAnimationFrame(tick);
    if(e)e.textContent='Your key was not made, so your signup is not finished. Press Back and try again.';
   }
   var claimed=((localStorage.getItem('femo-handle-st-v1')||'').replace(/"/g,'')==='claimed');
-  if(claimed&&(window.__bzOnbStep>5||document.body.classList.contains('bzOk'))){
+  var h5=(localStorage.getItem('femo-handle-v1')||'').replace(/"/g,'');
+  var nm5='';try{nm5=String((JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{}).name||'').trim();}catch(e){}
+  var ph5='';try{ph5=String(localStorage.getItem('femo-photo-v1')||'');}catch(e){}
+  var saved5=!!(h5&&claimed&&nm5&&ph5.indexOf('data:image')>=0);
+  if(onKey)window.__bzFlow=1;
+  var officeUp=(window.__bzOnbStep>5||document.body.classList.contains('bzOk'));
+  if(officeUp&&claimed&&(!window.__bzFlow||saved5)){
    if(document.body.classList.contains('bzStep5'))document.body.classList.remove('bzStep5');
+  }else if(officeUp&&window.__bzFlow&&!saved5){
+   if(!document.body.classList.contains('bzStep5'))document.body.classList.add('bzStep5');
+   var kn3=document.getElementById('bzKeyNote');if(kn3)kn3.textContent='Finish step 5: username, name and avatar must all be saved.';
   }
   try{var fb=document.getElementById('xFb'),fg=document.getElementById('xFg');
    if(fb&&fg&&fb.offsetParent!==null){
