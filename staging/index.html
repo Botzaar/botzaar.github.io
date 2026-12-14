@@ -29,7 +29,7 @@ html[data-bznative="1"] #gate #gSp{flex:0 0 calc(38.2vh - 89px)!important}
       fetch(LOG,{method:"POST",headers:{"Content-Type":"text/plain"},body:body,keepalive:true})["catch"](function(){});
     }catch(e){}
   }
-  window.addEventListener("error",function(e){try{if(!e)return;send("error",e.message||"error",(e.error&&e.error.stack)||((e.filename||"")+":"+(e.lineno||0)));}catch(x){}},true);
+  window.addEventListener("error",function(e){try{if(!e)return;var m=e.message;if(!m){var t=e.target;if(t&&(t.src||t.href)){m="resource failed: "+String(t.src||t.href);}else if(t&&t.tagName){m="resource failed: "+String(t.tagName).toLowerCase();}else{m="error";}}send("error",m,(e.error&&e.error.stack)||((e.filename||"")+":"+(e.lineno||0)));}catch(x){}},true);
   window.addEventListener("unhandledrejection",function(e){try{var r=e&&e.reason;send("rejection",(r&&r.message)||String(r||"rejection"),(r&&r.stack)||"");}catch(x){}});
 }catch(e){}})();</script>
 <script>(function(){try{var h=localStorage.getItem('femo-handle-v1');if(h&&h.length>2&&h!=='null'){document.documentElement.setAttribute('data-bzm','1');if(!/[?&](?:pv|u|handle|preview)=/.test(location.search)&&!location.hash)document.documentElement.setAttribute('data-bznative','1');}}catch(e){}})();</script>
