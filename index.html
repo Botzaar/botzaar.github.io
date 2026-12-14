@@ -2330,11 +2330,16 @@ window.__bzWipe=function(mode){
      return F.getDocs(F.query.apply(null,parts));
     }
     function round(){
+     var _bzN0=n;
      return q(200,null).then(function(s){
       if(!s.size)return n;
       var jobs=[],last=null;
       s.forEach(function(d){last=d;jobs.push(F.deleteDoc(d.ref).then(function(){n++;count++;},function(){(softFail?soft:bad)(label);}));});
       return Promise.all(jobs).then(function(){
+       /* v922: a document the rules refuse to delete comes back in the next read for ever, and this
+          loop retried it without end - that is the delete dialog that never finished. If a round
+          removed nothing, stop and name the part instead of spinning. */
+       if(n===_bzN0){(softFail?soft:bad)(label);return n;}
        if(s.size<200)return q(1,null).then(function(z){return z.size?round():n;},function(){return n;});
        return round();
       });
