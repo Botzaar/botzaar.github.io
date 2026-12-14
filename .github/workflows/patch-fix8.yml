@@ -1,0 +1,75 @@
+name: patch-fix8
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: require a claimed username and keep the typed one
+        run: |
+          python3 - <<'PYF8'
+          import base64, hashlib, subprocess, sys
+          def d(x): return base64.b64decode(x).decode('utf-8')
+          P='staging/ext.js'; R='ext.js'; I='staging/index.html'; RP='index.html'
+          base='42d3ddd3ff059cc504f882ab992b4b94cde3ebd0304d5a8f857ced0287ba10f9'
+          got=hashlib.sha256(open(P,'rb').read()).hexdigest()
+          if got!=base: sys.exit('staging base sha mismatch '+got)
+          prod=hashlib.sha256(open(R,'rb').read()).hexdigest()
+          if prod!='cff3931322a5b8ea40f9023adb478fc42ca60d7bd4368c82705a1411801081dd': sys.exit('production bundle not the pushed one: '+prod)
+          prodi=hashlib.sha256(open(RP,'rb').read()).hexdigest()
+          s=open(P,encoding='utf-8').read()
+          pairs=[('IHZhciBfaD1KU09OLnBhcnNlKGxvY2FsU3RvcmFnZS5nZXRJdGVtKCdmZW1vLWhhbmRsZS12MScpfHwnIiInKTsKIHZhciBfc3Q9SlNPTi5wYXJzZShsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnZmVtby1oYW5kbGUtc3QtdjEnKXx8JyIiJyk7CiBpZihfaCYmU3RyaW5nKF9oKS5yZXBsYWNlKC9eQC8sJycpJiZfc3Q9PT0nY2xhaW1lZCcpcmV0dXJuIHRydWU7CiBpZihfc3Q9PT0nc3RlcDYnJiYhX2gpcmV0dXJuIHRydWU7','IHZhciBfaD1KU09OLnBhcnNlKGxvY2FsU3RvcmFnZS5nZXRJdGVtKCdmZW1vLWhhbmRsZS12MScpfHwnIiInKTsKIHZhciBfc3Q9SlNPTi5wYXJzZShsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnZmVtby1oYW5kbGUtc3QtdjEnKXx8JyIiJyk7CiAvKiBiei1maXg4OiBjb21wbGV0aW9uIG5lZWRzIGEgY2xhaW1lZCBoYW5kbGUgdGhhdCBiZWxvbmdzIHRvIHRoaXMgYWNjb3VudC4gVGhlIG9sZCBzdGVwNiBlc2NhcGUgbGV0IGFuIGVtcHR5IHVzZXJuYW1lIGZpbmlzaC4gKi8KIHZhciBfaHU4PScnLF9tZTg9Jyc7dHJ5e19odTg9U3RyaW5nKGxvY2FsU3RvcmFnZS5nZXRJdGVtKCdmZW1vLWhhbmRsZS11aWQtdjEnKXx8JycpO19tZTg9U3RyaW5nKGxvY2FsU3RvcmFnZS5nZXRJdGVtKCdienUtdWlkJyl8fCcnKTt9Y2F0Y2goZSl7fQogaWYoX2gmJlN0cmluZyhfaCkucmVwbGFjZSgvXkAvLCcnKSYmX3N0PT09J2NsYWltZWQnJiZfaHU4JiZfbWU4JiZfaHU4PT09X21lOClyZXR1cm4gdHJ1ZTs=')
+('d3IoSEssaCk7d3IoU0ssJ2NsYWltZWQnKTs=','d3IoSEssaCk7d3IoU0ssJ2NsYWltZWQnKTsvKiBiei1maXg4OiByZW1lbWJlciB3aGljaCBhY2NvdW50IGNsYWltZWQgaXQuICovdHJ5e2xvY2FsU3RvcmFnZS5zZXRJdGVtKCdmZW1vLWhhbmRsZS11aWQtdjEnLFN0cmluZygodXNlcigpfHx7fSkudWlkfHxsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnYnp1LXVpZCcpfHwnJykpO31jYXRjaChlKXt9')
+('aWYoX2g1JiZTdHJpbmcoX2g1KS5yZXBsYWNlKC9eQC8sJycpJiZfczU9PT0nY2xhaW1lZCcpe2xvY2FsU3RvcmFnZS5zZXRJdGVtKCdiei1vbmJvYXJkLWRvbmUnLHUpO2RvbmU9dHJ1ZTt9','aWYoX2g1JiZTdHJpbmcoX2g1KS5yZXBsYWNlKC9eQC8sJycpJiZfczU9PT0nY2xhaW1lZCcmJmxvY2FsU3RvcmFnZS5nZXRJdGVtKCdmZW1vLWhhbmRsZS11aWQtdjEnKT09PXUpe2xvY2FsU3RvcmFnZS5zZXRJdGVtKCdiei1vbmJvYXJkLWRvbmUnLHUpO2RvbmU9dHJ1ZTt9')
+('aWYoX2gmJlN0cmluZyhfaCkucmVwbGFjZSgvXkAvLCcnKSYmX3N0PT09J2NsYWltZWQnKXt0cnl7bG9jYWxTdG9yYWdlLnNldEl0ZW0oJ2J6LW9uYm9hcmQtZG9uZScsdSk7fWNhdGNoKGUyKXt9ZG9uZT10cnVlO30=','aWYoX2gmJlN0cmluZyhfaCkucmVwbGFjZSgvXkAvLCcnKSYmX3N0PT09J2NsYWltZWQnJiZsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnZmVtby1oYW5kbGUtdWlkLXYxJyk9PT11KXt0cnl7bG9jYWxTdG9yYWdlLnNldEl0ZW0oJ2J6LW9uYm9hcmQtZG9uZScsdSk7fWNhdGNoKGUyKXt9ZG9uZT10cnVlO30=')
+('ZnVuY3Rpb24gc2V0UGljayh2KXtwaWNrPXY7','ZnVuY3Rpb24gc2V0UGljayh2KXtwaWNrPXY7LyogYnotZml4ODogYW4gYXZhdGFyIHRhcCBtdXN0IG5vdCB3aXBlIHdoYXQgd2FzIHR5cGVkIGludG8gdGhlIHVzZXJuYW1lLiAqL3RyeXtpZihnaSYmIWdpLnZhbHVlJiZ3aW5kb3cuX19ielVuKWdpLnZhbHVlPXdpbmRvdy5fX2J6VW47fWNhdGNoKGUpe30=')
+('Z2kub25pbnB1dD1mdW5jdGlvbigpe3ZhciB2PWdpLnZhbHVlLnRvTG93ZXJDYXNlKCk=','Z2kub25pbnB1dD1mdW5jdGlvbigpey8qIGJ6LWZpeDg6IGtlZXAgdGhlIHR5cGVkIHVzZXJuYW1lIGFjcm9zcyBhbnkgcmVwYWludC4gKi90cnl7d2luZG93Ll9fYnpVbj1naS52YWx1ZTt9Y2F0Y2goZSl7fXZhciB2PWdpLnZhbHVlLnRvTG93ZXJDYXNlKCk=')
+('dmFyIHU9JCgneEd1JyksYT0kKCd4R2EnKSxoPSQoJ3hHaCcpLHM2PSQoJ3hHcycpOw==','dmFyIHU9JCgneEd1JyksYT0kKCd4R2EnKSxoPSQoJ3hHaCcpLHM2PSQoJ3hHcycpO3RyeXtpZihnaSYmIWdpLnZhbHVlJiZ3aW5kb3cuX19ielVuKWdpLnZhbHVlPXdpbmRvdy5fX2J6VW47fWNhdGNoKGUpe30=')]
+          for i,(a,b) in enumerate(pairs):
+              old=d(a); new=d(b)
+              if s.count(old)!=1: sys.exit('anchor '+str(i)+' count '+str(s.count(old)))
+              s=s.replace(old,new,1)
+          s=s+d('YW50LXNldC12MScpO31jYXRjaChlKXt9CiAgIHRyeXtsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbSgnZmVtby1hc3Npc3RhbnQtcGVybS12MScpO31jYXRjaChlKXt9CiAgIHRyeXtsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbSgnZmVtby1zdGVwNC12MScpO31jYXRjaChlKXt9CiAgIHRyeXtsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbSgnZmVtby1vbmItc3RlcC12MScpO31jYXRjaChlKXt9CiAgIHRyeXtsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbSgnYnotb25ib2FyZC1kb25lJyk7fWNhdGNoKGUpe30KICAgdHJ5e3dpbmRvdy5fX2J6LmZiKCkudGhlbihmdW5jdGlvbihGQil7cmV0dXJuIEZCLkEuc2lnbk91dChGQi5hdXRoKTt9KS5jYXRjaChmdW5jdGlvbigpe30pLnRoZW4oZnVuY3Rpb24oKXt0cnl7c2V0VGltZW91dChmdW5jdGlvbigpe3RyeXtsb2NhdGlvbi5yZWxvYWQoKTt9Y2F0Y2goZSl7fX0sMzUwKTt9Y2F0Y2goZSl7fX0pO31jYXRjaChlKXt9LyogYnotZml4NzogYWZ0ZXIgdGhlIHJlc3RhcnQgc2lnbi1vdXQsIHJlbG9hZCBzbyB0aGUgYXBwIHBhaW50cyBpdHMgb3duIHNpZ24taW4gc3RlcCBpbnN0ZWFkIG9mIHBpbm5pbmcgdGhlIG9sZCBvbmUuICovCiAgfWNhdGNoKGUpe2NsZWFySW50ZXJ2YWwoaXYpO30KIH0sNTAwKTsKIHNldEludGVydmFsKGZ1bmN0aW9uKCl7dHJ5e2lmKCh3aW5kb3cuX19iek9uYlN0ZXB8fDApPjUmJmRvY3VtZW50LmJvZHkuY2xhc3NMaXN0LmNvbnRhaW5zKCdielN0ZXA1JykpZG9jdW1lbnQuYm9keS5jbGFzc0xpc3QucmVtb3ZlKCdielN0ZXA1Jyk7fWNhdGNoKGUpe319LDcwMCk7Cn1jYXRjaChlKXt9fSkoKTsKLyogYnotZml4NCBFTkQgKi8KCgoKCi8qIGJ6LWZpeDg6IGEgc3RvcmVkIGhhbmRsZSBiZWxvbmdzIHRvIHRoZSBhY2NvdW50IHRoYXQgY2xhaW1lZCBpdC4gQSBmcmVzaCBhY2NvdW50IG9uIGEgcGhvbmUgdGhhdCBzdGlsbCBob2xkcyBzb21lb25lIGVsc2UncyBoYW5kbGUgc3RhcnRzIHVuY2xhaW1lZCwgc28gdGhlIHVzZXJuYW1lIHN0ZXAgY2Fubm90IGJlIHNraXBwZWQgYW5kIGNvbXBsZXRpb24gY2Fubm90IGJlIHJlY29yZGVkIHdpdGhvdXQgb25lLiAqLwooZnVuY3Rpb24oKXt0cnl7CiBmdW5jdGlvbiB1aWQ4KCl7dHJ5e3ZhciB1PSh3aW5kb3cuX19ieiYmd2luZG93Ll9fYnoudXNlcik/d2luZG93Ll9fYnoudXNlcigpOm51bGw7aWYodSYmdS51aWQpcmV0dXJuIFN0cmluZyh1LnVpZCk7fWNhdGNoKGUpe30KICB0cnl7dmFyIGI9bG9jYWxTdG9yYWdlLmdldEl0ZW0oJ2J6dS11aWQnKTtpZihiKXJldHVybiBTdHJpbmcoYik7fWNhdGNoKGUpe30KICB0cnl7Zm9yKHZhciBpPTA7aTxsb2NhbFN0b3JhZ2UubGVuZ3RoO2krKyl7dmFyIGs9bG9jYWxTdG9yYWdlLmtleShpKTtpZihrJiZrLmluZGV4T2YoJ2ZpcmViYXNlOmF1dGhVc2VyOicpPT09MCl7dmFyIG89SlNPTi5wYXJzZShsb2NhbFN0b3JhZ2UuZ2V0SXRlbShrKXx8J3t9Jyk7aWYobyYmby51aWQpcmV0dXJuIFN0cmluZyhvLnVpZCk7fX19Y2F0Y2goZSl7fQogIHJldHVybiAnJzt9CiBmdW5jdGlvbiBkcm9wOCgpe3RyeXtsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbSgnZmVtby1oYW5kbGUtdjEnKTtsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbSgnZmVtby1oYW5kbGUtc3QtdjEnKTtsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbSgnZmVtby1oYW5kbGUtdWlkLXYxJyk7bG9jYWxTdG9yYWdlLnJlbW92ZUl0ZW0oJ2J6LW9uYm9hcmQtZG9uZScpO31jYXRjaChlKXt9fQogZnVuY3Rpb24gY2hrOCgpe3RyeXt2YXIgdT11aWQ4KCk7aWYoIXUpcmV0dXJuO3ZhciBoPScnO3RyeXtoPVN0cmluZyhKU09OLnBhcnNlKGxvY2FsU3RvcmFnZS5nZXRJdGVtKCdmZW1vLWhhbmRsZS12MScpfHwnIiInKXx8JycpO31jYXRjaChlKXtoPScnO30KICB2YXIgaHU9Jyc7dHJ5e2h1PVN0cmluZyhsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnZmVtby1oYW5kbGUtdWlkLXYxJyl8fCcnKTt9Y2F0Y2goZSl7fQogIHZhciBkbj0nJzt0cnl7ZG49U3RyaW5nKGxvY2FsU3RvcmFnZS5nZXRJdGVtKCdiei1vbmJvYXJkLWRvbmUnKXx8JycpO31jYXRjaChlKXt9CiAgaWYoaCYmIWh1KXtpZihkbj09PXUpe3RyeXtsb2NhbFN0b3JhZ2Uuc2V0SXRlbSgnZmVtby1oYW5kbGUtdWlkLXYxJyx1KTt9Y2F0Y2goZSl7fX1lbHNlIGRyb3A4KCk7fQogIGVsc2UgaWYoaCYmaHUmJmh1IT09dSl7ZHJvcDgoKTt9CiB9Y2F0Y2goZSl7fX0KIHdpbmRvdy5fX2J6SGFuZGxlU2NvcGU9Y2hrODtjaGs4KCk7dmFyIG44PTA7dmFyIHQ4PXNldEludGVydmFsKGZ1bmN0aW9uKCl7bjgrKztjaGs4KCk7aWYobjg+PTQwKWNsZWFySW50ZXJ2YWwodDgpO30sMTAwMCk7Cn1jYXRjaChlKXt9fSkoKTsK')
+          open(P,'w',encoding='utf-8').write(s)
+          r=subprocess.run(['node','--check',P],capture_output=True,text=True)
+          if r.returncode: sys.exit('syntax: '+r.stderr[:400])
+          h=hashlib.sha256(open(P,'rb').read()).hexdigest()
+          ver=hashlib.sha1(open(P,'rb').read()).hexdigest()[:16]
+          print('new staging sha',h,'version',ver)
+          if h!='12021c7200e455657e19d1ed8370f2aa3cd853b710a8284edf336d27d97e255b': sys.exit('unexpected result sha '+h)
+          q=open(I,encoding='utf-8').read()
+          oldv='ext.js?v=ccdf79cc827e8251'
+          if q.count(oldv)!=1: sys.exit('staging pin anchor '+str(q.count(oldv)))
+          open(I,'w',encoding='utf-8').write(q.replace(oldv,'ext.js?v='+ver,1))
+          if hashlib.sha256(open(R,'rb').read()).hexdigest()!=prod: sys.exit('production bundle touched')
+          if hashlib.sha256(open(RP,'rb').read()).hexdigest()!=prodi: sys.exit('production page touched')
+          print('ok')
+          PYF8
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/ext.js staging/index.html
+          git commit -m "staging: require a claimed username to finish onboarding, keep the typed username across repaints"
+          git push
+      - name: verify the served staging bundle
+        run: |
+          python3 - <<'PYV8'
+          import time, urllib.request, hashlib
+          want='12021c7200e455657e19d1ed8370f2aa3cd853b710a8284edf336d27d97e255b'
+          for i in range(40):
+              try:
+                  b=urllib.request.urlopen('https://botzaar.github.io/staging/ext.js?cb=f8'+str(i),timeout=20).read()
+                  h=hashlib.sha256(b).hexdigest()
+                  idx=urllib.request.urlopen('https://botzaar.github.io/staging/index.html?cb=f8'+str(i),timeout=20).read()
+                  pin=b'ext.js?v=898a21b9a0b195c4' in idx
+                  print(i,'sha',h[:16],'pin',pin,'fix8',b.count(b'bz-fix8'))
+                  if h==want and pin: print('SERVED OK'); break
+              except Exception as e: print(i,'err',e)
+              time.sleep(10)
+          else: raise SystemExit('staging never served the fix8 bundle')
+          PYV8
