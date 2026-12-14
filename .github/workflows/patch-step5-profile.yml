@@ -1,0 +1,77 @@
+name: patch-step5-profile
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: small square tiles in the staging picker
+        run: |
+          python3 - <<'PYEOF22'
+          import base64, hashlib, subprocess, sys
+          def d(x): return base64.b64decode(x).decode('utf-8')
+          P='staging/ext.js'
+          R='ext.js'
+          if not P.startswith('staging/') or P=='ext.js': sys.exit('wrong target path')
+          print('editing path:', P)
+          root=hashlib.sha256(open(R,'rb').read()).hexdigest()
+          if root!='da6c646b4167605e8d3825c68f14452968da377b5a41d86654b53c6744b25885':
+              sys.exit('production bundle changed, refusing to run: '+root)
+          base='1fb126a7508da3ef56f532a4a78f333f71aa0dd65bcd2a69ac134f8c62d8f463'
+          got=hashlib.sha256(open(P,'rb').read()).hexdigest()
+          if got!=base: sys.exit('staging base sha mismatch '+got)
+          s=open(P,encoding='utf-8').read()
+          pairs=[
+            ('ZWxzZXt3aW5kb3cuX19iek9uYlN0ZXA9NTtzaG93KHcsZmFsc2UpO3Nob3coa05leHQsZmFsc2UpO3Nob3coZ0dlbixmYWxzZSk7c2hvdyhnayxmYWxzZSk7c2hvdyhnQ29weSxmYWxzZSk7c2hvdyhHKCdnQ29weUsnKSxmYWxzZSk7c2hvdyhnR28sdHJ1ZSk7bm90ZSgnJyk7',
+             'ZWxzZXt3aW5kb3cuX19iek9uYlN0ZXA9NTtzaG93KHcsZmFsc2UpO3Nob3coa05leHQsZmFsc2UpO3Nob3coZ0dlbixmYWxzZSk7c2hvdyhnayxmYWxzZSk7c2hvdyhnQ29weSxmYWxzZSk7c2hvdyhHKCdnQ29weUsnKSxmYWxzZSk7c2hvdyhnR28sZmFsc2UpO25vdGUoJycpO3RyeXt2YXIgeGc9RygneEdhdGUnKTtpZih4ZyYmZ2V0Q29tcHV0ZWRTdHlsZSh4ZykuZGlzcGxheT09PSdub25lJyl7eGcuc3R5bGUuc2V0UHJvcGVydHkoJ2Rpc3BsYXknLCdmbGV4JywnaW1wb3J0YW50Jyk7fX1jYXRjaChlKXt9',
+             'p5 xgate'),
+            ('ZWxzZSBpZihwZz09PTQpaGRyKCdTdGVwIDQgb2YgNS4nLCcgWW91ciBrZXkgaXMgYmVsb3cuIENvcHkgaXQsIHRoZW4gcHJlc3MgTmV4dC4nKTtlbHNlIGhkcignU3RlcCA1IG9mIDUuJywnIFByZXNzIEVudGVyIG15IG9mZmljZSB0byBmaW5pc2guJyk7fQ==',
+             'ZWxzZSBpZihwZz09PTQpaGRyKCdTdGVwIDQgb2YgNS4nLCcgWW91ciBrZXkgaXMgYmVsb3cuIENvcHkgaXQsIHRoZW4gcHJlc3MgTmV4dC4nKTtlbHNlIGhkcignU3RlcCA1IG9mIDUuJywnIENob29zZSB5b3VyIHVzZXJuYW1lIGFuZCBhdmF0YXIuJyk7fQ==',
+             'hdr5'),
+          ]
+          for old,new,tag in pairs:
+              o=d(old); n=d(new)
+              if s.count(o)!=1: sys.exit('anchor count %d for %s'%(s.count(o),tag))
+              s=s.replace(o,n,1)
+              print('applied',tag)
+          open(P,'w',encoding='utf-8').write(s)
+          r=subprocess.run(['node','--check',P],capture_output=True,text=True)
+          if r.returncode: sys.exit('staging/ext.js syntax: '+r.stderr[:400])
+          newh=hashlib.sha1(open(P,'rb').read()).hexdigest()[:16]
+          print('new staging ext.js sha256', hashlib.sha256(open(P,'rb').read()).hexdigest())
+          print('new version', newh)
+          Q='staging/index.html'
+          q=open(Q,encoding='utf-8').read()
+          oldv='ext.js?v=f29be0a2ef7a4347'
+          if q.count(oldv)!=1: sys.exit('version anchor %d'%q.count(oldv))
+          q=q.replace(oldv,'ext.js?v='+newh,1)
+          open(Q,'w',encoding='utf-8').write(q)
+          if root!=hashlib.sha256(open(R,'rb').read()).hexdigest(): sys.exit('production bundle touched')
+          print('ok')
+          PYEOF22
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/ext.js staging/index.html
+          git commit -m "staging: step 5 is the username and avatar panel"
+          git push
+      - name: verify the served staging bundle
+        run: |
+          python3 - <<'PYEOF23'
+          import hashlib, time, urllib.request
+          want='4d041a358a21be98'
+          for i in range(30):
+              try:
+                  b=urllib.request.urlopen('https://botzaar.github.io/staging/ext.js?cb='+str(i),timeout=20).read()
+                  got=hashlib.sha1(b).hexdigest()[:16]
+                  print(i,'size',len(b),'sha1_16',got,'muse',b.count(b'xAs_muse'))
+                  if got==want: print('SERVED OK'); break
+              except Exception as e: print(i,'err',e)
+              time.sleep(10)
+          else: raise SystemExit('staging bundle never matched '+want)
+          PYEOF23
