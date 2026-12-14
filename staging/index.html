@@ -2753,7 +2753,7 @@ XX='مقفول';
   /* "entered the office" is not proof that the six steps are done: the app writes it as soon as the key
      exists, which used to open the office with step 6 (username and avatar) never shown. Those flags only
      count when the account could not be read, so a returning member is not locked out during an outage. */
-  try{var _m=window.__bzAuthMeta;if(_m&&_m.u&&window.__bzApiState!=='ok'&&(ls('bz-onboard-done')===_m.u||ls('femo-entered')===_m.u))return 7;}catch(e){}
+  try{var _m=window.__bzAuthMeta;if(_m&&_m.u&&window.__bzAcctReadFail===1&&(ls('bz-onboard-done')===_m.u||ls('femo-entered')===_m.u))return 7;}catch(e){}
   if(manual)return manual;
   /* Keep confirmed choices for this sign-in even if a background read briefly replaces local flags. */
   if(flowFloor<3&&ls('femo-assistant-set-v1')!=='1')return 2;
