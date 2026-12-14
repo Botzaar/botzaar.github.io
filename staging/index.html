@@ -2757,6 +2757,8 @@ XX='مقفول';
   if(manual)return manual;
   /* Keep confirmed choices for this sign-in even if a background read briefly replaces local flags. */
   if(flowFloor<3&&ls('femo-assistant-set-v1')!=='1')return 2;
+  flowFloor=Math.max(flowFloor,3);
+  if(flowFloor<4&&ls('femo-assistant-perm-v1')!=='1')return 3;
   flowFloor=Math.max(flowFloor,4);
   if(flowFloor>=6)return 6;
   if(!window.__bzTok||reviewKey)return 4;
