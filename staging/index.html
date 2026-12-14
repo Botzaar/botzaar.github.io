@@ -2680,7 +2680,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=940e36d9045ff648"></script><script src="pi.js?v=6a9f5e4708ba6e69"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=27d6c4289d68f239"></script><script src="pi.js?v=6a9f5e4708ba6e69"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -2757,8 +2757,6 @@ XX='مقفول';
   if(manual)return manual;
   /* Keep confirmed choices for this sign-in even if a background read briefly replaces local flags. */
   if(flowFloor<3&&ls('femo-assistant-set-v1')!=='1')return 2;
-  flowFloor=Math.max(flowFloor,3);
-  if(flowFloor<4&&ls('femo-assistant-perm-v1')!=='1')return 3;
   flowFloor=Math.max(flowFloor,4);
   if(flowFloor>=6)return 6;
   if(!window.__bzTok||reviewKey)return 4;
@@ -3033,6 +3031,16 @@ XX='مقفول';
   }catch(e){}},1000);
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
+}catch(e){}})();</script>
+<script>/* v951: the consent card lives here in the page, so the page is what moves it into
+ the step two picker and binds the box to the picker's repaint. Ticking the box is what
+ enables the button. */
+(function(){try{
+ function sync(){try{var as=document.getElementById('xAs'),gc=document.getElementById('gCons'),ax=document.getElementById('xAx');
+  if(!as||!gc||!ax)return;if(gc.parentNode!==as){gc.style.display='block';as.insertBefore(gc,ax);}
+  var ck=document.getElementById('gChk');if(ck&&!ck.__bzBound){ck.__bzBound=1;ck.addEventListener('change',function(){try{window.__bzPickPaint&&window.__bzPickPaint();}catch(e){}});}
+ }catch(e){}}
+ setInterval(sync,300);sync();
 }catch(e){}})();</script>
 </body>
 </html>
