@@ -1648,6 +1648,13 @@ try{
    try{_gOrig=_gen3.textContent;}catch(e){_gOrig=null;}
    try{_gen3.disabled=true;_gen3.style.opacity='.6';_gen3.textContent=_gL('جارٍ إنشاء المفتاح…','Making your key…');}catch(e){}
    _gSay(_gL('جارٍ إنشاء المفتاح…','Making your key…'),'#aeb9d6');
+   /* v932: this label only ever watched for a result, and on the gate's step 4 nothing started the mint, so it
+      waited for ever. Start it here, and if it still has not answered in twelve seconds put the button back and
+      point at Skip for now, which is a working way past this step. */
+   try{if(window.__bzApiMint)window.__bzApiMint();}catch(e0){}
+   setTimeout(function(){try{var _m=!!window.__bzTok,_e=window.__bzApiErr||null;
+    if(!_m&&!_e){_gBusy=false;_gRestore();_gSay(_gL('ما اتعملش المفتاح. اضغط Skip for now وكمّل.','The key did not finish. Press Skip for now and carry on.'),'#ffd08a');}
+   }catch(e){}},12000);
    var _t0=Date.now();
    var _iv=setInterval(function(){
     var made=!!window.__bzTok, err=window.__bzApiErr||null, dt=Date.now()-_t0;
