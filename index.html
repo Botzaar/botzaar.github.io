@@ -2598,7 +2598,7 @@ try{if(ld)ld.style.display='none';}catch(e){}try{if(!(window.__bzNativeBoot&&win
 },100);return true;}catch(e){return false;}};
 function gateHide(){
 try{if(window.__bzOnbBlock&&window.__bzOnbBlock())return;}catch(e){}
-if(window.__bzAcctNoHandle===1&&cUser){try{gateState();}catch(e){}return;}
+if(window.__bzAcctNoHandle===1&&(window.__bzAuthUser||cUser)){try{gateState();}catch(e){}return;}
 gateOff=true;gForce=false;apiNew=null;try{window.__bzAvatarSheet=0;}catch(e){}try{window.__gHideT=null;}catch(e){}try{localStorage.removeItem('femo-reconn');}catch(e){}if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(!(window.__bzNativeBoot&&window.__bzNativeBoot()))document.getElementById('gate').style.display='none';try{if(window.__bzHome)window.__bzHome();}catch(e){}}try{var _pp=window.__bzPendingPv;if(_pp){window.__bzPendingPv=null;var _n9=0;var _iv9=setInterval(function(){var _u9=null;try{_u9=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}if(_u9||++_n9>40){clearInterval(_iv9);if(_u9&&window.__bzOpenPv)window.__bzOpenPv(_pp.uid,_pp.h,{});}},150);}else if(window.__bzOpenFromUrl){setTimeout(function(){try{window.__bzOpenFromUrl();}catch(e){}},400);}}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(!gateOff)return;var g=document.getElementById('gate');if(document.visibilityState==='hidden'){try{document.getElementById('gS1').style.display='none';document.getElementById('gS2').style.display='none';document.getElementById('gLoad').style.display='block';}catch(e){}g.style.setProperty('display','flex','important');}else{if(!(window.__bzNativeBoot&&window.__bzNativeBoot()))g.style.setProperty('display','none','important');}});
 var gP=0,gForce=false,gUrlDone=false;
@@ -2629,7 +2629,7 @@ function obRestart(){
   try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}
  }catch(e){}
 }
-function gateState(){if(cUser&&window.__bzAcctNoHandle===1){try{var _nh1=document.getElementById("gS1");if(_nh1)_nh1.style.display="none";var _nh2=document.getElementById("gS2");if(_nh2)_nh2.style.display="block";var _nh3=document.getElementById("gLoad");if(_nh3)_nh3.style.display="none";var _nh4=document.getElementById("gate");if(_nh4)_nh4.style.setProperty("display","flex","important");}catch(e){}window.__gHideT=0;try{clearTimeout(gLT);}catch(e){}return;}/* v778: publish the account-read state so the username/avatar tick can tell "not known yet" and "server unreadable" apart from "safe to ask". */try{window.__bzApiState=apiErr?"err":(apiChecked?"ok":"pending");}catch(e){}try{window.__bzAuthUser=!!cUser;}catch(e){}try{if(cUser&&window.__bzAcctRun&&window.__bzAcctOnb!==1){window.__bzAcctRun();}}catch(e){}try{window.__bzAuthMeta=cUser&&cUser.metadata?{c:cUser.metadata.creationTime||'',l:cUser.metadata.lastSignInTime||'',u:cUser.uid||''}:null;}catch(e){}/* v780: the one rule for a returning member - a handle cached on this phone is the whole decision. It is checked before every other branch, so no step frame and no loading screen can appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here and still gets the sign-in form. */try{var _ch=localStorage.getItem("femo-handle-v1");var _od="";try{_od=localStorage.getItem("bz-onboard-done")||"";}catch(e){}var _pn='';try{var _pj=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');_pn=(_pj&&(_pj.name||_pj.nm||_pj.botzaarName))||'';}catch(e4){}window.__bzOnbFin=!!((_ch&&_ch.length>2&&_ch!="null")||(_pn&&String(_pn).trim())||(cUser&&_od===cUser.uid&&!window.__bzAcctNoHandle));/* v937: a done flag is not a handle. An account with no handle on the server is not finished, whatever this phone remembers, so it goes back to the six steps instead of opening an office with no record behind it. *//* v787: one rule. Onboarding opens only when there is no Firebase Auth user on this device. If there is one,
+function gateState(){if((window.__bzAuthUser||cUser)&&window.__bzAcctNoHandle===1){try{var _nh1=document.getElementById("gS1");if(_nh1)_nh1.style.display="none";var _nh2=document.getElementById("gS2");if(_nh2)_nh2.style.display="block";var _nh3=document.getElementById("gLoad");if(_nh3)_nh3.style.display="none";var _nh4=document.getElementById("gate");if(_nh4)_nh4.style.setProperty("display","flex","important");}catch(e){}window.__gHideT=0;try{clearTimeout(gLT);}catch(e){}return;}/* v778: publish the account-read state so the username/avatar tick can tell "not known yet" and "server unreadable" apart from "safe to ask". */try{window.__bzApiState=apiErr?"err":(apiChecked?"ok":"pending");}catch(e){}try{window.__bzAuthUser=!!cUser;}catch(e){}try{if(cUser&&window.__bzAcctRun&&window.__bzAcctOnb!==1){window.__bzAcctRun();}}catch(e){}try{window.__bzAuthMeta=cUser&&cUser.metadata?{c:cUser.metadata.creationTime||'',l:cUser.metadata.lastSignInTime||'',u:cUser.uid||''}:null;}catch(e){}/* v780: the one rule for a returning member - a handle cached on this phone is the whole decision. It is checked before every other branch, so no step frame and no loading screen can appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here and still gets the sign-in form. */try{var _ch=localStorage.getItem("femo-handle-v1");var _od="";try{_od=localStorage.getItem("bz-onboard-done")||"";}catch(e){}var _pn='';try{var _pj=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');_pn=(_pj&&(_pj.name||_pj.nm||_pj.botzaarName))||'';}catch(e4){}window.__bzOnbFin=!!((_ch&&_ch.length>2&&_ch!="null")||(_pn&&String(_pn).trim())||(cUser&&_od===cUser.uid&&!window.__bzAcctNoHandle));/* v937: a done flag is not a handle. An account with no handle on the server is not finished, whatever this phone remembers, so it goes back to the six steps instead of opening an office with no record behind it. *//* v787: one rule. Onboarding opens only when there is no Firebase Auth user on this device. If there is one,
    the member goes to the office whatever the local keys say and whatever the account read returns. A missing
    profile is a degraded office with a notice, never a registration flow. */if(cUser&&window.__bzAcctOnb&&(window.__bzEnteredOffice||(!gForce&&!window.__bzAcctNoHandle&&window.__bzAvatarSheet!==1&&!(window.__bzOnbBlock&&window.__bzOnbBlock())))){/* v915: once a member has been put in his office in this session, a late account read must not pull
    him back into onboarding. Skip, or a step he already left, is a decision, not a pending state. */window.__bzEnteredOffice=true;var _l0=document.getElementById("gLoad");var _gx=document.getElementById("gate");if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_l0)_l0.style.display="none";if(_gx&&!(window.__bzNativeBoot&&window.__bzNativeBoot()))_gx.style.display="none";}window.__bzGateBack=true;clearTimeout(gLT);if(!authRes)gLT=setTimeout(gateState,700);return;}}catch(e){}if(window.__bzAcctNoHandle&&!window.__bzAcctOnbDone){gateOff=false;window.__gHideT=0;}
@@ -2780,7 +2780,7 @@ XX='مقفول';
     document.body.appendChild(d);
     setTimeout(function(){try{d.remove();}catch(e){}},12000);
    }catch(e){}}
-  function openApp(){if(window.__bzAcctNoHandle===1&&cUser){try{gateState();}catch(e){}return;}try{if(window.__bzHome)window.__bzHome();}catch(e){}
+  function openApp(){if(window.__bzAcctNoHandle===1&&(window.__bzAuthUser||cUser)){try{gateState();}catch(e){}return;}try{if(window.__bzHome)window.__bzHome();}catch(e){}
    try{var g=document.getElementById('gate');if(g&&!(window.__bzNativeBoot&&window.__bzNativeBoot())){try{g.style.removeProperty('display');}catch(e2){}g.__bzForced=0;if(getComputedStyle(g).display!=='none')g.style.setProperty('display','none','important');}}catch(e){}
    try{var _dd=document.getElementById('dash');if(_dd&&getComputedStyle(_dd).display==='none')_dd.style.display='flex';}catch(e){}
    try{if(window.__bz&&window.__bz.show)window.__bz.show();}catch(e){}}
@@ -2837,7 +2837,7 @@ XX='مقفول';
   /* "entered the office" is not proof that the six steps are done: the app writes it as soon as the key
      exists, which used to open the office with step 6 (username and avatar) never shown. Those flags only
      count when the account could not be read, so a returning member is not locked out during an outage. */
-  try{var _m=window.__bzAuthMeta;if(_m&&_m.u&&window.__bzApiState!=='ok'&&(ls('bz-onboard-done')===_m.u||ls('femo-entered')===_m.u))return 7;}catch(e){}
+  try{var _m=window.__bzAuthMeta;if(_m&&_m.u&&window.__bzAcctReadFail===1&&(ls('bz-onboard-done')===_m.u||ls('femo-entered')===_m.u))return 7;}catch(e){}
   if(manual)return manual;
   /* Keep confirmed choices for this sign-in even if a background read briefly replaces local flags. */
   if(flowFloor<3&&ls('femo-assistant-set-v1')!=='1')return 2;
@@ -3012,6 +3012,21 @@ XX='مقفول';
   var d=allow?'inline-block':'none';
   if(b.style.getPropertyValue('display')!==d||b.style.getPropertyPriority('display')!=='important')b.style.setProperty('display',d,'important');
  }catch(e){}},150);
+}catch(e){}})();</script>
+<script>/* v946/v947: while the account read says this account has no handle, the six steps
+ are the only screen, and nothing gets to close them. Scoped to steps two to five with the
+ gate held, so it stops the moment the flow moves on to the username sheet. */
+(function(){try{
+ setInterval(function(){try{
+  if(window.__bzAcctNoHandle!==1)return;
+  if(!(window.__bzOnbStep>=2&&window.__bzOnbStep<=5))return;
+  if(!window.__bzGateHold)return;
+  var g=document.getElementById('gate');if(!g)return;
+  if(getComputedStyle(g).display!=='flex')g.style.setProperty('display','flex','important');
+  var s1=document.getElementById('gS1');if(s1&&s1.style.display!=='none')s1.style.display='none';
+  var s2=document.getElementById('gS2');if(s2&&s2.style.display!=='block')s2.style.display='block';
+  var ld=document.getElementById('gLoad');if(ld&&ld.style.display!=='none')ld.style.display='none';
+ }catch(e){}},300);
 }catch(e){}})();</script>
 <script>/* v893: the Botzaar badge is the pixel robot he sent, not the BOTZAAR wordmark. Same badge, same rules:
  his account alone (bzBadge on his public record), one mark per name, and the Pi coin is untouched. The artwork is
