@@ -93,8 +93,13 @@ test('member journey end to end', async ({ page }) => {
   if (await nameBox.count()) await nameBox.fill('Journey Test');
   const avatar = page.getByRole('button', { name: /Boy boss|Girl boss/i }).first();
   if (await avatar.count()) { await avatar.click(); await page.waitForTimeout(800); }
-  const cont = page.getByRole('button', { name: /Continue|Save/i }).last();
-  await cont.click();
+  const cont = page.getByRole('button', { name: /^Continue$/ }).first();
+  if (await cont.count() && await cont.isVisible().catch(() => false)) {
+    await cont.click();
+  } else {
+    const sv = page.getByRole('button', { name: /^Save$/ }).last();
+    await sv.click({ force: true });
+  }
   await page.waitForTimeout(6000);
   await shot(page, '06-step6-done');
 
