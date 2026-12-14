@@ -1,0 +1,68 @@
+name: patch-index-f6
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: an unfinished signup starts over
+        run: |
+          python3 - <<'PY'
+          import glob, hashlib, os, re, subprocess, sys
+          p = 'index.html'
+          s = open(p, encoding='utf-8').read()
+          base = hashlib.sha256(s.encode()).hexdigest()
+          if base != '06ddd16ce507c11624ce3a22e42a5523ed656981ac83b2012b57458da8af0290':
+              sys.exit('unexpected base sha %s' % base)
+          a1 = 'window.__bzRestartDone=1;\n  if(obDone())return;'
+          if s.count(a1) != 1:
+              sys.exit('anchor count %d' % s.count(a1))
+          ins = ('\n  /* v911: an unfinished signup starts over. Nothing from a half-finished attempt is resumed: the\n'
+                 '     step marker, the assistant choice, the consent, the half-written profile and the entered\n'
+                 '     flags go, and the member lands on step 1. A member who finished onboarding never reaches\n'
+                 '     this line. Auth is untouched, so he does not sign in again. */\n'
+                 '  if(!window.__bzOnbFin){try{["femo-onb-step-v1","femo-step4-v1","femo-assistant-set-v1",'
+                 '"femo-assistant-perm-v1","femo-assistant-v1","femo-consent","femo-consent-uid","femo-entered",'
+                 '"bz-onboard-done","femo-profile-v1"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}'
+                 'try{apiTok=window.__bzTok=null;apiNew=null;}catch(e){}'
+                 'try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}'
+                 'gForce=false;gP=0;return;}')
+          out = s.replace(a1, a1 + ins, 1)
+          if out.count('v911: an unfinished signup starts over') != 1:
+              sys.exit('insert count %d' % out.count('v911: an unfinished signup starts over'))
+          if out.count('"femo-onb-step-v1","femo-step4-v1"') != 1:
+              sys.exit('clear list count %d' % out.count('"femo-onb-step-v1","femo-step4-v1"'))
+          if not out.startswith('<!doctype html>\n<html'):
+              sys.exit('doctype not first')
+          for f in glob.glob('/tmp/blk*.js'):
+              os.remove(f)
+          for k, m in enumerate(re.finditer(r'<script\b([^>]*)>(.*?)</script>', out, re.S | re.I)):
+              if 'src=' in m.group(1).lower():
+                  continue
+              open('/tmp/blk%d.js' % k, 'w', encoding='utf-8').write(m.group(2))
+          blocks = sorted(glob.glob('/tmp/blk*.js'))
+          bad = []
+          for f in blocks:
+              r = subprocess.run(['node', '--check', f], capture_output=True, text=True)
+              if r.returncode != 0:
+                  bad.append((f, r.stderr.strip()[:300]))
+          if bad:
+              for f, e in bad:
+                  print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed, nothing written')
+          open(p, 'w', encoding='utf-8').write(out)
+          print('inline blocks checked:', len(blocks))
+          print('new size', len(out.encode()))
+          print('new sha', hashlib.sha256(out.encode()).hexdigest())
+          PY
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "v911: an unfinished signup starts over instead of resuming"
+          git push
