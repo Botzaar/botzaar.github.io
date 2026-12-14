@@ -2440,10 +2440,10 @@ window.__bzWipe=function(mode){
    /* v927: a delete that cannot finish the sign-in leaves the member signed in with no identity, and the
       next attempt cannot even name them because the profile is already gone. Checked before anything is
       removed: the server only accepts removing a sign-in that was used a moment ago. */
-   if(!hide){
-    var _age=-1;try{var _ls=u&&u.metadata&&u.metadata.lastSignInTime;if(_ls){var _d=Date.parse(_ls);if(_d)_age=Date.now()-_d;}}catch(e9){}
-    if(_age>240000){res({ok:false,staleSignIn:true,failed:[],blocked:[],count:0,ageMs:_age});return;}
-   }
+   /* v936: the age of the last sign-in is not a safe gate. A restored session, clock skew, and a few minutes
+      spent typing the confirmation all made a genuinely fresh sign-in look old, and the delete then refused
+      before touching anything. The server's own auth/requires-recent-login answer is the only authority on
+      recency, and it is handled where the sign-in is removed. */
    readCtx().then(function(){
     return (hide?hideSteps():deleteSteps());
    }).then(function(){
@@ -2451,7 +2451,9 @@ window.__bzWipe=function(mode){
     if(failed.length){res({ok:false,failed:failed,blocked:blocked,count:count});return;}
     var cu=null;try{cu=A.auth.currentUser||u;}catch(e6){cu=u;}
     return A.deleteUser(cu).then(function(){count++;res({ok:true,failed:[],blocked:blocked,count:count});},function(err){
-     bad('auth');res({ok:false,failed:failed,blocked:blocked,count:count,err:(err&&err.code)||''});
+     var _c=(err&&err.code)||'';
+     if(_c==='auth/requires-recent-login'){res({ok:false,staleSignIn:true,failed:[],blocked:[],count:count,err:_c});return;}
+     bad('auth');res({ok:false,failed:failed,blocked:blocked,count:count,err:_c});
     });
    }).catch(function(err){res({ok:false,failed:failed.concat([(err&&err.code)||'error']),blocked:blocked,count:count});});
   }
