@@ -2305,7 +2305,12 @@ document.getElementById('lkConn').onclick=function(e){e.preventDefault();open('c
 window.__bzWipe=function(mode){
  var hide=(mode==='hide');
  var LB={posts:'posts',publicProjects:'public projects',follows:'follows',friendReqs:'friend requests',notes:'notes',emailLookup:'email lookup',piLinks:'Pi link',acct:'account settings',publicProfiles:'public profile',rtdb:'profile mirror',token:'the sign-in token, so the profile mirror was not removed (sign in again, then try again)',handles:'username',users:'saved office',inbox:'connection key',agents:'connection key',auth:'sign-in account'};
- return new Promise(function(res){
+ /* v921: the delete dialog in ext.js sits on "Deleting..." because it waits on this promise, and a
+   stalled Firestore call never settles it. Every caller now gets an answer within 40 seconds, so
+   a silent failure becomes a visible "not deleted" instead of a dialog that hangs for ever. */
+ return new Promise(function(_res){var _fired=false;
+  var _t=setTimeout(function(){if(_fired)return;_fired=true;_res({ok:false,failed:["the server did not answer in time, so nothing more was removed"],blocked:[],count:0});},40000);
+  var res=function(v){if(_fired)return;_fired=true;clearTimeout(_t);_res(v);};
   var u=null;try{u=cUser;}catch(e){} if(!u){try{u=window.__bz.user();}catch(e2){}}
   function gotFB(X){
    var F=X&&X.F,db=X&&X.db,A=X&&X.A;
