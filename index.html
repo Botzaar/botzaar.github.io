@@ -2913,9 +2913,15 @@ XX='مقفول';
  setInterval(function(){try{
   var b=document.getElementById('xSetUser');if(!b)return;
   var allow=!!(window.__bzAcctOnb&&window.__bzAcctNoHandle);
+  /* v917: ext.js draws this button from the local handle key alone and sets display plainly, so two
+     writers fought over it and a member whose handle is on his account but not on this device kept
+     seeing it. Any handle the app can see wins: the local key, the account read, or the handle
+     already shown in the profile head. */
+  try{if(localStorage.getItem('femo-handle-v1'))allow=false;}catch(e){}
+  try{var _hdh=document.getElementById('xHead');if(_hdh&&/@[a-z0-9_]{3,20}/i.test(_hdh.textContent||''))allow=false;}catch(e){}
   try{if(allow)document.documentElement.setAttribute('data-bzc','1');else document.documentElement.removeAttribute('data-bzc');}catch(e){}
   var d=allow?'inline-block':'none';
-  if(b.style.display!==d)b.style.display=d;
+  if(b.style.getPropertyValue('display')!==d||b.style.getPropertyPriority('display')!=='important')b.style.setProperty('display',d,'important');
  }catch(e){}},150);
 }catch(e){}})();</script>
 <script>/* v893: the Botzaar badge is the pixel robot he sent, not the BOTZAAR wordmark. Same badge, same rules:
