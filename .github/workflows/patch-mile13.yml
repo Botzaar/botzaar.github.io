@@ -1,0 +1,51 @@
+name: patch-step7-guard
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: the flow may only call a member finished when the account read actually failed
+        run: |
+          python3 - <<'PYEOF11'
+          import hashlib, glob, os, re, subprocess, sys
+          # v948: the flow returns "finished" (7) without a handle in one case: when the account read is
+          # not ok and the device holds bz-onboard-done for this uid. "Allow and connect" writes that
+          # flag as soon as a key exists, and the read sits at "pending" for a moment during every load,
+          # so a member with a key and no username was called finished and dropped into the office.
+          # That escape now only applies when the read genuinely failed, which is what it was written for.
+          pairs=[('staging/index.html','026824fbea6e87bc8879671b3218c6579b41ea4ac17db05aa93dfb7fc658eda8')]
+          old="if(_m&&_m.u&&window.__bzApiState!=='ok'&&(ls('bz-onboard-done')===_m.u||ls('femo-entered')===_m.u))return 7;"
+          new="if(_m&&_m.u&&window.__bzAcctReadFail===1&&(ls('bz-onboard-done')===_m.u||ls('femo-entered')===_m.u))return 7;"
+          for p,sha in pairs:
+              got=hashlib.sha256(open(p,'rb').read()).hexdigest()
+              if got!=sha: sys.exit('base sha mismatch '+p+' '+got)
+              s=open(p,encoding='utf-8').read()
+              if s.count(old)!=1: sys.exit('anchor count %d'%s.count(old))
+              s=s.replace(old,new,1)
+              if s.count("window.__bzAcctReadFail===1&&(ls('bz-onboard-done')")!=1: sys.exit('guard missing')
+              open(p,'w',encoding='utf-8').write(s)
+              for f in glob.glob('/tmp/blk*.js'): os.remove(f)
+              for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
+                  if 'src=' in m.group(1).lower(): continue
+                  open('/tmp/blk%d.js'%k,'w',encoding='utf-8').write(m.group(2))
+              bad=[]
+              for f in sorted(glob.glob('/tmp/blk*.js')):
+                  rr=subprocess.run(['node','--check',f],capture_output=True,text=True)
+                  if rr.returncode: bad.append((f,rr.stderr.strip()[:160]))
+              if bad:
+                  for f,e in bad: print('SYNTAX FAIL', f, e)
+                  sys.exit('syntax gate failed '+p)
+              print('ok', p)
+          PYEOF11
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/index.html
+          git commit -m "onboarding: finished means a claimed handle, or a read that failed"
+          git push
