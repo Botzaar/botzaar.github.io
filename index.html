@@ -2621,7 +2621,7 @@ function obRestart(){
      consent, keep both and land them on the key step. Only a member who has done nothing is reset. */
   var _chosen=false,_cons=false;try{_chosen=localStorage.getItem('femo-assistant-set-v1')==='1';_cons=!!consentAt();}catch(e){}
   if(_chosen||_cons){/* v782: a member who already has a username never resumes the flow. This is the line that re-opened step 5 (connect a client) on every refresh for a finished member, because the consent flag alone set gForce and jumped the cursor to the key step. */var _fin2=false;try{var _hh=localStorage.getItem('femo-handle-v1');var _oo=localStorage.getItem('bz-onboard-done')||'';_fin2=!!((_hh&&String(_hh).replace(/["@]/g,'').trim().length>2)||(cUser&&_oo===cUser.uid));}catch(e2){}if(_fin2){gForce=false;gP=0;return;}
-  try{var _sr=parseInt(localStorage.getItem('femo-onb-step-v1')||'0',10);if(_sr>=3){gForce=true;gP=3;return;}if(_sr===2){gForce=true;gP=0;return;}}catch(e3){}
+  try{/* v938: the step belongs to one account. A number saved under a deleted account used to force step 4 for the next one, which is the 2 to 4 skip and an office with no identity. */var _raw=String(localStorage.getItem('femo-onb-step-v1')||'');var _sr=0;if(_raw.indexOf(':')>0){var _pp=_raw.split(':');if(cUser&&_pp[0]===cUser.uid)_sr=parseInt(_pp[1],10)||0;}if(_sr>=3){gForce=true;gP=3;return;}if(_sr===2){gForce=true;gP=0;return;}}catch(e3){}
   if(_cons){gP=3;gForce=true;}return;}
   try{localStorage.removeItem('femo-assistant-set-v1');localStorage.removeItem('femo-assistant-perm-v1');localStorage.removeItem('femo-consent');}catch(e){}
   gForce=false;gP=0;apiNew=null;
@@ -2887,7 +2887,7 @@ XX='مقفول';
    var g0=document.getElementById('gate');if(g0&&g0.__bzForced){try{g0.style.removeProperty('display');}catch(e){}g0.__bzForced=0;}
    return;}
   var n=step();window.__bzOnbStep=n;
-  try{if(n<7&&n>1)localStorage.setItem('femo-onb-step-v1',String(n));}catch(e){}
+  try{if(n<7&&n>1)localStorage.setItem('femo-onb-step-v1',(cUser&&cUser.uid?cUser.uid:'')+':'+String(n));}catch(e){}
   try{document.documentElement.setAttribute('data-onb',String(n));}catch(e){}
   var d=document.getElementById('dash'),g=document.getElementById('gate');
   window.__bzGateHold=n>=2&&n<=5;
