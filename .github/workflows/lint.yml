@@ -1,0 +1,21 @@
+name: lint
+on:
+  push:
+    branches: ['**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: install
+        run: npm install --no-audit --no-fund
+      - name: eslint
+        run: npx eslint .
+      - name: prettier
+        run: npx prettier --check .
