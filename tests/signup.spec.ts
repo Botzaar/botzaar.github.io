@@ -3,7 +3,7 @@ import { test, expect, Page, Locator } from '@playwright/test';
 // The owner's phone: 414x736 CSS pixels, real touch.
 test.use({ viewport: { width: 414, height: 736 }, hasTouch: true, isMobile: true });
 
-const BASE = process.env.BZ_BASE || 'https://botzaar.github.io/staging/';
+const BASE = process.env.BZ_BASE || 'https://botzaar-api.femotest1.workers.dev/canary/';
 const VW = 414;
 const VH = 736;
 // Self-check switch: set BZ_BREAK=1 and a transparent sheet is laid over the page,
@@ -21,10 +21,14 @@ function creds(tag: string) {
 
 // The site can sit behind the Building screen; the owner door opens it for this browser only.
 async function openDoor(page: Page) {
-  await page.goto(new URL('femogo/', BASE).href, { waitUntil: 'domcontentloaded' });
+  const app = page.locator('#gS1, #gS2').first();
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  if (await app.isVisible({ timeout: 15000 }).catch(() => false)) return;
+  // The maintenance gate: the owner door opens the app for this browser only, then come back.
+  await page.goto(new URL('femogo/', BASE).href, { waitUntil: 'domcontentloaded' }).catch(() => {});
   await page.waitForTimeout(1500);
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('#gS1, #gS2').first()).toBeVisible({ timeout: 30000 });
+  await expect(app, 'the app should open (maintenance gate)').toBeVisible({ timeout: 30000 });
 }
 
 // Which bundle the run tested against, recorded in the report.
@@ -45,6 +49,10 @@ async function usable(page: Page, loc: Locator, label: string): Promise<Locator>
   await expect(loc, `${label}: visible`).toBeVisible({ timeout: 30000 });
   // A phone screen scrolls; measure the control once it has been scrolled to, so the
   // guard is about the control being on screen and uncovered, not about page length.
+  const before = await loc.boundingBox();
+  if (before && (before.y < 0 || before.y + before.height > VH || before.x < 0 || before.x + before.width > VW)) {
+    console.log(`NOTE below the fold at 414x736: ${label} sat at y=${Math.round(before.y)}..${Math.round(before.y + before.height)} before scrolling`);
+  }
   await loc.scrollIntoViewIfNeeded();
   const box = await loc.boundingBox();
   expect(box, `${label}: has a box`).not.toBeNull();
@@ -178,6 +186,20 @@ test('A: a fresh member signs up through all five steps at 414x736', async ({ pa
     return !!host && !!t && (t === host || host.contains(t));
   });
   expect(officeClear, 'nothing is lying over the office').toBe(true);
+
+  // The office must be what he sees: the onboarding panel itself has to be gone,
+  // hidden or collapsed, not merely behind the office.
+  const panelGone = await page.evaluate(() => {
+    const ids = ['gWm', 'gS1', 'gS2', 'gS3', 'gSt2'];
+    return ids.map((id) => {
+      const el = document.getElementById(id);
+      if (!el) return true;
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return cs.display === 'none' || cs.visibility === 'hidden' || r.width === 0 || r.height === 0;
+    });
+  });
+  expect(panelGone, `the onboarding panel is gone (per container: ${panelGone.join(',')})`).toEqual([true, true, true, true, true]);
 });
 
 test.setTimeout(180000);
