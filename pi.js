@@ -375,8 +375,6 @@ pay();
 /* ---- Continue with Pi on the first screen ---- */
 /* v616: the Worker call has its own abort, so a server that never answers cannot hold the button. */
 try{window.__bzPiAuth=auth;}catch(ePi){}
-/* v944: the blueprint landing can call the whole Pi sign-in, not just the Pi authenticate step. */
-try{window.__bzPiLogin=piLogin;}catch(ePl){}
   function piAuthCall(){
 var ctl=null;try{ctl=new AbortController();}catch(e){}
 var t=setTimeout(function(){try{if(ctl)ctl.abort();}catch(e){}},12000);
