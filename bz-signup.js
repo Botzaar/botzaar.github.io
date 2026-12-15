@@ -496,7 +496,7 @@
   /* One read, both records: the public profile carries handle, name, avatar and the published flag;
      the account record carries the same facts under the app's own keys. */
   function readProfile(id) {
-    var profileFailed = false, usersFailed = false;
+    var profileFailed = false, usersFailed = false, profileUnknown = false;
     return Promise.all([
       Promise.race([
         getProfile(id).catch(function () { profileFailed = true; return null; }),
@@ -504,9 +504,25 @@
       ]).then(function (v) {
         if (v !== 'slow') return v;
         note('profile read slow, trying the app wrapper');
-        return bounded(getDoc('publicProfiles', id).catch(function () { return null; }), 3500, null);
+        /* a fallback that times out is not the same as a profile that does not exist. Mark the
+           unknown so the decision below cannot read silence as "new member". */
+        return bounded(
+          getDoc('publicProfiles', id).then(function (x) { return { known: true, doc: x }; })
+            .catch(function () { return { known: false }; }),
+          3500, { known: false }
+        ).then(function (r) {
+          if (!r || !r.known) { profileUnknown = true; return null; }
+          return r.doc === undefined ? null : r.doc;
+        });
       }),
-      bounded(getDoc('users', id).catch(function () { usersFailed = true; return null; }), 6000, null)
+      bounded(
+        getDoc('users', id).then(function (x) { return { known: true, doc: x }; })
+          .catch(function () { usersFailed = true; return { known: false }; }),
+        6000, { known: false }
+      ).then(function (r) {
+        if (!r || !r.known) { usersFailed = true; return null; }
+        return r.doc === undefined ? null : r.doc;
+      })
     ]).then(function (rows) {
       if (profileFailed) throw new Error('read-failed');
       var pub = rows[0], users = rows[1];
@@ -519,6 +535,9 @@
       var fig = (pub && pub.fig) ? String(pub.fig) : jget(data['femo-bossfig']);
       var published = !!(pub && (pub.pub === 1 || pub.pub === '1' || pub.handle));
       var complete = !!(handle && name && (fig === 'boy' || fig === 'girl') && published);
+      /* incomplete is only ever a fact read from the account. If a read we needed did not answer,
+         we do not know, and not knowing must never route a member into the signup. */
+      if (!complete && (profileUnknown || usersFailed)) throw new Error('read-failed');
       return { complete: complete, handle: handle, name: name, fig: fig };
     });
   }
