@@ -691,6 +691,18 @@
       var u0 = currentUser();
       if (u0 && u0.uid) { once(u0); return; }
       X.A.onAuthStateChanged(X.auth, function (user) {
+        /* A Google redirect return can land after the boot poll has already settled on
+           "signed out": the member comes back to this page and the session arrives a moment
+           later. The old code dropped it because the boot was finished, which looked exactly
+           like a failed Google sign-in with empty fields. Take the late session and decide again. */
+        if (user && user.uid && got && !manual && screen === 'signin') {
+          note('late session after sign-out, taking it');
+          got = false;
+          decided = false;
+          clearTimeout(hard);
+          once(user);
+          return;
+        }
         if (got) return;
         if (user && user.uid) { once(user); return; }
         /* the service says there is no session: a visitor, not a failure.
