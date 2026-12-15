@@ -1,0 +1,38 @@
+name: patch-fix27
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: fold the modular loader into the staging bundle
+        run: |
+          python3 - <<'P27'
+          import hashlib, re, subprocess, sys
+          P='staging/ext.js'; I='staging/index.html'; S='core/loader.js'
+          cur=open(P,encoding='utf-8').read()
+          if 'bz-onboarding-v2' in cur: print('already'); sys.exit(0)
+          tail=open(S,encoding='utf-8').read()
+          tail=tail.replace('__bzModular','__bzModular2')
+          s=cur+'\n/* bz-onboarding-v2 */\n'+tail
+          open(P,'w',encoding='utf-8').write(s)
+          r=subprocess.run(['node','--check',P],capture_output=True,text=True)
+          if r.returncode: print('SYNTAX',r.stderr[:300]); sys.exit(1)
+          ver=hashlib.sha1(open(P,'rb').read()).hexdigest()[:16]
+          print('staging ver',ver)
+          q=open(I,encoding='utf-8').read()
+          m=re.findall(r'ext\.js\?v=[a-z0-9]+', q)
+          if len(m)!=1: sys.exit('pin count')
+          open(I,'w',encoding='utf-8').write(q.replace(m[0],'ext.js?v='+ver,1))
+          P27
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/ext.js staging/index.html
+          git commit -m "staging: modular loader v2 (state, core, screens)" || echo none
+          git push || echo none
