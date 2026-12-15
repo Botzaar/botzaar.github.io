@@ -759,9 +759,16 @@
     showLoad('Opening your office…');
     var got = false, waited = 0;
     /* the deadline is the only thing that may turn a slow read into a screen with a reason */
+    /* how long we are willing to stare at the loader depends on whether this device has ever
+       signed in. A device that has can be waiting on a real restore, so it gets longer; a device
+       that has not is only ever waiting for a third-party iframe to answer, and fifteen seconds of
+       that is what he was looking at. */
+    var seenBefore = false;
+    try { seenBefore = !!(localStorage.getItem('femo-entered') || localStorage.getItem('femo-uid-v1') || localStorage.getItem('femo-handle-v1')); } catch (e) {}
+    var waitMs = seenBefore ? 8000 : 4000;
     var hard = setTimeout(function () {
-      if (!decided) { decided = true; note('hard deadline'); try { if (window.bzLog) window.bzLog('boot-deadline', 'no decision in ' + DEADLINE + 'ms; persist=' + (window.__bzPersist || '?')); } catch (e) {} showSignIn(REASON); }
-    }, DEADLINE);
+      if (!decided) { decided = true; note('hard deadline ' + waitMs); try { if (window.bzLog) window.bzLog('boot-deadline', 'no decision in ' + waitMs + 'ms; persist=' + (window.__bzPersist || '?')); } catch (e) {} showSignIn(REASON); }
+    }, waitMs);
     function once(user) {
       if (got) return;
       got = true;
