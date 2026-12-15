@@ -1,21 +1,17 @@
 /* staging only: Google sign-in without Firebase's redirect or its auth iframe.
    Google Identity Services hands the page a Google ID token, and Firebase's
    signInWithCredential adopts it. Same account, same uid: the email matches and
-   one-account-per-email links it. Nothing here runs unless ?gsi=1. */
+   one-account-per-email links it. Nothing here runs unless ?gsi=1.
+   v4: the app's own Google button is taken out of the card and a real GIS button
+   is rendered in its place, and every step says so in the log with this version. */
 (function () {
   'use strict';
   if (!/[?&]gsi=1\b/.test(location.search)) return;
+  var VER = 'v4';
   var CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
   function log(kind, msg) { try { if (window.bzLog) window.bzLog(kind, msg); } catch (e) {} }
-  function load(cb) {
-    if (window.google && window.google.accounts && window.google.accounts.id) { cb(); return; }
-    var s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
-    s.async = true;
-    s.onload = function () { cb(); };
-    s.onerror = function () { log('gsi', 'client script failed'); };
-    document.head.appendChild(s);
-  }
+  log('gsi', 'script ' + VER + ' loaded');
+
   function onCredential(resp) {
     try {
       if (!resp || !resp.credential) { log('gsi', 'no credential returned'); return; }
@@ -31,13 +27,26 @@
       });
     } catch (e) { log('gsi', 'throw ' + String(e && e.message)); }
   }
-  /* The card is repainted every time the app decides, so the wiring has to follow the button:
-     whenever a fresh #bzS2g appears, a real Google button is rendered in its place. */
-  function wireButton() {
+
+  var ready = false;
+  function load(cb) {
+    if (window.google && window.google.accounts && window.google.accounts.id) { cb(); return; }
+    var s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.onload = function () { cb(); };
+    s.onerror = function () { log('gsi', 'client script failed to load'); };
+    document.head.appendChild(s);
+  }
+
+  /* The card is repainted every time the app decides, so this follows the button: whatever
+     #bzS2g is on the card at this moment is replaced by a real GIS button. The app's own
+     Google handler is never left in place on this page. */
+  function mount() {
     var btn = document.getElementById('bzS2g');
-    if (!btn || !(window.google && window.google.accounts && window.google.accounts.id)) return;
-    if (btn.getAttribute('data-gsi') === '1') return;
-    btn.setAttribute('data-gsi', '1');
+    if (!btn || !ready) return;
+    if (btn.getAttribute('data-gsi') === VER) return;
+    btn.setAttribute('data-gsi', VER);
     var wrap = document.getElementById('bzGsiWrap');
     if (!wrap) {
       wrap = document.createElement('div');
@@ -46,31 +55,27 @@
       btn.parentNode.insertBefore(wrap, btn);
     }
     wrap.innerHTML = '';
+    btn.onclick = function (e) { try { e.preventDefault(); } catch (x) {} };
+    btn.style.display = 'none';
+    var rendered = 'no';
     try {
       window.google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: 300 });
-      btn.style.display = 'none';
-      log('gsi', 'google button on the card');
-    } catch (e) { log('gsi', 'renderButton threw ' + String(e && e.message)); btn.style.display = ''; }
+      rendered = 'called';
+    } catch (e) { log('gsi', 'renderButton threw ' + String(e && e.message)); }
+    setTimeout(function () {
+      var has = wrap.querySelector('iframe, div[role="button"], button');
+      log('gsi', 'button ' + VER + ' rendered=' + (has ? 'yes' : 'no') + ' call=' + rendered);
+      if (!has) { btn.style.display = ''; btn.onclick = null; }
+    }, 1500);
   }
-  setInterval(wireButton, 600);
-  function wire() {
-    load(function () {
-      try {
-        window.google.accounts.id.initialize({ client_id: CLIENT, callback: onCredential, ux_mode: 'popup', auto_select: false });
-        var btn = document.getElementById('bzS2g');
-        if (btn) {
-          btn.textContent = 'Sign in with Google (GIS)';
-          btn.onclick = function () {
-            try { window.google.accounts.id.prompt(); } catch (e) { log('gsi', 'prompt threw ' + String(e && e.message)); }
-            try {
-              window.google.accounts.id.renderButton(document.getElementById('bzS2gWrap') || btn.parentNode, { theme: 'outline', size: 'large', text: 'signin_with', width: 320 });
-            } catch (e) {}
-          };
-        }
-        log('gsi', 'ready client=' + CLIENT.slice(0, 20));
-      } catch (e) { log('gsi', 'init threw ' + String(e && e.message)); }
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(wire, 400); });
-  else setTimeout(wire, 400);
+  setInterval(mount, 500);
+
+  load(function () {
+    try {
+      window.google.accounts.id.initialize({ client_id: CLIENT, callback: onCredential, ux_mode: 'popup', auto_select: false });
+      ready = true;
+      log('gsi', 'initialised ' + VER + ' client=' + CLIENT.slice(0, 20));
+      mount();
+    } catch (e) { log('gsi', 'init threw ' + String(e && e.message)); }
+  });
 })();
