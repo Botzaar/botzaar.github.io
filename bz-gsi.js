@@ -4,7 +4,7 @@
    Google's own button is the button. Nothing is drawn over it and nothing hides it. */
 (function () {
   'use strict';
-  var VER = 'g2';
+  var VER = 'g3';
   var CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
   function log(kind, msg) { try { if (window.bzLog) window.bzLog(kind, msg); } catch (e) {} }
   log('gsi', 'script ' + VER + ' loaded');
@@ -65,6 +65,9 @@
     var askW = Math.max(200, cardW - 50);
     wrap.style.width = cardW + 'px';
     wrap.style.overflow = 'visible';
+    /* Google positions its iframe 10px left of the box it is given; this puts the button's own
+       left and right edges on the card's, which is what he asked for */
+    wrap.style.marginLeft = '10px';
     try {
       window.google.accounts.id.renderButton(wrap, {
         theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with',
