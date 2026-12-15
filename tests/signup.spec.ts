@@ -3,7 +3,14 @@ import { test, expect, Page, Locator } from '@playwright/test';
 // The owner's phone: 414x736 CSS pixels, real touch.
 test.use({ viewport: { width: 414, height: 736 }, hasTouch: true, isMobile: true });
 
-const BASE = process.env.BZ_BASE || 'https://botzaar-api.femotest1.workers.dev/canary/';
+// Where the walk runs. The candidate is the file set we intend to publish, so it is
+// tried first; the canary stays as the fallback while the candidate is not up yet.
+const TARGETS = [
+  'https://botzaar-api.femotest1.workers.dev/cand/',
+  process.env.BZ_BASE || '',
+  'https://botzaar-api.femotest1.workers.dev/canary/',
+].filter((v, i, a) => !!v && a.indexOf(v) === i);
+let SERVED = '';
 const VW = 414;
 const VH = 736;
 // Self-check switch: set BZ_BREAK=1 and a transparent sheet is laid over the page,
@@ -22,20 +29,34 @@ function creds(tag: string) {
 // The site can sit behind the Building screen; the owner door opens it for this browser only.
 async function openDoor(page: Page) {
   const app = page.locator('#gS1, #gS2').first();
-  // The app's own owner door: ?me=1 marks the document as the owner's, which is what
-  // lifts the maintenance wall for this browser. The app also honours maint-dev in
-  // sessionStorage, so that is the fallback.
-  await page.goto(new URL('?me=1', BASE).href, { waitUntil: 'domcontentloaded' });
-  if (await app.isVisible({ timeout: 20000 }).catch(() => false)) return;
-  await page.evaluate(() => {
+  const tried: string[] = [];
+  for (const base of TARGETS) {
     try {
-      sessionStorage.setItem('maint-dev', '1');
+      // The app's own owner door: ?me=1 marks the document as the owner's, which lifts
+      // the maintenance wall for this browser. maint-dev in sessionStorage is the fallback.
+      await page.goto(new URL('?me=1', base).href, { waitUntil: 'domcontentloaded' });
+      if (await app.isVisible({ timeout: 15000 }).catch(() => false)) {
+        SERVED = base;
+        return;
+      }
+      await page.evaluate(() => {
+        try {
+          sessionStorage.setItem('maint-dev', '1');
+        } catch (e) {
+          /* storage can be blocked; the door then stays shut and the test says so */
+        }
+      });
+      await page.goto(base, { waitUntil: 'domcontentloaded' });
+      if (await app.isVisible({ timeout: 15000 }).catch(() => false)) {
+        SERVED = base;
+        return;
+      }
+      tried.push(`${base} did not open`);
     } catch (e) {
-      /* storage can be blocked; the door then simply stays shut and the test says so */
+      tried.push(`${base} failed: ${String((e as Error).message).slice(0, 80)}`);
     }
-  });
-  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
-  await expect(app, 'the app should open through the owner door (?me=1)').toBeVisible({ timeout: 30000 });
+  }
+  throw new Error(`no target served the app. ${tried.join(' | ')}`);
 }
 
 // Which bundle the run tested against, recorded in the report.
@@ -46,7 +67,7 @@ async function servedPin(page: Page): Promise<string> {
     const s = document.querySelector('script[src*="ext.js"]') as HTMLScriptElement | null;
     return s ? s.getAttribute('src') || s.src : 'unknown';
   });
-  console.log(`SERVED BUNDLE: ${pin}  BASE: ${BASE}`);
+  console.log(`SERVED BUNDLE: ${pin}  BASE: ${SERVED}`);
   return pin;
 }
 
@@ -134,7 +155,7 @@ test('A: a fresh member signs up through all five steps at 414x736', async ({ pa
   const handle = 'pw' + stamp().slice(6);
   await openDoor(page);
   const pin = await servedPin(page);
-  test.info().annotations.push({ type: 'served-bundle', description: pin });
+  test.info().annotations.push({ type: 'served-bundle', description: `${pin} @ ${SERVED}` });
 
 
   await breakPage(page);
@@ -215,7 +236,7 @@ test('B: a returning member who skips step 2 sees the message only', async ({ pa
   const c = creds('ret');
   await openDoor(page);
   const pin = await servedPin(page);
-  test.info().annotations.push({ type: 'served-bundle', description: pin });
+  test.info().annotations.push({ type: 'served-bundle', description: `${pin} @ ${SERVED}` });
 
   await breakPage(page);
 
