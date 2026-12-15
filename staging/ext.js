@@ -7049,7 +7049,7 @@ requestAnimationFrame(tick);
       '/screens/message.js?v=9c43068139',
       '/screens/key.js?v=ba239b41f3',
       '/screens/identity.js?v=7228ff61a0',
-      '/core/router.js?v=8c84a586eb',
+      '/core/router.js?v=14fd22d2a7',
     ];
     (function next(i) {
       if (i >= files.length) {
