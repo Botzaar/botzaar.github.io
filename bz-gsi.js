@@ -1,7 +1,7 @@
 /* Google sign-in without Firebase's redirect or its auth iframe.
    Google Identity Services hands the page a Google ID token, and Firebase's
    signInWithCredential adopts it. Same account, same uid: the email matches and
-   one-account-per-email links it. Nothing here runs unless ?gsi=1.
+   one-account-per-email links it. It runs on the sign-in card itself.
    The app's own Google button is taken out of the card and Google's own button is
    rendered in its place, and every step says so in the log. */
 (function () {
