@@ -128,8 +128,23 @@
         _rb = '<div style="width:60px;margin:0 auto 10px;position:relative">' + _gRb.innerHTML + _rf + '</div>';
       }
     } catch (e) {}
-    shell().innerHTML = '<div class="wrap">' + _rb + logo() +
-      '<p class="sub" id="bzS2m">' + (msg || 'Opening your office…') + '</p></div>';
+    if (!document.getElementById('bzLdCss')) {
+      try {
+        var _ls = document.createElement('style');
+        _ls.id = 'bzLdCss';
+        _ls.textContent = '.bzLd{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:0 28px}' +
+          '.bzLd .lock{margin:0!important}' +
+          '.bzLd .lock .word{width:148px;height:30px;opacity:.92}' +
+          '.bzLd .bzLdrb{width:76px;height:76px;position:relative;display:block}' +
+          '.bzLd .bzLdrb img{width:76px!important;height:auto;display:block}' +
+          '.bzLd .bzLdrb #bzS2rbF{width:76px!important;height:auto!important;position:absolute;left:0;top:0}' +
+          '.bzLd .bzLdmsg{margin:0;font-size:13px;line-height:1.5;color:#8fa0c8;text-align:center;letter-spacing:.01em}';
+        document.head.appendChild(_ls);
+      } catch (e) {}
+    }
+    var _rbWrapped = _rb ? _rb.replace('<div style="width:60px;margin:0 auto 10px;position:relative">', '<div class="bzLdrb">') : '';
+    shell().innerHTML = '<div class="bzLd">' + _rbWrapped + logo() +
+      '<p class="bzLdmsg" id="bzS2m">' + (msg || 'Opening your office…') + '</p></div>';
   }
 
   function showSignIn(reason) {
