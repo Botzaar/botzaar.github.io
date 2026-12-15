@@ -6820,3 +6820,49 @@ requestAnimationFrame(tick);
  document.addEventListener('click',function(){setTimeout(once,60);},true);
  window.__bzFix17=once;
 }catch(e){}})();
+
+/* bz-fix18: step 3 keeps its message, the key stays on step 4, and a handle with no account stamp is
+   migrated to the signed-in account instead of being dropped. */
+(function(){try{
+ function g(i){return document.getElementById(i);}
+ function L(k){try{return String(localStorage.getItem(k)||'').replace(/^"|"$/g,'');}catch(e){return '';}}
+ function S(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+ function css(){
+  try{if(g('bzFix18Css'))return;var st=document.createElement('style');st.id='bzFix18Css';
+   st.textContent='#bzKeyBox{display:block!important}body.bzMsg #gKF,body.bzMsg #gKey{display:none!important}';
+   document.head.appendChild(st);}catch(e){}
+ }
+ var saved=null;
+ function keep(){
+  try{
+   var u=L('bzu-uid');
+   var h=L('femo-handle-v1'),hu=L('femo-handle-uid-v1');
+   if(h&&!hu&&!saved)saved=h;
+   if(!u)return;
+   if(h&&!hu){
+    S('femo-handle-uid-v1',u);
+    if(!L('femo-handle-st-v1'))S('femo-handle-st-v1','"claimed"');
+    if(!L('bz-onboard-done'))S('bz-onboard-done',u);
+    return;
+   }
+   if(!h&&saved){
+    S('femo-handle-v1',JSON.stringify(saved));
+    S('femo-handle-st-v1','"claimed"');
+    S('femo-handle-uid-v1',u);
+    S('bz-onboard-done',u);
+   }
+  }catch(e){}
+ }
+ function step(){
+  try{
+   var w=g('bzMsgWrap');
+   var onMsg=!!(w&&getComputedStyle(w).display!=='none'&&w.getBoundingClientRect().height>0);
+   if(onMsg&&!document.body.classList.contains('bzMsg'))document.body.classList.add('bzMsg');
+   else if(!onMsg&&document.body.classList.contains('bzMsg'))document.body.classList.remove('bzMsg');
+  }catch(e){}
+ }
+ function tick(){css();keep();step();}
+ tick();var n=0,iv=setInterval(function(){n++;tick();if(n>9000)clearInterval(iv);},100);
+ document.addEventListener('click',function(){setTimeout(tick,60);},true);
+ window.__bzFix18=tick;
+}catch(e){}})();
