@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   if (!/[?&]gsi=1\b/.test(location.search)) return;
-  var VER = 'v6';
+  var VER = 'v7';
   var CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
   function log(kind, msg) { try { if (window.bzLog) window.bzLog(kind, msg); } catch (e) {} }
   log('gsi', 'script ' + VER + ' loaded');
@@ -20,7 +20,7 @@
   try {
     var holdCss = document.createElement('style');
     holdCss.id = 'bzGsiHoldCss';
-    holdCss.textContent = 'html[data-gsihold="1"] #bzS2,html[data-gsihold="1"] #gLoad{visibility:hidden!important}';
+    holdCss.textContent = 'html[data-gsihold="1"] #bzS2{opacity:0!important;pointer-events:none!important}html[data-gsihold="1"] #gLoad{visibility:hidden!important}';
     (document.head || document.documentElement).appendChild(holdCss);
   } catch (e) {}
   function releaseHold(why) {
@@ -94,10 +94,12 @@
     mount();
     var w = document.getElementById('bzGsiWrap');
     if (w && w.querySelector('iframe, div[role="button"], button')) { releaseHold('button on the card'); return; }
-    var gate = document.getElementById('gate');
-    var card = document.getElementById('bzS2');
-    if (gate && !card && getComputedStyle(gate).display !== 'none') { releaseHold('office, not the card'); return; }
-    if (Date.now() - t0 > 3500) { releaseHold('no card within 3.5s'); }
+    /* only the real office releases the hold early: the app's own loading gate is not the office */
+    var body = document.body;
+    var dash = document.getElementById('dash');
+    var officeUp = !!(body && (body.classList.contains('bzOk') || (dash && getComputedStyle(dash).display !== 'none')));
+    if (officeUp) { releaseHold('office, not the card'); return; }
+    if (Date.now() - t0 > 4000) { releaseHold('nothing to wait for after 4s'); }
   }, 150);
   setInterval(mount, 600);
 
