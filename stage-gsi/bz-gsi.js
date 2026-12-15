@@ -31,6 +31,28 @@
       });
     } catch (e) { log('gsi', 'throw ' + String(e && e.message)); }
   }
+  /* The card is repainted every time the app decides, so the wiring has to follow the button:
+     whenever a fresh #bzS2g appears, a real Google button is rendered in its place. */
+  function wireButton() {
+    var btn = document.getElementById('bzS2g');
+    if (!btn || !(window.google && window.google.accounts && window.google.accounts.id)) return;
+    if (btn.getAttribute('data-gsi') === '1') return;
+    btn.setAttribute('data-gsi', '1');
+    var wrap = document.getElementById('bzGsiWrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'bzGsiWrap';
+      wrap.style.cssText = 'margin:6px 0 2px';
+      btn.parentNode.insertBefore(wrap, btn);
+    }
+    wrap.innerHTML = '';
+    try {
+      window.google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: 300 });
+      btn.style.display = 'none';
+      log('gsi', 'google button on the card');
+    } catch (e) { log('gsi', 'renderButton threw ' + String(e && e.message)); btn.style.display = ''; }
+  }
+  setInterval(wireButton, 600);
   function wire() {
     load(function () {
       try {
