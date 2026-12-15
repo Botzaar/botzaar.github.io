@@ -3414,8 +3414,6 @@ XX='مقفول';
   setTimeout(check,8000);
   var n=0,t=setInterval(function(){n++;try{if(done()){hideCap();clearInterval(t);return;}check();}catch(e){}if(n>40)clearInterval(t);},1000);
 }catch(e){}})();</script>
-<style id="bzSettleCSS">/* a step is never a guess: the gate cannot paint until the account read has answered */html:not([data-readsettled="1"]) #gate{visibility:hidden!important}</style>
-<script>(function(){try{var h=document.documentElement;function settle(){try{if(h.getAttribute("data-readsettled")!=="1"){h.setAttribute("data-readsettled","1");try{if(window.bzLog)window.bzLog("boot","read settled, the gate may paint");}catch(e){}}}catch(e){}}var t0=Date.now();var iv=setInterval(function(){try{if(window.__bzApiState==="ok"||window.__bzApiState==="err"){clearInterval(iv);settle();return;}if(window.__bzSignup&&window.__bzSignup.state){var st=window.__bzSignup.state();if(st&&st.decided){clearInterval(iv);settle();return;}}if(Date.now()-t0>25000){clearInterval(iv);settle();}}catch(e){}},100);}catch(e){}})();</script>
 <script id="bzMile">/* v940: boot milestones, a stall watchdog and a longtask observer. A hang is not an error, so nothing in the error capture can name it. These rows make a freeze legible: the last milestone before it, a "stalled at" row when the next one never comes, and a longtask row proving the thread was blocked. No personal data, same masking rules as the capture. */
 (function(){try{
   var LOG="https://botzaar-errors.femotest1.workers.dev/log";
