@@ -2820,6 +2820,8 @@ function bzFinished(){
      finished by the product's own design. */
   try{
    var raw=function(k){var v=localStorage.getItem(k);if(!v)return '';v=String(v);if(v.charAt(0)==='"'){try{v=JSON.parse(v);}catch(e){v=v.replace(/^"|"$/g,'');}}return String(v||'');};
+   var tag=raw('femo-state-uid')||raw('bzu-uid');
+   if(tag && cUser && String(tag)!==String(cUser.uid)) return false; /* never read another account's leftovers */
    var h=raw('femo-handle-v1'), st=raw('femo-handle-st-v1'), fig=raw('femo-bossfig');
    var nm='';try{nm=String((JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{}).name||'');}catch(e){}
    return !!(h && st==='claimed' && (fig==='boy'||fig==='girl') && nm.length>0);
