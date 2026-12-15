@@ -1,0 +1,50 @@
+name: patch-idwait3
+# Staging only: the durable half of the identity fix. The source stops emitting a placeholder
+# name at all - the profile header and the boss row paint nothing until the member's own name
+# or handle is known. The DOM guard (bz-idwait v2) stays as the second line of defence.
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: remove the placeholder fallbacks
+        run: |
+          python3 - <<'PID'
+          import sys
+          I = 'staging/index.html'
+          E = 'staging/ext.js'
+          q = open(I, encoding='utf-8').read()
+          e = open(E, encoding='utf-8').read()
+          n = 0
+          pairs_i = [
+              ('<div id="ppNick" style="font-size:18px;font-weight:bold;color:#fff;overflow:hidden;text-overflow:ellipsis">Boss</div>',
+               '<div id="ppNick" style="font-size:18px;font-weight:bold;color:#fff;overflow:hidden;text-overflow:ellipsis"></div>'),
+              ("document.getElementById('ppNick').textContent=nm.value.trim()||'Boss'",
+               "document.getElementById('ppNick').textContent=nm.value.trim()||''"),
+              ("return pn||'You';", "return pn||'';"),
+          ]
+          for a, b in pairs_i:
+              c = q.count(a)
+              if c != 1:
+                  sys.exit('index anchor %r count %d' % (a[:40], c))
+              q = q.replace(a, b, 1); n += 1
+          pairs_e = [("var nm=tx('ppNick')||'Boss'", "var nm=tx('ppNick')||''")]
+          for a, b in pairs_e:
+              c = e.count(a)
+              if c != 1:
+                  sys.exit('ext anchor %r count %d' % (a[:40], c))
+              e = e.replace(a, b, 1); n += 1
+          open(I, 'w', encoding='utf-8').write(q)
+          open(E, 'w', encoding='utf-8').write(e)
+          print('replacements', n)
+          PID
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add staging/index.html staging/ext.js
+          git diff --cached --quiet || git commit -m "staging: source no longer emits Boss or You as a name fallback"
+          git push
