@@ -5476,39 +5476,22 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    Nothing here writes to anyone's documents. */
 (function(){try{
  var box=null,last=0,tmr=null;
- /* v945: the reason survives the reload that ends the session, so the sign-in page can show it. */
- function bzShowReason(){
-  var st=document.getElementById('gSt');
-  if(!st)return false;
-  st.textContent='We could not read your account just now. Sign in again to try once more.';
-  st.style.color='#ff8c8c';
-  return true;
- }
- try{if(sessionStorage.getItem('bz-readfail')==='1'){
-  var _n=0,_iv=setInterval(function(){_n++;if(bzShowReason()||_n>60){clearInterval(_iv);try{sessionStorage.removeItem('bz-readfail');}catch(e){}}},250);
- }}catch(e){}
  window.__bzReadFail=function(){
   /* v944: a read that failed is not an empty account. Sign the local session out, stop whatever is on
      screen and land on the sign-in page with the reason. No toast, no staying put, no half-state. */
   try{if(window.__bzReadFailDone)return;window.__bzReadFailDone=1;}catch(e){}
   try{if(box)box.style.display='none';}catch(e){}
   try{localStorage.removeItem('femo-entered');}catch(e){}
-  try{sessionStorage.setItem('bz-readfail','1');}catch(e){}
   try{var _ld=document.getElementById('gLoad');if(_ld)_ld.style.display='none';}catch(e){}
   try{var _g=document.getElementById('gate');if(_g)_g.style.setProperty('display','flex','important');}catch(e){}
-  try{var _s1=document.getElementById('gS1'),_s2=document.getElementById('gS2');if(_s2)_s2.style.display='none';if(_s1)_s1.style.display='';bzShowReason();}catch(e){}
-  try{['dash','pp','bot','rp','top'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});}catch(e){}
-  /* the app's own loops keep painting while its cached user is still set, so the session ends and the page
-     comes back with nobody signed in: the one state that cannot be repainted. */
   try{
-   if(window.__bz&&window.__bz.fb){
-    window.__bz.fb().then(function(X){
-     var done=function(){try{location.replace(location.pathname+location.search);}catch(e){try{location.reload();}catch(e2){}}};
-     try{X.A.signOut(X.auth).then(done,done);}catch(e){done();}
-    },function(){try{location.replace(location.pathname+location.search);}catch(e){}});
-   }else{setTimeout(function(){try{location.reload();}catch(e){}},300);}
+   var _s1=document.getElementById('gS1'),_s2=document.getElementById('gS2'),_st=document.getElementById('gSt');
+   if(_s2)_s2.style.display='none';
+   if(_s1)_s1.style.display='';
+   if(_st){_st.textContent='We could not read your account just now. Sign in again to try once more.';_st.style.color='#ff8c8c';}
   }catch(e){}
- };
+  try{['dash','pp','bot','rp','top'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});}catch(e){}
+  try{if(window.__bz&&window.__bz.fb)window.__bz.fb().then(function(X){try{X.A.signOut(X.auth);}catch(e){}},function(){});}catch(e){}
  };}catch(e){}})();
 
 /* v643: Sign out is the last thing in Settings, and Delete account sits under it. Deleting needs the account's
