@@ -372,10 +372,24 @@
       handoff();
     }).catch(function () {
       if (settled) return;
-      settled = true;
-      clearTimeout(deadline);
-      decided = true;
-      showSignIn(REASON);
+      /* A failed read is not a signed-out member. Retrying once recovers the cold reload, where
+         the first profile read can abort or time out while the session is perfectly good. If the
+         retry fails too, the deadline timer above still runs and lands on sign-in with the reason,
+         so a slow connection is never thrown out of a session it still holds. */
+      note('read failed, retrying once');
+      readProfile(uid).then(function (state) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(deadline);
+        decided = true;
+        if (state && state.complete) { stampLocal(state.handle, state.name, state.fig); enterOffice(); return; }
+        draft.handle = state.handle || '';
+        draft.name = state.name || '';
+        draft.fig = state.fig || '';
+        handoff();
+      }).catch(function () {
+        note('read failed twice, waiting for the deadline');
+      });
     });
   }
 
