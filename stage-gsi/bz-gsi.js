@@ -1,10 +1,13 @@
 /* Google sign-in without Firebase's redirect or its auth iframe.
-   Google Identity Services hands the page an ID token and Firebase adopts it with
-   signInWithCredential: same account, same uid, because the email matches.
-   Google's own button is the button. Nothing is drawn over it and nothing hides it. */
+   Two ways in, in this order:
+   1. Google's OAuth token client: our own dark button opens Google's own consent window on a click
+      and comes back with an access token, which Firebase adopts with signInWithCredential. There is
+      no Google-rendered button in this flow, so nothing can be personalised, nothing is light, and
+      nothing can flash another language.
+   2. If the token client is not available, Google's rendered button, exactly as it was. */
 (function () {
   'use strict';
-  var VER = 'g5';
+  var VER = 'o1';
   var CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
   function log(kind, msg) { try { if (window.bzLog) window.bzLog(kind, msg); } catch (e) {} }
   log('gsi', 'script ' + VER + ' loaded');
@@ -14,37 +17,89 @@
     var css = document.createElement('style');
     css.id = 'bzGsiCss';
     css.textContent = 'html[data-gsihideg="1"] #bzS2g{visibility:hidden!important}' +
-      /* Google's iframe paints nothing until it has been rendered with our locale, so no other
-         language can appear under his thumb, not even for a frame. It is revealed at once after. */
       '#bzGsiWrap iframe{opacity:0}';
     (document.head || document.documentElement).appendChild(css);
     document.documentElement.setAttribute('data-gsihideg', '1');
   } catch (e) {}
 
-  function onCredential(resp) {
-    try {
-      if (!resp || !resp.credential) { log('gsi', 'no credential returned'); return; }
-      log('gsi', 'credential received, exchanging with firebase');
-      window.__bz.fb().then(function (X) {
-        return X.A.signInWithCredential(X.auth, X.A.GoogleAuthProvider.credential(resp.credential));
-      }).then(function (r) {
-        log('gsi', 'firebase signed in ' + (r && r.user ? (r.user.email || '') : '') + ' uid=' + (r && r.user ? (r.user.uid || '') : ''));
-        try { window.__bzSignup.decide(r.user); } catch (e) {}
-      }).catch(function (e) {
-        log('gsi', 'signInWithCredential failed: ' + ((e && e.code) || '') + ' ' + String((e && e.message) || '').slice(0, 160));
-      });
-    } catch (e) { log('gsi', 'throw ' + String(e && e.message)); }
+  var G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">' +
+    '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>' +
+    '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>' +
+    '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>' +
+    '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
+  function exchange(cred, how) {
+    window.__bz.fb().then(function (X) {
+      return X.A.signInWithCredential(X.auth, cred);
+    }).then(function (r) {
+      log('gsi', 'firebase signed in ' + (r && r.user ? (r.user.email || '') : '') + ' uid=' + (r && r.user ? (r.user.uid || '') : '') + ' via=' + how);
+      try { window.__bzSignup.decide(r.user); } catch (e) {}
+    }).catch(function (e) {
+      log('gsi', 'signInWithCredential failed: ' + ((e && e.code) || '') + ' ' + String((e && e.message) || '').slice(0, 160) + ' via=' + how);
+    });
   }
 
-  var ready = false;
+  function onIdToken(resp) {
+    if (!resp || !resp.credential) { log('gsi', 'no credential returned'); return; }
+    log('gsi', 'credential received, exchanging with firebase');
+    window.__bz.fb().then(function (X) {
+      return exchange(X.A.GoogleAuthProvider.credential(resp.credential), 'idtoken');
+    }).catch(function () {});
+  }
+
+  var ready = false, tokenClient = null;
   function load(cb) {
-    if (window.google && window.google.accounts && window.google.accounts.id) { cb(); return; }
+    if (window.google && window.google.accounts) { cb(); return; }
     var s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
     s.onload = function () { cb(); };
     s.onerror = function () { log('gsi', 'client script failed to load'); };
     document.head.appendChild(s);
+  }
+
+  function ownButton(wrap, cardW) {
+    wrap.innerHTML = '';
+    wrap.style.width = cardW + 'px';
+    wrap.style.marginLeft = '0';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'bzGsiOwn';
+    b.style.cssText = 'width:100%;display:flex;align-items:center;justify-content:center;gap:9px;' +
+      'background:#0c1120;color:#e8ecf4;border:1px solid #223050;border-radius:12px;padding:14px;' +
+      'font:inherit;font-size:15px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent';
+    b.innerHTML = G + '<span>Sign in with Google</span>';
+    b.onclick = function () {
+      if (b.disabled) return;
+      b.disabled = true;
+      var was = b.innerHTML;
+      b.innerHTML = '<span style="color:#8fa0c8">Opening Google…</span>';
+      function back(t) { b.disabled = false; b.innerHTML = was; if (t) log('gsi', t); }
+      try {
+        tokenClient.requestAccessToken({ prompt: 'select_account' });
+        log('gsi', 'token client asked for a token');
+        setTimeout(function () { if (b.disabled) back(''); }, 15000);
+      } catch (e) { back('requestAccessToken threw ' + String(e && e.message)); }
+    };
+    wrap.appendChild(b);
+  }
+
+  function googleButton(wrap, cardW) {
+    wrap.innerHTML = '';
+    wrap.style.width = cardW + 'px';
+    wrap.style.marginLeft = '10px';
+    var askW = Math.max(200, cardW - 50);
+    try {
+      window.google.accounts.id.renderButton(wrap, {
+        theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', width: askW, locale: 'en'
+      });
+      log('gsi', 'google button ' + VER + ' rendered (fallback)');
+      (function reveal(n) {
+        var ifr = wrap.querySelector('iframe');
+        if (!ifr) { if (n < 40) setTimeout(function () { reveal(n + 1); }, 100); return; }
+        try { ifr.style.setProperty('opacity', '1', 'important'); } catch (e) { ifr.style.opacity = '1'; }
+      })(0);
+    } catch (e) { log('gsi', 'renderButton threw ' + String(e && e.message)); }
   }
 
   function mount() {
@@ -59,44 +114,44 @@
       wrap.style.cssText = 'margin:6px 0 2px';
       btn.parentNode.insertBefore(wrap, btn);
     }
-    wrap.innerHTML = '';
-    /* Google draws its button inside an iframe that is 50px wider than the width you ask for,
-       with the button centred in it. Asking for the card's width minus that 50 makes the iframe
-       exactly the card's width, so the button's own edges are the card's edges. */
     var cardW = 300;
     try { cardW = Math.min(400, Math.max(200, Math.floor(btn.parentNode.clientWidth || 300))); } catch (e) { cardW = 300; }
-    var askW = Math.max(200, cardW - 50);
-    wrap.style.width = cardW + 'px';
-    wrap.style.overflow = 'visible';
-    /* Google positions its iframe 10px left of the box it is given; this puts the button's own
-       left and right edges on the card's, which is what he asked for */
-    wrap.style.marginLeft = '10px';
-    try {
-      window.google.accounts.id.renderButton(wrap, {
-        theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with',
-        width: askW, locale: 'en'
-      });
-      log('gsi', 'button ' + VER + ' rendered card=' + cardW + ' asked=' + askW);
-      (function reveal(n) {
-        var ifr = wrap.querySelector('iframe');
-        if (!ifr) { if (n < 40) setTimeout(function () { reveal(n + 1); }, 100); return; }
-        try { ifr.style.setProperty('opacity', '1', 'important'); } catch (e) { ifr.style.opacity = '1'; }
-        log('gsi', 'button ' + VER + ' shown');
-      })(0);
-    } catch (e) { log('gsi', 'renderButton threw ' + String(e && e.message)); }
+    if (tokenClient) { ownButton(wrap, cardW); log('gsi', 'own button ' + VER + ' mounted card=' + cardW); }
+    else { googleButton(wrap, cardW); }
   }
   setInterval(mount, 500);
 
   load(function () {
     try {
-      window.google.accounts.id.initialize({
-        client_id: CLIENT, callback: onCredential, ux_mode: 'popup',
-        auto_select: false, locale: 'en', use_fedcm_for_button: false, itp_support: false
-      });
+      var A = window.google.accounts;
+      try {
+        A.id.initialize({
+          client_id: CLIENT, callback: onIdToken, ux_mode: 'popup',
+          auto_select: false, locale: 'en', use_fedcm_for_button: false, itp_support: false
+        });
+        try { A.id.disableAutoSelect(); } catch (e2) {}
+        try { A.id.cancel(); } catch (e3) {}
+      } catch (e) { log('gsi', 'id init threw ' + String(e && e.message)); }
+      if (A.oauth2 && typeof A.oauth2.initTokenClient === 'function') {
+        try {
+          tokenClient = A.oauth2.initTokenClient({
+            client_id: CLIENT,
+            scope: 'openid email profile',
+            callback: function (resp) {
+              if (!resp || !resp.access_token) { log('gsi', 'token client returned no token ' + ((resp && resp.error) || '')); return; }
+              log('gsi', 'access token received, exchanging with firebase');
+              window.__bz.fb().then(function (X) {
+                exchange(X.A.GoogleAuthProvider.credential(null, resp.access_token), 'token');
+              }).catch(function () {});
+            },
+            error_callback: function (err) { log('gsi', 'token client error ' + ((err && (err.type || err.message)) || '')); }
+          });
+          log('gsi', 'token client ready ' + VER);
+        } catch (e) { tokenClient = null; log('gsi', 'initTokenClient threw ' + String(e && e.message)); }
+      } else {
+        log('gsi', 'no token client in this build, using google button');
+      }
       ready = true;
-      try { window.google.accounts.id.disableAutoSelect(); } catch (e2) {}
-      try { window.google.accounts.id.cancel(); } catch (e3) {}
-      log('gsi', 'initialised ' + VER + ' client=' + CLIENT.slice(0, 20));
       mount();
     } catch (e) { log('gsi', 'init threw ' + String(e && e.message)); }
   });
