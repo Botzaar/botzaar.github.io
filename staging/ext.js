@@ -7048,7 +7048,7 @@ requestAnimationFrame(tick);
       '/state/step.js?v=263a7310f9',
       '/screens/message.js?v=9c43068139',
       '/screens/key.js?v=ba239b41f3',
-      '/screens/identity.js?v=771dfa99cc',
+      '/screens/identity.js?v=7228ff61a0',
       '/core/router.js?v=8c84a586eb',
     ];
     (function next(i) {
