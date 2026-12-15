@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   if (!/[?&]gsi=1\b/.test(location.search)) return;
-  var VER = 'v8';
+  var VER = 'v9';
   var CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
   function log(kind, msg) { try { if (window.bzLog) window.bzLog(kind, msg); } catch (e) {} }
   log('gsi', 'script ' + VER + ' loaded');
@@ -17,10 +17,13 @@
      hold covers the card and the app's loading screen only; an office that opens is released at once. */
   var HOLD = 'data-gsihold';
   try { document.documentElement.setAttribute(HOLD, '1'); } catch (e) {}
+  /* the app's own Google button never appears on this page, so there is nothing to swap out later */
+  try { document.documentElement.setAttribute('data-gsihideg', '1'); } catch (e) {}
   try {
     var holdCss = document.createElement('style');
     holdCss.id = 'bzGsiHoldCss';
-    holdCss.textContent = 'html[data-gsihold="1"] #bzS2{opacity:0!important;pointer-events:none!important}html[data-gsihold="1"] #gLoad{visibility:hidden!important}';
+    holdCss.textContent = 'html[data-gsihold="1"] #bzS2{opacity:0!important;pointer-events:none!important}' +
+      'html[data-gsihideg="1"] #bzS2g{visibility:hidden!important}';
     (document.head || document.documentElement).appendChild(holdCss);
   } catch (e) {}
   function releaseHold(why) {
@@ -95,11 +98,9 @@
     var w = document.getElementById('bzGsiWrap');
     if (w && w.querySelector('iframe, div[role="button"], button')) { releaseHold('button on the card'); return; }
     /* only the real office releases the hold early: the app's own loading gate is not the office */
-    /* the office itself, not a body class: #dash is set to display:flex only when the office is painted */
-    var dash = document.getElementById('dash');
-    var officeUp = !!(dash && getComputedStyle(dash).display === 'flex');
-    if (officeUp) { releaseHold('office, not the card'); return; }
-    if (Date.now() - t0 > 4000) { releaseHold('nothing to wait for after 4s'); }
+    /* no guessing at the office: the card is released by Google's button landing on it, and after
+       three seconds regardless. Google's button is the only Google affordance either way. */
+    if (Date.now() - t0 > 3000) { releaseHold('cap 3s'); }
   }, 150);
   setInterval(mount, 600);
 
