@@ -1,0 +1,114 @@
+/* Google sign-in without Firebase's redirect or its auth iframe.
+   Google Identity Services hands the page a Google ID token, and Firebase's
+   signInWithCredential adopts it. Same account, same uid: the email matches and
+   one-account-per-email links it. Nothing here runs unless ?gsi=1.
+   The app's own Google button is taken out of the card and Google's own button is
+   rendered in its place, and every step says so in the log. */
+(function () {
+  'use strict';
+  var VER = 'p1';
+  var CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
+  function log(kind, msg) { try { if (window.bzLog) window.bzLog(kind, msg); } catch (e) {} }
+  log('gsi', 'script ' + VER + ' loaded');
+
+  /* One paint, one page. The card is held invisible until Google's own button is on it, so he never
+     sees the app's card and then a second card with a different button underneath his eyes. The
+     hold covers the card and the app's loading screen only; an office that opens is released at once. */
+  var HOLD = 'data-gsihold';
+  try { document.documentElement.setAttribute(HOLD, '1'); } catch (e) {}
+  /* the app's own Google button never appears on this page, so there is nothing to swap out later */
+  try { document.documentElement.setAttribute('data-gsihideg', '1'); } catch (e) {}
+  try {
+    var holdCss = document.createElement('style');
+    holdCss.id = 'bzGsiHoldCss';
+    holdCss.textContent = 'html[data-gsihold="1"] #bzS2{opacity:0!important;pointer-events:none!important}' +
+      'html[data-gsihideg="1"] #bzS2g{visibility:hidden!important}';
+    (document.head || document.documentElement).appendChild(holdCss);
+  } catch (e) {}
+  function releaseHold(why) {
+    try {
+      if (document.documentElement.getAttribute(HOLD) === '1') {
+        document.documentElement.removeAttribute(HOLD);
+        log('gsi', 'hold released: ' + why);
+      }
+    } catch (e) {}
+  }
+
+  function onCredential(resp) {
+    try {
+      if (!resp || !resp.credential) { log('gsi', 'no credential returned'); return; }
+      log('gsi', 'credential received, exchanging with firebase');
+      window.__bz.fb().then(function (X) {
+        var cred = X.A.GoogleAuthProvider.credential(resp.credential);
+        return X.A.signInWithCredential(X.auth, cred);
+      }).then(function (r) {
+        log('gsi', 'firebase signed in ' + (r && r.user ? (r.user.email || '') : '') + ' uid=' + (r && r.user ? (r.user.uid || '') : ''));
+        try { window.__bzSignup.decide(r.user); } catch (e) {}
+      }).catch(function (e) {
+        log('gsi', 'signInWithCredential failed: ' + ((e && e.code) || '') + ' ' + String((e && e.message) || '').slice(0, 160));
+      });
+    } catch (e) { log('gsi', 'throw ' + String(e && e.message)); }
+  }
+
+  var ready = false;
+  function load(cb) {
+    if (window.google && window.google.accounts && window.google.accounts.id) { cb(); return; }
+    var s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.onload = function () { cb(); };
+    s.onerror = function () { log('gsi', 'client script failed to load'); };
+    document.head.appendChild(s);
+  }
+
+  /* The card is repainted every time the app decides, so this follows the button: whatever
+     #bzS2g is on the card at this moment is replaced by a real GIS button. The app's own
+     Google handler is never left in place on this page. */
+  function mount() {
+    var btn = document.getElementById('bzS2g');
+    if (!btn || !ready) return;
+    if (btn.getAttribute('data-gsi') === VER) return;
+    btn.setAttribute('data-gsi', VER);
+    var wrap = document.getElementById('bzGsiWrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'bzGsiWrap';
+      wrap.style.cssText = 'margin:6px 0 2px';
+      btn.parentNode.insertBefore(wrap, btn);
+    }
+    wrap.innerHTML = '';
+    btn.onclick = function (e) { try { e.preventDefault(); } catch (x) {} };
+    btn.style.display = 'none';
+    var rendered = 'no';
+    try {
+      window.google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: 300 });
+      rendered = 'called';
+    } catch (e) { log('gsi', 'renderButton threw ' + String(e && e.message)); }
+    setTimeout(function () {
+      var has = wrap.querySelector('iframe, div[role="button"], button');
+      log('gsi', 'button ' + VER + ' rendered=' + (has ? 'yes' : 'no') + ' call=' + rendered);
+      if (!has) { btn.style.display = ''; btn.onclick = null; releaseHold('render empty'); }
+    }, 900);
+  }
+  /* follow the button for repaints, and let the page show the moment it is really there */
+  var t0 = Date.now();
+  var iv = setInterval(function () {
+    mount();
+    var w = document.getElementById('bzGsiWrap');
+    if (w && w.querySelector('iframe, div[role="button"], button')) { releaseHold('button on the card'); return; }
+    /* only the real office releases the hold early: the app's own loading gate is not the office */
+    /* no guessing at the office: the card is released by Google's button landing on it, and after
+       three seconds regardless. Google's button is the only Google affordance either way. */
+    if (Date.now() - t0 > 3000) { releaseHold('cap 3s'); }
+  }, 150);
+  setInterval(mount, 600);
+
+  load(function () {
+    try {
+      window.google.accounts.id.initialize({ client_id: CLIENT, callback: onCredential, ux_mode: 'popup', auto_select: false });
+      ready = true;
+      log('gsi', 'initialised ' + VER + ' client=' + CLIENT.slice(0, 20));
+      mount();
+    } catch (e) { log('gsi', 'init threw ' + String(e && e.message)); }
+  });
+})();

@@ -3403,10 +3403,15 @@ XX='مقفول';
     var m=document.getElementById("bzBootMsg");
     if(m){m.style.setProperty("display","block","important");m.textContent="We could not open your account. Sign in again.";}
   }catch(e){}}
-  function check(){try{if(done()){hideCap();return;}if(window.__bzBootTimedOut)return;paintSignIn();}catch(e){}}
+  /* ONE DECISION MAKER. bz-signup owns whether the office opens; this guard may never contradict it.
+     While the module is loaded and has not decided, this waits, and it paints only when there is no
+     module at all or the module itself has been silent for twenty seconds. */
+  var t0 = Date.now();
+  function deciding(){try{var st=(window.__bzSignup&&window.__bzSignup.state)?window.__bzSignup.state():null;return !!(st&&!st.decided);}catch(e){return false;}}
+  function check(){try{if(done()){hideCap();return;}if(window.__bzBootTimedOut)return;if(deciding()&&(Date.now()-t0)<20000)return;paintSignIn();}catch(e){}}
   window.__bzBootGuard=check;try{var _cap=document.getElementById("bzBootMsg");if(_cap&&window.MutationObserver){new MutationObserver(function(){try{if(done())hideCap();}catch(e){}}).observe(_cap,{attributes:true,attributeFilter:["style"],childList:true,characterData:true,subtree:true});}}catch(e){}
   setTimeout(check,8000);
-  var n=0,t=setInterval(function(){n++;try{if(done()){hideCap();clearInterval(t);}}catch(e){}if(n>40)clearInterval(t);},1000);
+  var n=0,t=setInterval(function(){n++;try{if(done()){hideCap();clearInterval(t);return;}check();}catch(e){}if(n>40)clearInterval(t);},1000);
 }catch(e){}})();</script>
 <script id="bzMile">/* v940: boot milestones, a stall watchdog and a longtask observer. A hang is not an error, so nothing in the error capture can name it. These rows make a freeze legible: the last milestone before it, a "stalled at" row when the next one never comes, and a longtask row proving the thread was blocked. No personal data, same masking rules as the capture. */
 (function(){try{
@@ -3429,7 +3434,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=35"></script>
+<script src="bz-signup.js?v=37"></script>
+<script src="bz-gsi.js?v=1"></script>
 <script src="bz-five.js?v=27"></script><script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
