@@ -66,29 +66,94 @@
  inp.onkeydown = function (e) {
  if (e.key === 'Enter') go.click();
  };
+ var pick = 'boy';
+ var row = document.createElement('div');
+ row.style.cssText = 'display:flex;gap:8px;margin:10px 0 0';
+ function tile(label, val) {
+ var t = document.createElement('button');
+ t.type = 'button';
+ t.textContent = label;
+ t.setAttribute('data-av', val);
+ t.style.cssText =
+ 'flex:1;padding:11px;border-radius:12px;border:1px solid #2c3656;background:#161d2f;color:#fff;font:inherit;font-size:13px;font-weight:bold';
+ t.onclick = function () {
+ pick = val;
+ paintTiles();
+ };
+ row.appendChild(t);
+ return t;
+ }
+ function paintTiles() {
+ [].forEach.call(row.children, function (c) {
+ var on = c.getAttribute('data-av') === pick;
+ c.style.borderColor = on ? '#5fd0c4' : '#2c3656';
+ c.style.background = on ? '#12332f' : '#161d2f';
+ });
+ }
+ tile('Boy', 'boy');
+ tile('Girl', 'girl');
+ paintTiles();
+ var busy = false;
  go.onclick = function () {
+ if (busy) return;
  var v = clean(inp.value);
- if (!v) {
- note.textContent = 'Type a name first, letters and numbers.';
+ if (v.length < 3) {
+ note.textContent = 'Type a name of 3 to 20 letters or numbers.';
  inp.focus();
  return;
  }
+ var gi = document.getElementById('xGi');
+ var gnm = document.getElementById('xGnm');
+ var gb = document.getElementById('xGb');
+ var tb = document.getElementById(pick === 'girl' ? 'xFg' : 'xFb');
+ if (!gi || !gnm || !gb) {
+ note.textContent = 'The app is still loading. Try again in a moment.';
+ return;
+ }
+ busy = true;
+ go.textContent = 'Checking...';
+ note.textContent = '';
  try {
- var uid = localStorage.getItem('bzu-uid') || '';
- localStorage.setItem(HKEY, JSON.stringify(v));
- localStorage.setItem(STKEY, JSON.stringify('claimed'));
- localStorage.setItem('femo-handle-uid-v1', uid);
- localStorage.setItem(DONE, uid);
+ gi.value = v;
+ gi.dispatchEvent(new Event('input', { bubbles: true }));
+ gnm.value = v.slice(0, 14);
+ gnm.dispatchEvent(new Event('input', { bubbles: true }));
+ if (tb) tb.click();
+ gi.value = v;
+ gb.click();
  } catch (e) {}
- var nx = document.getElementById('xNx5');
+ var n = 0;
+ var iv = setInterval(function () {
+ n++;
+ var ok = false;
  try {
- if (nx) nx.click();
+ ok = JSON.parse(localStorage.getItem(STKEY) || '""') === 'claimed' && !!readHandle();
  } catch (e) {}
+ if (ok) {
+ clearInterval(iv);
  setTimeout(function () {
  try {
  location.reload();
  } catch (e) {}
- }, 400);
+ }, 600);
+ return;
+ }
+ var ge = document.getElementById('xGe');
+ var msg = ge && ge.textContent ? ge.textContent.trim() : '';
+ if (msg && !/checking/i.test(msg) && n > 2) {
+ clearInterval(iv);
+ busy = false;
+ go.textContent = 'Enter office';
+ note.textContent = msg;
+ return;
+ }
+ if (n > 40) {
+ clearInterval(iv);
+ busy = false;
+ go.textContent = 'Enter office';
+ note.textContent = 'The server did not answer. Tap Enter office again.';
+ }
+ }, 300);
  };
  back.onclick = function () {
  BZ.set(4);
@@ -97,6 +162,7 @@
  host.appendChild(av);
  host.appendChild(lab);
  host.appendChild(inp);
+ host.appendChild(row);
  host.appendChild(note);
  host.appendChild(go);
  host.appendChild(back);
