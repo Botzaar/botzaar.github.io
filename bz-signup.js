@@ -117,6 +117,9 @@
   /* ---------- screens ---------- */
   function showLoad(msg) {
     screen = 'load'; note('showLoad');
+    /* one row per load, whatever happens next: without it a boot that never answers leaves no
+       trace anywhere, which is what his phone has been doing all night. */
+    try { if (window.bzLog) window.bzLog('boot', 'persist=' + (window.__bzPersist || '?') + ' hash=' + (location.hash ? 'y' : 'n') + ' q=' + (location.search ? 'y' : 'n') + ' ua=' + (navigator.userAgent.indexOf('iPhone') >= 0 ? 'iphone' : 'other')); } catch (e) {}
     /* the gate's robot fill is fake progress and used to creep to 85% and sit there. This module
        owns the screen from here, so let the fill finish rather than stall under our loader. */
     try { var _gl = document.getElementById('gLoad'); if (_gl) _gl.setAttribute('data-done', '1'); } catch (e) {}
@@ -757,7 +760,7 @@
     var got = false, waited = 0;
     /* the deadline is the only thing that may turn a slow read into a screen with a reason */
     var hard = setTimeout(function () {
-      if (!decided) { decided = true; note('hard deadline'); showSignIn(REASON); }
+      if (!decided) { decided = true; note('hard deadline'); try { if (window.bzLog) window.bzLog('boot-deadline', 'no decision in ' + DEADLINE + 'ms; persist=' + (window.__bzPersist || '?')); } catch (e) {} showSignIn(REASON); }
     }, DEADLINE);
     function once(user) {
       if (got) return;
