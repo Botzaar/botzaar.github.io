@@ -35,7 +35,7 @@ async function openDoor(page: Page) {
       // The app's own owner door: ?me=1 marks the document as the owner's, which lifts
       // the maintenance wall for this browser. maint-dev in sessionStorage is the fallback.
       await page.goto(new URL('?me=1', base).href, { waitUntil: 'domcontentloaded' });
-      if (await app.isVisible({ timeout: 15000 }).catch(() => false)) {
+      if (await app.waitFor({ state: 'visible', timeout: 15000 }).then(() => true).catch(() => false)) {
         SERVED = base;
         return;
       }
@@ -47,7 +47,7 @@ async function openDoor(page: Page) {
         }
       });
       await page.goto(base, { waitUntil: 'domcontentloaded' });
-      if (await app.isVisible({ timeout: 15000 }).catch(() => false)) {
+      if (await app.waitFor({ state: 'visible', timeout: 15000 }).then(() => true).catch(() => false)) {
         SERVED = base;
         return;
       }
