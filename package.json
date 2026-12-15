@@ -1,0 +1,15 @@
+{
+  "name": "botzaar-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Static Botzaar site. Lint and format checks only; no build step.",
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "eslint": "^9.13.0",
+    "prettier": "^3.3.3"
+  }
+}
