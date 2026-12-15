@@ -490,9 +490,40 @@
         if (d) { d.classList.remove('bzWait'); d.style.setProperty('display', 'flex'); d.style.setProperty('visibility', 'visible', 'important'); }
       } catch (e) {}
       try { var xb = el('xbar'); if (xb) { xb.classList.remove('bzWait'); xb.style.setProperty('visibility', 'visible', 'important'); } } catch (e) {}
+      /* a finished account must never paint a signup step: the app's own gate can still repaint on
+         a late auth answer, and bz-five's step overlay can arrive from the gate's Next path. For a
+         member we have decided is complete, the office wins every time, so take the step overlay
+         out and keep the gate closed. */
+      try {
+        var b5 = el('bz5');
+        if (b5) { b5.remove(); document.body.classList.remove('bz5on'); }
+      } catch (e) {}
+      try { var gt = el('gate'); if (gt) gt.style.setProperty('display', 'none', 'important'); } catch (e) {}
     }
     settle();
     [250, 700, 1400, 2600, 4200, 6500].forEach(function (ms) { setTimeout(settle, ms); });
+    /* keep the office asserted for a while after entry, and take any step overlay out the moment
+       it is inserted: the toggle he saw was two renderers painting the same state in turn */
+    try {
+      var ticks = 0;
+      var keep = setInterval(function () {
+        ticks++;
+        if (screen !== 'done' || ticks > 120) { clearInterval(keep); return; }
+        settle();
+      }, 1000);
+    } catch (e) {}
+    try {
+      if (window.MutationObserver && !window.__bzOfficeWatch) {
+        window.__bzOfficeWatch = new MutationObserver(function () {
+          if (screen !== 'done') return;
+          var b5 = el('bz5');
+          if (b5) { try { b5.remove(); document.body.classList.remove('bz5on'); } catch (e) {} }
+          var gt = el('gate');
+          if (gt) { try { gt.style.setProperty('display', 'none', 'important'); } catch (e) {} }
+        });
+        window.__bzOfficeWatch.observe(document.body, { childList: true, subtree: false });
+      }
+    } catch (e) {}
   }
 
   /* ---------- sign-in ---------- */
