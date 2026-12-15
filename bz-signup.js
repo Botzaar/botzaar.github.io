@@ -166,7 +166,12 @@
      goes straight to their office, and a failed read still goes to the card with its reason. */
   function showLanding() {
     screen = 'landing'; note('showLanding');
-    shell().innerHTML = '<div class="wrap top">' + logo() +
+    var _rb2 = '';
+    try {
+      var _g = document.getElementById('gRb');
+      if (_g) _rb2 = '<div style="width:76px;margin:0 auto 14px">' + _g.innerHTML + '</div>';
+    } catch (e) {}
+    shell().innerHTML = '<div class="wrap top">' + _rb2 + logo() +
       '<h1>Your AI agents, in one office</h1>' +
       '<p class="sub">They work, you watch, and you approve what needs you. Open your office to see them.</p>' +
       '<button class="primary" id="bzLdGo">Create your office</button>' +
