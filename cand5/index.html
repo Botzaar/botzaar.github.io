@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
-<script>/* diagnostic: count document loads. Remove once the bounce is named. */try{var _b=(parseInt(localStorage.getItem('bzLoads')||'0',10)||0)+1;localStorage.setItem('bzLoads',_b);localStorage.setItem('bzLoadAt',Date.now());var _nv=(performance.getEntriesByType('navigation')[0]||{});var _ll=JSON.parse(localStorage.getItem('bzLoadLog')||'[]');_ll.push({n:_b,to:Math.round(performance.timeOrigin||0),type:_nv.type||'?',rc:_nv.redirectCount||0,t:Date.now(),u:(location.pathname+location.search).slice(0,44)});if(_ll.length>12)_ll=_ll.slice(-12);localStorage.setItem('bzLoadLog',JSON.stringify(_ll));}catch(e){}</script><script>/* v947 CANARY: one watchdog for the whole boot. If the loading page is still what the member is
+<script>/* v947 CANARY: one watchdog for the whole boot. If the loading page is still what the member is
  looking at twelve seconds after the page starts, nothing has decided, so the gate takes the read-failure
  destination instead of holding forever. */
 try{setTimeout(function(){try{
@@ -11,8 +11,7 @@ try{setTimeout(function(){try{
  var officeVis=vis('dash'), onbVis=vis('gS1')||vis('gS2');
  window.__bzWatch={load:loadVis,office:officeVis,onb:onbVis};
  if(loadVis){if(window.__bzReadFail)window.__bzReadFail();}
-}catch(e){}},12000);}catch(e){}</script><script>/* CANARY TEST HOOK: with ?stall=1 the account read never answers, so the gate's deadline can be walked. */
-try{if(/[?&]stall=1/.test(location.search)){var _bzF=window.fetch;window.fetch=function(u,o){var s=String((u&&u.url)||u||"");if(s.indexOf('/v1/batch')>=0){return new Promise(function(){});}return _bzF(u,o);};var _bzO=XMLHttpRequest.prototype.open,_bzS=XMLHttpRequest.prototype.send;XMLHttpRequest.prototype.open=function(m,u){this.__bzStall=String(u||"").indexOf('/v1/batch')>=0;return _bzO.apply(this,arguments);};XMLHttpRequest.prototype.send=function(){if(this.__bzStall){return;}return _bzS.apply(this,arguments);};}}catch(e){}</script><script>try{document.documentElement.setAttribute("data-maint-pending","1")}catch(e){}</script>
+}catch(e){}},12000);}catch(e){}</script><script>try{document.documentElement.setAttribute("data-maint-pending","1")}catch(e){}</script>
 <script id="bzDelFix">/* bz-delfix v9: delete that can finish and can be reached. (1) Always ask for the password and sign in again before the wipe. (2) If the wipe does not settle, look at what actually happened instead of trusting the timer. (3) A member who never finished signup has no Settings screen, so a Delete this account link sits on the signup gate, confirmed against the account email. */
 (function(){try{
 if(window.__bzDelFixDone)return;
@@ -133,7 +132,7 @@ function install(){
   if(mode!=='delete')return W.apply(this,arguments);
   var self=this,args=arguments;
   return new Promise(function(res){
-   var done=false;function fin(x){if(done)return;done=true;try{window.__bzDelResult=x;}catch(e){}try{localStorage.setItem('bz-del-result',JSON.stringify(x||null));}catch(e){}try{window.__bzDeleting=0;}catch(e){}try{if(x&&x.ok&&window.__bzDelFromGate){localStorage.clear();localStorage.setItem('bz-del-result',JSON.stringify(x||null));var _out=function(){try{(function(){try{localStorage.setItem("bzReloadFrom",String((new Error()).stack||"?"));}catch(e){}location.reload();})();}catch(e){}};try{window.__bz.fb().then(function(X){var _p=null;try{_p=X.A.signOut(X.auth);}catch(e){}if(_p&&_p.then)_p.then(_out,_out);else _out();},_out);}catch(e){setTimeout(_out,600);}}}catch(e){}res(x);}
+   var done=false;function fin(x){if(done)return;done=true;try{window.__bzDelResult=x;}catch(e){}try{localStorage.setItem('bz-del-result',JSON.stringify(x||null));}catch(e){}try{window.__bzDeleting=0;}catch(e){}try{if(x&&x.ok&&window.__bzDelFromGate){localStorage.clear();localStorage.setItem('bz-del-result',JSON.stringify(x||null));var _out=function(){try{location.reload();}catch(e){}};try{window.__bz.fb().then(function(X){var _p=null;try{_p=X.A.signOut(X.auth);}catch(e){}if(_p&&_p.then)_p.then(_out,_out);else _out();},_out);}catch(e){setTimeout(_out,600);}}}catch(e){}res(x);}
    window.__bz.fb().then(function(X){
     var cu=authOf(X);
     var hasPw=false;try{hasPw=!cu||(cu.providerData||[]).some(function(q){return q&&q.providerId==='password';});}catch(e){hasPw=!cu;}
@@ -204,7 +203,7 @@ function buildDelGate(){
      window.__bzGateEmail=v;
      el('bzGtGo').disabled=true;el('bzGtM').style.color='#c7d2ee';el('bzGtM').textContent='Deleting...';
      window.__bzWipe('delete').then(function(r){
-      if(r&&r.ok){shut('bzGtW');try{localStorage.clear();}catch(e){}setTimeout(function(){(function(){try{localStorage.setItem("bzReloadFrom",String((new Error()).stack||"?"));}catch(e){}location.reload();})();},600);return;}
+      if(r&&r.ok){shut('bzGtW');try{localStorage.clear();}catch(e){}setTimeout(function(){location.reload();},600);return;}
       if(window.__bzDelPending){el('bzGtM').style.color='#c7d2ee';el('bzGtM').textContent=((r&&r.failed&&r.failed.length)?('Your account is closed, but these parts could not be removed: '+r.failed.join(', ')+'.'):'Your account is closed and your data is still being removed. Keep the app open for a moment.');}else{el('bzGtM').style.color='#ff9a9a';el('bzGtM').textContent=(window.__bzDelWords?window.__bzDelWords(r):'Not deleted. Try again.');}
       el('bzGtGo').disabled=false;
      });
@@ -2358,7 +2357,7 @@ function bzHardResetLocal(){var _dv="";try{_dv=sessionStorage.getItem("maint-dev
    touched: it is where the sign-in SDK keeps its own state, and deleting it can leave a sign-in
    that never completes. */
 function bzHardResetAll(){bzHardResetLocal();
- try{location.replace(location.pathname+(location.hash||""));}catch(e){try{(function(){try{localStorage.setItem("bzReloadFrom",String((new Error()).stack||"?"));}catch(e){}location.reload();})();}catch(e2){}}}
+ try{location.replace(location.pathname+(location.hash||""));}catch(e){try{location.reload();}catch(e2){}}}
 function hasIdent(){try{var h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');return !!h||localStorage.getItem('femo-handle-st-v1')!==null;}catch(e){return true;}}
 function lcH(){try{return String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){return '';}}
 function hOwn(u,h){return FB.F.getDoc(FB.F.doc(FB.db,'handles',h)).then(function(sn){return sn.exists()?String((sn.data()||{}).uid||'')===u.uid:null;}).catch(function(){return null;});}
@@ -2717,7 +2716,7 @@ var _bzDlT=setTimeout(function(){if(_bzDlDone)return;_bzDlDone=true;st.textConte
 window.__bzWipe('delete').then(function(r){if(_bzDlDone)return;_bzDlDone=true;clearTimeout(_bzDlT);r=r||{};
  if(r.ok){
   st.textContent='Account deleted.'+(r.blocked&&r.blocked.length?(' One part could not be removed by this button and stays on the server: '+r.blocked.join(', ')+'.'):'')+' Signing you out.';
-  setTimeout(function(){try{FB.A.signOut(FB.auth);}catch(e){}try{(function(){try{localStorage.setItem("bzReloadFrom",String((new Error()).stack||"?"));}catch(e){}location.reload();})();}catch(e){}},2500);
+  setTimeout(function(){try{FB.A.signOut(FB.auth);}catch(e){}try{location.reload();}catch(e){}},2500);
  }else{
   if(r.staleSignIn){
    st.textContent='Nothing was deleted. This sign-in is too old for the server to remove it, so sign out, sign in again, then press Delete once more straight away.';
@@ -2796,7 +2795,7 @@ window.__bzReload=function(tag,max){try{var lim=(typeof max==='number')?max:2;va
  if(n>=lim){try{window.__bzReloadLog=(window.__bzReloadLog||[]).concat([tag+':capped']);}catch(e){}return false;}
  window.__bzRlSet(n+1);try{window.__bzReloadLog=(window.__bzReloadLog||[]).concat([tag]);}catch(e){}
  try{sessionStorage.setItem('bzARLog',((sessionStorage.getItem('bzARLog')||'')+tag+',').slice(0,200));}catch(e){}
- (function(){try{localStorage.setItem("bzReloadFrom",String((new Error()).stack||"?"));}catch(e){}location.reload();})();return true;}catch(e){return false;}};
+ location.reload();return true;}catch(e){return false;}};
 var gateOff=false;document.getElementById('gate').addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('button')){gTouched=true;window.__bzGateTouchedEver=true;}},true);(function(){var g=document.getElementById('gate'),sp=document.createElement('div');sp.style.cssText='flex:1 0 24px';g.appendChild(sp);})();
 window.__bzGateReopen=function(){gateOff=false;gForce=true;gP=3;try{window.__gHideT=null;localStorage.removeItem('femo-entered');}catch(e){}var gt=document.getElementById('gate');gt.style.display='flex';gateState();gt.scrollTop=0;};window.__bzGateRefresh=function(){gTouched=false;gForce=false;gateState();};
 /* v829: one finish line for the loading screen. If the gate is on screen, the robot is filled to the end
