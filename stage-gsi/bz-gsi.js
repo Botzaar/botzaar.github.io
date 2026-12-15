@@ -7,7 +7,7 @@
    2. If the token client is not available, Google's rendered button, exactly as it was. */
 (function () {
   'use strict';
-  var VER = 'o1';
+  var VER = 'o2';
   var CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
   function log(kind, msg) { try { if (window.bzLog) window.bzLog(kind, msg); } catch (e) {} }
   log('gsi', 'script ' + VER + ' loaded');
@@ -114,8 +114,13 @@
       wrap.style.cssText = 'margin:6px 0 2px';
       btn.parentNode.insertBefore(wrap, btn);
     }
+    /* the Sign in button's own width, so the two buttons have the same edges */
     var cardW = 300;
-    try { cardW = Math.min(400, Math.max(200, Math.floor(btn.parentNode.clientWidth || 300))); } catch (e) { cardW = 300; }
+    try {
+      var si = document.getElementById('bzS2go');
+      cardW = Math.round((si && si.getBoundingClientRect().width) || btn.parentNode.clientWidth || 300);
+      cardW = Math.min(400, Math.max(200, cardW));
+    } catch (e) { cardW = 300; }
     if (tokenClient) { ownButton(wrap, cardW); log('gsi', 'own button ' + VER + ' mounted card=' + cardW); }
     else { googleButton(wrap, cardW); }
   }
