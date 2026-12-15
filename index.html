@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en" dir="ltr">
-<head><script>try{document.documentElement.setAttribute("data-maint-pending","1")}catch(e){}</script>
+<head><script>/* v947: one deadline for the whole boot. If the loading page is still what the member is looking at
+ fifteen seconds after the page starts, nothing has decided, so the gate takes the read-failure destination
+ instead of holding for ever. A loading page with no end is worse than any answer it is waiting for. */
+try{setTimeout(function(){try{
+ var l=document.getElementById('gLoad');
+ if(l&&getComputedStyle(l).display!=='none'&&l.getBoundingClientRect().height>0){if(window.__bzReadFail)window.__bzReadFail();}
+}catch(e){}},15000);}catch(e){}</script><script>try{document.documentElement.setAttribute("data-maint-pending","1")}catch(e){}</script>
 <script id="bzDelFix">/* bz-delfix v9: delete that can finish and can be reached. (1) Always ask for the password and sign in again before the wipe. (2) If the wipe does not settle, look at what actually happened instead of trusting the timer. (3) A member who never finished signup has no Settings screen, so a Delete this account link sits on the signup gate, confirmed against the account email. */
 (function(){try{
 if(window.__bzDelFixDone)return;
@@ -2860,6 +2866,13 @@ function gateState(){if((window.__bzAuthUser||cUser)&&window.__bzAcctNoHandle===
  /* v943: once the read has answered, the panel it held comes back. Hiding a step while waiting must not
     leave the gate empty after the answer. */
  try{var _s1r=document.getElementById('gS1');if(_s1r)_s1r.style.removeProperty('display');var _s2r=document.getElementById('gS2');if(_s2r)_s2r.style.removeProperty('display');}catch(e){}
+ if(!window.__bzAcctOnb&&window.__bzAcctReadStarted&&(window.__bzAuthUser||cUser)){
+   /* v946: hold the loading page only while a read is genuinely in flight, and never without a deadline. */
+   var _t0=window.__bzGateHoldT||(window.__bzGateHoldT=Date.now());
+   if(Date.now()-_t0>15000){try{window.__bzReadFail&&window.__bzReadFail();}catch(e){}return;}
+   try{var _lw=document.getElementById('gLoad');if(_lw)_lw.style.display='block';var _s1w=document.getElementById('gS1');if(_s1w)_s1w.style.display='none';var _s2w=document.getElementById('gS2');if(_s2w)_s2w.style.display='none';var _gw=document.getElementById('gate');if(_gw)_gw.style.setProperty('display','flex','important');}catch(e){}
+   return;}
+ if(window.__bzAcctOnb)window.__bzGateHoldT=0;
  if(window.__bzAcctNoHandle&&!window.__bzAcctOnbDone){gateOff=false;window.__gHideT=0;}
  if(gateOff||window.__gHideT)return;obRestart();var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
 var ret=false;try{ret=localStorage.getItem('femo-cloud')==='1'&&!gForce&&!gTouched;}catch(e){}var ld=document.getElementById('gLoad');/* v772: a member who has already finished onboarding must never be shown the loading screen; the office comes up and the gate stays out of the way. Only applies once the account is actually signed in, so a signed-out visitor is unaffected. */try{var _fin=!!localStorage.getItem('femo-handle-v1');/* v773: the claimed flag lives on the phone and is missing on his, so requiring it put the splash back on every paint. A handle on a signed-in member is enough. */if(_fin&&!gForce){/* v779: the decision is the cached handle, not a document read and not the auth callback. A phone that has a handle cached goes straight to the office, so the splash and the step frames never appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here. */ld.style.display='none';var _g1=document.getElementById('gate');if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_g1&&!(window.__bzNativeBoot&&window.__bzNativeBoot()))_g1.style.display='none';}window.__bzGateBack=true;clearTimeout(gLT);if(authRes)return;/* auth not known yet: keep the office up, then re-check so a signed-out phone still gets the sign-in form */gLT=setTimeout(gateState,700);return;}}catch(e){}
