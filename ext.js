@@ -6572,7 +6572,7 @@ requestAnimationFrame(tick);
  function chk8(){try{var u=uid8();if(!u)return;var h='';try{h=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e){h='';}
   var hu='';try{hu=String(localStorage.getItem('femo-handle-uid-v1')||'');}catch(e){}
   var dn='';try{dn=String(localStorage.getItem('bz-onboard-done')||'');}catch(e){}
-  if(h&&!hu){if(dn===u){try{localStorage.setItem('femo-handle-uid-v1',u);}catch(e){}}else drop8();}
+  if(h&&!hu){try{localStorage.setItem('femo-handle-uid-v1',u);localStorage.setItem('bz-onboard-done',u);if(!localStorage.getItem('femo-handle-st-v1'))localStorage.setItem('femo-handle-st-v1','"claimed"');}catch(e){}}
   else if(h&&hu&&hu!==u){drop8();}
  }catch(e){}}
  window.__bzHandleScope=chk8;chk8();var n8=0;var t8=setInterval(function(){n8++;chk8();if(n8>=40)clearInterval(t8);},1000);
@@ -6819,4 +6819,77 @@ requestAnimationFrame(tick);
  once();var n=0,iv=setInterval(function(){n++;once();if(n>6000)clearInterval(iv);},200);
  document.addEventListener('click',function(){setTimeout(once,60);},true);
  window.__bzFix17=once;
+}catch(e){}})();
+
+/* bz-fix18: step 3 keeps its message, the key stays on step 4, and a handle with no account stamp is
+   migrated to the signed-in account instead of being dropped. */
+(function(){try{
+ function g(i){return document.getElementById(i);}
+ function L(k){try{return String(localStorage.getItem(k)||'').replace(/^"|"$/g,'');}catch(e){return '';}}
+ function S(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+ function css(){
+  try{if(g('bzFix18Css'))return;var st=document.createElement('style');st.id='bzFix18Css';
+   st.textContent='#bzKeyBox{display:block!important}body.bzMsg #gKF,body.bzMsg #gKey{display:none!important}';
+   document.head.appendChild(st);}catch(e){}
+ }
+ var saved=null;
+ function keep(){
+  try{
+   var u=L('bzu-uid');
+   var h=L('femo-handle-v1'),hu=L('femo-handle-uid-v1');
+   if(h&&!hu&&!saved)saved=h;
+   if(!u)return;
+   if(h&&!hu){
+    S('femo-handle-uid-v1',u);
+    if(!L('femo-handle-st-v1'))S('femo-handle-st-v1','"claimed"');
+    if(!L('bz-onboard-done'))S('bz-onboard-done',u);
+    return;
+   }
+   if(!h&&saved){
+    S('femo-handle-v1',JSON.stringify(saved));
+    S('femo-handle-st-v1','"claimed"');
+    S('femo-handle-uid-v1',u);
+    S('bz-onboard-done',u);
+   }
+  }catch(e){}
+ }
+ function step(){
+  try{
+   var w=g('bzMsgWrap');
+   var onMsg=!!(w&&getComputedStyle(w).display!=='none'&&w.getBoundingClientRect().height>0);
+   if(onMsg&&!document.body.classList.contains('bzMsg'))document.body.classList.add('bzMsg');
+   else if(!onMsg&&document.body.classList.contains('bzMsg'))document.body.classList.remove('bzMsg');
+  }catch(e){}
+ }
+ function tick(){css();keep();step();}
+ tick();var n=0,iv=setInterval(function(){n++;tick();if(n>9000)clearInterval(iv);},100);
+ document.addEventListener('click',function(){setTimeout(tick,60);},true);
+ window.__bzFix18=tick;
+}catch(e){}})();
+
+/* bz-fix19: the boot splash is torn out of the document once the app is ready, and again when the page
+   is backgrounded, so no stale logo layer can sit over anything. */
+(function(){try{
+ function g(i){return document.getElementById(i);}
+ function stubOf(el){
+  var s=document.createElement('div');
+  s.id='gate'; s.setAttribute('data-bz-stub','1');
+  s.style.cssText='display:none';
+  return s;
+ }
+ function teardown(){
+  try{
+   var el=g('gate');
+   if(!el||el.getAttribute('data-bz-stub')==='1')return;
+   var cs=getComputedStyle(el);
+   var hidden=(cs.display==='none'||cs.visibility==='hidden')&&el.getBoundingClientRect().height===0;
+   if(!hidden)return;
+   el.parentNode.replaceChild(stubOf(el),el);
+  }catch(e){}
+ }
+ function onHide(){try{teardown();}catch(e){}}
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')onHide();},true);
+ window.addEventListener('pagehide',onHide,true);
+ teardown();var n=0,iv=setInterval(function(){n++;teardown();if(n>9000)clearInterval(iv);},200);
+ window.__bzFix19=teardown;
 }catch(e){}})();
