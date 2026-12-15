@@ -1,17 +1,12 @@
 <!doctype html>
 <html lang="en" dir="ltr">
-<head>
-<script>/* v947 CANARY: one watchdog for the whole boot. If the loading page is still what the member is
- looking at twelve seconds after the page starts, nothing has decided, so the gate takes the read-failure
- destination instead of holding forever. */
+<head><script>/* v947: one deadline for the whole boot. If the loading page is still what the member is looking at
+ fifteen seconds after the page starts, nothing has decided, so the gate takes the read-failure destination
+ instead of holding for ever. A loading page with no end is worse than any answer it is waiting for. */
 try{setTimeout(function(){try{
  var l=document.getElementById('gLoad');
- var vis=function(id){var e=document.getElementById(id);return !!(e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0);};
- var loadVis=!!(l&&getComputedStyle(l).display!=='none');
- var officeVis=vis('dash'), onbVis=vis('gS1')||vis('gS2');
- window.__bzWatch={load:loadVis,office:officeVis,onb:onbVis};
- if(loadVis){if(window.__bzReadFail)window.__bzReadFail();}
-}catch(e){}},12000);}catch(e){}</script><script>try{document.documentElement.setAttribute("data-maint-pending","1")}catch(e){}</script>
+ if(l&&getComputedStyle(l).display!=='none'&&l.getBoundingClientRect().height>0){if(window.__bzReadFail)window.__bzReadFail();}
+}catch(e){}},15000);}catch(e){}</script><script>try{document.documentElement.setAttribute("data-maint-pending","1")}catch(e){}</script>
 <script id="bzDelFix">/* bz-delfix v9: delete that can finish and can be reached. (1) Always ask for the password and sign in again before the wipe. (2) If the wipe does not settle, look at what actually happened instead of trusting the timer. (3) A member who never finished signup has no Settings screen, so a Delete this account link sits on the signup gate, confirmed against the account email. */
 (function(){try{
 if(window.__bzDelFixDone)return;
@@ -2391,8 +2386,7 @@ FB.F.getDoc(ref).then(function(snap){
 try{if(snap.exists()&&snap.data().updated)localStorage.setItem('femo-rev-seen',String(snap.data().updated));}catch(e){}
 if(snap.exists()&&snap.data().data){var dd=snap.data().data,lg=snap.data().gen!==2,ch=false,chh='';try{chh=String(JSON.parse(dd['femo-handle-v1']||'""')||'').toLowerCase();}catch(e){}
 return (lg||!chh?Promise.resolve(false):window.__bzHOwn(cUser,chh)).then(function(okh){if(okh!==true)lg=true;ch=cloudApply(dd,lg);if(chh&&okh===false){try{FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).catch(function(){});window.__bzScrub(cUser);}catch(e){}}cBusy=false;acPaint();try{cloudPush();}catch(e){}
-/* v903: the account copy is applied in place, no page reload. */if(ch){var _ap=0;try{if(window.__bzOfficeReload){window.__bzOfficeReload();_ap++;}if(window.__bzProfileReload){window.__bzProfileReload();_ap++;}if(window.__bzSetBossFig){window.__bzSetBossFig(localStorage.getItem('femo-bossfig')==='girl'?'girl':'boy');_ap++;}try{if(window.__bzDash)window.__bzDash();}catch(e2){}}catch(e){_ap=-99;}/* v947: a partial in-place apply draws what is available and never reloads. A reload here bounced a member
-   who had just signed in straight back to the front door 1.2s after a good tap. */}
+/* v903: the account copy is applied in place, no page reload. */if(ch){if(!window.__bzOnbFin){if(!sessionStorage.getItem("femo-cloud-reload")){sessionStorage.setItem("femo-cloud-reload","1");setTimeout(function(){window.__bzReload("cloud");},1200);return;}}var _ap=0;try{if(window.__bzOfficeReload){window.__bzOfficeReload();_ap++;}if(window.__bzProfileReload){window.__bzProfileReload();_ap++;}if(window.__bzSetBossFig){window.__bzSetBossFig(localStorage.getItem('femo-bossfig')==='girl'?'girl':'boy');_ap++;}try{if(window.__bzDash)window.__bzDash();}catch(e2){}}catch(e){_ap=-99;}if(_ap<3&&!sessionStorage.getItem('femo-cloud-reload')){sessionStorage.setItem('femo-cloud-reload','1');setTimeout(function(){window.__bzReload('cloud');},1200);return;}}
 /* v752: the guard is not removed inside the same session, so a sync that keeps finding a difference cannot reload twice. */if(snap.data().gen!==2){try{cloudPush();}catch(e){}}});}
 else{return FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2},{merge:true}).then(function(){cBusy=false;acPaint();});}
 }).catch(function(e){cBusy=false;acSet('Could not sync: '+dEsc(e&&e.code||e&&e.message||'error')+'. Your changes stay on this phone.',true);});}
@@ -2405,7 +2399,7 @@ function pre(){try{if(cUser)return;acSet('Opening Google...');var l=document.get
 ['pointerdown','touchstart','mousedown'].forEach(function(ev){if(gb)gb.addEventListener(ev,pre,{passive:true});if(ab)ab.addEventListener(ev,pre,{passive:true});});})();}catch(e){}
 document.getElementById('acBtn').onclick=function(){var b=document.getElementById('acBtn');
 if(cUser){try{localStorage.setItem('femo-reconn','1');localStorage.removeItem('femo-entered');}catch(e){}b.disabled=true;var _so=function(){try{if(window.__gHideT){clearTimeout(window.__gHideT);window.__gHideT=null;}}catch(e){}try{localStorage.setItem('femo-cloud','0');}catch(e){}acPaint();var _n=0;(function _wg(){if(cUser&&_n++<40){setTimeout(_wg,250);return;}gateOff=false;gForce=false;gP=0;gTouched=false;apiTok=window.__bzTok=null;apiNew=null;try{window.__bzRestartDone=0;}catch(e){}document.getElementById('gate').style.setProperty('display','flex','important');gateState();})();};/* v910: only the throwaway test account is wiped on sign-out. A real member keeps his office,
-   his settings and his language when he signs out. */FB.A.signOut(FB.auth).then(function(){_so();}).catch(_so);return;}
+   his settings and his language when he signs out. */var _bzTestAcct=/^ahmedfemo\.coursera@gmail\.com$/i.test(String((cUser&&cUser.email)||""));FB.A.signOut(FB.auth).then(function(){if(_bzTestAcct){bzHardResetAll();}else{_so();}}).catch(_so);return;}
 if(!FB){b.disabled=true;acSet('Loading sign-in...');fbLoad().then(function(){acPaint();acSet('Ready. Tap Sign in / Sign up with Google again.');}).catch(function(){acPaint();acSet('Could not load sign-in. Check your connection and try again.',true);});return;}
 b.disabled=true;acSet('Opening Google...');
 var pr=new FB.A.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
@@ -2873,12 +2867,9 @@ function gateState(){if((window.__bzAuthUser||cUser)&&window.__bzAcctNoHandle===
     leave the gate empty after the answer. */
  try{var _s1r=document.getElementById('gS1');if(_s1r)_s1r.style.removeProperty('display');var _s2r=document.getElementById('gS2');if(_s2r)_s2r.style.removeProperty('display');}catch(e){}
  if(!window.__bzAcctOnb&&window.__bzAcctReadStarted&&(window.__bzAuthUser||cUser)){
-   /* v946 CANARY: hold the loading page only while a read is genuinely in flight, never without a deadline,
-      and record what the gate was waiting on at the moment it decides. */
+   /* v946: hold the loading page only while a read is genuinely in flight, and never without a deadline. */
    var _t0=window.__bzGateHoldT||(window.__bzGateHoldT=Date.now());
-   var _w=Date.now()-_t0;
-
-   if(_w>12000){try{window.__bzReadFail&&window.__bzReadFail();}catch(e){}return;}
+   if(Date.now()-_t0>15000){try{window.__bzReadFail&&window.__bzReadFail();}catch(e){}return;}
    try{var _lw=document.getElementById('gLoad');if(_lw)_lw.style.display='block';var _s1w=document.getElementById('gS1');if(_s1w)_s1w.style.display='none';var _s2w=document.getElementById('gS2');if(_s2w)_s2w.style.display='none';var _gw=document.getElementById('gate');if(_gw)_gw.style.setProperty('display','flex','important');}catch(e){}
    return;}
  if(window.__bzAcctOnb)window.__bzGateHoldT=0;
@@ -2899,8 +2890,6 @@ if(obDone()&&!gForce){if(!window.__gHideT){try{if(apiTok&&cUser&&!apiNew)localSt
 if(apiTok&&!apiNew)apiNew=apiTok;
 /* v774: if the keys check failed (server unreachable or over quota) a signed-in member goes straight to the office with a plain notice. Showing the step screens to a member who has already finished onboarding is what made sign-in look like a return to registration. */
 if(cUser&&apiChecked&&apiErr){
-  /* v948: keep the exact reason on the device so a bounce is diagnosable instead of invisible */
-  try{localStorage.setItem('bz-api-err',String(apiErr));localStorage.setItem('bz-api-err-at',String(Date.now()));}catch(e9){}
   /* v939: a read failure is not an empty account. End on the sign-in screen with the reason,
      never in a half-loaded office and never in onboarding. */
   try{ld.style.display='none';}catch(e0){}
@@ -2963,22 +2952,13 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
    try{window.__bzBuild=cur;}catch(e){}
    function bzShowBuild(){var e=document.getElementById('bldno');if(e)e.textContent='Build '+cur;}
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bzShowBuild);else bzShowBuild();
-   /* v949: the build check never navigates while a sign-in or an onboarding step is in flight, keeps the
-      query string it found, and runs once per page load, late, with a cheap revalidation instead of a
-      no-store download of the whole document. A deploy used to bounce a member mid-tap back to the front door. */
-   function busy(){try{return !!(window.__bzFlowBusy||document.body.classList.contains('bz5on')||(document.getElementById('bzS2')&&document.getElementById('bzS2').offsetHeight>0)||(document.getElementById('gate')&&getComputedStyle(document.getElementById('gate')).display!=='none'&&document.getElementById('bzS2')===null));}catch(e){return true;}}
-   function apply(){try{if(window.__bzVerDone)return;window.__bzVerDone=1;if(busy()){window.__bzVerPending=1;return;}
-    fetch('index.html?ts='+Date.now(),{cache:'no-cache'}).then(function(r){return r.text();}).then(function(t){
-     var x=/var cur='(\d+)'/.exec(t);if(!x)return;
-     var want=x[1];if(want===cur)return;
-     if(busy()){window.__bzVerPending=want;return;}
-     var k='bzv-'+want;
-     try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}
-     var q=String(location.search||'').replace(/([?&])(v|t)=[^&]*/g,'').replace(/^&/,'').replace(/\?$/,'');
-     var sep=q?((q.charAt(0)==='?')?'&':'?'):'?';
-     location.replace(location.pathname+q+sep+'v='+want+'&t='+Date.now());
-    }).catch(function(){});}catch(e){}}
-   setTimeout(apply,5000);
+   fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+    var x=/var cur='(\d+)'/.exec(t);if(!x)return;
+    var want=x[1];if(want===cur)return;
+    var k='bzv-'+want;
+    try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}
+    location.replace(location.pathname+'?v='+want+'&t='+Date.now());
+   }).catch(function(){});
   }catch(e){}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
@@ -3409,16 +3389,5 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=9"></script>
-<script src="bz-five.js?v=27"></script><script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
-window.__bzOpenApp=function(){
- try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
- try{if(window.__bzHome)window.__bzHome();}catch(e){}
- try{var d=document.getElementById('dash');if(d){d.classList.remove('bzWait');d.style.setProperty('display','flex');d.style.setProperty('visibility','visible','important');}}catch(e){}
- try{var xb=document.getElementById('xbar');if(xb)xb.style.setProperty('visibility','visible','important');}catch(e){}
- try{var t=document.getElementById('top');if(t&&getComputedStyle(t).display==='none')t.style.setProperty('display','block');}catch(e){}
- try{if(window.__bz&&window.__bz.show)window.__bz.show();}catch(e){}
- try{if(typeof dashRender==='function')dashRender();}catch(e){}
-};
-</script></body>
+</body>
 </html>
