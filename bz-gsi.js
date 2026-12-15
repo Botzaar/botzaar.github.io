@@ -4,7 +4,7 @@
    Google's own button is the button. Nothing is drawn over it and nothing hides it. */
 (function () {
   'use strict';
-  var VER = 'g4';
+  var VER = 'g5';
   var CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
   function log(kind, msg) { try { if (window.bzLog) window.bzLog(kind, msg); } catch (e) {} }
   log('gsi', 'script ' + VER + ' loaded');
@@ -91,7 +91,7 @@
     try {
       window.google.accounts.id.initialize({
         client_id: CLIENT, callback: onCredential, ux_mode: 'popup',
-        auto_select: false, locale: 'en', use_fedcm_for_button: false
+        auto_select: false, locale: 'en', use_fedcm_for_button: false, itp_support: false
       });
       ready = true;
       try { window.google.accounts.id.disableAutoSelect(); } catch (e2) {}
