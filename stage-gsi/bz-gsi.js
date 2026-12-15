@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   if (!/[?&]gsi=1\b/.test(location.search)) return;
-  var VER = 'v9';
+  var VER = 'v10';
   var CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
   function log(kind, msg) { try { if (window.bzLog) window.bzLog(kind, msg); } catch (e) {} }
   log('gsi', 'script ' + VER + ' loaded');
@@ -43,7 +43,7 @@
         var cred = X.A.GoogleAuthProvider.credential(resp.credential);
         return X.A.signInWithCredential(X.auth, cred);
       }).then(function (r) {
-        log('gsi', 'firebase signed in ' + (r && r.user ? (r.user.email || '') : ''));
+        log('gsi', 'firebase signed in ' + (r && r.user ? (r.user.email || '') : '') + ' uid=' + (r && r.user ? (r.user.uid || '') : ''));
         try { window.__bzSignup.decide(r.user); } catch (e) {}
       }).catch(function (e) {
         log('gsi', 'signInWithCredential failed: ' + ((e && e.code) || '') + ' ' + String((e && e.message) || '').slice(0, 160));
