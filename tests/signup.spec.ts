@@ -185,7 +185,7 @@ test('A: a fresh member signs up through all five steps at 414x736', async ({ pa
   await next3.click();
   const keybox = await pick(page, ['#bz4box', '#bzKeyBox', '#gKF'], 'step 4 key box');
   await expect(keybox, 'step 4 shows a real key within 20 seconds').toContainText(/[A-Za-z0-9_-]{20,}/, { timeout: 20000 });
-  const copy = await usable(page, await pick(page, ['#bz4copy', '#gCopy'], 'step 4 Copy API key'), 'step 4 Copy API key');
+  const copy = await usable(page, await pick(page, ['#bz4copy', '#gCopyK', '#gCopy'], 'step 4 Copy API key'), 'step 4 Copy API key');
   await expect(copy, 'step 4 Copy API key is enabled').toBeEnabled();
   const next4 = await usable(page, await pick(page, ['#bz4next', '#bzKeyNext'], 'step 4 Next'), 'step 4 Next');
   await expect(next4, 'step 4 Next is enabled').toBeEnabled();
