@@ -251,7 +251,20 @@ html[data-bznative="1"] #gate #gSp{flex:0 0 calc(38.2vh - 89px)!important}
   }
   window.addEventListener("error",function(e){try{if(!e)return;var m=e.message;if(!m){var t=e.target;if(t&&(t.src||t.href)){m="resource failed: "+String(t.src||t.href);}else if(t&&t.tagName){m="resource failed: "+String(t.tagName).toLowerCase();}else{m="error";}}send("error",m,(e.error&&e.error.stack)||((e.filename||"")+":"+(e.lineno||0)));}catch(x){}},true);
   window.addEventListener("unhandledrejection",function(e){try{var r=e&&e.reason;send("rejection",(r&&r.message)||String(r||"rejection"),(r&&r.stack)||"");}catch(x){}});
-}catch(e){}})();</script>
+}catch(e){}})();</script><script id="bzLog">/* v1: report a failure that was caught in code to the same sink as uncaught ones */
+window.bzLog=function(kind,message,extra){try{
+  if((window.__bzLogN=(window.__bzLogN||0)+1)>20)return;
+  var stamp=function(){try{var s=document.getElementById('bzStampS');var t=s&&(s.textContent||'').trim();return t&&t.length<=16?t:'unknown';}catch(e){return 'unknown';}};
+  var step=function(){try{var el=document.querySelector('.sec.on,.page.on,[data-bz-step]');return el?(el.id||el.getAttribute('data-bz-step')||''):'';}catch(e){return '';}};
+  var p={kind:String(kind||'caught').slice(0,40),build:stamp(),
+    page:(location.pathname+location.hash).slice(0,120),step:step(),
+    message:String(message==null?'':message).slice(0,500),
+    stack:String((extra&&extra.stack)||'').slice(0,3000),origin:location.origin};
+  var body=JSON.stringify(p),U='https://botzaar-errors.femotest1.workers.dev/log';
+  if(navigator.sendBeacon){navigator.sendBeacon(U,new Blob([body],{type:'text/plain'}));return;}
+  fetch(U,{method:'POST',headers:{'Content-Type':'text/plain'},body:body,keepalive:true}).catch(function(){});
+}catch(e){}};
+</script>
 <script>(function(){try{var h=localStorage.getItem('femo-handle-v1');if(h&&h.length>2&&h!=='null'){document.documentElement.setAttribute('data-bzm','1');if(!/[?&](?:pv|u|handle|preview)=/.test(location.search)&&!location.hash)document.documentElement.setAttribute('data-bznative','1');}}catch(e){}})();</script>
 <script>/* v823: coming back to the app is not a cold start. If this tab has already been inside the office,
    the return paints the office from its local copy instead of showing the loader again. */
@@ -2338,8 +2351,8 @@ var P={};for(var k in F){P[k]=F[k];}
   return fn.apply(F,args);};})();
 (function(){var fn=F.getCountFromServer;if(typeof fn!=='function')return;
  P.getCountFromServer=function(){try{C.count=(C.count||0)+1;if(C.calls.length<300)C.calls.push('count '+pathOf(arguments[0]));}catch(e){}return fn.apply(F,arguments);};})();
-window.__bzReads=C;FB.F=P;})();}catch(e){try{window.__bzReadsErr=String(e&&e.message||e);}catch(x){}}function _rr(){try{m[1].getRedirectResult(_au).then(function(r){/* the return from Google: say on the loading line what actually came back, so a screenshot of his phone tells us the cause instead of another guess */try{var _st=window.__bzSignup&&window.__bzSignup.status;if(_st)_st(r&&r.user?('Google returned a session for '+((r.user.email)||'a user')):'Google returned no session');}catch(x0){}},function(e){var c=(e&&e.code)||'';try{var _st2=window.__bzSignup&&window.__bzSignup.status;if(_st2)_st2('Google sign-in failed: '+(c||'no code')+' '+String((e&&e.message)||'').slice(0,70));}catch(x1){}try{acSet('Google sign-in did not complete'+(c?' ('+c+')':'')+'. Tap Sign in again, or use email and password.',true);}catch(x){}});}catch(e){}}
-try{/* never fall back to memory silently: local (IndexedDB), then session (this tab survives a reload), then memory last. iOS Safari in private browsing, or with storage blocked, fails the local rung and used to lose the session on every reload. */var _M=m[1],_A=_au,_cont=function(){try{_rr();}catch(e){}};var _mem=function(){window.__bzPersist='memory';_cont();};var _sess=function(){try{_M.setPersistence(_A,_M.browserSessionPersistence).then(function(){window.__bzPersist='session';_cont();},_mem);}catch(e){_mem();}};try{_M.setPersistence(_A,_M.browserLocalPersistence).then(function(){window.__bzPersist='local';_cont();},_sess);}catch(e){_sess();}}catch(e){window.__bzPersist='memory';_rr();}
+window.__bzReads=C;FB.F=P;})();}catch(e){try{window.__bzReadsErr=String(e&&e.message||e);}catch(x){}}function _rr(){try{m[1].getRedirectResult(_au).then(function(r){try{bzLog('redirect-return',r&&r.user?('user '+((r.user.email||'').slice(0,40))):'no-session-returned');}catch(x){}/* the return from Google: say on the loading line what actually came back, so a screenshot of his phone tells us the cause instead of another guess */try{var _st=window.__bzSignup&&window.__bzSignup.status;if(_st)_st(r&&r.user?('Google returned a session for '+((r.user.email)||'a user')):'Google returned no session');}catch(x0){}},function(e){var c=(e&&e.code)||'';try{bzLog('auth-redirect',(c||'no-code')+' | '+String((e&&e.message)||'').slice(0,200));}catch(x){}try{var _st2=window.__bzSignup&&window.__bzSignup.status;if(_st2)_st2('Google sign-in failed: '+(c||'no code')+' '+String((e&&e.message)||'').slice(0,70));}catch(x1){}try{acSet('Google sign-in did not complete'+(c?' ('+c+')':'')+'. Tap Sign in again, or use email and password.',true);}catch(x){}});}catch(e){}}
+try{/* never fall back to memory silently: local (IndexedDB), then session (this tab survives a reload), then memory last. iOS Safari in private browsing, or with storage blocked, fails the local rung and used to lose the session on every reload. */var _M=m[1],_A=_au,_cont=function(){try{_rr();}catch(e){}};var _mem=function(){window.__bzPersist='memory';try{bzLog('persist','rung=memory');}catch(x){}_cont();};var _sess=function(){try{bzLog('persist','rung=local-failed');}catch(x){}try{_M.setPersistence(_A,_M.browserSessionPersistence).then(function(){window.__bzPersist='session';try{bzLog('persist','rung=session');}catch(x){}_cont();},_mem);}catch(e){_mem();}};try{_M.setPersistence(_A,_M.browserLocalPersistence).then(function(){window.__bzPersist='local';try{bzLog('persist','rung=local');}catch(x){}_cont();},_sess);}catch(e){_sess();}}catch(e){window.__bzPersist='memory';_rr();}
 var KEEPK=/^femo-(lang-v1|pi-v1|consent|cloud|reconn|entered|dbg|owner-uid|empn-v1|empo-v1|empts-v1|bak-.*)$/;
 function idKeys(){var a=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('femo-')===0&&!KEEPK.test(k))a.push(k);}return a;}
 function stashTo(tag){/* v725: no snapshot backups. A femo-bak-<tag> copy of another member's identity is exactly
@@ -3416,7 +3429,7 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=23"></script>
+<script src="bz-signup.js?v=24"></script>
 <script src="bz-five.js?v=27"></script><script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}

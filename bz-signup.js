@@ -398,7 +398,8 @@
     if (uid && uid === decidingFor) { note('decide skipped, same uid already in flight'); return; }
     decidingFor = uid;
     if (!uid) { decided = true; if (manual) { manual = false; showSignIn(REASON); } else { showSignIn(''); } return; }
-    status('Checking your sign-in…');
+    status('Sign-in store: ' + (window.__bzPersist || 'not set yet') + ' · checking your sign-in…');
+    try { if (window.bzLog) window.bzLog('boot', 'persist=' + (window.__bzPersist || '?') + ' hash=' + (location.hash ? 'y' : 'n') + ' q=' + (location.search ? 'y' : 'n')); } catch (e) {}
     showLoad('Opening your office…');
     var settled = false;
     var deadline = setTimeout(function () {
@@ -827,7 +828,7 @@
     });
   }
 
-  window.__bzSignup = { decide: function (u) { decided = false; decide(u); }, screen: function () { return screen; }, state: function () { return { screen: screen, decided: decided, uid: uid, step: step, log: LOG.slice() }; }, deadline: DEADLINE };
+  window.__bzSignup = { status: status, decide: function (u) { decided = false; decide(u); }, screen: function () { return screen; }, state: function () { return { screen: screen, decided: decided, uid: uid, step: step, log: LOG.slice() }; }, deadline: DEADLINE };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
