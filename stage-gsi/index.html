@@ -3403,10 +3403,16 @@ XX='مقفول';
     var m=document.getElementById("bzBootMsg");
     if(m){m.style.setProperty("display","block","important");m.textContent="We could not open your account. Sign in again.";}
   }catch(e){}}
-  function check(){try{if(done()){hideCap();return;}if(window.__bzBootTimedOut)return;paintSignIn();}catch(e){}}
+  /* ONE DECISION MAKER. bz-signup owns whether the office opens; this guard may never contradict it.
+     While the module is loaded and has not decided, this waits, and it paints only when there is no
+     module at all or the module itself has been silent for twenty seconds. A second painter that can
+     paint a different answer is the bug class this removes. */
+  var t0 = Date.now();
+  function deciding(){try{var st=(window.__bzSignup&&window.__bzSignup.state)?window.__bzSignup.state():null;return !!(st&&!st.decided);}catch(e){return false;}}
+  function check(){try{if(done()){hideCap();return;}if(window.__bzBootTimedOut)return;if(deciding()&&(Date.now()-t0)<20000)return;paintSignIn();}catch(e){}}
   window.__bzBootGuard=check;try{var _cap=document.getElementById("bzBootMsg");if(_cap&&window.MutationObserver){new MutationObserver(function(){try{if(done())hideCap();}catch(e){}}).observe(_cap,{attributes:true,attributeFilter:["style"],childList:true,characterData:true,subtree:true});}}catch(e){}
   setTimeout(check,8000);
-  var n=0,t=setInterval(function(){n++;try{if(done()){hideCap();clearInterval(t);}}catch(e){}if(n>40)clearInterval(t);},1000);
+  var n=0,t=setInterval(function(){n++;try{if(done()){hideCap();clearInterval(t);return;}check();}catch(e){}if(n>40)clearInterval(t);},1000);
 }catch(e){}})();</script>
 <script id="bzMile">/* v940: boot milestones, a stall watchdog and a longtask observer. A hang is not an error, so nothing in the error capture can name it. These rows make a freeze legible: the last milestone before it, a "stalled at" row when the next one never comes, and a longtask row proving the thread was blocked. No personal data, same masking rules as the capture. */
 (function(){try{
@@ -3441,5 +3447,5 @@ window.__bzOpenApp=function(){
  try{if(window.__bz&&window.__bz.show)window.__bz.show();}catch(e){}
  try{if(typeof dashRender==='function')dashRender();}catch(e){}
 };
-</script><div style="position:fixed;left:8px;bottom:8px;z-index:2147483600;font:11px ui-monospace,monospace;color:#5fd0c4;background:#000a;border:1px solid #5fd0c455;padding:3px 6px;border-radius:4px">STAGING GIS v10</div></body>
+</script><div style="position:fixed;left:8px;bottom:8px;z-index:2147483600;font:11px ui-monospace,monospace;color:#5fd0c4;background:#000a;border:1px solid #5fd0c455;padding:3px 6px;border-radius:4px">STAGING GIS v11</div></body>
 </html>
