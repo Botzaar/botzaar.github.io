@@ -1,0 +1,33 @@
+name: patch-del10
+# Staging only: the confirm button reads the password and email fields by id at click time.
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  w:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch delfix
+        run: |
+          python3 - <<'PID'
+          import hashlib, sys
+          p = 'staging/delfix.js'
+          s = open(p, encoding='utf-8').read()
+          if 'bz-delfix v8' in s:
+              print('already'); sys.exit(0)
+          old = "g.onclick=function(){var v=(p.value||'');var em=(el('bzReE')&&el('bzReE').value||'').trim();"
+          new = "g.onclick=function(){var pi=document.getElementById('bzReP'),ei=document.getElementById('bzReE');var v=(pi?pi.value:'');var em=(ei?ei.value:'').trim();"
+          if s.count(old) != 1: sys.exit('anchor %d' % s.count(old))
+          s = s.replace(old, new, 1)
+          s = s.replace('/* bz-delfix v7:', '/* bz-delfix v8:', 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          print('patched', len(s), hashlib.sha1(open(p,'rb').read()).hexdigest()[:10])
+          PID
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add staging/delfix.js
+          git diff --cached --quiet || git commit -m "staging: delfix v8 (confirm reads fields at click time)"
+          git push
