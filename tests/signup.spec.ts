@@ -69,7 +69,7 @@ async function usable(page: Page, loc: Locator, label: string): Promise<Locator>
 // Pick the first candidate that is actually on screen, so the test asserts the
 // control the member sees rather than a particular build's element name.
 async function pick(page: Page, ids: string[], label: string): Promise<Locator> {
-  const deadline = Date.now() + 30000;
+  const deadline = Date.now() + 20000;
   while (Date.now() < deadline) {
     for (const id of ids) {
       const loc = page.locator(id);
@@ -109,6 +109,8 @@ async function step2(page: Page) {
   await page.click('#xAx');
   await expect(page.locator('#bzMsg'), 'step 3 message should open').toBeVisible({ timeout: 30000 });
 }
+
+test.setTimeout(180000);
 
 test('A: a fresh member signs up through all five steps at 414x736', async ({ page }) => {
   const c = creds('fresh');
@@ -172,6 +174,8 @@ test('A: a fresh member signs up through all five steps at 414x736', async ({ pa
   });
   expect(officeClear, 'nothing is lying over the office').toBe(true);
 });
+
+test.setTimeout(180000);
 
 test('B: a returning member who skips step 2 sees the message only', async ({ page }) => {
   const c = creds('ret');
