@@ -1,0 +1,24 @@
+name: playwright
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  signup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npx --yes playwright@1 install --with-deps chromium
+      - name: Signup smoke at 414x736 on staging
+        run: npx --yes playwright@1 test --reporter=line
+        env:
+          BZ_BASE: https://botzaar.github.io/staging/index.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
