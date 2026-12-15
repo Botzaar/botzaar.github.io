@@ -64,6 +64,22 @@ async function usable(page: Page, loc: Locator, label: string): Promise<Locator>
   return loc;
 }
 
+
+// The onboarding screens have carried more than one set of ids across versions.
+// Pick the first candidate that is actually on screen, so the test asserts the
+// control the member sees rather than a particular build's element name.
+async function pick(page: Page, ids: string[], label: string): Promise<Locator> {
+  const deadline = Date.now() + 30000;
+  while (Date.now() < deadline) {
+    for (const id of ids) {
+      const loc = page.locator(id);
+      if ((await loc.count()) > 0 && (await loc.first().isVisible())) return loc.first();
+    }
+    await page.waitForTimeout(250);
+  }
+  throw new Error(`${label}: none of ${ids.join(' ')} became visible`);
+}
+
 async function breakPage(page: Page) {
   if (!BREAK) return;
   await page.evaluate(() => {
@@ -113,32 +129,38 @@ test('A: a fresh member signs up through all five steps at 414x736', async ({ pa
   await step2(page);
 
   // Step 3: the message screen carries Copy and Next and nothing else from later steps.
-  await usable(page, page.locator('#bzMsg'), 'step 3 message');
-  await usable(page, page.locator('#bzMsgCopy'), 'step 3 Copy');
-  await usable(page, page.locator('#bzMsgNext'), 'step 3 Next');
+  const msg = await pick(page, ['#bz3box', '#bzMsg'], 'step 3 message');
+  await usable(page, msg, 'step 3 message');
+  const copy3 = await pick(page, ['#bz3copy', '#bzMsgCopy'], 'step 3 Copy');
+  await usable(page, copy3, 'step 3 Copy');
+  const next3 = await pick(page, ['#bz3next', '#bzMsgNext'], 'step 3 Next');
+  await usable(page, next3, 'step 3 Next');
   await expect(page.locator('#gCons'), 'step 3 must not show the consent box').toBeHidden();
   await expect(page.locator('#gKF'), 'step 3 must not show the key field').toBeHidden();
 
   // Step 4: a real key appears within 20 seconds and Copy is live.
-  await page.click('#bzMsgNext');
-  await expect(page.locator('#bzKeyBox'), 'step 4 key box').toBeVisible({ timeout: 20000 });
-  await expect(page.locator('#gKF'), 'step 4 shows a real key').toHaveText(/[A-Za-z0-9_.:-]{10,}/, { timeout: 20000 });
-  const copy = await usable(page, page.locator('#gCopy'), 'step 4 Copy API key');
+  await next3.click();
+  const keybox = await pick(page, ['#bz4box', '#bzKeyBox', '#gKF'], 'step 4 key box');
+  await expect(keybox, 'step 4 shows a real key within 20 seconds').toContainText(/[A-Za-z0-9_-]{20,}/, { timeout: 20000 });
+  const copy = await usable(page, await pick(page, ['#bz4copy', '#gCopy'], 'step 4 Copy API key'), 'step 4 Copy API key');
   await expect(copy, 'step 4 Copy API key is enabled').toBeEnabled();
-  const next4 = await usable(page, page.locator('#bzKeyNext'), 'step 4 Next');
+  const next4 = await usable(page, await pick(page, ['#bz4next', '#bzKeyNext'], 'step 4 Next'), 'step 4 Next');
   await expect(next4, 'step 4 Next is enabled').toBeEnabled();
-  await page.click('#bzKeyNext');
+  await next4.click();
 
   // Step 5: username plus an avatar tile, then Enter office.
-  await usable(page, page.locator('#xGi'), 'step 5 username field');
-  await page.fill('#xGi', handle);
-  await usable(page, page.locator('#xGnm'), 'step 5 name field');
-  await page.fill('#xGnm', 'PW Walk');
-  await usable(page, page.locator('#xFb'), 'step 5 avatar tile');
-  await page.click('#xFb');
-  const enter = await usable(page, page.locator('#xGb'), 'step 5 Enter office');
+  const uname = await pick(page, ['#bz5user', '#xGi'], 'step 5 username field');
+  await usable(page, uname, 'step 5 username field');
+  await uname.fill(handle);
+  const nm = await pick(page, ['#bz5name', '#xGnm'], 'step 5 name field');
+  await usable(page, nm, 'step 5 name field');
+  await nm.fill('PW Walk');
+  const av = await pick(page, ['#bz5av', '#xFb'], 'step 5 avatar tile');
+  await usable(page, av, 'step 5 avatar tile');
+  await av.click();
+  const enter = await usable(page, await pick(page, ['#bz5go', '#xGb'], 'step 5 Enter office'), 'step 5 Enter office');
   await expect(enter, 'step 5 Enter office is enabled once the form is complete').toBeEnabled();
-  await page.click('#xGb');
+  await enter.click();
 
   // The office opens with the handle showing and nothing lying over it.
   await expect(page.locator('#bzHost'), 'the office host').toBeVisible({ timeout: 45000 });
@@ -165,7 +187,7 @@ test('B: a returning member who skips step 2 sees the message only', async ({ pa
   // Come back to the app the way a returning member does: the server remembers the
   // consent and the key, so step 2 must not reappear under step 3.
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.locator('#bzMsg'), 'step 3 message after the return').toBeVisible({ timeout: 45000 });
+  await pick(page, ['#bz3box', '#bzMsg'], 'step 3 message after the return');
 
   await expect(page.locator('#gCons'), 'the consent box must be gone on the return').toBeHidden();
   await expect(page.locator('#gChk'), 'the consent tick must be gone on the return').toBeHidden();
@@ -173,9 +195,9 @@ test('B: a returning member who skips step 2 sees the message only', async ({ pa
   await expect(page.locator('#gKey'), 'the old key box must be gone on the return').toBeHidden();
   await expect(page.locator('#bzKeyBox'), 'step 4 key box must be gone on the return').toBeHidden();
 
-  await usable(page, page.locator('#bzMsg'), 'returning step 3 message');
-  const copy = await usable(page, page.locator('#bzMsgCopy'), 'returning step 3 Copy');
+  await usable(page, await pick(page, ['#bz3box', '#bzMsg'], 'returning step 3 message'), 'returning step 3 message');
+  const copy = await usable(page, await pick(page, ['#bz3copy', '#bzMsgCopy'], 'returning step 3 Copy'), 'returning step 3 Copy');
   await expect(copy, 'returning step 3 Copy is clickable').toBeEnabled();
-  const next = await usable(page, page.locator('#bzMsgNext'), 'returning step 3 Next');
+  const next = await usable(page, await pick(page, ['#bz3next', '#bzMsgNext'], 'returning step 3 Next'), 'returning step 3 Next');
   await expect(next, 'returning step 3 Next is clickable').toBeEnabled();
 });
