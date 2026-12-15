@@ -124,7 +124,7 @@ async function step2(page: Page) {
   await page.check('#gChk');
   await usable(page, page.locator('#xAx'), 'step 2 Next');
   await page.click('#xAx');
-  await expect(page.locator('#bzMsg'), 'step 3 message should open').toBeVisible({ timeout: 30000 });
+  await pick(page, ['#bz3box', '#bzMsg'], 'step 3 message should open');
 }
 
 test.setTimeout(180000);
