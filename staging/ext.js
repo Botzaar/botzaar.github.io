@@ -6782,3 +6782,20 @@ requestAnimationFrame(tick);
  document.addEventListener('click',function(){setTimeout(tick,60);},true);
  window.__bzFix15=tick;
 }catch(e){}})();
+
+/* bz-fix16: the key stays on step 4 - the message page does not show it. */
+(function(){try{
+ function g(i){return document.getElementById(i);}
+ function once(){
+  try{
+   var w=g('bzMsgWrap'),kb=g('bzKeyBox');
+   if(!w||!kb)return;
+   var onMsg=getComputedStyle(w).display!=='none';
+   var want=onMsg?'none':'';
+   if((kb.style.display||'')!==want)kb.style.display=want;
+  }catch(e){}
+ }
+ once();var n=0,iv=setInterval(function(){n++;once();if(n>6000)clearInterval(iv);},200);
+ document.addEventListener('click',function(){setTimeout(once,60);},true);
+ window.__bzFix16=once;
+}catch(e){}})();
