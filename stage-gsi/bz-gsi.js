@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   if (!/[?&]gsi=1\b/.test(location.search)) return;
-  var VER = 'v7';
+  var VER = 'v8';
   var CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
   function log(kind, msg) { try { if (window.bzLog) window.bzLog(kind, msg); } catch (e) {} }
   log('gsi', 'script ' + VER + ' loaded');
@@ -95,9 +95,9 @@
     var w = document.getElementById('bzGsiWrap');
     if (w && w.querySelector('iframe, div[role="button"], button')) { releaseHold('button on the card'); return; }
     /* only the real office releases the hold early: the app's own loading gate is not the office */
-    var body = document.body;
+    /* the office itself, not a body class: #dash is set to display:flex only when the office is painted */
     var dash = document.getElementById('dash');
-    var officeUp = !!(body && (body.classList.contains('bzOk') || (dash && getComputedStyle(dash).display !== 'none')));
+    var officeUp = !!(dash && getComputedStyle(dash).display === 'flex');
     if (officeUp) { releaseHold('office, not the card'); return; }
     if (Date.now() - t0 > 4000) { releaseHold('nothing to wait for after 4s'); }
   }, 150);
