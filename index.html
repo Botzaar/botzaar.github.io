@@ -3216,9 +3216,14 @@ XX='مقفول';
  window.__bzOnbStepNow=step;window.__bzOnbHold=hold;
  setInterval(function(){try{/* the new module owns the screen once it has decided: a complete account must never be repainted into a signup step, and a signed-out device goes to sign-in and nowhere else. Only while the module is handing an incomplete account to the gate may the gate paint. */var sc=window.__bzSignup&&window.__bzSignup.screen?window.__bzSignup.screen():'';if(sc==='done'||sc==='signin')return;/* and only after the module has actually handed an incomplete account to this gate: before that the decision is in flight and a step must never paint */if(!window.__bzGateHandoff)return;if(!arm())return;hold();}catch(e){}},250);
  ['hashchange','popstate','pageshow','visibilitychange'].forEach(function(ev){
-  try{window.addEventListener(ev,function(){try{hold();}catch(e){}},true);}catch(e){}
+  try{window.addEventListener(ev,function(){try{/* v1001: the module owns the screen once it has decided. Re-showing the gate on a hash change, a page show or a tab becoming visible is what painted the robot loader on plain tab switches and settings visits. Only a handed-off account may be held. */var sc=window.__bzSignup&&window.__bzSignup.screen?window.__bzSignup.screen():'';if(sc==='done'||sc==='signin')return;if(!window.__bzGateHandoff)return;hold();}catch(e){}},true);}catch(e){}
  });
  try{document.addEventListener('click',function(e){try{
+  /* v1002: a tab switch is not a load. Holding the gate on a [data-t] click is what painted the
+     robot loader every time he moved between Timeline, HQ and Profile. */
+  var _sc=window.__bzSignup&&window.__bzSignup.screen?window.__bzSignup.screen():'';
+  if(_sc==='done'||_sc==='signin')return;
+  if(!window.__bzGateHandoff)return;
   if((window.__bzOnbStep||0)>=7)return;
   var t=e.target;if(t&&t.closest&&t.closest('[data-t]'))hold();
  }catch(x){}},true);}catch(e){}
@@ -3411,7 +3416,7 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=17"></script>
+<script src="bz-signup.js?v=18"></script>
 <script src="bz-five.js?v=27"></script><script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
