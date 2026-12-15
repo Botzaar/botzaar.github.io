@@ -5478,10 +5478,20 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  var box=null,last=0,tmr=null;
  /* v945: the reason survives the reload that ends the session, so the sign-in page can show it. */
  function bzShowReason(){
-  var st=document.getElementById('gSt');
-  if(!st)return false;
-  st.textContent='We could not read your account just now. Sign in again to try once more.';
-  st.style.color='#ff8c8c';
+  var s1=document.getElementById('gS1');
+  if(!s1)return false;
+  var line=document.getElementById('bzRF');
+  if(!line){
+   line=document.createElement('div');
+   line.id='bzRF';
+   line.style.cssText='margin:12px 0 2px;font-size:12.5px;line-height:1.45;color:#ff8c8c;text-align:center';
+   line.textContent='We could not read your account just now. Sign in again to try once more.';
+  }
+  var t=null;
+  [].forEach.call(s1.children,function(c){if(!t&&c.id!=='bzRF'&&/Step 1 of 5/i.test(c.textContent||''))t=c;});
+  if(t&&t.parentNode){t.parentNode.insertBefore(line,t.nextSibling);}
+  else if(s1.firstChild){s1.insertBefore(line,s1.firstChild);}
+  else{s1.appendChild(line);}
   return true;
  }
  try{if(sessionStorage.getItem('bz-readfail')==='1'){
