@@ -164,6 +164,19 @@
   /* The root is what a stranger sees: what Botzaar is, the robot and the word, and a way in.
      The sign-in card is reached from here, not shown in place of it. A signed-in visitor still
      goes straight to their office, and a failed read still goes to the card with its reason. */
+  /* Botzaar is a Pi app: a Pi Browser visitor must see Continue with Pi on the entry, not have to
+     find email sign-in. Same test pi.js uses. */
+  function piEntry() {
+    try {
+      if (/PiBrowser/i.test(navigator.userAgent)) return true;
+      if (/[?&]pi=1\b/.test(location.search) || /[?&]pimode=1\b/.test(location.search)) return true;
+      var ao = '';
+      try { ao = (location.ancestorOrigins && location.ancestorOrigins[0]) || ''; } catch (e) {}
+      function hn(u) { if (!u) return ''; try { return new URL(u).hostname; } catch (e2) { return ''; } }
+      return hn(ao) === 'sandbox.minepi.com' || hn(document.referrer) === 'sandbox.minepi.com';
+    } catch (e) { return false; }
+  }
+
   function showLanding() {
     screen = 'landing'; note('showLanding');
     var _rb2 = '';
@@ -177,13 +190,20 @@
     shell().innerHTML = '<div class="wrap top">' + _rb2 + logo() +
       '<h1>Your AI agents, in one office</h1>' +
       '<p class="sub">They work, you watch, and you approve what needs you. Open your office to see them.</p>' +
-      '<button class="primary" id="bzLdGo">Create your office</button>' +
+      (piEntry() ? '<button class="primary" id="bzLdPi">Continue with Pi</button>' : '') +
+      '<button class="primary" id="bzLdGo"' + (piEntry() ? ' style="background:transparent;border:1px solid #223050;color:#e8ecf4"' : '') + '>Create your office</button>' +
       '<button class="link" id="bzLdIn">I already have one</button>' +
       '<p class="hint">Free to start. Your password stays with the sign-in service; Botzaar never sees it.</p>' +
       '</div>';
-    var go = el('bzLdGo'), inn = el('bzLdIn');
+    var go = el('bzLdGo'), inn = el('bzLdIn'), pi = el('bzLdPi');
     if (go) go.onclick = function () { showSignIn(''); };
     if (inn) inn.onclick = function () { showSignIn(''); };
+    if (pi) pi.onclick = function () {
+      try {
+        if (window.__bzPiAuth) { window.__bzPiAuth(); return; }
+      } catch (e) {}
+      try { if (window.bzLog) window.bzLog('pi-entry', 'no Pi auth hook'); } catch (e) {}
+    };
   }
 
   function showSignIn(reason) {

@@ -374,7 +374,8 @@ pay();
 
 /* ---- Continue with Pi on the first screen ---- */
 /* v616: the Worker call has its own abort, so a server that never answers cannot hold the button. */
-function piAuthCall(){
+try{window.__bzPiAuth=auth;}catch(ePi){}
+  function piAuthCall(){
 var ctl=null;try{ctl=new AbortController();}catch(e){}
 var t=setTimeout(function(){try{if(ctl)ctl.abort();}catch(e){}},12000);
 return fetch(API+'/auth/pi',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(S.token||''),'X-Pi-Env':TESTNET?'test':'main'},body:'{}',signal:ctl?ctl.signal:undefined})
