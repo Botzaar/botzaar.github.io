@@ -90,8 +90,12 @@ export function getDocs(q) {
   // from one went to Firestore as an object it does not accept and was refused. The account-delete sweep deletes
   // exactly that way, so every collection it read back reported "could not be removed". Each ref is now the same
   // D1-and-Firestore pair every other reference in this file is, so it can be deleted through either side.
-  return readD('query ' + pathOf(q), async () => {
-    const s = await D.getDocs(innerOf(q));
+  //
+  // Carried on top of v925: an empty D1 answer is not proof the query has no matches, because a document that
+  // exists only in Firestore reads as empty here. Firestore is asked the same query and its answer is preferred
+  // when it has rows. Both answers are tagged the same way, so a sweep that deletes through either side still
+  // gets a reference Firestore accepts.
+  const tagAll = (s) => {
     try {
       const arr = (s && s.docs) || [];
       for (const d of arr) {
@@ -99,7 +103,17 @@ export function getDocs(q) {
       }
     } catch (e) {}
     return s;
-  }, () => F.getDocs(altOf(q)));
+  };
+  return readD('query ' + pathOf(q), async () => {
+    const got = tagAll(await D.getDocs(innerOf(q)));
+    const n = (got && typeof got.size === 'number') ? got.size : 0;
+    if (n > 0) return got;
+    let fb = null;
+    try { fb = tagAll(await F.getDocs(altOf(q))); }
+    catch (e) { note('fallback-failed ' + pathOf(q), e); return got; }
+    if (fb && fb.size > 0) { note('read-fallback empty ' + pathOf(q), { code: 'd1-empty' }); return fb; }
+    return got;
+  }, () => F.getDocs(altOf(q)).catch((e) => { note('fallback-failed ' + pathOf(q), e); throw e; }));
 }
 
 export function onSnapshot(ref, cb, err) {
