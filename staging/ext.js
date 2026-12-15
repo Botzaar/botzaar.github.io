@@ -6799,3 +6799,24 @@ requestAnimationFrame(tick);
  document.addEventListener('click',function(){setTimeout(once,60);},true);
  window.__bzFix16=once;
 }catch(e){}})();
+
+/* bz-fix17: the key stays on step 4 even when the key box wrapper is not built yet. */
+(function(){try{
+ function g(i){return document.getElementById(i);}
+ function once(){
+  try{
+   var w=g('bzMsgWrap');
+   if(!w)return;
+   var onMsg=getComputedStyle(w).display!=='none';
+   var want=onMsg?'none':'';
+   ['bzKeyBox','gKF','gKey'].forEach(function(id){
+    var e=g(id);
+    if(!e)return;
+    if((e.style.display||'')!==want)e.style.display=want;
+   });
+  }catch(e){}
+ }
+ once();var n=0,iv=setInterval(function(){n++;once();if(n>6000)clearInterval(iv);},200);
+ document.addEventListener('click',function(){setTimeout(once,60);},true);
+ window.__bzFix17=once;
+}catch(e){}})();
