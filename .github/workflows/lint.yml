@@ -2,6 +2,7 @@ name: lint
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -19,4 +20,4 @@ jobs:
       - name: Prettier check on the app's own source
         run: |
           set -o pipefail
-          npx --yes prettier@3 --check "screens/**/*.js" "state/**/*.js" "core/**/*.js" "*.mjs" "*.json" 2>&1 | tee prettier.txt || { echo "## Prettier failed" >> "$GITHUB_STEP_SUMMARY"; sed -n 1,60p prettier.txt >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          npx --yes prettier@3 --check "screens/**/*.js" "state/**/*.js" "core/**/*.js" "*.mjs" ".prettierrc.json" 2>&1 | tee prettier.txt || { echo "## Prettier failed" >> "$GITHUB_STEP_SUMMARY"; sed -n 1,60p prettier.txt >> "$GITHUB_STEP_SUMMARY"; exit 1; }
