@@ -4,7 +4,7 @@
    Google's own button is the button. Nothing is drawn over it and nothing hides it. */
 (function () {
   'use strict';
-  var VER = 'g1';
+  var VER = 'g2';
   var CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
   function log(kind, msg) { try { if (window.bzLog) window.bzLog(kind, msg); } catch (e) {} }
   log('gsi', 'script ' + VER + ' loaded');
@@ -57,14 +57,20 @@
       btn.parentNode.insertBefore(wrap, btn);
     }
     wrap.innerHTML = '';
+    /* Google draws its button inside an iframe that is 50px wider than the width you ask for,
+       with the button centred in it. Asking for the card's width minus that 50 makes the iframe
+       exactly the card's width, so the button's own edges are the card's edges. */
     var cardW = 300;
     try { cardW = Math.min(400, Math.max(200, Math.floor(btn.parentNode.clientWidth || 300))); } catch (e) { cardW = 300; }
+    var askW = Math.max(200, cardW - 50);
+    wrap.style.width = cardW + 'px';
+    wrap.style.overflow = 'visible';
     try {
       window.google.accounts.id.renderButton(wrap, {
         theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with',
-        width: cardW, locale: 'en', logo_alignment: 'left'
+        width: askW, locale: 'en'
       });
-      log('gsi', 'button ' + VER + ' rendered width=' + cardW);
+      log('gsi', 'button ' + VER + ' rendered card=' + cardW + ' asked=' + askW);
     } catch (e) { log('gsi', 'renderButton threw ' + String(e && e.message)); }
   }
   setInterval(mount, 500);
