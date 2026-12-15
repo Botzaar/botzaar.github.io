@@ -30,7 +30,7 @@ jobs:
           set -o pipefail
           npx playwright test tests/signup.spec.ts --reporter=list 2>&1 | tee pw.txt || { echo "## Playwright failed" >> "$GITHUB_STEP_SUMMARY"; sed -n 1,120p pw.txt >> "$GITHUB_STEP_SUMMARY"; echo "::error::$(head -c 700 pw.txt | tr '\n' ' ')"; exit 1; }
           echo "## Playwright green" >> "$GITHUB_STEP_SUMMARY"
-          grep -E "SERVED BUNDLE|passed|✓" pw.txt >> "$GITHUB_STEP_SUMMARY" || true
+          grep -E "SERVED BUNDLE|NOTE below the fold|passed|✓" pw.txt >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
