@@ -73,7 +73,8 @@
     if (!wrap) {
       wrap = document.createElement('div');
       wrap.id = 'bzGsiWrap';
-      wrap.style.cssText = 'margin:6px 0 2px';
+      /* the card's own radius, so Google's button sits in it like the rest of the card and not like an embed */
+      wrap.style.cssText = 'margin:6px 0 2px;border-radius:12px;overflow:hidden;width:100%';
       btn.parentNode.insertBefore(wrap, btn);
     }
     wrap.innerHTML = '';
@@ -81,7 +82,9 @@
     btn.style.display = 'none';
     var rendered = 'no';
     try {
-      window.google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: 300 });
+      var cardW = 300;
+      try { cardW = Math.min(400, Math.max(200, Math.floor(btn.parentNode.clientWidth || 300))); } catch (e) { cardW = 300; }
+      window.google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular', width: cardW, locale: 'en' });
       rendered = 'called';
     } catch (e) { log('gsi', 'renderButton threw ' + String(e && e.message)); }
     setTimeout(function () {

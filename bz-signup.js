@@ -172,8 +172,8 @@
       '<h1>Your bot office</h1>' +
       '<p class="sub">Sign in to open your office.</p>' +
       '<div class="card">' +
-      '<label for="bzS2e">Email</label><input id="bzS2e" type="email" autocomplete="username" inputmode="email">' +
-      '<label for="bzS2p">Password</label><input id="bzS2p" type="password" autocomplete="current-password">' +
+      '<label for="bzS2e">Email</label><input id="bzS2e" type="email" autocomplete="username" inputmode="email" placeholder="name@example.com">' +
+      '<label for="bzS2p">Password</label><input id="bzS2p" type="password" autocomplete="current-password" placeholder="Your password">' +
       '<button class="primary" id="bzS2go">Sign in</button>' +
       '<button class="link" id="bzS2forgot">Forgot password?</button>' +
       '<button class="gwhite" id="bzS2g">Sign in with Google</button>' +
