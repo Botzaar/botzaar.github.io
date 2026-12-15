@@ -1,24 +1,32 @@
-// ESLint flat config. The served bundles (ext.js and staging/ext.js) are generated and
-// are ignored. This check catches syntax errors and obvious mistakes in every
-// hand-written script; the site scripts predate the lint setup, so the stricter
-// style rules are warnings for now.
+// ESLint flat config. The generated bundles and the legacy site scripts are ignored
+// for now: they predate the lint setup and will be moved into per-screen modules,
+// at which point they join the check. New files are linted from the start.
 export default [
   {
-    ignores: ['ext.js', 'staging/ext.js', 'node_modules/**'],
+    ignores: [
+      'ext.js',
+      'staging/ext.js',
+      'bz-*.js',
+      'i18n.js',
+      'pi.js',
+      'sw.js',
+      'femogo/**',
+      'node_modules/**',
+    ],
   },
   {
-    files: ['**/*.js'],
+    files: ['**/*.js', '**/*.mjs'],
     languageOptions: {
       ecmaVersion: 2022,
-      sourceType: 'script',
+      sourceType: 'module',
     },
     rules: {
-      'no-redeclare': 'warn',
-      'no-unused-vars': 'warn',
-      'no-undef': 'warn',
-      eqeqeq: 'warn',
+      'no-undef': 'error',
+      'no-redeclare': 'error',
       'no-dupe-keys': 'error',
       'no-unreachable': 'error',
+      'no-unused-vars': 'warn',
+      eqeqeq: 'warn',
     },
   },
 ];
