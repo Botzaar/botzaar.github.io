@@ -17,6 +17,15 @@
   var decided = false;
   var LOG = [];
   function note(m) { try { LOG.push((Date.now() - t0) + 'ms ' + m); } catch (e) {} }
+  /* the live line under the wordmark: what is in flight right now, and any failure in plain
+     English so a screenshot of his phone tells us the cause instead of another guess. */
+  function status(txt) {
+    window.__bzLastStatus = txt || '';
+    try {
+      var e = document.getElementById('bzS2st');
+      if (e) { e.textContent = txt || ''; e.style.display = txt ? 'block' : 'none'; }
+    } catch (e2) {}
+  }
   var busy = false;
   var manual = false;
   var decidingFor = '';
@@ -138,13 +147,15 @@
           '.bzLd .bzLdrb{width:76px;height:76px;position:relative;display:block}' +
           '.bzLd .bzLdrb img{width:76px!important;height:auto;display:block}' +
           '.bzLd .bzLdrb #bzS2rbF{width:76px!important;height:auto!important;position:absolute;left:0;top:0}' +
-          '.bzLd .bzLdmsg{margin:0;font-size:13px;line-height:1.5;color:#8fa0c8;text-align:center;letter-spacing:.01em}';
+          '.bzLd .bzLdmsg{margin:0;font-size:13px;line-height:1.5;color:#8fa0c8;text-align:center;letter-spacing:.01em}' +'.bzLd .bzLdst{margin:-8px 0 0;font-size:11.5px;line-height:1.45;color:#6f7f9f;text-align:center;max-width:290px;min-height:16px}';
         document.head.appendChild(_ls);
       } catch (e) {}
     }
     var _rbWrapped = _rb ? _rb.replace('<div style="width:60px;margin:0 auto 10px;position:relative">', '<div class="bzLdrb">') : '';
     shell().innerHTML = '<div class="bzLd">' + _rbWrapped + logo() +
-      '<p class="bzLdmsg" id="bzS2m">' + (msg || 'Opening your office…') + '</p></div>';
+      '<p class="bzLdmsg" id="bzS2m">' + (msg || 'Opening your office…') + '</p>' +
+      '<p class="bzLdst" id="bzS2st"></p></div>';
+    status(window.__bzLastStatus || '');
   }
 
   function showSignIn(reason) {
@@ -387,6 +398,7 @@
     if (uid && uid === decidingFor) { note('decide skipped, same uid already in flight'); return; }
     decidingFor = uid;
     if (!uid) { decided = true; if (manual) { manual = false; showSignIn(REASON); } else { showSignIn(''); } return; }
+    status('Checking your sign-in…');
     showLoad('Opening your office…');
     var settled = false;
     var deadline = setTimeout(function () {
@@ -395,6 +407,7 @@
       decidingFor = '';
       decided = true;
       note('read deadline hit');
+      status('Your account did not answer in time. Check your connection.');
       showSignIn(REASON);
     }, DEADLINE);
 
@@ -405,7 +418,7 @@
       decidingFor = '';
       clearTimeout(deadline);
       decided = true;
-      if (state && state.complete) { stampLocal(state.handle, state.name, state.fig); enterOffice(); return; }
+      if (state && state.complete) { status('Opening your office…'); stampLocal(state.handle, state.name, state.fig); enterOffice(); return; }
       draft.handle = state.handle || '';
       draft.name = state.name || '';
       draft.fig = state.fig || '';
@@ -417,6 +430,7 @@
          retry fails too, the deadline timer above still runs and lands on sign-in with the reason,
          so a slow connection is never thrown out of a session it still holds. */
       note('read failed, retrying once');
+      status('Could not read your account. Trying again…');
       readProfile(uid).then(function (state) {
         if (settled) return;
         settled = true;
@@ -429,6 +443,7 @@
         handoff();
       }).catch(function () {
         note('read failed twice, waiting for the deadline');
+      status('Your account did not answer. Check your connection.');
       });
     });
   }
