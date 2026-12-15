@@ -13,9 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: install
-        run: npm install --no-audit --no-fund
       - name: eslint
-        run: npx eslint .
+        run: npx --yes eslint@9 .
       - name: prettier
-        run: npx prettier --check .
+        run: npx --yes prettier@3 --check .
