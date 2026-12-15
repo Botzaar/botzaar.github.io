@@ -6972,6 +6972,7 @@ requestAnimationFrame(tick);
  function raw(k){try{var v=localStorage.getItem(k);if(!v)return '';v=String(v);if(v.charAt(0)==='"'){try{v=JSON.parse(v);}catch(e){v=v.replace(/^"|"$/g,'');}}return String(v||'');}catch(e){return '';}}
  function pname(){try{var j=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');return String((j&&j.name)||'');}catch(e){return '';}}
  function complete(){
+  try{if(window.__bzFinished)return !!window.__bzFinished();}catch(e){}
   var h=raw('femo-handle-v1'), st=raw('femo-handle-st-v1'), fig=raw('femo-bossfig'), nm=pname();
   return !!(h && st==='claimed' && (fig==='boy'||fig==='girl') && nm.length>0);
  }

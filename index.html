@@ -2814,7 +2814,19 @@ document.addEventListener('visibilitychange',function(){if(!gateOff)return;var g
 var gP=0,gForce=false,gUrlDone=false;
 /* v615: onboarding does not resume. A member who has not finished starts at the first step every load,
    with nothing carried over. A member who has finished goes straight to the office, as before. */
-function obDone(){try{return !!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){return false;}}
+function bzFinished(){
+  /* v941: one definition of finished, used everywhere. A claimed handle, a name and an avatar.
+     The assistant key is NOT part of it: step 3 offers "Skip for now", so a member who skips is
+     finished by the product's own design. */
+  try{
+   var raw=function(k){var v=localStorage.getItem(k);if(!v)return '';v=String(v);if(v.charAt(0)==='"'){try{v=JSON.parse(v);}catch(e){v=v.replace(/^"|"$/g,'');}}return String(v||'');};
+   var h=raw('femo-handle-v1'), st=raw('femo-handle-st-v1'), fig=raw('femo-bossfig');
+   var nm='';try{nm=String((JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{}).name||'');}catch(e){}
+   return !!(h && st==='claimed' && (fig==='boy'||fig==='girl') && nm.length>0);
+  }catch(e){return false;}
+}
+window.__bzFinished=bzFinished;
+function obDone(){try{return !!cUser&&(localStorage.getItem('femo-entered')===cUser.uid||bzFinished());}catch(e){return false;}}
 function obRestart(){
  try{
   if(!cUser||window.__bzRestartDone)return;
@@ -2855,7 +2867,7 @@ window.__bzSigning=0;
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 if(!gUrlDone){gUrlDone=true;if(/[?&]gate=1/.test(location.search)){gForce=true;gP=2;}}
-if(obDone()&&!gForce&&(ent||(apiTok&&((window.__bzSkipSteps===true&&!apiNew)||!gTouched||(LIVE.ev&&LIVE.ev.length))))){if(!window.__gHideT){try{if(apiTok&&cUser&&!apiNew)localStorage.setItem('femo-entered',cUser.uid);}catch(e){}ld.setAttribute('data-done','1');ld.style.display='block';s1.style.display='none';s2.style.display='none';window.__gHideT=setTimeout(function(){gateHide();},700);}return;}
+if(obDone()&&!gForce){if(!window.__gHideT){try{if(apiTok&&cUser&&!apiNew)localStorage.setItem('femo-entered',cUser.uid);}catch(e){}ld.setAttribute('data-done','1');ld.style.display='block';s1.style.display='none';s2.style.display='none';window.__gHideT=setTimeout(function(){gateHide();},700);}return;}
 if(apiTok&&!apiNew)apiNew=apiTok;
 /* v774: if the keys check failed (server unreachable or over quota) a signed-in member goes straight to the office with a plain notice. Showing the step screens to a member who has already finished onboarding is what made sign-in look like a return to registration. */
 if(cUser&&apiChecked&&apiErr){
