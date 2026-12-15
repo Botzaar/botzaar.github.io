@@ -6572,7 +6572,7 @@ requestAnimationFrame(tick);
  function chk8(){try{var u=uid8();if(!u)return;var h='';try{h=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e){h='';}
   var hu='';try{hu=String(localStorage.getItem('femo-handle-uid-v1')||'');}catch(e){}
   var dn='';try{dn=String(localStorage.getItem('bz-onboard-done')||'');}catch(e){}
-  if(h&&!hu){if(dn===u){try{localStorage.setItem('femo-handle-uid-v1',u);}catch(e){}}else drop8();}
+  if(h&&!hu){try{localStorage.setItem('femo-handle-uid-v1',u);localStorage.setItem('bz-onboard-done',u);if(!localStorage.getItem('femo-handle-st-v1'))localStorage.setItem('femo-handle-st-v1','"claimed"');}catch(e){}}
   else if(h&&hu&&hu!==u){drop8();}
  }catch(e){}}
  window.__bzHandleScope=chk8;chk8();var n8=0;var t8=setInterval(function(){n8++;chk8();if(n8>=40)clearInterval(t8);},1000);
