@@ -169,7 +169,10 @@
     var _rb2 = '';
     try {
       var _g = document.getElementById('gRb');
-      if (_g) _rb2 = '<div style="width:76px;margin:0 auto 14px">' + _g.innerHTML + '</div>';
+      var _im = _g && _g.querySelector ? _g.querySelector('img') : null;
+      if (_im) _rb2 = '<div style="width:76px;margin:0 auto 14px;text-align:center">' +
+        '<img alt="" src="' + _im.getAttribute('src') + '" style="width:76px;height:auto;display:inline-block;image-rendering:pixelated;filter:brightness(2.1)">' +
+        '</div>';
     } catch (e) {}
     shell().innerHTML = '<div class="wrap top">' + _rb2 + logo() +
       '<h1>Your AI agents, in one office</h1>' +
