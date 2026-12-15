@@ -114,7 +114,21 @@
     /* while the decision is in flight nothing may paint a signup step: close the gate until we
        know whether this account is complete. handoff() re-opens it for an incomplete account. */
     try { var _g0 = document.getElementById('gate'); if (_g0) _g0.style.setProperty('display', 'none', 'important'); } catch (e) {}
-    shell().innerHTML = '<div class="wrap">' + logo() +
+    /* one loading screen, the one he designed: the robot, the Botzaar wordmark, the robot
+       filling. This module used to draw a bare line of text instead, which is the plain loader
+       he kept seeing. Take the robot and its fill layer from the gate so there is one artwork. */
+    var _rb = '', _rf = '';
+    try {
+      var _gRb = document.getElementById('gRb'), _gRbF = document.getElementById('gRbF');
+      if (_gRb) {
+        _rf = _gRbF ? _gRbF.outerHTML
+          .replace('id="gRbF"', 'id="bzS2rbF"')
+          .replace('clip-path:inset(92% 0 0 0)', 'animation:bzS2fill 1.1s linear forwards') : '';
+        _rf = '<style>@keyframes bzS2fill{from{clip-path:inset(92% 0 0 0)}to{clip-path:inset(0 0 0 0)}}</style>' + _rf;
+        _rb = '<div style="width:60px;margin:0 auto 10px;position:relative">' + _gRb.innerHTML + _rf + '</div>';
+      }
+    } catch (e) {}
+    shell().innerHTML = '<div class="wrap">' + _rb + logo() +
       '<p class="sub" id="bzS2m">' + (msg || 'Opening your office…') + '</p></div>';
   }
 
@@ -721,6 +735,20 @@
       clearInterval(poll);
       decide(user);
     }
+    function lateWatch() {
+      var n = 0;
+      var iv = setInterval(function () {
+        n++;
+        if (screen !== 'signin' || manual || n > 20) { clearInterval(iv); return; }
+        var u = currentUser();
+        if (u && u.uid) {
+          clearInterval(iv);
+          note('late session on the sign-in screen, taking it');
+          got = false; decided = false;
+          once(u);
+        }
+      }, 500);
+    }
     function currentUser() {
       try { return window.__bz && window.__bz.user ? window.__bz.user() : null; } catch (e) { return null; }
     }
@@ -758,6 +786,10 @@
           if (u1 && u1.uid) { once(u1); return; }
           note('signed out');
           once(null);
+          /* a restore that answers late, or a device that only finishes restoring after the
+             sign-in screen is already up, used to leave the member outside for good. Watch for
+             the session for ten seconds after showing sign-in and take it if it arrives. */
+          lateWatch();
         }, 1500);
       });
     }).catch(function () {
