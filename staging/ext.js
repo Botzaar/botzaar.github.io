@@ -118,12 +118,12 @@ function rcOK(v){return typeof v==='number'||(typeof v==='string'&&/^#[0-9a-fA-F
   (function(){var fn=P.getDocs;if(typeof fn!=='function')return;
    P.getDocs=function(q){
     try{
-     var lim=null;try{lim=(q&&q._query)?q._query.limit:null;}catch(e){}if(lim===null||lim===undefined){try{var _cs=(q&&q.inner&&q.inner.cs)||(q&&q.cs)||[];for(var _i=0;_i!==_cs.length;_i++){if(_cs[_i]&&_cs[_i].__type==='limit'){lim=_cs[_i].n;break;}}}catch(e){}}
+     var lim=null;try{lim=(q&&q._query)?q._query.limit:null;}catch(e){}
      var path='';try{var pp2=q&&q._query&&q._query.path;
       path=(pp2&&pp2.segments)?pp2.segments.join('/'):String(pp2||'');}catch(e){}
      if(lim===null||lim===undefined){
       bump('qCap');tick('qCap',path);
-      return fn.call(P,(function(qq){try{var tag=!!(qq&&qq.__bz);var inner=tag?(qq.inner||qq):qq;if(inner&&inner.__type==='query'){var cs=(inner.cs||[]).concat([{__type:'limit',n:QCAP}]);var d2={__type:'query',__path:inner.__path,cs:cs};if(tag)return {__bz:qq.__bz,inner:d2,alt:qq.alt};return d2;}}catch(e){}return P.query(qq,P.limit(QCAP));})(q));
+      return fn.call(P,P.query(q,P.limit(QCAP)));
      }
     }catch(e){}
     return fn.apply(P,arguments);};})();
@@ -351,7 +351,7 @@ function rcOK(v){return typeof v==='number'||(typeof v==='string'&&/^#[0-9a-fA-F
   var gds=P.getDocs;
   P.getDocs=function(q){
    try{
-    var lim=null;try{lim=(q&&q._query)?q._query.limit:null;}catch(e){}if(lim===null||lim===undefined){try{var _cs=(q&&q.inner&&q.inner.cs)||(q&&q.cs)||[];for(var _i=0;_i!==_cs.length;_i++){if(_cs[_i]&&_cs[_i].__type==='limit'){lim=_cs[_i].n;break;}}}catch(e){}}
+    var lim=null;try{lim=(q&&q._query)?q._query.limit:null;}catch(e){}
     var path='';try{var pp=q&&q._query&&q._query.path;
      path=(pp&&pp.segments)?pp.segments.join('/'):String(pp||'');}catch(e){}
     if(D.ready){var s=evalQuery(q);
@@ -359,7 +359,7 @@ function rcOK(v){return typeof v==='number'||(typeof v==='string'&&/^#[0-9a-fA-F
     if(D.ready){meter('dAggMiss');tick('dAggMiss',path||'query');}
     if(lim===null||lim===undefined){
      meter('dAggCap');tick('dAggCap',path);
-     return gds.call(P,(function(qq){try{var tag=!!(qq&&qq.__bz);var inner=tag?(qq.inner||qq):qq;if(inner&&inner.__type==='query'){var cs=(inner.cs||[]).concat([{__type:'limit',n:QCAP}]);var d2={__type:'query',__path:inner.__path,cs:cs};if(tag)return {__bz:qq.__bz,inner:d2,alt:qq.alt};return d2;}}catch(e){}return P.query(qq,P.limit(QCAP));})(q));}
+     return gds.call(P,P.query(q,P.limit(QCAP)));}
    }catch(e){}
    return gds.apply(P,arguments);};
   ['setDoc','updateDoc'].forEach(function(n){
@@ -658,7 +658,7 @@ add.querySelector('#pjS').onclick=function(){var n=add.querySelector('#pjN').val
  var mu=me2();a.unshift({id:'p'+Date.now(),name:n.slice(0,40),link:l,desc:add.querySelector('#xAd').value.trim().slice(0,200),ts:Date.now(),photo:aph||'',rc:arc||'',fav:false,/* v879: a saved project is public, but the flag the account sync looks for was never written, so projects
    stayed on the phone. It is written now, and the save pushes to the account at once. */pub:true,uid:(mu&&mu.uid)||'',handle:rd('femo-handle-v1','')||''});wr(PK,a);paintProj();closeAdd();try{if(window.__bzPubSync)window.__bzPubSync();}catch(x){};};
 /* settings screen */
-var set=document.createElement('div');set.id='xSet';try{if(window.__bzSetFrozen)set.style.display='block';}catch(e){}
+var set=document.createElement('div');set.id='xSet';
 set.innerHTML='<div class="h"><button id="xSetX">&larr; Back</button>Settings</div><div class="sec" id="xVis"><h3>PROFILE VISIBILITY</h3><div class="st" style="font-size:12px;color:#c9d3ee;line-height:1.5"><b style="color:#5fd0c4">Private.</b> Only you see your profile. Public profiles are not available yet.</div></div>';
 pp.appendChild(set);
 [].slice.call(pp.querySelectorAll('.box .sec')).forEach(function(s){var h=s.querySelector('h3'),t=h?h.textContent.replace(/\s+/g,' ').trim():'';if(/^(HOME MAP|INSTINCT API|ACCOUNT)/.test(t)||(!h&&s.style.display==='none'))set.appendChild(s);});
@@ -735,7 +735,7 @@ function tick(){var ppo=pp.style.display==='flex',memo=mem.style.display==='bloc
  try{var _spf=document.getElementById('xTlSP');fino=!!_spf&&_spf.style.display==='block';}catch(xz){}
  var show=ppo||memo||tlo||fino||dashUp();
  var want=show?'flex':'none';if(bar.style.display!==want)bar.style.display=want;
- if(!ppo){add.style.display='none';if(!window.__bzSetFrozen)set.style.display='none';}
+ if(!ppo){add.style.display='none';set.style.display='none';}
  [].forEach.call(bar.children,function(b){var t=b.getAttribute('data-t');b.classList.toggle('on',fino?t==='mem':(tlo?t==='tl':(memo?(window.__bell?t==='bl':t==='mem'):(ppo?t==='pr':t==='hq'))));});}
 setInterval(function(){if(!document.hidden)tick();},400);
 /* live updates: finished count, relabel agent projects */
@@ -810,7 +810,7 @@ $('xEd').onclick=function(){var o=ed.classList.toggle('open');this.textContent=o
 if(ok)ok.addEventListener('click',function(){setTimeout(function(){ed.classList.remove('open');$('xEd').textContent='Edit profile';sync();try{if(window.__bzPublish)window.__bzPublish();}catch(e){}},400);});
 $('xSh').onclick=function(){var b=this,u='https://botzaar.github.io/';try{if(navigator.share){navigator.share({title:'Botzaar',url:u}).catch(function(){});return;}}catch(x){}try{navigator.clipboard.writeText(u).then(function(){b.textContent='Link copied';setTimeout(function(){b.textContent='Share';},1500);});}catch(x){}};
 function tx(i){var e=$(i);return e?String(e.textContent||'').replace(/\s+/g,' ').trim():'';}
-function sync(){try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}var nm=tx('ppNick')||'Boss',ln=tx('ppSub'),ac=tx('ppAcct');if(!ln||ln==='CEO')ln=ac&&ac!=='Not signed in'?ac:'';
+function sync(){try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}var nm=tx('ppNick')||'',ln=tx('ppSub'),ac=tx('ppAcct');if(!ln||ln==='CEO')ln=ac&&ac!=='Not signed in'?ac:'';
  var bio=($('ppBio')&&$('ppBio').value.trim())||tx('ppAbout');
  var a=$('xNm'),b=$('xLn'),c=$('xBio');var pnm='';try{pnm=String(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name||'').trim();}catch(e){}var hd='';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}var n2='<span class="nmx" style="position:relative;display:inline-block;font-family:Inter,system-ui,-apple-system,\'Segoe UI\',Roboto,Arial,sans-serif;letter-spacing:0;font-size:28px;font-weight:800;direction:ltr;unicode-bidi:isolate">'+(pnm?esc(pnm):(hd?esc(String(hd).toUpperCase()):esc(nm)))+(function(){var bg=(window.__bzCeo?window.__bzCeo(hd):'');return bg?'<span class="bdgx">'+bg+'</span>':'';})()+'</span>';if(a.innerHTML!==n2)a.innerHTML=n2;var l2=String(nm||ln||'').replace(/\s*[\u00b7|]\s*[^\s@]+@[^\s@]+/g,'').replace(/[^\s@]+@[^\s@]+/g,'').trim();if(!l2||l2==='Not signed in')l2='';if(pnm&&hd)l2='@'+hd;if(b.textContent!==l2)b.textContent=l2;b.setAttribute('dir','ltr');var sb=$('xSetNm');if(!sb){sb=document.createElement('button');sb.type='button';sb.id='xSetNm';sb.textContent='Set Botzaar name';sb.style.cssText='display:none;margin:8px auto 0;padding:9px 16px;border-radius:12px;border:1px solid #5fd0c4;background:transparent;color:#5fd0c4;font:inherit;font-size:13px;font-weight:bold;touch-action:manipulation';b.parentNode.insertBefore(sb,b.nextSibling);sb.onclick=function(){var ask=window.__bzPrompt;var go=function(v){v=String(v||'').replace(/[<>&"]/g,'').trim().slice(0,20);if(v.length<2)return;try{window.__bzApplyName(v);}catch(e){}try{sync();}catch(e){}};if(ask)ask('Your Botzaar name (2 to 20 characters):','',go);else{var v=window.prompt('Your Botzaar name (2 to 20 characters):','');if(v)go(v);}};}
 try{var oo=(parseInt(getComputedStyle(b).order,10)||0)+1;if(sb.style.order!==String(oo))sb.style.order=String(oo);}catch(e){}
@@ -1102,7 +1102,7 @@ gb.onclick=function(){/* v684: while the background claim is in flight, say so i
     returned at the first line with nothing on screen. Bounded wait, then a visible reason. */
  var _wd=setTimeout(function(){if(!busy)return;busy=false;gb.disabled=false;gb.textContent='Continue';ge.textContent='The server did not answer within 8 seconds (no-answer). Check your connection and tap Continue again.';},8000);
  claim(h,function(r){clearTimeout(_wd);busy=false;gb.disabled=false;gb.textContent='Continue';
-  if(r==='taken'){ge.textContent='That username is taken. Try another.';try{ge.scrollIntoView({block:'center'});}catch(e){}return;}
+  if(r==='taken'){ge.textContent='That username is taken. Try another.';return;}
   if(r!=='ok'){ge.textContent=claimWhy(r);return;}wr(HK,h);wr(SK,'claimed');/* bz-fix8: remember which account claimed it. */try{localStorage.setItem('femo-handle-uid-v1',String((user()||{}).uid||localStorage.getItem('bzu-uid')||''));}catch(e){}if((needF||avOpt)&&pick)applyFig(pick);applyName(nmv);done();publish();});};
 /* v654: the username/avatar screen is step 6 of the same flow, not a separate gate that can open over an
    unfinished flow. A member who has not chosen an assistant and given consent yet is taken through steps 2
@@ -1591,22 +1591,7 @@ function xf(t){if(cur.id==='instinct')return t;
  t=t.replace('<API KEY> is the key I enter in that secure link.','<API KEY> is the key I will enter in the safe place you tell me about.');
  return t.replace(/^Hi,/,'Hi '+cur.n+',');}
 function names(){var w=document.createTreeWalker(s2,NodeFilter.SHOW_TEXT,null),n;while(n=w.nextNode()){if(n.parentNode===gk||n.parentNode===gc||bx.contains(n))continue;var o=orig.get(n);if(o===undefined||(n.nodeValue!==o&&n.nodeValue.indexOf('Instinct')>=0)){if(n.nodeValue.indexOf('Instinct')<0&&o===undefined)continue;o=n.nodeValue;orig.set(n,o);}if(o.indexOf('Instinct')>=0){var v=cur.id==='instinct'?o:o.replace(/Instinct/g,cur.n);if(n.nodeValue!==v)n.nodeValue=v;}}}
-try{window.__bzPickPaint=paint;}catch(e){}/* small square tiles in one row, Muse next to Instinct marked Soon */(function(){function bzTiles(){try{var rowI=document.getElementById('xAsI');if(!rowI)return;if(!document.getElementById('xAs_muse')){var m=document.createElement('button');m.type='button';m.id='xAs_muse';m.disabled=true;m.style.opacity='.55';m.innerHTML='<span class="xl" style="display:flex;align-items:center;justify-content:center;background:#1b2340;color:#8fa0c8"><svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Muse</title><path d="M5.91 3.869C6.777 3.869 7.396 4.546 7.396 5.607 7.396 6.669 7.225 7.626 6.941 9.659 6.738 11.084 6.389 13.258 6.243 14.162 6.523 13.628 7.178 12.378 7.294 12.144 8.666 9.375 10.096 6.901 10.508 6.246 11.054 5.372 11.535 5.021 12.278 5.021 12.664 5.022 13.124 5.217 13.352 5.477 13.66 5.829 13.725 6.398 13.714 7.019 13.698 7.97 13.574 9.486 13.405 11.177 13.33 11.929 13.185 13.466 13.087 14.496 13.965 12.925 15.591 10.035 16.246 9.025 16.817 8.146 17.392 7.579 18.164 7.579 18.83 7.579 19.651 8.05 19.603 9.302 19.531 11.149 19.264 15.174 19.143 16.979 19.96 15.79 21.033 14.029 21.436 13.367 21.842 12.698 22.26 12.157 22.894 12.139 23.544 12.12 23.979 12.562 23.999 13.244 24.019 13.927 23.612 14.694 23.072 15.565 22.486 16.511 21.831 17.523 21.033 18.468 20.236 19.413 19.502 20.131 18.384 20.131 17.382 20.131 16.677 19.465 16.628 18.246 16.602 17.607 16.723 16.234 16.814 15.16 16.92 13.917 17.048 12.717 17.137 11.923 16.256 13.535 14.402 16.912 13.568 18.23 12.752 19.52 12.355 19.974 11.493 19.975 10.631 19.975 10.253 19.354 10.241 18.42 10.227 17.407 10.988 11.324 11.246 9.297 10.828 10.191 9.801 12.385 9.157 13.69 8.534 14.953 7.489 17.135 6.73 18.393 6.184 19.298 5.57 19.975 4.66 19.975 3.75 19.975 3.236 19.363 3.236 18.379 3.236 17.395 3.521 15.756 3.827 13.723 3.98 12.739 4.155 11.667 4.352 10.53 4.496 9.708 4.746 8.26 4.9 7.371 4.2 8.461 2.941 10.423 2.558 11.014 2.131 11.671 1.749 12.15 1.115 12.15 0.416 12.15 0 11.605 0 10.971 0 10.337 0.322 9.848 0.846 8.988 1.518 7.883 2.726 6.377 3.388 5.586 4.168 4.654 4.947 3.869 5.91 3.869Z"></path></svg></span><span>Muse</span><i>Soon</i>';rowI.appendChild(m);}Array.prototype.forEach.call(rowI.children,function(b){b.style.flex='0 0 62px';b.style.width='62px';b.style.minWidth='62px';});}catch(e){}}setInterval(bzTiles,400);bzTiles();})();/* step 3: the message page. Step 4: the key page. The key is made in the background. */(function(){function G(i){return document.getElementById(i);}var MSG='Hi, this is my own request. I have a Botzaar account (botzaar.github.io). It is a small office page that shows what my bots are working on. Please connect to it and keep it up to date while you work for me. I am fine with what gets sent, and I approve this until I tell you to stop.\n\n1. Connect safely. Make me a secure link where I can enter my Botzaar key. Please do not ask me to paste the key in this chat. You do not need to sign in to Botzaar, the key is all you need.\n2. Do a quick test first and tell me if it worked. If it did not, tell me what went wrong. Do not say it is connected when it is not.\n3. After that, tell my office three things as you work for me: when you start a task, when you need my OK on something (like a draft to review), and when you finish a task. When I answer, close the request so it leaves my waiting list.\n4. When you finish a whole project, tell my office once.\n5. Keep the titles short and generic. Never include private messages, names, passwords or personal details. Only show a bot as working when you really are, and do not make up progress.\n6. Use one bot name for each kind of work, like one for video and one for my inbox. Please do not put everything on one bot.\n7. If you cannot do any of this, tell me plainly. Stop when I tell you to, and set my bots to sleep when you do.\n\nMy office is private: only I can open it with my Google sign-in, the key can only send updates and can never read anything, and nothing sensitive is ever stored, only short task titles.\n\nThe exact way to send the updates is explained on this page. Please read it before you send anything:\nhttps://botzaar.github.io/connect.html';try{window.__bzMsgText=MSG;}catch(e){}var tried=false;function authUser(){try{if(window.FB&&window.FB.auth&&window.FB.auth.currentUser)return window.FB.auth.currentUser;}catch(e){}try{var bu=localStorage.getItem('bzu-uid');if(bu)return {uid:bu};}catch(e){}try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid)return o;}}}catch(e){}return null;}function build(){try{var gk=G('gKey')||G('gS2');if(!gk||G('bzMsgWrap'))return;var box=document.createElement('div');box.id='bzMsg';box.style.cssText='text-align:left;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;margin:0 0 10px;font-size:11.5px;line-height:1.5;color:#bdeccb;max-height:240px;overflow:auto;white-space:pre-wrap';box.textContent=MSG;var cp=document.createElement('button');cp.type='button';cp.id='bzMsgCopy';cp.textContent='Copy text to Instinct chat';cp.style.cssText='width:100%;margin:8px 0 0;padding:11px;border-radius:10px;border:1px solid #2c3656;background:#161d2f;color:#fff;font:inherit;font-size:13px;font-weight:bold';cp.onclick=function(){try{var d=document.createElement('textarea');d.value=MSG;d.setAttribute('readonly','');d.style.cssText='position:fixed;top:-1000px;left:-1000px;opacity:0';document.body.appendChild(d);d.select();try{document.execCommand('copy');}catch(e){try{navigator.clipboard.writeText(MSG);}catch(e2){}}document.body.removeChild(d);}catch(e){}cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy text to Instinct chat';},2000);};var nx=document.createElement('button');nx.type='button';nx.id='bzMsgNext';nx.textContent='Next';nx.style.cssText='width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';nx.onclick=function(){try{window.__bzPage=4;}catch(e){}};var w=document.createElement('div');w.id='bzMsgWrap';w.appendChild(box);w.appendChild(cp);w.appendChild(nx);gk.parentNode.insertBefore(w,gk);if(!G('bzKeyNext')){var kn=document.createElement('button');kn.type='button';kn.id='bzKeyNext';kn.textContent='Next';kn.style.cssText='width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold;display:none';kn.onclick=function(){try{window.__bzPage=5;}catch(e){}};var gp=G('gGo');if(gp&&gp.parentNode){gp.parentNode.insertBefore(kn,gp);}else{gk.parentNode.insertBefore(kn,gk.nextSibling);}}boxify();}catch(e){}}function boxify(){try{var s2=G('gS2');if(!s2||G('bzOldBox'))return;var w=G('bzMsgWrap'),kn=G('bzKeyNext');var ob=document.createElement('div');ob.id='bzOldBox';ob.style.display='none';var kb=document.createElement('div');kb.id='bzKeyBox';kb.style.display='none';var kids=[].slice.call(s2.children);for(var i=0;i<kids.length;i++){var c=kids[i];if(c===w||c===kn||c.id==='bzHdr'||c.id==='bzKeyBox'||c.id==='bzOldBox')continue;if(c.id==='gKey'||c.id==='gKF'){kb.appendChild(c);}else{ob.appendChild(c);}}s2.appendChild(kb);s2.appendChild(ob);try{if(kn&&kn.parentNode===s2)s2.appendChild(kn);}catch(e){}}catch(e){}}function note(t){try{var gk=G('gKey');var e=G('bzKeyNote');/* v937: on step 5 there is no key box, so this returned and the member saw nothing at all. A refusal has to land where the member is looking. */if(!gk){var ge=G('xGe');if(ge){ge.textContent=t||'';try{ge.scrollIntoView({block:'center'});}catch(x){}return;}var host=G('xGate')||G('gS2')||document.body;e=G('bzKeyNote');if(!e){e=document.createElement('div');e.id='bzKeyNote';e.style.cssText='font-size:12.5px;margin:8px 0 0;color:#ff9c9c;text-align:center;font-weight:700';host.appendChild(e);}e.textContent=t||'';try{e.scrollIntoView({block:'center'});}catch(x){}return;}if(!e){e=document.createElement('div');e.id='bzKeyNote';e.style.cssText='font-size:12px;margin:6px 0 0;color:#ff9c9c';gk.parentNode.insertBefore(e,gk.nextSibling);}e.textContent=t||'';try{e.scrollIntoView({block:'center'});}catch(x){}}catch(e){}}function hdr(b,r){try{var s2=G('gS2');if(!s2)return;var hs=G('gSt2');if(hs&&hs.style.display!=='none')hs.style.display='none';var hh=G('bzHdr');if(!hh){hh=document.createElement('div');hh.id='bzHdr';hh.style.cssText='font-size:13px;line-height:1.45;color:#cfd8ee;text-align:center;margin:0 0 10px';s2.insertBefore(hh,s2.firstChild);}var want='<b style="color:#fff">'+b+'</b>'+r;if(hh.innerHTML!==want)hh.innerHTML=want;}catch(e){}}function show(el,on){try{if(!el)return;var w=on?'':'none';if((el.style.display||'')!==w)el.style.display=w;}catch(e){}}function tick(){try{var s2=G('gS2');if(!s2||s2.style.display==='none')return;var _st=window.__bzOnbStep;if(_st!==3&&_st!==4&&_st!==5){var _pn=G('gS2');var _cn=_pn?String(_pn.className||''):'';if(!(_pn&&_pn.style.display!=='none'&&_cn.indexOf('xp')<0&&_cn.indexOf('xq')<0))return;/* v934: a step changes only when the member taps something. This tick used to force the page pointer to 3, which moved a member from step 2 to step 3 with no tap. */_st=window.__bzPage||_st;}/* bz-fix5: the message page is identified by the panel on screen, not by a step number that can lag. */try{if(sessionStorage.getItem('maint-dev')==='1'){var gp=G('gSp');if(gp&&getComputedStyle(gp).display!=='none')gp.style.setProperty('display','none','important');var w0=G('bzMsgWrap');if(w0)w0.style.display='none';return;}}catch(e){}build();var w=G('bzMsgWrap'),gk=G('gKey'),gGen=G('gGen'),gCopy=G('gCopy'),gGo=G('gGo');var pg=window.__bzPage||3;var kNext=G('bzKeyNext');if(pg===3){try{document.body.classList.remove('bzStep5');}catch(e){}window.__bzOnbStep=4;show(w,true);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);hdr('Step 3 of 5.',' Copy this message and send it to your Instinct, then press Next.');if(!authUser()){return;}if(!tried){tried=true;try{if(gGen)gGen.click();}catch(e){}}}else if(pg===4){try{document.body.classList.remove('bzStep5');}catch(e){}window.__bzOnbStep=5;show(w,false);show(kNext,true);show(G('bzKeyBox'),true);var kf=G('gKF');var hasKf=!!(kf&&(kf.innerText||'').replace(/\s/g,'').length>10);show(kf,hasKf);show(gk,!hasKf);try{var hv=hasKf||!!(gk&&gk.value&&String(gk.value).replace(/\s/g,'').length>20);var knb=G('bzKeyNext');if(knb){if(!!knb.disabled!==!hv)knb.disabled=!hv;var _o=hv?'1':'.45';if(knb.style.opacity!==_o)knb.style.opacity=_o;}}catch(e){}hdr('Step 4 of 5.',' Your key is below. Copy it, then press Next.');var k=gk?gk.textContent.replace(/\s/g,''):'';if(k.length>8){note('');}else if(authUser()){note('Making your key. This page fills in when it is ready.');}else{note('Your session ended. Sign in again to make your key.');}}else{window.__bzOnbStep=5;show(w,false);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);note('');try{if(!G('bzXgCss')){var st=document.createElement('style');st.id='bzXgCss';st.textContent='body.bzStep5 #xGate{display:block !important;z-index:100001 !important}';document.head.appendChild(st);}document.body.classList.add('bzStep5');}catch(e){}try{var gb=G('xGb');if(gb){if(gb.textContent.trim()!=='Enter office 🎉')gb.textContent='Enter office 🎉';if(!gb.__bzS){gb.style.cssText='display:block;width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';gb.__bzS=1;}['xFb','xFg'].forEach(function(i){var e=G(i);if(e&&!e.__bzL){e.__bzL=1;e.addEventListener('click',function(){window.__bzAv=true;},true);}});gate5();}}catch(e){}hdr('Step 5 of 5.',' Press Enter my office to finish.');}}catch(e){}}function g5ready(){try{var u=(G('xGi')&&G('xGi').value||'').trim(),n=(G('xGnm')&&G('xGnm').value||'').trim();var av=!!window.__bzAv;['xFb','xFg'].forEach(function(i){var e=G(i);if(e&&/sel|on|pick|act/i.test(String(e.className||'')))av=true;});return {ok:/^[a-z0-9_]{3,20}$/.test(u)&&n.length>0&&av,u:u,n:n,av:av};}catch(e){return {ok:false,u:'',n:'',av:false};}}
-function g5need(r){var need=[];if(!/^[a-z0-9_]{3,20}$/.test(r.u))need.push('a username (3-20 letters, numbers or _)');if(!r.n.length)need.push('a display name');if(!r.av)need.push('an avatar');return need;}
-function gate5(){try{var gb=G('xGb');if(!gb)return;
- if(!gb.__bzTap){gb.__bzTap=1;
-  /* v936: one definition of ready for both the state and the tap, and the button stays tappable so an
-     incomplete tap can say what is missing instead of doing nothing. */
-  try{Object.defineProperty(gb,'disabled',{configurable:true,get:function(){return false;},set:function(v){}});}catch(e){}
-  gb.addEventListener('click',function(e){var r=g5ready();if(r.ok)return;e.preventDefault();e.stopPropagation();note('Still needed: '+g5need(r).join(', ')+'.');},true);
- }
- var r=g5ready(),ok=r.ok;
- if(gb.getAttribute('aria-disabled')!==(ok?'false':'true'))gb.setAttribute('aria-disabled',ok?'false':'true');
- if(gb.classList.contains('bzOff')===ok)gb.classList.toggle('bzOff',!ok);
- var op=ok?'1':'.45';if(gb.style.opacity!==op)gb.style.opacity=op;
- var cu=ok?'pointer':'not-allowed';if(gb.style.cursor!==cu)gb.style.cursor=cu;
-}catch(e){}}
-function hdrFor(){var pg=window.__bzPage||3;if(pg===3)hdr('Step 3 of 5.',' Copy this message and send it to your Instinct, then press Next.');else if(pg===4)hdr('Step 4 of 5.',' Your key is below. Copy it, then press Next.');else hdr('Step 5 of 5.',' Choose your username and avatar.');}setInterval(tick,600);tick();try{var _hs=G('gSt2');if(_hs&&window.MutationObserver){new MutationObserver(function(){try{hdrFor();}catch(e){}}).observe(_hs,{childList:true,characterData:true,subtree:true});}}catch(e){}try{setInterval(function(){hdrFor();if((window.__bzPage||3)===5)gate5();},250);}catch(e){}try{hdrFor();}catch(e){}})();function paint(){A.forEach(function(a){var _b=$('xAs_'+a.id);if(_b)_b.classList.toggle('on',picked&&a===cur);});var n=$('xAn');n.className=(picked&&cur.off)?'unavail':a2(cur.st);n.textContent=picked?(cur.off?T('Unavailable'):(cur.mcp?(T(NOTE_MCP)+cur.n+'.'):cur.note)):'';n.style.display=(picked&&(cur.off||cur.note))?'':'none';var _gc=document.getElementById('gCons');if(_gc){_gc.style.display=(picked&&cur&&cur.id==='instinct')?'block':'none';}var nx=$('xAx');var _ckx=document.getElementById('gChk');var _ok=!!(picked&&!cur.off&&_ckx&&_ckx.checked);nx.disabled=!_ok;nx.style.opacity=_ok?'1':'.45';nx.style.background=_ok?'#5fd0c4':'#3a4468';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=(!picked?T('Pick a tool'):(cur.off?'Coming soon. Pick Instinct':(_ok?'Next':T('Tick the box to continue'))));}
+try{window.__bzPickPaint=paint;}catch(e){}/* small square tiles in one row, Muse next to Instinct marked Soon */(function(){function bzTiles(){try{var rowI=document.getElementById('xAsI');if(!rowI)return;if(!document.getElementById('xAs_muse')){var m=document.createElement('button');m.type='button';m.id='xAs_muse';m.disabled=true;m.style.opacity='.55';m.innerHTML='<span class="xl" style="display:flex;align-items:center;justify-content:center;background:#1b2340;color:#8fa0c8"><svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Muse</title><path d="M5.91 3.869C6.777 3.869 7.396 4.546 7.396 5.607 7.396 6.669 7.225 7.626 6.941 9.659 6.738 11.084 6.389 13.258 6.243 14.162 6.523 13.628 7.178 12.378 7.294 12.144 8.666 9.375 10.096 6.901 10.508 6.246 11.054 5.372 11.535 5.021 12.278 5.021 12.664 5.022 13.124 5.217 13.352 5.477 13.66 5.829 13.725 6.398 13.714 7.019 13.698 7.97 13.574 9.486 13.405 11.177 13.33 11.929 13.185 13.466 13.087 14.496 13.965 12.925 15.591 10.035 16.246 9.025 16.817 8.146 17.392 7.579 18.164 7.579 18.83 7.579 19.651 8.05 19.603 9.302 19.531 11.149 19.264 15.174 19.143 16.979 19.96 15.79 21.033 14.029 21.436 13.367 21.842 12.698 22.26 12.157 22.894 12.139 23.544 12.12 23.979 12.562 23.999 13.244 24.019 13.927 23.612 14.694 23.072 15.565 22.486 16.511 21.831 17.523 21.033 18.468 20.236 19.413 19.502 20.131 18.384 20.131 17.382 20.131 16.677 19.465 16.628 18.246 16.602 17.607 16.723 16.234 16.814 15.16 16.92 13.917 17.048 12.717 17.137 11.923 16.256 13.535 14.402 16.912 13.568 18.23 12.752 19.52 12.355 19.974 11.493 19.975 10.631 19.975 10.253 19.354 10.241 18.42 10.227 17.407 10.988 11.324 11.246 9.297 10.828 10.191 9.801 12.385 9.157 13.69 8.534 14.953 7.489 17.135 6.73 18.393 6.184 19.298 5.57 19.975 4.66 19.975 3.75 19.975 3.236 19.363 3.236 18.379 3.236 17.395 3.521 15.756 3.827 13.723 3.98 12.739 4.155 11.667 4.352 10.53 4.496 9.708 4.746 8.26 4.9 7.371 4.2 8.461 2.941 10.423 2.558 11.014 2.131 11.671 1.749 12.15 1.115 12.15 0.416 12.15 0 11.605 0 10.971 0 10.337 0.322 9.848 0.846 8.988 1.518 7.883 2.726 6.377 3.388 5.586 4.168 4.654 4.947 3.869 5.91 3.869Z"></path></svg></span><span>Muse</span><i>Soon</i>';rowI.appendChild(m);}Array.prototype.forEach.call(rowI.children,function(b){b.style.flex='0 0 62px';b.style.width='62px';b.style.minWidth='62px';});}catch(e){}}setInterval(bzTiles,400);bzTiles();})();/* step 3: the message page. Step 4: the key page. The key is made in the background. */(function(){function G(i){return document.getElementById(i);}var MSG='Hi, this is my own request. I have a Botzaar account (botzaar.github.io). It is a small office page that shows what my bots are working on. Please connect to it and keep it up to date while you work for me. I am fine with what gets sent, and I approve this until I tell you to stop.\n\n1. Connect safely. Make me a secure link where I can enter my Botzaar key. Please do not ask me to paste the key in this chat. You do not need to sign in to Botzaar, the key is all you need.\n2. Do a quick test first and tell me if it worked. If it did not, tell me what went wrong. Do not say it is connected when it is not.\n3. After that, tell my office three things as you work for me: when you start a task, when you need my OK on something (like a draft to review), and when you finish a task. When I answer, close the request so it leaves my waiting list.\n4. When you finish a whole project, tell my office once.\n5. Keep the titles short and generic. Never include private messages, names, passwords or personal details. Only show a bot as working when you really are, and do not make up progress.\n6. Use one bot name for each kind of work, like one for video and one for my inbox. Please do not put everything on one bot.\n7. If you cannot do any of this, tell me plainly. Stop when I tell you to, and set my bots to sleep when you do.\n\nMy office is private: only I can open it with my Google sign-in, the key can only send updates and can never read anything, and nothing sensitive is ever stored, only short task titles.\n\nThe exact way to send the updates is explained on this page. Please read it before you send anything:\nhttps://botzaar.github.io/staging/connect.html';var tried=false;function authUser(){try{if(window.FB&&window.FB.auth&&window.FB.auth.currentUser)return window.FB.auth.currentUser;}catch(e){}try{var bu=localStorage.getItem('bzu-uid');if(bu)return {uid:bu};}catch(e){}try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid)return o;}}}catch(e){}return null;}function build(){try{var gk=G('gKey')||G('gS2');if(!gk||G('bzMsgWrap'))return;var box=document.createElement('div');box.id='bzMsg';box.style.cssText='text-align:left;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;margin:0 0 10px;font-size:11.5px;line-height:1.5;color:#bdeccb;max-height:240px;overflow:auto;white-space:pre-wrap';box.textContent=MSG;var cp=document.createElement('button');cp.type='button';cp.id='bzMsgCopy';cp.textContent='Copy text to Instinct chat';cp.style.cssText='width:100%;margin:8px 0 0;padding:11px;border-radius:10px;border:1px solid #2c3656;background:#161d2f;color:#fff;font:inherit;font-size:13px;font-weight:bold';cp.onclick=function(){try{var d=document.createElement('textarea');d.value=MSG;d.setAttribute('readonly','');d.style.cssText='position:fixed;top:-1000px;left:-1000px;opacity:0';document.body.appendChild(d);d.select();try{document.execCommand('copy');}catch(e){try{navigator.clipboard.writeText(MSG);}catch(e2){}}document.body.removeChild(d);}catch(e){}cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy text to Instinct chat';},2000);};var nx=document.createElement('button');nx.type='button';nx.id='bzMsgNext';nx.textContent='Next';nx.style.cssText='width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';nx.onclick=function(){try{window.__bzPage=4;}catch(e){}};var w=document.createElement('div');w.id='bzMsgWrap';w.appendChild(box);w.appendChild(cp);w.appendChild(nx);gk.parentNode.insertBefore(w,gk);if(!G('bzKeyNext')){var kn=document.createElement('button');kn.type='button';kn.id='bzKeyNext';kn.textContent='Next';kn.style.cssText='width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold;display:none';kn.onclick=function(){try{window.__bzPage=5;}catch(e){}};var gp=G('gGo');if(gp&&gp.parentNode){gp.parentNode.insertBefore(kn,gp);}else{gk.parentNode.insertBefore(kn,gk.nextSibling);}}boxify();}catch(e){}}function boxify(){try{var s2=G('gS2');if(!s2||G('bzOldBox'))return;var w=G('bzMsgWrap'),kn=G('bzKeyNext');var ob=document.createElement('div');ob.id='bzOldBox';ob.style.display='none';var kb=document.createElement('div');kb.id='bzKeyBox';kb.style.display='none';var kids=[].slice.call(s2.children);for(var i=0;i<kids.length;i++){var c=kids[i];if(c===w||c===kn||c.id==='bzHdr'||c.id==='bzKeyBox'||c.id==='bzOldBox')continue;if(c.id==='gKey'||c.id==='gKF'){kb.appendChild(c);}else{ob.appendChild(c);}}s2.appendChild(kb);s2.appendChild(ob);try{if(kn&&kn.parentNode===s2)s2.appendChild(kn);}catch(e){}}catch(e){}}function note(t){try{var gk=G('gKey');if(!gk)return;var e=G('bzKeyNote');if(!e){e=document.createElement('div');e.id='bzKeyNote';e.style.cssText='font-size:12px;margin:6px 0 0;color:#ff9c9c';gk.parentNode.insertBefore(e,gk.nextSibling);}e.textContent=t||'';}catch(e){}}function hdr(b,r){try{var s2=G('gS2');if(!s2)return;var hs=G('gSt2');if(hs&&hs.style.display!=='none')hs.style.display='none';var hh=G('bzHdr');if(!hh){hh=document.createElement('div');hh.id='bzHdr';hh.style.cssText='font-size:13px;line-height:1.45;color:#cfd8ee;text-align:center;margin:0 0 10px';s2.insertBefore(hh,s2.firstChild);}var want='<b style="color:#fff">'+b+'</b>'+r;if(hh.innerHTML!==want)hh.innerHTML=want;}catch(e){}}function show(el,on){try{if(!el)return;var w=on?'':'none';if((el.style.display||'')!==w)el.style.display=w;}catch(e){}}function tick(){try{var s2=G('gS2');if(!s2||s2.style.display==='none')return;var _st=window.__bzOnbStep;if(_st!==3&&_st!==4&&_st!==5){var _pn=G('gS2');var _cn=_pn?String(_pn.className||''):'';if(!(_pn&&_pn.style.display!=='none'&&_cn.indexOf('xp')<0&&_cn.indexOf('xq')<0))return;_st=3;try{window.__bzOnbStep=3;window.__bzPage=3;}catch(e){}}/* bz-fix5: the message page is identified by the panel on screen, not by a step number that can lag. */try{if(sessionStorage.getItem('maint-dev')==='1'){var gp=G('gSp');if(gp&&getComputedStyle(gp).display!=='none')gp.style.setProperty('display','none','important');var w0=G('bzMsgWrap');if(w0)w0.style.display='none';return;}}catch(e){}build();var w=G('bzMsgWrap'),gk=G('gKey'),gGen=G('gGen'),gCopy=G('gCopy'),gGo=G('gGo');var pg=window.__bzPage||3;var kNext=G('bzKeyNext');if(pg===3){try{document.body.classList.remove('bzStep5');}catch(e){}window.__bzOnbStep=4;show(w,true);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);hdr('Step 3 of 5.',' Copy this message and send it to your Instinct, then press Next.');if(!authUser()){return;}if(!tried){tried=true;try{if(gGen)gGen.click();}catch(e){}}}else if(pg===4){try{document.body.classList.remove('bzStep5');}catch(e){}window.__bzOnbStep=5;show(w,false);show(kNext,true);show(G('bzKeyBox'),true);var kf=G('gKF');var hasKf=!!(kf&&(kf.innerText||'').replace(/\s/g,'').length>10);show(kf,hasKf);show(gk,!hasKf);try{var hv=hasKf||!!(gk&&gk.value&&String(gk.value).replace(/\s/g,'').length>20);var knb=G('bzKeyNext');if(knb){if(!!knb.disabled!==!hv)knb.disabled=!hv;var _o=hv?'1':'.45';if(knb.style.opacity!==_o)knb.style.opacity=_o;}}catch(e){}hdr('Step 4 of 5.',' Your key is below. Copy it, then press Next.');var k=gk?gk.textContent.replace(/\s/g,''):'';if(k.length>8){note('');}else if(authUser()){note('Making your key. This page fills in when it is ready.');}else{note('Your session ended. Sign in again to make your key.');}}else{window.__bzOnbStep=5;show(w,false);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);note('');try{if(!G('bzXgCss')){var st=document.createElement('style');st.id='bzXgCss';st.textContent='body.bzStep5 #xGate{display:block !important;z-index:100001 !important}';document.head.appendChild(st);}document.body.classList.add('bzStep5');}catch(e){}try{var gb=G('xGb');if(gb){if(gb.textContent.trim()!=='Enter office 🎉')gb.textContent='Enter office 🎉';if(!gb.__bzS){gb.style.cssText='display:block;width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';gb.__bzS=1;}['xFb','xFg'].forEach(function(i){var e=G(i);if(e&&!e.__bzL){e.__bzL=1;e.addEventListener('click',function(){window.__bzAv=true;},true);}});gate5();}}catch(e){}hdr('Step 5 of 5.',' Press Enter my office to finish.');}}catch(e){}}function gate5(){try{var gb=G('xGb');if(!gb)return;var u=(G('xGi')&&G('xGi').value||'').trim(),n=(G('xGnm')&&G('xGnm').value||'').trim();var av=!!window.__bzAv;['xFb','xFg'].forEach(function(i){var e=G(i);if(e&&/sel|on|pick|act/i.test(String(e.className||'')))av=true;});var ok=/^[a-z0-9_]{3,20}$/.test(u)&&n.length>0&&av;if(!!gb.disabled===ok)gb.disabled=!ok;var op=ok?'1':'.45';if(gb.style.opacity!==op)gb.style.opacity=op;var cu=ok?'pointer':'not-allowed';if(gb.style.cursor!==cu)gb.style.cursor=cu;}catch(e){}}function hdrFor(){var pg=window.__bzPage||3;if(pg===3)hdr('Step 3 of 5.',' Copy this message and send it to your Instinct, then press Next.');else if(pg===4)hdr('Step 4 of 5.',' Your key is below. Copy it, then press Next.');else hdr('Step 5 of 5.',' Choose your username and avatar.');}setInterval(tick,600);tick();try{var _hs=G('gSt2');if(_hs&&window.MutationObserver){new MutationObserver(function(){try{hdrFor();}catch(e){}}).observe(_hs,{childList:true,characterData:true,subtree:true});}}catch(e){}try{setInterval(function(){hdrFor();if((window.__bzPage||3)===5)gate5();},250);}catch(e){}try{hdrFor();}catch(e){}})();function paint(){A.forEach(function(a){var _b=$('xAs_'+a.id);if(_b)_b.classList.toggle('on',picked&&a===cur);});var n=$('xAn');n.className=(picked&&cur.off)?'unavail':a2(cur.st);n.textContent=picked?(cur.off?T('Unavailable'):(cur.mcp?(T(NOTE_MCP)+cur.n+'.'):cur.note)):'';n.style.display=(picked&&(cur.off||cur.note))?'':'none';var _gc=document.getElementById('gCons');if(_gc){_gc.style.display=(picked&&cur&&cur.id==='instinct')?'block':'none';}var nx=$('xAx');var _ckx=document.getElementById('gChk');var _ok=!!(picked&&!cur.off&&_ckx&&_ckx.checked);nx.disabled=!_ok;nx.style.opacity=_ok?'1':'.45';nx.style.background=_ok?'#5fd0c4':'#3a4468';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=(!picked?T('Pick a tool'):(cur.off?'Coming soon. Pick Instinct':(_ok?'Next':T('Tick the box to continue'))));}
 function a2(s){return s;}
 var gSt2=$('gSt2');
 /* v850: the sentence on the key screen must name the button the member can see. The button's own
@@ -1748,8 +1733,8 @@ bk.onclick=function(){var n=bkStep();
  else if(n===3){chosen=false;permDone=false;try{localStorage.removeItem(CHK);localStorage.removeItem(PERM);localStorage.removeItem('femo-step4-v1');}catch(x){}if(window.__bzOnbMove)window.__bzOnbMove(2);if(window.__bzOnbHold)window.__bzOnbHold();tick();}
  else if(n===2){bk.disabled=true;window.__bz.fb().then(function(FB){return FB.A.signOut(FB.auth);}).catch(function(){}).then(function(){bk.disabled=false;setTimeout(function(){try{window.__bzGateRefresh();}catch(e){}},300);});}
  try{var gg=document.getElementById('gate');if(gg)gg.scrollTop=0;window.scrollTo(0,0);}catch(e){}setTimeout(bkPaint,50);};
-var _bkT=setInterval(function(){if(document.body.classList.contains('bzOk')){clearInterval(_bkT);return;}bkPaint();},250);
-var _tkT=setInterval(function(){if(document.body.classList.contains('bzOk')){clearInterval(_tkT);return;}if(!document.hidden)tick();},300);
+setInterval(bkPaint,250);
+setInterval(function(){if(!document.hidden)tick();},300);
 gc.addEventListener('click',function(e){if(cur.id==='instinct'&&!cur.off)return;e.stopImmediatePropagation();e.preventDefault();
  if(cur.mcp){var _k2=(typeof apiNew!=='undefined'&&apiNew)||(typeof apiTok!=='undefined'&&apiTok)||'';if(!_k2){gc.textContent='Make your key first';setTimeout(function(){gc.textContent='Copy MCP link';},1800);return;}
   var _u2='https://staging-disabled.invalid/mcp/mcp/'+_k2;var _d2=function(){gc.textContent='Copied';setTimeout(function(){gc.textContent='Copy MCP link';},1500);};
@@ -5395,11 +5380,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  function out(){try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e0){}try{FBref.A.signOut(FBref.auth);}catch(e2){}try{(window.__bzReload||function(){try{location.reload();}catch(e3){}})('out',4);}catch(e3){}}
  function ensure(){
   var u=null;try{u=(FBref&&FBref.auth&&FBref.auth.currentUser)||null;}catch(e){}
-  /* v933: this sign-out belongs to the gate. It was drawn while the gate was hidden as well, and it
-     sat exactly on top of the profile gear, so a tap on the gear signed the member out instead.
-     Draw it only while the gate is really on screen. */
-  var _g=null,_gv=false;try{_g=document.getElementById('gate');_gv=!!_g&&getComputedStyle(_g).display!=='none'&&_g.offsetParent!==null;}catch(e){}
-  if(!u||!gateShown()||!_gv){if(btn&&btn.parentNode)btn.parentNode.removeChild(btn);btn=null;return;}
+  if(!u||!gateShown()){if(btn&&btn.parentNode)btn.parentNode.removeChild(btn);btn=null;return;}
   if(btn&&btn.parentNode)return;
   btn=document.createElement('button');btn.type='button';btn.id='bzGateOut';btn.textContent='Sign out';
   btn.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:2147483600;padding:5px 7px;border:0;background:transparent;color:#8fa0c8;font:inherit;font-size:12.5px;text-decoration:underline;opacity:.9';
@@ -5476,49 +5457,17 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    Nothing here writes to anyone's documents. */
 (function(){try{
  var box=null,last=0,tmr=null;
- /* v945: the reason survives the reload that ends the session, so the sign-in page can show it. */
- function bzShowReason(){
-  var s1=document.getElementById('gS1');
-  if(!s1)return false;
-  var line=document.getElementById('bzRF');
-  if(!line){
-   line=document.createElement('div');
-   line.id='bzRF';
-   line.style.cssText='margin:12px 0 2px;font-size:12.5px;line-height:1.45;color:#ff8c8c;text-align:center';
-   line.textContent='We could not read your account just now. Sign in again to try once more.';
-  }
-  var t=null;
-  [].forEach.call(s1.children,function(c){if(!t&&c.id!=='bzRF'&&/Step 1 of 5/i.test(c.textContent||''))t=c;});
-  if(t&&t.parentNode){t.parentNode.insertBefore(line,t.nextSibling);}
-  else if(s1.firstChild){s1.insertBefore(line,s1.firstChild);}
-  else{s1.appendChild(line);}
-  return true;
- }
- try{if(sessionStorage.getItem('bz-readfail')==='1'){
-  var _rn=0,_riv=setInterval(function(){_rn++;if(bzShowReason()||_rn>60){clearInterval(_riv);try{sessionStorage.removeItem('bz-readfail');}catch(e){}}},250);
- }}catch(e){}
  window.__bzReadFail=function(){
-  /* v944: a read that failed is not an empty account. Sign the local session out, stop whatever is on
-     screen and land on the sign-in page with the reason. No toast, no staying put, no half-state. */
-  try{if(window.__bzReadFailDone)return;window.__bzReadFailDone=1;}catch(e){}
-  try{if(box)box.style.display='none';}catch(e){}
-  try{localStorage.removeItem('femo-entered');}catch(e){}
-  try{sessionStorage.setItem('bz-readfail','1');}catch(e){}
-  try{var _ld=document.getElementById('gLoad');if(_ld)_ld.style.display='none';}catch(e){}
-  try{var _g=document.getElementById('gate');if(_g)_g.style.setProperty('display','flex','important');}catch(e){}
-  try{var _s1=document.getElementById('gS1'),_s2=document.getElementById('gS2');if(_s2)_s2.style.display='none';if(_s1)_s1.style.display='';bzShowReason();}catch(e){}
-  try{['dash','pp','bot','rp','top'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});}catch(e){}
-  /* the app's own loops keep painting while its cached user is still set, so the session ends and the page
-     comes back with nobody signed in: the one state that cannot be repainted. */
-  try{
-   if(window.__bz&&window.__bz.fb){
-    window.__bz.fb().then(function(X){
-     var done=function(){try{location.replace(location.pathname+location.search);}catch(e){try{location.reload();}catch(e2){}}};
-     try{X.A.signOut(X.auth).then(done,done);}catch(e){done();}
-    },function(){try{location.replace(location.pathname+location.search);}catch(e){}});
-   }else{setTimeout(function(){try{location.reload();}catch(e){}},300);}
-  }catch(e){}
- };}catch(e){}})();
+  var now=Date.now();if(now-last<25000)return;last=now;
+  if(!box){box=document.createElement('div');box.id='bzReadFail';
+   box.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:2147483550;padding:11px 14px;border-radius:14px;border:1px solid #46538a;background:rgba(18,24,42,.97);color:#dfe6f6;font:inherit;font-size:12.5px;line-height:1.45;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)';
+   box.textContent='Botzaar cannot reach the server right now. Your data is saved; some lists may look empty until it is back.';
+   document.body.appendChild(box);}
+  box.style.display='block';
+  try{clearTimeout(tmr);}catch(e){}
+  tmr=setTimeout(function(){try{box.style.display='none';}catch(e){}},11000);
+ };
+}catch(e){}})();
 
 /* v643: Sign out is the last thing in Settings, and Delete account sits under it. Deleting needs the account's
    own password before anything is removed, says plainly what goes, and never pretends to check a password
@@ -5545,6 +5494,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var h='';
   try{h=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e){}
   if(!h){try{h=String((window.__bzPiLast&&window.__bzPiLast.username)||'');}catch(e){}}
+  if(!h){try{var _cu=FBref&&FBref.auth&&FBref.auth.currentUser;if(_cu&&_cu.email)h=String(_cu.email);}catch(e){}}
   return String(h).replace(/^@/,'').trim();
  }
  function close(){var w=el('bzDelW');if(w&&w.parentNode)w.parentNode.removeChild(w);}
@@ -5591,7 +5541,8 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
      setTimeout(function(){try{(window.__bzReload||function(){try{location.reload();}catch(e){}})('acctdel',4);}catch(e){}},1600);
     }else{
      busy=false;go.disabled=false;msg.style.color='#ff9a9a';
-     msg.textContent='Not deleted. '+((r.failed&&r.failed.length)?('These parts could not be removed: '+r.failed.join(', ')+'. '):'')+'Your account still works and you are still signed in. Try again.';
+     if(r.failed&&r.failed.indexOf('sign-in account')>=0){msg.textContent='Your records are deleted, but your sign-in account still exists. Sign in again, then delete once more to remove it.';}
+     else msg.textContent='Not deleted. '+((r.failed&&r.failed.length)?('These parts could not be removed: '+r.failed.join(', ')+'. '):'')+'Your account still works and you are still signed in. Try again.';
     }
    },function(err){busy=false;go.disabled=false;msg.style.color='#ff9a9a';
     msg.textContent='Not deleted. '+((err&&err.code)||'Try again.')+' Your account still works.';
@@ -6993,44 +6944,142 @@ requestAnimationFrame(tick);
  document.addEventListener('click',function(){setTimeout(function(){nudge();build();},120);},true);
  window.__bzFix21=function(){nudge();build();};
 }catch(e){}})();
-
-/* v938: two cases on load, no third.
-   Complete profile (handle claimed, name, avatar) -> the office, and no onboarding panel ever
-   appears over it. Incomplete -> the signup flow restarts from its first step instead of resuming
-   at whatever step pointer was left behind. Runs a guard for the first 20 seconds so nothing that
-   opens the panel later can win. */
+/* bz-fix25: one screen per step. Step 3 is the message only, step 4 is the key only, step 5 is the
+   username and avatar. The app's own key page never appears on step 3. */
 (function(){try{
  function g(i){return document.getElementById(i);}
- function raw(k){try{var v=localStorage.getItem(k);if(!v)return '';v=String(v);if(v.charAt(0)==='"'){try{v=JSON.parse(v);}catch(e){v=v.replace(/^"|"$/g,'');}}return String(v||'');}catch(e){return '';}}
- function pname(){try{var j=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');return String((j&&j.name)||'');}catch(e){return '';}}
- function complete(){
-  try{if(window.__bzFinished)return !!window.__bzFinished();}catch(e){}
-  var h=raw('femo-handle-v1'), st=raw('femo-handle-st-v1'), fig=raw('femo-bossfig'), nm=pname();
-  return !!(h && st==='claimed' && (fig==='boy'||fig==='girl') && nm.length>0);
+ function css(){
+  try{
+   if(g('bzFix25Css'))return;
+   var s=document.createElement('style');s.id='bzFix25Css';
+   s.textContent=
+    'body.bzS3 #gNext,body.bzS3 #gGen,body.bzS3 #xNx5,body.bzS3 #gCopyK,body.bzS3 #gKF,body.bzS3 #gKey,body.bzS3 #bzKeyBox{display:none!important}'+
+    'body.bzS4 #bzMsgWrap,body.bzS4 #gCopy,body.bzS4 #gNext,body.bzS4 #gGen,body.bzS4 #xNx5{display:none!important}'+
+    'body.bzS3 #bzMsgWrap{display:block!important}'+
+    'body.bzS4 #bzKeyBox,body.bzS4 #gKF,body.bzS4 #gCopyK{display:block!important}'+
+    'body.bzS4 #gKey{display:none!important}';
+   document.head.appendChild(s);
+  }catch(e){}
  }
- function hideOnb(){
-  ['xGate','xAs','bzMsgWrap','xPl','xPn'].forEach(function(id){var e=g(id);if(e&&e.style.display!=='none')e.style.display='none';});
-  try{window.__bzOnbStep=7;}catch(e){}
-  try{window.__bzForceStep6=0;}catch(e){}
+ function page(){
+  var p=parseInt(window.__bzPage,10);
+  if(p===3||p===4||p===5)return p;
+  var gt=g('xGate');
+  if(gt&&gt.getBoundingClientRect().height>0)return 5;
+  return 3;
  }
- function restartFlow(){
-  /* do not resume at a stored mid-point: the first step of the signed-in signup flow is step 2 */
-  try{localStorage.removeItem('femo-step4-v1');localStorage.removeItem('bz-step-v2');}catch(e){}
-  try{if((window.__bzPage||0)>2)window.__bzPage=2;}catch(e){}
+ function mark(){
+  var p=page();
+  var b=document.body;
+  ['bzS3','bzS4','bzS5'].forEach(function(c){if(c==='bzS'+p){if(!b.classList.contains(c))b.classList.add(c);}else if(b.classList.contains(c))b.classList.remove(c);});
  }
- var n=0;
- var iv=setInterval(function(){
-  n++;
-  var signed=false;
-  try{signed=!!(window.__bz&&window.__bz.user&&window.__bz.user());}catch(e){}
-  if(signed){
-   if(complete()){hideOnb();}
-   else{restartFlow();}
-  }
-  /* v939: this guard runs for the whole session, not 20 seconds. */
- },300);
- setTimeout(function(){try{
-  var s2=g('gS2');
-  if(s2&&window.MutationObserver)new MutationObserver(function(){try{if(complete())hideOnb();}catch(e){}}).observe(s2,{attributes:true,childList:true,subtree:true});
- }catch(e){}},1500);
+ function nextBtns(){
+  try{
+   var w=g('bzMsgWrap');
+   if(w&&!g('bzMsgNext25')){
+    var n=document.createElement('button');n.type='button';n.id='bzMsgNext25';n.textContent='Next';
+    n.style.cssText='width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';
+    n.onclick=function(){window.__bzPage=4;mark();};
+    w.appendChild(n);
+   }
+   var kb=g('bzKeyBox');
+   if(kb&&!g('bzKeyNext25')){
+    var k=document.createElement('button');k.type='button';k.id='bzKeyNext25';k.textContent='Next';
+    k.style.cssText='width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';
+    k.onclick=function(){window.__bzPage=5;mark();};
+    kb.appendChild(k);
+   }
+  }catch(e){}
+ }
+ function tick(){css();mark();nextBtns();}
+ tick();var n=0,iv=setInterval(function(){n++;tick();if(n>9000)clearInterval(iv);},200);
+ document.addEventListener('click',function(){setTimeout(tick,80);},true);
+ window.__bzFix25=tick;
 }catch(e){}})();
+/* bz-onboarding: loads the modular screens and hands the onboarding panel to src-less root modules.
+   One source of truth for the step lives in bz-state.js; each screen is its own file. */
+(function () {
+  try {
+    if (window.__bzModular) return;
+    window.__bzModular = 1;
+    var files = [
+      '/bz-state.js?v=1',
+      '/bz-screen-message.js?v=1',
+      '/bz-screen-key.js?v=1',
+      '/bz-router.js?v=1',
+    ];
+    (function next(i) {
+      if (i >= files.length) {
+        setTimeout(start, 300);
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = files[i];
+      s.onload = function () {
+        next(i + 1);
+      };
+      s.onerror = function () {
+        next(i + 1);
+      };
+      document.head.appendChild(s);
+    })(0);
+
+    function start() {
+      setInterval(function () {
+        try {
+          if (!window.BZ) return;
+          if (window.BZ.step()) return;
+          var s2 = document.getElementById('gS2');
+          var vis = s2 && getComputedStyle(s2).display !== 'none' && s2.getBoundingClientRect().height > 0 && !/\b(xp|xq)\b/.test(String(s2.className || ''));
+          var signedIn = !!localStorage.getItem('bzu-uid');
+          if (vis && signedIn) window.BZ.set(3);
+        } catch (e) {}
+      }, 700);
+    }
+  } catch (e) {}
+})();
+
+/* bz-onboarding-v2 */
+/* bz-onboarding: loads the modular screens and hands the onboarding panel to src-less root modules.
+   One source of truth for the step lives in bz-state.js; each screen is its own file. */
+(function () {
+  try {
+    if (window.__bzModular2) return;
+    window.__bzModular2 = 1;
+    var files = [
+      '/state/step.js?v=263a7310f9',
+      '/screens/message.js?v=9c43068139',
+      '/screens/key.js?v=ba239b41f3',
+      '/screens/identity.js?v=7228ff61a0',
+      '/core/router.js?v=14fd22d2a7',
+    ];
+    (function next(i) {
+      if (i >= files.length) {
+        setTimeout(start, 300);
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = files[i];
+      s.onload = function () {
+        next(i + 1);
+      };
+      s.onerror = function () {
+        next(i + 1);
+      };
+      document.head.appendChild(s);
+    })(0);
+
+    function start() {
+      setInterval(function () {
+        try {
+          if (!window.BZ) return;
+          if (window.BZ.step()) return;
+          var s2 = document.getElementById('gS2');
+          var vis = s2 && getComputedStyle(s2).display !== 'none' && s2.getBoundingClientRect().height > 0 && !/\b(xp|xq)\b/.test(String(s2.className || ''));
+          var signedIn = !!localStorage.getItem('bzu-uid');
+          if (vis && signedIn) window.BZ.set(3);
+        } catch (e) {}
+      }, 700);
+    }
+  } catch (e) {}
+})();
