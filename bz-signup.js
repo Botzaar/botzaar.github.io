@@ -555,9 +555,15 @@
          a late auth answer, and bz-five's step overlay can arrive from the gate's Next path. For a
          member we have decided is complete, the office wins every time, so take the step overlay
          out and keep the gate closed. */
+      /* hiding the step screens has failed on his device twice, so for a complete account the
+         step nodes are taken out of the document instead. A node that does not exist cannot paint,
+         whatever else is racing to show it. The gate shell stays so nothing that expects it throws. */
       try {
-        var b5 = el('bz5');
-        if (b5) { b5.remove(); document.body.classList.remove('bz5on'); }
+        ['gS1', 'gS2', 'gS3', 'gS4', 'gS5', 'bz5'].forEach(function (id) {
+          var n = el(id);
+          if (n && n.parentNode) n.parentNode.removeChild(n);
+        });
+        document.body.classList.remove('bz5on');
       } catch (e) {}
       try { var gt = el('gate'); if (gt) gt.style.setProperty('display', 'none', 'important'); } catch (e) {}
     }
@@ -577,12 +583,14 @@
       if (window.MutationObserver && !window.__bzOfficeWatch) {
         window.__bzOfficeWatch = new MutationObserver(function () {
           if (screen !== 'done') return;
-          var b5 = el('bz5');
-          if (b5) { try { b5.remove(); document.body.classList.remove('bz5on'); } catch (e) {} }
+          ['gS1', 'gS2', 'gS3', 'gS4', 'gS5', 'bz5'].forEach(function (id) {
+            var n = el(id);
+            if (n && n.parentNode) { try { n.parentNode.removeChild(n); document.body.classList.remove('bz5on'); } catch (e) {} }
+          });
           var gt = el('gate');
           if (gt) { try { gt.style.setProperty('display', 'none', 'important'); } catch (e) {} }
         });
-        window.__bzOfficeWatch.observe(document.body, { childList: true, subtree: false });
+        window.__bzOfficeWatch.observe(document.body, { childList: true, subtree: true });
       }
     } catch (e) {}
   }
