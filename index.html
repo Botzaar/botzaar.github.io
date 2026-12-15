@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" dir="ltr">
-<head><script>try{document.documentElement.setAttribute("data-maint-pending","1")}catch(e){}</script>
+<head><script>try{document.documentElement.setAttribute("data-bzroute","loading");}catch(e){}</script><script>try{document.documentElement.setAttribute("data-maint-pending","1")}catch(e){}</script><style id="bzRouteCss">html[data-bzroute="loading"] #gate,html[data-bzroute="loading"] #dash,html[data-bzroute="loading"] #xbar{visibility:hidden!important}html[data-bzroute="loading"] #bzRouteLoad{display:flex!important}#bzRouteLoad{display:none;position:fixed;inset:0;z-index:2147483000;background:#070a12;color:#cfd8ee;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}#bzRouteLoad .bzRL1{font-size:14px;font-weight:800;letter-spacing:.5px;color:#8fa0c8}#bzRouteLoad .bzRL2{width:26px;height:26px;border-radius:50%;border:2px solid #24304d;border-top-color:#5fd0c4;animation:bzSpin .8s linear infinite}@keyframes bzSpin{to{transform:rotate(360deg)}}</style><div id="bzRouteLoad"><div class="bzRL2"></div><div class="bzRL1">Opening your office...</div></div>
 <script id="bzDelFix">/* bz-delfix v9: delete that can finish and can be reached. (1) Always ask for the password and sign in again before the wipe. (2) If the wipe does not settle, look at what actually happened instead of trusting the timer. (3) A member who never finished signup has no Settings screen, so a Delete this account link sits on the signup gate, confirmed against the account email. */
 (function(){try{
 if(window.__bzDelFixDone)return;
@@ -2866,6 +2866,7 @@ if(cUser&&apiChecked&&apiErr){
   try{window.__bz.fb().then(function(X){try{X.A.signOut(X.auth);}catch(e){} },function(){});}catch(e3){}
   try{var _gq=document.getElementById('gate');if(_gq){_gq.style.display='flex';}}catch(e4){}
   try{var _g1=document.getElementById('gS1'),_gr=document.getElementById('gRb'),_gw=document.getElementById('gWm'),_gl=document.getElementById('gLoad');if(_g1)_g1.style.display='';if(_gr)_gr.style.display='none';if(_gw)_gw.style.display='none';if(_gl)_gl.style.display='none';}catch(e5){}
+  try{window.__bzRouteFail=1;}catch(e6){}
   try{window.__bzToast&&window.__bzToast('We could not read your account just now. Sign in again to try once more.');}catch(e1){}
   return;}
 /* v784: read the stored username here, at the point of use. Whatever set the force flag earlier, a member

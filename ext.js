@@ -6975,6 +6975,15 @@ requestAnimationFrame(tick);
   var h=raw('femo-handle-v1'), st=raw('femo-handle-st-v1'), fig=raw('femo-bossfig'), nm=pname();
   return !!(h && st==='claimed' && (fig==='boy'||fig==='girl') && nm.length>0);
  }
+ function route(to){
+  try{
+   var h=document.documentElement;
+   if(h.getAttribute('data-bzroute')===to)return;
+   h.setAttribute('data-bzroute',to);
+   var L=document.getElementById('bzRouteLoad');if(L)L.style.display='none';
+   if(to==='office'){try{document.body.classList.add('bzOk');}catch(e){}}
+  }catch(e){}
+ }
  function hideOnb(){
   ['xGate','xAs','bzMsgWrap','xPl','xPn'].forEach(function(id){var e=g(id);if(e&&e.style.display!=='none')e.style.display='none';});
   try{window.__bzOnbStep=7;}catch(e){}
@@ -6990,10 +6999,12 @@ requestAnimationFrame(tick);
   n++;
   var signed=false;
   try{signed=!!(window.__bz&&window.__bz.user&&window.__bz.user());}catch(e){}
-  if(signed){
-   if(complete()){hideOnb();}
-   else{restartFlow();}
+  if(window.__bzRouteFail){route('signin');}
+  else if(signed){
+   if(complete()){hideOnb();route('office');}
+   else{restartFlow();route('onb');}
   }
+  else if(n>30){route('signin');}
   /* v939: this guard runs for the whole session, not 20 seconds. */
  },300);
  setTimeout(function(){try{
