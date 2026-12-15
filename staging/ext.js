@@ -6695,3 +6695,35 @@ requestAnimationFrame(tick);
  document.addEventListener('click',function(){setTimeout(tick,60);},true);
  window.__bzFix13=tick;
 }catch(e){}})();
+
+/* bz-fix14: three phone items. The step 4 message wraps on word boundaries, the step 2 button comes into
+   view the moment the consent is ticked, and the avatar sheet closes itself once onboarding is complete. */
+(function(){try{
+ function g(i){return document.getElementById(i);}
+ function words(){
+  try{var k=g('gKey');if(k){k.style.wordBreak='normal';k.style.overflowWrap='anywhere';}}catch(e){}
+ }
+ function bring(){
+  try{var c=g('gChk');if(!c||c.__bzB)return;c.__bzB=1;
+   c.addEventListener('change',function(){try{if(c.checked){var b=g('xAx');if(b)setTimeout(function(){b.scrollIntoView({block:'center'});},120);}}catch(e){}});
+  }catch(e){}
+ }
+ function closer(){
+  try{
+   var u='';try{u=localStorage.getItem('bzu-uid')||'';}catch(e){}
+   var done='';try{done=localStorage.getItem('bz-onboard-done')||'';}catch(e){}
+   if(!u||done!==u)return;
+   var gt=g('xGate');
+   if(!gt)return;
+   var vis=gt.getBoundingClientRect().height>0||gt.style.display==='block';
+   if(!vis)return;
+   var gu=g('xGu');
+   var onlyAvatar=!gu||getComputedStyle(gu).display==='none';
+   if(onlyAvatar){var bk=g('xGk');if(bk)bk.click();else gt.style.display='none';}
+  }catch(e){}
+ }
+ function tick(){words();bring();closer();}
+ tick();var n=0,iv=setInterval(function(){n++;tick();if(n>1500)clearInterval(iv);},450);
+ document.addEventListener('click',function(){setTimeout(tick,90);},true);
+ window.__bzFix14=tick;
+}catch(e){}})();
