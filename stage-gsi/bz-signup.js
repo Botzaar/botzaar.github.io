@@ -405,14 +405,20 @@
     try { if (window.bzLog) window.bzLog('boot', 'persist=' + (window.__bzPersist || '?') + ' hash=' + (location.hash ? 'y' : 'n') + ' q=' + (location.search ? 'y' : 'n')); } catch (e) {}
     showLoad('Opening your office…');
     var settled = false;
+    /* STAGING v5: Firebase already proved he is signed in, because there is a uid here. A read that
+       never answers opens the office with what we have and keeps reading behind it; it can never
+       send him back to the card. That is the same rule as unknown-never-means-incomplete, one level up. */
     var deadline = setTimeout(function () {
       if (settled) return;
       settled = true;
       decidingFor = '';
       decided = true;
-      note('read deadline hit');
-      status('Your account did not answer in time. Check your connection.');
-      showSignIn(REASON);
+      note('read deadline hit, opening the office on the session');
+      try { if (window.bzLog) window.bzLog('boot', 'read deadline: office opened on the firebase session'); } catch (e) {}
+      status('Opening your office…');
+      try { if (draft && draft.handle) stampLocal(draft.handle, draft.name, draft.fig); } catch (e) {}
+      enterOffice();
+      quietRetry(uid, 0);
     }, DEADLINE);
 
     readProfile(uid).then(function (state) {
@@ -446,8 +452,18 @@
         draft.fig = state.fig || '';
         handoff();
       }).catch(function () {
-        note('read failed twice, waiting for the deadline');
-      status('Your account did not answer. Check your connection.');
+        /* STAGING v5: a failed read is not a signed-out member. The session is the authority, so the
+           office opens with what we have and the read keeps trying quietly behind it. */
+        note('read failed twice, opening the office on the session');
+        try { if (window.bzLog) window.bzLog('boot', 'read failed twice: office opened on the firebase session'); } catch (e) {}
+        if (settled) return;
+        settled = true;
+        clearTimeout(deadline);
+        decided = true;
+        decidingFor = '';
+        try { if (draft && draft.handle) stampLocal(draft.handle, draft.name, draft.fig); } catch (e) {}
+        enterOffice();
+        quietRetry(uid, 0);
       });
     });
   }
@@ -495,6 +511,27 @@
 
   /* One read, both records: the public profile carries handle, name, avatar and the published flag;
      the account record carries the same facts under the app's own keys. */
+  /* STAGING v5: the read behind an open office. Nothing here can close the office or paint a card:
+     it fills in the profile when it arrives, and hands an unfinished member to the five-page gate
+     the moment a read says so. */
+  function quietRetry(id, n) {
+    if (n >= 8) return;
+    setTimeout(function () {
+      readProfile(id).then(function (state) {
+        if (!state) { quietRetry(id, n + 1); return; }
+        if (state.complete) {
+          try { stampLocal(state.handle, state.name, state.fig); } catch (e) {}
+          try { if (window.bzLog) window.bzLog('boot', 'quiet retry filled the account'); } catch (e) {}
+          return;
+        }
+        if (state.known === false || (!state.handle && !state.name)) { quietRetry(id, n + 1); return; }
+        try { draft.handle = state.handle || ''; draft.name = state.name || ''; draft.fig = state.fig || ''; } catch (e) {}
+        try { if (window.bzLog) window.bzLog('boot', 'quiet retry says unfinished: handing to the gate'); } catch (e) {}
+        handoff();
+      }).catch(function () { quietRetry(id, n + 1); });
+    }, 5000);
+  }
+
   function readProfile(id) {
     var profileFailed = false, usersFailed = false, profileUnknown = false;
     return Promise.all([
