@@ -105,7 +105,7 @@
 
   load(function () {
     try {
-      window.google.accounts.id.initialize({ client_id: CLIENT, callback: onCredential, ux_mode: 'popup', auto_select: false });
+      window.google.accounts.id.initialize({ client_id: CLIENT, callback: onCredential, ux_mode: 'popup', auto_select: false, locale: 'en' });
       ready = true;
       log('gsi', 'initialised ' + VER + ' client=' + CLIENT.slice(0, 20));
       mount();
