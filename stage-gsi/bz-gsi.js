@@ -7,7 +7,7 @@
    2. If the token client is not available, Google's rendered button, exactly as it was. */
 (function () {
   'use strict';
-  var VER = 'o2';
+  var VER = 'o3';
   var CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
   function log(kind, msg) { try { if (window.bzLog) window.bzLog(kind, msg); } catch (e) {} }
   log('gsi', 'script ' + VER + ' loaded');
@@ -28,11 +28,35 @@
     '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>' +
     '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 
+  /* The step overlay is held again from the instant a credential is adopted until the read answers,
+     so the first sign-up page cannot appear as a guess between the chooser closing and the office. */
+  function holdSteps() {
+    try { document.documentElement.className = (document.documentElement.className + ' bzStepHold').trim(); } catch (e) {}
+  }
+  function releaseWhenAnswered() {
+    var t0 = Date.now();
+    var iv = setInterval(function () {
+      try {
+        var ans = false;
+        try {
+          if (window.__bzApiState === 'ok' || window.__bzApiState === 'err') ans = true;
+          if (window.__bzSignup && window.__bzSignup.state) { var st = window.__bzSignup.state(); if (st && st.decided) ans = true; }
+        } catch (e) {}
+        if (ans || Date.now() - t0 > 6000) {
+          clearInterval(iv);
+          document.documentElement.className = document.documentElement.className.replace(/\s*bzStepHold\b/g, '').trim();
+        }
+      } catch (e) {}
+    }, 80);
+  }
+
   function exchange(cred, how) {
     window.__bz.fb().then(function (X) {
       return X.A.signInWithCredential(X.auth, cred);
     }).then(function (r) {
       log('gsi', 'firebase signed in ' + (r && r.user ? (r.user.email || '') : '') + ' uid=' + (r && r.user ? (r.user.uid || '') : '') + ' via=' + how);
+      holdSteps();
+      releaseWhenAnswered();
       try { window.__bzSignup.decide(r.user); } catch (e) {}
     }).catch(function (e) {
       log('gsi', 'signInWithCredential failed: ' + ((e && e.code) || '') + ' ' + String((e && e.message) || '').slice(0, 160) + ' via=' + how);
