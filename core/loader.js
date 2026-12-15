@@ -33,7 +33,7 @@
           if (!window.BZ) return;
           if (window.BZ.step()) return;
           var s2 = document.getElementById('gS2');
-          var vis = s2 && getComputedStyle(s2).display !== 'none' && s2.getBoundingClientRect().height > 0;
+          var vis = s2 && getComputedStyle(s2).display !== 'none' && s2.getBoundingClientRect().height > 0 && !/\b(xp|xq)\b/.test(String(s2.className || ''));
           var signedIn = !!localStorage.getItem('bzu-uid');
           if (vis && signedIn) window.BZ.set(3);
         } catch (e) {}
