@@ -108,6 +108,9 @@
   /* ---------- screens ---------- */
   function showLoad(msg) {
     screen = 'load'; note('showLoad');
+    /* the gate's robot fill is fake progress and used to creep to 85% and sit there. This module
+       owns the screen from here, so let the fill finish rather than stall under our loader. */
+    try { var _gl = document.getElementById('gLoad'); if (_gl) _gl.setAttribute('data-done', '1'); } catch (e) {}
     shell().innerHTML = '<div class="wrap">' + logo() +
       '<p class="sub" id="bzS2m">' + (msg || 'Opening your office…') + '</p></div>';
   }
@@ -483,6 +486,7 @@
     screen = 'done';
     try { document.documentElement.removeAttribute('data-bzs2'); } catch (e) {}
     if (root) { try { root.remove(); } catch (e) { root = null; } }
+    try { var _gl2 = document.getElementById('gLoad'); if (_gl2) { _gl2.setAttribute('data-done', '1'); _gl2.style.display = 'none'; } } catch (e) {}
     var css = el('bzS2css'); if (css) { try { css.remove(); } catch (e) {} }
     /* the app's own auth listener repaints the signed-out look when it answers late, so the module
        keeps asserting the office it decided on for a few seconds after entry */

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
+<style>/* the page is dark: paint it before anything else loads, so the Google redirect leaving and returning never flashes white */html,body{background:#0b0f1a;color-scheme:dark}</style>
 <script>/* v947 CANARY: one watchdog for the whole boot. If the loading page is still what the member is
  looking at twelve seconds after the page starts, nothing has decided, so the gate takes the read-failure
  destination instead of holding forever. */
@@ -3409,7 +3410,7 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=14"></script>
+<script src="bz-signup.js?v=15"></script>
 <script src="bz-five.js?v=27"></script><script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
