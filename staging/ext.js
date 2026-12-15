@@ -6866,3 +6866,30 @@ requestAnimationFrame(tick);
  document.addEventListener('click',function(){setTimeout(tick,60);},true);
  window.__bzFix18=tick;
 }catch(e){}})();
+
+/* bz-fix19: the boot splash is torn out of the document once the app is ready, and again when the page
+   is backgrounded, so no stale logo layer can sit over anything. */
+(function(){try{
+ function g(i){return document.getElementById(i);}
+ function stubOf(el){
+  var s=document.createElement('div');
+  s.id='gate'; s.setAttribute('data-bz-stub','1');
+  s.style.cssText='display:none';
+  return s;
+ }
+ function teardown(){
+  try{
+   var el=g('gate');
+   if(!el||el.getAttribute('data-bz-stub')==='1')return;
+   var cs=getComputedStyle(el);
+   var hidden=(cs.display==='none'||cs.visibility==='hidden')&&el.getBoundingClientRect().height===0;
+   if(!hidden)return;
+   el.parentNode.replaceChild(stubOf(el),el);
+  }catch(e){}
+ }
+ function onHide(){try{teardown();}catch(e){}}
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')onHide();},true);
+ window.addEventListener('pagehide',onHide,true);
+ teardown();var n=0,iv=setInterval(function(){n++;teardown();if(n>9000)clearInterval(iv);},200);
+ window.__bzFix19=teardown;
+}catch(e){}})();
