@@ -74,7 +74,7 @@ var els=["ppNick","ppSub","ppAcct"].map(function(i){return document.getElementBy
 if(window.MutationObserver){var mo=new MutationObserver(ready);els.forEach(function(e){if(e)mo.observe(e,{childList:true,characterData:true,subtree:true});});}
 }catch(e){}});
 }catch(e){}</script>
-<style>html[data-owner="1"] #bzMaint,html[data-staging-open="1"] #bzMaint{display:none!important}html[data-owner="1"] body,html[data-staging-open="1"] body{visibility:visible!important}html[data-prof="wait"] #ppCard{visibility:hidden}</style>                    <script id="bzDelFix">/* bz-delfix v2: a delete that can finish. Firebase refuses to delete a sign-in account unless the member signed in recently, and the flow wiped the records first, so a refusal left a live sign-in behind an empty office. This asks for the password and signs in again immediately before the wipe. It also confirms against the account email when the member has no username. Installed once __bzWipe exists. */
+<style>html[data-owner="1"] #bzMaint,html[data-staging-open="1"] #bzMaint{display:none!important}html[data-owner="1"] body,html[data-staging-open="1"] body{visibility:visible!important}html[data-prof="wait"] #ppCard{visibility:hidden}</style>                              <script id="bzDelFix">/* bz-delfix v3: a delete that can finish. Firebase refuses to delete a sign-in account unless the member signed in recently, and the flow wiped the records first, so a refusal left a live sign-in behind an empty office. This asks for the password and signs in again immediately before the wipe. It also confirms against the account email when the member has no username. Installed once __bzWipe exists. */
 (function(){try{
 if(window.__bzDelFixDone)return;
 function el(i){return document.getElementById(i);}
@@ -109,7 +109,7 @@ function install(){
    function run(){W.apply(self,args).then(fin,function(e){fin({ok:false,failed:[String((e&&e.code)||e)],blocked:[],count:0});});}
    try{
     window.__bz.fb().then(function(X){
-     var A=X&&X.A,cu=null;try{cu=A.auth.currentUser;}catch(e){}
+     var A=X&&X.A,cu=null;try{cu=(X.auth&&X.auth.currentUser)||(A.auth&&A.auth.currentUser);}catch(e){}
      if(!A||!cu){run();return;}
      var hasPw=false;try{hasPw=(cu.providerData||[]).some(function(p){return p&&p.providerId==='password';});}catch(e){}
      var email=String(cu.email||'');
