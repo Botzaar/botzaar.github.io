@@ -74,7 +74,57 @@ var els=["ppNick","ppSub","ppAcct"].map(function(i){return document.getElementBy
 if(window.MutationObserver){var mo=new MutationObserver(ready);els.forEach(function(e){if(e)mo.observe(e,{childList:true,characterData:true,subtree:true});});}
 }catch(e){}});
 }catch(e){}</script>
-<style>html[data-owner="1"] #bzMaint,html[data-staging-open="1"] #bzMaint{display:none!important}html[data-owner="1"] body,html[data-staging-open="1"] body{visibility:visible!important}html[data-prof="wait"] #ppCard{visibility:hidden}</style>                    <style id="bzIdWaitCss">html[data-bzid="wait"] #xHead{visibility:hidden!important}</style>
+<style>html[data-owner="1"] #bzMaint,html[data-staging-open="1"] #bzMaint{display:none!important}html[data-owner="1"] body,html[data-staging-open="1"] body{visibility:visible!important}html[data-prof="wait"] #ppCard{visibility:hidden}</style>          <script id="bzDelFix">/* bz-delfix v1: a delete that can actually finish. Firebase refuses to delete a sign-in account unless the member signed in recently, and the old flow wiped the records first, so a refusal left a live sign-in behind an empty office. This asks for the password and signs in again immediately before the wipe, and when there is no username it confirms against the account email instead. */
+(function(){try{
+var W=window.__bzWipe;if(!W||W.__bzD)return;
+function el(i){return document.getElementById(i);}
+function msg(t,c){var m=el('bzDelM');if(m){m.style.color=c||'#ff9a9a';m.textContent=t;}}
+function ask(pwcb){
+ var w=document.createElement('div');w.id='bzReW';
+ w.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(6,9,16,.9);display:flex;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif';
+ w.innerHTML='<div style="width:100%;max-width:340px;background:#121828;border:1px solid #2b3560;border-radius:18px;padding:18px;color:#e8eefc">'
+  +'<div style="font-size:16px;font-weight:800;margin-bottom:8px">Confirm it is you</div>'
+  +'<div style="font-size:12.5px;line-height:1.6;color:#c7d2ee">Type your password one more time. Deleting an account needs a fresh sign-in, and this is the step that was missing.</div>'
+  +'<input id="bzReP" type="password" autocomplete="current-password" placeholder="Password" style="width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">'
+  +'<div id="bzReM" style="font-size:12px;margin:8px 0 0;min-height:16px;color:#ff9a9a"></div>'
+  +'<button id="bzReGo" type="button" style="width:100%;margin-top:10px;padding:13px;border-radius:12px;border:1px solid #6b2b33;background:#2a1418;color:#ff9a9a;font:inherit;font-size:14px;font-weight:800">Confirm and delete</button>'
+  +'<button id="bzReNo" type="button" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid #2b3560;background:transparent;color:#dfe6f6;font:inherit;font-size:13.5px;font-weight:bold">Keep my account</button>'
+  +'</div>';
+ document.body.appendChild(w);
+ var p=el('bzReP'),g=el('bzReGo'),n=el('bzReNo'),m=el('bzReM');
+ function close(){try{w.parentNode.removeChild(w);}catch(e){}}
+ n.onclick=function(){close();pwcb(null);};
+ g.onclick=function(){var v=(p.value||'');if(!v){m.textContent='Type your password.';return;}g.disabled=true;m.style.color='#c7d2ee';m.textContent='Checking...';pwcb(v);};
+ setTimeout(function(){try{p.focus();}catch(e){}},150);
+}
+window.__bzWipe=function(mode){
+ if(mode!=='delete')return W.apply(this,arguments);
+ var self=this,args=arguments;
+ return new Promise(function(res){
+  var done=false;function fin(x){if(done)return;done=true;res(x);}
+  function run(){W.apply(self,args).then(fin,function(e){fin({ok:false,failed:[String((e&&e.code)||e)],blocked:[],count:0});});}
+  window.__bz.fb().then(function(X){
+   var A=X&&X.A,cu=null;try{cu=A.auth.currentUser;}catch(e){}
+   if(!A||!cu){run();return;}
+   var hasPw=false;try{hasPw=(cu.providerData||[]).some(function(p){return p&&p.providerId==='password';});}catch(e){}
+   var email=String(cu.email||'');
+   if(!hasPw||!email){run();return;}
+   ask(function(pw){
+    if(pw===null){var w2=el('bzReW');if(w2&&w2.parentNode)w2.parentNode.removeChild(w2);fin({ok:false,failed:['cancelled'],blocked:[],count:0,cancelled:true});return;}
+    A.signInWithEmailAndPassword(A.auth,email,pw).then(function(){
+     var w2=el('bzReW');if(w2&&w2.parentNode)w2.parentNode.removeChild(w2);
+     run();
+    },function(e){
+     var m=el('bzReM');if(m){m.style.color='#ff9a9a';m.textContent='That password was not accepted, so nothing was deleted.';}
+     var g=el('bzReGo');if(g)g.disabled=false;
+    });
+   });
+  },function(){run();});
+ });
+};
+window.__bzWipe.__bzD=1;
+}catch(e){}})();
+</script>                    <style id="bzIdWaitCss">html[data-bzid="wait"] #xHead{visibility:hidden!important}</style>
 <script id="bzIdWaitJs">/* bz-idwait v2: no placeholder identity. The profile header stays unpainted until the member's own name or handle is on the device, and the boss row in the employee list never shows You (it stays blank until the name arrives). */
 (function(){try{
 var H=document.documentElement;

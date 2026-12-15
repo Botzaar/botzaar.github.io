@@ -5494,6 +5494,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var h='';
   try{h=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e){}
   if(!h){try{h=String((window.__bzPiLast&&window.__bzPiLast.username)||'');}catch(e){}}
+  if(!h){try{var _cu=FBref&&FBref.auth&&FBref.auth.currentUser;if(_cu&&_cu.email)h=String(_cu.email);}catch(e){}}
   return String(h).replace(/^@/,'').trim();
  }
  function close(){var w=el('bzDelW');if(w&&w.parentNode)w.parentNode.removeChild(w);}
