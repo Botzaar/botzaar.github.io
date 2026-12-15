@@ -43,6 +43,9 @@ async function servedPin(page: Page): Promise<string> {
 // 414x736 viewport, and the topmost thing at its centre is the control itself.
 async function usable(page: Page, loc: Locator, label: string): Promise<Locator> {
   await expect(loc, `${label}: visible`).toBeVisible({ timeout: 30000 });
+  // A phone screen scrolls; measure the control once it has been scrolled to, so the
+  // guard is about the control being on screen and uncovered, not about page length.
+  await loc.scrollIntoViewIfNeeded();
   const box = await loc.boundingBox();
   expect(box, `${label}: has a box`).not.toBeNull();
   const b = box!;
