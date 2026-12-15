@@ -136,7 +136,7 @@ function install(){
  };
  W.__bzD=1;
  try{window.__bzWipe.__bzD=1;}catch(e){}
- gateLink();
+ /* v939: no delete control on any onboarding step. It lives in Settings only. */
  return true;
 }
 function gateLink(){
@@ -2858,7 +2858,16 @@ if(!gUrlDone){gUrlDone=true;if(/[?&]gate=1/.test(location.search)){gForce=true;g
 if(obDone()&&!gForce&&(ent||(apiTok&&((window.__bzSkipSteps===true&&!apiNew)||!gTouched||(LIVE.ev&&LIVE.ev.length))))){if(!window.__gHideT){try{if(apiTok&&cUser&&!apiNew)localStorage.setItem('femo-entered',cUser.uid);}catch(e){}ld.setAttribute('data-done','1');ld.style.display='block';s1.style.display='none';s2.style.display='none';window.__gHideT=setTimeout(function(){gateHide();},700);}return;}
 if(apiTok&&!apiNew)apiNew=apiTok;
 /* v774: if the keys check failed (server unreachable or over quota) a signed-in member goes straight to the office with a plain notice. Showing the step screens to a member who has already finished onboarding is what made sign-in look like a return to registration. */
-if(cUser&&apiChecked&&apiErr){try{if(window.__bzOnbBlock&&window.__bzOnbBlock()){try{ld.style.display='none';}catch(e9){}var _gq=document.getElementById('gate');if(_gq)_gq.style.display='flex';return;}}catch(e8){}try{ld.style.display='none';}catch(e0){}try{window.__bzToast&&window.__bzToast('Botzaar could not read your account just now. Your office is open; some lists may look empty until it is back.');}catch(e1){}window.__bzGateBack=true;gateHide();return;}
+if(cUser&&apiChecked&&apiErr){
+  /* v939: a read failure is not an empty account. End on the sign-in screen with the reason,
+     never in a half-loaded office and never in onboarding. */
+  try{ld.style.display='none';}catch(e0){}
+  try{localStorage.removeItem('femo-entered');}catch(e2){}
+  try{window.__bz.fb().then(function(X){try{X.A.signOut(X.auth);}catch(e){} },function(){});}catch(e3){}
+  try{var _gq=document.getElementById('gate');if(_gq){_gq.style.display='flex';}}catch(e4){}
+  try{var _g1=document.getElementById('gS1'),_gr=document.getElementById('gRb'),_gw=document.getElementById('gWm'),_gl=document.getElementById('gLoad');if(_g1)_g1.style.display='';if(_gr)_gr.style.display='none';if(_gw)_gw.style.display='none';if(_gl)_gl.style.display='none';}catch(e5){}
+  try{window.__bzToast&&window.__bzToast('We could not read your account just now. Sign in again to try once more.');}catch(e1){}
+  return;}
 /* v784: read the stored username here, at the point of use. Whatever set the force flag earlier, a member
    who already has a username never sees a step frame. */if(window.__bzOnbFin){gateHide();return;}var _gv1=document.getElementById('gate');if(_gv1)_gv1.style.display='flex';s1.style.display='none';s2.style.display='';var _gs=document.getElementById('gSt2');if(_gs)_gs.innerHTML=apiTok?'Create a connection key so your agent can send real bot status to this office.':('<b style="color:#ff8c8c">Access denied. This office is for linked agents.</b><br>'+dEsc(GATEMSG||GATE_DEFAULT)+'<br><br>To enter, link a key below.');
 var k=document.getElementById('gKey'),gC=document.getElementById('gCopy'),gG=document.getElementById('gGen'),gN=document.getElementById('gCons'),gT=document.getElementById('gSt2'),hc=!!consentAt();

@@ -6994,7 +6994,7 @@ requestAnimationFrame(tick);
    if(complete()){hideOnb();}
    else{restartFlow();}
   }
-  if(n>66)clearInterval(iv);
+  /* v939: this guard runs for the whole session, not 20 seconds. */
  },300);
  setTimeout(function(){try{
   var s2=g('gS2');
