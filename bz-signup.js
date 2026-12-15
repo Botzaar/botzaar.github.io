@@ -111,6 +111,9 @@
     /* the gate's robot fill is fake progress and used to creep to 85% and sit there. This module
        owns the screen from here, so let the fill finish rather than stall under our loader. */
     try { var _gl = document.getElementById('gLoad'); if (_gl) _gl.setAttribute('data-done', '1'); } catch (e) {}
+    /* while the decision is in flight nothing may paint a signup step: close the gate until we
+       know whether this account is complete. handoff() re-opens it for an incomplete account. */
+    try { var _g0 = document.getElementById('gate'); if (_g0) _g0.style.setProperty('display', 'none', 'important'); } catch (e) {}
     shell().innerHTML = '<div class="wrap">' + logo() +
       '<p class="sub" id="bzS2m">' + (msg || 'Opening your office…') + '</p></div>';
   }
@@ -407,6 +410,7 @@
      only thing that can move them forward, and it starts from its first page on every load. */
   function handoff() {
     note('handoff to gate');
+    try { window.__bzGateHandoff = 1; } catch (e) {}
     try { document.documentElement.removeAttribute('data-bzs2'); } catch (e) {}
     try { if (root && root.parentNode) root.parentNode.removeChild(root); root = null; } catch (e) {}
     try { var st = document.getElementById('bzS2css'); if (st && st.parentNode) st.parentNode.removeChild(st); } catch (e) {}
