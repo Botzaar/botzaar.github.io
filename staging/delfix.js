@@ -1,4 +1,4 @@
-/* bz-delfix v7: delete that can finish and can be reached. (1) Always ask for the password and sign in again before the wipe. (2) If the wipe does not settle, look at what actually happened instead of trusting the timer. (3) A member who never finished signup has no Settings screen, so a Delete this account link sits on the signup gate, confirmed against the account email. */
+/* bz-delfix v8: delete that can finish and can be reached. (1) Always ask for the password and sign in again before the wipe. (2) If the wipe does not settle, look at what actually happened instead of trusting the timer. (3) A member who never finished signup has no Settings screen, so a Delete this account link sits on the signup gate, confirmed against the account email. */
 (function(){try{
 if(window.__bzDelFixDone)return;
 function el(i){return document.getElementById(i);}
@@ -22,7 +22,7 @@ function askPw(X,cb){
   +'<button id="bzReNo" type="button" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid #2b3560;background:transparent;color:#dfe6f6;font:inherit;font-size:13.5px;font-weight:bold">Keep my account</button>','bzReW');
  var p=el('bzReP'),g=el('bzReGo'),n=el('bzReNo'),m=el('bzReM');
  n.onclick=function(){shut('bzReW');cb(null);};
- g.onclick=function(){var v=(p.value||'');var em=(el('bzReE')&&el('bzReE').value||'').trim();if(!em){m.textContent='Type your email.';return;}if(!v){m.textContent='Type your password.';return;}g.disabled=true;m.style.color='#c7d2ee';m.textContent='Checking...';
+ g.onclick=function(){var pi=document.getElementById('bzReP'),ei=document.getElementById('bzReE');var v=(pi?pi.value:'');var em=(ei?ei.value:'').trim();if(!em){m.textContent='Type your email.';return;}if(!v){m.textContent='Type your password.';return;}g.disabled=true;m.style.color='#c7d2ee';m.textContent='Checking...';
   X.A.signInWithEmailAndPassword(X.auth||X.A.auth,em,v).then(function(){shut('bzReW');cb(true);},function(e){m.style.color='#ff9a9a';m.textContent='That password was not accepted, so nothing was deleted.';g.disabled=false;});};
  setTimeout(function(){try{p.focus();}catch(e){}},150);
 }
