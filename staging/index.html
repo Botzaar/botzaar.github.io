@@ -74,7 +74,31 @@ var els=["ppNick","ppSub","ppAcct"].map(function(i){return document.getElementBy
 if(window.MutationObserver){var mo=new MutationObserver(ready);els.forEach(function(e){if(e)mo.observe(e,{childList:true,characterData:true,subtree:true});});}
 }catch(e){}});
 }catch(e){}</script>
-<style>html[data-owner="1"] #bzMaint,html[data-staging-open="1"] #bzMaint{display:none!important}html[data-owner="1"] body,html[data-staging-open="1"] body{visibility:visible!important}html[data-prof="wait"] #ppCard{visibility:hidden}</style><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<style>html[data-owner="1"] #bzMaint,html[data-staging-open="1"] #bzMaint{display:none!important}html[data-owner="1"] body,html[data-staging-open="1"] body{visibility:visible!important}html[data-prof="wait"] #ppCard{visibility:hidden}</style>          <style id="bzIdWaitCss">html[data-bzid="wait"] #xHead{visibility:hidden!important}</style>
+<script id="bzIdWaitJs">/* bz-idwait v1: no placeholder identity. The profile header stays unpainted until the member's own name or handle is on the device, and the boss row in the employee list never shows You. */
+(function(){try{
+var H=document.documentElement;
+function ls(k){try{var v=localStorage.getItem(k);if(!v)return '';try{v=JSON.parse(v);}catch(e){v=String(v).replace(/^"|"$/g,'');}return String(v==null?'':v).replace(/^@/,'').trim();}catch(e){return '';}}
+function pn(){try{var p=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{};return String(p.name||p.nm||p.botzaarName||'').trim();}catch(e){return '';}}
+function hd(){return ls('femo-handle-v1')||String(window.__bzHandleSrv||'').replace(/^@/,'').trim();}
+function idn(){return pn()||hd();}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):'';}
+if(!idn())H.setAttribute('data-bzid','wait');
+var pend=false;
+function fix(){try{
+var n=cap(idn());
+var r=document.querySelectorAll('#dIn .task[data-n="femo"] .who');
+for(var i=0;i<r.length;i++){var t=r[i].textContent;if((t==='You'||t==='')&&n)r[i].textContent=n;}
+var a=document.getElementById('xNm');if(a&&a.textContent==='Boss')a.textContent=n;
+var b=document.getElementById('xLn');if(b&&b.textContent==='Boss')b.textContent='';
+}catch(e){}}
+function rel(){try{if(!idn())return;H.removeAttribute('data-bzid');fix();}catch(e){}}
+function soon(){if(pend)return;pend=true;setTimeout(function(){pend=false;fix();rel();},40);}
+function start(){try{if(window.MutationObserver){var m=new MutationObserver(soon);m.observe(document.body,{childList:true,subtree:true,characterData:true});}var t=setInterval(function(){fix();rel();},250);setTimeout(function(){clearInterval(t);H.removeAttribute('data-bzid');},20000);}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+rel();
+}catch(e){}})();
+</script><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Botzaar">
