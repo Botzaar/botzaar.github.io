@@ -6727,3 +6727,58 @@ requestAnimationFrame(tick);
  document.addEventListener('click',function(){setTimeout(tick,90);},true);
  window.__bzFix14=tick;
 }catch(e){}})();
+
+/* bz-fix15: the step 2 button paints the moment the consent is ticked, the step 5 sheet stops
+   reopening once onboarding is done, and the key only shows on step 4. */
+(function(){try{
+ function g(i){return document.getElementById(i);}
+ function L(k){try{return String(localStorage.getItem(k)||'').replace(/^"|"$/g,'');}catch(e){return '';}}
+ function done(){
+  try{
+   var h=L('femo-handle-v1'),st=L('femo-handle-st-v1'),hu=L('femo-handle-uid-v1'),me=L('bzu-uid'),onb=L('bz-onboard-done');
+   return !!(h&&st==='claimed'&&hu&&me&&hu===me&&onb===me);
+  }catch(e){return false;}
+ }
+ function style(){
+  try{if(g('bzFix15Css'))return;var st=document.createElement('style');st.id='bzFix15Css';
+   st.textContent='body.bzDone #xGate{display:none!important}';
+   document.head.appendChild(st);}catch(e){}
+ }
+ function paintOnTick(){
+  try{var c=g('gChk');if(!c||c.__bz15)return;c.__bz15=1;
+   c.addEventListener('change',function(){
+    try{window.__bzPickPaint&&window.__bzPickPaint();}catch(e){}
+    setTimeout(function(){try{window.__bzPickPaint&&window.__bzPickPaint();
+     var b=g('xAx');if(b&&c.checked)b.scrollIntoView({block:'center'});}catch(e){}},180);
+   });
+  }catch(e){}
+ }
+ function sheet(){
+  try{
+   var d=done();
+   if(d){
+    if(document.body.classList.contains('bzStep5'))document.body.classList.remove('bzStep5');
+    if(!document.body.classList.contains('bzDone'))document.body.classList.add('bzDone');
+   }else if(document.body.classList.contains('bzDone'))document.body.classList.remove('bzDone');
+  }catch(e){}
+ }
+ function keyOnce(){
+  try{
+   var w=g('bzMsgWrap'),kf=g('gKF'),k=g('gKey');
+   if(!k)return;
+   var onMsg=!!(w&&getComputedStyle(w).display!=='none');
+   var filled=!!(kf&&(kf.innerText||'').replace(/\s/g,'').length>10);
+   var hide=onMsg||filled;
+   var want=hide?'none':'';
+   if((k.style.display||'')!==want)k.style.display=want;
+   var pk=k.parentNode;
+   if(pk&&pk.id==='bzKeyBox'&&(kf&&(kf.innerText||'').replace(/\s/g,'').length===0)){
+    pk.style.display=hide?'none':'';
+   }
+  }catch(e){}
+ }
+ function tick(){style();paintOnTick();sheet();keyOnce();}
+ tick();var n=0,iv=setInterval(function(){n++;tick();if(n>6000)clearInterval(iv);},200);
+ document.addEventListener('click',function(){setTimeout(tick,60);},true);
+ window.__bzFix15=tick;
+}catch(e){}})();
