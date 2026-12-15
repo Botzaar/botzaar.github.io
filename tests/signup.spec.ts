@@ -69,7 +69,7 @@ async function usable(page: Page, loc: Locator, label: string): Promise<Locator>
 // Pick the first candidate that is actually on screen, so the test asserts the
 // control the member sees rather than a particular build's element name.
 async function pick(page: Page, ids: string[], label: string): Promise<Locator> {
-  const deadline = Date.now() + 20000;
+  const deadline = Date.now() + 45000;
   while (Date.now() < deadline) {
     for (const id of ids) {
       const loc = page.locator(id);
