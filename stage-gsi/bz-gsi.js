@@ -19,6 +19,16 @@
   try { document.documentElement.setAttribute(HOLD, '1'); } catch (e) {}
   /* the app's own Google button never appears on this page, so there is nothing to swap out later */
   try { document.documentElement.setAttribute('data-gsihideg', '1'); } catch (e) {}
+  /* Google's own iframe is invisible from the very first paint, by rule rather than by a late script:
+     a personalised label on a signed-out page must never appear, not even for a frame. It still
+     receives the click, because opacity does not affect hit testing. */
+  try {
+    var gsiCss = document.createElement('style');
+    gsiCss.id = 'bzGsiCss';
+    gsiCss.textContent = '#bzGsiWrap{position:relative;border-radius:12px;overflow:hidden}' +
+      '#bzGsiWrap iframe{opacity:0!important;border:0!important;display:block!important}';
+    (document.head || document.documentElement).appendChild(gsiCss);
+  } catch (e) {}
   try {
     var holdCss = document.createElement('style');
     holdCss.id = 'bzGsiHoldCss';
@@ -140,6 +150,18 @@
         'font-size:15px;font-weight:500;color:#3c4043;line-height:1;letter-spacing:0';
       face.innerHTML = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>' + '<span>Sign in with Google</span>';
       wrap.appendChild(face);
+    }
+    /* one correction pass so the click target covers the wrapper exactly */
+    for (var k = 0; k < 3; k++) {
+      var wr = wrap.getBoundingClientRect(), ir = ifr.getBoundingClientRect();
+      var dx = Math.round(wr.left - ir.left), dy = Math.round(wr.top - ir.top);
+      var dw = Math.round(wr.right - ir.right), dh = Math.round(wr.bottom - ir.bottom);
+      if (!dx && !dy && !dw && !dh) break;
+      ifr.style.left = ((parseFloat(ifr.style.left) || 0) + dx) + 'px';
+      ifr.style.top = ((parseFloat(ifr.style.top) || 0) + dy) + 'px';
+      var sx = parseFloat((ifr.style.transform.match(/scale\(([-0-9.]+)/) || [0, 1])[1]) || 1;
+      if (dw) ifr.style.transform = 'scale(' + (sx * ((ir.width + dw) / ir.width)) + ',' + (sx ? (r.height / ih) : 1) + ')';
+      if (dh) ifr.style.height = Math.round(ih * (r.height / (ir.height || r.height))) + 'px';
     }
     wrap.setAttribute('data-fitted', '1');
   }
