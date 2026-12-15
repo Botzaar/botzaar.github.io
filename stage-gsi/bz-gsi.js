@@ -86,6 +86,7 @@
       var cardW = 300;
       try { cardW = Math.min(400, Math.max(200, Math.floor(btn.parentNode.clientWidth || 300))); } catch (e) { cardW = 300; }
       window.google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular', width: cardW, locale: 'en' });
+      fitToSignIn();
       rendered = 'called';
     } catch (e) { log('gsi', 'renderButton threw ' + String(e && e.message)); }
     setTimeout(function () {
@@ -94,6 +95,37 @@
       if (!has) { btn.style.display = ''; btn.onclick = null; releaseHold('render empty'); }
     }, 900);
   }
+  /* Google's button is drawn in an iframe at Google's own size, which is never the size of our Sign in
+     button. This measures the Sign in button and scales Google's button onto exactly that box: same left
+     and right edges, same height, and the card's own corner radius by clipping the wrapper. */
+  var fitted = 0;
+  function fitToSignIn() {
+    if (fitted > 40) return;
+    fitted++;
+    var signin = document.getElementById('bzS2go');
+    var wrap = document.getElementById('bzGsiWrap');
+    var ifr = wrap ? wrap.querySelector('iframe') : null;
+    if (!signin || !wrap || !ifr) { setTimeout(fitToSignIn, 200); return; }
+    var r = signin.getBoundingClientRect();
+    var iw = ifr.offsetWidth, ih = ifr.offsetHeight;
+    if (!iw || !ih || !r.width || !r.height) { setTimeout(fitToSignIn, 200); return; }
+    var cs = getComputedStyle(signin);
+    wrap.style.width = Math.round(r.width) + 'px';
+    wrap.style.height = Math.round(r.height) + 'px';
+    wrap.style.borderRadius = cs.borderRadius || '12px';
+    wrap.style.overflow = 'hidden';
+    wrap.style.position = 'relative';
+    wrap.style.margin = '6px 0 2px';
+    ifr.style.position = 'absolute';
+    ifr.style.left = '0';
+    ifr.style.top = '0';
+    ifr.style.width = iw + 'px';
+    ifr.style.height = ih + 'px';
+    ifr.style.transformOrigin = '0 0';
+    ifr.style.transform = 'scale(' + (r.width / iw) + ',' + (r.height / ih) + ')';
+    wrap.setAttribute('data-fitted', '1');
+  }
+
   /* follow the button for repaints, and let the page show the moment it is really there */
   var t0 = Date.now();
   var iv = setInterval(function () {
