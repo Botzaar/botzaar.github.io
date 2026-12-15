@@ -5477,16 +5477,22 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
 (function(){try{
  var box=null,last=0,tmr=null;
  window.__bzReadFail=function(){
-  var now=Date.now();if(now-last<25000)return;last=now;
-  if(!box){box=document.createElement('div');box.id='bzReadFail';
-   box.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:2147483550;padding:11px 14px;border-radius:14px;border:1px solid #46538a;background:rgba(18,24,42,.97);color:#dfe6f6;font:inherit;font-size:12.5px;line-height:1.45;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)';
-   box.textContent='Botzaar cannot reach the server right now. Your data is saved; some lists may look empty until it is back.';
-   document.body.appendChild(box);}
-  box.style.display='block';
-  try{clearTimeout(tmr);}catch(e){}
-  tmr=setTimeout(function(){try{box.style.display='none';}catch(e){}},11000);
- };
-}catch(e){}})();
+  /* v944: a read that failed is not an empty account. Sign the local session out, stop whatever is on
+     screen and land on the sign-in page with the reason. No toast, no staying put, no half-state. */
+  try{if(window.__bzReadFailDone)return;window.__bzReadFailDone=1;}catch(e){}
+  try{if(box)box.style.display='none';}catch(e){}
+  try{localStorage.removeItem('femo-entered');}catch(e){}
+  try{var _ld=document.getElementById('gLoad');if(_ld)_ld.style.display='none';}catch(e){}
+  try{var _g=document.getElementById('gate');if(_g)_g.style.setProperty('display','flex','important');}catch(e){}
+  try{
+   var _s1=document.getElementById('gS1'),_s2=document.getElementById('gS2'),_st=document.getElementById('gSt');
+   if(_s2)_s2.style.display='none';
+   if(_s1)_s1.style.display='';
+   if(_st){_st.textContent='We could not read your account just now. Sign in again to try once more.';_st.style.color='#ff8c8c';}
+  }catch(e){}
+  try{['dash','pp','bot','rp','top'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});}catch(e){}
+  try{if(window.__bz&&window.__bz.fb)window.__bz.fb().then(function(X){try{X.A.signOut(X.auth);}catch(e){}},function(){});}catch(e){}
+ };}catch(e){}})();
 
 /* v643: Sign out is the last thing in Settings, and Delete account sits under it. Deleting needs the account's
    own password before anything is removed, says plainly what goes, and never pretends to check a password
