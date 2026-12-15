@@ -2,6 +2,8 @@ name: lint
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -11,14 +13,10 @@ jobs:
         with:
           node-version: 20
       - name: ESLint on the app's own source
-        run: npx --yes eslint@9 screens state core
-      - name: Prettier check on the app's own source
-        run: npx --yes prettier@3 --check "screens/**/*.js" "state/**/*.js" "core/**/*.js" "*.mjs" "*.json"
-      - name: Report
-        if: always()
         run: |
-          { echo "eslint+prettier finished with status ${{ job.status }}"; } > lint-report.txt
-          git config user.name botzaar-patch
-          git config user.email botzaar-patch@users.noreply.github.com
-          git add lint-report.txt && git commit -m "lint report" || true
-          git push || true
+          set -o pipefail
+          npx --yes eslint@9 screens state core 2>&1 | tee eslint.txt || { echo "## ESLint failed" >> "$GITHUB_STEP_SUMMARY"; sed -n 1,60p eslint.txt >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+      - name: Prettier check on the app's own source
+        run: |
+          set -o pipefail
+          npx --yes prettier@3 --check "screens/**/*.js" "state/**/*.js" "core/**/*.js" "*.mjs" "*.json" 2>&1 | tee prettier.txt || { echo "## Prettier failed" >> "$GITHUB_STEP_SUMMARY"; sed -n 1,60p prettier.txt >> "$GITHUB_STEP_SUMMARY"; exit 1; }
