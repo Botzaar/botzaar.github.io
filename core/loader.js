@@ -5,10 +5,11 @@
     if (window.__bzModular) return;
     window.__bzModular = 1;
     var files = [
-      '/state/step.js?v=1',
-      '/screens/message.js?v=1',
-      '/screens/key.js?v=1',
-      '/core/router.js?v=1',
+      '/state/step.js?v=3',
+      '/screens/message.js?v=3',
+      '/screens/key.js?v=3',
+ '/screens/identity.js?v=3',
+      '/core/router.js?v=3',
     ];
     (function next(i) {
       if (i >= files.length) {
