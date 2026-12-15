@@ -52,11 +52,22 @@ function probeGone(X,cb){
  try{if(cu.reload){cu.reload().then(function(){cb(false);},function(e){var c=String((e&&e.code)||'');cb(/user-not-found|user-token-expired|invalid-user-token/.test(c));});}else cb(false);}catch(e){cb(false);}
 }
 function install(){
- if(window.__bzDelFixDone)return true;
- var W=window.__bzWipe; if(!W)return false; if(W.__bzD)return true;
+ /* v933: wrap whatever __bzWipe is current. ext.js can assign it after this script runs, so a
+    one-time install flag is not enough - the wrapper is re-applied whenever it is missing. */
+ var W=window.__bzWipe; if(!W)return false; if(W.__bzDelFix)return true;
  /* v932: the wipe is one server call. The client no longer runs a delete chain it cannot finish;
     it posts once and shows the stage the server names when a part fails. */
  var _origW=W;
+ /* v933: the wipe is a resumable server walk. Each call does a bounded slice and returns a cursor;
+    the client keeps calling until the server says done. Progress is shown from real counters, and
+    a stage that is stuck is named - never "Not deleted" when items were already removed. */
+ window.__bzDelWords=function(r){
+  var f=(r&&r.failed&&r.failed.length)?r.failed.join(', '):'';
+  var n=Number((r&&r.count)||0);
+  if(r&&r.ok)return '';
+  if(n>0)return 'Deleted '+n+' items. One part is still stuck: '+(f||'the server did not say')+'. Press Delete again to finish it.';
+  return 'Not deleted. '+(f?('Could not remove: '+f+'.'):'Try again.');
+ };
  W=function(mode){
   if(mode!=='delete')return _origW.apply(this,arguments);
   return new Promise(function(res){
@@ -64,19 +75,48 @@ function install(){
     var a=X&&X.auth,u=a&&a.currentUser;
     if(!u)return res({ok:false,failed:['not signed in'],blocked:[],count:0});
     u.getIdToken(true).then(function(t){
-     fetch((window.__bzD1Api||'https://botzaar-api.femotest1.workers.dev')+'/account/delete',{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:'{}'})
-      .then(function(r){return r.json();})
-      .then(function(j){
-       if(j&&j.ok){var n=Number(j.firestore||0);try{Object.keys(j.d1||{}).forEach(function(k){n+=Number(j.d1[k]||0);});}catch(e){}
-        return res({ok:true,failed:[],blocked:[],count:n,stage:j.stage});}
-       var st=[];try{Object.keys(j.stage||{}).forEach(function(k){if(j.stage[k]!=='done')st.push(k+': '+j.stage[k]);});}catch(e){}
-       res({ok:false,failed:st.length?st:['the server did not say'],blocked:[],count:0,stage:j&&j.stage});
-      },function(){res({ok:false,failed:['the server could not be reached'],blocked:[],count:0});});
+     var api=(window.__bzD1Api||'https://botzaar-api.femotest1.workers.dev')+'/account/delete';
+     var total=0,calls=0,cur=null,lastStage=null,first=null;
+     function show(p){
+      try{window.__bzDelProgress=p;}catch(e){}
+      try{
+       if(first===null&&!p.done)first=Number(p.remaining||0);
+       var mm=document.getElementById('bzReM')||document.getElementById('bzGtM');
+       if(mm&&!p.done){
+        var pct=0;
+        if(first>0)pct=Math.round(100*(1-Number(p.remaining||0)/first));
+        if(pct<0)pct=0;if(pct>99)pct=99;
+        mm.style.color='#c7d2ee';
+        mm.textContent='Deleting your account... '+pct+'% ('+total+' items removed)';
+       }
+      }catch(e){}
+     }
+     function one(){
+      calls++;
+      return fetch(api,{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:cur?JSON.stringify({cursor:cur}):'{}'})
+       .then(function(r){return r.json();})
+       .then(function(j){
+        if(!j||typeof j!=='object')throw new Error('bad answer');
+        var add=Number((j.deleted&&j.deleted.firestore)||0);
+        try{Object.keys((j.deleted&&j.deleted.d1)||{}).forEach(function(k){add+=Number(j.deleted.d1[k]||0);});}catch(e){}
+        total+=add;lastStage=j.stage||null;
+        show({calls:calls,deleted:total,remaining:Number(j.remaining||0),done:!!j.done});
+        if(j.done)return {ok:true};
+        if(j.error){var st=[];try{Object.keys(j.stage||{}).forEach(function(k){if(j.stage[k]!=='done')st.push(k+': '+j.stage[k]);});}catch(e){}
+          return {ok:false,failed:st.length?st:[String(j.error)],count:total};}
+        if(calls>=40)return {ok:false,failed:['the server kept asking for more work'],count:total};
+        cur=j.cursor||null;
+        return one();
+       });
+     }
+     one().then(function(r){res({ok:!!r.ok,failed:r.failed||[],blocked:[],count:total,partial:!r.ok&&total>0,stage:lastStage});},
+                 function(){res({ok:false,failed:['the server could not be reached'],blocked:[],count:total,partial:total>0});});
     },function(){res({ok:false,failed:['not signed in'],blocked:[],count:0});});
    },function(){res({ok:false,failed:['not signed in'],blocked:[],count:0});});
   });
  };
  window.__bzDelFixDone=1;
+ W.__bzDelFix=1;
  window.__bzWipe=function(mode){
   if(mode!=='delete')return W.apply(this,arguments);
   var self=this,args=arguments;
@@ -127,7 +167,7 @@ function gateLink(){
      el('bzGtGo').disabled=true;el('bzGtM').style.color='#c7d2ee';el('bzGtM').textContent='Deleting...';
      window.__bzWipe('delete').then(function(r){
       if(r&&r.ok){shut('bzGtW');try{localStorage.clear();}catch(e){}setTimeout(function(){location.reload();},600);return;}
-      if(window.__bzDelPending){el('bzGtM').style.color='#c7d2ee';el('bzGtM').textContent=((r&&r.failed&&r.failed.length)?('Your account is closed, but these parts could not be removed: '+r.failed.join(', ')+'.'):'Your account is closed and your data is still being removed. Keep the app open for a moment.');}else{el('bzGtM').style.color='#ff9a9a';el('bzGtM').textContent='Not deleted. '+((r&&r.failed&&r.failed.length)?('Could not remove: '+r.failed.join(', ')+'.'):'Try again.');}
+      if(window.__bzDelPending){el('bzGtM').style.color='#c7d2ee';el('bzGtM').textContent=((r&&r.failed&&r.failed.length)?('Your account is closed, but these parts could not be removed: '+r.failed.join(', ')+'.'):'Your account is closed and your data is still being removed. Keep the app open for a moment.');}else{el('bzGtM').style.color='#ff9a9a';el('bzGtM').textContent=(window.__bzDelWords?window.__bzDelWords(r):'Not deleted. Try again.');}
       el('bzGtGo').disabled=false;
      });
     });
@@ -2643,7 +2683,7 @@ window.__bzWipe('delete').then(function(r){if(_bzDlDone)return;_bzDlDone=true;cl
   }else if(r.onlyAuth){
    st.textContent='Everything else is deleted. Only your sign-in is left, and the server would not remove it because this sign-in is old. Sign out, sign in again, then press Delete once more straight away.';
   }else{
-  st.textContent='Not deleted. '+((r.failed&&r.failed.length)?('These parts could not be removed: '+r.failed.join(', ')+'. '):'')+'Your account still works. Try again.';
+  st.textContent=(window.__bzDelWords?window.__bzDelWords(r):'Not deleted. Try again.');
   }
  }
 },function(err){if(_bzDlDone)return;_bzDlDone=true;clearTimeout(_bzDlT);st.textContent='Not deleted. '+((err&&err.code)||'Try again.')+' Your account still works.';});
