@@ -183,9 +183,9 @@ test('A: a fresh member signs up through all five steps at 414x736', async ({ pa
 
   // Step 4: a real key appears within 20 seconds and Copy is live.
   await next3.click();
-  const keybox = await pick(page, ['#bz4box', '#bzKeyBox', '#gKF'], 'step 4 key box');
+  const keybox = await pick(page, ['#bz4box', '#bzKeyVal', '#bzKeyBox', '#gKF'], 'step 4 key box');
   await expect(keybox, 'step 4 shows a real key within 20 seconds').toContainText(/[A-Za-z0-9_-]{20,}/, { timeout: 20000 });
-  const copy = await usable(page, await pick(page, ['#bz4copy', '#gCopyK', '#gCopy'], 'step 4 Copy API key'), 'step 4 Copy API key');
+  const copy = await usable(page, await pick(page, ['#bz4copy', '#bzKeyCopy', '#gCopyK', '#gCopy'], 'step 4 Copy API key'), 'step 4 Copy API key');
   await expect(copy, 'step 4 Copy API key is enabled').toBeEnabled();
   const next4 = await usable(page, await pick(page, ['#bz4next', '#bzKeyNext'], 'step 4 Next'), 'step 4 Next');
   await expect(next4, 'step 4 Next is enabled').toBeEnabled();
@@ -248,11 +248,19 @@ test('B: a returning member who skips step 2 sees the message only', async ({ pa
   await page.reload({ waitUntil: 'domcontentloaded' });
   await pick(page, ['#bz3box', '#bzMsg'], 'step 3 message after the return');
 
-  await expect(page.locator('#gCons'), 'the consent box must be gone on the return').toBeHidden();
-  await expect(page.locator('#gChk'), 'the consent tick must be gone on the return').toBeHidden();
-  await expect(page.locator('#gKF'), 'the key field must be gone on the return').toBeHidden();
-  await expect(page.locator('#gKey'), 'the old key box must be gone on the return').toBeHidden();
-  await expect(page.locator('#bzKeyBox'), 'step 4 key box must be gone on the return').toBeHidden();
+  const stillShowing = await page.evaluate(() => {
+    const ids = ['gCons', 'gChk', 'gKF', 'gKey', 'bzKeyBox', 'bz4box', 'bzKeyVal'];
+    const shown: string[] = [];
+    for (const id of ids) {
+      for (const el of Array.from(document.querySelectorAll(`#${id}`))) {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        if (cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0) shown.push(id);
+      }
+    }
+    return Array.from(new Set(shown));
+  });
+  expect(stillShowing, 'the consent box and the key must be gone on the return').toEqual([]);
 
   await usable(page, await pick(page, ['#bz3box', '#bzMsg'], 'returning step 3 message'), 'returning step 3 message');
   const copy = await usable(page, await pick(page, ['#bz3copy', '#bzMsgCopy'], 'returning step 3 Copy'), 'returning step 3 Copy');
