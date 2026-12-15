@@ -141,6 +141,32 @@ function install(){
 }
 function gateLink(){
  try{
+  var g=el('gate');if(!g)return;
+  /* v934: this link is only for a member who is signed in but has no Settings screen yet
+     (they never finished signup). A visitor must never see it, so it is added and removed
+     with the live session instead of being appended once and left there. */
+  function signedIn(){
+   try{ if(window.__bz&&window.__bz.user&&window.__bz.user())return true; }catch(e){}
+   try{ if(window.__bzFirebaseX&&window.__bzFirebaseX.auth&&window.__bzFirebaseX.auth.currentUser)return true; }catch(e){}
+   try{
+    for(var i=0;i<localStorage.length;i++){
+     var k=localStorage.key(i)||'';
+     if(k.indexOf('firebase:authUser:')===0&&localStorage.getItem(k))return true;
+    }
+   }catch(e){}
+   return false;
+  }
+  function sync(){
+   var has=signedIn(), b=el('bzDelGate');
+   if(has&&!b){buildDelGate();}
+   else if(!has&&b&&b.parentNode){b.parentNode.removeChild(b);}
+  }
+  if(!window.__bzGateLinkSync){ window.__bzGateLinkSync=1; try{setInterval(sync,1200);}catch(e){} }
+  sync();
+ }catch(e){}
+}
+function buildDelGate(){
+ try{
   if(el('bzDelGate'))return;
   var g=el('gate');if(!g)return;
   var a=document.createElement('button');a.type='button';a.id='bzDelGate';
