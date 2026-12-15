@@ -1,9 +1,10 @@
-/* bz-delfix v6: delete that can finish and can be reached. (1) Always ask for the password and sign in again before the wipe. (2) If the wipe does not settle, look at what actually happened instead of trusting the timer. (3) A member who never finished signup has no Settings screen, so a Delete this account link sits on the signup gate, confirmed against the account email. */
+/* bz-delfix v7: delete that can finish and can be reached. (1) Always ask for the password and sign in again before the wipe. (2) If the wipe does not settle, look at what actually happened instead of trusting the timer. (3) A member who never finished signup has no Settings screen, so a Delete this account link sits on the signup gate, confirmed against the account email. */
 (function(){try{
 if(window.__bzDelFixDone)return;
 function el(i){return document.getElementById(i);}
 function shut(id){try{var w=el(id);if(w&&w.parentNode)w.parentNode.removeChild(w);}catch(e){}}
 function sheet(html,id){
+ var old=document.getElementById(id);if(old&&old.parentNode)old.parentNode.removeChild(old);
  var w=document.createElement('div');w.id=id;
  w.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(6,9,16,.9);display:flex;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif';
  w.innerHTML='<div style="width:100%;max-width:340px;background:#121828;border:1px solid #2b3560;border-radius:18px;padding:18px;color:#e8eefc">'+html+'</div>';
