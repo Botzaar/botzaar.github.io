@@ -74,9 +74,11 @@
  return;
  }
  try {
+ var uid = localStorage.getItem('bzu-uid') || '';
  localStorage.setItem(HKEY, JSON.stringify(v));
- localStorage.setItem(STKEY, 'claimed');
- localStorage.setItem(DONE, '1');
+ localStorage.setItem(STKEY, JSON.stringify('claimed'));
+ localStorage.setItem('femo-handle-uid-v1', uid);
+ localStorage.setItem(DONE, uid);
  } catch (e) {}
  var nx = document.getElementById('xNx5');
  try {
