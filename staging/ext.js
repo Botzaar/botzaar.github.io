@@ -5541,7 +5541,8 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
      setTimeout(function(){try{(window.__bzReload||function(){try{location.reload();}catch(e){}})('acctdel',4);}catch(e){}},1600);
     }else{
      busy=false;go.disabled=false;msg.style.color='#ff9a9a';
-     msg.textContent='Not deleted. '+((r.failed&&r.failed.length)?('These parts could not be removed: '+r.failed.join(', ')+'. '):'')+'Your account still works and you are still signed in. Try again.';
+     if(r.failed&&r.failed.indexOf('sign-in account')>=0){msg.textContent='Your records are deleted, but your sign-in account still exists. Sign in again, then delete once more to remove it.';}
+     else msg.textContent='Not deleted. '+((r.failed&&r.failed.length)?('These parts could not be removed: '+r.failed.join(', ')+'. '):'')+'Your account still works and you are still signed in. Try again.';
     }
    },function(err){busy=false;go.disabled=false;msg.style.color='#ff9a9a';
     msg.textContent='Not deleted. '+((err&&err.code)||'Try again.')+' Your account still works.';
