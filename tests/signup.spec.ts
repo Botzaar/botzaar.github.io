@@ -1,31 +1,178 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page, Locator } from '@playwright/test';
 
-// The viewport the owner tests on: 414x736 CSS pixels, real touch.
+// The owner's phone: 414x736 CSS pixels, real touch.
 test.use({ viewport: { width: 414, height: 736 }, hasTouch: true, isMobile: true });
 
 const BASE = process.env.BZ_BASE || 'https://botzaar.github.io/staging/';
+const VW = 414;
+const VH = 736;
+// Self-check switch: set BZ_BREAK=1 and a transparent sheet is laid over the page,
+// so every "is this control really usable" guard must fail. Proves the guards can go red.
+const BREAK = process.env.BZ_BREAK || '';
 
-// The site can sit behind the Building screen. The owner door opens the app for this browser only.
-async function open(page) {
-  await page.goto(new URL('femogo/', BASE).href, { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(2000);
-  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(4000);
+function stamp(): string {
+  return new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
 }
 
-test('the modular step source of truth is loaded', async ({ page }) => {
-  await open(page);
+function creds(tag: string) {
+  const s = stamp() + Math.floor(Math.random() * 900 + 100);
+  return { email: `pw-${tag}-${s}@botzaar.test`, pass: `Pw${s}!aA9x` };
+}
+
+// The site can sit behind the Building screen; the owner door opens it for this browser only.
+async function openDoor(page: Page) {
+  await page.goto(new URL('femogo/', BASE).href, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1500);
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#gS1, #gS2').first()).toBeVisible({ timeout: 30000 });
+}
+
+// Which bundle the run tested against, recorded in the report.
+async function servedPin(page: Page): Promise<string> {
+  const pin = await page.evaluate(() => {
+    const w = window as any;
+    if (w.__bzVer) return String(w.__bzVer);
+    const s = document.querySelector('script[src*="ext.js"]') as HTMLScriptElement | null;
+    return s ? s.getAttribute('src') || s.src : 'unknown';
+  });
+  console.log(`SERVED BUNDLE: ${pin}  BASE: ${BASE}`);
+  return pin;
+}
+
+// A control the flow needs is only usable when it is visible, fully inside the
+// 414x736 viewport, and the topmost thing at its centre is the control itself.
+async function usable(page: Page, loc: Locator, label: string): Promise<Locator> {
+  await expect(loc, `${label}: visible`).toBeVisible({ timeout: 30000 });
+  const box = await loc.boundingBox();
+  expect(box, `${label}: has a box`).not.toBeNull();
+  const b = box!;
+  expect(b.width, `${label}: has width`).toBeGreaterThan(0);
+  expect(b.height, `${label}: has height`).toBeGreaterThan(0);
+  expect(Math.round(b.x), `${label}: left edge inside the 414 viewport`).toBeGreaterThanOrEqual(0);
+  expect(Math.round(b.y), `${label}: top edge inside the 736 viewport`).toBeGreaterThanOrEqual(0);
+  expect(Math.round(b.x + b.width), `${label}: right edge inside the 414 viewport`).toBeLessThanOrEqual(VW);
+  expect(Math.round(b.y + b.height), `${label}: bottom edge inside the 736 viewport`).toBeLessThanOrEqual(VH);
+  const topmost = await loc.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return !!t && (t === el || el.contains(t) || t.contains(el));
+  });
+  expect(topmost, `${label}: centre is the control itself, not something over it`).toBe(true);
+  return loc;
+}
+
+async function breakPage(page: Page) {
+  if (!BREAK) return;
+  await page.evaluate(() => {
+    const d = document.createElement('div');
+    d.id = 'bzBreakSheet';
+    d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.01);z-index:2147483647';
+    document.body.appendChild(d);
+  });
+}
+
+async function createAccount(page: Page, c: { email: string; pass: string }) {
+  await usable(page, page.locator('#xAe'), 'step 1 email field');
+  await page.click('#xAmode'); // switch the form to "create account with email"
+  await page.fill('#xAe', c.email);
+  await page.fill('#xAp', c.pass);
+  await usable(page, page.locator('#xAgo'), 'step 1 continue');
+  await page.click('#xAgo');
+  await expect(page.locator('#xAs'), 'step 2 should open after sign-up').toBeVisible({ timeout: 45000 });
+}
+
+async function step2(page: Page) {
+  await usable(page, page.locator('#xAs_instinct'), 'step 2 tool tile');
+  await page.click('#xAs_instinct');
+  await usable(page, page.locator('#gChk'), 'step 2 consent box');
+  await page.check('#gChk');
+  await usable(page, page.locator('#xAx'), 'step 2 Next');
+  await page.click('#xAx');
+  await expect(page.locator('#bzMsg'), 'step 3 message should open').toBeVisible({ timeout: 30000 });
+}
+
+test('A: a fresh member signs up through all five steps at 414x736', async ({ page }) => {
+  const c = creds('fresh');
+  const handle = 'pw' + stamp().slice(6);
+  await openDoor(page);
+  const pin = await servedPin(page);
+  test.info().annotations.push({ type: 'served-bundle', description: pin });
+
   const modular = await page.evaluate(() => !!(window as any).BZ && typeof (window as any).BZ.step === 'function');
-  expect(modular).toBeTruthy();
+  expect(modular, 'the modular step source of truth is loaded').toBeTruthy();
+
+  await breakPage(page);
+
+  // Step 1: create the account.
+  await createAccount(page, c);
+
+  // Step 2: pick the tool, tick the consent box, Next.
+  await step2(page);
+
+  // Step 3: the message screen carries Copy and Next and nothing else from later steps.
+  await usable(page, page.locator('#bzMsg'), 'step 3 message');
+  await usable(page, page.locator('#bzMsgCopy'), 'step 3 Copy');
+  await usable(page, page.locator('#bzMsgNext'), 'step 3 Next');
+  await expect(page.locator('#gCons'), 'step 3 must not show the consent box').toBeHidden();
+  await expect(page.locator('#gKF'), 'step 3 must not show the key field').toBeHidden();
+
+  // Step 4: a real key appears within 20 seconds and Copy is live.
+  await page.click('#bzMsgNext');
+  await expect(page.locator('#bzKeyBox'), 'step 4 key box').toBeVisible({ timeout: 20000 });
+  await expect(page.locator('#gKF'), 'step 4 shows a real key').toHaveText(/[A-Za-z0-9_.:-]{10,}/, { timeout: 20000 });
+  const copy = await usable(page, page.locator('#gCopy'), 'step 4 Copy API key');
+  await expect(copy, 'step 4 Copy API key is enabled').toBeEnabled();
+  const next4 = await usable(page, page.locator('#bzKeyNext'), 'step 4 Next');
+  await expect(next4, 'step 4 Next is enabled').toBeEnabled();
+  await page.click('#bzKeyNext');
+
+  // Step 5: username plus an avatar tile, then Enter office.
+  await usable(page, page.locator('#xGi'), 'step 5 username field');
+  await page.fill('#xGi', handle);
+  await usable(page, page.locator('#xGnm'), 'step 5 name field');
+  await page.fill('#xGnm', 'PW Walk');
+  await usable(page, page.locator('#xFb'), 'step 5 avatar tile');
+  await page.click('#xFb');
+  const enter = await usable(page, page.locator('#xGb'), 'step 5 Enter office');
+  await expect(enter, 'step 5 Enter office is enabled once the form is complete').toBeEnabled();
+  await page.click('#xGb');
+
+  // The office opens with the handle showing and nothing lying over it.
+  await expect(page.locator('#bzHost'), 'the office host').toBeVisible({ timeout: 45000 });
+  await expect(page.getByText(handle, { exact: false }).first(), 'the typed handle shows in the office').toBeVisible({ timeout: 30000 });
+  const officeClear = await page.evaluate(() => {
+    const host = document.getElementById('bzHost');
+    const t = document.elementFromPoint(207, 368);
+    return !!host && !!t && (t === host || host.contains(t));
+  });
+  expect(officeClear, 'nothing is lying over the office').toBe(true);
 });
 
-test('a mounted screen never shows a second screen underneath', async ({ page }) => {
-  await open(page);
-  const ok = await page.evaluate(() => {
-    const host = document.getElementById('bzHost');
-    const panel = document.getElementById('gS2');
-    if (!host || getComputedStyle(host).display === 'none') return true;
-    return !!panel && getComputedStyle(panel).visibility === 'hidden';
-  });
-  expect(ok).toBeTruthy();
+test('B: a returning member who skips step 2 sees the message only', async ({ page }) => {
+  const c = creds('ret');
+  await openDoor(page);
+  const pin = await servedPin(page);
+  test.info().annotations.push({ type: 'served-bundle', description: pin });
+
+  await breakPage(page);
+
+  await createAccount(page, c);
+  await step2(page);
+
+  // Come back to the app the way a returning member does: the server remembers the
+  // consent and the key, so step 2 must not reappear under step 3.
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#bzMsg'), 'step 3 message after the return').toBeVisible({ timeout: 45000 });
+
+  await expect(page.locator('#gCons'), 'the consent box must be gone on the return').toBeHidden();
+  await expect(page.locator('#gChk'), 'the consent tick must be gone on the return').toBeHidden();
+  await expect(page.locator('#gKF'), 'the key field must be gone on the return').toBeHidden();
+  await expect(page.locator('#gKey'), 'the old key box must be gone on the return').toBeHidden();
+  await expect(page.locator('#bzKeyBox'), 'step 4 key box must be gone on the return').toBeHidden();
+
+  await usable(page, page.locator('#bzMsg'), 'returning step 3 message');
+  const copy = await usable(page, page.locator('#bzMsgCopy'), 'returning step 3 Copy');
+  await expect(copy, 'returning step 3 Copy is clickable').toBeEnabled();
+  const next = await usable(page, page.locator('#bzMsgNext'), 'returning step 3 Next');
+  await expect(next, 'returning step 3 Next is clickable').toBeEnabled();
 });
