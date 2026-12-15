@@ -161,6 +161,23 @@
     status(window.__bzLastStatus || '');
   }
 
+  /* The root is what a stranger sees: what Botzaar is, the robot and the word, and a way in.
+     The sign-in card is reached from here, not shown in place of it. A signed-in visitor still
+     goes straight to their office, and a failed read still goes to the card with its reason. */
+  function showLanding() {
+    screen = 'landing'; note('showLanding');
+    shell().innerHTML = '<div class="wrap top">' + logo() +
+      '<h1>Your AI agents, in one office</h1>' +
+      '<p class="sub">They work, you watch, and you approve what needs you. Open your office to see them.</p>' +
+      '<button class="primary" id="bzLdGo">Create your office</button>' +
+      '<button class="link" id="bzLdIn">I already have one</button>' +
+      '<p class="hint">Free to start. Your password stays with the sign-in service; Botzaar never sees it.</p>' +
+      '</div>';
+    var go = el('bzLdGo'), inn = el('bzLdIn');
+    if (go) go.onclick = function () { showSignIn(''); };
+    if (inn) inn.onclick = function () { showSignIn(''); };
+  }
+
   function showSignIn(reason) {
     screen = 'signin'; note('showSignIn reason=' + (reason ? 'yes' : 'no'));
     /* a signed-out device has no step: drop any stored onboarding step so the gate cannot paint
@@ -400,7 +417,7 @@
        how a cold load could sit on "Opening your office" for ever */
     if (uid && uid === decidingFor) { note('decide skipped, same uid already in flight'); return; }
     decidingFor = uid;
-    if (!uid) { decided = true; if (manual) { manual = false; showSignIn(REASON); } else { showSignIn(''); } return; }
+    if (!uid) { decided = true; if (manual) { manual = false; showSignIn(REASON); } else { showLanding(); } return; }
     status('Sign-in store: ' + (window.__bzPersist || 'not set yet') + ' · checking your sign-in…');
     try { if (window.bzLog) window.bzLog('boot', 'persist=' + (window.__bzPersist || '?') + ' hash=' + (location.hash ? 'y' : 'n') + ' q=' + (location.search ? 'y' : 'n')); } catch (e) {}
     showLoad('Opening your office…');
@@ -794,7 +811,7 @@
     try { seenBefore = !!(localStorage.getItem('femo-entered') || localStorage.getItem('femo-uid-v1') || localStorage.getItem('femo-handle-v1')); } catch (e) {}
     var waitMs = seenBefore ? 8000 : 4000;
     var hard = setTimeout(function () {
-      if (!decided) { decided = true; note('hard deadline ' + waitMs); try { if (window.bzLog) window.bzLog('boot-deadline', 'no decision in ' + waitMs + 'ms; persist=' + (window.__bzPersist || '?')); } catch (e) {} showSignIn(REASON); }
+      if (!decided) { decided = true; note('hard deadline ' + waitMs); try { if (window.bzLog) window.bzLog('boot-deadline', 'no decision in ' + waitMs + 'ms; persist=' + (window.__bzPersist || '?')); } catch (e) {} if (seenBefore) showSignIn(REASON); else showLanding(); }
     }, waitMs);
     function once(user) {
       if (got) return;
@@ -807,7 +824,7 @@
       var n = 0;
       var iv = setInterval(function () {
         n++;
-        if (screen !== 'signin' || manual || n > 20) { clearInterval(iv); return; }
+        if ((screen !== 'signin' && screen !== 'landing') || manual || n > 20) { clearInterval(iv); return; }
         var u = currentUser();
         if (u && u.uid) {
           clearInterval(iv);
