@@ -1,4 +1,4 @@
-/* bz-delfix v5: delete that can finish and can be reached. (1) Always ask for the password and sign in again before the wipe. (2) If the wipe does not settle, look at what actually happened instead of trusting the timer. (3) A member who never finished signup has no Settings screen, so a Delete this account link sits on the signup gate, confirmed against the account email. */
+/* bz-delfix v6: delete that can finish and can be reached. (1) Always ask for the password and sign in again before the wipe. (2) If the wipe does not settle, look at what actually happened instead of trusting the timer. (3) A member who never finished signup has no Settings screen, so a Delete this account link sits on the signup gate, confirmed against the account email. */
 (function(){try{
 if(window.__bzDelFixDone)return;
 function el(i){return document.getElementById(i);}
@@ -11,7 +11,7 @@ function sheet(html,id){
 }
 function authOf(X){try{return (X.auth&&X.auth.currentUser)||(X.A.auth&&X.A.auth.currentUser)||null;}catch(e){return null;}}
 function askPw(X,cb){
- var cu=authOf(X);var email=cu?String(cu.email||''):'';
+ var cu=authOf(X);var email=cu?String(cu.email||''):String(window.__bzGateEmail||'');
  sheet('<div style="font-size:16px;font-weight:800;margin-bottom:8px">Confirm it is you</div>'
   +'<div style="font-size:12.5px;line-height:1.6;color:#c7d2ee">Type your password one more time. Deleting an account needs a fresh sign-in.</div>'
   +'<input id="bzReE" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Your email" value="'+email.replace(/"/g,'')+'" style="width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">'
@@ -66,7 +66,7 @@ function gateLink(){
     var email=cu?String(cu.email||''):'';
     sheet('<div style="font-size:16px;font-weight:800;margin-bottom:8px">Delete this account?</div>'
      +'<div style="font-size:12.5px;line-height:1.6;color:#c7d2ee">This deletes your Botzaar account, everything on the server, and your sign-in account. It cannot be undone.</div>'
-     +'<div style="font-size:12.5px;color:#c7d2ee;margin:14px 0 6px">Type your email <b dir="ltr">'+email.replace(/[<>&"]/g,'')+'</b> to confirm.</div>'
+     +'<div style="font-size:12.5px;color:#c7d2ee;margin:14px 0 6px">'+((email)?('Type your email <b dir="ltr">'+email.replace(/[<>&"]/g,'')+'</b> to confirm.'):'Type the email you signed up with to confirm.')+'</div>'
      +'<input id="bzGtE" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Your email" style="width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">'
      +'<div id="bzGtM" style="font-size:12px;margin:8px 0 0;min-height:16px;color:#ff9a9a"></div>'
      +'<button id="bzGtGo" type="button" style="width:100%;margin-top:10px;padding:13px;border-radius:12px;border:1px solid #6b2b33;background:#2a1418;color:#ff9a9a;font:inherit;font-size:14px;font-weight:800">Delete my account</button>'
@@ -74,7 +74,8 @@ function gateLink(){
     el('bzGtNo').onclick=function(){shut('bzGtW');};
     el('bzGtGo').onclick=function(){
      var v=String(el('bzGtE').value||'').trim().toLowerCase();
-     if(v!==email.toLowerCase()){el('bzGtM').textContent='That is not your email, so nothing was deleted.';return;}
+     if(email ? v!==email.toLowerCase() : !/@/.test(v)){el('bzGtM').textContent=email?'That is not your email, so nothing was deleted.':'Type the email you signed up with.';return;}
+     window.__bzGateEmail=v;
      el('bzGtGo').disabled=true;el('bzGtM').style.color='#c7d2ee';el('bzGtM').textContent='Deleting...';
      window.__bzWipe('delete').then(function(r){
       if(r&&r.ok){shut('bzGtW');try{localStorage.clear();}catch(e){}setTimeout(function(){location.reload();},600);return;}
