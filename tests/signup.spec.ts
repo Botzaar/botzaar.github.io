@@ -137,6 +137,11 @@ test('A: a fresh member signs up through all five steps at 414x736', async ({ pa
   await usable(page, copy3, 'step 3 Copy');
   const next3 = await pick(page, ['#bz3next', '#bzMsgNext'], 'step 3 Next');
   await usable(page, next3, 'step 3 Next');
+  // The key is made when step 3 opens. If it never arrives, say so here instead of
+  // failing later on a screen that cannot appear.
+  await expect
+    .poll(async () => page.evaluate(() => !!(window as any).__bzTok), { timeout: 30000, message: 'a key was generated on step 3' })
+    .toBe(true);
   await expect(page.locator('#gCons'), 'step 3 must not show the consent box').toBeHidden();
   await expect(page.locator('#gKF'), 'step 3 must not show the key field').toBeHidden();
 
