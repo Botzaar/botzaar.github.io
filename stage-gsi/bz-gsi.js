@@ -116,9 +116,13 @@
     wrap.style.overflow = 'hidden';
     wrap.style.position = 'relative';
     wrap.style.margin = '6px 0 2px';
+    /* the real Google button is the only thing that receives the click: it sits on top of our drawn
+       label, covers the same box exactly, and the label underneath is transparent to pointers */
     ifr.style.position = 'absolute';
     ifr.style.left = '0';
     ifr.style.top = '0';
+    ifr.style.zIndex = '3';
+    ifr.style.pointerEvents = 'auto';
     ifr.style.width = iw + 'px';
     ifr.style.height = ih + 'px';
     ifr.style.transformOrigin = '0 0';
@@ -130,7 +134,7 @@
     if (!wrap.querySelector('#bzGsiFace')) {
       var face = document.createElement('div');
       face.id = 'bzGsiFace';
-      face.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;' +
+      face.style.cssText = 'position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;' +
         'gap:9px;background:#ffffff;border-radius:inherit;pointer-events:none;' +
         'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;' +
         'font-size:15px;font-weight:500;color:#3c4043;line-height:1;letter-spacing:0';
