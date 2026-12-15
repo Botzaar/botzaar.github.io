@@ -155,7 +155,10 @@
 
   load(function () {
     try {
-      window.google.accounts.id.initialize({ client_id: CLIENT, callback: onCredential, ux_mode: 'popup', auto_select: false, locale: 'en' });
+      window.google.accounts.id.initialize({ client_id: CLIENT, callback: onCredential, ux_mode: 'popup', auto_select: false, locale: 'en', use_fedcm_for_button: false });
+      /* nothing personal on a signed-out page: no auto select, and any one-tap prompt is cancelled at once */
+      try { window.google.accounts.id.disableAutoSelect(); } catch (e2) {}
+      try { window.google.accounts.id.cancel(); } catch (e3) {}
       ready = true;
       log('gsi', 'initialised ' + VER + ' client=' + CLIENT.slice(0, 20));
       mount();
