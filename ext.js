@@ -6671,3 +6671,27 @@ requestAnimationFrame(tick);
  document.addEventListener('click',function(){setTimeout(tick,80);},true);
  window.__bzFix11=tick;
 }catch(e){}})();
+
+/* bz-fix13: keep the step 2 consent block visible above the button that it gates, and take a tap on the
+   disabled button straight to the tick box. */
+(function(){try{
+ function g(i){return document.getElementById(i);}
+ function tick(){
+  try{
+   var s2=g('gS2');if(!s2)return;var rr=s2.getBoundingClientRect();if(!rr.height)return;
+   if((s2.textContent||'').indexOf('Step 2')<0)return;
+   var cons=g('gCons'),kn=g('xAx');
+   if(cons){
+    if(getComputedStyle(cons).display==='none')cons.style.display='block';
+    if(kn&&kn.parentNode){if(cons.parentNode!==kn.parentNode||cons.nextElementSibling!==kn)kn.parentNode.insertBefore(cons,kn);}
+    var lab=cons.querySelector('label');if(lab){lab.style.minHeight='44px';lab.style.alignItems='center';}
+   }
+   if(kn&&!kn.__bzTap2){kn.__bzTap2=1;kn.addEventListener('click',function(){
+     try{var c=g('gCons');if(kn.disabled&&c){c.scrollIntoView({block:'center'});c.style.outline='2px solid #ff8c8c';setTimeout(function(){c.style.outline='';},1600);}}catch(e){}
+   },true);}
+  }catch(e){}
+ }
+ tick();var n=0,iv=setInterval(function(){n++;tick();if(n>1500)clearInterval(iv);},400);
+ document.addEventListener('click',function(){setTimeout(tick,60);},true);
+ window.__bzFix13=tick;
+}catch(e){}})();
