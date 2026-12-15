@@ -22,13 +22,20 @@ function creds(tag: string) {
 // The site can sit behind the Building screen; the owner door opens it for this browser only.
 async function openDoor(page: Page) {
   const app = page.locator('#gS1, #gS2').first();
+  // The app's own owner door: ?me=1 marks the document as the owner's, which is what
+  // lifts the maintenance wall for this browser. The app also honours maint-dev in
+  // sessionStorage, so that is the fallback.
+  await page.goto(new URL('?me=1', BASE).href, { waitUntil: 'domcontentloaded' });
+  if (await app.isVisible({ timeout: 20000 }).catch(() => false)) return;
+  await page.evaluate(() => {
+    try {
+      sessionStorage.setItem('maint-dev', '1');
+    } catch (e) {
+      /* storage can be blocked; the door then simply stays shut and the test says so */
+    }
+  });
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
-  if (await app.isVisible({ timeout: 15000 }).catch(() => false)) return;
-  // The maintenance gate: the owner door opens the app for this browser only, then come back.
-  await page.goto(new URL('femogo/', BASE).href, { waitUntil: 'domcontentloaded' }).catch(() => {});
-  await page.waitForTimeout(1500);
-  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
-  await expect(app, 'the app should open (maintenance gate)').toBeVisible({ timeout: 30000 });
+  await expect(app, 'the app should open through the owner door (?me=1)').toBeVisible({ timeout: 30000 });
 }
 
 // Which bundle the run tested against, recorded in the report.
