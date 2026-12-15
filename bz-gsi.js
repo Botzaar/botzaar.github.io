@@ -4,7 +4,7 @@
    Google's own button is the button. Nothing is drawn over it and nothing hides it. */
 (function () {
   'use strict';
-  var VER = 'g3';
+  var VER = 'g4';
   var CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
   function log(kind, msg) { try { if (window.bzLog) window.bzLog(kind, msg); } catch (e) {} }
   log('gsi', 'script ' + VER + ' loaded');
@@ -13,7 +13,10 @@
   try {
     var css = document.createElement('style');
     css.id = 'bzGsiCss';
-    css.textContent = 'html[data-gsihideg="1"] #bzS2g{visibility:hidden!important}';
+    css.textContent = 'html[data-gsihideg="1"] #bzS2g{visibility:hidden!important}' +
+      /* Google's iframe paints nothing until it has been rendered with our locale, so no other
+         language can appear under his thumb, not even for a frame. It is revealed at once after. */
+      '#bzGsiWrap iframe{opacity:0}';
     (document.head || document.documentElement).appendChild(css);
     document.documentElement.setAttribute('data-gsihideg', '1');
   } catch (e) {}
@@ -70,10 +73,16 @@
     wrap.style.marginLeft = '10px';
     try {
       window.google.accounts.id.renderButton(wrap, {
-        theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with',
+        theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with',
         width: askW, locale: 'en'
       });
       log('gsi', 'button ' + VER + ' rendered card=' + cardW + ' asked=' + askW);
+      (function reveal(n) {
+        var ifr = wrap.querySelector('iframe');
+        if (!ifr) { if (n < 40) setTimeout(function () { reveal(n + 1); }, 100); return; }
+        try { ifr.style.setProperty('opacity', '1', 'important'); } catch (e) { ifr.style.opacity = '1'; }
+        log('gsi', 'button ' + VER + ' shown');
+      })(0);
     } catch (e) { log('gsi', 'renderButton threw ' + String(e && e.message)); }
   }
   setInterval(mount, 500);
