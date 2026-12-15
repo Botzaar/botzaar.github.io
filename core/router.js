@@ -29,6 +29,12 @@
       if (p0) p0.style.visibility = '';
       return;
     }
+    if (h.style.display === 'flex' && h.getAttribute('data-step') === String(step) && h.firstChild) {
+      var p1 = appPanel();
+      if (p1) p1.style.visibility = 'hidden';
+      return;
+    }
+    h.setAttribute('data-step', String(step));
     h.style.display = 'flex';
     var p = appPanel();
     if (p) p.style.visibility = 'hidden';
