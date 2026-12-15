@@ -6961,3 +6961,43 @@ requestAnimationFrame(tick);
  document.addEventListener('click',function(){setTimeout(function(){nudge();build();},120);},true);
  window.__bzFix21=function(){nudge();build();};
 }catch(e){}})();
+
+/* v938: two cases on load, no third.
+   Complete profile (handle claimed, name, avatar) -> the office, and no onboarding panel ever
+   appears over it. Incomplete -> the signup flow restarts from its first step instead of resuming
+   at whatever step pointer was left behind. Runs a guard for the first 20 seconds so nothing that
+   opens the panel later can win. */
+(function(){try{
+ function g(i){return document.getElementById(i);}
+ function raw(k){try{var v=localStorage.getItem(k);if(!v)return '';v=String(v);if(v.charAt(0)==='"'){try{v=JSON.parse(v);}catch(e){v=v.replace(/^"|"$/g,'');}}return String(v||'');}catch(e){return '';}}
+ function pname(){try{var j=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');return String((j&&j.name)||'');}catch(e){return '';}}
+ function complete(){
+  var h=raw('femo-handle-v1'), st=raw('femo-handle-st-v1'), fig=raw('femo-bossfig'), nm=pname();
+  return !!(h && st==='claimed' && (fig==='boy'||fig==='girl') && nm.length>0);
+ }
+ function hideOnb(){
+  ['xGate','xAs','bzMsgWrap','xPl','xPn'].forEach(function(id){var e=g(id);if(e&&e.style.display!=='none')e.style.display='none';});
+  try{window.__bzOnbStep=7;}catch(e){}
+  try{window.__bzForceStep6=0;}catch(e){}
+ }
+ function restartFlow(){
+  /* do not resume at a stored mid-point: the first step of the signed-in signup flow is step 2 */
+  try{localStorage.removeItem('femo-step4-v1');localStorage.removeItem('bz-step-v2');}catch(e){}
+  try{if((window.__bzPage||0)>2)window.__bzPage=2;}catch(e){}
+ }
+ var n=0;
+ var iv=setInterval(function(){
+  n++;
+  var signed=false;
+  try{signed=!!(window.__bz&&window.__bz.user&&window.__bz.user());}catch(e){}
+  if(signed){
+   if(complete()){hideOnb();}
+   else{restartFlow();}
+  }
+  if(n>66)clearInterval(iv);
+ },300);
+ setTimeout(function(){try{
+  var s2=g('gS2');
+  if(s2&&window.MutationObserver)new MutationObserver(function(){try{if(complete())hideOnb();}catch(e){}}).observe(s2,{attributes:true,childList:true,subtree:true});
+ }catch(e){}},1500);
+}catch(e){}})();
