@@ -34,5 +34,17 @@ export default [
       eqeqeq: 'warn',
     },
   },
-  { ignores: ['ext.js', 'staging/**', 'bz-*.js', 'i18n.js', 'pi.js', 'sw.js', 'femogo/**', 'tests/**', 'node_modules/**'] },
+  {
+    ignores: [
+      'ext.js',
+      'staging/**',
+      'bz-*.js',
+      'i18n.js',
+      'pi.js',
+      'sw.js',
+      'femogo/**',
+      'tests/**',
+      'node_modules/**',
+    ],
+  },
 ];

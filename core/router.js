@@ -58,7 +58,8 @@
   /* While the app is still on the tool-choice step (class xp), nothing from the later steps may show under it. */
   (function () {
     var st = document.createElement('style');
-    st.textContent = '#gS2.xp #bzMsgWrap,#gS2.xp #bzMsgCopy,#gS2.xp #bzMsgNext,#gS2.xp #bzMsgNext25,#gS2.xp #gBack,#gS2.xp #gKF,#gS2.xp #gKey,#gS2.xp #gCopyK,#gS2.xp #gGen,#gS2.xp #xNx5,#gS2.xp #bzKeyBox{display:none!important}';
+    st.textContent =
+      '#gS2.xp #bzMsgWrap,#gS2.xp #bzMsgCopy,#gS2.xp #bzMsgNext,#gS2.xp #bzMsgNext25,#gS2.xp #gBack,#gS2.xp #gKF,#gS2.xp #gKey,#gS2.xp #gCopyK,#gS2.xp #gGen,#gS2.xp #xNx5,#gS2.xp #bzKeyBox{display:none!important}';
     document.head.appendChild(st);
   })();
 
