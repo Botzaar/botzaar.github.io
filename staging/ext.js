@@ -7045,11 +7045,11 @@ requestAnimationFrame(tick);
     if (window.__bzModular2) return;
     window.__bzModular2 = 1;
     var files = [
-      '/state/step.js?v=3',
-      '/screens/message.js?v=3',
-      '/screens/key.js?v=3',
-      '/screens/identity.js?v=3',
-      '/core/router.js?v=3',
+      '/state/step.js?v=263a7310f9',
+      '/screens/message.js?v=9c43068139',
+      '/screens/key.js?v=ba239b41f3',
+      '/screens/identity.js?v=771dfa99cc',
+      '/core/router.js?v=8c84a586eb',
     ];
     (function next(i) {
       if (i >= files.length) {
