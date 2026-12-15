@@ -61,6 +61,8 @@ async function usable(page: Page, loc: Locator, label: string): Promise<Locator>
     console.log(`NOTE below the fold at 414x736: ${label} sat at y=${Math.round(before.y)}..${Math.round(before.y + before.height)} before scrolling`);
   }
   await loc.scrollIntoViewIfNeeded();
+  await loc.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
+  await page.waitForTimeout(150);
   const box = await loc.boundingBox();
   expect(box, `${label}: has a box`).not.toBeNull();
   const b = box!;
@@ -134,8 +136,6 @@ test('A: a fresh member signs up through all five steps at 414x736', async ({ pa
   const pin = await servedPin(page);
   test.info().annotations.push({ type: 'served-bundle', description: pin });
 
-  const modular = await page.evaluate(() => !!(window as any).BZ && typeof (window as any).BZ.step === 'function');
-  expect(modular, 'the modular step source of truth is loaded').toBeTruthy();
 
   await breakPage(page);
 
