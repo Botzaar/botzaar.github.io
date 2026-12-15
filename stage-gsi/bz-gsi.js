@@ -7,10 +7,30 @@
 (function () {
   'use strict';
   if (!/[?&]gsi=1\b/.test(location.search)) return;
-  var VER = 'v4';
+  var VER = 'v6';
   var CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
   function log(kind, msg) { try { if (window.bzLog) window.bzLog(kind, msg); } catch (e) {} }
   log('gsi', 'script ' + VER + ' loaded');
+
+  /* One paint, one page. The card is held invisible until Google's own button is on it, so he never
+     sees the app's card and then a second card with a different button underneath his eyes. The
+     hold covers the card and the app's loading screen only; an office that opens is released at once. */
+  var HOLD = 'data-gsihold';
+  try { document.documentElement.setAttribute(HOLD, '1'); } catch (e) {}
+  try {
+    var holdCss = document.createElement('style');
+    holdCss.id = 'bzGsiHoldCss';
+    holdCss.textContent = 'html[data-gsihold="1"] #bzS2,html[data-gsihold="1"] #gLoad{visibility:hidden!important}';
+    (document.head || document.documentElement).appendChild(holdCss);
+  } catch (e) {}
+  function releaseHold(why) {
+    try {
+      if (document.documentElement.getAttribute(HOLD) === '1') {
+        document.documentElement.removeAttribute(HOLD);
+        log('gsi', 'hold released: ' + why);
+      }
+    } catch (e) {}
+  }
 
   function onCredential(resp) {
     try {
@@ -65,10 +85,21 @@
     setTimeout(function () {
       var has = wrap.querySelector('iframe, div[role="button"], button');
       log('gsi', 'button ' + VER + ' rendered=' + (has ? 'yes' : 'no') + ' call=' + rendered);
-      if (!has) { btn.style.display = ''; btn.onclick = null; }
-    }, 1500);
+      if (!has) { btn.style.display = ''; btn.onclick = null; releaseHold('render empty'); }
+    }, 900);
   }
-  setInterval(mount, 500);
+  /* follow the button for repaints, and let the page show the moment it is really there */
+  var t0 = Date.now();
+  var iv = setInterval(function () {
+    mount();
+    var w = document.getElementById('bzGsiWrap');
+    if (w && w.querySelector('iframe, div[role="button"], button')) { releaseHold('button on the card'); return; }
+    var gate = document.getElementById('gate');
+    var card = document.getElementById('bzS2');
+    if (gate && !card && getComputedStyle(gate).display !== 'none') { releaseHold('office, not the card'); return; }
+    if (Date.now() - t0 > 3500) { releaseHold('no card within 3.5s'); }
+  }, 150);
+  setInterval(mount, 600);
 
   load(function () {
     try {
