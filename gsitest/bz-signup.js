@@ -839,7 +839,7 @@
     try { seenBefore = !!(localStorage.getItem('femo-entered') || localStorage.getItem('femo-uid-v1') || localStorage.getItem('femo-handle-v1')); } catch (e) {}
     var waitMs = seenBefore ? 8000 : 4000;
     var hard = setTimeout(function () {
-      if (!decided) { decided = true; note('hard deadline ' + waitMs); try { if (window.bzLog) window.bzLog('boot-deadline', 'no decision in ' + waitMs + 'ms; persist=' + (window.__bzPersist || '?')); } catch (e) {} if (seenBefore) showSignIn(REASON); else showLanding(); }
+      if (!decided) { decided = true; note('hard deadline ' + waitMs); try { if (window.bzLog) window.bzLog('boot-deadline', 'no decision in ' + waitMs + 'ms; persist=' + (window.__bzPersist || '?')); } catch (e) {} showLanding(); }
     }, waitMs);
     function once(user) {
       if (got) return;
