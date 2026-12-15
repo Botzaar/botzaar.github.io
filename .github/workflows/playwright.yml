@@ -22,9 +22,9 @@ jobs:
           npm init -y > /dev/null
           npm i -D @playwright/test
           npx playwright install --with-deps chromium
-      - name: Signup walk at 414x736 on staging
+      - name: Signup walk at 414x736 on the canary
         env:
-          BZ_BASE: https://botzaar.github.io/staging/
+          BZ_BASE: https://botzaar-api.femotest1.workers.dev/canary/
           BZ_BREAK: ${{ github.event.inputs.break_control }}
         run: |
           set -o pipefail
