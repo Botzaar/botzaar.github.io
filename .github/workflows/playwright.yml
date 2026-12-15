@@ -2,6 +2,8 @@ name: playwright
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   signup:
     runs-on: ubuntu-latest
@@ -10,15 +12,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npx --yes playwright@1 install --with-deps chromium
+      - name: Install Playwright
+        run: |
+          npm init -y > /dev/null
+          npm i -D @playwright/test
+          npx playwright install --with-deps chromium
       - name: Signup smoke at 414x736 on staging
-        run: npx --yes playwright@1 test --reporter=line
         env:
-          BZ_BASE: https://botzaar.github.io/staging/index.html
+          BZ_BASE: https://botzaar.github.io/staging/
+        run: |
+          set -o pipefail
+          npx playwright test tests/signup.spec.ts --reporter=list 2>&1 | tee pw.txt || { echo "## Playwright failed" >> "$GITHUB_STEP_SUMMARY"; sed -n 1,80p pw.txt >> "$GITHUB_STEP_SUMMARY"; echo "::error::$(head -c 700 pw.txt | tr '\n' ' ')"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: playwright-report
-          path: |
-            playwright-report
-            test-results
+          path: test-results
+          if-no-files-found: ignore
