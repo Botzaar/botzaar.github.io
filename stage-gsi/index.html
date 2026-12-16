@@ -3635,7 +3635,7 @@ XX='مقفول';
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
 <script src="bz-signup.js?v=v82"></script>
-<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v90"></script>
+<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v91"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3877,26 +3877,28 @@ window.__bzOpenApp=function(){
   },700);
 }catch(e){}})();
 </script>
-<script id="bzPrimaryInk90">/* v90: the primary buttons' label colour was set by a rule stronger than any selector I could add, so the
-   label was light on mint. This sets it inline with !important on the buttons that carry the mint fill, which
-   no stylesheet can outrank, and leaves every other button alone. */
-(function(){try{
-  var IDS=['xAx','xGb','xAgo','bz5next','bz5knext','bz5copyk','bz5genk','xAmB'];
-  function mint(e){
-    try{var b=getComputedStyle(e).backgroundColor||'';var m=b.match(/rgba?\((\d+), ?(\d+), ?(\d+)/);
-      if(!m)return false;var r=+m[1],g=+m[2],bl=+m[3];
-      return (g>150&&g>r+40&&g>bl-40)||(r>120&&g>200&&bl>150);
-    }catch(x){return false;}
-  }
-  setInterval(function(){
-    IDS.forEach(function(id){
-      var e=document.getElementById(id);if(!e)return;
-      if(!mint(e))return;
-      if(e.style.getPropertyValue('color')!=='#111')e.style.setProperty('color','#111','important');
-    });
-  },600);
-}catch(e){}})();
-</script>
+<style id="bzGlassC91">/* v91: style C, the deep smoked glass with the mint edge and glow, for the app's buttons and the bottom bar.
+   Restyle only: no size, position, padding or tap-target change. Labels keep real contrast: mint or light text
+   on smoked glass, never light text on a light fill. */
+#xAx,#xGb,#xAgo,#bz5next,#bz5knext,button.primary{
+  background:linear-gradient(180deg,rgba(13,26,32,.88),rgba(9,17,22,.80))!important;
+  color:#7ff0dc!important;border:1px solid rgba(95,208,196,.50)!important;
+  box-shadow:0 0 20px rgba(95,208,196,.24),0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(140,255,235,.30)!important;
+  backdrop-filter:blur(18px) saturate(150%)!important;-webkit-backdrop-filter:blur(18px) saturate(150%)!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.35)!important}
+#bz5copyk,#bz5genk,#bz5kback,#xSetX,button.ghost,button.back{
+  background:linear-gradient(180deg,rgba(18,24,38,.86),rgba(10,14,22,.78))!important;
+  color:#cfd8ea!important;border:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:0 0 14px rgba(95,208,196,.12),0 8px 22px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.16)!important;
+  backdrop-filter:blur(18px) saturate(140%)!important;-webkit-backdrop-filter:blur(18px) saturate(140%)!important}
+#xbar{
+  background:linear-gradient(180deg,rgba(16,22,34,.94),rgba(9,13,20,.90))!important;
+  border-top:1px solid rgba(95,208,196,.34)!important;
+  box-shadow:0 -10px 28px rgba(95,208,196,.10),inset 0 1px 0 rgba(140,255,235,.18)!important;
+  backdrop-filter:blur(18px) saturate(150%)!important;-webkit-backdrop-filter:blur(18px) saturate(150%)!important}
+#xbar button{color:#9fb0cc!important}
+#xbar button.on{color:#7ff0dc!important}
+</style>
 <style id="bzBarSet82">/* v82: the bar stays on the Settings screen, and nothing else about the bar changes.
    The app hides it there with body.bzSetOpen #xbar{display:none!important}; this outranks that rule and
    applies only while that class is present. */
@@ -4007,6 +4009,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:20 - v90";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 18:24 - v91";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
