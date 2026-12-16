@@ -1089,7 +1089,9 @@ try{(function(){
  try{if(!document.getElementById('bzPanelCss')){css=document.createElement('style');css.id='bzPanelCss';css.textContent='body.bzPanel #dash{display:none!important}';document.head.appendChild(css);}}catch(e){}
  /* the restored tab is known from sessionStorage before the office paints, so a load that restores the
     profile never shows the office first. */
- try{var _raw=sessionStorage.getItem(bzTabKey);if(_raw){var _v=JSON.parse(_raw);if(_v&&_v.tab==='pr'){document.body.classList.add('bzPanel');preHide=true;}}}catch(e){}
+ try{var _raw=sessionStorage.getItem(bzTabKey);if(_raw){var _v=JSON.parse(_raw);/* v1037: any restored tab, not only the profile. A refresh keeps him where he was, and the office is
+    held hidden from parse time until that panel opens, so HQ never paints first. */
+ if(_v&&_v.tab&&_v.tab!=='hq'){document.body.classList.add('bzPanel');preHide=true;}}}catch(e){}
  function arm(){for(var i=0;i<watch.length;i++){(function(id){var e=document.getElementById(id);if(!e)return;try{new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['style']});}catch(x){}})(watch[i]);}sync();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm);else arm();
  setTimeout(arm,600);
