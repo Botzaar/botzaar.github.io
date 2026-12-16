@@ -174,10 +174,7 @@
   /* the fade that says a page runs past the screen */
   
 
-  /* TEMPORARY, STAGING ONLY, this session only: keep the overlay up for a ?bzflow=1 load on a staging path. */
-  var BZDEMO = /[?&]bzflow=1/.test(location.search) && /^\/stage-gsi2?\//.test(location.pathname);
   function hide() {
-    if (BZDEMO && PAGE) { try { if (root) root.style.display = 'flex'; } catch (e) {} return; }
     if (root) { try { root.parentNode.removeChild(root); } catch (e) {} root = null; }
   }
 
