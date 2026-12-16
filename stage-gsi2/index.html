@@ -4257,16 +4257,18 @@ window.__bzOpenApp=function(){
   function logoNode(){
     /* v107: the wordmark is built in the SVG namespace. innerHTML left it an empty box on the gate, which is
        why the logo was in the DOM but never painted. */
+    /* v108: <use href="#bzLG"> resolved to nothing on the gate (a zero-size box, nothing painted), so the
+       wordmark's own geometry is cloned in instead of referenced. */
     var NS='http://www.w3.org/2000/svg';
     var d=document.createElement('div');d.className='bzGLogo104';
     var svg=document.createElementNS(NS,'svg');
     svg.setAttribute('viewBox','0 0 6235 1280');
     svg.setAttribute('role','img');svg.setAttribute('aria-label','BOTZAAR');
     svg.setAttribute('class','word');
-    var use=document.createElementNS(NS,'use');
-    use.setAttribute('href','#bzLG');
-    use.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href','#bzLG');
-    svg.appendChild(use);d.appendChild(svg);
+    var sprite=document.getElementById('bzLG');
+    if(sprite){svg.appendChild(sprite.cloneNode(true));}
+    else{var use=document.createElementNS(NS,'use');use.setAttribute('href','#bzLG');svg.appendChild(use);}
+    d.appendChild(svg);
     return d;
   }
   function lbl(t){
@@ -4445,7 +4447,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 19:14 - b145";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 19:18 - b146";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
