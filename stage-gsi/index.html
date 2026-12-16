@@ -3228,7 +3228,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v66"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v67"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3634,8 +3634,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v66"></script>
-<script src="bz-gsi.js?v=v66"></script><script src="bz-five.js?v=v66"></script>
+<script src="bz-signup.js?v=v67"></script>
+<script src="bz-gsi.js?v=v67"></script><script src="bz-five.js?v=v67"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3841,11 +3841,15 @@ window.__bzOpenApp=function(){
   }
  }catch(e){}}
  ['pointerdown','click'].forEach(function(n){document.addEventListener(n,function(e){try{var b=e.target&&e.target.closest?e.target.closest('#xbar button'):null;if(b)add('tap '+(b.getAttribute('data-t')||'?'));else{var g=e.target&&e.target.closest?e.target.closest('#bzBug'):null;if(!g){var id=e.target&&(e.target.id||e.target.tagName);if(id&&id!=='HTML'&&id!=='BODY')add('touch '+id);}}}catch(x){}},true);});
+ /* v1034: the card closes on any tap outside it, and it starts closed on every fresh load, so it is
+    only on screen when he wants it. The tap is not intercepted: it still reaches the page. */
+ document.addEventListener('pointerdown',function(e){try{if(!open)return;var t=e.target;if(panel&&panel.contains(t))return;if(bug&&bug.contains(t))return;open=false;render();}catch(x){}},true);
+ document.addEventListener('click',function(e){try{if(!open)return;var t=e.target;if(panel&&panel.contains(t))return;if(bug&&bug.contains(t))return;open=false;render();}catch(x){}},true);
  window.addEventListener('resize',place,{passive:true});
  setInterval(render,400);render();setTimeout(place,900);
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 16:48 - v66";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 16:52 - v67";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
