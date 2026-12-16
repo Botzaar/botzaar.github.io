@@ -188,7 +188,17 @@ export async function updateDoc(ref, data) {
 
 export async function deleteDoc(ref) {
   const r = await F.deleteDoc(altOf(ref));
-  mirror('delete ' + pathOf(ref), () => D.deleteDoc(D.doc(DB, ...pathOf(ref).split('/'))));
+  /* v952: a delete used to mirror to D1 fire-and-forget, so a row could survive a deleted account
+     without anyone seeing it. Deletes are awaited and checked now: a D1 delete that fails is thrown,
+     so the delete result the member sees says so instead of reporting success. */
+  const path = pathOf(ref);
+  try {
+    await D.deleteDoc(D.doc(DB, ...path.split('/')));
+  } catch (e) {
+    note('delete-mirror ' + path, e);
+    try { if (window.bzLog) window.bzLog('delete', 'd1 mirror failed for ' + path + ': ' + ((e && e.code) || e)); } catch (x) {}
+    throw e;
+  }
   return r;
 }
 
