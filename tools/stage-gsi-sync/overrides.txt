@@ -10,3 +10,12 @@ stage-gsi/index.html
 # bz-gsi.js — production's file plus the three lines that raise the boot screen on the Google tap,
 # before the credential is exchanged.
 stage-gsi/bz-gsi.js
+
+# bz-d1.js — production's file plus a deadline on the API request and on the token read, so a stalled
+# connection (what iOS does to a request it suspends) errors instead of hanging for ever.
+stage-gsi/bz-d1.js
+
+# bz-live.js — production's file plus a hard cap on the Firestore fallback: at most two per session,
+# two minutes apart, counted and logged. Firestore's free quota took the site down in December, so the
+# fallback can never re-arm itself on a timer.
+stage-gsi/bz-live.js
