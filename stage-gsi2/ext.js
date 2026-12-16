@@ -1456,7 +1456,7 @@ try{
   clearTimeout(_w);
    var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');
    _piM('Signing in...');
-   return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok,'X-Pi-Env':_test?'test':'main'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}};});});
+   return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok,'X-Pi-Env':'test'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}};});});
   }).then(function(r){
    var j=(r&&r.j)||{};
    var tk=j.customToken||j.token||j.firebaseToken;
@@ -1491,8 +1491,10 @@ try{
    }
    if(!r){_piM('Could not reach the Pi server. Try again in a moment.',1);return;}
    if(r.ok===false){
-    var _e=(r.j&&r.j.error)||('status '+r.status);
-    _piM(_dbg?('Pi server refused the sign-in: '+_e):('Pi did not accept this sign-in ('+(r.status===401?'token not accepted':'server said no')+'). Try again inside Pi Browser.'),1);
+    /* v144: the failure now says exactly what the Pi server answered, so one screenshot from his phone
+       carries the status and the body and no second test is needed. */
+    var _e=(r.j&&r.j.error)||'';
+    _piM('Pi sign-in was refused: HTTP '+r.status+' from the Pi server'+(r.j&&r.j.error?(' - '+r.j.error):'')+'. Tap once more inside Pi Browser; if it repeats, send this line.',1);
     try{console.warn('[bz pi] /auth/pi',r.status,r.j);}catch(e2){}
     return;
    }
@@ -1501,7 +1503,7 @@ try{
    clearTimeout(_w);
    var m=(e&&e.message)||'';
    if(m==='notoken'){_piM('Pi did not return a login. Open Botzaar inside Pi Browser and try again.',1);return;}
-   _piM('Pi sign-in did not complete. Open Botzaar inside Pi Browser and try again.',1);
+   _piM('Pi sign-in did not complete'+(m?(' - '+m):'')+'. Open Botzaar inside Pi Browser and try again.',1);
   });
  }
  if(_pb){
