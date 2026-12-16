@@ -4255,20 +4255,12 @@ window.__bzOpenApp=function(){
     document.head.appendChild(st);
   }
   function logoNode(){
-    /* v107: the wordmark is built in the SVG namespace. innerHTML left it an empty box on the gate, which is
-       why the logo was in the DOM but never painted. */
-    /* v108: <use href="#bzLG"> resolved to nothing on the gate (a zero-size box, nothing painted), so the
-       wordmark's own geometry is cloned in instead of referenced. */
-    var NS='http://www.w3.org/2000/svg';
+    /* v110: inside the gate an svg paints nothing whatever markup it carries (a zero box, no pixels), while
+       the same markup at body level paints. So the wordmark is one fixed element on the page, shown only while
+       the gate is up, which is the same picture: the gate fills the screen when it shows. */
     var d=document.createElement('div');d.className='bzGLogo104';
-    var svg=document.createElementNS(NS,'svg');
-    svg.setAttribute('viewBox','0 0 6235 1280');
-    svg.setAttribute('role','img');svg.setAttribute('aria-label','BOTZAAR');
-    svg.setAttribute('class','word');
-    var sprite=document.getElementById('bzLG');
-    if(sprite){svg.appendChild(sprite.cloneNode(true));}
-    else{var use=document.createElementNS(NS,'use');use.setAttribute('href','#bzLG');svg.appendChild(use);}
-    d.appendChild(svg);
+    d.style.cssText='position:fixed;top:14px;left:0;right:0;display:none;justify-content:center;align-items:center;z-index:100003;pointer-events:none';
+    d.innerHTML='<svg viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR" style="display:block;width:170px;height:35px;color:#5fd0c4;fill:currentColor"><use href="#bzLG"></use></svg>';
     return d;
   }
   function lbl(t){
@@ -4284,15 +4276,14 @@ window.__bzOpenApp=function(){
   function isLbl(n){return !!(n&&n.className&&String(n.className).indexOf('bzGLbl104')>=0);}
   function decorate(){
     var g=el('xGate');
-    if(g&&getComputedStyle(g).display!=='none'){
-      if(!g.querySelector('.bzGLogo104')) g.insertBefore(logoNode(),g.firstChild);
+    var up=!!(g&&getComputedStyle(g).display!=='none');
+    var fix=document.getElementById('bzGLogoFix110');
+    if(!fix){fix=logoNode();fix.id='bzGLogoFix110';document.body.appendChild(fix);}
+    fix.style.display=up?'flex':'none';
+    if(up){
       var gi=el('xGi'),gn=el('xGnm');
       if(gi&&!isLbl(gi.previousElementSibling)) gi.parentNode.insertBefore(lbl('Username'),gi);
       if(gn&&!isLbl(gn.previousElementSibling)) gn.parentNode.insertBefore(lbl('Botzaar name'),gn);
-    }
-    var gate=el('gate');
-    if(gate&&getComputedStyle(gate).display!=='none'&&!document.body.classList.contains('bz5on')){
-      if(!gate.querySelector('.bzGLogo104')) gate.insertBefore(logoNode(),gate.firstChild);
     }
   }
   function dim(){
@@ -4464,7 +4455,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 19:22 - b147";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 19:26 - b148";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
