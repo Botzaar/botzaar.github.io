@@ -4887,7 +4887,7 @@ body.bzOut #xSetSave{display:none!important}
 #bzS2 .card > label{margin:0 0 5px!important}
 #bzS2 .card > #bzS2e,#bzS2 .card > #bzS2p{margin:0 0 13px!important;width:100%!important}
 #bzS2 .card > #bzS2go{margin:0!important;width:100%!important}
-#bzS2 .card > #bzS2forgot{margin:0!important;padding:5px 0!important;align-self:flex-start!important}
+#bzS2 .card > #bzS2forgot{margin:0!important;padding:5px 0!important;align-self:center!important}
 #bzS2 .card > #bzGsiWrap{margin:13px 0 21px!important;width:100%!important}
 #bzS2 .card > #bzGsiOwn{width:100%!important;border-color:rgba(95,208,196,.34)!important;box-shadow:inset 0 1px 0 rgba(140,255,235,.10)!important}
 #bzS2 .card > #bzS2err{margin:0 0 13px!important}
@@ -4909,8 +4909,10 @@ body.bzOut #xSetSave{display:none!important}
      if(v==='hidden'){if(g.style.display!=='none')g.style.setProperty('display','none','important');}
      else{if(g.style.display==='none')g.style.removeProperty('display');}}
    var card=s.querySelector('.card'),eye=card?card.querySelector('.bzEye'):null,pw=document.getElementById('bzS2p');
-   if(card&&eye&&pw){var top=pw.offsetTop+(pw.offsetHeight-eye.offsetHeight)/2;
-     if(!(Math.abs(parseFloat(eye.style.top||'0')-top)<0.6))eye.style.setProperty('top',top+'px','important');}
+   if(card&&eye&&pw){var pr=pw.getBoundingClientRect(),er=eye.getBoundingClientRect();
+     var d=(pr.top+pr.height/2)-(er.top+er.height/2);
+     if(Math.abs(d)>0.6){var cur=parseFloat(getComputedStyle(eye).top||'0');
+       eye.style.setProperty('top',(cur+d)+'px','important');}}
   }catch(e){}
  }
  setTimeout(tick,60); setInterval(tick,400);
