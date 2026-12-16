@@ -3635,7 +3635,7 @@ XX='مقفول';
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
 <script src="bz-signup.js?v=v82"></script>
-<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v91"></script>
+<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v92"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3899,6 +3899,41 @@ window.__bzOpenApp=function(){
 #xbar button{color:#9fb0cc!important}
 #xbar button.on{color:#7ff0dc!important}
 </style>
+<script id="bzGlassInline92">/* v92: two of the app's primary buttons carry their fill as an inline !important, which no stylesheet can
+   outrank. This applies style C to them the same way the app applies its own fill: inline, with !important.
+   Restyle only - no size, padding, position or tap target is touched. */
+(function(){try{
+  var P='linear-gradient(180deg,rgba(13,26,32,.88),rgba(9,17,22,.80))';
+  var G='linear-gradient(180deg,rgba(18,24,38,.86),rgba(10,14,22,.78))';
+  function set(el,fill,ink,border,shadow){
+    el.style.setProperty('background',fill,'important');
+    el.style.setProperty('background-image',fill,'important');
+    el.style.setProperty('background-color','transparent','important');
+    el.style.setProperty('color',ink,'important');
+    el.style.setProperty('border','1px solid '+border,'important');
+    el.style.setProperty('box-shadow',shadow,'important');
+    el.style.setProperty('backdrop-filter','blur(18px) saturate(150%)','important');
+    el.style.setProperty('-webkit-backdrop-filter','blur(18px) saturate(150%)','important');
+    el.style.setProperty('text-shadow','0 1px 1px rgba(0,0,0,.35)','important');
+  }
+  var PRIM=['xAx','xGb','xAgo','bz5next','bz5knext'];
+  var SEC=['bz5copyk','bz5genk','bz5kback','xSetX'];
+  setInterval(function(){
+    try{
+      PRIM.forEach(function(id){var e=document.getElementById(id);if(e)set(e,P,'#7ff0dc','rgba(95,208,196,.50)','0 0 20px rgba(95,208,196,.24),0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(140,255,235,.30)');});
+      SEC.forEach(function(id){var e=document.getElementById(id);if(e)set(e,G,'#cfd8ea','rgba(255,255,255,.14)','0 0 14px rgba(95,208,196,.12),0 8px 22px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.16)');});
+      var bar=document.getElementById('xbar');
+      if(bar){
+        bar.style.setProperty('background','linear-gradient(180deg,rgba(16,22,34,.94),rgba(9,13,20,.90))','important');
+        bar.style.setProperty('border-top','1px solid rgba(95,208,196,.34)','important');
+        bar.style.setProperty('box-shadow','0 -10px 28px rgba(95,208,196,.10),inset 0 1px 0 rgba(140,255,235,.18)','important');
+        bar.style.setProperty('backdrop-filter','blur(18px) saturate(150%)','important');
+        bar.style.setProperty('-webkit-backdrop-filter','blur(18px) saturate(150%)','important');
+      }
+    }catch(e){}
+  },700);
+}catch(e){}})();
+</script>
 <style id="bzBarSet82">/* v82: the bar stays on the Settings screen, and nothing else about the bar changes.
    The app hides it there with body.bzSetOpen #xbar{display:none!important}; this outranks that rule and
    applies only while that class is present. */
@@ -4009,6 +4044,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:24 - v91";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 18:28 - v92";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
