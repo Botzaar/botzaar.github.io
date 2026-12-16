@@ -3727,5 +3727,28 @@ window.__bzOpenApp=function(){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
   window.__bzProfState=function(){return st?{live:1,raised:st.raised,age:Date.now()-st.t0}:null;};
 })();</script>
+<script>/* v956 STAGING: opening the office is the end of the flow, so the five-page sheet comes down with
+   it. The sheet belongs to bz-five.js and nothing in it knows the member has finished - it sits on
+   whichever step it was on while the office opens behind it, which is what stranded the first new
+   member of the night. This watches for the one honest end state: the office is on screen and the
+   member has a username. Then the sheet is taken down, once, and the class that hides the gate with
+   it goes too. Nothing else about the flow is touched. */
+(function(){
+  if(window.__bz5Takedown)return; window.__bz5Takedown=1;
+  function handle(){try{var v=localStorage.getItem('femo-handle-v1');if(!v)return '';var h=String(JSON.parse(v)||'');return h&&h!=='null'?h:'';}catch(e){return '';}}
+  function on(el){try{var cs=getComputedStyle(el);return cs.display!=='none'&&cs.visibility!=='hidden'&&el.getBoundingClientRect().height>0;}catch(e){return false;}}
+  setInterval(function(){
+    try{
+      if(!document.body.classList.contains('bz5on'))return;
+      var d=document.getElementById('dash');
+      if(!d||!on(d))return;
+      if(!handle())return;
+      var b5=document.getElementById('bz5');
+      if(b5)b5.style.display='none';
+      document.body.classList.remove('bz5on');
+      try{if(window.bzLog)window.bzLog('boot','signup sheet taken down: the office is open and the member has a username');}catch(e){}
+    }catch(e){}
+  },200);
+})();</script>
 </body>
 </html>
