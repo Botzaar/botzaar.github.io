@@ -7373,3 +7373,19 @@ requestAnimationFrame(tick);
  }
  hook();setInterval(function(){if(block()){var g=document.getElementById('gate');if(g&&getComputedStyle(g).display!=='none'){note('late shut');g.style.setProperty('display','none','important');}}},150);
 }catch(e){}})();
+
+/* bzGlass145: the Settings rows were flat panels while the rest of the flow is glass. They now carry the same
+   treatment as the Back control and the bar: a translucent fill, an 18px blur, a hairline light border and the
+   17px radius. Text, order and behaviour are untouched. */
+(function(){try{
+ if(document.getElementById('bzGlass145css'))return;
+ var st=document.createElement('style');st.id='bzGlass145css';
+ st.textContent=
+  '#xSet button:not(#bzSetDel):not(#xDelB){background:rgba(255,255,255,.06)!important;'+
+  '-webkit-backdrop-filter:blur(18px) saturate(1.5)!important;backdrop-filter:blur(18px) saturate(1.5)!important;'+
+  'border:1px solid rgba(255,255,255,.14)!important;border-radius:17px!important;box-shadow:none!important}'+
+  '#xSet .row,#xSet .setrow,#xSet .sw{background:rgba(255,255,255,.05)!important;'+
+  '-webkit-backdrop-filter:blur(18px) saturate(1.5)!important;backdrop-filter:blur(18px) saturate(1.5)!important;'+
+  'border:1px solid rgba(255,255,255,.12)!important;border-radius:17px!important}';
+ document.head.appendChild(st);
+}catch(e){}})();
