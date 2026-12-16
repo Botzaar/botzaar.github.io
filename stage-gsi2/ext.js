@@ -6576,7 +6576,7 @@ requestAnimationFrame(tick);
  var first=false;
  try{first=!sessionStorage.getItem(SESS);sessionStorage.setItem(SESS,'1');}catch(e){}
  if(first&&!isDone()){
-  try{localStorage.setItem(STEP,':1');}catch(e){}
+  try{if(au())localStorage.setItem(STEP,au()+':1');else localStorage.removeItem(STEP);}catch(e){}/* v969: only a signed-in account has a step */
   var n=0,iv=setInterval(function(){try{
    if(isDone()){clearInterval(iv);return;}
    var em=document.getElementById('xAe');
