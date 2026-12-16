@@ -405,6 +405,31 @@
     /* v980: the gate's own sections are hidden by whatever normally reveals them, so unhiding the ancestors
        left a header with nothing under it. Show the sections the member needs, explicitly. */
     try {
+      /* v994: the avatar row was hidden, not collapsed - its parent computed display:none and the canvases
+         had never been drawn, so the sheet asked for a pick while hiding the picker. Show the row and draw. */
+      try {
+        var fb = document.getElementById('xFb'), fg = document.getElementById('xFg');
+        if (fb && fb.parentNode) fb.parentNode.style.setProperty('display', 'flex', 'important');
+        [fb, fg].forEach(function (b) {
+          if (!b) return;
+          b.style.setProperty('display', 'inline-block', 'important');
+          var c = b.querySelector('canvas'); if (c) c.style.setProperty('display', 'block', 'important');
+          var sp = b.querySelector('span'); if (sp) sp.style.setProperty('display', 'block', 'important');
+        });
+        [[fb, 'bfB'], [fg, 'bfG']].forEach(function (p) {
+          try {
+            var dst = p[0] && p[0].querySelector('canvas');
+            var src = document.getElementById(p[1]);
+            var sc = src && src.querySelector ? src.querySelector('canvas') : null;
+            if (!dst || !sc) return;
+            var ctx = dst.getContext('2d');
+            if (!ctx) return;
+            ctx.imageSmoothingEnabled = false;
+            ctx.clearRect(0, 0, 92, 128);
+            ctx.drawImage(sc, 0, 0);
+          } catch (e) {}
+        });
+      } catch (e) {}
       ['xGu', 'xGa', 'xGb', 'xGi', 'xGnm', 'xGah', 'xFb', 'xFg', 'xGk'].forEach(function (id) {
         var e = document.getElementById(id);
         if (e) { e.style.setProperty('display', (id === 'xFb' || id === 'xFg' || id === 'xGk') ? 'inline-block' : 'block', 'important'); }
