@@ -649,7 +649,10 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 (function(){try{
   var DECIDED=false, t0=Date.now(), DEADLINE=2600;
   var st=document.createElement('style');st.id='bzBoot112Css';
+  /* v113: after the decision says "this member is finished", the app's own gate may never paint again in this
+     session - it was reopening over the office a second after the office came up. */
   st.textContent='html:not(.bzDecided) #gate{display:none !important}'+
+    'html.bzOffice112 #gate{display:none !important}'+
     '#bzBoot112{position:fixed;inset:0;z-index:100004;background:#0b0e17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4}'+
     '#bzBoot112 .wm{display:block;width:170px;height:35px;color:#5fd0c4;fill:currentColor}'+
     '#bzBoot112 .ln{font-size:13px;color:#9fb0d0;letter-spacing:.01em}'+
@@ -682,6 +685,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
   }
   function office(me){
     try{localStorage.setItem('bzu-uid',me);if(claimed(me))localStorage.setItem('bz-onboard-done',me);}catch(e){}
+    try{document.documentElement.classList.add('bzOffice112');}catch(e){}
     clear();
     try{document.body.classList.remove('bzOut');document.body.classList.add('bzAuth','bzOk');}catch(e){}
     try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e){}
@@ -4560,7 +4564,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 19:44 - b150";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 19:48 - b151";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
