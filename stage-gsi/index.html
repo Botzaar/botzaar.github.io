@@ -3752,5 +3752,9 @@ window.__bzOpenApp=function(){
     }catch(e){}
   },200);
 })();</script>
+<script>/* v986 STAGING: the corner badge is a build stamp, written here at push time. It used to be composed
+   at runtime from document.lastModified and the v parameter in the URL, so an old link showed an old
+   version number while serving current code. The v parameter is cache busting only. */
+(function(){var T="STAGING Â· built 16 Dec 05:15 Â· v34";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
