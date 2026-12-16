@@ -673,7 +673,19 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
   }
   function say(t){var l=document.getElementById('bzBoot112Ln');if(l&&t)l.textContent=t;}
   function clear(){var d=document.getElementById('bzBoot112');if(d&&d.parentNode)d.parentNode.removeChild(d);try{document.documentElement.classList.add('bzDecided');}catch(e){}}
-  function uid(){try{var u=window.__bz&&window.__bz.user&&window.__bz.user();return u&&u.uid?String(u.uid):null;}catch(e){return null;}}
+  /* v130: the member is found from every place the device can hold him, in this order - the live app user, the
+     uid key, the owner recorded with a claimed handle, then the Firebase session key. A device that holds any
+     of them is never handed the sign-in card or an onboarding step. His phone had lost only the uid key and
+     that was enough to drop him into the sign-up flow. */
+  function uid(){
+    try{var u=window.__bz&&window.__bz.user&&window.__bz.user();if(u&&u.uid)return String(u.uid);}catch(e){}
+    try{var b=localStorage.getItem('bzu-uid');if(b)return String(b);}catch(e){}
+    try{var hu=localStorage.getItem('femo-handle-uid-v1'),h=localStorage.getItem('femo-handle-v1');
+      if(hu&&h&&String(h).replace(/^"|"$/g,'').length>1)return String(hu);}catch(e){}
+    try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+      if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid)return String(o.uid);}}}catch(e){}
+    return null;}
+  function session(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0)return true;}}catch(e){}return false;}
   function lget(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function claimed(me){
     try{
@@ -776,6 +788,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
      device holds a finished member. Nothing here depends on the app's own gate deciding anything. */
   function deviceFinished(){
     var me=null;try{me=localStorage.getItem('bzu-uid')||null;}catch(e){}
+    if(!me){try{me=uid();}catch(e){}}
     if(!me)return null;
     if(claimed(me))return me;
     var dn=null;try{dn=localStorage.getItem('bz-onboard-done')||null;}catch(e){}
@@ -807,6 +820,25 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
       }
     }catch(e){}
   }
+  /* v130: a signed-out device must resolve to the sign-in card and nothing else. Sign-out clears the member's
+     keys but can leave the onboarding step pointer behind, which is what painted page 3 before page 1. With no
+     session and no claimed handle the step pointer is cleared and the sheet is held shut. */
+  function signedOut(){
+    if(session())return false;
+    var me=null;try{me=localStorage.getItem('bzu-uid')||null;}catch(e){}
+    if(me&&claimed(me))return false;
+    return true;
+  }
+  function soHold(){
+    try{
+      if(!signedOut())return;
+      ['femo-onb-step-v1','femo-step4-v1'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+      try{window.__bzOnbStep=0;document.documentElement.setAttribute('data-onb','0');}catch(e){}
+      var s5=document.getElementById('bz5');if(s5)s5.style.setProperty('display','none','important');
+      var xg=document.getElementById('xGate');if(xg)xg.style.setProperty('display','none','important');
+    }catch(e){}
+  }
+  setInterval(soHold,250);
   setInterval(hold,300);
   /* v125: the app writes display:flex !important on #gate itself, and a 300ms tick let that paint for up to
      half a second over a live office. Watching the attribute re-hides it before the frame is painted. */
@@ -4589,6 +4621,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 21:12 - v129";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 21:16 - v130";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
