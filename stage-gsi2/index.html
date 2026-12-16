@@ -737,6 +737,18 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
          holds no claimed member falls through to the sign-in card. */
       var dev=null;try{dev=localStorage.getItem('bzu-uid')||null;}catch(e){}
       if(dev&&claimed(dev)){DECIDED=true;say('Opening your office…');office(dev);return;}
+      if(dev){
+        /* v115: the device knows its member but has lost the onboarding markers - the case that painted a
+           blank page for nine seconds. The member's own record answers it; a record with a handle opens the
+           office and puts the markers back, and only a record without one falls through to the flow. */
+        say('Reading your account…');
+        fromServer(dev).then(function(ok){
+          if(DECIDED)return;DECIDED=true;
+          if(ok){office(dev);return;}
+          clear();
+        }).catch(function(){if(DECIDED)return;DECIDED=true;clear();});
+        return;
+      }
       DECIDED=true;clear();return;
     }
   }
@@ -4571,7 +4583,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 19:52 - b152";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 19:56 - b153";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
