@@ -2741,10 +2741,25 @@ function bzOwnLocal(uid){if(!uid)return false;var own=null;try{own=localStorage.
 window.bzWipeLocal=bzWipeLocal;window.bzOwnLocal=bzOwnLocal;
 /* v725: never paint a profile from local state before this account's own document has loaded. The card is
    hidden, not blanked, and it reappears the moment the document lands, or after 6s at the latest. */
+/* v192 STAGING: the card used to stay hidden until this account's document read landed, so the first
+   paint of the Profile tab was blank. When this phone already holds a finished head for the same member -
+   the name and the last counter numbers - the card paints from that copy at once and the read only
+   refines it. No copy, or a copy belonging to another member, keeps the old hold. */
+function bzProfCached(){
+ try{
+  var pr=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{};
+  if(!String(pr.name||'').trim())return false;
+  var u=window.__bz&&window.__bz.user&&window.__bz.user();
+  var uid=(u&&u.uid)?String(u.uid):(localStorage.getItem('femo-state-uid')||localStorage.getItem('bzu-uid')||'');
+  var c=JSON.parse(localStorage.getItem('femo-folcnt-v1')||'null');
+  return !!(c&&c.u&&uid&&String(c.u)===String(uid)&&c.f!=null&&c.g!=null);
+ }catch(e){return false;}
+}
+window.__bzProfCached=bzProfCached;
 function bzProfGate(u){/* v727: called the moment cUser is set, before this account's own document exists.
    The lock is a class on <html>, so it also covers the card when ext.js builds it after this call. */
  var uu=(u===undefined?cUser:u),root=document.documentElement;
- if(!uu||window.__bzProfDocLoaded){try{root.classList.remove('bzpLock');}catch(e){}return;}
+ if(!uu||window.__bzProfDocLoaded||bzProfCached()){try{root.classList.remove('bzpLock');}catch(e){}return;}
  try{root.classList.add('bzpLock');}catch(e){}
  if(window.__bzProfGateT)clearTimeout(window.__bzProfGateT);
  window.__bzProfGateT=setTimeout(function(){window.__bzProfDocLoaded=true;try{root.classList.remove('bzpLock');}catch(e){}},6000);}
@@ -2760,7 +2775,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=191')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=192')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
@@ -3500,7 +3515,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=191"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=192"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3906,8 +3921,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=191"></script>
-<script src="bz-gsi.js?v=191"></script><script src="bz-five.js?v=191"></script>
+<script src="bz-signup.js?v=192"></script>
+<script src="bz-gsi.js?v=192"></script><script src="bz-five.js?v=192"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3974,6 +3989,7 @@ window.__bzOpenApp=function(){
     try{
       var e=pp(); if(!e)return;
       if(!auto&&shown(e))return;   /* a tap on an open panel is a close: nothing to hold */
+      if(window.__bzProfCached&&window.__bzProfCached())return;   /* v192: a cached head paints on the first frame - nothing to wait for */
       if(st&&st.live)return;
       css();
       st={live:1,t0:Date.now(),raised:0,oldmsg:null,iv:0,t:0};
@@ -4680,7 +4696,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){/* v170: the build number lives in one place - the script URLs - and the badge reads it from there, so the stamp and the assets can never disagree. */var V=(function(){try{var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var m=/ext\.js\?v=([0-9A-Za-z]+)/.exec(a[i].src||"");if(m)return m[1];}}catch(e){}return "?";})();var T="STAGING - built 16 Dec 23:08 - v"+V;setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){/* v170: the build number lives in one place - the script URLs - and the badge reads it from there, so the stamp and the assets can never disagree. */var V=(function(){try{var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var m=/ext\.js\?v=([0-9A-Za-z]+)/.exec(a[i].src||"");if(m)return m[1];}}catch(e){}return "?";})();var T="STAGING - built 17 Dec 00:50 - v"+V;setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 <script>/* v180: the same decision, written so that a failure is visible instead of silent.
    Every step is wrapped on its own, and any throw is written to a red banner, to window.__bzBootErr and to the
    console, so the next build tells us what broke instead of us guessing.
@@ -4783,7 +4799,10 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{var HR=window.bzHardResetLocal;
    if(typeof HR==='function'){window.bzHardResetLocal=function(){D.reset=1;return HR.apply(this,arguments);};}}catch(e){}
  function sdk(){
-   try{D.sdk=(typeof window.firebase!=='undefined')?'yes':'no';}catch(e){D.sdk='throw';}
+   /* v192 STAGING: the app loads Firebase as ES modules by dynamic import, so there is no window.firebase
+      to find. Reading that name said "no" on a page where the SDK was ready, and the card read it as
+      "the SDK is not loading". The module flag is the truth; the global is kept only as a fallback. */
+   try{D.sdk=window.__bzFbReady?'yes-module':((typeof window.firebase!=='undefined')?'yes':'no');}catch(e){D.sdk='throw';}
    try{D.authNs=(window.firebase&&window.firebase.auth)?'yes':'no';}catch(e){D.authNs='throw';}
    try{D.apps=(window.firebase&&window.firebase.apps)?String(window.firebase.apps.length):'n/a';}catch(e){D.apps='throw';}
    try{if(window.firebase&&window.firebase.auth){var au=window.firebase.auth().currentUser;D.curUser=au&&au.uid?String(au.uid).slice(0,8):'none';}}catch(e){D.curUser='throw';}
@@ -4794,7 +4813,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
    if(!_f){D.fb='no-fb-fn';}
    else{
      _f().then(function(FB){
-       D.fb='resolved';
+       D.fb='resolved';try{D.apps=(FB&&FB.app)?'1':'n/a';}catch(e){}
        try{D.authNs=(FB&&FB.auth)?'yes':'no';}catch(e){}
        try{if(FB&&FB.auth){var cu=FB.auth.currentUser;D.curUser=cu&&cu.uid?String(cu.uid).slice(0,8):'none';}}catch(e){D.curUser='throw';}
        try{FB.auth.onAuthStateChanged(function(u){D.cb=1;D.cbUid=u&&u.uid?String(u.uid).slice(0,8):'none';});}catch(e){D.cb='bind-err';}
@@ -4804,7 +4823,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  }catch(e){D.fb='throw';D.fbErr=String(e&&e.message||e).slice(0,60);}
  setInterval(function(){try{var cu=window.__bz&&window.__bz.user&&window.__bz.user();
    D.appUid=cu&&cu.uid?String(cu.uid).slice(0,8):'none';}catch(e){}},500);
-})();catch(e){}})();</script>
+}catch(e){}})();</script>
 <script>/* v187: live-feed flag - set false to put the listener back in one line. */
 try{window.__bzLiveWS=false;}catch(e){} /* v188: off until a pushed event is watched arriving in the office */
 </script>
