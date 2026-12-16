@@ -836,6 +836,12 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
       try{window.__bzOnbStep=0;document.documentElement.setAttribute('data-onb','0');}catch(e){}
       var s5=document.getElementById('bz5');if(s5)s5.style.setProperty('display','none','important');
       var xg=document.getElementById('xGate');if(xg)xg.style.setProperty('display','none','important');
+      /* v131: with no session the app was leaving its step-2 panel up instead of the sign-in card. The card is
+         the runtime one (#xAe), so that is what a signed-out device gets, and every step panel is taken down. */
+      var g2=document.getElementById('gS2');if(g2)g2.style.display='none';
+      var ld2=document.getElementById('gLoad');if(ld2)ld2.style.display='none';
+      var ae2=document.getElementById('xAe');
+      if(ae2){var c2=ae2;while(c2&&c2.parentNode&&c2.parentNode!==document.body)c2=c2.parentNode;if(c2&&c2!==document.body){c2.style.setProperty('display','block','important');c2.style.setProperty('visibility','visible','important');}}
     }catch(e){}
   }
   setInterval(soHold,250);
@@ -4621,6 +4627,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 21:16 - v130";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 21:17 - v131";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
