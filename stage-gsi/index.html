@@ -4,6 +4,7 @@
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
 html.bzBoot #bzS2,html.bzBoot #bz5,html.bzBoot #xGate{visibility:hidden!important}
+html.bzSignedOut #dash,html.bzSignedOut #xbar{visibility:hidden!important}
 #bzBootScr{position:fixed;inset:0;z-index:2147483000;background:#0b0e17;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4;padding:24px}
 html.bzBoot #bzBootScr{display:flex}
 #bzBootScr .rb{width:64px;height:64px;image-rendering:pixelated;animation:bzBob 1.6s ease-in-out infinite}
@@ -20,8 +21,8 @@ html.bzBoot #bzBootScr{display:flex}
 (function(){
   var h=document.documentElement;
   var AR=false;try{AR=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
-  var L=AR?{tap:'بنسجّل دخولك…',read:'بقرأ حسابك…',build:'بحمّل المكتب…'}:{tap:'Signing you in…',read:'Reading your account…',build:'Building your office…'};
-  var tap=false,lockAt=0,iv=null,shown='',down=0;
+  var L=AR?{tap:'بنسجّل دخولك…',read:'بقرأ حسابك…',build:'بحمّل المكتب…',out:'بنسجّل خروجك…'}:{tap:'Signing you in…',read:'Reading your account…',build:'Building your office…',out:'Signing you out…'};
+  var tap=false,lockAt=0,iv=null,shown='',down=0,wasIn=false,outAt=0;
   function log(m){try{if(window.bzLog)window.bzLog('boot',m);}catch(e){}}
   function door(){
     try{if(/[?&]me=1/.test(location.search))return true;}catch(e){}
@@ -57,6 +58,11 @@ html.bzBoot #bzBootScr{display:flex}
       if(!lockAt)return;
       var now=Date.now(),age=now-lockAt;
       var tapx=tap||inflight();
+      /* the answer, whatever painted the page: signed out means the office and the account bar are not shown */
+      try{if(authAnswered()&&signedOut()&&!signedIn()){h.className=(h.className+' bzSignedOut').replace(/\s+/g,' ').trim();}else{h.className=h.className.replace(/\s*bzSignedOut\b/g,'').trim();}}catch(e){}
+      if(signedIn()){wasIn=true;}
+      else if(wasIn&&authAnswered()){wasIn=false;outAt=now;try{sessionStorage.removeItem('bzBootSignIn');}catch(e){}if(!lockAt){lock();}msg(L.out);}
+      if(outAt&&now-outAt>900&&!signedIn()){unlock('signed out');outAt=0;return;}
       if(tapx){msg(signedIn()?(readDone()?L.build:L.read):L.tap);}
       else if(!authAnswered()){msg(L.read);}
       else if(signedIn()){msg(readDone()?L.build:L.read);}
