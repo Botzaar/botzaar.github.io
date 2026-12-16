@@ -5,6 +5,10 @@ html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
 html.bzBoot #bzS2,html.bzBoot #bz5,html.bzBoot #xGate{visibility:hidden!important}
 html.bzBoot #gLoad{display:none!important}
+/* nothing the app can raise is on screen while the loading screen is up: not a step, not a panel,
+   not a toast, not a dialog. This targets structure rather than names, so a component added later
+   cannot slip through it. visibility, not display, so layout and measurement stay intact. */
+html.bzBoot body>*:not(#bzBootScr){visibility:hidden!important}
 html.bzSignedOut #dash,html.bzSignedOut #xbar{visibility:hidden!important}
 /* nothing the app raises may float over the loading screen: toasts, banners, notices, the maintenance key */
 html.bzBoot #bzToast,html.bzBoot #bzSus,html.bzBoot #bzMaintKey,html.bzBoot #gKeyErr,html.bzBoot #bzNetBar,html.bzBoot #bzOffBar{display:none!important}
