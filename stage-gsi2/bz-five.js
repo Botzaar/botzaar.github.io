@@ -84,14 +84,18 @@
       /* v135: the golden-ratio rhythm. One base unit of 8px and every step of space at the next Fibonacci
          step of it - 8, 13, 21, 34, 55 - which is 1.618 apart at each step. The header block takes the short
          side of the split, the body the long side, and the block is centred so it does not sit high. */
-      '#bz5{justify-content:center!important;padding:13px 18px calc(13px + env(safe-area-inset-bottom,0px))!important}',
-      '#bz5 .wrap{gap:13px}',
-      '#bz5 h1{font-size:16px!important;line-height:1.3!important;margin:0 0 5px!important}',
-      '#bz5 .sub{font-size:12.5px!important;line-height:1.45!important;margin:0 0 8px!important}',
-      '#bz5 .card{padding:21px!important;border-radius:13px!important}',
-      '#bz5 .primary{padding:16px!important;border-radius:13px!important;margin-top:13px!important;font-size:15px!important}',
-      '#bz5 .ghost{padding:13px!important;border-radius:13px!important;margin-top:8px!important}',
-      '#bz5 .backhdr{top:13px!important;left:13px!important;width:34px!important;height:34px!important}',
+      /* v136: one root unit that scales with the phone, so the same proportions hold on a small Android phone,
+         his 414x736 iPhone and a large modern handset. Every space below is a Fibonacci step of it, which is
+         1.618 apart at each step: u, 1.618u, 2.618u, 4.236u. */
+      '#bz5{--u:clamp(6.5px,2.15vmin,9px)}',
+      '#bz5{justify-content:center!important;padding:calc(var(--u)*1.618) 18px calc(var(--u)*1.618 + env(safe-area-inset-bottom,0px))!important}',
+      '#bz5 .wrap{gap:calc(var(--u)*1.618)}',
+      '#bz5 h1{font-size:calc(var(--u)*2)!important;line-height:1.3!important;margin:0 0 calc(var(--u)*0.618)!important}',
+      '#bz5 .sub{font-size:calc(var(--u)*1.5)!important;line-height:1.45!important;margin:0 0 var(--u)!important}',
+      '#bz5 .card{padding:calc(var(--u)*2.618)!important;border-radius:calc(var(--u)*1.618)!important}',
+      '#bz5 .primary{padding:calc(var(--u)*2)!important;border-radius:calc(var(--u)*1.618)!important;margin-top:calc(var(--u)*1.618)!important;font-size:calc(var(--u)*1.75)!important}',
+      '#bz5 .ghost{padding:calc(var(--u)*1.618)!important;border-radius:calc(var(--u)*1.618)!important;margin-top:var(--u)!important}',
+      '#bz5 .backhdr{top:calc(var(--u)*1.618)!important;left:calc(var(--u)*1.618)!important;width:calc(var(--u)*4.2)!important;height:calc(var(--u)*4.2)!important}',
       'body.bz5on #gate,body.bz5on #xGate,body.bz5on #bzMaint,body.bz5on #xGate *{display:none!important}',
       'body.bz5on .bzDiag,.bzDiag{display:none!important}',
       '#bz5 .lock{display:flex;flex-direction:column;align-items:center;gap:10px;margin:80px 0 18px}',
