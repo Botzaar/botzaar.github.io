@@ -5,7 +5,9 @@ html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
 html.bzBoot #bzS2,html.bzBoot #bz5,html.bzBoot #xGate{visibility:hidden!important}
 html.bzSignedOut #dash,html.bzSignedOut #xbar{visibility:hidden!important}
-#bzBootScr{position:fixed;inset:0;z-index:2147483000;background:#0b0e17;display:none;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4}
+/* nothing the app raises may float over the loading screen: toasts, banners, notices, the maintenance key */
+html.bzBoot #bzToast,html.bzBoot #bzSus,html.bzBoot #bzMaintKey,html.bzBoot #gKeyErr,html.bzBoot #bzNetBar,html.bzBoot #bzOffBar{display:none!important}
+#bzBootScr{position:fixed;inset:0;z-index:2147483647;background:#0b0e17;display:none;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4}
 html.bzBoot #bzBootScr{display:block}
 /* the mark sits at the exact centre of the screen and never moves; only the line under it changes */
 #bzBootScr .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
