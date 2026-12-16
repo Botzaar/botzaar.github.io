@@ -77,7 +77,9 @@
       'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:auto;',
       'display:flex;align-items:flex-start;justify-content:center;padding:24px 18px 34px;box-sizing:border-box}',
       '#bzS2 .wrap{width:100%;max-width:360px;margin:auto}',
-      '#bzS2 .wrap.top{margin:0 auto;padding-top:6vh}',
+      /* v148: he reads the sign-in card as not centred. The 6vh push down was the cause: the card sat 244px from
+         the top and 100px from the bottom. The wrapper now centres in the page instead of being pushed down. */
+      '#bzS2 .wrap.top{margin:auto;padding-top:0}',
       '#bzS2 .lock{display:flex;flex-direction:column;align-items:center;gap:8px;margin:72px 0 12px}',
       '#bzS2 .lock .badge{display:block;width:60px;height:60px;border-radius:15px}',
       '#bzS2 .lock .word{display:block;width:185px;height:38px;opacity:.95}',
