@@ -356,6 +356,12 @@
         if (cs.display === 'none') g0.style.setProperty('display', 'block', 'important');
         if (cs.visibility === 'hidden') g0.style.setProperty('visibility', 'visible', 'important');
         if (cs.opacity === '0') g0.style.setProperty('opacity', '1', 'important');
+        /* v977: a gate that is display:block can still paint nothing when an ancestor has no height or
+           clips it. This is the third time the same blankness has appeared, so treat it as a rule. */
+        if (cs.height === '0px') g0.style.setProperty('height', 'auto', 'important');
+        if (cs.maxHeight === '0px') g0.style.setProperty('max-height', 'none', 'important');
+        if (cs.overflow === 'hidden' && g0 !== document.body) g0.style.setProperty('overflow', 'visible', 'important');
+        if (cs.position === 'absolute' || cs.position === 'fixed') { if (cs.top !== 'auto' && parseFloat(cs.top) < -50) g0.style.setProperty('top', '0', 'important'); }
         g0 = g0.parentNode; hops++;
       }
     } catch (e) {}
@@ -363,6 +369,7 @@
     try { if (window.__bzOnbHold) window.__bzOnbHold(); } catch (e) {}
     try { if (window.__bzGateRender) window.__bzGateRender(); } catch (e) {}
     try { window.scrollTo(0, 0); } catch (e) {}
+    try { var _g = document.getElementById('xGate'); if (_g && _g.scrollIntoView) _g.scrollIntoView({ block: 'start' }); } catch (e) {}
     try {
       if (!document.getElementById('bzXgCss')) {
         var st = document.createElement('style');
