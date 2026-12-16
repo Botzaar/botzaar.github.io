@@ -224,6 +224,7 @@
     var msg = '';
     var src = $('bzMsg');
     if (src) msg = (src.innerText || '').trim();
+    if (!msg) { try { msg = String(window.__bzMsgText || '').trim(); } catch (e) {} } /* v972: the message is a fixed string; a failed read must not empty it */
     MSG = msg;
     show(
       logo() +
@@ -256,7 +257,7 @@
       var e = $(id);
       if (!e) return;
       var v = (e.value || e.textContent || '').replace(/\s+/g, '');
-      if (v.length >= 24) t = v;
+      if (/^[0-9a-f]{24,}$/i.test(v)) t = v; /* v972: only a key-shaped value counts, so a message cannot be shown as the key */
     });
     return t;
   }
