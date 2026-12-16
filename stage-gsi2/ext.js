@@ -1081,6 +1081,22 @@ try{window.__bzProfHold=function(){try{
  var t0=Date.now(),iv=setInterval(function(){try{if(ready()){clearInterval(iv);pp.style.display='flex';}else if(Date.now()-t0>4000){clearInterval(iv);pp.style.display='flex';}}catch(e){clearInterval(iv);}},120);
  return asked;
 }catch(e){return false;}};}catch(e){}
+
+/* v1027: while a full-screen panel owns the display, the office is not painted at all. The panel being
+   opaque is not enough: the office is still live underneath and its last frame shows through for the
+   moment before the panel covers it. #dash goes to display:none through a body class, which beats the
+   app's own inline display:flex, and comes back the moment every panel is closed again. */
+try{(function(){
+ var panels=['pp','xMem','xTl'],css=null;
+ function sync(){try{var on=false;for(var i=0;i<panels.length;i++){var e=document.getElementById(panels[i]);if(e&&getComputedStyle(e).display!=='none'){on=true;break;}}document.body.classList.toggle('bzPanel',on);}catch(e){}}
+ try{if(!document.getElementById('bzPanelCss')){css=document.createElement('style');css.id='bzPanelCss';css.textContent='body.bzPanel #dash{display:none!important}';document.head.appendChild(css);}}catch(e){}
+ /* the restored tab is known from sessionStorage before the office paints, so a load that restores the
+    profile never shows the office first. */
+ try{var _raw=sessionStorage.getItem(bzTabKey);if(_raw){var _v=JSON.parse(_raw);if(_v&&_v.tab==='pr')document.body.classList.add('bzPanel');}}catch(e){}
+ function arm(){for(var i=0;i<panels.length;i++){(function(id){var e=document.getElementById(id);if(!e)return;try{new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['style']});}catch(x){}})(panels[i]);}sync();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm);else arm();
+ setTimeout(arm,600);
+})();}catch(e){}
 window.__bzApplyName=function(n){applyName(n);};
 function applyName(nm){try{var pr=$('prof'),pp=$('pp');pr.click();$('ppName').value=nm;$('ppOk').click();pp.style.display='none';}catch(e){}try{if(window.__bzSetBossName)window.__bzSetBossName(nm);}catch(e){}}
 $('xGk').onclick=function(){/* v769: Back hides the screen and keeps it hidden; it no longer pulls the other gate open. */try{window.__bzGateDismissed=1;window.__bzGateBack=true;window.__bzAvSheet=0;window.__bzForceStep6=0;g.style.display='none';}catch(e){g.style.display='block';}};
