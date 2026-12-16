@@ -5626,6 +5626,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
      try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e){}
      try{var CK=window.__bz.clk();CK.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
      try{localStorage.removeItem('bz-onboard-done');}catch(e){}
+     /* v966: a step pointer must not outlive its account. On delete the account-keyed keys went with nothing,
+        so a returning member could be read as a new user holding an old step. They go with bzu-uid. */
+     try{['femo-onb-step-v1','femo-step4-v1','femo-uid-v1','femo-state-uid','femo-handle-v1','femo-handle-st-v1','femo-handle-uid-v1','femo-assistant-set-v1','femo-assistant-perm-v1','bzu-uid','bz-lastvis'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+     try{Object.keys(localStorage).forEach(function(k){if(/^bz-tok-/.test(k))localStorage.removeItem(k);});}catch(e){}
      msg.style.color='#7ee2a8';
      msg.textContent='Account deleted.'+(r.blocked&&r.blocked.length?(' One part could not be removed by this button and stays on the server: '+r.blocked.join(', ')+'.'):'');
      setTimeout(function(){try{(window.__bzReload||function(){try{location.reload();}catch(e){}})('acctdel',4);}catch(e){}},1600);
