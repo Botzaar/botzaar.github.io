@@ -322,6 +322,12 @@
     PAGE = 5;
     try { window.__bzPage = 5; } catch (e) {}
     hide();
+    /* v962: the gate is the app's own sheet and it is rendered by the app's own renderer; CSS alone left a
+       blank screen because the gate sits inside a container the app hides. Ask the app to render it. */
+    try { if (window.__bzOnbMove) window.__bzOnbMove(5); } catch (e) {}
+    try { if (window.__bzOnbHold) window.__bzOnbHold(); } catch (e) {}
+    try { if (window.__bzGateRender) window.__bzGateRender(); } catch (e) {}
+    try { window.scrollTo(0, 0); } catch (e) {}
     try {
       if (!document.getElementById('bzXgCss')) {
         var st = document.createElement('style');
