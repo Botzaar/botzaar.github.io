@@ -171,9 +171,56 @@ function fbTake(why, path) {
 }
 /* v173 STAGING: a live view is D1's polling listener and nothing else. A listener that fell back
    to a refused Firestore read showed the member an empty office and no way to know why. */
+/* v187: the live feed can run on the worker's socket instead of a listener, behind one flag so it flips back in a
+   single line. The listener stays untouched underneath: flag off, socket refused, or socket closed all fall back to it.
+   Protocol agreed with the worker: {t:"snapshot",events,at,n} first, then {t:"event",event,at,n}; {t:"ping"} gets
+   {t:"pong"}. A drop falls back to GET /live/<box> on a slow poll, never a reconnect loop. */
+var BZ_WS_ON = (function(){try{return window.__bzLiveWS!==false;}catch(e){return true;}})();
+var BZ_WS_URL = 'wss://botzaar-api.femotest1.workers.dev/live/';
+var BZ_WS_API = 'https://botzaar-api.femotest1.workers.dev/live/';
+function wsBoxFor(path){
+  try{var m=/^inbox\/([^\/]+)\/events$/.exec(String(path||''));return m?m[1]:'';}catch(e){return '';}
+}
+function wsSubscribe(box, cb, err){
+  var closed=false, ws=null, poll=0;
+  function emitSnapshot(events, at, n){
+    try{ var docs=(events||[]).map(function(e){ return { id: e.id || (e.key||''), data: function(){ return e; }, exists: function(){ return true; } }; });
+      cb({ docs: docs, size: docs.length, empty: docs.length===0, forEach: function(f){ docs.forEach(f); }, metadata:{ fromCache:false }, __ws:{at:at,n:n} }); }catch(x){}
+  }
+  function startPoll(){
+    if(closed)return;
+    clearInterval(poll);
+    poll=setInterval(function(){
+      if(closed)return;
+      fetch(BZ_WS_API+box).then(function(r){return r.ok?r.json():null;}).then(function(j){
+        if(j&&j.t==='snapshot'){ emitSnapshot(j.events,j.at,j.n); }
+      }).catch(function(){});
+    }, 8000);
+  }
+  function connect(){
+    if(closed)return;
+    try{ ws=new WebSocket(BZ_WS_URL+box); }catch(e){ startPoll(); return; }
+    ws.onmessage=function(ev){ try{
+      var m=JSON.parse(ev.data||'{}');
+      if(m.t==='snapshot'){ emitSnapshot(m.events,m.at,m.n); }
+      else if(m.t==='event'){ emitSnapshot([m.event],m.at,m.n); }
+    }catch(e){} };
+    ws.onopen=function(){ clearInterval(poll); try{window.bzLog&&window.bzLog('live','ws open');}catch(e){} };
+    ws.onclose=function(){ if(closed)return; try{window.bzLog&&window.bzLog('live','ws closed, polling');}catch(e){} startPoll(); };
+    ws.onerror=function(){ try{ if(ws)ws.close(); }catch(e){} };
+  }
+  connect();
+  var ka=setInterval(function(){ try{ if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'ping'})); }catch(e){} },25000);
+  return function(){ closed=true; clearInterval(poll); clearInterval(ka); try{ if(ws)ws.close(); }catch(e){} };
+}
 export function onSnapshot(ref, cb, err) {
-  d1Read('listen', pathOf(ref));
-  return D.onSnapshot(innerOf(ref), cb, (e) => { note('listen ' + pathOf(ref), e); try { if (err) err(e); } catch (x) {} });
+  var path=pathOf(ref);
+  d1Read('listen', path);
+  if(BZ_WS_ON){
+    var box=wsBoxFor(path);
+    if(box) return wsSubscribe(box, cb, err);
+  }
+  return D.onSnapshot(innerOf(ref), cb, (e) => { note('listen ' + path, e); try { if (err) err(e); } catch (x) {} });
 }
 
 /* v955 STAGING: a refused mirror is never silent. The write already landed in Firestore, so the
