@@ -144,8 +144,21 @@ function qsnap(docs, path) {
 }
 
 export async function getDoc(ref) {
-  const r = await one({ op: 'get', path: ref.__path });
-  return snap(ref.__path.split('/').pop(), r.exists ? r.data : null, ref.__path);
+  /* v955 STAGING: a document that does not exist is a miss, never a refusal. The API answers
+     permission-denied for a document it does not hold, and a new member's whole account is a
+     document that does not exist yet, so every new member's first read came back as an error.
+     A miss here lets the Firestore fallback answer, and Firestore is still where a real refusal
+     is decided - it is the next call, and its answer is what the app sees. */
+  try {
+    const r = await one({ op: 'get', path: ref.__path });
+    return snap(ref.__path.split('/').pop(), r.exists ? r.data : null, ref.__path);
+  } catch (e) {
+    if (e && e.code === 'permission-denied') {
+      try { (window.__bzD1Miss = window.__bzD1Miss || []).push(ref.__path); } catch (x) {}
+      return snap(ref.__path.split('/').pop(), null, ref.__path);
+    }
+    throw e;
+  }
 }
 export const getDocFromServer = getDoc;
 

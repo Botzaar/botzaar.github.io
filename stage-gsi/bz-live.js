@@ -153,11 +153,25 @@ export function onSnapshot(ref, cb, err) {
   }
 }
 
+/* v955 STAGING: a refused mirror is never silent. The write already landed in Firestore, so the
+   member sees nothing - which is exactly why a mirror that fails on every write could go unnoticed
+   while the D1 copy fell further behind. Every refusal is counted, and the first one of a session
+   is written to the log with its path and code. */
+function mirrorFail(name, e) {
+  note(name, e);
+  try {
+    window.__bzMirrorFail = (window.__bzMirrorFail || 0) + 1;
+    window.__bzMirrorFailLast = { at: Date.now(), name: name, code: (e && e.code) || String(e) };
+    if (window.__bzMirrorFail === 1 && window.bzLog) {
+      window.bzLog('mirror', 'D1 mirror refused: ' + name + ' (' + ((e && e.code) || e) + ') - the write is in Firestore only');
+    }
+  } catch (x) {}
+}
 function mirror(name, fn) {
   try {
     const p = fn();
-    if (p && p.catch) p.catch((e) => note(name, e));
-  } catch (e) { note(name, e); }
+    if (p && p.catch) p.catch((e) => mirrorFail(name, e));
+  } catch (e) { mirrorFail(name, e); }
 }
 
 export async function setDoc(ref, data, opts) {

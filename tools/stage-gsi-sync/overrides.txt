@@ -12,10 +12,13 @@ stage-gsi/index.html
 stage-gsi/bz-gsi.js
 
 # bz-d1.js — production's file plus a deadline on the API request and on the token read, so a stalled
-# connection (what iOS does to a request it suspends) errors instead of hanging for ever.
+# connection (what iOS does to a request it suspends) errors instead of hanging for ever, and plus a
+# miss-instead-of-refusal for a document the API does not hold, because a new member's account is
+# exactly that document.
 stage-gsi/bz-d1.js
 
-# bz-live.js — production's file plus a hard cap on the Firestore fallback: at most two per session,
-# two minutes apart, counted and logged. Firestore's free quota took the site down in December, so the
+# bz-live.js — production's file plus a hard cap on the Firestore fallback (at most two per session,
+# two minutes apart, counted and logged) and a counted, logged refusal for the D1 mirror, so a mirror
+# that is refused on every write cannot stay silent. Firestore's free quota took the site down in December, so the
 # fallback can never re-arm itself on a timer.
 stage-gsi/bz-live.js
