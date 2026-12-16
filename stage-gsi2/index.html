@@ -3696,7 +3696,7 @@ XX='مقفول';
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
 <script src="bz-signup.js?v=b120"></script>
-<script src="bz-gsi.js?v=b120"></script><script src="bz-five.js?v=b134"></script>
+<script src="bz-gsi.js?v=b120"></script><script src="bz-five.js?v=b135"></script>
 <script src="bz-seasonal.js?v=b120"></script>
 <script>/* seasonal layer: additive and self-contained; the first and only init call carries the key,
    because init caches its promise and a later call with the key is ignored. */
@@ -4107,6 +4107,9 @@ window.__bzOpenApp=function(){
         try{var g=document.getElementById('gate');if(g)g.style.setProperty('display','none','important');}catch(e){}
         try{var xg=document.getElementById('xGate');if(xg)xg.style.setProperty('display','none','important');}catch(e){}
         try{var dash=document.getElementById('dash');if(dash){dash.style.setProperty('display','flex','important');dash.style.setProperty('visibility','visible','important');}}catch(e){}
+        /* v97: a member who has finished onboarding must not get the signup sheet painted back over the office */
+        try{var s5=document.getElementById('bz5');if(s5)s5.style.setProperty('display','none','important');}catch(e){}
+        try{document.body.classList.remove('bz5on');}catch(e){}
       }
     }catch(e){}
   }
@@ -4225,7 +4228,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:44 - b134";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 18:48 - b135";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
