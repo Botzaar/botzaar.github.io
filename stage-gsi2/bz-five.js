@@ -184,7 +184,18 @@
   }
 
   /* Back from page 3 returns to the app's own tool page, with the choice and the tick still on it */
+  /* v964: the gate may exist only while page 5 is showing. The handover paints it through the app's own
+     renderer, which leaves the app in step 5; without this, Back from step 3 landed on the username
+     sheet instead of the picker. */
+  function clearStep5(){
+    try { document.body.classList.remove('bzStep5'); } catch (e) {}
+    try { var g = document.getElementById('xGate'); if (g) g.style.display = 'none'; } catch (e) {}
+    try { window.__bzOnbStep = 0; window.__bzPage = 0; } catch (e) {}
+    try { if (window.__bzGateDismissed !== undefined) window.__bzGateDismissed = 1; } catch (e) {}
+  }
+
   function page2() {
+    clearStep5();
     PAGE = 2;
     try { document.body.classList.remove('bz5on'); } catch (e) {}
     var r = $('bz5');
@@ -207,6 +218,7 @@
 
   /* ---------- page 3: the connection message ---------- */
   function page3() {
+    clearStep5();
     PAGE = 3;
     try { document.body.classList.add('bz5on'); window.__bzFlowBusy = 1; } catch (e) {}
     var msg = '';
@@ -250,6 +262,7 @@
   }
 
   function page4() {
+    clearStep5();
     PAGE = 4;
     KEY = readKey();
     show(
