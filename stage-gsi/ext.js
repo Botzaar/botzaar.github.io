@@ -7242,18 +7242,20 @@ requestAnimationFrame(tick);
   try{var s=document.getElementById('bz5');if(s)s.style.display='none';}catch(e){}
   try{if(window.__bzHome)window.__bzHome();}catch(e){}
   try{if(window.bzLog)window.bzLog('auth','bzRestore121: markers restored from the member record');}catch(e){}
+  lg('restored '+h);
   return true;}
+ function lg(m){try{window.__bzR121=window.__bzR121||[];if(window.__bzR121.length<30)window.__bzR121.push(Math.round(performance.now())+' '+m);}catch(e){}}
  function run(){
   if(busy)return;
   var u=ls('bzu-uid');
   if(!u){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid){u=String(o.uid);break;}}}}catch(e){}}
   if(!u)return;
   if(have(u))return;
-  var au=authUser();if(!au||!au.getIdToken)return;
+  var au=authUser();if(!au||!au.getIdToken){lg('nouser');return;}
   busy=true;
   au.getIdToken().then(function(t){
    return fetch('https://firestore.googleapis.com/v1/projects/agent-hq-a5d21/databases/(default)/documents/users/'+u,{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.ok?r.json():null;});
-  }).then(function(d){busy=false;put(d,u);}).catch(function(){busy=false;});
+  }).then(function(d){busy=false;if(!d){lg('norec');return;}lg('fields '+(d.fields?Object.keys(d.fields).join(',').slice(0,80):'none'));lg(put(d,u)?'ok':'nohandle');}).catch(function(e){busy=false;lg('err '+(e&&e.message||''));});
  }
  run();
  var n=0,iv=setInterval(function(){n++;try{run();}catch(e){}if(n>=40)clearInterval(iv);},500);
