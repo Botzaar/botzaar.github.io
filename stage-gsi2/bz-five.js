@@ -427,11 +427,21 @@
           [fb, fg].forEach(function (b) {
             if (!b || b.__bzPickBound) return;
             b.__bzPickBound = 1;
-            b.addEventListener('click', function (ev) {
-              try { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); } catch (e) {}
-              try { window.__bzAv = true; window.__bz5pick = b.id; } catch (e) {}
-              [fb, fg].forEach(function (x) { if (x) x.classList.toggle('on', x === b); });
-            }, true);
+            ['pointerdown', 'touchstart', 'click'].forEach(function (t) {
+              b.addEventListener(t, function (ev) {
+                try { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); } catch (e) {}
+                if (t === 'pointerdown' || t === 'click') {
+                  try { window.__bzAv = true; window.__bz5pick = b.id; } catch (e) {}
+                  [fb, fg].forEach(function (x) { if (x) x.classList.toggle('on', x === b); });
+                  try {
+                    var gu2 = document.getElementById('xGu');
+                    if (gu2) { gu2.style.setProperty('display', 'block', 'important'); gu2.style.setProperty('height', 'auto', 'important'); }
+                    var gb3 = document.getElementById('xGb');
+                    if (gb3) { gb3.style.setProperty('display', 'block', 'important'); gb3.style.setProperty('visibility', 'visible', 'important'); }
+                  } catch (e) {}
+                }
+              }, true);
+            });
           });
         } catch (e) {}
         if (fb && fb.parentNode) fb.parentNode.style.setProperty('display', 'flex', 'important');
