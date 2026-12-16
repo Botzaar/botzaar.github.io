@@ -1311,7 +1311,18 @@ function fb(fn){return Z.fb().then(function(FB){return fn(FB.F,FB.db);});}
     selected AND the consent box below the text is ticked. Until both it is muted and disabled, so a
     tap with only one of the two done cannot advance. */
  var sel=document.querySelector('#xAs .row button.on');var ck=document.getElementById('gChk');
- var on=!!sel&&!!(ck&&ck.checked);if(a.disabled!==!on)a.disabled=!on;
+ var on=!!sel&&!!(ck&&ck.checked);
+ /* v203 STAGING: a disabled button cannot be tapped, so it is never disabled - the tap is caught here,
+    blocked, and answered with one short line saying what is still missing. Nothing advances. */
+ if(a.disabled)a.disabled=false;if(a.getAttribute('aria-disabled')!==String(!on))a.setAttribute('aria-disabled',String(!on));
+ if(!a.__bzTap){a.__bzTap=1;a.addEventListener('click',function(ev){
+   var s2=document.querySelector('#xAs .row button.on'),c2=document.getElementById('gChk');
+   var tool=!!s2,cons=!!(c2&&c2.checked);if(tool&&cons)return;
+   ev.preventDefault();ev.stopImmediatePropagation();
+   var m=document.getElementById('bzPickMsg');
+   if(!m){m=document.createElement('div');m.id='bzPickMsg';m.style.cssText='font-size:10.5px;line-height:12px;color:#ffb3b3;text-align:center;margin:2px 0 0;font-weight:700';if(a.parentNode)a.parentNode.insertBefore(m,a.nextSibling);}
+   m.textContent=(!tool&&!cons)?'Pick a tool and tick the consent box.':(!tool?'Pick a tool first.':'Tick the consent box to continue.');
+ },true);}
  a.style.setProperty('width','100%','important');a.style.setProperty('height','40px','important');
  a.style.setProperty('line-height','40px','important');a.style.setProperty('padding','0 12px','important');
  a.style.setProperty('border-radius','12px','important');a.style.setProperty('font-size','14px','important');
