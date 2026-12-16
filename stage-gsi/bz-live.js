@@ -75,6 +75,42 @@ function d1Read(name, path) {
   } catch (e) {}
 }
 
+/* v174 STAGING: four places in the app do not use the reader above - they build a Firestore REST
+   URL by hand and fetch a member's own document. That was a second way to Firestore, invisible to
+   this file, and today it answers 429 to the member's own token. They now call window.__bzUserDoc,
+   which asks the Worker and hands back the same shape they already parse ({ok, status, json()}). */
+function faux(status, body) {
+  return {
+    ok: status === 200,
+    status: status,
+    json: function () { return Promise.resolve(body || {}); },
+  };
+}
+
+export async function rawUserDoc(uid) {
+  const id = String(uid || '');
+  if (!id) return faux(0);
+  d1Read('get', 'users/' + id);
+  try {
+    const s = await D.getDoc(D.doc(DB, 'users', id));
+    if (!s || typeof s.exists !== 'function' || !s.exists()) return faux(404);
+    const d = s.data() || {};
+    const fields = {};
+    for (const k of Object.keys(d)) {
+      const v = d[k];
+      if (typeof v === 'string') fields[k] = { stringValue: v };
+      else if (typeof v === 'number') fields[k] = { integerValue: String(v) };
+      else if (typeof v === 'boolean') fields[k] = { booleanValue: v };
+      else fields[k] = { stringValue: JSON.stringify(v) };
+    }
+    return faux(200, { fields: fields });
+  } catch (e) {
+    note('rawUserDoc ' + id, e);
+    return faux(0);
+  }
+}
+try { window.__bzUserDoc = rawUserDoc; } catch (e) {}
+
 export function getDoc(ref) {
   const path = pathOf(ref);
   d1Read('get', path);

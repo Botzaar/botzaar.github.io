@@ -7259,7 +7259,7 @@ requestAnimationFrame(tick);
   var au=authUser();if(!au||!au.getIdToken){lg('nouser');return;}
   busy=true;
   au.getIdToken().then(function(t){
-   return fetch('https://firestore.googleapis.com/v1/projects/agent-hq-a5d21/databases/(default)/documents/users/'+u,{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.ok?r.json():null;});
+   return window.__bzUserDoc(u).then(function(r){return r.ok?r.json():null;});
   }).then(function(d){busy=false;if(!d){lg('norec');return;}lg('fields '+(d.fields?Object.keys(d.fields).join(',').slice(0,80):'none'));lg(put(d,u)?'ok':'nohandle');}).catch(function(e){busy=false;lg('err '+(e&&e.message||''));});
  }
  run();

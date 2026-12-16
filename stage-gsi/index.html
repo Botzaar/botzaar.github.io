@@ -712,7 +712,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
       return cu.getIdToken().then(function(tok){
         var pid=(FB.db&&FB.db._databaseId&&FB.db._databaseId.projectId)||'agent-hq-a5d21';
         var url='https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/users/'+me;
-        return fetch(url,{headers:{'Authorization':'Bearer '+tok}}).then(function(r){
+        return window.__bzUserDoc(me).then(function(r){
           if(!r.ok)return null;
           return r.json().then(function(j){
             var f=(j&&j.fields)||{};
@@ -4229,7 +4229,7 @@ window.__bzOpenApp=function(){
         return cu.getIdToken().then(function(tok){
           var pid=(FB.db&&FB.db._databaseId&&FB.db._databaseId.projectId)||'agent-hq-a5d21';
           var url='https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/users/'+cu.uid;
-          return fetch(url,{headers:{'Authorization':'Bearer '+tok}}).then(function(r){
+          return window.__bzUserDoc(cu.uid).then(function(r){
             busy=false;
             if(r.status===404){
               try{window.__bzApiState='ok';window.__bzAcctReadOk=1;window.__bzAcctReadFail=0;}catch(e){}
@@ -4275,7 +4275,7 @@ window.__bzOpenApp=function(){
         return cu.getIdToken().then(function(tok){
           var pid=(FB.db&&FB.db._databaseId&&FB.db._databaseId.projectId)||'agent-hq-a5d21';
           var url='https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/users/'+cu.uid;
-          return fetch(url,{headers:{'Authorization':'Bearer '+tok}}).then(function(r){
+          return window.__bzUserDoc(cu.uid).then(function(r){
             if(r.status===404){rec={exists:false};return;}
             if(!r.ok){asked=false;return;}
             return r.json().then(function(j){
