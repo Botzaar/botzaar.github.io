@@ -7331,6 +7331,30 @@ requestAnimationFrame(tick);
  hook();setInterval(function(){if(block()){var g=document.getElementById('gate');if(g&&getComputedStyle(g).display!=='none'){note('late shut');g.style.setProperty('display','none','important');}}},150);
 }catch(e){}})();
 
+/* bzSet169: the Settings controls were default iOS grey - a white chip with a white border for the chosen
+   option, which says nothing about Botzaar. They now use the app's own palette: the teal the flow already uses
+   for its primary action (#5fd0c4, with #2ee6c8 for text), a hairline white for an unselected chip, and canary
+   kept for the badge rather than for state. Selected reads as selected in teal. Layout, radii, the flat rows and
+   the red Delete treatment are untouched. */
+(function(){try{
+ if(document.getElementById('bzSet169css'))return;
+ var st=document.createElement('style');st.id='bzSet169css';
+ st.textContent=
+  '#xSet .seg{background:transparent!important;border:0!important}'+
+  '#xSet .seg button{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.14)!important;'+
+  'color:#c9d4f2!important;border-radius:999px!important;box-shadow:none!important}'+
+  '#xSet .seg button.on,#xSet .seg button[aria-pressed="true"]{background:rgba(95,208,196,.18)!important;'+
+  'border-color:#5fd0c4!important;color:#2ee6c8!important;font-weight:600!important}'+
+  '#xSet .sw{background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.18)!important}'+
+  '#xSet .sw.on,#xSet .sw[aria-checked="true"]{background:#5fd0c4!important;border-color:#5fd0c4!important}'+
+  '#xSetN .row>button:not(.sw){background:rgba(95,208,196,.10)!important;border:1px solid #5fd0c4!important;'+
+  'color:#2ee6c8!important;border-radius:999px!important}'+
+  '#xSetN .row button.b{background:rgba(95,208,196,.10)!important;border:1px solid #5fd0c4!important;color:#2ee6c8!important}'+
+  '#xSet .lg button{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.14)!important;color:#c9d4f2!important}'+
+  '#xSet .lg button.on{background:rgba(95,208,196,.18)!important;border-color:#5fd0c4!important;color:#2ee6c8!important}';
+ document.head.appendChild(st);
+}catch(e){}})();
+
 /* bzGlass151: the Settings panel reads as one surface per row. bzGlass145 had put the glass on the row as
    well as on the card it sits in, so every row showed a rounded outline just inside the card's own outline -
    a box inside a box. The card is now the single glass surface, the rows are flat inside it and separated by
