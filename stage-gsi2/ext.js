@@ -5191,7 +5191,8 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    var em=String(u.email);
    if(/\.invalid$/i.test(em))return;
    if(seen===u.uid+'|'+em)return;seen=u.uid+'|'+em;
-   try{FB.F.setDoc(FB.F.doc(FB.db,'users',u.uid),{email:em,emailTs:Date.now()},{merge:true}).catch(function(){});}catch(e){}
+   /* Same rule for the sign-in email: update only, never create. A failed write leaves `seen` clear so it retries. */
+   try{if(!FB.F.updateDoc)return;FB.F.updateDoc(FB.F.doc(FB.db,'users',u.uid),{email:em,emailTs:Date.now()}).catch(function(){seen='';});}catch(e){}
   });}catch(e){}
  }
  var n=0;var t=setInterval(function(){n++;
@@ -5250,7 +5251,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(!patch)return;
   if(patch.email)mailDone=want;
   try{
-   FB.F.setDoc(FB.F.doc(FB.db,'users',uid),patch,{merge:true}).catch(function(){if(patch.email)mailDone='';});
+   /* A heartbeat reports on a record; it must never create one. update() fails on a missing document,
+      so a deleted account cannot be brought back by its own lastSeen write, whatever the timing. */
+   if(!FB.F.updateDoc){if(patch.email)mailDone='';return;}
+   FB.F.updateDoc(FB.F.doc(FB.db,'users',uid),patch).catch(function(){if(patch.email)mailDone='';});
   }catch(e){if(patch.email)mailDone='';}
  }
  function start(FB){
