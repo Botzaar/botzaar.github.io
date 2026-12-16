@@ -6,11 +6,6 @@
   'use strict';
 
   var PAGE = 0, KEY = '', MSG = '', busy = false;
-  /* TEMPORARY, STAGING ONLY, this session only: with ?bzflow=1 on a staging path the flow renders for a device
-     whose handle is not claimed on it, so the new pages can be photographed. It changes nothing about a
-     finished member (markers intact still go to the office) and nothing on the server. Removed after the
-     frames are taken. */
-  var BZDEMO = /[?&]bzflow=1/.test(location.search) && /^\/stage-gsi2?\//.test(location.pathname);
   var root = null;
 
   function $(id) { return document.getElementById(id); }
@@ -180,7 +175,6 @@
   
 
   function hide() {
-    if (BZDEMO && PAGE) { try { if (root) root.style.display = 'flex'; } catch (e) {} return; }
     if (root) { try { root.parentNode.removeChild(root); } catch (e) {} root = null; }
   }
 
