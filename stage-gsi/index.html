@@ -3755,7 +3755,7 @@ window.__bzOpenApp=function(){
 <script>/* v986 STAGING: the corner badge is a build stamp, written here at push time. It used to be composed
    at runtime from document.lastModified and the v parameter in the URL, so an old link showed an old
    version number while serving current code. The v parameter is cache busting only. */
-(function(){var T="STAGING - built 16 Dec 05:19 - v36";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 05:20 - v37";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 <script>/* v987 STAGING: while the profile panel is open the office stays hidden. Tapping the profile tab showed
    split-second fragments of the HQ through the profile, because whatever repaints the office was still
    running. The profile is the winner for as long as it is open; the office comes back when it closes. */
@@ -3770,5 +3770,18 @@ window.__bzOpenApp=function(){
  if(open){if(d.getAttribute("data-bzpphid")!=="1"){d.setAttribute("data-bzpphid","1");d.style.setProperty("display","none","important");}}
  else if(d.getAttribute("data-bzpphid")==="1"){d.removeAttribute("data-bzpphid");d.style.removeProperty("display");}
 }catch(e){}},100);})();</script>
+<script>/* v988 STAGING: a tab tap is idempotent. Tapping the tab of the screen you are already on used to
+   toggle you off it - the profile tab while on the profile switched the whole screen to the HQ, one tap
+   apart, which is what he saw as the office pushing into the profile. Now only a different tab navigates. */
+(function(){document.addEventListener("click",function(ev){
+ try{
+  var b=ev.target&&ev.target.closest?ev.target.closest("button[data-t]"):null; if(!b)return;
+  var t=b.getAttribute("data-t");
+  var pp=document.getElementById("pp"),d=document.getElementById("dash");
+  var profOpen=!!(pp&&getComputedStyle(pp).visibility!=="hidden"&&pp.getBoundingClientRect().height>40);
+  var dashOpen=!!(d&&getComputedStyle(d).display!=="none"&&!profOpen);
+  if((t==="prof"&&profOpen)||(t==="dash"&&dashOpen)){ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();}
+ }catch(e){}
+},true);})();</script>
 </body>
 </html>
