@@ -796,7 +796,14 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
   /* v117: the app deletes bz-onboard-done on a cold load when it thinks no key was seen, which is what put a
      finished member back on step 3 on every refresh (measured: done y, then n 1.8s later). The device's own
      claimed member is proof enough that the key exists, so the flag the app checks is set before its boot. */
-  try{if(deviceFinished()){window.__bzKeySeen=true;window.__bzKeySeen112=1;}}catch(e){}
+  /* v119: the app overwrites __bzKeySeen with !!__bzTok at its own script, and then deletes the done marker on
+     a cold load ("your key was not made"). The flag is pinned here instead of set, so the app cannot overwrite
+     it and cannot delete a finished member's marker. */
+  try{
+    if(deviceFinished()){
+      try{Object.defineProperty(window,'__bzKeySeen',{configurable:true,get:function(){return true;},set:function(){}});}catch(e){}
+    }
+  }catch(e){}
   if(document.body)mk();
   tick();
 }catch(e){try{document.documentElement.classList.add('bzDecided');}catch(x){}}})(window);
@@ -4623,7 +4630,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 20:10 - b156";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 20:14 - b157";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
