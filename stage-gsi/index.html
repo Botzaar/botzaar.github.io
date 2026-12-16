@@ -3635,7 +3635,7 @@ XX='مقفول';
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
 <script src="bz-signup.js?v=v82"></script>
-<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v92"></script>
+<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v93"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3922,6 +3922,10 @@ window.__bzOpenApp=function(){
     try{
       PRIM.forEach(function(id){var e=document.getElementById(id);if(e)set(e,P,'#7ff0dc','rgba(95,208,196,.50)','0 0 20px rgba(95,208,196,.24),0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(140,255,235,.30)');});
       SEC.forEach(function(id){var e=document.getElementById(id);if(e)set(e,G,'#cfd8ea','rgba(255,255,255,.14)','0 0 14px rgba(95,208,196,.12),0 8px 22px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.16)');});
+      /* the disclaimer under the Next button keeps a real gap even after the button's box changes */
+      var nx=document.getElementById('xAx');
+      if(nx&&nx.parentNode){var sm=nx.parentNode.querySelector('small');
+        if(sm){sm.style.setProperty('display','block','important');sm.style.setProperty('position','static','important');sm.style.setProperty('margin','16px 0 0 0','important');sm.style.setProperty('clear','both','important');}}
       var bar=document.getElementById('xbar');
       if(bar){
         bar.style.setProperty('background','linear-gradient(180deg,rgba(16,22,34,.94),rgba(9,13,20,.90))','important');
@@ -4044,6 +4048,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:28 - v92";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 18:31 - v93";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>

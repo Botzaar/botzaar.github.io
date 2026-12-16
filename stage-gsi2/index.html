@@ -3696,7 +3696,7 @@ XX='مقفول';
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
 <script src="bz-signup.js?v=b120"></script>
-<script src="bz-gsi.js?v=b120"></script><script src="bz-five.js?v=b130"></script>
+<script src="bz-gsi.js?v=b120"></script><script src="bz-five.js?v=b131"></script>
 <script src="bz-seasonal.js?v=b120"></script>
 <script>/* seasonal layer: additive and self-contained; the first and only init call carries the key,
    because init caches its promise and a later call with the key is ignored. */
@@ -3996,6 +3996,10 @@ window.__bzOpenApp=function(){
     try{
       PRIM.forEach(function(id){var e=document.getElementById(id);if(e)set(e,P,'#7ff0dc','rgba(95,208,196,.50)','0 0 20px rgba(95,208,196,.24),0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(140,255,235,.30)');});
       SEC.forEach(function(id){var e=document.getElementById(id);if(e)set(e,G,'#cfd8ea','rgba(255,255,255,.14)','0 0 14px rgba(95,208,196,.12),0 8px 22px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.16)');});
+      /* the disclaimer under the Next button keeps a real gap even after the button's box changes */
+      var nx=document.getElementById('xAx');
+      if(nx&&nx.parentNode){var sm=nx.parentNode.querySelector('small');
+        if(sm){sm.style.setProperty('display','block','important');sm.style.setProperty('position','static','important');sm.style.setProperty('margin','16px 0 0 0','important');sm.style.setProperty('clear','both','important');}}
       var bar=document.getElementById('xbar');
       if(bar){
         bar.style.setProperty('background','linear-gradient(180deg,rgba(16,22,34,.94),rgba(9,13,20,.90))','important');
@@ -4120,7 +4124,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:28 - b130";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 18:31 - b131";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
