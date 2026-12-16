@@ -3584,6 +3584,12 @@ XX='مقفول';
  window.__bzOnbMove=function(n){if(!flowAccount())return;flowFloor=n;manual=n<=3?n:0;reviewKey=n===4&&!!window.__bzTok;};
  function step(){
   if(!flowAccount())return 1;
+  /* v157: the refresh that landed him on step 3. The flow's step came from local step flags, and the one that
+     proves he finished - the handle on his member record - is a server read. While Firestore refused reads the
+     record never arrived, so handle() was empty, the flags said "mid-flow", and step() returned 3 on every
+     load even though the device holds a finished account. A device that holds its own claimed handle is the
+     whole decision (v780), so it is checked before any step flag can pull him back into the flow. */
+  try{ if(deviceFinished())return 7; }catch(e){}
   if(window.__bzAcctOnbDone)return 7;
   /* a username already chosen is proof that all six steps are behind this member: step six is the last
      one, so nothing earlier may pull him back into the flow. This is the rule he stated tonight. */
@@ -4677,6 +4683,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 22:22 - v156";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 22:26 - v157";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
