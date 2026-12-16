@@ -4216,8 +4216,10 @@ window.__bzOpenApp=function(){
     var gb=el('xGb');if(!gb)return;
     var h=val('xGi').toLowerCase().replace(/^@/,''),n=val('xGnm'),f=figure();
     var ok=/^[a-z0-9_]{3,20}$/.test(h)&&n.length>=2&&!!f;
-    if(ok){gb.style.opacity='1';gb.style.pointerEvents='auto';gb.style.cursor='pointer';gb.setAttribute('aria-disabled','false');}
-    else{gb.style.opacity='.45';gb.style.pointerEvents='none';gb.style.cursor='not-allowed';gb.setAttribute('aria-disabled','true');}
+    /* v111: opacity alone left the label reading bright against a dimmed border, so the whole button is
+       filtered down as well - text, border and background together - and cleared when it is ready. */
+    if(ok){gb.style.opacity='1';gb.style.filter='none';gb.style.pointerEvents='auto';gb.style.cursor='pointer';gb.setAttribute('aria-disabled','false');}
+    else{gb.style.opacity='.45';gb.style.filter='brightness(.55) saturate(.7)';gb.style.pointerEvents='none';gb.style.cursor='not-allowed';gb.setAttribute('aria-disabled','true');}
   }
   /* v109: on a cold load the app deletes bz-onboard-done before it has read the member's key ("your key was
      not made"), which puts a finished member back at step 3 on every refresh. The device's own claimed handle
@@ -4234,6 +4236,13 @@ window.__bzOpenApp=function(){
       if(localStorage.getItem('bz-onboard-done')===me){
         var n=el('bzKeyNote');if(n&&n.textContent&&/not made|not finished/i.test(n.textContent))n.textContent='';
       }
+      /* v111: the app's own "your key was made" status line sits under the dimmed Next on step 3, where no key
+         has been made. It is hidden while the overlay is showing, inline, because a rule loses to the app's own. */
+      try{
+        if(document.body.classList.contains('bz5on')){
+          ['gKeyErr','bzKeyNote','gKNote'].forEach(function(id){var e=el(id);if(e)e.style.setProperty('display','none','important');});
+        }
+      }catch(e){}
     }catch(e){}
   }
   setTimeout(function(){try{heal();css();decorate();dim();}catch(e){}},80);
@@ -4379,6 +4388,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 19:26 - v110";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 19:34 - v111";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
