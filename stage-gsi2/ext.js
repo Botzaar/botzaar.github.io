@@ -747,7 +747,10 @@ try{function bzBarLift(force){try{var off=0;if(typeof force==='number'){off=forc
 /* v1016 STAGING: Safari on iPhone reports no safe-area inset and no viewport gap, but its own bottom
    toolbar floats over the page and takes the touch. On an iPhone/iPad with nothing measured, lift the bar
    clear of that toolbar by a fixed 52px. Measured values still win when they exist. */
-try{if(off===0&&/iPad|iPhone|iPod/.test(navigator.userAgent||''))off=52;}catch(e){}
+/* v1019: Safari only. From the Home Screen the site runs standalone with no toolbar at all, and a lift
+   there would only leave a gap, so navigator.standalone rules it out. */
+try{var _sa=false;try{_sa=!!(navigator.standalone||window.navigator.standalone||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches));}catch(e2){}
+ if(off===0&&!_sa&&/iPad|iPhone|iPod/.test(navigator.userAgent||''))off=52;}catch(e){}
 bar.style.setProperty('bottom',off+'px','important');}catch(e){}}
 window.__bzBarLift=bzBarLift;bzBarLift();
 try{window.addEventListener('resize',function(){bzBarLift();},{passive:true});window.addEventListener('scroll',function(){bzBarLift();},{passive:true});if(window.visualViewport){visualViewport.addEventListener('resize',function(){bzBarLift();},{passive:true});visualViewport.addEventListener('scroll',function(){bzBarLift();},{passive:true});}}catch(e){}setTimeout(function(){bzBarLift();},600);setTimeout(function(){bzBarLift();},2500);}catch(e){}
