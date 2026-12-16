@@ -743,7 +743,12 @@ bar.addEventListener('pointerdown',watch,true);bar.addEventListener('touchstart'
    the device says is actually visible, measured, not guessed: the gap between the layout viewport and the
    visual viewport (plus its offset) is exactly the browser chrome over the page. Re-measured on every
    resize, every visual-viewport change and every scroll, because the toolbar collapses and returns. */
-try{function bzBarLift(force){try{var off=0;if(typeof force==='number'){off=force;}else{var vv=window.visualViewport;if(vv){off=Math.max(0,Math.round(window.innerHeight-(vv.height+(vv.offsetTop||0))));}}if(!isFinite(off)||off<0)off=0;if(off>200)off=200;bar.style.setProperty('bottom',off+'px','important');}catch(e){}}
+try{function bzBarLift(force){try{var off=0;if(typeof force==='number'){off=force;}else{var vv=window.visualViewport;if(vv){off=Math.max(0,Math.round(window.innerHeight-(vv.height+(vv.offsetTop||0))));}}if(!isFinite(off)||off<0)off=0;if(off>200)off=200;
+/* v1016 STAGING: Safari on iPhone reports no safe-area inset and no viewport gap, but its own bottom
+   toolbar floats over the page and takes the touch. On an iPhone/iPad with nothing measured, lift the bar
+   clear of that toolbar by a fixed 52px. Measured values still win when they exist. */
+try{if(off===0&&/iPad|iPhone|iPod/.test(navigator.userAgent||''))off=52;}catch(e){}
+bar.style.setProperty('bottom',off+'px','important');}catch(e){}}
 window.__bzBarLift=bzBarLift;bzBarLift();
 try{window.addEventListener('resize',function(){bzBarLift();},{passive:true});window.addEventListener('scroll',function(){bzBarLift();},{passive:true});if(window.visualViewport){visualViewport.addEventListener('resize',function(){bzBarLift();},{passive:true});visualViewport.addEventListener('scroll',function(){bzBarLift();},{passive:true});}}catch(e){}setTimeout(function(){bzBarLift();},600);setTimeout(function(){bzBarLift();},2500);}catch(e){}
 function tick(){var ppo=pp.style.display==='flex',memo=mem.style.display==='block',tlo=!!($('xTl')&&$('xTl').style.display==='block'),fino=false;
