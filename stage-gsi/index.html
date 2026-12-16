@@ -2430,7 +2430,7 @@ if(_KNOWN){
  /* v855: a key the member just deleted is not a loading state. Say it is disconnected and name the one thing that fixes it. */
  if(window.__bzKeyGone){_pill='Office not connected. Set your key up again to bring your assistant back.';}
  else if(_LVDATA){_pill=on?(quiet?(lastT?bzU('QUIET_LAST','Quiet. Last update')+' '+agoTxt(lastT):bzU('QUIET_NONE','Quiet. No usable update time')):'API online'):(wt?'Waiting for Instinct':'API online');}
- else if(_NOKEY){/* v163: a failed read is not a missing key. When the member's cached record says a key exists, the office keeps showing the connected state instead of accusing the account of having no key. */_pill=(window.__bzCachedKey||everConn())?'API online':'Office not connected';}
+ else if(_NOKEY){/* v164: a failed read is not a missing key. When the member's cached record says a key exists, the office keeps showing the connected state instead of accusing the account of having no key. */_pill=(window.__bzCachedKey||everConn())?'API online':'Office not connected';}
  else {_pill='Loading your office\u2026';}
 }
 document.getElementById('dUpd').textContent=_pill;var dot=lv.querySelector('i');if(dot)dot.style.background=_CONN?(_PEND?'#5fd0c4':'#8fa0c8'):on?(quiet?'#8fa0c8':'#3ddc84'):(wt?((cUser&&apiChecked&&!apiTok)?'#ff4d4d':'#5fd0c4'):(everConn()?'#ff4d4d':'#8fa0c8'));
@@ -2717,13 +2717,13 @@ function bzWipeLocal(nu){var keep={'femo-lang-v1':1,'femo-cloud':1};
  /* v742/v743: the consent and the assistant choice must survive a reload while a member is still in onboarding.
     They are kept only when this device has no account recorded yet, so a real account switch still wipes.
     v743: the loop now skips every kept key first; bzScoped() alone was removing them anyway. */
- /* v163: the cached member record is this device's own copy of the account, so a wipe that is not a real
+ /* v164: the cached member record is this device's own copy of the account, so a wipe that is not a real
     account switch must not take it. It survives when it belongs to the uid being wiped to; it still goes on a
     genuine switch to a different account. Without this the cache was cleared on the first boot of a fresh
     device and the cache-first path could never run. */
  try{var _rr=null;try{_rr=JSON.parse(localStorage.getItem('bz-rec-v1')||'null');}catch(e){}
    var _bu0='';try{_bu0=localStorage.getItem('bzu-uid')||'';}catch(e){}
-   /* v163: the wipe also runs when the account read has not named anyone yet (nu empty), which is exactly the
+   /* v164: the wipe also runs when the account read has not named anyone yet (nu empty), which is exactly the
       outage case, and there the record was still being thrown away. It is kept when it belongs to the uid the
       device already records, or to the uid being wiped to. */
    if(_rr&&_rr.uid&&((nu&&_rr.uid===nu)||(_bu0&&_rr.uid===_bu0)))keep['bz-rec-v1']=1;}catch(e){}
@@ -3510,7 +3510,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=163"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=164"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3600,7 +3600,7 @@ XX='مقفول';
      load even though the device holds a finished account. A device that holds its own claimed handle is the
      whole decision (v780), so it is checked before any step flag can pull him back into the flow. */
   try{ if(deviceFinished())return 7; }catch(e){}
-  /* v163: why v157 was not enough for him. deviceFinished() needs three separate keys to agree - a handle, its
+  /* v164: why v157 was not enough for him. deviceFinished() needs three separate keys to agree - a handle, its
      state reading exactly "claimed", and the uid it belongs to - and a member who signed in with Google on a
      device that never ran the username step locally has none of them, so the rule never fired. The evidence that
      he finished lives in any one of: the done flag for this uid, a cached handle, or the step-4 marker. Any of
@@ -3937,8 +3937,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=163"></script>
-<script src="bz-gsi.js?v=163"></script><script src="bz-five.js?v=163"></script>
+<script src="bz-signup.js?v=164"></script>
+<script src="bz-gsi.js?v=164"></script><script src="bz-five.js?v=164"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4622,7 +4622,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
     which screen painted first instead of us guessing at it. */
  /* v125: the card samples the state, not the page text. Sampling body text printed a source comment at first
    paint, which told him nothing and repeated itself at every stamp. */
- var firstPaint=[];try{[0,80,160,320,640,1000].forEach(function(d){setTimeout(function(){try{var vis=function(i){var e=document.getElementById(i);return !!e&&getComputedStyle(e).display!=='none';};var s=[];if(document.getElementById('bzBoot112'))s.push('loading');/* v163: the report used to call the office '#dash' only, so a member whose office renders inside #main or #stage was reported as 'blank' while the screen was full of office. It now names whichever real container is on screen. */var _off=['dash','main','stage','sw'];for(var _i=0;_i<_off.length;_i++){var _e=document.getElementById(_off[_i]);if(_e&&getComputedStyle(_e).display!=='none'&&_e.getBoundingClientRect().height>0){s.push('office#'+_off[_i]);break;}}if(vis('bz5'))s.push('step3');if(vis('gate'))s.push('gate');var ae=document.getElementById('xAe');if(ae&&ae.offsetParent!==null)s.push('signup');firstPaint.push(d+'ms: '+(s.join('+')||'blank'));}catch(e){}},d);});}catch(e){}
+ var firstPaint=[];try{[0,80,160,320,640,1000].forEach(function(d){setTimeout(function(){try{var vis=function(i){var e=document.getElementById(i);return !!e&&getComputedStyle(e).display!=='none';};var s=[];if(document.getElementById('bzBoot112'))s.push('loading');/* v164: the report used to call the office '#dash' only, so a member whose office renders inside #main or #stage was reported as 'blank' while the screen was full of office. It now names whichever real container is on screen. */var _off=['dash','main','stage','sw'];for(var _i=0;_i<_off.length;_i++){var _e=document.getElementById(_off[_i]);if(_e&&getComputedStyle(_e).display!=='none'&&_e.getBoundingClientRect().height>0){s.push('office#'+_off[_i]);break;}}if(vis('bz5'))s.push('step3');if(vis('gate'))s.push('gate');var ae=document.getElementById('xAe');if(ae&&ae.offsetParent!==null)s.push('signup');firstPaint.push(d+'ms: '+(s.join('+')||'blank'));}catch(e){}},d);});}catch(e){}
  /* v1036: open by default, and the state survives a refresh. It is kept with the build string, so a new
     version starts open again instead of inheriting an old decision. The collection never depends on the
     card being visible: the interval and the listeners run whether it is open or closed. */
@@ -4708,8 +4708,8 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){/* v163: one source of truth. The script URLs carry the build number, so a deploy can never be served with an old ext.js or bz-five.js in the browser cache (they used to be pinned at v=v82 and v=v104, which is why his Settings looked byte-for-byte identical across two builds). The badge now reads that same number out of the ext.js URL instead of a hand-typed one, so the stamp and the cache-buster can never disagree. */var V=(function(){try{var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var m=/ext\.js\?v=([0-9A-Za-z]+)/.exec(a[i].src||"");if(m)return m[1];}}catch(e){}return "?";})();var T="STAGING - built 16 Dec 22:50 - v"+V;setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
-<script>/* v163: the member record, cached on the device. He asked for the refresh to work tonight with reads refused, so the
+(function(){/* v164: one source of truth. The script URLs carry the build number, so a deploy can never be served with an old ext.js or bz-five.js in the browser cache (they used to be pinned at v=v82 and v=v104, which is why his Settings looked byte-for-byte identical across two builds). The badge now reads that same number out of the ext.js URL instead of a hand-typed one, so the stamp and the cache-buster can never disagree. */var V=(function(){try{var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var m=/ext\.js\?v=([0-9A-Za-z]+)/.exec(a[i].src||"");if(m)return m[1];}}catch(e){}return "?";})();var T="STAGING - built 16 Dec 22:55 - v"+V;setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+<script>/* v164: the member record, cached on the device. He asked for the refresh to work tonight with reads refused, so the
    boot no longer depends on the server answering: the last good record (uid, handle, name, photo, whether a key
    exists) is kept on the device, and when the read fails or never answers the office boots from it. A cached record
    that says onboarding is complete opens the office and never the gate. The background read still runs, and the
@@ -4738,6 +4738,9 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
    try{if(c.handle){localStorage.setItem('femo-handle-v1',JSON.stringify(c.handle));
      localStorage.setItem('femo-handle-uid-v1',c.uid);localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}}catch(e){}
    try{window.__bzCachedKey=!!c.key;}catch(e){}
+   /* v164: the hydrate reports itself, so "the office came from the cache" is something we can see rather than
+      infer. The marker is also stamped on the device, which survives a reload and can be read from the card. */
+   try{window.__bzHydrated=1;window.__bzHydratedAt=Date.now();localStorage.setItem('bz-hydrated-at',String(Date.now()));}catch(e){}
    return true;
  }
  var t=setInterval(function(){try{
@@ -4746,6 +4749,19 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  }catch(e){}},500);
  /* and if nothing has been decided after three seconds, the cache decides rather than an empty screen */
  setTimeout(function(){try{if(!window.__bzAcctOnbDone&&read())hydrate();}catch(e){}},3000);
+ /* v164: the step-3 sheet exists in the DOM about a second into a load on his phone (his card showed
+    office#dash+step3 at 1000ms while the gate read none). Present but hidden is fine; it must never become
+    visible over an office that is already on screen. If the office is displayed, any flow sheet is taken down
+    the moment it appears. */
+ setInterval(function(){try{
+   var d=document.getElementById('dash');
+   var office=d&&getComputedStyle(d).display!=='none'&&d.getBoundingClientRect().height>0;
+   if(!office)return;
+   ['bz5','gS1','gS2'].forEach(function(id){var e=document.getElementById(id);
+     if(e&&getComputedStyle(e).display!=='none'){e.style.setProperty('display','none','important');}});
+   var g=document.getElementById('gate');
+   if(g&&getComputedStyle(g).display!=='none'){g.style.setProperty('display','none','important');}
+ }catch(e){}},700);
 })();catch(e){}})();</script>
 </body>
 </html>
