@@ -6765,6 +6765,16 @@ requestAnimationFrame(tick);
    if(waited<10)return;
    if(flying()){try{if(window.bzLog)window.bzLog('auth','bz-fix4 stood down: sign-in in flight');}catch(e){}clearInterval(iv);return;}
    if(window.__bzAcctNoHandle!==1){clearInterval(iv);return;}
+   /* v120: this block erased a finished member's own markers whenever the account read had not settled, and
+      the sheet then reopened on step 3 - the same shape as the fault it was written to avoid. A device that
+      holds its own claimed handle is finished whatever the read says, so the erasure stands down. */
+   try{
+     var _h='',_st='',_hu='';
+     try{_h=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e){_h=String(localStorage.getItem('femo-handle-v1')||'').replace(/^"|"$/g,'');}
+     try{_st=String(JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""')||'');}catch(e){_st=String(localStorage.getItem('femo-handle-st-v1')||'').replace(/^"|"$/g,'');}
+     _hu=localStorage.getItem('femo-handle-uid-v1')||'';
+     if(_h&&_st==='claimed'&&_hu&&_hu===uid()){clearInterval(iv);return;}
+   }catch(e){}
    clearInterval(iv);
    try{if(window.bzLog)window.bzLog('auth','bz-fix4: step keys reset for an unfinished account, session kept');}catch(e){}
    try{localStorage.removeItem('femo-assistant-set-v1');}catch(e){}
