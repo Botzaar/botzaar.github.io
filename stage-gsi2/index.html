@@ -4118,6 +4118,108 @@ window.__bzOpenApp=function(){
   setInterval(apply,800);
 }catch(e){}})();
 </script>
+<script id="bzSaveRest100">/* v100: the app's own Firestore wrapper refuses the member's own writes - setDoc on handles/<h>,
+   publicProfiles/<uid> and users/<uid> comes back invalid-argument - so the username is never claimed,
+   the profile is never saved, the device markers are never written, and the signup sheet correctly
+   reopens over the office. This takes the Enter-office tap and saves exactly the fields the app's own
+   finish() saves, through the Firestore REST API with the member's own ID token. The device markers are
+   written only after every write answers 200; a refused write shows the server's own reason on the step
+   and writes nothing. */
+(function(){try{
+  var busy=false;
+  function uid(){try{var u=window.__bz&&window.__bz.user&&window.__bz.user();return u&&u.uid?u.uid:null;}catch(e){return null;}}
+  function el(id){return document.getElementById(id);}
+  function txt(id){var e=el(id);return e?String(e.value||'').trim():'';}
+  function say(m){var g=el('xGe');if(g){g.textContent=m;try{g.scrollIntoView({block:'center'});}catch(e){}}}
+  function val(v){
+    if(v===null||v===undefined)return {nullValue:null};
+    if(typeof v==='boolean')return {booleanValue:v};
+    if(typeof v==='number')return (v===Math.floor(v)&&Math.abs(v)<1e15)?{integerValue:String(v)}:{doubleValue:v};
+    if(typeof v==='string')return {stringValue:v};
+    if(Array.isArray(v))return {arrayValue:{values:v.map(val)}};
+    if(typeof v==='object'){var f={};Object.keys(v).forEach(function(k){f[k]=val(v[k]);});return {mapValue:{fields:f}};}
+    return {stringValue:String(v)};
+  }
+  function fields(o){var f={};Object.keys(o).forEach(function(k){f[k]=val(o[k]);});return f;}
+  function patch(path,data,mask){
+    return window.__bz.fb().then(function(FB){
+      var cu=FB.auth&&FB.auth.currentUser;if(!cu)throw new Error('this page is not signed in');
+      return cu.getIdToken().then(function(tok){
+        var pid=(FB.db&&FB.db._databaseId&&FB.db._databaseId.projectId)||'agent-hq-a5d21';
+        var url='https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/'+path;
+        if(mask&&mask.length)url+='?'+mask.map(function(k){return 'updateMask.fieldPaths='+encodeURIComponent(k);}).join('&');
+        return fetch(url,{method:'PATCH',headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:fields(data)})}).then(function(r){
+          if(r.ok)return true;
+          return r.text().then(function(t){
+            var why=t;try{why=((JSON.parse(t)||{}).error||{}).message||t;}catch(e){}
+            throw new Error('HTTP '+r.status+' '+(path.split('/')[0])+' - '+String(why).slice(0,160));
+          });
+        });
+      });
+    });
+  }
+  function figure(){
+    try{if(window.__bz5pick==='xFg')return 'girl';if(window.__bz5pick==='xFb')return 'boy';}catch(e){}
+    try{var fg=el('xFg'),fb=el('xFb');if(fg&&fg.classList.contains('on'))return 'girl';if(fb&&fb.classList.contains('on'))return 'boy';}catch(e){}
+    return '';
+  }
+  function storedHandle(){
+    try{var v=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');return String(v||'').replace(/^@/,'');}catch(e){return '';}
+  }
+  function open(){
+    try{document.body.classList.remove('bzStep5');document.body.classList.remove('bzOut');document.body.classList.add('bzAuth','bzOk','bzDone');}catch(e){}
+    try{var s=el('bz5');if(s)s.style.setProperty('display','none','important');document.body.classList.remove('bz5on');}catch(e){}
+    try{var g=el('xGate');if(g)g.style.setProperty('display','none','important');}catch(e){}
+    try{var xs=el('bzXgCss');if(xs&&xs.parentNode)xs.parentNode.removeChild(xs);}catch(e){}
+    try{window.__bzOnbStep=7;window.__bzGateDismissed=1;}catch(e){}
+    try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e){}
+    try{var d=el('dash');if(d){d.classList.remove('bzWait');d.style.setProperty('display','flex','important');d.style.setProperty('visibility','visible','important');}}catch(e){}
+    try{var b=el('xbar');if(b){b.classList.remove('bzWait');b.style.setProperty('visibility','visible','important');}}catch(e){}
+    say('');
+  }
+  function enter(ev){
+    var gb=el('xGb');if(!gb||ev.target!==gb)return;
+    var u=uid();if(!u)return;                       /* the app's own line says it is not signed in */
+    if(busy){ev.preventDefault();ev.stopImmediatePropagation();return;}
+    var h=(txt('xGi')||storedHandle()).toLowerCase().replace(/^@/,'');
+    var n=txt('xGnm').slice(0,24);
+    var fig=figure();
+    if(!/^[a-z0-9_]{3,20}$/.test(h)){ev.preventDefault();ev.stopImmediatePropagation();say('Your username needs 3 to 20 letters, numbers or underscore.');return;}
+    if(n.length<2){ev.preventDefault();ev.stopImmediatePropagation();say('Type your Botzaar name (2 to 24 characters).');return;}
+    if(!fig){ev.preventDefault();ev.stopImmediatePropagation();say('Choose your avatar below, then press Enter office.');return;}
+    ev.preventDefault();ev.stopImmediatePropagation();
+    busy=true;
+    var label=String(gb.textContent||'Enter office');
+    gb.textContent='Saving your office...';
+    var ts=Date.now();
+    var giveUp=setTimeout(function(){if(!busy)return;busy=false;gb.textContent=label;say('The server did not answer in 15 seconds. Nothing on your account changed. Tap Enter office to try again.');},15000);
+    patch('handles/'+h,{uid:u,created:ts})
+      .then(function(){return patch('publicProfiles/'+u,{handle:h,uid:u,fig:fig,name:n,pub:1,pc:0,fcnt:0,wcnt:0,cntTs:ts});})
+      .then(function(){return patch('users/'+u,{'femo-handle-v1':JSON.stringify(h),'femo-handle-st-v1':JSON.stringify('claimed'),'femo-profile-v1':JSON.stringify({name:n,col:'#f5c60f'}),'femo-bossfig':fig},['femo-handle-v1','femo-handle-st-v1','femo-profile-v1','femo-bossfig']);})
+      .then(function(){
+        clearTimeout(giveUp);busy=false;
+        try{
+          localStorage.setItem('bzu-uid',u);
+          localStorage.setItem('femo-handle-v1',JSON.stringify(h));
+          localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));
+          localStorage.setItem('femo-handle-uid-v1',u);
+          localStorage.setItem('femo-profile-v1',JSON.stringify({name:n,col:'#f5c60f'}));
+          localStorage.setItem('femo-bossfig',fig);
+          localStorage.setItem('bz-onboard-done',u);
+        }catch(x){}
+        try{if(window.__bzApplyName)window.__bzApplyName(n);}catch(x){}
+        gb.textContent=label;
+        open();
+      })
+      .catch(function(err){
+        clearTimeout(giveUp);busy=false;
+        gb.textContent=label;
+        say('Your office was not saved. '+String((err&&err.message)||err)+'. Nothing on your account changed - tap Enter office to try again.');
+      });
+  }
+  document.addEventListener('click',enter,true);
+}catch(e){}})();
+</script>
 <script id="bzSheetGuard99">/* v99: the signup sheet must never open for a member who has finished. The sheet's own file does not know
    about the done marker, so its start is wrapped here: when the signed-in uid matches the done marker the sheet
    is not opened at all, and any sheet already on screen is taken down. */
@@ -4255,7 +4357,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:56 - b137";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 18:50 - b138";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
