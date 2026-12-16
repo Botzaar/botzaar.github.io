@@ -402,6 +402,27 @@ window.__bzLinkCred=bzLinkCred;
 /* v344: one writer for text the language engine should translate. It writes the English
    original only when the value changes, then translates the node at once, so no timer can
    paint English over a translation. */
+/* v1027: while a full-screen panel owns the display, the office is not painted at all. The panel being
+   opaque is not enough: the office is still live underneath and its last frame shows through for the
+   moment before the panel covers it. #dash goes to display:none through a body class, which beats the
+   app's own inline display:flex, and comes back the moment every panel is closed again. */
+try{(function(){
+ var panels=['pp','xMem','xTl'],watch=['pp','xMem','xTl','dash'],css=null;
+ function sync(){try{var on=false;for(var i=0;i<panels.length;i++){var e=document.getElementById(panels[i]);if(e&&getComputedStyle(e).display!=='none'){on=true;break;}}
+  document.body.classList.toggle('bzPanel',on);
+  /* v1028: the app sets #dash display with inline !important, and an inline !important beats a stylesheet
+     !important, so the office has to be hidden the same way it is shown. We only ever undo our own write. */
+  var d=document.getElementById('dash');if(d){if(on){if(d.style.getPropertyValue('display')!=='none'){d.style.setProperty('display','none','important');d.setAttribute('data-bzhid','1');}}else if(d.getAttribute('data-bzhid')==='1'){d.style.removeProperty('display');d.setAttribute('data-bzhid','0');}}
+  try{if(window.__bzRepDraw)window.__bzRepDraw();}catch(e){}
+}catch(e){}}
+ try{if(!document.getElementById('bzPanelCss')){css=document.createElement('style');css.id='bzPanelCss';css.textContent='body.bzPanel #dash{display:none!important}';document.head.appendChild(css);}}catch(e){}
+ /* the restored tab is known from sessionStorage before the office paints, so a load that restores the
+    profile never shows the office first. */
+ try{var _raw=sessionStorage.getItem(bzTabKey);if(_raw){var _v=JSON.parse(_raw);if(_v&&_v.tab==='pr')document.body.classList.add('bzPanel');}}catch(e){}
+ function arm(){for(var i=0;i<watch.length;i++){(function(id){var e=document.getElementById(id);if(!e)return;try{new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['style']});}catch(x){}})(watch[i]);}sync();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm);else arm();
+ setTimeout(arm,600);
+})();}catch(e){}
 window.__bzSetT=function(el,en){if(!el)return;if(el.__bzSrc===en)return;el.__bzSrc=en;el.textContent=en;try{if(window.__bzTrNode)window.__bzTrNode(el);}catch(e){}};
 window.__T=function(el,en){window.__bzSetT(el,en);};
 /* In-app dialogs: replace every native confirm/alert/prompt with an app-styled card */
