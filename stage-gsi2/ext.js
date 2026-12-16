@@ -491,7 +491,7 @@ var HT=['.XX...XX.','XXXX.XXXX','XXXXXXXXX','XXXXXXXXX','.XXXXXXX.','..XXXXX..',
 var HEART=(function(){var r='';for(var y=0;y<8;y++)for(var x=0;x<9;x++){if(HT[y][x]!=='X')continue;var e=false;[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var nx=x+d[0],ny=y+d[1];if(ny<0||ny>7||nx<0||nx>8||HT[ny][nx]!=='X')e=true;});r+='<rect class="'+(e?'o':'i')+'" x="'+x+'" y="'+y+'" width="1" height="1"/>';}return '<svg width="16" height="14" viewBox="0 0 9 8" shape-rendering="crispEdges" style="image-rendering:pixelated;vertical-align:middle">'+r+'</svg>';})();
 var css=document.createElement('style');css.textContent=
 '.nav{display:none!important}#dash .sc{padding-bottom:84px!important}'+
-'#xbar{position:fixed;left:0;right:0;bottom:0;z-index:140;display:none;background:#0a0d14;border-top:1px solid #1d2438;padding:0 8px 8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;gap:4px}'+
+'#xbar{position:fixed;left:0;right:0;bottom:0;z-index:140;display:none;background:#0a0d14;border-top:1px solid #1d2438;padding:0 8px calc(10px + env(safe-area-inset-bottom,0px));touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;gap:4px}'+
 '#xbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;background:none;border:0;border-radius:12px;margin:3px 0;color:#6f7da3;font:inherit;font-size:0;font-weight:bold;padding:9px 0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:background .08s ease,transform .08s ease}#xbar button.on{color:#5fd0c4}#xbar button:active{background:#161d2f;transform:scale(.95)}#xbar button:active svg{opacity:.6}#xbar svg{display:block;margin:0 auto}'+
 '#xHam{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:3;width:42px;height:42px;border-radius:50%;border:1px solid #2c3656;background:#10141f;color:#e8ecf4;display:flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation}'+
 '#pp .xst{display:flex;justify-content:space-around;margin:10px 0;padding:10px;background:#131a2c;border:1px solid #232c44;border-radius:14px}#pp .xst div{text-align:center}#pp .xst b{display:block;font-size:18px;color:#fff}#pp .xst span{font-size:10px;color:#8fa0c8}'+
@@ -731,6 +731,13 @@ bar.addEventListener('pointerdown',function(e){if(e.button&&e.button!==0)return;
 bar.addEventListener('touchstart',function(e){if(Date.now()-tabT<150)return;tabFrom(e);},{passive:true});
 var ptrSeen=false;bar.addEventListener('pointerdown',function(){ptrSeen=true;},true);
 bar.onclick=function(e){if(ptrSeen&&e.detail!==0)return;if(Date.now()-tabT<450)return;tabFrom(e);};
+/* v1013 STAGING: the bottom bar is the one control on this screen with no safe-area room, so on a phone
+   with a home indicator or a gesture bar the icons sat in the strip the system takes. Padding now carries
+   env(safe-area-inset-bottom). And if a tap on the bar opens nothing, say so on screen with what the
+   finger actually hit, so one tap on his phone tells us whether the touch reaches the page at all. */
+(function(){try{function snap(){try{var a=document.querySelector('#xbar button.on');return [a?a.getAttribute('data-t'):'-',(document.getElementById('pp')||{style:{}}).style.display||'',(document.getElementById('xTl')||{style:{}}).style.display||'',(document.getElementById('xMem')||{style:{}}).style.display||''].join('|');}catch(e){return '-';}}
+function watch(e){try{var b=e.target&&e.target.closest?e.target.closest('#xbar button'):null;if(!b)return;var t=b.getAttribute('data-t')||'';var act=document.querySelector('#xbar button.on');if(act&&act.getAttribute('data-t')===t&&t==='hq')return;var r=b.getBoundingClientRect();var s0=snap();setTimeout(function(){try{if(snap()===s0)toast('Tap '+t+' y='+Math.round(r.top)+'-'+Math.round(r.bottom)+' h='+Math.round(innerHeight)+' opened nothing');}catch(x){}},700);}catch(x){}}
+bar.addEventListener('pointerdown',watch,true);bar.addEventListener('touchstart',watch,{capture:true,passive:true});}catch(e){}})();
 function tick(){var ppo=pp.style.display==='flex',memo=mem.style.display==='block',tlo=!!($('xTl')&&$('xTl').style.display==='block'),fino=false;
  try{var _spf=document.getElementById('xTlSP');fino=!!_spf&&_spf.style.display==='block';}catch(xz){}
  var show=ppo||memo||tlo||fino||dashUp();
