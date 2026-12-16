@@ -3696,7 +3696,7 @@ XX='مقفول';
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
 <script src="bz-signup.js?v=b120"></script>
-<script src="bz-gsi.js?v=b120"></script><script src="bz-five.js?v=b124"></script>
+<script src="bz-gsi.js?v=b120"></script><script src="bz-five.js?v=b125"></script>
 <script src="bz-seasonal.js?v=b120"></script>
 <script>/* seasonal layer: additive and self-contained; the first and only init call carries the key,
    because init caches its promise and a later call with the key is ignored. */
@@ -3856,7 +3856,7 @@ window.__bzOpenApp=function(){
 <style id="bzBadgeHide">/* the version strip is off the screen: the version lives in the report the ladybug opens. */
 #bzBuildBadge{display:none!important}
 </style>
-<script id="bzNewUid86">/* v86: a new member with no record has to reach a definite state. The account read can stay
+<script id="bzNewUid87">/* v87: a new member with no record has to reach a definite state. The account read can stay
    pending forever for a uid whose member document does not exist yet, and the gate then shows only its
    loading pieces (Back, logo, loader) with no step. This asks the database directly, once, whether the
    member record exists; when it does not, the app's own "no handle yet" state is set and the gate is
@@ -3870,7 +3870,12 @@ window.__bzOpenApp=function(){
       /* v86: a warm start hides the gate until an office loads. With no auth user there is no office coming,
          so the flag is cleared and the gate (the sign-in card) is what the member sees, not a blank screen. */
       var u0=uid();
-      if(!u0){try{document.documentElement.classList.remove('bzWarm');}catch(e){}}
+      if(!u0){
+        try{document.documentElement.classList.remove('bzWarm');}catch(e){}
+        /* v87: signed out is a definite state and it has one screen: the sign-in card. If the app has hidden
+           the gate on this path, the card is shown again rather than leaving a blank page. */
+        try{var _g=document.getElementById('gate');if(_g&&getComputedStyle(_g).display==='none')_g.style.setProperty('display','flex','important');}catch(e){}
+      }
       if(busy||tries>6)return;
       var u=u0;if(!u)return;
       if(document.body.classList.contains('bzOk'))return;
@@ -4014,7 +4019,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:05 - b124";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 18:08 - b125";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
