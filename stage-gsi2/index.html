@@ -757,6 +757,36 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
     mk();decide();
     if(!DECIDED)setTimeout(tick,120);
   }
+  /* v116: the app rewrites <html class> on its own boot, which wiped the class that was holding the gate shut.
+     So the gate is held by inline style from a steady tick instead, and the decision is re-asserted while the
+     device holds a finished member. Nothing here depends on the app's own gate deciding anything. */
+  function deviceFinished(){
+    var me=null;try{me=localStorage.getItem('bzu-uid')||null;}catch(e){}
+    if(!me)return null;
+    if(claimed(me))return me;
+    var dn=null;try{dn=localStorage.getItem('bz-onboard-done')||null;}catch(e){}
+    return dn===me?me:null;
+  }
+  function hold(){
+    try{
+      var g=document.getElementById('gate');
+      var fin=deviceFinished();
+      if(!DECIDED||fin){
+        if(g)g.style.setProperty('display','none','important');
+      }
+      if(fin){
+        try{localStorage.setItem('bz-onboard-done',fin);}catch(e){}
+        try{document.body.classList.remove('bzStep5');document.body.classList.remove('bz5on');}catch(e){}
+        var s5=document.getElementById('bz5');if(s5)s5.style.setProperty('display','none','important');
+        var xg=document.getElementById('xGate');if(xg)xg.style.setProperty('display','none','important');
+        var d=document.getElementById('dash');
+        if(d){d.style.setProperty('display','flex','important');d.style.setProperty('visibility','visible','important');}
+        try{document.body.classList.remove('bzOut');document.body.classList.add('bzAuth','bzOk');}catch(e){}
+        if(!DECIDED){DECIDED=true;clear();}
+      }
+    }catch(e){}
+  }
+  setInterval(hold,300);
   if(document.body)mk();
   tick();
 }catch(e){try{document.documentElement.classList.add('bzDecided');}catch(x){}}})(window);
@@ -4583,7 +4613,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 19:56 - b153";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 20:02 - b154";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
