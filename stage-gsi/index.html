@@ -3651,5 +3651,68 @@ window.__bzOpenApp=function(){
    var h=r.headers.get('last-modified');once(h?new Date(h):new Date(document.lastModified));
   },function(){once(new Date(document.lastModified));});
  }catch(e){once(new Date(document.lastModified));}
-}catch(e){}})();</script></body>
+}catch(e){}})();</script><script>/* v954 STAGING: the profile opens behind the same loading screen as the boot, and only appears when
+   it is finished. It borrows the boot screen's own mark and cover; it does not touch the boot screen,
+   its failsafe, its clock, or the read-failure handling - this is a separate hold with its own class.
+   Below THRESH the open is already finished, so no screen is ever raised: a fast open cannot flicker.
+   The hold ends when the panel is on screen, painted, and nothing is still holding it: the app's own
+   bzpLock (its "account document not read yet" class) is the signal that a profile is not ready. */
+(function(){
+  if(window.__bzProfHoldReady)return; window.__bzProfHoldReady=1;
+  var h=document.documentElement;
+  var THRESH=250;
+  var CEIL=5000;
+  var FACE=1200;
+  var SYNC=3000;
+  var st=null;
+  function pp(){return document.getElementById('pp');}
+  function shown(e){try{var c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden';}catch(x){return false;}}
+  function nick(){try{var e=document.getElementById('ppNick');return e?String(e.textContent||'').trim():'';}catch(x){return '';}}
+  function faceDrawn(){try{var c=document.getElementById('ppFace');if(!c)return false;var g=c.getContext('2d');var d=g.getImageData(0,0,c.width,c.height).data;for(var i=3;i<d.length;i+=4){if(d[i]!==0)return true;}return false;}catch(x){return false;}}
+  function css(){try{if(document.getElementById('bzProfHoldCSS'))return;var s=document.createElement('style');s.id='bzProfHoldCSS';
+    s.textContent='html.bzProfWait #pp{visibility:hidden!important}'+
+      'html.bzProfLoad #bzBootScr{display:block}'+
+      'html.bzProfLoad body>*:not(#bzBootScr){visibility:hidden!important}';
+    (document.head||document.documentElement).appendChild(s);}catch(e){}}
+  function msg(t){try{var m=document.querySelector('#bzBootScr .ms');if(m)m.textContent=t;}catch(e){}}
+  function start(){
+    try{
+      if(/\bbzBoot\b/.test(h.className))return;
+      var e=pp(); if(!e||shown(e))return;
+      if(st&&st.live)return;
+      css();
+      st={live:1,t0:Date.now(),raised:0,oldmsg:null,iv:0,t:0};
+      try{var m=document.querySelector('#bzBootScr .ms');st.oldmsg=m?m.textContent:null;}catch(x){}
+      h.classList.add('bzProfWait');
+      st.t=setTimeout(function(){if(!st||!st.live)return;st.raised=1;h.classList.add('bzProfLoad');msg('Opening your profile\u2026');},THRESH);
+      st.iv=setInterval(check,40);
+    }catch(x){}
+  }
+  function release(why){
+    if(!st||!st.live)return;
+    var d=Date.now()-st.t0, raised=st.raised, old=st.oldmsg;
+    st.live=0;try{clearInterval(st.iv);clearTimeout(st.t);}catch(x){}
+    try{h.classList.remove('bzProfWait');h.classList.remove('bzProfLoad');}catch(x){}
+    try{if(old!==null&&old!==undefined){var m=document.querySelector('#bzBootScr .ms');if(m)m.textContent=old;}}catch(x){}
+    try{if(window.bzLog)window.bzLog('boot','profile open: '+why+' after '+d+'ms, screen '+(raised?'shown':'not shown'));}catch(x){}
+    st=null;
+  }
+  function onScreen(e){try{var c=getComputedStyle(e);return c.display!=='none'&&e.getBoundingClientRect().height>0;}catch(x){return false;}}
+  function check(){
+    if(!st||!st.live)return;
+    var e=pp(), age=Date.now()-st.t0;
+    /* display, not visibility: this hold hides the panel itself with visibility, so asking for
+       visibility here would read its own cover as "the panel closed" */
+    if(!e||!onScreen(e)){ if(age>140){release('panel closed');} return; }
+    if(age>=CEIL){release('ceiling');return;}
+    var okName=!!nick();
+    var okFace=faceDrawn()||age>FACE;
+    var okSync=!!window.__bzSyncDone||age>SYNC;
+    var okLock=!h.classList.contains('bzpLock');
+    if(okName&&okFace&&okSync&&okLock)release('complete');
+  }
+  document.addEventListener('click',function(ev){try{var t=ev.target;if(t&&t.closest&&t.closest('#prof,#dProf,[data-t="prof"]'))start();}catch(x){}},true);
+  window.__bzProfState=function(){return st?{live:1,raised:st.raised,age:Date.now()-st.t0}:null;};
+})();</script>
+</body>
 </html>
