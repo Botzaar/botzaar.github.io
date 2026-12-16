@@ -3755,7 +3755,7 @@ window.__bzOpenApp=function(){
 <script>/* v986 STAGING: the corner badge is a build stamp, written here at push time. It used to be composed
    at runtime from document.lastModified and the v parameter in the URL, so an old link showed an old
    version number while serving current code. The v parameter is cache busting only. */
-(function(){var T="STAGING - built 16 Dec 06:03 - v42";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 06:05 - v43";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 <script>/* v987 STAGING: while the profile panel is open the office stays hidden. Tapping the profile tab showed
    split-second fragments of the HQ through the profile, because whatever repaints the office was still
    running. The profile is the winner for as long as it is open; the office comes back when it closes. */
@@ -3817,7 +3817,7 @@ window.__bzOpenApp=function(){
     /* v993: read the screen at the moment of the tap from the visible heading - the only source that cannot
        disagree with him. No stored record: a variable went stale and blocked the tap that should have
        taken him to the profile. */
-    var head="";try{var hs=document.querySelectorAll("h1,h2,h3");for(var i=0;i<hs.length;i++){var e=hs[i];var r=e.getBoundingClientRect();if(r.height>0&&getComputedStyle(e).visibility!=="hidden"){var tx=(e.textContent||"").trim();if(tx){head=tx;break;}}}}catch(e){}
+    var head="";try{var hs=document.querySelectorAll("h1,h2,h3"),best=1e9;for(var i=0;i<hs.length;i++){var e=hs[i],r=e.getBoundingClientRect();if(r.height<=0||getComputedStyle(e).visibility==="hidden")continue;if(r.top<-8||r.top>window.innerHeight/3)continue;if(r.top<best){best=r.top;head=(e.textContent||"").trim();}}}catch(e){}
     var same=(tg==="prof"&&/profile/i.test(head))||(tg==="dash"&&/headquarter|dashboard|office/i.test(head));
     panel(t+" "+tg+" "+(same?"CANCELLED":"pass")+" head="+head.slice(0,22)+" p="+(st.profOpen?1:0)+" d="+(st.dashOpen?1:0));
     if(same){ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();}
