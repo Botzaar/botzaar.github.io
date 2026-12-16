@@ -535,7 +535,7 @@ var css=document.createElement('style');css.textContent=
 '#pp .xc .ow{display:flex;align-items:center;gap:5px;font-size:11px;color:#8fa0c8;margin-top:3px}'+
 '#pp .xc .pvl{flex:none;align-self:flex-start;font-size:10px;color:#8fa0c8;display:flex;align-items:center;gap:4px;margin-left:8px}#pp .xc .bt .rmv{color:#ff8a8a;border-color:#5a2a33}.pvs{flex:none;align-self:flex-start;display:flex;gap:0;margin-left:8px;border:1px solid #2b3560;border-radius:10px;overflow:hidden}#pp .xc .pvs button{padding:7px 9px;border:0;background:#161c2e;color:#8fa0c8;font:inherit;font-size:11px;font-weight:bold;display:flex;gap:4px;align-items:center;touch-action:manipulation}#pp .xc .pvs button.on{background:#5fd0c4;color:#000}#xProjSec .xpe{float:right;margin-right:8px;padding:5px 10px;border-radius:9px;border:1px solid #2b3560;background:#161c2e;color:#c9d3ee;font:inherit;font-size:11px;font-weight:bold}#xProjSec .xpe.on{background:#5fd0c4;border-color:#5fd0c4;color:#000}#pp .xc .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#pp .xc .bt .pub{flex:1 1 100%}#pp .xc .bt .pub.on{background:#5fd0c4;border-color:#5fd0c4;color:#000;font-weight:bold}#pp .xc .bt button{flex:1;min-height:42px;padding:9px 4px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:12px;touch-action:manipulation}'+
 '#pp .xc .hrt .o{fill:#e8ecf4}#pp .xc .hrt .i{fill:none}#pp .xc .hrt.on .o,#pp .xc .hrt.on .i{fill:#ff4d5e}#pp .xc .hrt.on{border-color:#ff4d5e}'+
-'#xAdd,#xSet{position:fixed;inset:0;z-index:5;background:#0b0e17;overflow-y:auto;display:none;padding:0 14px calc(130px + env(safe-area-inset-bottom,0px));text-align:left}'+
+'#xAdd,#xSet{position:fixed;inset:0;z-index:5;background:#0b0e17;overflow-y:auto;display:none;padding:0 14px calc(212px + env(safe-area-inset-bottom,0px));text-align:left}'+
 /* v821: the settings scroller kept a transform and a will-change from its entrance animation for the whole session.
    On iOS a composited, fixed, overflow scroller is the classic will-not-scroll, rubber-bands case, so this scroller
    keeps no transform, no layer hint and no entrance animation. Geometry is unchanged. */
@@ -7331,18 +7331,23 @@ requestAnimationFrame(tick);
  hook();setInterval(function(){if(block()){var g=document.getElementById('gate');if(g&&getComputedStyle(g).display!=='none'){note('late shut');g.style.setProperty('display','none','important');}}},150);
 }catch(e){}})();
 
-/* bzGlass145: the Settings rows were flat panels while the rest of the flow is glass. They now carry the same
-   treatment as the Back control and the bar: a translucent fill, an 18px blur, a hairline light border and the
-   17px radius. Text, order and behaviour are untouched. */
+/* bzGlass151: the Settings panel reads as one surface per row. bzGlass145 had put the glass on the row as
+   well as on the card it sits in, so every row showed a rounded outline just inside the card's own outline -
+   a box inside a box. The card is now the single glass surface, the rows are flat inside it and separated by
+   the hairline divider the panel already had, and only the controls inside a row (segments, switches, Link)
+   keep their own pill. Delete keeps its red treatment and nothing about the text, order or behaviour changes. */
 (function(){try{
- if(document.getElementById('bzGlass145css'))return;
- var st=document.createElement('style');st.id='bzGlass145css';
+ if(document.getElementById('bzGlass151css'))return;
+ var st=document.createElement('style');st.id='bzGlass151css';
  st.textContent=
-  '#xSet button:not(#bzSetDel):not(#xDelB){background:rgba(255,255,255,.06)!important;'+
+  '#xSetN .card{background:rgba(255,255,255,.06)!important;'+
   '-webkit-backdrop-filter:blur(18px) saturate(1.5)!important;backdrop-filter:blur(18px) saturate(1.5)!important;'+
-  'border:1px solid rgba(255,255,255,.14)!important;border-radius:17px!important;box-shadow:none!important}'+
-  '#xSet .row,#xSet .setrow,#xSet .sw{background:rgba(255,255,255,.05)!important;'+
+  'border:1px solid rgba(255,255,255,.12)!important;border-radius:17px!important;box-shadow:none!important}'+
+  '#xSetN .row,#xSetN .setrow{background:transparent!important;border:0!important;border-radius:0!important;'+
+  '-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}'+
+  '#xSetN .row+.row{border-top:1px solid rgba(255,255,255,.08)!important}'+
+  '#xSet button:not(#bzSetDel):not(#xDelB),#xSet .sw{background:rgba(255,255,255,.06)!important;'+
   '-webkit-backdrop-filter:blur(18px) saturate(1.5)!important;backdrop-filter:blur(18px) saturate(1.5)!important;'+
-  'border:1px solid rgba(255,255,255,.12)!important;border-radius:17px!important}';
+  'border:1px solid rgba(255,255,255,.14)!important;border-radius:17px!important;box-shadow:none!important}';
  document.head.appendChild(st);
 }catch(e){}})();
