@@ -31,6 +31,14 @@
     try { sessionStorage.removeItem('bzBootSignIn'); } catch (e) {}
     try { if (window.__bzBootUnlock) window.__bzBootUnlock(why || 'sign-in ended'); } catch (e) {}
   }
+  /* v957 STAGING: a credential that has just arrived is the strongest statement that this person wants to
+     be signed in, so a successful sign-in clears the manual sign-out flag whatever button was used to get
+     here. That flag used to be cleared only by the old gate's buttons, so a sign-in from the new card was
+     undone by the manual-out listener the moment it landed - straight back to the sign-in page. */
+  function freshSignIn() {
+    note('fresh sign-in, manual-out cleared');
+    try { if (window.__bzManualOutClear) window.__bzManualOutClear(); } catch (e) {}
+  }
   /* the live line under the wordmark: what is in flight right now, and any failure in plain
      English so a screenshot of his phone tells us the cause instead of another guess. */
   function status(txt) {
@@ -721,6 +729,7 @@
       });
     }).then(function (cred) {
       busy = false;
+      freshSignIn();
       decided = false;
       decide((cred && cred.user) || { uid: '' }, true);
     }).catch(function (e) {
@@ -742,7 +751,7 @@
       var go = X.A.signInWithPopup ? X.A.signInWithPopup(X.auth, provider) : X.A.signInWithRedirect(X.auth, provider);
       return go.then(function (res) {
         busy = false;
-        if (res && res.user) { decided = false; decide(res.user, true); }
+        if (res && res.user) { freshSignIn(); decided = false; decide(res.user, true); }
       });
     }).catch(function (e) {
       busy = false;

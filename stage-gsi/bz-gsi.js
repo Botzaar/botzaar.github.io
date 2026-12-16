@@ -55,6 +55,9 @@
       return X.A.signInWithCredential(X.auth, cred);
     }).then(function (r) {
       log('gsi', 'firebase signed in ' + (r && r.user ? (r.user.email || '') : '') + ' uid=' + (r && r.user ? (r.user.uid || '') : '') + ' via=' + how);
+      /* v957 STAGING: a credential that has just been adopted clears the manual sign-out flag, whatever
+         button produced it. Otherwise the manual-out listener undid this sign-in on the next tick. */
+      try { if (window.__bzManualOutClear) window.__bzManualOutClear(); } catch (e) {}
       holdSteps();
       releaseWhenAnswered();
       try { window.__bzSignup.decide(r.user); } catch (e) {}

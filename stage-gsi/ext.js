@@ -5477,8 +5477,12 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  if(!manual())return;
  var n=0,t2=setInterval(function(){n++;
   if(window.__bz&&window.__bz.fb){clearInterval(t2);window.__bz.fb().then(function(FB){
-   try{FB.A.onAuthStateChanged(FB.auth,function(u){if(u&&manual()){try{FB.A.signOut(FB.auth);}catch(e){}}});}catch(e){}
-   try{if(FB.auth.currentUser&&manual())FB.A.signOut(FB.auth);}catch(e){}
+   /* v957 STAGING: this listener signs a session out on purpose while the manual-out flag is set, and it
+      used to do it invisibly. It says so now, with the reason, so a lost session can never again look
+      like a sign-in that simply did not take. */
+   function kill(why){try{if(window.bzLog)window.bzLog('auth','manual-out signed the session out ('+why+')');}catch(x){}try{FB.A.signOut(FB.auth);}catch(e){}}
+   try{FB.A.onAuthStateChanged(FB.auth,function(u){if(u&&manual())kill('listener');});}catch(e){}
+   try{if(FB.auth.currentUser&&manual())kill('on-load');}catch(e){}
   }).catch(function(){});}
   else if(n>80)clearInterval(t2);},250);
 }catch(e){}})();

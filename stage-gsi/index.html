@@ -3093,16 +3093,18 @@ if(obDone()&&!gForce){if(!window.__gHideT){try{if(apiTok&&cUser&&!apiNew)localSt
 if(apiTok&&!apiNew)apiNew=apiTok;
 /* v774: if the keys check failed (server unreachable or over quota) a signed-in member goes straight to the office with a plain notice. Showing the step screens to a member who has already finished onboarding is what made sign-in look like a return to registration. */
 if(cUser&&apiChecked&&apiErr){
-  /* v948: keep the exact reason on the device so a bounce is diagnosable instead of invisible */
+  /* v957 STAGING: a read that failed is not a member who is not signed in. This block used to sign him
+     out and paint the sign-in card, which turns one slow read into a lost session - the loop he hit all
+     night. The session is kept now: the office opens on the session he already holds, one honest line
+     says the read failed, and the read is tried again by itself. Nothing here touches the credential. */
   try{localStorage.setItem('bz-api-err',String(apiErr));localStorage.setItem('bz-api-err-at',String(Date.now()));}catch(e9){}
-  /* v939: a read failure is not an empty account. End on the sign-in screen with the reason,
-     never in a half-loaded office and never in onboarding. */
+  try{if(window.bzLog)window.bzLog('auth','account read failed ('+String(apiErr).slice(0,90)+') - session kept, no sign-out');}catch(e8){}
   try{ld.style.display='none';}catch(e0){}
-  try{localStorage.removeItem('femo-entered');}catch(e2){}
-  try{window.__bz.fb().then(function(X){try{X.A.signOut(X.auth);}catch(e){} },function(){});}catch(e3){}
-  try{var _gq=document.getElementById('gate');if(_gq){_gq.style.display='flex';}}catch(e4){}
-  try{var _g1=document.getElementById('gS1'),_gr=document.getElementById('gRb'),_gw=document.getElementById('gWm'),_gl=document.getElementById('gLoad');if(_g1)_g1.style.display='';if(_gr)_gr.style.display='none';if(_gw)_gw.style.display='none';if(_gl)_gl.style.display='none';}catch(e5){}
-  try{window.__bzToast&&window.__bzToast('We could not read your account just now. Sign in again to try once more.');}catch(e1){}
+  try{var _gq=document.getElementById('gate');if(_gq){_gq.style.display='none';}}catch(e4){}
+  try{var _g1b=document.getElementById('gS1'),_g2b=document.getElementById('gS2');if(_g1b)_g1b.style.display='none';if(_g2b)_g2b.style.display='none';}catch(e5){}
+  try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e6){}
+  try{window.__bzToast&&window.__bzToast('We could not read your account just now. Your sign-in is kept. Trying again by itself.');}catch(e1){}
+  try{window.__bzReadRetryN=(window.__bzReadRetryN||0)+1;if(window.__bzReadRetryN<=6){setTimeout(function(){try{apiChecked=false;apiErr='';if(window.__bzApiLoad)window.__bzApiLoad();}catch(e7){}try{gateState();}catch(e7b){}},4000);}}catch(e7c){}
   return;}
 /* v784: read the stored username here, at the point of use. Whatever set the force flag earlier, a member
    who already has a username never sees a step frame. */if(window.__bzOnbFin){gateHide();return;}var _gv1=document.getElementById('gate');if(_gv1)_gv1.style.display='flex';s1.style.display='none';s2.style.display='';var _gs=document.getElementById('gSt2');if(_gs)_gs.innerHTML=apiTok?'Create a connection key so your agent can send real bot status to this office.':('<b style="color:#ff8c8c">Access denied. This office is for linked agents.</b><br>'+dEsc(GATEMSG||GATE_DEFAULT)+'<br><br>To enter, link a key below.');
@@ -3210,7 +3212,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=953out1"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=957a"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3614,8 +3616,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=38"></script>
-<script src="bz-gsi.js?v=11"></script>
+<script src="bz-signup.js?v=39"></script>
+<script src="bz-gsi.js?v=12"></script>
 <script src="bz-five.js?v=27"></script><script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
