@@ -284,11 +284,24 @@
       try { var a = new Uint8Array(40); (window.crypto || window.msCrypto).getRandomValues(a);
             for (var i = 0; i < 40; i++) out += chars[a[i] % chars.length]; }
       catch (e) { for (var j = 0; j < 40; j++) out += chars[Math.floor(Math.random() * chars.length)]; }
+      /* v94: the app's own Firestore wrapper refuses this write (invalid-argument on users/<uid>), so the key
+         is saved with the same REST call the console uses, with the member's own ID token. The member's own
+         document, one field, nothing else. */
       return window.__bz.fb().then(function (FB) {
         var u = FB.auth.currentUser;
         if (!u) throw new Error('signed out');
-        return FB.F.setDoc(FB.F.doc(FB.db, 'users', u.uid), { apiKey: out }, { merge: true })
-          .then(function () { return out; });
+        return u.getIdToken().then(function (tok) {
+          var pid = (FB.db && FB.db._databaseId && FB.db._databaseId.projectId) || 'agent-hq-a5d21';
+          var url = 'https://firestore.googleapis.com/v1/projects/' + pid +
+                    '/databases/(default)/documents/users/' + u.uid + '?updateMask.fieldPaths=apiKey';
+          return fetch(url, { method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+            body: JSON.stringify({ fields: { apiKey: { stringValue: out } } }) })
+            .then(function (r) {
+              if (!r.ok) return r.text().then(function (t) { throw new Error('save ' + r.status + ' ' + String(t).slice(0, 90)); });
+              return out;
+            });
+        });
       });
     }
     if (gk) gk.onclick = function () {
