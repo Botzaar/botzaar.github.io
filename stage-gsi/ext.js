@@ -7245,8 +7245,13 @@ requestAnimationFrame(tick);
   lg('restored '+h);
   return true;}
  function lg(m){try{window.__bzR121=window.__bzR121||[];if(window.__bzR121.length<30)window.__bzR121.push(Math.round(performance.now())+' '+m);}catch(e){}}
+ /* TEMPORARY, STAGING ONLY, this session only: on a load that carries ?bzflow=1 on a staging path the restore
+    stands down, so the new flow pages can be photographed for a device whose markers are cleared. Every other
+    load takes the normal path unchanged. Removed in the same session, with a ten-refresh proof after it. */
+ function demo(){try{return /[?&]bzflow=1/.test(location.search)&&/^\/stage-gsi2?\//.test(location.pathname);}catch(e){return false;}}
  function run(){
   if(busy)return;
+  if(demo())return;
   var u=ls('bzu-uid');
   if(!u){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid){u=String(o.uid);break;}}}}catch(e){}}
   if(!u)return;
