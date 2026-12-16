@@ -1611,6 +1611,8 @@ if(_fin){
 try{if(window.__bzFinishedUid&&!window.__bzFinishedUid()){
  var _d4=document.getElementById('dash');
  if(_d4&&getComputedStyle(_d4).display!=='none'){_d4.classList.add('bzWait');_d4.style.setProperty('display','none','important');
+  try{var _mn4=document.getElementById('main');if(_mn4)_mn4.style.setProperty('display','none','important');}catch(e){}
+  try{var _gt4=document.getElementById('gate');if(_gt4)_gt4.style.setProperty('display','flex','important');}catch(e){}
   try{var _xb4=document.getElementById('xbar');if(_xb4)_xb4.style.setProperty('visibility','hidden','important');}catch(e){}
   try{if(window.__bzGateRender)window.__bzGateRender();}catch(e){}}
 }}catch(e){}
