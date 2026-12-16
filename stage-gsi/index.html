@@ -52,6 +52,14 @@ html.bzBoot #bzBootScr{display:flex}
   function signedIn(){try{if(window.__bzAuthUser===true)return true;}catch(e){}try{if(window.FB&&FB.auth&&FB.auth.currentUser)return true;}catch(e){}try{if(document.body&&document.body.classList.contains('bzOk'))return true;}catch(e){}return false;}
   /* the office is only ready when the member's own name is in it, not the placeholder it paints first */
   function readyName(){try{var e=document.querySelector('#dash .who');if(!e)return false;var t=(e.textContent||'').trim();return !!t&&t!=='You'&&t!=='\u2014'&&t!=='-';}catch(e){return false;}}
+  /* the whole HQ built, not the first paint of it: the office's own loading line is gone and the
+     three counters carry real numbers instead of the dashes it shows while it reads */
+  function readyOffice(){try{
+    var up=document.getElementById('dUpd');if(!up)return false;var u=(up.textContent||'').trim();
+    if(!u||/loading/i.test(u))return false;
+    var ids=['cRun','cDone','cWait'];for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(!e)return false;if(!/^\s*\d+\s*$/.test(e.textContent||''))return false;}
+    return readyName();
+  }catch(e){return false;}}
   function readDone(){try{return window.__bzApiState==='ok'||window.__bzApiState==='err';}catch(e){return false;}}
   function onb(){try{var o=h.getAttribute('data-onb');return !!(o&&o!=='0')||vis('gS1')||vis('gS2');}catch(e){return false;}}
   function liveOk(){try{return !!(window.LIVE&&window.LIVE.ok);}catch(e){return false;}}
@@ -74,7 +82,7 @@ html.bzBoot #bzBootScr{display:flex}
         if(authAnswered()&&signedOut()&&!signedIn()){unlock('signed out');return;}
         if(authAnswered()&&onb()){unlock('onboarding');return;}
       }
-      if(signedIn()&&vis('dash')&&readyName()&&!document.body.classList.contains('bz5on')&&(liveOk()||age>3000)){
+      if(signedIn()&&vis('dash')&&readyOffice()&&!document.body.classList.contains('bz5on')){
         if(iv){clearInterval(iv);iv=null;}
         setTimeout(function(){try{sessionStorage.removeItem('bzBootSignIn');}catch(e){}unlock('office ready');},450);
       }
