@@ -297,15 +297,6 @@
         var b2 = $('bz5knext');
         /* v979: nobody had asked for the key, so nothing produced one. Ask once, on the second tick, and
            never again for this page - one request, then check, then the poll just keeps looking. */
-        if (!k2 && _n === 2) {
-          try {
-            if (!window.__bzKeyAsked) {
-              window.__bzKeyAsked = 1;
-              var _g = document.getElementById('gGen');
-              if (_g) _g.click();
-            }
-          } catch (e) {}
-        }
         if (k2) {
           try { window.__bzKeyAsked = 0; } catch (e) {}
           KEY = k2;
@@ -684,7 +675,8 @@
       setInterval(shortNames, 700);
       try { window.__bzGateHold = 1; window.__bzPage = 3; } catch (e) {}
       try { var g = $('gate'); if (g) g.style.setProperty('display', 'none', 'important'); } catch (e) {}
-      try { var g2 = $('gGen'); if (g2) g2.click(); } catch (e) {}
+      /* v999: the overlay no longer asks for the key itself. The app's own step-3 tick mints it; this file
+         only waits for one to appear, which is what happens on the path that works on his device. */
       page3();
       /* the message text is built by the app on its own step 3; take it when it lands */
       var tries = 0;
