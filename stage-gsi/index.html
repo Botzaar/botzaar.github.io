@@ -641,7 +641,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 #bzWaitAllL>div:not(.em){display:grid!important;grid-template-columns:minmax(0,1fr) 68px;column-gap:12px;align-items:start}
 #bzWaitAllL>div:not(.em)>.bzLater{float:none!important;margin:0!important;width:68px;min-width:68px;text-align:center}
 </style><script>/* the step overlay is released only when there is an answer, or at the ceiling. Nothing else is held: the loader, the office and the profile are untouched. */(function(){try{var h=document.documentElement,t0=Date.now();function answered(){try{if(window.__bzApiState==="ok"||window.__bzApiState==="err")return true;if(window.__bzSignup&&window.__bzSignup.state){var st=window.__bzSignup.state();if(st&&st.decided)return true;}}catch(e){}return false;}function show(){try{h.className=h.className.replace(/\s*bzStepHold\b/g,"").trim();}catch(e){}}var iv=setInterval(function(){try{if(answered()){clearInterval(iv);show();return;}if(Date.now()-t0>6000){clearInterval(iv);show();}}catch(e){}},80);}catch(e){}})();</script></head>
-<body class="view"><script id="bzBoot112src" data-bz="boot112">/* v112: one entry point for the first paint. The old sign-in card used to paint before the app had decided
+<body class="view"><div id="bzLd175" style="position:fixed;inset:0;z-index:2147483000;background:#0b0e17;display:flex;align-items:center;justify-content:center;color:#5fd0c4;font:600 15px/1.3 -apple-system,system-ui,sans-serif">Reading your account&hellip;</div><script id="bzBoot112src" data-bz="boot112">/* v112: one entry point for the first paint. The old sign-in card used to paint before the app had decided
    anything, which is the page he sees on refresh; and a device that had lost its markers painted nothing at
    all. This holds the screen on a single loading state, decides once, and then hands over: the office for a
    member who is finished, the first unfinished step for a member who is not, the sign-in card for nobody.
@@ -2760,7 +2760,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=174')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=175')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
@@ -3500,7 +3500,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=174"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=175"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3906,8 +3906,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=174"></script>
-<script src="bz-gsi.js?v=174"></script><script src="bz-five.js?v=174"></script>
+<script src="bz-signup.js?v=175"></script>
+<script src="bz-gsi.js?v=175"></script><script src="bz-five.js?v=175"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4678,24 +4678,48 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
 (function(){/* v170: the build number lives in one place - the script URLs - and the badge reads it from there, so the stamp and the assets can never disagree. */var V=(function(){try{var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var m=/ext\.js\?v=([0-9A-Za-z]+)/.exec(a[i].src||"");if(m)return m[1];}}catch(e){}return "?";})();var T="STAGING - built 16 Dec 23:08 - v"+V;setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
-<script>/* v174: the flow stops being a layer over the app. He described the defect exactly: step 3 appears ON TOP OF
-   page 1, so the flow is a layer that exists above the office and a refresh lets it rise. Once the office is on
-   screen this removes the flow's nodes from the document outright - the gate, the five-step sheet, the two connect
-   panels and the runtime sign-in card. Nothing can be raised over the office because there is nothing there to
-   raise. The flow is entered by an explicit tap from a signed-out device, which reloads into the flow on its own. */
+<script>/* v175: the decision waits for the uid, and the flow is not a layer that can rise.
+   His card on v173 showed "uid -" while the gate was painted over the office: the boot decision ran before Firebase
+   auth said who he was, read "unknown" as "new member", and raised the flow. A moment later auth landed and the office
+   took over. So:
+   1. the loader is painted first and stays until the uid is known - nothing decides on an unknown;
+   2. with a uid, the office opens; with no uid after auth has answered, the login screen;
+   3. once the office is on screen the flow's nodes are removed from the document, so nothing above the app can rise;
+   4. the flow is entered only by an explicit tap, which reloads into the flow. */
 (function(){try{
- var done=false;
+ var L=document.getElementById('bzLd175');
+ function uidNow(){try{var u=window.__bz&&window.__bz.user&&window.__bz.user();if(u&&u.uid)return String(u.uid);}catch(e){}return '';}
+ function authAnswered(){try{return !!(window.__bzAuthUser!==undefined)||!!uidNow();}catch(e){return !!uidNow();}}
  function officeOn(){var d=document.getElementById('dash');return !!d&&getComputedStyle(d).display!=='none'&&d.getBoundingClientRect().height>0;}
- function strip(){try{
-   if(done)return; if(!officeOn())return;
-   ['bz5','gate','gS1','gS2','xAe','xGate'].forEach(function(id){
-     var e=document.getElementById(id); if(e&&e.parentNode){try{e.parentNode.removeChild(e);}catch(x){}}});
-   try{document.body.classList.remove('bz5on','bzStep5');}catch(x){}
-   done=true;
- }catch(e){}}
- setInterval(strip,120);
- try{new MutationObserver(strip).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});}catch(e){}
- strip();
+ function stripFlow(){try{['bz5','gate','gS1','gS2','xAe','xGate'].forEach(function(id){
+   var e=document.getElementById(id);if(e&&e.parentNode){try{e.parentNode.removeChild(e);}catch(x){}}});}catch(e){}}
+ document.addEventListener('click',function(e){try{var b=e.target&&e.target.closest&&e.target.closest('#gBtn,#xAe,#gS1,#xSignUp,[data-bzsignup]');
+   if(b){window.__bzFlowUser=1;}}catch(e){}},true);
+ var waited=0;
+ var iv=setInterval(function(){try{
+   waited++;
+   var u=uidNow();
+   if(!u){
+     /* nothing is decided while the uid is unknown: keep the loader, keep the flow down */
+     if(L){L.textContent='Reading your account\u2026';}
+     try{var g0=document.getElementById('gate');if(g0)g0.style.setProperty('display','none','important');}catch(e){}
+     if(waited>120){ /* 12s: auth never answered, fall back to the login screen by reloading once */
+       if(L&&L.parentNode)L.parentNode.removeChild(L);
+       clearInterval(iv);
+     }
+     return;
+   }
+   if(window.__bzFlowUser)return;
+   var d=document.getElementById('dash');
+   if(d&&getComputedStyle(d).display==='none'){d.style.setProperty('display','flex','important');d.style.setProperty('visibility','visible','important');}
+   try{var g=document.getElementById('gate');if(g)g.style.setProperty('display','none','important');}catch(e){}
+   try{document.body.classList.remove('bz5on','bzStep5');document.body.classList.add('bzAuth','bzOk');}catch(e){}
+   if(officeOn()){
+     stripFlow();
+     if(L&&L.parentNode){L.parentNode.removeChild(L);L=null;}
+     clearInterval(iv);
+   }
+ }catch(e){}},120);
 })();catch(e){}})();</script>
 </body>
 </html>
