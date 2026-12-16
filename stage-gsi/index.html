@@ -49,7 +49,9 @@ html.bzBoot #bzBootScr{display:flex}
   function vis(id){var d=document.getElementById(id);if(!d)return false;try{var cs=getComputedStyle(d);return cs.display!=='none'&&cs.visibility!=='hidden'&&d.getBoundingClientRect().height>0;}catch(e){return false;}}
   function authAnswered(){try{return !!(document.body&&document.body.classList.contains('bzAuth'));}catch(e){return false;}}
   function signedOut(){try{return !!(document.body&&document.body.classList.contains('bzOut'));}catch(e){return false;}}
-  function signedIn(){try{if(window.__bzAuthUser===true)return true;}catch(e){}try{if(window.FB&&FB.auth&&FB.auth.currentUser)return true;}catch(e){}return false;}
+  function signedIn(){try{if(window.__bzAuthUser===true)return true;}catch(e){}try{if(window.FB&&FB.auth&&FB.auth.currentUser)return true;}catch(e){}try{if(document.body&&document.body.classList.contains('bzOk'))return true;}catch(e){}return false;}
+  /* the office is only ready when the member's own name is in it, not the placeholder it paints first */
+  function readyName(){try{var e=document.querySelector('#dash .who');if(!e)return false;var t=(e.textContent||'').trim();return !!t&&t!=='You'&&t!=='\u2014'&&t!=='-';}catch(e){return false;}}
   function readDone(){try{return window.__bzApiState==='ok'||window.__bzApiState==='err';}catch(e){return false;}}
   function onb(){try{var o=h.getAttribute('data-onb');return !!(o&&o!=='0')||vis('gS1')||vis('gS2');}catch(e){return false;}}
   function liveOk(){try{return !!(window.LIVE&&window.LIVE.ok);}catch(e){return false;}}
@@ -72,7 +74,7 @@ html.bzBoot #bzBootScr{display:flex}
         if(authAnswered()&&signedOut()&&!signedIn()){unlock('signed out');return;}
         if(authAnswered()&&onb()){unlock('onboarding');return;}
       }
-      if(signedIn()&&vis('dash')&&!document.body.classList.contains('bz5on')&&(liveOk()||age>3000)){
+      if(signedIn()&&vis('dash')&&readyName()&&!document.body.classList.contains('bz5on')&&(liveOk()||age>3000)){
         if(iv){clearInterval(iv);iv=null;}
         setTimeout(function(){try{sessionStorage.removeItem('bzBootSignIn');}catch(e){}unlock('office ready');},450);
       }
