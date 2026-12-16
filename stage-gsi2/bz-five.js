@@ -516,6 +516,26 @@
     }, 800);
   } catch (e) {}
 
+  /* v975: the page pointer is moved by more than one hand. Record every write with a stack hint so the
+     second writer can be named, and keep the last forty in memory for reading from the page. */
+  try {
+    window.__bzPageLog = window.__bzPageLog || [];
+    var _pp = window.__bzPage;
+    Object.defineProperty(window, '__bzPage', {
+      configurable: true,
+      get: function () { return _pp; },
+      set: function (v) {
+        try {
+          var st = '';
+          try { st = String(new Error().stack || '').split('\n').slice(1, 4).join(' <- '); } catch (e) {}
+          window.__bzPageLog.push({ from: _pp, to: v, at: Date.now(), st: st.slice(0, 220) });
+          if (window.__bzPageLog.length > 40) window.__bzPageLog.shift();
+        } catch (e) {}
+        _pp = v;
+      }
+    });
+  } catch (e) {}
+
   window.__bzFive = {
     /* page 2 has just been answered: the app has the tool and the consent it needs */
     start: function () {
