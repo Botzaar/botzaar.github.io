@@ -595,6 +595,19 @@
   /* the gate is page 2, so its restyle must be live before any flow starts, not when page 3 opens */
   try { css(); shortNames(); pickHint(); skipLine(); setInterval(function () { shortNames(); pickHint(); skipLine(); }, 700); } catch (e) {}
 
+  /* v996: the read-failure bar outlived the failure it reported. When the read state is clean the bar goes. */
+  try {
+    setInterval(function () {
+      try {
+        var b = document.getElementById('bzKeepBar');
+        if (!b) return;
+        var err = window.__bzApiErr;
+        var clean = (window.__bzApiState === 'ok') && (!err || (typeof err === 'string' && !err.length));
+        if (clean) b.parentNode && b.parentNode.removeChild(b);
+      } catch (e) {}
+    }, 1500);
+  } catch (e) {}
+
   /* v970: the overlay used to start only from bz-signup's wrapper on the step-2 Next tap, so a member
      who was already past step 2 - a reload mid-flow, or an account the app dropped onto a later step -
      never got it and sat on the app's original step screens instead. A signed-in member who is inside
