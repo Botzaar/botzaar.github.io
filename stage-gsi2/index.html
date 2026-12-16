@@ -3289,7 +3289,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=b99"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=b100"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3695,9 +3695,9 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=b99"></script>
-<script src="bz-gsi.js?v=b99"></script><script src="bz-five.js?v=b99"></script>
-<script src="bz-seasonal.js?v=b99"></script>
+<script src="bz-signup.js?v=b100"></script>
+<script src="bz-gsi.js?v=b100"></script><script src="bz-five.js?v=b100"></script>
+<script src="bz-seasonal.js?v=b100"></script>
 <script>/* seasonal layer: additive and self-contained; the first and only init call carries the key,
    because init caches its promise and a later call with the key is ignored. */
 (function(){try{if(!window.BZSeasonal)return;var _p=window.BZSeasonal.init({firebaseKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA"});/* the module ships generic tiles; these are tiles this office actually has, checked at 414 */var _t=function(){try{window.BZSeasonal.setLayout({bigTree:[17,25],smallTrees:[[15,19],[21,15],[25,25]],bossSpot:[20,20]});window.BZSeasonal.setGuestSpots([[22,22],[24,20],[23,23]]);}catch(e){}};if(_p&&_p.then)_p.then(_t,_t);else _t();}catch(e){}})();</script>
@@ -3853,50 +3853,56 @@ window.__bzOpenApp=function(){
 </style>
 <script>/* the one check at load: iOS standalone has no Safari toolbar, so the offset above must not apply. */
 (function(){try{if(navigator.standalone||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches))document.documentElement.classList.add('bzStandalone');}catch(e){}})();</script>
-<script>/* v1032 STAGING: the report box is a thin strip pinned directly above the bar, one line tall at rest,
-   showing the tab and the office/profile state. Tapping its small chip expands it to the full NOW line and
-   the last events; tapping again collapses it. The strip itself is pointer-events:none, so a tap meant for
-   the timeline, the bar or the office always reaches them; only the chip takes a tap. */
+<script>/* v1033 STAGING: the report is a tiny bug glyph that floats above the bar, its own element, not a child
+   of the bar and not moving it by a pixel. At rest it covers nothing but its own 16px square. Tapping it
+   opens the full data overlay - version, the NOW line, the marked data, the report and the events - and
+   tapping it again closes. Only the glyph takes a tap; everything else is pointer-events:none. */
 (function(){try{
- var el=null,chip=null,body=null,ev=[],last='',open=false;
+ var bug=null,panel=null,ev=[],last='',open=false;
  function t(e){return e?String(e.textContent||'').trim():'';}
  function disp(i){var e=document.getElementById(i);return e?getComputedStyle(e).display:'-';}
- function state(){
+ function info(){
   var tab=(document.querySelector('#xbar button.on')||{getAttribute:function(){return '-';}}).getAttribute('data-t');
   var nm=t(document.querySelector('#xHead .nm'));
   var cp=t(document.getElementById('xCp')),cr=t(document.getElementById('xCr')),cf=t(document.getElementById('xCf'));
-  var who='';try{var u=window.__bz&&window.__bz.user&&window.__bz.user();who=u&&u.uid?u.uid.slice(0,6):'';}catch(e){}
-  var full='tab '+tab+' | office '+disp('dash')+' | profile '+disp('pp')+(disp('pp')==='flex'?(' ('+(nm||'no name')+' '+cp+'/'+cr+'/'+cf+')'):'')+' | gate '+disp('gate')+' | bar '+disp('xbar')+(who?' | uid '+who:'');
-  var brief='tab '+tab+' · office '+disp('dash')+' · profile '+disp('pp');
-  return {full:full,brief:brief};
+  var who='',mail='';try{var u=window.__bz&&window.__bz.user&&window.__bz.user();who=u&&u.uid?u.uid:'';mail=u&&u.email?u.email:'';}catch(e){}
+  var ver=t(document.getElementById('bzBuildBadge'));
+  return {
+   ver:ver||'no badge',
+   now:'tab '+tab+' | office '+disp('dash')+' | profile '+disp('pp')+(disp('pp')==='flex'?(' ('+(nm||'no name')+' '+cp+'/'+cr+'/'+cf+')'):'')+' | gate '+disp('gate')+' | bar '+disp('xbar'),
+   data:'uid '+(who||'-')+(mail?'  '+mail:'')+'  timeline '+disp('xTl')+'  bell '+disp('xMem')+'  settings '+disp('xSet'),
+   report:'app '+(document.visibilityState||'?')+'  viewport '+innerWidth+'x'+innerHeight+'  taps '+(window.__bzTapSeen||'-')
+  };
  }
- function add(m){ev.push(new Date().toLocaleTimeString()+' '+m);if(ev.length>2)ev.shift();}
- function place(){try{var b=document.getElementById('xbar');var h=b?Math.round(b.getBoundingClientRect().height):62;if(el)el.style.bottom=(h+2)+'px';}catch(e){}}
- function draw(){try{
-  if(!el||!el.parentNode){
-   el=document.createElement('div');el.id='bzRepBox';
-   el.style.cssText='position:fixed;left:0;right:0;z-index:139;background:rgba(6,9,16,.92);border-top:1px solid #1d2438;color:#9fb0d0;font:9px/1.25 ui-monospace,monospace;pointer-events:none;white-space:pre-wrap;word-break:break-word';
-   body=document.createElement('div');body.style.cssText='padding:1px 44px 1px 6px';
-   chip=document.createElement('div');chip.id='bzRepChip';
-   chip.style.cssText='position:absolute;right:0;top:0;height:100%;min-height:16px;width:40px;display:flex;align-items:center;justify-content:center;pointer-events:auto;background:rgba(29,36,56,.9);color:#cfe0ff;font:9px/1 ui-monospace,monospace;border-radius:0';
-   chip.textContent='▴';
-   chip.addEventListener('click',function(e){try{e.stopPropagation();open=!open;chip.textContent=open?'▾':'▴';draw();}catch(x){}},true);
-   el.appendChild(body);el.appendChild(chip);document.body.appendChild(el);place();
+ function add(m){ev.push(new Date().toLocaleTimeString()+' '+m);if(ev.length>6)ev.shift();}
+ function place(){try{var b=document.getElementById('xbar');var h=b?Math.round(b.getBoundingClientRect().height):62;if(bug)bug.style.bottom=(h+6)+'px';}catch(e){}}
+ function render(){try{
+  if(!bug){bug=document.createElement('div');bug.id='bzBug';
+   bug.style.cssText='position:fixed;right:6px;z-index:2147483000;width:16px;height:16px;pointer-events:auto;background:transparent;color:#7CFC9A;font:11px/16px ui-monospace,monospace;text-align:center;opacity:.75;user-select:none;-webkit-user-select:none;touch-action:manipulation';
+   bug.textContent='\u25C9';
+   bug.addEventListener('click',function(e){try{e.stopPropagation();open=!open;render();}catch(x){}},true);
+   document.body.appendChild(bug);place();
   }
-  var st=state();
-  if(st.full!==last){if(last)add('state changed');last=st.full;}
-  body.textContent=open?(st.full+'\n'+ev.join('\n')):st.brief;
-  el.style.maxHeight=open?'70px':'18px';
+  var o=info();
+  if(o.now!==last){if(last)add('state changed');last=o.now;}
+  if(!panel){panel=document.createElement('div');panel.id='bzRepPanel';
+   panel.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147482999;background:rgba(6,9,16,.97);color:#cfe0ff;font:11px/1.45 ui-monospace,monospace;padding:14px 12px 90px;overflow:auto;white-space:pre-wrap;word-break:break-word;display:none';
+   document.body.appendChild(panel);
+  }
+  panel.style.display=open?'block':'none';
+  if(open){
+   panel.textContent='REPORT\n'+o.ver+'\n\nNOW\n'+o.now+'\n\nMARKED\n'+o.data+'\n\nSTATE\n'+o.report+'\n\nEVENTS\n'+(ev.join('\n')||'none yet')+'\n\nTap the glyph to close.';
+  }
  }catch(e){}}
- ['pointerdown','click'].forEach(function(n){document.addEventListener(n,function(e){try{var b=e.target&&e.target.closest?e.target.closest('#xbar button'):null;if(b)add('tap '+(b.getAttribute('data-t')||'?'));}catch(x){}},true);});
+ ['pointerdown','click'].forEach(function(n){document.addEventListener(n,function(e){try{var b=e.target&&e.target.closest?e.target.closest('#xbar button'):null;if(b)add('tap '+(b.getAttribute('data-t')||'?'));else{var g=e.target&&e.target.closest?e.target.closest('#bzBug'):null;if(!g){var id=e.target&&(e.target.id||e.target.tagName);if(id&&id!=='HTML'&&id!=='BODY')add('touch '+id);}}}catch(x){}},true);});
  window.addEventListener('resize',place,{passive:true});
- setInterval(draw,300);draw();setTimeout(place,800);
- try{window.__bzRepDraw=draw;}catch(e){}
+ setInterval(render,400);render();setTimeout(place,900);
+ try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 16:24 - b99";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 16:28 - b100";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
