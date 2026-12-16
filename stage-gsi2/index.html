@@ -3696,7 +3696,7 @@ XX='مقفول';
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
 <script src="bz-signup.js?v=b120"></script>
-<script src="bz-gsi.js?v=b120"></script><script src="bz-five.js?v=b125"></script>
+<script src="bz-gsi.js?v=b120"></script><script src="bz-five.js?v=b126"></script>
 <script src="bz-seasonal.js?v=b120"></script>
 <script>/* seasonal layer: additive and self-contained; the first and only init call carries the key,
    because init caches its promise and a later call with the key is ignored. */
@@ -3907,6 +3907,28 @@ window.__bzOpenApp=function(){
   setInterval(run,1500);
 }catch(e){}})();
 </script>
+<style id="bzStep2Css">/* v88: step 2, three things he circled.
+   1. the green explanatory paragraph under the question is gone (#xAn held the assistant's note text);
+   2. the logo disclaimer sits under the Next button with a real gap instead of across it;
+   3. every primary button in onboarding keeps a dark label on the mint fill, so the word is readable. */
+#xAs #xAn{display:none!important}
+#xAs #xAx{position:static!important;display:block!important;margin:12px 0 0!important;color:#111!important}
+#xAs small{display:block!important;position:static!important;clear:both!important;margin:14px 0 0!important;padding:0 2px 10px!important;font-size:11.5px!important;line-height:1.45!important;color:#8fa0c8!important}
+#xAs{padding-bottom:10px!important;overflow:visible!important}
+#xGb,#xAgo,#xAx,#bz5next,#bz5knext{color:#111!important}
+#xGb:disabled,#xAgo:disabled,#xAx:disabled,#bz5next:disabled,#bz5knext:disabled{color:#111!important}
+</style>
+<script id="bzStep2Js">/* v88: if the app re-inserts the disclaimer before the button, put it back under the button. */
+(function(){try{
+  setInterval(function(){
+    try{
+      var b=document.getElementById('xAx');if(!b)return;
+      var sm=b.parentNode?b.parentNode.querySelector('small'):null;
+      if(sm&&sm.previousElementSibling!==b){b.parentNode.insertBefore(sm,b.nextSibling);}
+    }catch(e){}
+  },700);
+}catch(e){}})();
+</script>
 <style id="bzBarSet82">/* v82: the bar stays on the Settings screen, and nothing else about the bar changes.
    The app hides it there with body.bzSetOpen #xbar{display:none!important}; this outranks that rule and
    applies only while that class is present. */
@@ -4019,7 +4041,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:08 - b125";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 18:12 - b126";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
