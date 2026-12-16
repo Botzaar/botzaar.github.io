@@ -3755,7 +3755,7 @@ window.__bzOpenApp=function(){
 <script>/* v986 STAGING: the corner badge is a build stamp, written here at push time. It used to be composed
    at runtime from document.lastModified and the v parameter in the URL, so an old link showed an old
    version number while serving current code. The v parameter is cache busting only. */
-(function(){var T="STAGING - built 16 Dec 05:20 - v37";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 05:43 - v38";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 <script>/* v987 STAGING: while the profile panel is open the office stays hidden. Tapping the profile tab showed
    split-second fragments of the HQ through the profile, because whatever repaints the office was still
    running. The profile is the winner for as long as it is open; the office comes back when it closes. */
@@ -3783,5 +3783,11 @@ window.__bzOpenApp=function(){
   if((t==="prof"&&profOpen)||(t==="dash"&&dashOpen)){ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();}
  }catch(e){}
 },true);})();</script>
+<script>/* v989 STAGING: record what a profile-tab tap actually lands on, and any pointer or touch handler
+   that sees it before the click. Read with: copy(JSON.stringify(window.__bzTapLog)) */
+(function(){["pointerdown","touchstart","click"].forEach(function(t){document.addEventListener(t,function(ev){try{
+ var e=ev.target;if(!e||!e.closest)return;if(!e.closest("button[data-t]"))return;
+ window.__bzTapLog=window.__bzTapLog||[];var c=[],n=0,x=e;while(x&&n<6){c.push(x.tagName+"#"+(x.id||"-")+"."+String(x.className||"").slice(0,40));x=x.parentNode;n++;}
+ window.__bzTapLog.push({t:Date.now(),type:t,chain:c});if(window.__bzTapLog.length>60)window.__bzTapLog.shift();}catch(e){}},true);});})();</script>
 </body>
 </html>
