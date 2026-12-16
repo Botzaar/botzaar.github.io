@@ -3289,7 +3289,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=b111"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=b112"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3695,9 +3695,9 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=b111"></script>
-<script src="bz-gsi.js?v=b111"></script><script src="bz-five.js?v=b111"></script>
-<script src="bz-seasonal.js?v=b111"></script>
+<script src="bz-signup.js?v=b112"></script>
+<script src="bz-gsi.js?v=b112"></script><script src="bz-five.js?v=b112"></script>
+<script src="bz-seasonal.js?v=b112"></script>
 <script>/* seasonal layer: additive and self-contained; the first and only init call carries the key,
    because init caches its promise and a later call with the key is ignored. */
 (function(){try{if(!window.BZSeasonal)return;var _p=window.BZSeasonal.init({firebaseKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA"});/* the module ships generic tiles; these are tiles this office actually has, checked at 414 */var _t=function(){try{window.BZSeasonal.setLayout({bigTree:[17,25],smallTrees:[[15,19],[21,15],[25,25]],bossSpot:[20,20]});window.BZSeasonal.setGuestSpots([[22,22],[24,20],[23,23]]);}catch(e){}};if(_p&&_p.then)_p.then(_t,_t);else _t();}catch(e){}})();</script>
@@ -3856,84 +3856,85 @@ window.__bzOpenApp=function(){
 <style id="bzBadgeHide">/* the version strip is off the screen: the version lives in the report the ladybug opens. */
 #bzBuildBadge{display:none!important}
 </style>
-<script>/* v1038 STAGING: the report card. A ladybug floats above the Timeline button; tapping it opens the card
-   (compact, bottom-left, above the bar), tapping it again closes it. The card has a maximise control at its
-   bottom right that fills the screen with the same data and returns to the compact card on a second tap.
-   The ladybug is the only thing that opens or closes the card. Collection runs whether it is open or not. */
+<script>/* v1033 STAGING: the report is a tiny bug glyph that floats above the bar, its own element, not a child
+   of the bar and not moving it by a pixel. At rest it covers nothing but its own 16px square. Tapping it
+   opens the full data overlay - version, the NOW line, the marked data, the report and the events - and
+   tapping it again closes. Only the glyph takes a tap; everything else is pointer-events:none. */
 (function(){try{
- var bug=null,panel=null,body=null,maxb=null,ev=[],last='',open=true,wasOpen=false,maxed=false,lastHtml='',LSK='bzRepCard';
+ var bug=null,panel=null,ev=[],last='',open=true,wasOpen=false,LSK='bzRepCard';
+ /* v1036: open by default, and the state survives a refresh. It is kept with the build string, so a new
+    version starts open again instead of inheriting an old decision. The collection never depends on the
+    card being visible: the interval and the listeners run whether it is open or closed. */
+ try{var _st=JSON.parse(localStorage.getItem(LSK)||'null');var _bd=t(document.getElementById('bzBuildBadge'));if(_st&&_st.v===_bd&&typeof _st.o==='boolean')open=_st.o;}catch(e){}
  function t(e){return e?String(e.textContent||'').trim():'';}
- function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
  function disp(i){var e=document.getElementById(i);return e?getComputedStyle(e).display:'-';}
- function barH(){try{var b=document.getElementById('xbar');return b?Math.round(b.getBoundingClientRect().height):62;}catch(e){return 62;}}
  function info(){
   var tab=(document.querySelector('#xbar button.on')||{getAttribute:function(){return '-';}}).getAttribute('data-t');
   var nm=t(document.querySelector('#xHead .nm'));
   var cp=t(document.getElementById('xCp')),cr=t(document.getElementById('xCr')),cf=t(document.getElementById('xCf'));
   var who='',mail='';try{var u=window.__bz&&window.__bz.user&&window.__bz.user();who=u&&u.uid?u.uid:'';mail=u&&u.email?u.email:'';}catch(e){}
   var ver=t(document.getElementById('bzBuildBadge'));
-  return {ver:ver||'no version',
+  return {
+   ver:ver||'no badge',
    now:'tab '+tab+' | office '+disp('dash')+' | profile '+disp('pp')+(disp('pp')==='flex'?(' ('+(nm||'no name')+' '+cp+'/'+cr+'/'+cf+')'):'')+' | gate '+disp('gate')+' | bar '+disp('xbar'),
    data:'uid '+(who||'-')+(mail?'  '+mail:'')+'  timeline '+disp('xTl')+'  bell '+disp('xMem')+'  settings '+disp('xSet'),
-   report:'app '+(document.visibilityState||'?')+'  viewport '+innerWidth+'x'+innerHeight+'  card '+(maxed?'maximised':'compact')};
+   report:'app '+(document.visibilityState||'?')+'  viewport '+innerWidth+'x'+innerHeight+'  taps '+(window.__bzTapSeen||'-')
+  };
  }
+ function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
  function add(m){ev.push(new Date().toLocaleTimeString()+' '+m);if(ev.length>6)ev.shift();}
- function css(){return maxed
-  ? 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147482998;background:rgba(6,9,16,.98);border:0;border-radius:0;color:#cfe0ff;font:11px/1.45 ui-monospace,monospace;display:none;box-shadow:none'
-  : 'position:fixed;left:8px;right:auto;width:min(268px,calc(100vw - 60px));max-height:'+Math.max(120,innerHeight-(barH()+28)-12)+'px;bottom:'+(barH()+28)+'px;z-index:2147482998;background:rgba(6,9,16,.97);border:1px solid #1d2438;border-radius:10px;color:#cfe0ff;font:10.5px/1.4 ui-monospace,monospace;display:none;box-shadow:0 6px 24px rgba(0,0,0,.5)';}
- function build(){
+ function place(){try{var b=document.getElementById('xbar');var h=b?Math.round(b.getBoundingClientRect().height):62;if(bug)bug.style.bottom=(h+8)+'px';
+  try{if(panel){panel.style.bottom=(h+28)+'px';panel.style.maxHeight=Math.max(120,innerHeight-(h+28)-12)+'px';}}catch(e){}}catch(e){}}
+ function render(){try{
   if(!bug){bug=document.createElement('div');bug.id='bzBug';
+   /* a small ladybug: red shell, black spots, head with eyes, legs. Its own element, left side, above the Timeline button. */
    bug.style.cssText='position:fixed;left:18px;z-index:2147483000;width:28px;height:28px;pointer-events:auto;opacity:.95;user-select:none;-webkit-user-select:none;touch-action:manipulation;line-height:0';
    bug.innerHTML='<svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true">'
-    +'<g stroke="#1a1a1a" stroke-width="1.1" stroke-linecap="round"><path d="M6 6L2.5 3.5"/><path d="M14 6L17.5 3.5"/><path d="M5 11H1.5"/><path d="M15 11H18.5"/><path d="M6 15L2.5 17.5"/><path d="M14 15L17.5 17.5"/></g>'
+    +'<g stroke="#1a1a1a" stroke-width="1.1" stroke-linecap="round">'
+    +'<path d="M6 6L2.5 3.5"/><path d="M14 6L17.5 3.5"/><path d="M5 11H1.5"/><path d="M15 11H18.5"/><path d="M6 15L2.5 17.5"/><path d="M14 15L17.5 17.5"/>'
+    +'</g>'
     +'<ellipse cx="10" cy="11.6" rx="6.2" ry="6.6" fill="#e23b3b" stroke="#1a1a1a" stroke-width="1"/>'
     +'<path d="M10 5.4V18" stroke="#1a1a1a" stroke-width="1"/>'
     +'<circle cx="7.2" cy="9.2" r="1.15" fill="#1a1a1a"/><circle cx="12.8" cy="9.2" r="1.15" fill="#1a1a1a"/>'
     +'<circle cx="6.8" cy="13.2" r="1.15" fill="#1a1a1a"/><circle cx="13.2" cy="13.2" r="1.15" fill="#1a1a1a"/>'
     +'<circle cx="10" cy="15.6" r="1.05" fill="#1a1a1a"/>'
     +'<circle cx="10" cy="4.2" r="3" fill="#1a1a1a"/>'
-    +'<circle cx="8.7" cy="3.6" r=".62" fill="#fff"/><circle cx="11.3" cy="3.6" r=".62" fill="#fff"/></svg>';
+    +'<circle cx="8.7" cy="3.6" r=".62" fill="#fff"/><circle cx="11.3" cy="3.6" r=".62" fill="#fff"/>'
+    +'</svg>';
    bug.setAttribute('aria-label','Report');
-   bug.addEventListener('click',function(e){try{e.stopPropagation();open=!open;if(!open)maxed=false;try{localStorage.setItem(LSK,JSON.stringify({v:t(document.getElementById('bzBuildBadge')),o:open}));}catch(y){}render();}catch(x){}},true);
-   document.body.appendChild(bug);
+   bug.addEventListener('click',function(e){try{e.stopPropagation();open=!open;try{localStorage.setItem(LSK,JSON.stringify({v:t(document.getElementById('bzBuildBadge')),o:open}));}catch(y){}render();}catch(x){}},true);
+   document.body.appendChild(bug);place();
   }
-  if(!panel){panel=document.createElement('div');panel.id='bzRepPanel';
-   body=document.createElement('div');body.id='bzRepBody';body.style.cssText='overflow:auto;max-height:100%;padding-right:34px';
-   maxb=document.createElement('div');maxb.id='bzRepMax';
-   maxb.style.cssText='position:absolute;right:6px;bottom:6px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;pointer-events:auto;background:rgba(29,36,56,.95);color:#cfe0ff;border-radius:6px;font:13px/1 ui-monospace,monospace;cursor:pointer';
-   maxb.textContent='\u2922';
-   maxb.addEventListener('click',function(e){try{e.stopPropagation();maxed=!maxed;panel.style.cssText=css();render();}catch(x){}},true);
-   panel.appendChild(body);panel.appendChild(maxb);document.body.appendChild(panel);
-  }
-  panel.style.cssText=css();
-  if(maxed){panel.style.display=open?'block':'none';}else{panel.style.display=open?'block':'none';}
-  bug.style.bottom=(barH()+8)+'px';
- }
- function render(){try{
-  build();
   var o=info();
   if(o.now!==last){if(last)add('state changed');last=o.now;}
+  if(!panel){panel=document.createElement('div');panel.id='bzRepPanel';
+   panel.style.cssText='position:fixed;left:8px;right:auto;width:min(268px,calc(100vw - 60px));max-height:232px;z-index:2147482998;background:rgba(6,9,16,.97);border:1px solid #1d2438;border-radius:10px;color:#cfe0ff;font:10.5px/1.4 ui-monospace,monospace;padding:9px 10px;overflow:auto;white-space:pre-wrap;word-break:break-word;display:none;box-shadow:0 6px 24px rgba(0,0,0,.5)';
+   document.body.appendChild(panel);
+  }
   panel.style.display=open?'block':'none';
+  if(!open)wasOpen=false;
   if(open){
-   if(!wasOpen){body.scrollTop=0;wasOpen=true;}
-   var h=o.ver+'|'+o.now+'|'+o.data+'|'+o.report+'|'+ev.join('~');
-   if(h!==lastHtml){lastHtml=h;
-    body.innerHTML='<div style="color:#7CFC9A">REPORT</div>'
-     +'<div style="color:#7CFC9A">'+esc(o.ver)+'</div>'
-     +'<div style="color:#ff5b5b">\nNOW\n'+esc(o.now)+'\n\nMARKED\n'+esc(o.data)+'\n\nSTATE\n'+esc(o.report)+'\n\nEVENTS\n'+esc(ev.join('\n')||'none yet')+'\n\nTap the ladybug to close.</div>';
-   }
-  } else {wasOpen=false;}
+   if(!wasOpen)panel.scrollTop=0;
+   wasOpen=true;
+   var _h=''+o.ver+o.now+o.data+o.report+ev.join('|');
+   if(panel.__h!==_h){panel.__h=_h;
+   panel.innerHTML='<div style="color:#7CFC9A">REPORT</div>'
+    +'<div style="color:#7CFC9A">'+esc(o.ver)+'</div>'
+    +'<div style="color:#ff5b5b">\nNOW\n'+esc(o.now)+'\n\nMARKED\n'+esc(o.data)+'\n\nSTATE\n'+esc(o.report)+'\n\nEVENTS\n'+esc(ev.join('\n')||'none yet')+'\n\nTap the ladybug to close.</div>';}
+   panel.scrollTop=panel.__st||0;panel.__st=panel.scrollTop;
+  }
  }catch(e){}}
- ['pointerdown','click'].forEach(function(n){document.addEventListener(n,function(e){try{var b=e.target&&e.target.closest?e.target.closest('#xbar button'):null;if(b)add('tap '+(b.getAttribute('data-t')||'?'));else{var g=e.target&&e.target.closest?e.target.closest('#bzBug,#bzRepPanel'):null;if(!g){var id=e.target&&(e.target.id||e.target.tagName);if(id&&id!=='HTML'&&id!=='BODY')add('touch '+id);}}}catch(x){}},true);});
- window.addEventListener('resize',function(){try{build();render();}catch(e){}},{passive:true});
- try{var _st=JSON.parse(localStorage.getItem(LSK)||'null');var _bd=t(document.getElementById('bzBuildBadge'));if(_st&&_st.v===_bd&&typeof _st.o==='boolean')open=_st.o;}catch(e){}
- setInterval(render,400);render();setTimeout(function(){build();render();},900);
+ ['pointerdown','click'].forEach(function(n){document.addEventListener(n,function(e){try{var b=e.target&&e.target.closest?e.target.closest('#xbar button'):null;if(b)add('tap '+(b.getAttribute('data-t')||'?'));else{var g=e.target&&e.target.closest?e.target.closest('#bzBug'):null;if(!g){var id=e.target&&(e.target.id||e.target.tagName);if(id&&id!=='HTML'&&id!=='BODY')add('touch '+id);}}}catch(x){}},true);});
+ /* v1035: the ladybug is the only control. Nothing else closes the card - not a tap outside, not a scroll,
+    not a screen change. */
+ window.addEventListener('resize',place,{passive:true});
+ setInterval(render,400);render();setTimeout(place,900);
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 17:16 - b111";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 17:20 - b112";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
