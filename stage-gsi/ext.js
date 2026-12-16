@@ -1303,6 +1303,19 @@ function fb(fn){return Z.fb().then(function(FB){return fn(FB.F,FB.db);});}
 /* v192 STAGING: keep the numbers the head last showed, keyed to this member's uid, so the Profile tab can
    paint them on the first frame instead of waiting for the follow read. Nothing is read back for a
    different member, and the read still overwrites it the moment it lands. */
+/* v199 STAGING, his words: "Pick a tool" read as a dim box with text in it, not a button. A stylesheet
+   rule lost to the app's own disabled styling, so the button is dressed from here instead, inline and
+   important: full width, the teal primary when it is live, a quiet glass panel while it is disabled. */
+(function(){try{function px(){try{var a=document.getElementById('xAx');if(!a)return;var on=!a.disabled;
+ a.style.setProperty('width','100%','important');a.style.setProperty('height','40px','important');
+ a.style.setProperty('line-height','40px','important');a.style.setProperty('padding','0 12px','important');
+ a.style.setProperty('border-radius','12px','important');a.style.setProperty('font-size','14px','important');
+ a.style.setProperty('font-weight','bold','important');
+ if(on){a.style.setProperty('background','#5fd0c4','important');a.style.setProperty('color','#111','important');
+  a.style.setProperty('border','0','important');a.style.setProperty('box-shadow','0 6px 18px rgba(95,208,196,.22)','important');}
+ else{a.style.setProperty('background','rgba(255,255,255,.06)','important');a.style.setProperty('color','#8fa0c8','important');
+  a.style.setProperty('border','1px solid rgba(255,255,255,.14)','important');a.style.setProperty('box-shadow','none','important');}
+}catch(e){}}setInterval(px,400);px();}catch(e){}})();
 function bzCntSave(fi,fo){try{var u=me();if(!u||!u.uid)return;localStorage.setItem('femo-folcnt-v1',JSON.stringify({u:String(u.uid),f:fi,g:fo,t:Date.now()}));}catch(e){}}
 function load(cb){var u=me();if(!u||!Z.fb||busy||inflight){if(cb)cb();return;}/* v752: once loaded, do not re-read the graph for five minutes */if(loaded&&lastLoad&&(Date.now()-lastLoad)<300000){if(cb)cb();return;}busy=true;lastLoad=Date.now();
  fb(function(F,db){var c=F.collection(db,'follows');return Promise.all([F.getDocs(F.query(c,F.where('follower','==',u.uid),F.limit(100))),F.getDocs(F.query(c,F.where('followee','==',u.uid),F.limit(100)))]);}).then(function(r){
