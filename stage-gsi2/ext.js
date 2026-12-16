@@ -690,7 +690,7 @@ function tabGo(t){if(Date.now()-tabT>600)unexpl('tabGo('+t+') with no tab tap, b
   if(!_fo){var _s2=document.getElementById('xTlSP');if(_s2)_s2.style.display='block';else mem.style.display='block';}
   [].forEach.call(bar.children,function(b){b.classList.toggle('on',b.getAttribute('data-t')==='mem');});}
  else if(t==='bl'){closeAll();mem.style.display='block';}
- else{closeAll();try{$('prof').onclick();}catch(x){pp.style.display='flex';}}
+ else{closeAll();try{$('prof').onclick();}catch(x){pp.style.display='flex';}try{if(window.__bzProfHold)window.__bzProfHold();}catch(x){}}
  try{if(window.__bzSyncAlerts)window.__bzSyncAlerts();}catch(xs){}
  try{if(window.__bzHdr)window.__bzHdr();}catch(xh){}
  tick();}
@@ -1064,6 +1064,21 @@ g.innerHTML='<div dir="ltr" style="text-align:center"><svg viewBox="0 0 6235 128
 document.body.appendChild(g);
 var gi=$('xGi'),ge=$('xGe'),gb=$('xGb'),gn=$('xGn');
 var gnm=$('xGnm');try{var _p0=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');if(_p0&&_p0.name)gnm.value=String(_p0.name).slice(0,20);}catch(e){}
+
+/* v1024: the profile page is not shown before it has something true to show. On a load that restores the
+   profile tab it stays closed until the name, the face and the three numbers are real, so the office is
+   the only thing painted first; when the member taps the tab himself he gets the panel with its one
+   waiting line, never a placeholder page. */
+try{window.__bzTapAt=0;document.addEventListener('pointerdown',function(e){try{var b=e.target&&e.target.closest?e.target.closest('#xbar button'):null;if(b&&b.getAttribute('data-t')==='pr')window.__bzTapAt=Date.now();}catch(x){}},true);}catch(e){}
+try{window.__bzProfHold=function(){try{
+ function t(e){return e?String(e.textContent||'').trim():'';}
+ function ready(){try{var nm=document.querySelector('#xHead .nm'),cv=document.querySelector('#xHead canvas');var cp=document.getElementById('xCp'),cr=document.getElementById('xCr'),cf=document.getElementById('xCf');return !!(nm&&t(nm)&&cv&&cv.width>1&&t(cp)&&t(cp)!=='-'&&t(cr)&&t(cr)!=='-'&&t(cf)&&t(cf)!=='-');}catch(e){return false;}}
+ var asked=(Date.now()-(window.__bzTapAt||0))<900;
+ if(ready()){pp.style.display='flex';return true;}
+ if(!asked)pp.style.display='none';
+ var t0=Date.now(),iv=setInterval(function(){try{if(ready()){clearInterval(iv);pp.style.display='flex';}else if(Date.now()-t0>4000){clearInterval(iv);pp.style.display='flex';}}catch(e){clearInterval(iv);}},120);
+ return asked;
+}catch(e){return false;}};}catch(e){}
 window.__bzApplyName=function(n){applyName(n);};
 function applyName(nm){try{var pr=$('prof'),pp=$('pp');pr.click();$('ppName').value=nm;$('ppOk').click();pp.style.display='none';}catch(e){}try{if(window.__bzSetBossName)window.__bzSetBossName(nm);}catch(e){}}
 $('xGk').onclick=function(){/* v769: Back hides the screen and keeps it hidden; it no longer pulls the other gate open. */try{window.__bzGateDismissed=1;window.__bzGateBack=true;window.__bzAvSheet=0;window.__bzForceStep6=0;g.style.display='none';}catch(e){g.style.display='block';}};
