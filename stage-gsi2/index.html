@@ -4801,5 +4801,67 @@ body.bzOut #xSetSave{display:none!important}
  setTimeout(tick,60); setInterval(tick,400);
 }catch(e){}})();
 </script>
+<style id="bzOnbFit190">/* v190: the three onboarding pages (step 2 of 5, step 3 of 5, step 4 of 5) at 414x617.
+   Same rule as page 1: one screen, no page scroll, one golden-ratio unit u = 8px, so every gap is 5 / 8 / 13 / 21.
+   Layout only - no wording, field or button is changed, and every tile keeps a 22px icon and a one-line name.
+   The markers html.bzP2 / bzP3 / bzP4 are set by the guard below only while that page is the one on screen. */
+html.bzOnb #xbar{display:none!important}
+html.bzP2 #gate{padding:14px 16px 6px!important;overflow:hidden!important}
+html.bzP2 #gate #gSp{display:none!important}
+html.bzP2 #gate #gWm{margin:0 0 3px!important}
+html.bzP2 #gate #gWm svg{height:22px!important;width:auto!important}
+html.bzP2 #gate #gSub{margin:0 0 4px!important;font-size:11px!important}
+html.bzP2 #gate #gS2{margin:0!important}
+html.bzP2 #gate #xAs{padding:0!important;margin:0!important}
+html.bzP2 #gate #xAs #xAh{margin:0 0 3px!important}
+html.bzP2 #gate #xAs > div:nth-child(2){margin:0 0 6px!important;font-size:12px!important}
+html.bzP2 #gate #xAs .xbox{margin:0 0 4px!important;padding:5px!important;border-radius:12px!important}
+html.bzP2 #gate #xAs .xbox > .xbt{position:static!important;margin:0 0 2px!important;display:block!important;font-size:9.5px!important}
+html.bzP2 #gate #xAs .row{padding:0!important;margin:0!important;gap:4px!important;grid-auto-rows:50px!important}
+html.bzP2 #gate #xAs .row > button{height:50px!important;margin:0!important;padding:2px!important;gap:1px!important}
+html.bzP2 #gate #xAs .row > button > .xl{height:24px!important;width:24px!important}
+html.bzP2 #gate #xAs .row > button > .xl img,html.bzP2 #gate #xAs .row > button > .xl svg{height:22px!important;width:22px!important}
+html.bzP2 #gate #xAs .row > button > span:not(.xl){font-size:9px!important;line-height:9.5px!important;white-space:nowrap!important}
+html.bzP2 #gate #xAs .row > button > i{display:none!important}
+html.bzP2 #gate #gCons{margin:0 0 4px!important;padding:6px!important}
+html.bzP2 #gate #gCons > b{display:block!important;margin:0!important;font-size:10.5px!important;line-height:11.5px!important}
+html.bzP2 #gate #gCons #gMore{margin:1px 0 0!important;font-size:10.5px!important}
+html.bzP2 #gate #gCons > label{margin:1px 0 0!important;padding:0!important;gap:5px!important}
+html.bzP2 #gate #gCons > label span{font-size:10.5px!important;line-height:11.5px!important}
+html.bzP2 #gate #xAs #xAx{margin:0 0 4px!important;padding:5px 4px!important}
+html.bzP2 #gate #xAs small{margin:3px 0 0!important;padding:0!important;font-size:9.5px!important;line-height:10.5px!important;height:auto!important}
+html.bzP2 #gate #xAs #bzPickHint{margin:0 0 2px!important;font-size:10.5px!important;line-height:11.5px!important}
+html.bzP2 #gate #xAs #bzSkip{margin:0!important;padding:0!important;font-size:10.5px!important;height:auto!important}
+html.bzP3 #gate,html.bzP4 #gate{padding:8px 16px 8px!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+html.bzP3 #gate .wrap,html.bzP4 #gate .wrap{height:100%!important;width:100%!important;display:flex!important;flex-direction:column!important;margin:0!important}
+html.bzP3 #gate .wrap > .lock,html.bzP4 #gate .wrap > .lock{margin:0 0 8px!important;justify-content:center!important}
+html.bzP3 #gate .wrap > .lock svg,html.bzP4 #gate .wrap > .lock svg{height:24px!important;width:auto!important}
+html.bzP3 #gate .wrap > h1,html.bzP4 #gate .wrap > h1{margin:0 0 5px!important;text-align:center!important}
+html.bzP3 #gate .wrap > p.sub,html.bzP4 #gate .wrap > p.sub{margin:0 0 13px!important;text-align:center!important}
+html.bzP3 #gate .card,html.bzP4 #gate .card{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;margin:0 0 13px!important;padding:13px!important;overflow:hidden!important;background:#111725!important;border:1px solid rgba(95,208,196,.22)!important;border-radius:21px!important}
+html.bzP4 #gate .card{justify-content:center!important}
+html.bzP3 #gate #bz5msgw{flex:1 1 auto!important;min-height:0!important;height:auto!important;margin:0 0 13px!important;overflow-y:auto!important;background:#0b0f1a!important;border-radius:13px!important;padding:8px!important;box-sizing:border-box!important}
+html.bzP3 #gate #bz5msg{height:auto!important;overflow:visible!important}
+html.bzP3 #gate #bz5copy{margin:0!important;flex:0 0 auto!important}
+html.bzP3 #gate #bz5next{margin:0!important;flex:0 0 auto!important;height:52px!important}
+html.bzP4 #gate #bz5knext{margin:0 0 8px!important;flex:0 0 auto!important;height:52px!important}
+html.bzP4 #gate #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:center!important}
+</style>
+<script id="bzOnbFitJs190">/* v190: marks which onboarding page is on screen so the rules above only touch that page, and hides the
+   office tab bar while a step is up (it sat on top of the Next button). Idempotent, no other effect. */
+(function(){try{
+ function vis(id){var e=document.getElementById(id);if(!e)return false;var cs=getComputedStyle(e);
+  return cs.display!=='none'&&cs.visibility!=='hidden'&&e.getBoundingClientRect().height>0;}
+ function tick(){try{
+  var d=document.documentElement;
+  var p2=vis('xAs'),p3=vis('bz5msgw'),p4=vis('bz5knext');
+  d.classList.toggle('bzP2',p2);
+  d.classList.toggle('bzP3',!p2&&p3);
+  d.classList.toggle('bzP4',!p2&&!p3&&p4);
+  d.classList.toggle('bzOnb',p2||p3||p4);
+ }catch(e){}}
+ setTimeout(tick,80); setInterval(tick,400);
+}catch(e){}})();
+</script>
 </body>
 </html>
