@@ -408,6 +408,17 @@
       /* v994: the avatar row was hidden, not collapsed - its parent computed display:none and the canvases
          had never been drawn, so the sheet asked for a pick while hiding the picker. Show the row and draw. */
       try {
+        if (!document.getElementById('bzS5css')) {
+          var st5 = document.createElement('style');
+          st5.id = 'bzS5css';
+          st5.textContent = 'body.bzStep5 #xGu{display:block !important;height:auto !important;min-height:96px !important}' +
+            'body.bzStep5 #xGi,body.bzStep5 #xGnm{display:block !important;width:100% !important;height:44px !important;visibility:visible !important;opacity:1 !important}' +
+            'body.bzStep5 #xGb{display:block !important;visibility:visible !important;opacity:1 !important}' +
+            'body.bzStep5 #xGa{display:block !important;height:auto !important}';
+          document.head.appendChild(st5);
+        }
+      } catch (e) {}
+      try {
         var fb = document.getElementById('xFb'), fg = document.getElementById('xFg');
         /* v995: the username block and the button below it were collapsed or hidden for the same reason as
            the avatar row - nothing reveals them. Show them, and make a pick mark the figure instead of
