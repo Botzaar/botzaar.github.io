@@ -6803,7 +6803,10 @@ requestAnimationFrame(tick);
   var hu='';try{hu=String(localStorage.getItem('femo-handle-uid-v1')||'');}catch(e){}
   var dn='';try{dn=String(localStorage.getItem('bz-onboard-done')||'');}catch(e){}
   if(h&&!hu){try{localStorage.setItem('femo-handle-uid-v1',u);localStorage.setItem('bz-onboard-done',u);if(!localStorage.getItem('femo-handle-st-v1'))localStorage.setItem('femo-handle-st-v1','"claimed"');}catch(e){}}
-  else if(h&&hu&&hu!==u){drop8();}
+  else if(h&&hu&&hu!==u){try{if(window.bzLog)window.bzLog('auth','bz-fix8 mismatch: handle='+h+' owner='+hu+' uid='+u);}catch(e){}/* v121: a mismatch on its own is not evidence. Sign-out and the boot window both clear keys, so the
+     phone can look like another account's for a moment. Erase only when the account's own read says it
+     has no handle; otherwise leave the device markers alone and let bzRestore121 settle them. */
+     if(window.__bzAcctNoHandle===1){drop8();}}
  }catch(e){}}
  window.__bzHandleScope=chk8;chk8();var n8=0;var t8=setInterval(function(){n8++;chk8();if(n8>=40)clearInterval(t8);},1000);
 }catch(e){}})();
@@ -7212,4 +7215,45 @@ requestAnimationFrame(tick);
   var s2=g('gS2');
   if(s2&&window.MutationObserver)new MutationObserver(function(){try{if(complete())hideOnb();}catch(e){}}).observe(s2,{attributes:true,childList:true,subtree:true});
  }catch(e){}},1500);
+}catch(e){}})();
+
+/* bzRestore121: the phone's markers are a cache; the member's own record is the truth. A device that holds
+   its own uid and has lost femo-handle-v1 / bz-onboard-done reads users/<uid> with the member's own token
+   and puts the markers back before any sheet logic can run. A refresh then opens the office with no page 3
+   and no signup page, with or without an API key connected. */
+(function(){try{
+ function ls(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+ function wr(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+ function raw(k){var v=ls(k);if(!v)return '';try{return String(JSON.parse(v)||'');}catch(e){return String(v).replace(/^"|"$/g,'');}}
+ var busy=false;
+ function have(u){return raw('femo-handle-v1')&&ls('bz-onboard-done')===u;}
+ function authUser(){
+  try{var A=window.firebase&&window.firebase.auth&&window.firebase.auth();if(A&&A.currentUser)return A.currentUser;}catch(e){}
+  try{var b=window.__bz&&window.__bz.user&&window.__bz.user();if(b&&b.uid&&b.getIdToken)return b;}catch(e){}
+  return null;}
+ function put(d,u){
+  var h='';try{var f=d&&d.fields||{};if(f['femo-handle-v1']&&f['femo-handle-v1'].stringValue)h=String(f['femo-handle-v1'].stringValue);}catch(e){}
+  if(!h)return false;
+  wr('femo-handle-v1',JSON.stringify(h));wr('femo-handle-st-v1','"claimed"');wr('femo-handle-uid-v1',u);wr('bz-onboard-done',u);
+  try{window.__bzOnbFin=true;window.__bzAcctNoHandle=0;window.__bzAcctOnb=0;window.__bzAcctReadOk=1;}catch(e){}
+  try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}
+  try{var s=document.getElementById('bz5');if(s)s.style.display='none';}catch(e){}
+  try{if(window.__bzHome)window.__bzHome();}catch(e){}
+  try{if(window.bzLog)window.bzLog('auth','bzRestore121: markers restored from the member record');}catch(e){}
+  return true;}
+ function run(){
+  if(busy)return;
+  var u=ls('bzu-uid');
+  if(!u){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid){u=String(o.uid);break;}}}}catch(e){}}
+  if(!u)return;
+  if(have(u))return;
+  var au=authUser();if(!au||!au.getIdToken)return;
+  busy=true;
+  au.getIdToken().then(function(t){
+   return fetch('https://firestore.googleapis.com/v1/projects/agent-hq-a5d21/databases/(default)/documents/users/'+u,{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.ok?r.json():null;});
+  }).then(function(d){busy=false;put(d,u);}).catch(function(){busy=false;});
+ }
+ run();
+ var n=0,iv=setInterval(function(){n++;try{run();}catch(e){}if(n>=40)clearInterval(iv);},500);
+ try{var A=window.firebase&&window.firebase.auth&&window.firebase.auth();if(A&&A.onAuthStateChanged)A.onAuthStateChanged(function(u){if(u)setTimeout(run,60);});}catch(e){}
 }catch(e){}})();
