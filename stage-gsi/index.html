@@ -4185,7 +4185,16 @@ window.__bzOpenApp=function(){
     d.innerHTML='<svg viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR"><use href="#bzLG"></use></svg>';
     return d;
   }
-  function lbl(t){var l=document.createElement('div');l.className='bzGLbl104';l.textContent=t;return l;}
+  function lbl(t){
+    var l=document.createElement('div');l.className='bzGLbl104';l.textContent=t;
+    /* the gate's own stylesheet hides divs inside the field wrapper; an inline important is the only thing
+       that survives it, so the label is set here and not left to the stylesheet. */
+    l.style.setProperty('display','block','important');
+    l.style.setProperty('height','auto','important');
+    l.style.setProperty('visibility','visible','important');
+    l.style.setProperty('opacity','1','important');
+    return l;
+  }
   function isLbl(n){return !!(n&&n.className&&String(n.className).indexOf('bzGLbl104')>=0);}
   function decorate(){
     var g=el('xGate');
@@ -4350,6 +4359,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 19:08 - v105";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 19:10 - v106";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
