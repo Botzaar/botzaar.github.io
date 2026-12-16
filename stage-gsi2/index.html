@@ -798,6 +798,20 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
     var dn=null;try{dn=localStorage.getItem('bz-onboard-done')||null;}catch(e){}
     return dn===me?me:null;
   }
+  /* v146: a member who is mid-onboarding never paints the office, so the overlay that waits for the office
+     stayed on top of the five steps forever - measured on staging: overlay flex, office none, step 2 behind it.
+     The overlay now hands over as soon as any flow surface is on screen: the five-page sheet, or the app's own
+     step panel. */
+  function flowUp(){
+    try{
+      if(document.body&&document.body.classList.contains('bz5on'))return true;
+      var s=document.getElementById('bz5');
+      if(s&&getComputedStyle(s).display!=='none')return true;
+      var g=document.getElementById('gS2');
+      if(g&&getComputedStyle(g).display!=='none')return true;
+    }catch(e){}
+    return false;
+  }
   function hold(){
     if(HARD){var hd=document.getElementById('bzBoot112');if(hd&&hd.parentNode)hd.parentNode.removeChild(hd);return;}
     try{
@@ -822,6 +836,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
         if(!DECIDED){DECIDED=true;}
         if(d&&getComputedStyle(d).display==='flex')clear();
       }
+      if(flowUp())clear();
     }catch(e){}
   }
   /* v130: a signed-out device must resolve to the sign-in card and nothing else. Sign-out clears the member's
@@ -4722,7 +4737,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 21:42 - b183";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 21:46 - b184";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */

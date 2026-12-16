@@ -798,6 +798,20 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
     var dn=null;try{dn=localStorage.getItem('bz-onboard-done')||null;}catch(e){}
     return dn===me?me:null;
   }
+  /* v146: a member who is mid-onboarding never paints the office, so the overlay that waits for the office
+     stayed on top of the five steps forever - measured on staging: overlay flex, office none, step 2 behind it.
+     The overlay now hands over as soon as any flow surface is on screen: the five-page sheet, or the app's own
+     step panel. */
+  function flowUp(){
+    try{
+      if(document.body&&document.body.classList.contains('bz5on'))return true;
+      var s=document.getElementById('bz5');
+      if(s&&getComputedStyle(s).display!=='none')return true;
+      var g=document.getElementById('gS2');
+      if(g&&getComputedStyle(g).display!=='none')return true;
+    }catch(e){}
+    return false;
+  }
   function hold(){
     if(HARD){var hd=document.getElementById('bzBoot112');if(hd&&hd.parentNode)hd.parentNode.removeChild(hd);return;}
     try{
@@ -822,6 +836,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
         if(!DECIDED){DECIDED=true;}
         if(d&&getComputedStyle(d).display==='flex')clear();
       }
+      if(flowUp())clear();
     }catch(e){}
   }
   /* v130: a signed-out device must resolve to the sign-in card and nothing else. Sign-out clears the member's
@@ -4646,6 +4661,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 21:42 - v145";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 21:46 - v146";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
