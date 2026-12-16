@@ -7290,3 +7290,38 @@ requestAnimationFrame(tick);
  }
  watch();setInterval(shut,120);
 }catch(e){}})();
+
+/* bzGate129: the app turns the gate back on over a live office on refresh - sometimes for two seconds,
+   sometimes and it stays. Hiding it afterwards is a race, so the assignment itself is refused: while the
+   device holds its own claimed member and the office is on screen, a request to show the gate is dropped
+   and the caller is recorded once so the branch can be named. */
+(function(){try{
+ function raw(k){var v=null;try{v=localStorage.getItem(k);}catch(e){}if(!v)return '';try{return String(JSON.parse(v)||'');}catch(e){return String(v).replace(/^"|"$/g,'');}}
+ function fin(){var me=null;try{me=localStorage.getItem('bzu-uid')||null;}catch(e){}if(!me)return false;
+  if(raw('femo-handle-v1')&&raw('femo-handle-st-v1')==='claimed'&&raw('femo-handle-uid-v1')===me)return true;
+  try{return localStorage.getItem('bz-onboard-done')===me;}catch(e){return false;}}
+ function office(){var d=document.getElementById('dash');return !!d&&getComputedStyle(d).display==='flex';}
+ function block(){return fin()&&office();}
+ function note(what){
+  try{window.__bzGateWho=window.__bzGateWho||[];if(window.__bzGateWho.length<8)window.__bzGateWho.push(what+' @'+Math.round(performance.now())+' '+String((new Error()).stack||'').split('\n').slice(2,4).join(' <- ').slice(0,200));}catch(e){}
+ }
+ var st=null;
+ function hook(){
+  var g=document.getElementById('gate');
+  if(!g||g.__bzH129){if(!g)setTimeout(hook,80);return;}
+  g.__bzH129=1;
+  try{
+   var s=g.style;
+   var set=Element.prototype.setProperty, rm=CSSStyleDeclaration.prototype.removeProperty;
+   s.setProperty=function(k,v,p){
+     if(String(k)==='display'&&String(v).indexOf('flex')>=0&&block()){note('setProperty display='+v);return;}
+     return CSSStyleDeclaration.prototype.setProperty.call(this,k,v,p);
+   };
+  }catch(e){}
+  try{
+   var d=Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype,'display');
+   if(d&&d.set){Object.defineProperty(g.style,'display',{configurable:true,get:function(){return d.get.call(this);},set:function(v){if(String(v).indexOf('flex')>=0&&block()){note('style.display='+v);return;}d.set.call(this,v);}});}
+  }catch(e){}
+ }
+ hook();setInterval(function(){if(block()){var g=document.getElementById('gate');if(g&&getComputedStyle(g).display!=='none'){note('late shut');g.style.setProperty('display','none','important');}}},150);
+}catch(e){}})();
