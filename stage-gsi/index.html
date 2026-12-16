@@ -4617,9 +4617,24 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
    wasOpen=true;
    var _h=''+o.ver+o.now+o.data+o.report+ev.join('|');
    if(panel.__h!==_h){panel.__h=_h;
-   panel.innerHTML='<div style="color:#7CFC9A">REPORT</div>'
-    +'<div style="color:#7CFC9A">'+esc(o.ver)+'</div>'
-    +'<div style="color:#ff5b5b">\nNOW\n'+esc(o.now)+'\n\nMARKED\n'+esc(o.data)+'\n\nFIRST PAINT\n'+esc(firstPaint.join('\n'))+esc('\n\nSTATE\n'+o.report)+'\n\nEVENTS\n'+esc(ev.join('\n')||'none yet')+'\n\nTap the ladybug to close.</div>';}
+   /* v139: colour by meaning. Green is normal, red is anything wrong - a gate or a step sheet over a live
+      office, a missing member uid, a first paint that never reached the office, or an error line. Empty by
+      design stays green: an empty Needs-you list, an empty event log, "none" on a panel that is meant to be
+      off. The words do not change, only the colour. */
+   var OKC='#7CFC9A', BADC='#ff5b5b';
+   var nowBad=!/gate none/.test(o.now)||!(/office flex/.test(o.now));
+   var markedBad=/uid\s*-\s*$/.test(o.data.replace(/\s+$/,''))||/uid -/.test(o.data);
+   var fpLast=(firstPaint[firstPaint.length-1]||'');
+   var fpBad=!/office/.test(fpLast);
+   var evBad=/(error|fail|could not|cannot|refused|missing)/i.test(ev.join(' '));
+   panel.innerHTML='<div style="color:'+OKC+'">REPORT</div>'
+    +'<div style="color:'+OKC+'">'+esc(o.ver)+'</div>'
+    +'<div style="color:'+(nowBad?BADC:OKC)+'">\nNOW\n'+esc(o.now)+'</div>'
+    +'<div style="color:'+(markedBad?BADC:OKC)+'">\nMARKED\n'+esc(o.data)+'</div>'
+    +'<div style="color:'+(fpBad?BADC:OKC)+'">\nFIRST PAINT\n'+esc(firstPaint.join('\n'))+'</div>'
+    +'<div style="color:'+OKC+'">\nSTATE\n'+esc(o.report)+'</div>'
+    +'<div style="color:'+(evBad?BADC:OKC)+'">\nEVENTS\n'+esc(ev.join('\n')||'none yet')+'</div>'
+    +'<div style="color:'+OKC+'">\nTap the ladybug to close.</div>';}
    panel.scrollTop=panel.__st||0;panel.__st=panel.scrollTop;
   }
  }catch(e){}}
@@ -4631,6 +4646,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 21:31 - v138";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 21:32 - v139";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
