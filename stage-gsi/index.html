@@ -66,9 +66,9 @@ html.bzBoot #bzBootScr{display:block}
   /* the whole HQ built, not the first paint of it: the office's own loading line is gone and the
      three counters carry real numbers instead of the dashes it shows while it reads */
   function readyOffice(){try{
-    var up=document.getElementById('dUpd');if(!up)return false;var u=(up.textContent||'').trim();
-    if(!u||/loading/i.test(u))return false;
-    var ids=['cRun','cDone','cWait'];for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(!e)return false;if(!/^\s*\d+\s*$/.test(e.textContent||''))return false;}
+    /* ready means the account is known, the office is painted and his name is in it. The counters are
+       live data that arrives later and fills in when it arrives; a screen must never wait on something
+       that can fail independently and leave him with nothing. */
     return readyName();
   }catch(e){return false;}}
   function readDone(){try{return window.__bzApiState==='ok'||window.__bzApiState==='err';}catch(e){return false;}}
