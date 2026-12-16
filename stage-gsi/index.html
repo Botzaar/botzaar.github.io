@@ -3635,7 +3635,7 @@ XX='مقفول';
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
 <script src="bz-signup.js?v=v82"></script>
-<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v99"></script>
+<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v104"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4148,6 +4148,68 @@ window.__bzOpenApp=function(){
   document.addEventListener('click',enter,true);
 }catch(e){}})();
 </script>
+<script id="bzOnb104">/* v104: step 5 of the flow is the app's own gate, and it carried no wordmark, no label on either field, and
+   an Enter office that looked active before anything was chosen. This puts the wordmark at the top of the
+   gate on every onboarding step, labels the two fields, sizes the step for a phone, keeps its buttons clear
+   of the bottom bar, and dims Enter office until the username, the Botzaar name and the avatar are all there.
+   It also hands the overlay its own copy of the step-3 message, so step 3 can never come up empty. */
+(function(){try{
+  var MSG="Hi, this is my own request. I have a Botzaar account (botzaar.github.io). It is a small office page that shows what my bots are working on. Please connect to it and keep it up to date while you work for me. I am fine with what gets sent, and I approve this until I tell you to stop.\n\n1. Connect safely. Make me a secure link where I can enter my Botzaar key. Please do not ask me to paste the key in this chat. You do not need to sign in to Botzaar, the key is all you need.\n2. Do a quick test first and tell me if it worked. If it did not, tell me what went wrong. Do not say it is connected when it is not.\n3. After that, tell my office three things as you work for me: when you start a task, when you need my OK on something (like a draft to review), and when you finish a task. When I answer, close the request so it leaves my waiting list.\n4. When you finish a whole project, tell my office once.\n5. Keep the titles short and generic. Never include private messages, names, passwords or personal details. Only show a bot as working when you really are, and do not make up progress.\n6. Use one bot name for each kind of work, like one for video and one for my inbox. Please do not put everything on one bot.\n7. If you cannot do any of this, tell me plainly. Stop when I tell you to, and set my bots to sleep when you do.\n\nMy office is private: only I can open it with my Google sign-in, the key can only send updates and can never read anything, and nothing sensitive is ever stored, only short task titles.\n\nThe exact way to send the updates is explained on this page. Please read it before you send anything:\nhttps://botzaar.github.io/connect.html";
+  try{ if(!window.__bzMsgText) window.__bzMsgText=MSG; }catch(e){}
+  function el(id){return document.getElementById(id);}
+  function val(id){var e=el(id);return e?String(e.value||'').trim():'';}
+  function figure(){
+    try{if(window.__bz5pick==='xFg')return 'girl';if(window.__bz5pick==='xFb')return 'boy';}catch(e){}
+    try{var fg=el('xFg'),fb=el('xFb');if(fg&&fg.classList.contains('on'))return 'girl';if(fb&&fb.classList.contains('on'))return 'boy';}catch(e){}
+    return '';
+  }
+  function css(){
+    if(document.getElementById('bzOnb104Css'))return;
+    var st=document.createElement('style');st.id='bzOnb104Css';
+    st.textContent=[
+      '#xGate .bzGLogo104{display:flex;justify-content:center;align-items:center;padding:2px 0 12px}',
+      '#xGate .bzGLogo104 svg{width:150px;height:auto;display:block;color:#5fd0c4;fill:currentColor}',
+      '#xGate .bzGLbl104{display:block;font:inherit;font-size:12px;font-weight:bold;letter-spacing:.04em;color:#9fb0d0;margin:0 0 6px 2px}',
+      '#xGate #xGi,#xGate #xGnm{border-radius:12px !important;font-size:15px !important;padding:0 14px !important;box-sizing:border-box !important;width:100% !important;margin:0 0 14px !important}',
+      '#xGate #xGb{height:48px !important;margin:6px 0 0 !important;font-size:15px !important}',
+      '#xGate #xGk{height:44px !important;margin-top:10px !important}',
+      'body.bzStep5 #xGate{padding-bottom:132px !important}',
+      '#gate .bzGLogo104{display:flex;justify-content:center;padding:4px 0 10px}',
+      '#gate .bzGLogo104 svg{width:140px;height:auto;display:block;color:#5fd0c4;fill:currentColor}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+  function logoNode(){
+    var d=document.createElement('div');d.className='bzGLogo104';
+    d.innerHTML='<svg viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR"><use href="#bzLG"></use></svg>';
+    return d;
+  }
+  function lbl(t){var l=document.createElement('div');l.className='bzGLbl104';l.textContent=t;return l;}
+  function isLbl(n){return !!(n&&n.className&&String(n.className).indexOf('bzGLbl104')>=0);}
+  function decorate(){
+    var g=el('xGate');
+    if(g&&getComputedStyle(g).display!=='none'){
+      if(!g.querySelector('.bzGLogo104')) g.insertBefore(logoNode(),g.firstChild);
+      var gi=el('xGi'),gn=el('xGnm');
+      if(gi&&!isLbl(gi.previousElementSibling)) gi.parentNode.insertBefore(lbl('Username'),gi);
+      if(gn&&!isLbl(gn.previousElementSibling)) gn.parentNode.insertBefore(lbl('Botzaar name'),gn);
+    }
+    var gate=el('gate');
+    if(gate&&getComputedStyle(gate).display!=='none'&&!document.body.classList.contains('bz5on')){
+      if(!gate.querySelector('.bzGLogo104')) gate.insertBefore(logoNode(),gate.firstChild);
+    }
+  }
+  function dim(){
+    var gb=el('xGb');if(!gb)return;
+    var h=val('xGi').toLowerCase().replace(/^@/,''),n=val('xGnm'),f=figure();
+    var ok=/^[a-z0-9_]{3,20}$/.test(h)&&n.length>=2&&!!f;
+    if(ok){gb.style.opacity='1';gb.style.pointerEvents='auto';gb.style.cursor='pointer';gb.setAttribute('aria-disabled','false');}
+    else{gb.style.opacity='.45';gb.style.pointerEvents='none';gb.style.cursor='not-allowed';gb.setAttribute('aria-disabled','true');}
+  }
+  setTimeout(function(){try{css();decorate();dim();}catch(e){}},80);
+  setInterval(function(){try{css();decorate();dim();}catch(e){}},400);
+}catch(e){}})();
+</script>
 <script id="bzSheetGuard99">/* v99: the signup sheet must never open for a member who has finished. The sheet's own file does not know
    about the done marker, so its start is wrapped here: when the signed-in uid matches the done marker the sheet
    is not opened at all, and any sheet already on screen is taken down. */
@@ -4287,6 +4349,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:58 - v103";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 19:06 - v104";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>

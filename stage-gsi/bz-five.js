@@ -194,6 +194,8 @@
   }
 
   /* ---------- page 3: the connection message ---------- */
+  /* v104: the overlay's own copy of the app's step-3 message. */
+  var DEFAULT_MSG = "Hi, this is my own request. I have a Botzaar account (botzaar.github.io). It is a small office page that shows what my bots are working on. Please connect to it and keep it up to date while you work for me. I am fine with what gets sent, and I approve this until I tell you to stop.\n\n1. Connect safely. Make me a secure link where I can enter my Botzaar key. Please do not ask me to paste the key in this chat. You do not need to sign in to Botzaar, the key is all you need.\n2. Do a quick test first and tell me if it worked. If it did not, tell me what went wrong. Do not say it is connected when it is not.\n3. After that, tell my office three things as you work for me: when you start a task, when you need my OK on something (like a draft to review), and when you finish a task. When I answer, close the request so it leaves my waiting list.\n4. When you finish a whole project, tell my office once.\n5. Keep the titles short and generic. Never include private messages, names, passwords or personal details. Only show a bot as working when you really are, and do not make up progress.\n6. Use one bot name for each kind of work, like one for video and one for my inbox. Please do not put everything on one bot.\n7. If you cannot do any of this, tell me plainly. Stop when I tell you to, and set my bots to sleep when you do.\n\nMy office is private: only I can open it with my Google sign-in, the key can only send updates and can never read anything, and nothing sensitive is ever stored, only short task titles.\n\nThe exact way to send the updates is explained on this page. Please read it before you send anything:\nhttps://botzaar.github.io/connect.html";
   function page3() {
     clearStep5();
     PAGE = 3;
@@ -202,6 +204,10 @@
     var src = $('bzMsg');
     if (src) msg = (src.innerText || '').trim();
     if (!msg) { try { msg = String(window.__bzMsgText || '').trim(); } catch (e) {} } /* v972: the message is a fixed string; a failed read must not empty it */
+    /* v104: this overlay carried the message only when the app's own step-3 sheet had rendered it, so a load
+       where that sheet never renders showed the heading over an empty middle with no way past. The overlay now
+       carries the message itself, character for character the app's own text. */
+    if (!msg) msg = DEFAULT_MSG;
     MSG = msg;
     show(
       logo() +
@@ -219,10 +225,15 @@
     if (cp) cp.onclick = function () {
       copy(MSG || (($('bz5msg') || {}).innerText || ''));
       cp.textContent = 'Copied';
+      try { var _nx = $('bz5next'); if (_nx) { _nx.disabled = false; _nx.style.opacity = '1'; _nx.style.pointerEvents = 'auto'; } } catch (e) {}
       setTimeout(function () { cp.textContent = 'Copy message for my Instinct'; }, 2000);
     };
     var nx = $('bz5next');
-    if (nx) nx.onclick = function () { page4(); };
+    if (nx) {
+      /* v104: Next on this step opens only once the message has been copied - the app's own rule. */
+      nx.disabled = true; nx.style.opacity = '.45'; nx.style.pointerEvents = 'none';
+      nx.onclick = function () { if (nx.disabled) return; page4(); };
+    }
     var bk = $('bz5back');
     if (bk) bk.onclick = function () { page2(); };
   }
