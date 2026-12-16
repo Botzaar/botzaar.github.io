@@ -93,7 +93,7 @@ html.bzBoot #bzBootScr{display:block}
       else if(!authAnswered()){msg(L.read);}
       else if(signedIn()){msg(readDone()?L.build:L.read);}
       var all=0;try{all=now-START;}catch(e){}
-      if(all>25000&&!signedOut()){msg(L.slow);failsafe();log('failsafe: '+tmline()+' signedIn='+signedIn()+' dash='+vis('dash')+' name='+readyName()+' office='+readyOffice());}
+      if(all>25000&&!signedOut()){msg(L.slow);failsafe();log('failsafe: '+tmline()+' signedIn='+signedIn()+' dash='+vis('dash')+' name='+readyName()+' office='+readyOffice()+' seen='+(window.__bzLvSeen?1:0)+' liveErr='+((window.__bzLiveErr&&(window.__bzLiveErr.code||window.__bzLiveErr.msg))||'none')+' tok='+(window.__bzTok?1:0)+' loads='+(function(){try{return performance.getEntriesByType('navigation').length;}catch(e){return -1;}})());}
       if(age>20000&&!signedOut()){msg(L.slow);failsafe();}
       if(!tapx){
         if(authAnswered()&&signedOut()&&!signedIn()){unlock('signed out');return;}
