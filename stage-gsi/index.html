@@ -3755,7 +3755,7 @@ window.__bzOpenApp=function(){
 <script>/* v986 STAGING: the corner badge is a build stamp, written here at push time. It used to be composed
    at runtime from document.lastModified and the v parameter in the URL, so an old link showed an old
    version number while serving current code. The v parameter is cache busting only. */
-(function(){var T="STAGING - built 16 Dec 05:17 - v35";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 05:19 - v36";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 <script>/* v987 STAGING: while the profile panel is open the office stays hidden. Tapping the profile tab showed
    split-second fragments of the HQ through the profile, because whatever repaints the office was still
    running. The profile is the winner for as long as it is open; the office comes back when it closes. */
@@ -3763,6 +3763,10 @@ window.__bzOpenApp=function(){
  var pp=document.getElementById("pp");if(!pp)return;
  var open=false;try{open=getComputedStyle(pp).visibility!=="hidden"&&pp.getBoundingClientRect().height>40;}catch(e){}
  var d=document.getElementById("dash");if(!d)return;
+ window.__bzProfLog=window.__bzProfLog||[];
+ var _rec={t:Date.now(),disp:getComputedStyle(pp).display,vis:getComputedStyle(pp).visibility,h:pp.offsetHeight,w:pp.offsetWidth,open:open,dash:(getComputedStyle(d).display)};
+ var _l=window.__bzProfLog;var _last=_l[_l.length-1];
+ if(!_last||_last.open!==_rec.open||_last.h!==_rec.h||_last.dash!==_rec.dash){_l.push(_rec);if(_l.length>200)_l.shift();}
  if(open){if(d.getAttribute("data-bzpphid")!=="1"){d.setAttribute("data-bzpphid","1");d.style.setProperty("display","none","important");}}
  else if(d.getAttribute("data-bzpphid")==="1"){d.removeAttribute("data-bzpphid");d.style.removeProperty("display");}
 }catch(e){}},100);})();</script>
