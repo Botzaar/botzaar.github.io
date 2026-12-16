@@ -1129,6 +1129,7 @@ const cut = 185, k = hPx / srcH, hs = 1.4;
 ctx.drawImage(atlas, cell[0], cell[1] + cut, CELLW, srcH - cut, -wPx / 2, -hPx + cut * k, wPx, (srcH - cut) * k);
 ctx.drawImage(atlas, cell[0], cell[1], CELLW, cut, -wPx / 2 * hs, -hPx + cut * k - cut * k * hs + 1, wPx * hs, cut * k * hs);
 } else ctx.drawImage(atlas, cell[0], cell[1], CELLW, srcH, -wPx / 2, -hPx, wPx, hPx);
+try{if(window.BZSeasonal&&window.BZSeasonal.hatOverlay)window.BZSeasonal.hatOverlay(ctx,id,wPx,hPx,o);}catch(e){}
 ctx.restore();
 }
 const CELLS = {bossg:[840,1680],femo:[0,0],max:[280,0],ruby:[560,0],mia:[840,0],leo:[1120,0],theo:[0,420],owen:[280,420],finn:[560,420],lily:[840,420],nora:[1120,420],hazel:[0,840],ivy:[280,840],oscar:[560,840],jack:[840,840],emma:[1120,840],sam:[0,1260],ben:[280,1260],zoe:[560,1260],sofia:[840,1260],human1:[1120,1260],human2:[0,1680],sleep1:[280,1680],sleep2:[560,1680],sleepboss:[0,2100],sleepbossg:[280,2100]};
@@ -1368,8 +1369,19 @@ walls.forEach(function(s){s.sc=(wAnim&&wAnim.add[s.k+s.c+','+s.r])?wp:undefined;
 if(wAnim)wAnim.rem.forEach(function(o){var c2={k:o.k,c:o.c,r:o.r,low:o.low,col:o.col,sc:1-wp};if(vis(c2.c,c2.r,2))list.push({key:c2.c+c2.r+0.1,w:c2});});
 if(playing)sim.forEach(function(a){var k=a.x+a.y+0.1;if(a.st==='sleepbed'&&a.bed){var bf=fpOf(BY[a.bed.o.id],a.bed.o.rot);k=a.bed.o.c+bf[0]-1+a.bed.o.r+bf[1]-1+0.55;}list.push({key:k,s:a});});
 objs.forEach(function(o){if(playing&&o.id.indexOf('a_')===0)return;if(drag&&drag.on&&drag.o===o)return;var it=BY[o.id],f=fpOf(it,o.rot);if(vis(o.c,o.r,f[0]+f[1]))list.push({key:o.c+f[0]-1+o.r+f[1]-1+0.5,o:o});});
+try{if(window.BZSeasonal){ctx=g;ox=PX;oy=PY;ts=TS;
+var _SP=function(a,b){return P(a,b);},_ts=TS,_B=window.BZSeasonal;
+var _L={bigTree:[8,4],smallTrees:[[3,2],[12,3],[5,8],[13,8]],bossSpot:[7,6]};
+var _st=null;try{_st=_B.status();}catch(e){}
+window.__bzSanta=!!(_st&&_st.santaIn);
+_L.smallTrees.forEach(function(t){list.push({key:t[0]+t[1]+0.5,bz:function(){_B.drawTree(g,_SP,_ts,t[0],t[1],false);}});});
+if(_L.bigTree)list.push({key:_L.bigTree[0]+_L.bigTree[1]+0.5,bz:function(){_B.drawTree(g,_SP,_ts,_L.bigTree[0],_L.bigTree[1],true);}});
+if(window.__bzSanta&&_L.bossSpot)list.push({key:_L.bossSpot[0]+_L.bossSpot[1],bz:function(){_B.drawSanta(g,_SP,_ts,_L.bossSpot[0],_L.bossSpot[1]);}});
+try{(_B.guests?_B.guests():[]).forEach(function(gg){list.push({key:gg.gx+gg.gy,bz:function(){_B.drawGuests(g,_SP,_ts,{only:gg.id});}});});}catch(e){}
+}}catch(e){}
 list.sort(function(a,b){return a.key-b.key;});
-list.forEach(function(e){if(e.s)drawSim(g,e.s);else if(e.w)drawWall(g,e.w);else drawObjAt(g,BY[e.o.id],e.o.c,e.o.r,e.o.rot,1,TS,PX,PY,colOf(e.o));ctx=g;});
+list.forEach(function(e){if(e.s){if(!(window.__bzSanta&&String(e.s.spr)==='femo'))drawSim(g,e.s);}else if(e.w)drawWall(g,e.w);else if(e.bz){try{e.bz();}catch(_e){}ctx=g;}else drawObjAt(g,BY[e.o.id],e.o.c,e.o.r,e.o.rot,1,TS,PX,PY,colOf(e.o));ctx=g;});
+try{if(window.BZSeasonal&&window.BZSeasonal.drawSnow){ctx=g;ox=PX;oy=PY;ts=TS;window.BZSeasonal.drawSnow(g,PX-W*TS,PY-TS*2.5,2*W*TS,W*TS+TS*4);}}catch(e){}
 ctx=g;
 var gl={};
 rooms.forEach(function(rm){gl[grpOf[rm.sr*SLOTS+rm.sc]]=gl[grpOf[rm.sr*SLOTS+rm.sc]]||{rs:[],best:0,has:false};gl[grpOf[rm.sr*SLOTS+rm.sc]].rs.push(rm);});
@@ -3234,7 +3246,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=b66"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=b67"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3640,8 +3652,12 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=b66"></script>
-<script src="bz-gsi.js?v=b66"></script><script src="bz-five.js?v=b66"></script>
+<script src="bz-signup.js?v=b67"></script>
+<script src="bz-gsi.js?v=b67"></script><script src="bz-five.js?v=b67"></script>
+<script src="bz-seasonal.js?v=b67"></script>
+<script>/* seasonal layer: additive and self-contained; the first and only init call carries the key,
+   because init caches its promise and a later call with the key is ignored. */
+(function(){try{if(window.BZSeasonal)window.BZSeasonal.init({firebaseKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA"});}catch(e){}})();</script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3780,6 +3796,6 @@ window.__bzOpenApp=function(){
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 12:54 - b66";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 13:20 - b67";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>

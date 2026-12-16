@@ -1,0 +1,125 @@
+{
+ "canvas": {
+  "w": 200,
+  "h": 200,
+  "cx": 100,
+  "brimTop": 160,
+  "hw": 60
+ },
+ "sprite": {
+  "w": 280,
+  "h": 420
+ },
+ "anchors": {
+  "bossg": {
+   "cx": 148,
+   "brimTop": 59,
+   "hw": 60
+  },
+  "femo": {
+   "cx": 148,
+   "brimTop": 59,
+   "hw": 60
+  },
+  "max": {
+   "cx": 140,
+   "brimTop": 64,
+   "hw": 48
+  },
+  "ruby": {
+   "cx": 135,
+   "brimTop": 61,
+   "hw": 50
+  },
+  "mia": {
+   "cx": 139,
+   "brimTop": 61,
+   "hw": 55
+  },
+  "leo": {
+   "cx": 140,
+   "brimTop": 60,
+   "hw": 64
+  },
+  "theo": {
+   "cx": 139,
+   "brimTop": 84,
+   "hw": 53
+  },
+  "owen": {
+   "cx": 138,
+   "brimTop": 64,
+   "hw": 54
+  },
+  "finn": {
+   "cx": 139,
+   "brimTop": 58,
+   "hw": 59
+  },
+  "lily": {
+   "cx": 140,
+   "brimTop": 47,
+   "hw": 35
+  },
+  "nora": {
+   "cx": 135,
+   "brimTop": 62,
+   "hw": 51
+  },
+  "hazel": {
+   "cx": 134,
+   "brimTop": 59,
+   "hw": 62
+  },
+  "ivy": {
+   "cx": 138,
+   "brimTop": 62,
+   "hw": 61
+  },
+  "oscar": {
+   "cx": 139,
+   "brimTop": 76,
+   "hw": 52
+  },
+  "jack": {
+   "cx": 139,
+   "brimTop": 66,
+   "hw": 60
+  },
+  "emma": {
+   "cx": 140,
+   "brimTop": 68,
+   "hw": 61
+  },
+  "sam": {
+   "cx": 136,
+   "brimTop": 63,
+   "hw": 54
+  },
+  "ben": {
+   "cx": 139,
+   "brimTop": 75,
+   "hw": 51
+  },
+  "zoe": {
+   "cx": 139,
+   "brimTop": 51,
+   "hw": 57
+  },
+  "sofia": {
+   "cx": 139,
+   "brimTop": 61,
+   "hw": 62
+  },
+  "human1": {
+   "cx": 139,
+   "brimTop": 61,
+   "hw": 59
+  },
+  "human2": {
+   "cx": 148,
+   "brimTop": 67,
+   "hw": 49
+  }
+ }
+}
