@@ -1631,6 +1631,8 @@ function gate5(){try{var gb=G('xGb');if(!gb)return;
         try{if(window.__bzApplyName)window.__bzApplyName(n);}catch(e){}
         try{localStorage.setItem('bz-onboard-done',uid);}catch(e){}
         try{document.body.classList.remove('bzStep5');}catch(e){}
+        try{var _xs=document.getElementById('bzXgCss');if(_xs&&_xs.parentNode)_xs.parentNode.removeChild(_xs);}catch(e){}
+        try{window.__bzOnbStep=7;}catch(e){}
         try{g2.style.display='none';}catch(e){}
         try{window.__bzGateDismissed=1;}catch(e){}
         /* v997: closing the gate is not painting the office. The app's own completion path
