@@ -3663,11 +3663,16 @@ window.__bzOpenApp=function(){
   var THRESH=250;
   var CEIL=5000;
   var FACE=1200;
-  var SYNC=3000;
+  var CNT=1500;        /* the follower and following numbers are "-" until they land */
   var st=null;
   function pp(){return document.getElementById('pp');}
   function shown(e){try{var c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden';}catch(x){return false;}}
   function nick(){try{var e=document.getElementById('ppNick');return e?String(e.textContent||'').trim():'';}catch(x){return '';}}
+  /* the head prints "-" for followers and following until the counters land: a profile showing
+     dashes is the half drawn one he means, so it is part of what "finished" means here */
+  function counters(){try{var a=document.getElementById('xCr'),b=document.getElementById('xCf');
+    var t=function(e){return e?String(e.textContent||'').trim():'';};
+    return !!t(a)&&t(a)!=='-'&&!!t(b)&&t(b)!=='-';}catch(x){return false;}}
   function faceDrawn(){try{var c=document.getElementById('ppFace');if(!c)return false;var g=c.getContext('2d');var d=g.getImageData(0,0,c.width,c.height).data;for(var i=3;i<d.length;i+=4){if(d[i]!==0)return true;}return false;}catch(x){return false;}}
   function css(){try{if(document.getElementById('bzProfHoldCSS'))return;var s=document.createElement('style');s.id='bzProfHoldCSS';
     s.textContent='html.bzProfWait #pp{visibility:hidden!important}'+
@@ -3694,7 +3699,7 @@ window.__bzOpenApp=function(){
     st.live=0;try{clearInterval(st.iv);clearTimeout(st.t);}catch(x){}
     try{h.classList.remove('bzProfWait');h.classList.remove('bzProfLoad');}catch(x){}
     try{if(old!==null&&old!==undefined){var m=document.querySelector('#bzBootScr .ms');if(m)m.textContent=old;}}catch(x){}
-    try{if(window.bzLog)window.bzLog('boot','profile open: '+why+' after '+d+'ms, screen '+(raised?'shown':'not shown'));}catch(x){}
+    try{if(window.bzLog)window.bzLog('boot','profile open: '+why+' after '+d+'ms, screen '+(raised?'shown':'not shown')+' name='+(nick()?1:0)+' face='+(faceDrawn()?1:0)+' counters='+(counters()?1:0)+' lock='+(h.classList.contains('bzpLock')?1:0));}catch(x){}
     st=null;
   }
   function onScreen(e){try{var c=getComputedStyle(e);return c.display!=='none'&&e.getBoundingClientRect().height>0;}catch(x){return false;}}
@@ -3707,9 +3712,9 @@ window.__bzOpenApp=function(){
     if(age>=CEIL){release('ceiling');return;}
     var okName=!!nick();
     var okFace=faceDrawn()||age>FACE;
-    var okSync=!!window.__bzSyncDone||age>SYNC;
+    var okCnt=counters()||age>CNT;
     var okLock=!h.classList.contains('bzpLock');
-    if(okName&&okFace&&okSync&&okLock)release('complete');
+    if(okName&&okFace&&okCnt&&okLock)release('complete');
   }
   document.addEventListener('click',function(ev){try{var t=ev.target;if(t&&t.closest&&t.closest('#prof,#dProf,[data-t="prof"]'))start(0);}catch(x){}},true);
   /* the profile can also open without a tap: the app restores the tab it was on. Same rule there, so a
