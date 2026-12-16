@@ -808,6 +808,19 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
     }catch(e){}
   }
   setInterval(hold,300);
+  /* v125: the app writes display:flex !important on #gate itself, and a 300ms tick let that paint for up to
+     half a second over a live office. Watching the attribute re-hides it before the frame is painted. */
+  try{
+    var _gw=setInterval(function(){
+      var g=document.getElementById('gate');
+      if(!g)return;
+      clearInterval(_gw);
+      var fix=function(){try{if(!deviceFinished())return;g.style.setProperty('display','none','important');
+        var ae=document.getElementById('xAe');if(ae){var c=ae;while(c&&c.parentNode&&c.parentNode!==document.body)c=c.parentNode;if(c&&c!==document.body)c.style.setProperty('display','none','important');}}catch(e){}};
+      if(window.MutationObserver)new MutationObserver(fix).observe(g,{attributes:true,attributeFilter:['style','class']});
+      fix();
+    },120);
+  }catch(e){}
   /* v117: the app deletes bz-onboard-done on a cold load when it thinks no key was seen, which is what put a
      finished member back on step 3 on every refresh (measured: done y, then n 1.8s later). The device's own
      claimed member is proof enough that the key exists, so the flag the app checks is set before its boot. */
@@ -4498,7 +4511,9 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  var bug=null,panel=null,ev=[],last='',open=true,wasOpen=false,LSK='bzRepCard';
  /* v1039: what was on screen first after this load, printed in the card, so a refresh on his phone tells us
     which screen painted first instead of us guessing at it. */
- var firstPaint=[];try{[0,80,160,320,640,1000].forEach(function(d){setTimeout(function(){try{var t2=(document.body.innerText||'').replace(/\s+/g,' ').trim();firstPaint.push(d+'ms: '+(t2.slice(0,26)||'blank'));}catch(e){}},d);});}catch(e){}
+ /* v125: the card samples the state, not the page text. Sampling body text printed a source comment at first
+   paint, which told him nothing and repeated itself at every stamp. */
+ var firstPaint=[];try{[0,80,160,320,640,1000].forEach(function(d){setTimeout(function(){try{var vis=function(i){var e=document.getElementById(i);return !!e&&getComputedStyle(e).display!=='none';};var s=[];if(document.getElementById('bzBoot112'))s.push('loading');if(vis('dash'))s.push('office');if(vis('bz5'))s.push('step3');if(vis('gate'))s.push('gate');var ae=document.getElementById('xAe');if(ae&&ae.offsetParent!==null)s.push('signup');firstPaint.push(d+'ms: '+(s.join('+')||'blank'));}catch(e){}},d);});}catch(e){}
  /* v1036: open by default, and the state survives a refresh. It is kept with the build string, so a new
     version starts open again instead of inheriting an old decision. The collection never depends on the
     card being visible: the interval and the listeners run whether it is open or closed. */
@@ -4569,6 +4584,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 21:01 - v124";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 21:05 - v125";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
