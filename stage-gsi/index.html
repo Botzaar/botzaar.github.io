@@ -56,22 +56,26 @@ html.bzBoot #bzBootScr{display:flex}
     iv=setInterval(function(){
       if(!lockAt)return;
       var now=Date.now(),age=now-lockAt;
-      if(tap){msg(signedIn()?(readDone()?L.build:L.read):L.tap);}
+      var tapx=tap||inflight();
+      if(tapx){msg(signedIn()?(readDone()?L.build:L.read):L.tap);}
       else if(!authAnswered()){msg(L.read);}
       else if(signedIn()){msg(readDone()?L.build:L.read);}
       if(age>12000){unlock('ceiling 12s');return;}
-      if(!tap){
+      if(!tapx){
         if(authAnswered()&&signedOut()&&!signedIn()){unlock('signed out');return;}
         if(authAnswered()&&onb()){unlock('onboarding');return;}
       }
-      if(signedIn()&&readDone()&&vis('dash')&&(liveOk()||age>3000)){
+      if(signedIn()&&vis('dash')&&!document.body.classList.contains('bz5on')&&(liveOk()||age>3000)){
         if(iv){clearInterval(iv);iv=null;}
-        setTimeout(function(){unlock('office ready');},450);
+        setTimeout(function(){try{sessionStorage.removeItem('bzBootSignIn');}catch(e){}unlock('office ready');},450);
       }
     },100);
   }
-  window.__bzBootTapStart=function(){if(down)return;tap=true;lock();msg(L.tap);};
-  if(door()){lock();}
+  function inflight(){try{var v=parseInt(sessionStorage.getItem('bzBootSignIn')||'0',10)||0;return v>0&&(Date.now()-v)<90000;}catch(e){return false;}}
+  window.__bzBootTapStart=function(){if(down)return;tap=true;try{sessionStorage.setItem('bzBootSignIn',String(Date.now()));}catch(e){}lock();msg(L.tap);};
+  /* a tap on any Google button on the card or on the gate's own step 1, whichever element the build uses */
+  try{document.addEventListener('click',function(e){try{var t=e.target;var box=t&&t.closest&&t.closest('#bzS2,#gS1,#gS2,#gate');if(!box)return;var txt=(t.textContent||'')+' '+((t.getAttribute&&t.getAttribute('aria-label'))||'');if(/google/i.test(txt))window.__bzBootTapStart();}catch(x){}},true);}catch(e){}
+  if(door()||inflight()){lock();}
 })();
 </script><script>/* first thing the parser runs: the step overlay is marked as held before anything can paint */(function(){try{document.documentElement.className=(document.documentElement.className+" bzStepHold").trim();}catch(e){}})();</script><style id="bzStepHoldCSS">html.bzStepHold #xGate,html.bzStepHold #bz5,html.bzStepHold #bzS2{visibility:hidden!important}</style>
 <style>/* the page is dark: paint it before anything else loads, so the Google redirect leaving and returning never flashes white */html,body{background:#0b0f1a;color-scheme:dark}</style>
