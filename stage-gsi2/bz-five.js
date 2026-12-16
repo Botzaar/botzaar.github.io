@@ -488,6 +488,33 @@
   /* the gate is page 2, so its restyle must be live before any flow starts, not when page 3 opens */
   try { css(); shortNames(); pickHint(); skipLine(); setInterval(function () { shortNames(); pickHint(); skipLine(); }, 700); } catch (e) {}
 
+  /* v970: the overlay used to start only from bz-signup's wrapper on the step-2 Next tap, so a member
+     who was already past step 2 - a reload mid-flow, or an account the app dropped onto a later step -
+     never got it and sat on the app's original step screens instead. A signed-in member who is inside
+     the flow and has not finished the office starts it here. */
+  try {
+    setInterval(function () {
+      try {
+        if (window.__bzStarted || PAGE) return;
+        var uid = '';
+        try { uid = localStorage.getItem('bzu-uid') || ''; } catch (e) {}
+        if (!uid) return;
+        try { if (localStorage.getItem('bz-onboard-done') === uid) return; } catch (e) {}
+        var st = window.__bzOnbStep || 0;
+        var ms = 0;
+        try {
+          var mk = String(localStorage.getItem('femo-onb-step-v1') || '');
+          if (mk.indexOf(':') > 0) { var pp = mk.split(':'); if (pp[0] === uid) ms = parseInt(pp[1], 10) || 0; }
+        } catch (e) {}
+        var keySeen = !!(window.__bzKeySeen || window.__bzTok);
+        if (st >= 3 || ms >= 3 || keySeen) {
+          window.__bzStarted = 1;
+          try { window.__bzFive.start(); } catch (e) {}
+        }
+      } catch (e) {}
+    }, 800);
+  } catch (e) {}
+
   window.__bzFive = {
     /* page 2 has just been answered: the app has the tool and the consent it needs */
     start: function () {
