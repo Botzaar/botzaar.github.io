@@ -3626,18 +3626,28 @@ window.__bzOpenApp=function(){
  try{if(window.__bz&&window.__bz.show)window.__bz.show();}catch(e){}
  try{if(typeof dashRender==='function')dashRender();}catch(e){}
 };
-</script><div id="bzBuildBadge" style="position:fixed;left:8px;bottom:8px;z-index:2147483600;font:11px ui-monospace,monospace;color:#5fd0c4;background:#000a;border:1px solid #5fd0c455;padding:3px 6px;border-radius:4px">STAGING</div><script>/* v955 STAGING: the corner badge says which build this page actually is. It used to be a fixed
-   label ("STAGING GIS v11") that never changed, so a badge could claim a build that was not running.
-   This one is derived, never typed: the build time the server reports for this very document, plus the
-   cache-busting value from the URL when there is one. Two builds can only share it if they are the same
-   file served in the same minute. */
+</script><div id="bzBuildBadge" style="position:fixed;left:8px;bottom:8px;z-index:2147483600;font:11px ui-monospace,monospace;color:#5fd0c4;background:#000a;border:1px solid #5fd0c455;padding:3px 6px;border-radius:4px">STAGING</div><script>/* v956 STAGING: the corner badge says which build this page actually is. It used to be a fixed label
+   ("STAGING GIS v11") that never changed, so a badge could claim a build that was not running.
+   The build time is the server's own Last-Modified for this document, read from a HEAD of the page and
+   parsed as the GMT stamp it is - document.lastModified renders in the browser process's own timezone
+   and was a day and ten hours out on a phone. Shown in the device's local time, plus the cache-busting
+   value from the URL when there is one. Two builds can only share it if they are the same file. */
 (function(){try{
- var d=new Date(document.lastModified);
+ var b=document.getElementById('bzBuildBadge');
  var mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  function p(n){return (n<10?'0':'')+n;}
- var t=(isNaN(d.getTime())?'unknown':(p(d.getUTCDate())+' '+mo[d.getUTCMonth()]+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())+' UTC'));
- var v='';try{var m=/[?&]v=([^&]+)/.exec(location.search);if(m)v=' · v'+m[1];}catch(e){}
- var b=document.getElementById('bzBuildBadge');
- if(b)b.textContent='STAGING · built '+t+v;
+ function paint(d){
+  var t=(d&&!isNaN(d.getTime()))?(p(d.getDate())+' '+mo[d.getMonth()]+' '+p(d.getHours())+':'+p(d.getMinutes())):'unknown';
+  var v='';try{var m=/[?&]v=([^&]+)/.exec(location.search);if(m)v=' \u00b7 v'+m[1];}catch(e){}
+  if(b)b.textContent='STAGING \u00b7 built '+t+v;
+ }
+ var settled=false;
+ function once(d){if(settled)return;settled=true;paint(d);}
+ setTimeout(function(){if(!settled)once(new Date(document.lastModified));},4000);
+ try{
+  fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(function(r){
+   var h=r.headers.get('last-modified');once(h?new Date(h):new Date(document.lastModified));
+  },function(){once(new Date(document.lastModified));});
+ }catch(e){once(new Date(document.lastModified));}
 }catch(e){}})();</script></body>
 </html>
