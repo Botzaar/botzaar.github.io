@@ -1629,6 +1629,15 @@ function gate5(){try{var gb=G('xGb');if(!gb)return;
         try{document.body.classList.remove('bzStep5');}catch(e){}
         try{g2.style.display='none';}catch(e){}
         try{window.__bzGateDismissed=1;}catch(e){}
+        /* v997: closing the gate is not painting the office. The app's own completion path
+           (bz-signup's settle) reveals the dashboard and calls __bzOpenApp; this fallback did
+           neither, so a member who finished here got a blank page under the badge. Do exactly
+           what settle does, and take the finished member's step nodes out of the document. */
+        try{document.body.classList.remove('bzOut');document.body.classList.add('bzAuth','bzOk');}catch(e){}
+        try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e){}
+        try{var _d=document.getElementById('dash');if(_d){_d.classList.remove('bzWait');_d.style.setProperty('display','flex');_d.style.setProperty('visibility','visible','important');}}catch(e){}
+        try{var _xb=document.getElementById('xbar');if(_xb){_xb.classList.remove('bzWait');_xb.style.setProperty('visibility','visible','important');}}catch(e){}
+        try{['gS1','gS2','gS3','gS4','gS5','bz5'].forEach(function(id){var n=document.getElementById(id);if(n&&n.parentNode)n.parentNode.removeChild(n);});}catch(e){}
       }catch(e){}
     },1400);
   },false);
