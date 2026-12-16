@@ -35,6 +35,10 @@
       '#gate #gS2 #xBk,#gate #xBk{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;z-index:auto!important;background:transparent!important;margin:8px 0 0!important}',
       '#gS2 #xAs::after{content:none!important;display:none!important}',
       '#gS2{padding-bottom:34px!important}',
+      /* v133: one button at the bottom of every onboarding page - Next. The way back is a small control in
+         the header (and the browser's own back), never a second button in the bottom row. */
+      '#bz5 .backhdr{position:fixed!important;top:10px!important;left:10px!important;width:34px!important;height:34px!important;padding:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.18)!important;color:#e8ecf4!important;font-size:20px!important;line-height:1!important;z-index:9!important}',
+      '#bz5 .back{display:none!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
       '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:26px!important}',
       '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
@@ -205,14 +209,14 @@
     MSG = msg;
     show(
       logo() +
+      '<button class="backhdr" id="bz5back" aria-label="Back">&#8249;</button>' +
       '<h1>Step 3 of 5. Copy this message.</h1>' +
       '<p class="sub">Send it to your Instinct, then press Next.</p>' +
       '<div class="card">' +
       '<div class="msgwrap" id="bz5msgw"><div class="msg" id="bz5msg">' + (msg ? esc(msg) : 'Reading the message…') + '</div></div>' +
       '<button class="ghost" id="bz5copy">Copy message for my Instinct</button>' +
       '</div>' +
-      '<button class="primary" id="bz5next" style="margin-top:12px">Next</button>' +
-      '<button class="back" id="bz5back">Back</button>'
+      '<button class="primary" id="bz5next" style="margin-top:12px">Next</button>'
     );
     fadeMsg();
     var cp = $('bz5copy');
@@ -256,6 +260,7 @@
     if (KEY) { try { localStorage.setItem('bz5-key-shown', KEY); localStorage.setItem('bz5-key-uid', _uid); } catch (e) {} }
     show(
       logo() +
+      '<button class="backhdr" id="bz5kback" aria-label="Back">&#8249;</button>' +
       '<h1>Step 4 of 5. Your key.</h1>' +
       '<p class="sub">Copy the key, put it in the secure link from your Instinct, then press Next.</p>' +
       '<div class="card">' +
@@ -266,8 +271,7 @@
        '</div>' +
       '</div>' +
       '<button class="primary" id="bz5knext" style="margin-top:12px"' + (KEY ? '' : ' disabled') + '>Next</button>' +
-      '<div class="hint" id="bz5khint">' + (KEY ? '' : 'This page fills in when the key is ready.') + '</div>' +
-      '<button class="back" id="bz5kback">Back</button>'
+      '<div class="hint" id="bz5khint">' + (KEY ? '' : 'This page fills in when the key is ready.') + '</div>'
     );
     var cp = $('bz5copyk');
     if (cp) cp.onclick = function () {
