@@ -28,6 +28,9 @@ html.bzBoot #bzBootScr{display:block}
   var L=AR?{tap:'بنسجّل دخولك…',read:'بقرأ حسابك…',build:'بحمّل المكتب…',out:'بنسجّل خروجك…'}:{tap:'Signing you in…',read:'Reading your account…',build:'Building your office…',out:'Signing you out…'};
   var tap=false,lockAt=0,iv=null,shown='',finished=0,wasIn=false,outAt=0;
   function log(m){try{if(window.bzLog)window.bzLog('boot',m);}catch(e){}}
+  function stored(){try{return !!(localStorage.getItem('femo-owner-uid')||localStorage.getItem('femo-handle-v1'));}catch(e){return false;}}
+  var wasStored=stored();
+  function expect(){return door()||inflight()||wasStored;}
   function door(){
     try{if(/[?&]me=1/.test(location.search))return true;}catch(e){}
     try{if(sessionStorage.getItem('maint-dev')==='1')return true;}catch(e){}
@@ -87,7 +90,9 @@ html.bzBoot #bzBootScr{display:block}
       if(age>20000){unlock('ceiling 20s');return;}
       if(!tapx){
         if(authAnswered()&&signedOut()&&!signedIn()){unlock('signed out');return;}
-        if(authAnswered()&&onb()){unlock('onboarding');return;}
+        /* the app's own onboarding steps are only right for someone who never had a session here.
+           A returning member is never dropped into step 1, whatever the app paints. */
+        if(!wasStored&&authAnswered()&&onb()){unlock('onboarding');return;}
       }
       if(signedIn()&&vis('dash')&&readyOffice()&&!document.body.classList.contains('bz5on')){
         if(iv){clearInterval(iv);iv=null;}
@@ -106,8 +111,11 @@ html.bzBoot #bzBootScr{display:block}
   /* one shot per session: once the office has been up in this tab, a reload of the app must land on the
      office, not pull him back through the loading screen */
   var DONE=0;try{DONE=parseInt(sessionStorage.getItem('bzBootDone')||'0',10)||0;}catch(e){}
-  if(DONE&&(Date.now()-DONE)<1800000&&!inflight()){finished=1;poll();}
-  else if(door()||inflight()){lock();}
+  /* the app's own reload lands a second or two after the office was shown: that one must not pull him
+     back through the loading screen. A refresh of his own, later, does show it, so no sign-in page
+     can flash while the auth answer is still coming. */
+  if(DONE&&(Date.now()-DONE)<8000&&!inflight()){finished=1;poll();}
+  else if(expect()){lock();}
 })();
 </script><script>/* first thing the parser runs: the step overlay is marked as held before anything can paint */(function(){try{document.documentElement.className=(document.documentElement.className+" bzStepHold").trim();}catch(e){}})();</script><style id="bzStepHoldCSS">html.bzStepHold #xGate,html.bzStepHold #bz5,html.bzStepHold #bzS2{visibility:hidden!important}</style>
 <style>/* the page is dark: paint it before anything else loads, so the Google redirect leaving and returning never flashes white */html,body{background:#0b0f1a;color-scheme:dark}</style>
