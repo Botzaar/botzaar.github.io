@@ -116,7 +116,7 @@ html.bzBoot #bzBootScr{display:block}
          through signup. That is an answer, not a wait, so the screen comes down and the steps are what
          he sees. Asked of the app's own decision rather than guessed from what is on screen, so a
          returning member is never dropped into step 1 by a stray paint. */
-      if(signedIn()&&signupDecided()){unlock('signup steps');return;}
+      if(signedIn()&&signupDecided()){var _ds='';try{_ds=String((window.__bzSignup.state()||{}).screen||'');}catch(e){}/* v958 STAGING: one label per destination - this line used to say "signup steps" for the office too. */unlock(_ds==='done'?'office ready':'signup steps');return;}
       /* v954 STAGING: never on a decision made before a sign-in tap. While a sign-in is in flight the
          screen stays up until there is a real answer, so the member is never bounced back to the card
          he just left. */
@@ -3072,7 +3072,7 @@ function gateState(){if((window.__bzAuthUser||cUser)&&window.__bzAcctNoHandle===
    var _t0=window.__bzGateHoldT||(window.__bzGateHoldT=Date.now());
    var _w=Date.now()-_t0;
 
-   if(_w>12000){try{window.__bzReadFail&&window.__bzReadFail();}catch(e){}return;}
+   if(_w>12000){try{window.__bzReadFail&&window.__bzReadFail();}catch(e){}/* v958 STAGING: a member who is signed in is never parked on the gate's spinner because a read is slow. The office opens on the session he holds and the keep-bar says the read failed. */try{if(cUser){var _gw0=document.getElementById('gate');if(_gw0)_gw0.style.display='none';if(window.__bzOpenApp)window.__bzOpenApp();}}catch(e2){}return;}
    try{var _lw=document.getElementById('gLoad');if(_lw)_lw.style.display='block';var _s1w=document.getElementById('gS1');if(_s1w)_s1w.style.display='none';var _s2w=document.getElementById('gS2');if(_s2w)_s2w.style.display='none';var _gw=document.getElementById('gate');if(_gw)_gw.style.setProperty('display','flex','important');}catch(e){}
    return;}
  if(window.__bzAcctOnb)window.__bzGateHoldT=0;
@@ -3212,7 +3212,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=957a"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=958b"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not

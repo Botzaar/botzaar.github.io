@@ -5512,28 +5512,37 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  try{if(sessionStorage.getItem('bz-readfail')==='1'){
   var _rn=0,_riv=setInterval(function(){_rn++;if(bzShowReason()||_rn>60){clearInterval(_riv);try{sessionStorage.removeItem('bz-readfail');}catch(e){}}},250);
  }}catch(e){}
- window.__bzReadFail=function(){
-  /* v944: a read that failed is not an empty account. Sign the local session out, stop whatever is on
-     screen and land on the sign-in page with the reason. No toast, no staying put, no half-state. */
-  try{if(window.__bzReadFailDone)return;window.__bzReadFailDone=1;}catch(e){}
-  try{if(box)box.style.display='none';}catch(e){}
-  try{localStorage.removeItem('femo-entered');}catch(e){}
-  try{sessionStorage.setItem('bz-readfail','1');}catch(e){}
-  try{var _ld=document.getElementById('gLoad');if(_ld)_ld.style.display='none';}catch(e){}
-  try{var _g=document.getElementById('gate');if(_g)_g.style.setProperty('display','flex','important');}catch(e){}
-  try{var _s1=document.getElementById('gS1'),_s2=document.getElementById('gS2');if(_s2)_s2.style.display='none';if(_s1)_s1.style.display='';bzShowReason();}catch(e){}
-  try{['dash','pp','bot','rp','top'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});}catch(e){}
-  /* the app's own loops keep painting while its cached user is still set, so the session ends and the page
-     comes back with nobody signed in: the one state that cannot be repainted. */
+ /* v958 STAGING: a read that failed is not a member who is not signed in. This function used to sign the
+    session out, hide the office and land on the sign-in page - the rule he remembered us adding, and the
+    whole of his loop tonight: one slow read cost him his session, so he signed in again and the next slow
+    read took it again. It now keeps the session and the office, says what happened in one line with a
+    Retry, and tries the reads again by itself. It never signs out and never navigates. */
+ function keepBar(msg){
   try{
-   if(window.__bz&&window.__bz.fb){
-    window.__bz.fb().then(function(X){
-     var done=function(){try{location.replace(location.pathname+location.search);}catch(e){try{location.reload();}catch(e2){}}};
-     try{X.A.signOut(X.auth).then(done,done);}catch(e){done();}
-    },function(){try{location.replace(location.pathname+location.search);}catch(e){}});
-   }else{setTimeout(function(){try{location.reload();}catch(e){}},300);}
+   var b=document.getElementById('bzKeepBar');
+   if(!b){
+    b=document.createElement('div');b.id='bzKeepBar';
+    b.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2147483590;background:#1a1520;border:1px solid #6b2b33;border-radius:12px;padding:10px 12px;color:#ffd7d7;font:12.5px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif;display:flex;gap:10px;align-items:center';
+    document.body.appendChild(b);
+   }
+   b.innerHTML='<div style="flex:1"></div>';
+   b.firstChild.textContent=msg;
+   var r=document.createElement('button');r.type='button';r.id='bzKeepRetry';r.textContent='Retry';
+   r.style.cssText='flex:0 0 auto;padding:8px 12px;border-radius:10px;border:1px solid #6b2b33;background:#2a1418;color:#ff9a9a;font:inherit;font-weight:800';
+   r.onclick=function(){try{window.__bzReadRetryN=0;if(window.__bzApiLoad)window.__bzApiLoad();}catch(e){}try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}};
+   b.appendChild(r);
   }catch(e){}
- };}catch(e){}})();
+ }
+ function keepBarOff(){try{var b=document.getElementById('bzKeepBar');if(b&&b.parentNode)b.parentNode.removeChild(b);}catch(e){}}
+ try{var _kb=setInterval(function(){try{if(window.__bzApiState==='ok'){keepBarOff();clearInterval(_kb);}}catch(e){}},1500);}catch(e){}
+ window.__bzReadFail=function(){
+  try{if(window.__bzReadFailAt&&Date.now()-window.__bzReadFailAt<8000)return;window.__bzReadFailAt=Date.now();}catch(e){}
+  try{if(window.bzLog)window.bzLog('auth','a read failed - session kept, retry offered');}catch(x){}
+  try{window.__bzReadRetryN=(window.__bzReadRetryN||0)+1;}catch(e){}
+  keepBar('We could not read your account just now. Your sign-in is kept - trying again.');
+  try{var n=(window.__bzReadRetryN||0);if(n<=8){setTimeout(function(){try{if(window.__bzApiLoad)window.__bzApiLoad();}catch(e){}try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}},3000);}}catch(e){}
+ };
+}catch(e){}})();
 
 /* v643: Sign out is the last thing in Settings, and Delete account sits under it. Deleting needs the account's
    own password before anything is removed, says plainly what goes, and never pretends to check a password
@@ -6596,29 +6605,38 @@ requestAnimationFrame(tick);
  }catch(e){}},900);
 }catch(e){}})();
 /* bz-stage1 END */
-/* bz-fix4: an account that left mid-signup is unfinished everywhere, so a fresh session starts at step 1. */
+/* bz-fix4: an account that left mid-signup is unfinished everywhere, so a fresh session starts at step 1.
+   v958 STAGING: two things here were wrong and together they closed his loop.
+   (1) It acted on a missing cached handle. That cache is wiped by sign-out by design, so its absence is
+       never evidence that an account is unfinished - the account's own profile is, and the profile read
+       already sends an unfinished member to the steps. It acts only on the app's own decision now.
+   (2) It set the manual-out flag, signed the session out and reloaded on a five-second timer. That timer
+       fired while he was choosing a Google account, took the window down with it, and he landed back on
+       the card with no token. It never signs out and never reloads now, and it stands down entirely
+       while a sign-in is in flight. */
 (function(){try{
  var SK='bz-sess-v4';
  var first=false;
  try{first=!sessionStorage.getItem(SK);sessionStorage.setItem(SK,'1');}catch(e){}
  if(!first)return;
  function uid(){try{return localStorage.getItem('bzu-uid')||'';}catch(e){return '';}}
- function finished(){try{var h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');var st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');return !!(h&&String(h).replace(/^@/,'')&&st==='claimed');}catch(e){return false;}}
+ function flying(){try{var t=parseInt(sessionStorage.getItem('bzBootSignIn')||'0',10)||0;return t>0&&(Date.now()-t)<120000;}catch(e){return false;}}
  var waited=0;
  var iv=setInterval(function(){
   try{
    waited++;
    if(!uid()){if(waited>40)clearInterval(iv);return;}
-   if(finished()){clearInterval(iv);return;}
    if(waited<10)return;
+   if(flying()){try{if(window.bzLog)window.bzLog('auth','bz-fix4 stood down: sign-in in flight');}catch(e){}clearInterval(iv);return;}
+   if(window.__bzAcctNoHandle!==1){clearInterval(iv);return;}
    clearInterval(iv);
-   try{localStorage.setItem('bz-manual-out','1');}catch(e){}
+   try{if(window.bzLog)window.bzLog('auth','bz-fix4: step keys reset for an unfinished account, session kept');}catch(e){}
    try{localStorage.removeItem('femo-assistant-set-v1');}catch(e){}
    try{localStorage.removeItem('femo-assistant-perm-v1');}catch(e){}
    try{localStorage.removeItem('femo-step4-v1');}catch(e){}
    try{localStorage.removeItem('femo-onb-step-v1');}catch(e){}
    try{localStorage.removeItem('bz-onboard-done');}catch(e){}
-   try{window.__bz.fb().then(function(FB){return FB.A.signOut(FB.auth);}).catch(function(){}).then(function(){try{setTimeout(function(){try{location.reload();}catch(e){}},350);}catch(e){}});}catch(e){}/* bz-fix7: after the restart sign-out, reload so the app paints its own sign-in step instead of pinning the old one. */
+   try{window.__bzOnbStep=0;document.documentElement.setAttribute('data-onb','0');}catch(e){}
   }catch(e){clearInterval(iv);}
  },500);
  setInterval(function(){try{if((window.__bzOnbStep||0)>5&&document.body.classList.contains('bzStep5'))document.body.classList.remove('bzStep5');}catch(e){}},700);
