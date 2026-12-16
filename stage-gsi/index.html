@@ -3675,10 +3675,10 @@ window.__bzOpenApp=function(){
       'html.bzProfLoad body>*:not(#bzBootScr){visibility:hidden!important}';
     (document.head||document.documentElement).appendChild(s);}catch(e){}}
   function msg(t){try{var m=document.querySelector('#bzBootScr .ms');if(m)m.textContent=t;}catch(e){}}
-  function start(){
+  function start(auto){
     try{
-      if(/\bbzBoot\b/.test(h.className))return;
-      var e=pp(); if(!e||shown(e))return;
+      var e=pp(); if(!e)return;
+      if(!auto&&shown(e))return;   /* a tap on an open panel is a close: nothing to hold */
       if(st&&st.live)return;
       css();
       st={live:1,t0:Date.now(),raised:0,oldmsg:null,iv:0,t:0};
@@ -3711,7 +3711,15 @@ window.__bzOpenApp=function(){
     var okLock=!h.classList.contains('bzpLock');
     if(okName&&okFace&&okSync&&okLock)release('complete');
   }
-  document.addEventListener('click',function(ev){try{var t=ev.target;if(t&&t.closest&&t.closest('#prof,#dProf,[data-t="prof"]'))start();}catch(x){}},true);
+  document.addEventListener('click',function(ev){try{var t=ev.target;if(t&&t.closest&&t.closest('#prof,#dProf,[data-t="prof"]'))start(0);}catch(x){}},true);
+  /* the profile can also open without a tap: the app restores the tab it was on. Same rule there, so a
+     restored profile cannot be the one thing that appears half drawn. */
+  function watch(){try{var e=pp();if(!e)return;
+    var mo=new MutationObserver(function(){try{if(st&&st.live)return;var n=pp();if(n&&getComputedStyle(n).display!=='none'&&n.getBoundingClientRect().height>0)start(1);}catch(x){}});
+    mo.observe(e,{attributes:true,attributeFilter:['style']});
+    if(getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0)start(1);
+  }catch(x){}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
   window.__bzProfState=function(){return st?{live:1,raised:st.raised,age:Date.now()-st.t0}:null;};
 })();</script>
 </body>
