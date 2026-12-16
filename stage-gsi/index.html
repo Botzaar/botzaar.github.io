@@ -357,7 +357,7 @@ function buildDelGate(){
      window.__bzGateEmail=v;
      el('bzGtGo').disabled=true;el('bzGtM').style.color='#c7d2ee';el('bzGtM').textContent='Deleting...';
      window.__bzWipe('delete').then(function(r){
-      if(r&&r.ok){shut('bzGtW');try{localStorage.clear();}catch(e){}setTimeout(function(){location.reload();},600);return;}
+      if(r&&r.ok){shut('bzGtW');try{localStorage.clear();}catch(e){}/* v953 STAGING: the deleted member is signed out and that sign-out settles before the reload, so the next document cannot land without an answer about who is signed in. */setTimeout(function(){try{if(window.__bzOutThenReload)window.__bzOutThenReload(2500);else location.reload();}catch(e){try{location.reload();}catch(e2){}}},600);return;}
       if(window.__bzDelPending){el('bzGtM').style.color='#c7d2ee';el('bzGtM').textContent=((r&&r.failed&&r.failed.length)?('Your account is closed, but these parts could not be removed: '+r.failed.join(', ')+'.'):'Your account is closed and your data is still being removed. Keep the app open for a moment.');}else{el('bzGtM').style.color='#ff9a9a';el('bzGtM').textContent=(window.__bzDelWords?window.__bzDelWords(r):'Not deleted. Try again.');}
       el('bzGtGo').disabled=false;
      });
@@ -2890,7 +2890,8 @@ var _bzDlT=setTimeout(function(){if(_bzDlDone)return;_bzDlDone=true;st.textConte
 window.__bzWipe('delete').then(function(r){if(_bzDlDone)return;_bzDlDone=true;clearTimeout(_bzDlT);r=r||{};
  if(r.ok){
   st.textContent='Account deleted.'+(r.blocked&&r.blocked.length?(' One part could not be removed by this button and stays on the server: '+r.blocked.join(', ')+'.'):'')+' Signing you out.';
-  setTimeout(function(){try{FB.A.signOut(FB.auth);}catch(e){}try{location.reload();}catch(e){}},2500);
+  /* v953 STAGING: sign out first and let it settle, then reload (capped at 2.5s). */
+  setTimeout(function(){try{if(window.__bzOutThenReload)window.__bzOutThenReload(2500);else{try{FB.A.signOut(FB.auth);}catch(e){}location.reload();}}catch(e){try{location.reload();}catch(e2){}}},2500);
  }else{
   if(r.staleSignIn){
    st.textContent='Nothing was deleted. This sign-in is too old for the server to remove it, so sign out, sign in again, then press Delete once more straight away.';
@@ -2972,6 +2973,18 @@ window.__bzReload=function(tag,max){try{var lim=(typeof max==='number')?max:2;va
  location.reload();return true;}catch(e){return false;}};
 var gateOff=false;document.getElementById('gate').addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('button')){gTouched=true;window.__bzGateTouchedEver=true;}},true);(function(){var g=document.getElementById('gate'),sp=document.createElement('div');sp.style.cssText='flex:1 0 24px';g.appendChild(sp);})();
 window.__bzGateReopen=function(){gateOff=false;gForce=true;gP=3;try{window.__gHideT=null;localStorage.removeItem('femo-entered');}catch(e){}var gt=document.getElementById('gate');gt.style.display='flex';gateState();gt.scrollTop=0;};window.__bzGateRefresh=function(){gTouched=false;gForce=false;gateState();};
+/* v953 STAGING: one way to sign out and then reload, for every path that does both. The reload waits
+   for the sign-out to settle, because reloading on top of an unfinished sign-out tears the document
+   down while the sign-in service is still clearing this device's session, and the document after it
+   can then never get an answer about who is signed in - the screen that sat on "Signing you in".
+   It waits no longer than `max` ms, so a stalled sign-out cannot trap him either. */
+window.__bzOutThenReload=function(max){var lim=(typeof max==='number')?max:2500;var go=function(){try{location.reload();}catch(e){}};
+ var X=null;try{X=(window.__bz&&window.__bz.fb)?window.__bz.fb():null;}catch(e){}
+ if(!X||typeof X.then!=='function'){go();return;}
+ var fin=false;var once=function(){if(fin)return;fin=true;go();};
+ setTimeout(once,lim);
+ X.then(function(FB){var p=null;try{p=FB&&FB.A&&FB.A.signOut(FB.auth);}catch(e){}
+  if(p&&typeof p.then==='function')p.then(once,once);else once();},once);};
 /* v829: one finish line for the loading screen. If the gate is on screen, the robot is filled to the end
    and the gate stays until the office is drawn and the live connection is open (2.5s cap). On a return to a
    warm tab the gate is already gone, so this returns false and nothing changes there. */
