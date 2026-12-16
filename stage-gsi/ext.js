@@ -6222,11 +6222,7 @@ setTimeout(seed,2500);setTimeout(seed,6000); /* v868: two tries, not a poll. The
 }catch(e){}})();
 
 /* v756: when a member signs out, the per-account records that carry a uid go with them. */
-(function(){try{var prev='',n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(FB){FB.A.onAuthStateChanged(FB.auth,function(u){if(u&&u.uid){prev=u.uid;return;}if(prev){prev='';try{/* v1006: this runs on every auth state change that ends with no user, and a token that has not
-   answered yet looks the same as a sign-out. Consent goes; the proof that this member finished stays
-   unless the member actually signed out (the manual door sets __bzManualOut). */
-['femo-consent','femo-consent-uid'].forEach(function(k){localStorage.removeItem(k);});
-if(window.__bzManualOut||window.__bzManualOutSet)localStorage.removeItem('bz-onboard-done');}catch(e){}}});}).catch(function(){});}else if(n>80)clearInterval(t);},250);}catch(e){}})();
+(function(){try{var prev='',n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(FB){FB.A.onAuthStateChanged(FB.auth,function(u){if(u&&u.uid){prev=u.uid;return;}if(prev){prev='';try{['femo-consent','femo-consent-uid','bz-onboard-done'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}}});}).catch(function(){});}else if(n>80)clearInterval(t);},250);}catch(e){}})();
 /* v756: step 4. The message box scrolls inside itself, so Copy, Next and Back stay on screen. */
 (function(){try{var st=document.createElement('style');st.id='bz756gk';st.textContent='#gate #gKey{max-height:26vh!important;overflow-y:auto!important}';document.head.appendChild(st);}catch(e){}})();
 
@@ -6737,7 +6733,7 @@ requestAnimationFrame(tick);
    try{localStorage.removeItem('femo-assistant-perm-v1');}catch(e){}
    try{localStorage.removeItem('femo-step4-v1');}catch(e){}
    try{localStorage.removeItem('femo-onb-step-v1');}catch(e){}
-   /* v1007: the done marker names its uid, so an unfinished-account reset does not need to destroy it. */
+   try{localStorage.removeItem('bz-onboard-done');}catch(e){}
    try{window.__bzOnbStep=0;document.documentElement.setAttribute('data-onb','0');}catch(e){}
   }catch(e){clearInterval(iv);}
  },500);
@@ -6754,7 +6750,7 @@ requestAnimationFrame(tick);
   try{var b=localStorage.getItem('bzu-uid');if(b)return String(b);}catch(e){}
   try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid)return String(o.uid);}}}catch(e){}
   return '';}
- function drop8(){try{/* v1007: a handle that belongs to someone else is not proof that this member did not finish. The handle keys go; the done marker stays, because it names its own uid and cannot apply to another member. */localStorage.removeItem('femo-handle-v1');localStorage.removeItem('femo-handle-st-v1');localStorage.removeItem('femo-handle-uid-v1');}catch(e){}}
+ function drop8(){try{localStorage.removeItem('femo-handle-v1');localStorage.removeItem('femo-handle-st-v1');localStorage.removeItem('femo-handle-uid-v1');localStorage.removeItem('bz-onboard-done');}catch(e){}}
  function chk8(){try{var u=uid8();if(!u)return;var h='';try{h=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e){h='';}
   var hu='';try{hu=String(localStorage.getItem('femo-handle-uid-v1')||'');}catch(e){}
   var dn='';try{dn=String(localStorage.getItem('bz-onboard-done')||'');}catch(e){}
