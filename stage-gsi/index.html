@@ -2760,7 +2760,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=178')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=179')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
@@ -3500,7 +3500,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=178"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=179"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3906,8 +3906,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=178"></script>
-<script src="bz-gsi.js?v=178"></script><script src="bz-five.js?v=178"></script>
+<script src="bz-signup.js?v=179"></script>
+<script src="bz-gsi.js?v=179"></script><script src="bz-five.js?v=179"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4715,10 +4715,17 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  /* v178: the loader is taken down by what is on screen, not only by the decision path. In the last run the office was
     up (dash flex, gate none, flow stripped) and the loader was still covering it, because the auth callback never
     answered in this build. A watchdog that watches the office alone cannot be starved by an auth path. */
+ /* v179: the teardown looks the loader up fresh every tick and hides it as well as removing it. The last attempt
+    captured the node once and only removed it, and the loader survived both the watchdog and the decision path. */
  var wd=setInterval(function(){try{
    var d=document.getElementById('dash');
-   if(d&&getComputedStyle(d).display!=='none'&&d.getBoundingClientRect().height>0){stripFlow();down();clearInterval(wd);}
- },100);
+   if(d&&getComputedStyle(d).display!=='none'&&d.getBoundingClientRect().height>0){
+     stripFlow();
+     var el=document.getElementById('bzLd175');
+     if(el){try{el.style.setProperty('display','none','important');}catch(e){}try{if(el.parentNode)el.parentNode.removeChild(el);}catch(e){}}
+     clearInterval(wd);
+   }
+ },60);
  var t=0;var iv=setInterval(function(){t++;
    try{
      if(window.__bz&&window.__bz.fb){
