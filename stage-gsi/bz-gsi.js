@@ -95,6 +95,9 @@
     b.innerHTML = G + '<span>Sign in with Google</span>';
     b.onclick = function () {
       if (b.disabled) return;
+      /* the boot screen comes up on the tap itself, and the card is held from here, not after the exchange */
+      try { if (window.__bzBootTapStart) window.__bzBootTapStart(); } catch (e) {}
+      holdSteps();
       b.disabled = true;
       var was = b.innerHTML;
       b.innerHTML = '<span style="color:#8fa0c8">Opening Google…</span>';
