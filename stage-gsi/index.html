@@ -78,6 +78,7 @@ html.bzBoot #bzBootScr{display:block}
   }catch(e){return false;}}
   function readDone(){try{return window.__bzApiState==='ok'||window.__bzApiState==='err';}catch(e){return false;}}
   function onb(){try{var o=h.getAttribute('data-onb');return !!(o&&o!=='0')||vis('gS1')||vis('gS2');}catch(e){return false;}}
+  function signupDecided(){try{var st=window.__bzSignup&&window.__bzSignup.state&&window.__bzSignup.state();if(!st||!st.decided)return false;var sc=String(st.screen||'');return sc!==''&&sc!=='signin';}catch(e){return false;}}
   function liveOk(){try{return !!(window.LIVE&&window.LIVE.ok);}catch(e){return false;}}
   function poll(){
     if(iv)return;
@@ -104,10 +105,13 @@ html.bzBoot #bzBootScr{display:block}
       if(all>25000&&!signedOut()){msg(L.slow);failsafe();
         try{localStorage.setItem('bzFailsafe',JSON.stringify({at:Date.now(),line:tmline()+' signedIn='+signedIn()+' dash='+vis('dash')+' name='+readyName()+' office='+readyOffice()+' seen='+(window.__bzLvSeen?1:0)+' liveErr='+((window.__bzLiveErr&&(window.__bzLiveErr.code||window.__bzLiveErr.msg))||'none')+' tok='+(window.__bzTok?1:0)}));}catch(e){}log('failsafe: '+tmline()+' signedIn='+signedIn()+' dash='+vis('dash')+' name='+readyName()+' office='+readyOffice()+' seen='+(window.__bzLvSeen?1:0)+' liveErr='+((window.__bzLiveErr&&(window.__bzLiveErr.code||window.__bzLiveErr.msg))||'none')+' tok='+(window.__bzTok?1:0)+' loads='+(function(){try{return performance.getEntriesByType('navigation').length;}catch(e){return -1;}})());}
       if(age>20000&&!signedOut()){msg(L.slow);failsafe();}
+      /* the second valid destination: the app has decided this member has no profile yet and must go
+         through signup. That is an answer, not a wait, so the screen comes down and the steps are what
+         he sees. Asked of the app's own decision rather than guessed from what is on screen, so a
+         returning member is never dropped into step 1 by a stray paint. */
+      if(signedIn()&&signupDecided()){unlock('signup steps');return;}
       if(!tapx){
         if(authAnswered()&&signedOut()&&!signedIn()){unlock('signed out');return;}
-        /* the app's own onboarding steps are only right for someone who never had a session here.
-           A returning member is never dropped into step 1, whatever the app paints. */
         if(!wasStored&&authAnswered()&&onb()){unlock('onboarding');return;}
       }
       if(signedIn()&&vis('dash')&&readyOffice()&&!document.body.classList.contains('bz5on')){
