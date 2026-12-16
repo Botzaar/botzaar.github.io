@@ -2626,7 +2626,7 @@ fix('agents');fix('inbox');}
 try{window.__bzApiLoad=apiLoad;}catch(e){}
 /* v952 STAGING: one read of the member's own account document, started at the auth answer so it overlaps the handle check. apiLoad takes the answer if it is there and only reads again when it is not. */function apiPrefetch(u){try{if(!FB||!u||!u.uid)return;if(window.__bzPrefetchUid===u.uid)return;window.__bzPrefetchUid=u.uid;FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid)).then(function(d){window.__bzPrefetched={uid:u.uid,doc:d};},function(){window.__bzPrefetched={uid:u.uid,doc:null};});}catch(e){}}
 function apiLoad(){if(!FB||!cUser)return;if(window.__bzApiLoadedFor===cUser.uid)return;window.__bzApiLoadedFor=cUser.uid;/* v833: the key comes from the member's own account document, a single-document read the published rules allow. Only a failed READ falls back to the inbox list query; a failure inside the connect steps must not, because that fallback clears the key it just found. */
-(function(){var _p=window.__bzPrefetched;window.__bzPrefetched=null;return (_p&&_p.uid===cUser.uid&&_p.doc)?Promise.resolve(_p.doc):FB.F.getDoc(FB.F.doc(FB.db,'users',cUser.uid));})().then(function(_d){var x=(_d&&_d.exists&&_d.exists())?_d.data():null;var k='';
+(function(){var _p=window.__bzPrefetched;window.__bzPrefetched=null;/* v996: wait for the ID token before the read. A token-less request is answered 401 and used to land as the generic "could not read your account", which is the same shape as a broken key. */var _tk=Promise.resolve();try{if(cUser&&cUser.getIdToken)_tk=cUser.getIdToken().catch(function(){return null;});}catch(e0){}return _tk.then(function(){return (_p&&_p.uid===cUser.uid&&_p.doc)?_p.doc:FB.F.getDoc(FB.F.doc(FB.db,'users',cUser.uid));});})().then(function(_d){var x=(_d&&_d.exists&&_d.exists())?_d.data():null;var k='';
  try{k=(x&&x.apiKey)||'';}catch(e){}
  if(!k){try{k=(x&&x.acct&&x.acct['femo-apikey-v1'])||'';}catch(e){}}
  if(k&&String(k).length>=40){apiTok=window.__bzTok=String(k);apiErr='';apiChecked=true;
@@ -3114,7 +3114,7 @@ if(cUser&&apiChecked&&apiErr){
   try{var _gq=document.getElementById('gate');if(_gq){_gq.style.display='none';}}catch(e4){}
   try{var _g1b=document.getElementById('gS1'),_g2b=document.getElementById('gS2');if(_g1b)_g1b.style.display='none';if(_g2b)_g2b.style.display='none';}catch(e5){}
   try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e6){}
-  try{window.__bzToast&&window.__bzToast('We could not read your account just now. Your sign-in is kept. Trying again by itself.');}catch(e1){}
+  try{window.__bzToast&&window.__bzToast('We could not read your account (account read: '+String(apiErr||'no reason given').slice(0,120)+'). Your sign-in is kept. Trying again by itself.');}catch(e1){}
   try{window.__bzReadRetryN=(window.__bzReadRetryN||0)+1;if(window.__bzReadRetryN<=6){setTimeout(function(){try{apiChecked=false;apiErr='';if(window.__bzApiLoad)window.__bzApiLoad();}catch(e7){}try{gateState();}catch(e7b){}},4000);}}catch(e7c){}
   return;}
 /* v784: read the stored username here, at the point of use. Whatever set the force flag earlier, a member
@@ -3223,7 +3223,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=b54"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=b55"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3629,8 +3629,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=b54"></script>
-<script src="bz-gsi.js?v=b54"></script><script src="bz-five.js?v=b54"></script>
+<script src="bz-signup.js?v=b55"></script>
+<script src="bz-gsi.js?v=b55"></script><script src="bz-five.js?v=b55"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3769,6 +3769,6 @@ window.__bzOpenApp=function(){
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 11:03 - b54";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 11:27 - b55";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
