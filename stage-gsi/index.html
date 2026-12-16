@@ -3228,7 +3228,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v67"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v68"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3634,8 +3634,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v67"></script>
-<script src="bz-gsi.js?v=v67"></script><script src="bz-five.js?v=v67"></script>
+<script src="bz-signup.js?v=v68"></script>
+<script src="bz-gsi.js?v=v68"></script><script src="bz-five.js?v=v68"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3805,13 +3805,13 @@ window.__bzOpenApp=function(){
  }
  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
  function add(m){ev.push(new Date().toLocaleTimeString()+' '+m);if(ev.length>6)ev.shift();}
- function place(){try{var b=document.getElementById('xbar');var h=b?Math.round(b.getBoundingClientRect().height):62;if(bug)bug.style.bottom=(h+6)+'px';
+ function place(){try{var b=document.getElementById('xbar');var h=b?Math.round(b.getBoundingClientRect().height):62;if(bug)bug.style.bottom=(h+8)+'px';
   try{if(panel)panel.style.bottom=(h+28)+'px';}catch(e){}}catch(e){}}
  function render(){try{
   if(!bug){bug=document.createElement('div');bug.id='bzBug';
    /* a small ladybug: red shell, black spots, head with eyes, legs. Its own element, left side, above the Timeline button. */
-   bug.style.cssText='position:fixed;left:18px;z-index:2147483000;width:20px;height:20px;pointer-events:auto;opacity:.95;user-select:none;-webkit-user-select:none;touch-action:manipulation;line-height:0';
-   bug.innerHTML='<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">'
+   bug.style.cssText='position:fixed;left:18px;z-index:2147483000;width:28px;height:28px;pointer-events:auto;opacity:.95;user-select:none;-webkit-user-select:none;touch-action:manipulation;line-height:0';
+   bug.innerHTML='<svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true">'
     +'<g stroke="#1a1a1a" stroke-width="1.1" stroke-linecap="round">'
     +'<path d="M6 6L2.5 3.5"/><path d="M14 6L17.5 3.5"/><path d="M5 11H1.5"/><path d="M15 11H18.5"/><path d="M6 15L2.5 17.5"/><path d="M14 15L17.5 17.5"/>'
     +'</g>'
@@ -3836,8 +3836,8 @@ window.__bzOpenApp=function(){
   panel.style.display=open?'block':'none';
   if(open){
    panel.innerHTML='<div style="color:#7CFC9A">REPORT</div>'
-    +'<div style="color:#ff5b5b">'+esc(o.ver)+'</div>'
-    +'<div style="color:#7CFC9A">\nNOW\n'+esc(o.now)+'\n\nMARKED\n'+esc(o.data)+'\n\nSTATE\n'+esc(o.report)+'\n\nEVENTS\n'+esc(ev.join('\n')||'none yet')+'\n\nTap the ladybug to close.</div>';
+    +'<div style="color:#7CFC9A">'+esc(o.ver)+'</div>'
+    +'<div style="color:#ff5b5b">\nNOW\n'+esc(o.now)+'\n\nMARKED\n'+esc(o.data)+'\n\nSTATE\n'+esc(o.report)+'\n\nEVENTS\n'+esc(ev.join('\n')||'none yet')+'\n\nTap the ladybug to close.</div>';
   }
  }catch(e){}}
  ['pointerdown','click'].forEach(function(n){document.addEventListener(n,function(e){try{var b=e.target&&e.target.closest?e.target.closest('#xbar button'):null;if(b)add('tap '+(b.getAttribute('data-t')||'?'));else{var g=e.target&&e.target.closest?e.target.closest('#bzBug'):null;if(!g){var id=e.target&&(e.target.id||e.target.tagName);if(id&&id!=='HTML'&&id!=='BODY')add('touch '+id);}}}catch(x){}},true);});
@@ -3850,6 +3850,6 @@ window.__bzOpenApp=function(){
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 16:52 - v67";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 16:56 - v68";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
