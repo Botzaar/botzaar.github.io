@@ -1306,7 +1306,12 @@ function fb(fn){return Z.fb().then(function(FB){return fn(FB.F,FB.db);});}
 /* v199 STAGING, his words: "Pick a tool" read as a dim box with text in it, not a button. A stylesheet
    rule lost to the app's own disabled styling, so the button is dressed from here instead, inline and
    important: full width, the teal primary when it is live, a quiet glass panel while it is disabled. */
-(function(){try{function px(){try{var a=document.getElementById('xAx');if(!a)return;var on=!a.disabled;
+(function(){try{function px(){try{var a=document.getElementById('xAx');if(!a)return;
+ /* v202 STAGING, his rule: Pick a tool does not light up and does nothing until a tool is actually
+    selected AND the consent box below the text is ticked. Until both it is muted and disabled, so a
+    tap with only one of the two done cannot advance. */
+ var sel=document.querySelector('#xAs .row button.on');var ck=document.getElementById('gChk');
+ var on=!!sel&&!!(ck&&ck.checked);if(a.disabled!==!on)a.disabled=!on;
  a.style.setProperty('width','100%','important');a.style.setProperty('height','40px','important');
  a.style.setProperty('line-height','40px','important');a.style.setProperty('padding','0 12px','important');
  a.style.setProperty('border-radius','12px','important');a.style.setProperty('font-size','14px','important');
