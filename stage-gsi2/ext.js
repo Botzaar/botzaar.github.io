@@ -1595,8 +1595,8 @@ try{window.__bzPickPaint=paint;}catch(e){}/* small square tiles in one row, Muse
    where the onboarding screens get repainted. For a finished member it now paints the office and returns,
    instead of falling through to a step page - the guard used to live inside the pg>=5 branch, and pg is
    reset by the app's own renderer, so it never ran when it was needed. */
-var _du2='';try{_du2=localStorage.getItem('bzu-uid')||'';}catch(e){}
-if(_du2&&localStorage.getItem('bz-onboard-done')===_du2){
+var _fin=false;try{_fin=!!(window.__bzFinishedUid&&window.__bzFinishedUid());}catch(e){}
+if(_fin){
  try{document.body.classList.remove('bzStep5');}catch(e){}
  try{var _x2=document.getElementById('bzXgCss');if(_x2&&_x2.parentNode)_x2.parentNode.removeChild(_x2);}catch(e){}
  try{var _g3=document.getElementById('xGate');if(_g3)_g3.style.setProperty('display','none','important');}catch(e){}
@@ -1608,8 +1608,7 @@ if(_du2&&localStorage.getItem('bz-onboard-done')===_du2){
   reported first - the sign-up sheet appearing for a moment over a finished office - and the tick is its
   cause. The office state is consulted on every tick, not once at start. */
   try{
-   var _uid='';try{_uid=localStorage.getItem('bzu-uid')||'';}catch(e){}
-   var _done=false;try{_done=!!_uid&&localStorage.getItem('bz-onboard-done')===_uid;}catch(e){}
+   var _done=false;try{_done=!!(window.__bzFinishedUid&&window.__bzFinishedUid());}catch(e){}
    var _dash=G('dash');var _open=_done||!!(_dash&&getComputedStyle(_dash).display!=='none'&&_dash.getBoundingClientRect().height>40);
    if(_open){try{document.body.classList.remove('bzStep5');}catch(e){}
     show(w,false);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);
