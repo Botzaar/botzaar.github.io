@@ -3719,7 +3719,10 @@ window.__bzOpenApp=function(){
     var okFace=faceDrawn()||age>FACE;
     var okCnt=counters()||age>CNT;
     var okLock=!h.classList.contains('bzpLock');
-    if(okName&&okFace&&okCnt&&okLock)release('complete');
+    /* v983: the profile is the member's own page and the account state in hand already carries their name.
+   Waiting for face, counters and lock too meant a slow or unavailable counter read left them on
+   "Opening your profile…" until the ceiling. Release on the name; everything else refreshes after. */
+    if(okName)release('complete');
   }
   document.addEventListener('click',function(ev){try{var t=ev.target;if(t&&t.closest&&t.closest('#prof,#dProf,[data-t="prof"]'))start(0);}catch(x){}},true);
   /* the profile can also open without a tap: the app restores the tab it was on. Same rule there, so a
@@ -3758,6 +3761,6 @@ window.__bzOpenApp=function(){
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING · built 16 Dec 05:02 · v981";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING · built 16 Dec 05:08 · v982";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
