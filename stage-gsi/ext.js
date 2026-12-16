@@ -5305,7 +5305,23 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  function sched(k){if(tm[k])clearTimeout(tm[k]);tm[k]=setTimeout(function(){tm[k]=0;push(k);},1200);}
  window.__bzAcctState={uid:null,pulled:0,err:'',keys:0};
  var pend=null,atry=0;
+ /* v970 STAGING: nothing reads the account until Firebase has answered who is signed in. The page used to
+    read with bzu-uid in localStorage and no session behind it, so every read came back permission-denied
+    and a healthy account looked unreadable - the banner, and the rewind to the start of signup on reload.
+    If the answer is nobody, the app does not read and does not raise the read-failure path. */
  function pull(u){
+  var _p=null;try{_p=window.__bz.fb();}catch(e){}
+  if(!_p){pull2(u);return;}
+  _p.then(function(FB){
+   var r=(FB.auth&&FB.auth.authStateReady)?FB.auth.authStateReady():Promise.resolve();
+   r.then(function(){
+    var cu=FB.auth&&FB.auth.currentUser;
+    if(!cu||!cu.uid){try{window.__bzAcctNoSession=1;window.__bzApiState='ok';}catch(e){}return;}
+    pull2(u);
+   },function(){pull2(u);});
+  },function(){pull2(u);});
+ }
+ function pull2(u){
   if(pulling){pend=u;return;}pulling=true;
   try{window.__bzAcctState.uid=u;}catch(e){}
   window.__bz.fb().then(function(FB){var F=FB.F;var cu=FB.auth&&FB.auth.currentUser;var u2=cu&&cu.uid?String(cu.uid):u;
