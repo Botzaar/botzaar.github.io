@@ -402,6 +402,14 @@
     try { if (window.__bzGateRender) window.__bzGateRender(); } catch (e) {}
     try { window.scrollTo(0, 0); } catch (e) {}
     try { var _g = document.getElementById('xGate'); if (_g && _g.scrollIntoView) _g.scrollIntoView({ block: 'start' }); } catch (e) {}
+    /* v980: the gate's own sections are hidden by whatever normally reveals them, so unhiding the ancestors
+       left a header with nothing under it. Show the sections the member needs, explicitly. */
+    try {
+      ['xGu', 'xGa', 'xGb', 'xGi', 'xGnm', 'xGah', 'xFb', 'xFg', 'xGk'].forEach(function (id) {
+        var e = document.getElementById(id);
+        if (e) { e.style.setProperty('display', (id === 'xFb' || id === 'xFg' || id === 'xGk') ? 'inline-block' : 'block', 'important'); }
+      });
+    } catch (e) {}
     try {
       if (!document.getElementById('bzXgCss')) {
         var st = document.createElement('style');
