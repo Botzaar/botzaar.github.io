@@ -4241,9 +4241,10 @@ window.__bzOpenApp=function(){
     if(document.getElementById('bzOnb104Css'))return;
     var st=document.createElement('style');st.id='bzOnb104Css';
     st.textContent=[
-      '#xGate .bzGLogo104{display:flex;justify-content:center;align-items:center;padding:2px 0 12px}',
-      '#xGate .bzGLogo104 svg{width:150px;height:auto;display:block;color:#5fd0c4;fill:currentColor}',
-      '#xGate .bzGLbl104{display:block;font:inherit;font-size:12px;font-weight:bold;letter-spacing:.04em;color:#9fb0d0;margin:0 0 6px 2px}',
+      '#xGate .bzGLogo104{display:flex !important;justify-content:center;align-items:center;padding:2px 0 12px}',
+      '#xGate .bzGLogo104 svg{display:block !important;width:150px !important;height:31px !important;color:#5fd0c4 !important;fill:currentColor !important}',
+      '#xGate .bzGLbl104{display:block !important;height:auto !important;visibility:visible !important;font:inherit;font-size:12px;font-weight:bold;letter-spacing:.04em;color:#9fb0d0;margin:0 0 6px 2px}',
+      'body.bz5on #gKeyErr{display:none !important}',
       '#xGate #xGi,#xGate #xGnm{border-radius:12px !important;font-size:15px !important;padding:0 14px !important;box-sizing:border-box !important;width:100% !important;margin:0 0 14px !important}',
       '#xGate #xGb{height:48px !important;margin:6px 0 0 !important;font-size:15px !important}',
       '#xGate #xGk{height:44px !important;margin-top:10px !important}',
@@ -4425,7 +4426,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 19:06 - b142";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 19:08 - b143";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
