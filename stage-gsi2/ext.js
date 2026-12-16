@@ -7304,3 +7304,32 @@ requestAnimationFrame(tick);
  var n=0,iv=setInterval(function(){n++;try{run();}catch(e){}if(n>=40)clearInterval(iv);},500);
  try{var A=window.firebase&&window.firebase.auth&&window.firebase.auth();if(A&&A.onAuthStateChanged)A.onAuthStateChanged(function(u){if(u)setTimeout(run,60);});}catch(e){}
 }catch(e){}})();
+
+/* bzNoGate127: the app paints its own gate step-2 panel over a live office for about two seconds on a refresh.
+   Hiding it on a timer left it visible for up to a frame, so this watches the gate and the panel and shuts
+   them the moment they change, while the office is up and the device holds its own claimed member. It also
+   records who painted it, so the branch behind the paint can be found rather than guessed. */
+(function(){try{
+ function raw(k){var v=null;try{v=localStorage.getItem(k);}catch(e){}if(!v)return '';try{return String(JSON.parse(v)||'');}catch(e){return String(v).replace(/^"|"$/g,'');}}
+ function fin(){var me=null;try{me=localStorage.getItem('bzu-uid')||null;}catch(e){}if(!me)return null;
+  if(raw('femo-handle-v1')&&raw('femo-handle-st-v1')==='claimed'&&raw('femo-handle-uid-v1')===me)return me;
+  try{if(localStorage.getItem('bz-onboard-done')===me)return me;}catch(e){}return null;}
+ function shut(){
+  if(!fin())return;
+  var d=document.getElementById('dash');if(!d||getComputedStyle(d).display!=='flex')return;
+  var g=document.getElementById('gate');
+  if(g&&getComputedStyle(g).display!=='none'){
+   try{window.__bzGateWho=window.__bzGateWho||[];if(window.__bzGateWho.length<6)window.__bzGateWho.push(Math.round(performance.now())+' '+String((new Error()).stack||'').split('\n').slice(1,4).join(' <- ').slice(0,260));}catch(e){}
+   g.style.setProperty('display','none','important');
+  }
+  ['gS1','gS2'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});
+ }
+ function watch(){
+  var g=document.getElementById('gate');
+  if(g&&window.MutationObserver&&!window.__bzGW){window.__bzGW=1;new MutationObserver(shut).observe(g,{attributes:true,attributeFilter:['style','class']});}
+  var s2=document.getElementById('gS2');
+  if(s2&&window.MutationObserver&&!window.__bzGSW){window.__bzGSW=1;new MutationObserver(shut).observe(s2,{attributes:true,attributeFilter:['style','class']});}
+  if(!g)setTimeout(watch,80);
+ }
+ watch();setInterval(shut,120);
+}catch(e){}})();
