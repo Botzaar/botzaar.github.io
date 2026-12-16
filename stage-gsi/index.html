@@ -3635,7 +3635,7 @@ XX='مقفول';
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
 <script src="bz-signup.js?v=v82"></script>
-<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v97"></script>
+<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v98"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4027,7 +4027,9 @@ window.__bzOpenApp=function(){
       if(!b.classList.contains('bzOk'))b.classList.add('bzOk');
       if(b.classList.contains('bzOut'))b.classList.remove('bzOut');
       clearBar();
-      if(rec.handle){
+      var finished=false;
+      try{finished=(localStorage.getItem('bz-onboard-done')===u);}catch(e){}
+      if(finished||rec.handle){
         window.__bzAcctNoHandle=0;
         if(!b.classList.contains('bzDone'))b.classList.add('bzDone');
         try{var g=document.getElementById('gate');if(g)g.style.setProperty('display','none','important');}catch(e){}
@@ -4152,6 +4154,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:48 - v97";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 18:52 - v98";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
