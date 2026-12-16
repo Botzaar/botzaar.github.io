@@ -79,7 +79,14 @@
       '#bzS2 .wrap{width:100%;max-width:360px;margin:auto}',
       /* v148: he reads the sign-in card as not centred. The 6vh push down was the cause: the card sat 244px from
          the top and 100px from the bottom. The wrapper now centres in the page instead of being pushed down. */
+      /* v149: the card reads centred. The header above it is pulled into a compact block so the space above the
+         card and the space below it are equal; the ratio still governs the spacing inside the card. */
       '#bzS2 .wrap.top{margin:auto;padding-top:0}',
+      '#bzS2 .wrap.top .lock{margin:0 0 10px}',
+      '#bzS2 .wrap.top .lock .word{width:112px;height:23px}',
+      '#bzS2 .wrap.top .lock .badge{width:44px;height:44px;border-radius:11px}',
+      '#bzS2 .wrap.top h1{font-size:15px;margin:0 0 4px}',
+      '#bzS2 .wrap.top .sub{font-size:12.5px;margin:0 0 10px}',
       '#bzS2 .lock{display:flex;flex-direction:column;align-items:center;gap:8px;margin:72px 0 12px}',
       '#bzS2 .lock .badge{display:block;width:60px;height:60px;border-radius:15px}',
       '#bzS2 .lock .word{display:block;width:185px;height:38px;opacity:.95}',
