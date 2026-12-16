@@ -77,7 +77,7 @@ html.bzBoot #bzBootScr{display:flex}
       if(tapx){msg(signedIn()?(readDone()?L.build:L.read):L.tap);}
       else if(!authAnswered()){msg(L.read);}
       else if(signedIn()){msg(readDone()?L.build:L.read);}
-      if(age>12000){unlock('ceiling 12s');return;}
+      if(age>20000){unlock('ceiling 20s');return;}
       if(!tapx){
         if(authAnswered()&&signedOut()&&!signedIn()){unlock('signed out');return;}
         if(authAnswered()&&onb()){unlock('onboarding');return;}
