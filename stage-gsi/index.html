@@ -530,7 +530,7 @@ body.fs #fsH{display:flex}
 #start button.def{border-color:#5fd0c4;color:#fff27a}
 #start p{font-size:11px;color:#8fa0c8;line-height:1.4;margin-top:4px}
 #prof{position:absolute;right:10px;top:10px;z-index:20;width:44px;height:44px;border-radius:50%;border:2px solid #232c44;background:#10141f;color:#fff;font-size:18px;font-weight:bold;font-family:inherit;padding:0;touch-action:manipulation;display:flex;align-items:center;justify-content:center}
-#pp{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px}
+#pp{position:fixed;inset:0;z-index:110;background:#0b0e17;display:none;align-items:center;justify-content:center;padding:20px}
 #pp .box{width:100%;max-width:320px;background:#0b0e17;border:1px solid #1a2036;border-radius:16px;padding:18px 16px;text-align:center}
 #pp h2{font-size:15px;margin-bottom:12px;color:#e8ecf4}
 #pp .av{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;color:#fff}
@@ -3228,7 +3228,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v51"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v52"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3634,8 +3634,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v51"></script>
-<script src="bz-gsi.js?v=v51"></script><script src="bz-five.js?v=v51"></script>
+<script src="bz-signup.js?v=v52"></script>
+<script src="bz-gsi.js?v=v52"></script><script src="bz-five.js?v=v52"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3735,7 +3735,10 @@ window.__bzOpenApp=function(){
     /* v983: the profile is the member's own page and the account state in hand already carries their name.
    Waiting for face, counters and lock too meant a slow or unavailable counter read left them on
    "Opening your profile…" until the ceiling. Release on the name; everything else refreshes after. */
-    if(okName)release('complete');
+    /* v1022: release when the profile has the data it paints. The name alone left the face and the
+   counters to fill in after the reveal, which is the half-rendered profile seen after signing in. The
+   face and counter grace windows and the ceiling still bound the wait. */
+  if(okName&&okFace&&okCnt)release('complete');
   }
   document.addEventListener('click',function(ev){try{var t=ev.target;if(t&&t.closest&&t.closest('#prof,#dProf,[data-t="prof"]'))start(0);}catch(x){}},true);
   /* the profile can also open without a tap: the app restores the tab it was on. Same rule there, so a
@@ -3774,6 +3777,6 @@ window.__bzOpenApp=function(){
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 14:18 - v51";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 14:26 - v52";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
