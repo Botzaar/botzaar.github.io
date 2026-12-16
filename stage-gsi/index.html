@@ -78,6 +78,7 @@ html.bzBoot #bzBootScr{display:block}
       var tapx=tap||inflight();
       /* the answer, whatever painted the page: signed out means the office and the account bar are not shown */
       try{if(authAnswered()&&signedOut()&&!signedIn()){h.className=(h.className+' bzSignedOut').replace(/\s+/g,' ').trim();}else{h.className=h.className.replace(/\s*bzSignedOut\b/g,'').trim();}}catch(e){}
+      wrapLog();
       if(authAnswered())mark('auth');
       try{if(window.__bzTok)mark('key');}catch(e){}
       if(liveOk())mark('live');
@@ -104,6 +105,13 @@ html.bzBoot #bzBootScr{display:block}
   function inflight(){try{var v=parseInt(sessionStorage.getItem('bzBootSignIn')||'0',10)||0;return v>0&&(Date.now()-v)<90000;}catch(e){return false;}}
   /* where the seconds go, in one line in the log: relative to this document's start */
   var TM={};function mark(k){if(!TM[k])TM[k]=Math.round(performance.now());}
+  /* diagnostic: what was the page doing in the moment before it unloaded. Recorded in the session so
+     the next document can log it, and nothing else. */
+  var BUF=[];
+  function wrapLog(){try{if(window.__bzBootWrapped||!window.bzLog)return;var o=window.bzLog;window.bzLog=function(k,m){try{BUF.push(k+':'+String(m).slice(0,80));if(BUF.length>10)BUF.shift();}catch(e){}try{return o.apply(window,arguments);}catch(e){}};window.__bzBootWrapped=1;}catch(e){}}
+  try{window.addEventListener('pagehide',function(){try{sessionStorage.setItem('bzLastUnload',JSON.stringify({t:Date.now(),at:location.href.slice(0,90),body:document.body?document.body.className:'',live:!!(window.LIVE&&window.LIVE.ok),tok:!!window.__bzTok,buf:BUF}));}catch(e){}},true);}catch(e){}
+  try{var _lu=sessionStorage.getItem('bzLastUnload');if(_lu){sessionStorage.removeItem('bzLastUnload');setTimeout(function(){try{window.bzLog&&window.bzLog('boot','previous page unloaded: '+_lu.slice(0,400));}catch(e){}},1500);}}catch(e){}
+
   function tmline(){try{return 'timings auth='+(TM.auth||-1)+' key='+(TM.key||-1)+' live='+(TM.live||-1)+' office='+(TM.office||-1)+' bootdown='+Math.round(performance.now());}catch(e){return 'timings ?';}}
   window.__bzBootTapStart=function(){if(finished)return;tap=true;try{sessionStorage.setItem('bzBootSignIn',String(Date.now()));}catch(e){}lock();msg(L.tap);};
   /* a tap on any Google button on the card or on the gate's own step 1, whichever element the build uses */
