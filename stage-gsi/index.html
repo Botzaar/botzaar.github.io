@@ -2775,7 +2775,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=195')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=196')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
@@ -3515,7 +3515,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=195"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=196"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3921,8 +3921,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=195"></script>
-<script src="bz-gsi.js?v=195"></script><script src="bz-five.js?v=195"></script>
+<script src="bz-signup.js?v=196"></script>
+<script src="bz-gsi.js?v=196"></script><script src="bz-five.js?v=196"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4696,7 +4696,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){/* v170: the build number lives in one place - the script URLs - and the badge reads it from there, so the stamp and the assets can never disagree. */var V=(function(){try{var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var m=/ext\.js\?v=([0-9A-Za-z]+)/.exec(a[i].src||"");if(m)return m[1];}}catch(e){}return "?";})();var T="STAGING - built 17 Dec 00:54 - v"+V;setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){/* v170: the build number lives in one place - the script URLs - and the badge reads it from there, so the stamp and the assets can never disagree. */var V=(function(){try{var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var m=/ext\.js\?v=([0-9A-Za-z]+)/.exec(a[i].src||"");if(m)return m[1];}}catch(e){}return "?";})();var T="STAGING - built 17 Dec 00:56 - v"+V;setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 <script>/* v180: the same decision, written so that a failure is visible instead of silent.
    Every step is wrapped on its own, and any throw is written to a red banner, to window.__bzBootErr and to the
    console, so the next build tells us what broke instead of us guessing.
@@ -4981,6 +4981,15 @@ html.bzP2 #gate #xAs .row > button > img,html.bzP2 #gate #xAs .row > button > sv
 html.bzP2 #gate #xAs .row > button{opacity:1!important;background:rgba(255,255,255,.06)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5)!important;backdrop-filter:blur(18px) saturate(1.5)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important}
 html.bzP2 #gate #xAs .row > button > .xl{background:transparent!important;border-radius:0!important}
 html.bzP2 #gate #xAs .row > button.on{border-color:#5fd0c4!important;background:rgba(95,208,196,.12)!important}
+/* v196 STAGING, his words: "Pick a tool" read as a dim box with text in it, not a button. It is now the
+   app's primary action - full width, the teal, 40px tall, a soft teal shadow - and it goes to the muted
+   state whenever the app disables it. The 14px this adds is taken back from the two boxes' padding, the
+   box gaps and the fine print, so the page stays inside one 414x617 screen. */
+html.bzP2 #gate #xAs #xAx{width:100%!important;height:40px!important;padding:0 12px!important;border-radius:12px!important;border:0!important;background:#5fd0c4!important;color:#111!important;font-size:14px!important;font-weight:bold!important;line-height:40px!important;opacity:1!important;box-shadow:0 6px 18px rgba(95,208,196,.22)!important;margin:0 0 3px!important}
+html.bzP2 #gate #xAs #xAx[disabled]{background:rgba(255,255,255,.06)!important;color:#8fa0c8!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important}
+html.bzP2 #gate #xAs .xbox{padding:4px!important;margin:0 0 3px!important}
+html.bzP2 #gate #xAs small{margin:1px 0 0!important}
+html.bzP2 #gate #xAs #bzPickHint{margin:0!important}
 html.bzP2 #gate #xAs .row > button > i{font-size:7.5px!important;line-height:8px!important;padding:0 3px!important;border-radius:6px!important;top:-6px!important;right:-2px!important;letter-spacing:.02em!important;font-weight:700!important}
 html.bzP2 #gate #xAs .row > button > i.bt{background:#17335c!important;color:#cfe2ff!important;border:1px solid #2f5c9e!important;padding:0 3px!important}
 html.bzP2 #gate #xAs .row > button > i:not(.bt){background:#2a3350!important;color:#cfd8ee!important;border:1px solid #3a4668!important}
