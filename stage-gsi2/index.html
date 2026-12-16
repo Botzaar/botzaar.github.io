@@ -2531,7 +2531,13 @@ function restoreFrom(tag){var s=localStorage.getItem('femo-bak-'+tag);if(!s)retu
 /* v920: the language choice and the owner door mark are device facts, not account data. Both survive
    the reset, so a member who came in through /femogo is not dropped at a walled root afterwards. */
 function bzHardResetLocal(){var _dv="";try{_dv=sessionStorage.getItem("maint-dev")||"";}catch(e){}
- try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k!=="femo-lang-v1")ks.push(k);}ks.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}try{sessionStorage.clear();}catch(e){}try{if(_dv==="1")sessionStorage.setItem("maint-dev","1");}catch(e){}}
+ /* v1003: the reset may clear what it needs to clear, but a finished member stays finished: when the
+    done marker matches the signed-in uid, that marker, the uid and that member's key survive the wipe.
+    Sign-out still clears everything, because a different member may sign in on this device. */
+ var _kd="",_ku="",_kt="";try{_ku=localStorage.getItem('bzu-uid')||'';_kd=localStorage.getItem('bz-onboard-done')||'';if(_kd&&_ku&&_kd===_ku)_kt=localStorage.getItem('bz-tok-'+_ku)||'';}catch(e){}
+
+ try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k!=="femo-lang-v1")ks.push(k);}ks.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}try{sessionStorage.clear();}catch(e){}try{if(_dv==="1")sessionStorage.setItem("maint-dev","1");}catch(e){}
+ try{if(_kd&&_ku&&_kd===_ku){localStorage.setItem('bzu-uid',_ku);localStorage.setItem('bz-onboard-done',_kd);if(_kt)localStorage.setItem('bz-tok-'+_ku,_kt);}}catch(e){}}
 /* v912: the browser storage this app owns is localStorage and sessionStorage. IndexedDB is never
    touched: it is where the sign-in SDK keeps its own state, and deleting it can leave a sign-in
    that never completes. */
@@ -2548,7 +2554,7 @@ var done=function(rl){try{localStorage.setItem('femo-owner-uid',u.uid);}catch(e)
 if(ow){bzHardResetLocal();done(true);return;}
 if(!hasIdent()){done(false);return;}
 var lh='';try{lh=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){}
-FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(sn){var rh=sn.exists()?String((sn.data()||{}).handle||'').toLowerCase():'';if(rh&&lh&&rh===lh){done(false);}else{stashTo('legacy');restoreFrom(u.uid);done(true);}}).catch(function(){stashTo('legacy');restoreFrom(u.uid);done(true);});}catch(e){cb(false);}}
+FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(sn){var rh=sn.exists()?String((sn.data()||{}).handle||'').toLowerCase():'';if(rh&&lh&&rh===lh){done(false);}else{stashTo('legacy');restoreFrom(u.uid);done(true);}}).catch(function(){/* v1003: a profile read that fails is not evidence that a different member is on this device. This used to stash and restore, and stashTo deletes every key the app owns while restoreFrom has had nothing to restore since v725 - so a failed read wiped the member's identity, their done marker and their key, and walked a finished member back to the gate. Nothing is cleared until a read actually answers. */done(false);});}catch(e){cb(false);}}
 FB.A./* v913: __bzReload refuses after two automatic reloads in a tab. Returning on a refused reload
    left the member with no session and a loading screen that never finished. If the reload does
    not happen, carry on with the account that just signed in. */onAuthStateChanged(FB.auth,function(u){if(!u){cUser=null;authRes=true;/* v820: auth has answered, so the boot loading state ends and the sign-in step may paint. */try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}try{sessionStorage.removeItem('bzWarm');}catch(e){}/* v819b: a signed-out visitor keeps the office hidden, so a refresh never flashes the HQ. */try{var _d0=document.getElementById('dash');if(_d0)_d0.classList.add('bzWait');var _b0=document.getElementById('xbar');if(_b0)_b0.classList.add('bzWait');}catch(e){}try{localStorage.setItem('femo-cloud','0');}catch(e){}try{bzWipeLocal();localStorage.removeItem('femo-state-uid');}catch(e){}try{document.documentElement.classList.remove('bzpLock');}catch(e){}acPaint();return;}
@@ -3228,7 +3234,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=b61"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=b62"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3634,8 +3640,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=b61"></script>
-<script src="bz-gsi.js?v=b61"></script><script src="bz-five.js?v=b61"></script>
+<script src="bz-signup.js?v=b62"></script>
+<script src="bz-gsi.js?v=b62"></script><script src="bz-five.js?v=b62"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3774,6 +3780,6 @@ window.__bzOpenApp=function(){
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 12:08 - b61";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 12:24 - b62";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
