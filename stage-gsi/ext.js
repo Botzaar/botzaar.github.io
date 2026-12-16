@@ -6542,7 +6542,7 @@ Object.defineProperty(vv,'offsetTop',{configurable:true,get:function(){return lo
    which left a dead dark band between the last card and the toolbar. With the bar hidden the panel now ends
    just under its own content. */
 (function(){try{var st=document.createElement('style');st.id='bz834pad';st.textContent=
-'/* v156: with the panel open this rule used to drop the bottom padding to 18px, which is why the last row (Pi account) sat under the tab bar on his phone even after v151 raised the padding on the closed panel. 140px clears the bar and the safe area with room to spare. */'+'body.bzSetOpen #xSet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140px)!important}'+
+'body.bzSetOpen #xSet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}'+
 'body.bzSetOpen #xSet.v3{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}';document.head.appendChild(st);}catch(e){}})();/* v839: every employee row reserves its second line from the first frame, so a task or status landing inside a
    row fills it instead of growing it. */
 (function(){try{var st=document.createElement('style');st.id='bz839row';st.textContent=
@@ -7329,29 +7329,6 @@ requestAnimationFrame(tick);
   }catch(e){}
  }
  hook();setInterval(function(){if(block()){var g=document.getElementById('gate');if(g&&getComputedStyle(g).display!=='none'){note('late shut');g.style.setProperty('display','none','important');}}},150);
-}catch(e){}})();
-
-/* bzSet155: the Settings controls were reading as default iOS grey - a white chip with a white border for the
-   chosen option, which says nothing about Botzaar. They now use the app's own palette: the teal accent the flow
-   already uses for its primary action (#5fd0c4, with the lighter #2ee6c8 for text), the same hairline white for
-   an unselected chip, and the canary (#fff27a) kept for the badge, not for state. Selected reads as selected in
-   teal, not in grey. Layout, radii and the red Delete treatment are untouched. */
-(function(){try{
- if(document.getElementById('bzSet155css'))return;
- var st=document.createElement('style');st.id='bzSet155css';
- st.textContent=
-  '#xSet .seg{background:transparent!important;border:0!important}'+
-  '#xSet .seg button{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.14)!important;'+
-  'color:#c9d4f2!important;border-radius:999px!important;box-shadow:none!important}'+
-  '#xSet .seg button.on,#xSet .seg button[aria-pressed="true"]{background:rgba(95,208,196,.18)!important;'+
-  'border-color:#5fd0c4!important;color:#2ee6c8!important;font-weight:600!important}'+
-  '#xSet .sw{background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.18)!important}'+
-  '#xSet .sw.on,#xSet .sw[aria-checked="true"]{background:#5fd0c4!important;border-color:#5fd0c4!important}'+
-  '#xSetN .row>button:not(.sw){background:rgba(95,208,196,.10)!important;border:1px solid #5fd0c4!important;'+
-  'color:#2ee6c8!important;border-radius:999px!important}'+
-  '#xSet .lg button{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.14)!important;color:#c9d4f2!important}'+
-  '#xSet .lg button.on{background:rgba(95,208,196,.18)!important;border-color:#5fd0c4!important;color:#2ee6c8!important}';
- document.head.appendChild(st);
 }catch(e){}})();
 
 /* bzGlass151: the Settings panel reads as one surface per row. bzGlass145 had put the glass on the row as
