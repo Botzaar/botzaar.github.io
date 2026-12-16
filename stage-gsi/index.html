@@ -3635,7 +3635,7 @@ XX='مقفول';
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
 <script src="bz-signup.js?v=v82"></script>
-<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v84"></script>
+<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v85"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3782,7 +3782,7 @@ window.__bzOpenApp=function(){
 <style id="bzBadgeHide">/* the version strip is off the screen: the version lives in the report the ladybug opens. */
 #bzBuildBadge{display:none!important}
 </style>
-<script id="bzNewUid84">/* v84: a new member with no record has to reach a definite state. The account read can stay
+<script id="bzNewUid85">/* v85: a new member with no record has to reach a definite state. The account read can stay
    pending forever for a uid whose member document does not exist yet, and the gate then shows only its
    loading pieces (Back, logo, loader) with no step. This asks the database directly, once, whether the
    member record exists; when it does not, the app's own "no handle yet" state is set and the gate is
@@ -3807,7 +3807,15 @@ window.__bzOpenApp=function(){
           window.__bzAuthUser=1;
           try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}
           try{window.gateState&&window.gateState();}catch(e){}
-          try{var g=document.getElementById('gate');if(g)g.style.setProperty('display','flex','important');}catch(e){}
+          /* v85: the boot screen waits for an office that a new member does not have yet, so it has to come
+             down here too, or the member sits on "Reading your account..." with a step behind it. This is the
+             same state the app's own gateState paints for "signed in, no handle yet": step 2 on the gate. */
+          try{document.documentElement.classList.remove('bzBoot');}catch(e){}
+          try{var _bm=document.getElementById('bzBootMsg');if(_bm)_bm.style.display='none';}catch(e){}
+          try{var _gl=document.getElementById('gLoad');if(_gl)_gl.style.display='none';}catch(e){}
+          try{var _s1=document.getElementById('gS1');if(_s1)_s1.style.display='none';}catch(e){}
+          try{var _s2=document.getElementById('gS2');if(_s2){_s2.style.display='block';_s2.style.setProperty('display','block','important');}}catch(e){}
+          try{var g=document.getElementById('gate');if(g){g.style.display='flex';g.style.setProperty('display','flex','important');}}catch(e){}
         }).catch(function(){busy=false;});
       }).catch(function(){busy=false;});
     }catch(e){busy=false;}
@@ -3926,6 +3934,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 17:58 - v84";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 18:02 - v85";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
