@@ -2760,7 +2760,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=183')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=184')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
@@ -3500,7 +3500,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=183"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=184"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3906,8 +3906,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=183"></script>
-<script src="bz-gsi.js?v=183"></script><script src="bz-five.js?v=183"></script>
+<script src="bz-signup.js?v=184"></script>
+<script src="bz-gsi.js?v=184"></script><script src="bz-five.js?v=184"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4610,7 +4610,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
    data:'uid '+(who||'-')+(mail?'  '+mail:'')+'  timeline '+disp('xTl')+'  bell '+disp('xMem')+'  settings '+disp('xSet'),
    report:'app '+(document.visibilityState||'?')+'  viewport '+innerWidth+'x'+innerHeight+'  taps '+(window.__bzTapSeen||'-'),
    diag:(function(){try{var d=window.__bzDiag||{};
-     return 'FB '+(d.persist||'?')+' | appUid '+(d.appUid||'none')+' | redirect '+(d.redirect||'none')+' | cb '+(d.cb?'fired '+d.cbUid:'never')+' | reset '+(d.reset?'RAN':'no');}catch(e){return 'diag err';}})()
+     return 'sdk '+d.sdk+' auth '+d.authNs+' apps '+d.apps+' | fb() '+d.fb+(d.fbErr?(' '+d.fbErr):'')+' | curUser '+d.curUser+' appUid '+d.appUid+' | redirect '+d.redirect+' | cb '+(d.cb===1?('fired '+d.cbUid):d.cb)+' | reset '+(d.reset?'RAN':'no');}catch(e){return 'diag err';}})()
   };
  }
  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -4774,26 +4774,36 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  });},100);
  safe('boot',function(){window.__bzBootErr=window.__bzBootErr||'';});
 })();</script>
-<script>/* v183: diagnostic only - nothing changes behaviour. It records what the card needs to tell the two candidates apart:
-   whether Firebase has a currentUser, what the app's own cUser says, whether the auth callback fired, whether a redirect
-   result came back, and whether the hard reset ran on this load. */
+<script>/* v184: the probe tells the truth about Firebase instead of "?". It records, on every load: whether the SDK is on
+   the page at all, whether the auth namespace exists, how many apps are initialised, whether the app's own fb() promise
+   resolved, was rejected or is still pending (with the error text), Firebase's own currentUser, the app's cUser, the
+   redirect result, whether the auth callback fired, and whether the hard reset ran. Nothing behavioural. */
 (function(){try{
- window.__bzDiag={reset:0,cb:0,redirect:'none',persist:'?'};
+ var D=window.__bzDiag={reset:0,cb:0,redirect:'none',fb:'pending',fbErr:'',sdk:'?',authNs:'?',apps:'?',curUser:'?',appUid:'none'};
  try{var HR=window.bzHardResetLocal;
-   if(typeof HR==='function'){window.bzHardResetLocal=function(){window.__bzDiag.reset=1;return HR.apply(this,arguments);};}
- }catch(e){}
+   if(typeof HR==='function'){window.bzHardResetLocal=function(){D.reset=1;return HR.apply(this,arguments);};}}catch(e){}
+ function sdk(){
+   try{D.sdk=(typeof window.firebase!=='undefined')?'yes':'no';}catch(e){D.sdk='throw';}
+   try{D.authNs=(window.firebase&&window.firebase.auth)?'yes':'no';}catch(e){D.authNs='throw';}
+   try{D.apps=(window.firebase&&window.firebase.apps)?String(window.firebase.apps.length):'n/a';}catch(e){D.apps='throw';}
+   try{if(window.firebase&&window.firebase.auth){var au=window.firebase.auth().currentUser;D.curUser=au&&au.uid?String(au.uid).slice(0,8):'none';}}catch(e){D.curUser='throw';}
+ }
+ sdk();setInterval(sdk,700);
  try{
    var _f=window.__bz&&window.__bz.fb;
-   if(_f) _f().then(function(FB){
-     try{window.__bzDiag.persist=String(FB.auth&&FB.auth.currentUser?'currentUser-present':'no-currentUser');}catch(e){}
-     try{FB.auth.onAuthStateChanged(function(u){window.__bzDiag.cb=1;window.__bzDiag.cbUid=u&&u.uid?String(u.uid).slice(0,8):'none';});}catch(e){}
-     try{FB.auth.getRedirectResult().then(function(r){window.__bzDiag.redirect=r&&r.user?('user '+String(r.user.email||'').slice(0,24)):'no-session';},function(e){window.__bzDiag.redirect='err '+((e&&e.code)||'');});}catch(e){}
-   },function(){});
- }catch(e){}
- setInterval(function(){try{
-   var cu=null;try{cu=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
-   window.__bzDiag.appUid=cu&&cu.uid?String(cu.uid).slice(0,8):'none';
- }catch(e){}},500);
+   if(!_f){D.fb='no-fb-fn';}
+   else{
+     _f().then(function(FB){
+       D.fb='resolved';
+       try{D.authNs=(FB&&FB.auth)?'yes':'no';}catch(e){}
+       try{if(FB&&FB.auth){var cu=FB.auth.currentUser;D.curUser=cu&&cu.uid?String(cu.uid).slice(0,8):'none';}}catch(e){D.curUser='throw';}
+       try{FB.auth.onAuthStateChanged(function(u){D.cb=1;D.cbUid=u&&u.uid?String(u.uid).slice(0,8):'none';});}catch(e){D.cb='bind-err';}
+       try{FB.auth.getRedirectResult().then(function(r){D.redirect=r&&r.user?('user '+String(r.user.email||'').slice(0,24)):'no-session';},function(e){D.redirect='err '+((e&&e.code)||'');});}catch(e){}
+     },function(e){D.fb='rejected';D.fbErr=String((e&&(e.code||e.message))||e).slice(0,60);});
+   }
+ }catch(e){D.fb='throw';D.fbErr=String(e&&e.message||e).slice(0,60);}
+ setInterval(function(){try{var cu=window.__bz&&window.__bz.user&&window.__bz.user();
+   D.appUid=cu&&cu.uid?String(cu.uid).slice(0,8):'none';}catch(e){}},500);
 })();catch(e){}})();</script>
 </body>
 </html>
