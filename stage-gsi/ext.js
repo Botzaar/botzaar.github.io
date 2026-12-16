@@ -5191,7 +5191,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    the member's profile record; this reads it on every start. */
 (function(){try{
  var FBref=null,shown=false;
- function signOutAndReload(){try{FBref.A.signOut(FBref.auth);}catch(e){}try{(window.__bzReload||function(){try{location.reload();}catch(e2){}})('suspout',4);}catch(e2){}}
+ function signOutAndReload(){/* v953 STAGING: same rule as the gate's sign-out - the reload waits for the sign-out to settle, and never more than 2.5s. */
+  var go=function(){try{(window.__bzReload||function(){try{location.reload();}catch(e2){}})('suspout',4);}catch(e2){}};
+  var p=null;try{p=FBref.A.signOut(FBref.auth);}catch(e){}
+  if(p&&typeof p.then==='function'){var fin=false;var once=function(){if(fin)return;fin=true;go();};setTimeout(once,2500);p.then(once,once);}else{go();}}
  function show(){
   if(shown)return;shown=true;
   var w=document.createElement('div');w.id='bzSus';
@@ -5392,7 +5395,15 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var h=0;try{h=g.getBoundingClientRect().height;}catch(e){}
   return h>100;
  }
- function out(){try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e0){}try{FBref.A.signOut(FBref.auth);}catch(e2){}try{(window.__bzReload||function(){try{location.reload();}catch(e3){}})('out',4);}catch(e3){}}
+ function out(){try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e0){}
+  /* v953 STAGING: the reload waits for the sign-out to settle. Reloading on top of an unfinished
+     sign-out tore the document down while the sign-in service was still clearing this device's
+     session, and the document after it could then never get an answer about who is signed in - the
+     screen that sat on "Signing you in" after a sign-out. It waits no longer than 2.5s, so a
+     sign-out that stalls cannot trap him on the gate either. */
+  var go=function(){try{(window.__bzReload||function(){try{location.reload();}catch(e3){}})('out',4);}catch(e3){}};
+  var p=null;try{p=FBref.A.signOut(FBref.auth);}catch(e2){}
+  if(p&&typeof p.then==='function'){var fin=false;var once=function(){if(fin)return;fin=true;go();};setTimeout(once,2500);p.then(once,once);}else{go();}}
  function ensure(){
   var u=null;try{u=(FBref&&FBref.auth&&FBref.auth.currentUser)||null;}catch(e){}
   /* v933: this sign-out belongs to the gate. It was drawn while the gate was hidden as well, and it

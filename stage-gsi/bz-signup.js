@@ -391,6 +391,24 @@
     try { return String(JSON.parse(raw) || ''); } catch (e) { return String(raw).replace(/^"|"$/g, ''); }
   }
 
+  /* STAGING-ONLY DIAGNOSTIC: ?slow=<ms> makes the profile read wait that long before it reads, so the
+     loading screen's transition can be photographed frame by frame on a phone-like timeline. It reads
+     the parameter once, applies it once, and does nothing at all when the parameter is absent. It is
+     also refused anywhere but the staging path, so it cannot fire on production. */
+  var slowUsed = false;
+  function slowMs() {
+    if (slowUsed) return 0;
+    try {
+      if (!/[?&]slow=\d+/.test(location.search)) return 0;
+      if (!/\/stage-gsi\//.test(location.pathname)) return 0;
+      var m = /[?&]slow=(\d+)/.exec(location.search);
+      var v = m ? parseInt(m[1], 10) : 0;
+      if (!(v > 0 && v <= 30000)) return 0;
+      slowUsed = true;
+      return v;
+    } catch (e) { return 0; }
+  }
+
   /* ---------- the one decision ---------- */
   function decide(user) {
     if (decided) { note('decide skipped, already decided'); return; }
@@ -421,7 +439,10 @@
       quietRetry(uid, 0);
     }, DEADLINE);
 
-    readProfile(uid).then(function (state) {
+    var _slow = slowMs();
+    if (_slow) note('slow=' + _slow + ' before the profile read');
+    var firstRead = _slow ? new Promise(function (res) { setTimeout(res, _slow); }).then(function () { return readProfile(uid); }) : readProfile(uid);
+    firstRead.then(function (state) {
       note('state ' + JSON.stringify(state));
       if (settled) return;
       settled = true;

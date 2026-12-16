@@ -79,6 +79,13 @@ html.bzBoot #bzBootScr{display:block}
   function readDone(){try{return window.__bzApiState==='ok'||window.__bzApiState==='err';}catch(e){return false;}}
   function onb(){try{var o=h.getAttribute('data-onb');return !!(o&&o!=='0')||vis('gS1')||vis('gS2');}catch(e){return false;}}
   function signupDecided(){try{var st=window.__bzSignup&&window.__bzSignup.state&&window.__bzSignup.state();if(!st||!st.decided)return false;var sc=String(st.screen||'');return sc!==''&&sc!=='signin';}catch(e){return false;}}
+  /* the third destination: the app has decided this visitor is signed out and has painted its own
+     sign-in card. That is an answer too, so the screen comes down on it. Without this the screen
+     could only ever come down on an auth answer, so a document where that answer never arrived hid
+     a perfectly usable sign-in card for ever - the screen that sat on "Signing you in". While the
+     SDK has loaded and its answer is still on its way the screen waits a moment longer, so a member
+     who is signed in never sees the card for the sake of a slow second. */
+  function signupSignIn(){try{var st=window.__bzSignup&&window.__bzSignup.state&&window.__bzSignup.state();return !!(st&&st.decided&&String(st.screen)==='signin');}catch(e){return false;}}
   function liveOk(){try{return !!(window.LIVE&&window.LIVE.ok);}catch(e){return false;}}
   function poll(){
     if(iv)return;
@@ -110,6 +117,7 @@ html.bzBoot #bzBootScr{display:block}
          he sees. Asked of the app's own decision rather than guessed from what is on screen, so a
          returning member is never dropped into step 1 by a stray paint. */
       if(signedIn()&&signupDecided()){unlock('signup steps');return;}
+      if(signupSignIn()&&(!window.__bzFbReady||(now-(window.__bzFbReadyAt||0))>5000)){unlock('sign-in card');return;}
       if(!tapx){
         if(authAnswered()&&signedOut()&&!signedIn()){unlock('signed out');return;}
         if(!wasStored&&authAnswered()&&onb()){unlock('onboarding');return;}
@@ -2475,8 +2483,14 @@ function acSet(t,er){var e=document.getElementById('acSt');e.innerHTML=t;e.class
 function acPaint(){var b=document.getElementById('acBtn');if(cUser){acSet('Signed in as <b>'+dEsc(cUser.email||'your account')+'</b>. Your office and profile are saved to your account, on any device you sign in on.');b.textContent='Sign out';b.className='so';b.style.cssText='background:#2a1418;color:#ff8a8a;border:2px solid #ff5a5a;font-weight:bold;font-size:15px;padding:13px';}else{acSet('Not signed in. New here? Google creates your account automatically the first time you sign in.');b.textContent='Sign in / Sign up with Google';b.className='';b.style.cssText='';}b.disabled=false;}
 function gMask(v){v=String(v==null?'':v);if(!v)return '';if(v.length<=4)return '\u2022'.repeat(v.length);return '\u2022'.repeat(Math.min(28,Math.max(8,v.length-4)))+v.slice(-4);}
 function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/firebasejs/13.4.0/';
-fbLoading=Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js')]).then(function(m){
+/* v953 STAGING: the sign-in SDK is three module downloads, and one of them can stall for ever on a
+   phone. Until it answers the app cannot say who is signed in, so a stalled download used to be
+   silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
+   deadline now, and a stalled load is a named failure the retry below can act on. */
+var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
+try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
    getDoc and getDocs calls, and the documents a live listener delivers. It changes no data path and costs
    nothing; it exists so the read bill per session is measured, not guessed. */
@@ -2539,7 +2553,7 @@ ownGate(u,function(rl){if(rl&&window.__bzReload('owngate'))return;/* v952 STAGIN
 try{var _bh='';try{_bh=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e0){}
 document.body.classList.add('bzAuth');
 if(_bh&&_bh!=='null'&&_bh!=='undefined'){document.body.classList.add('bzOk');document.body.classList.remove('bzOut');}}catch(e){}try{sessionStorage.setItem('bzWarm','1');}catch(e){}try{var _d1=document.getElementById('dash');if(_d1)_d1.classList.remove('bzWait');var _b1=document.getElementById('xbar');if(_b1)_b1.classList.remove('bzWait');}catch(e){}/* the key read used to run only when the Instinct panel painted, so a member who never opened it had no key. */try{if(window.__bzApiLoad)window.__bzApiLoad();}catch(e){}setTimeout(function(){try{if(window.__bzApiLoad)window.__bzApiLoad();}catch(e){}},1200);try{localStorage.setItem('femo-cloud','1');}catch(e){}acPaint();try{bzProfGate();}catch(e){}cloudSync();});});});
-return FB;}).catch(function(e){fbLoading=null;throw e;});return fbLoading;}
+return FB;}).catch(function(e){fbLoading=null;try{if(window.bzLog)window.bzLog('sdk','load failed: '+String((e&&(e.code||e.message))||e).slice(0,120));}catch(x){}throw e;});return fbLoading;}
 function cloudCollect(){var o={};CLK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v;}catch(e){}});return o;}
 var IDK=/^femo-(profile-v1|profile-extra|bossfig|photo-v1|handle-v1|handle-st-v1|figchosen-v1|listed-v1)$/;
 function cleanProj(v){try{var a=JSON.parse(v);if(!Array.isArray(a))return v;var me=cUser&&cUser.uid;a=a.filter(function(p){return p&&(!p.uid||p.uid===me);});return JSON.stringify(a);}catch(e){return null;}}
@@ -3177,7 +3191,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=602a45177d0ce00f"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=953out1"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3581,7 +3595,7 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=36"></script>
+<script src="bz-signup.js?v=37"></script>
 <script src="bz-gsi.js?v=11"></script>
 <script src="bz-five.js?v=27"></script><script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
