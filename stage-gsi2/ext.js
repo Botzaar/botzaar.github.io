@@ -744,7 +744,11 @@ bar.addEventListener('pointerdown',watch,true);bar.addEventListener('touchstart'
    wedged that phone; the bar is positioned by one static rule now (see bzBarIosCss in index.html). */
 function tick(){var ppo=pp.style.display==='flex',memo=mem.style.display==='block',tlo=!!($('xTl')&&$('xTl').style.display==='block'),fino=false;
  try{var _spf=document.getElementById('xTlSP');fino=!!_spf&&_spf.style.display==='block';}catch(xz){}
- var show=ppo||memo||tlo||fino||dashUp();
+ /* v1031: the bar is a constant of the app. Any screen a signed-in member can be on shows it: the office,
+   the profile, Settings, the timeline and the bell. If a screen is full screen and covers the bar, that
+   screen is wrong, not the bar. */
+ var setOpen=false;try{setOpen=!!(set&&getComputedStyle(set).display!=='none');}catch(e){}
+ var show=ppo||memo||tlo||fino||setOpen||dashUp();
  var want=show?'flex':'none';if(bar.style.display!==want)bar.style.display=want;
  if(!ppo){add.style.display='none';if(!window.__bzSetFrozen)set.style.display='none';}
  [].forEach.call(bar.children,function(b){var t=b.getAttribute('data-t');b.classList.toggle('on',fino?t==='mem':(tlo?t==='tl':(memo?(window.__bell?t==='bl':t==='mem'):(ppo?t==='pr':t==='hq'))));});}
