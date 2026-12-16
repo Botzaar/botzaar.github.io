@@ -3661,9 +3661,9 @@ window.__bzOpenApp=function(){
   if(window.__bzProfHoldReady)return; window.__bzProfHoldReady=1;
   var h=document.documentElement;
   var THRESH=250;
-  var CEIL=5000;
+  var CEIL=6000;
   var FACE=1200;
-  var CNT=1500;        /* the follower and following numbers are "-" until they land */
+  var CNT=5000;        /* the follower and following numbers are "-" until their read lands: measured at ~5s on a cold boot */
   var st=null;
   function pp(){return document.getElementById('pp');}
   function shown(e){try{var c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden';}catch(x){return false;}}
