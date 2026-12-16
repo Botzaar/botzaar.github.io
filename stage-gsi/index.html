@@ -4073,7 +4073,9 @@ window.__bzOpenApp=function(){
       return cu.getIdToken().then(function(tok){
         var pid=(FB.db&&FB.db._databaseId&&FB.db._databaseId.projectId)||'agent-hq-a5d21';
         var url='https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/'+path;
-        if(mask&&mask.length)url+='?'+mask.map(function(k){return 'updateMask.fieldPaths='+encodeURIComponent(k);}).join('&');
+        /* v102: a field path with a hyphen in it ("femo-handle-v1") must be backtick-quoted, or the API
+           answers 400 Invalid property path. That refusal is the same one the app's own wrapper hits. */
+        if(mask&&mask.length)url+='?'+mask.map(function(k){return 'updateMask.fieldPaths='+encodeURIComponent(/^[A-Za-z_][A-Za-z0-9_]*$/.test(k)?k:('`'+k+'`'));}).join('&');
         return fetch(url,{method:'PATCH',headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:fields(data)})}).then(function(r){
           if(r.ok)return true;
           return r.text().then(function(t){
@@ -4281,6 +4283,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:52 - v101";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 18:54 - v102";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
