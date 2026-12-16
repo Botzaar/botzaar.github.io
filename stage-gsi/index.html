@@ -75,6 +75,9 @@ html.bzBoot #bzBootScr{display:block}
       var tapx=tap||inflight();
       /* the answer, whatever painted the page: signed out means the office and the account bar are not shown */
       try{if(authAnswered()&&signedOut()&&!signedIn()){h.className=(h.className+' bzSignedOut').replace(/\s+/g,' ').trim();}else{h.className=h.className.replace(/\s*bzSignedOut\b/g,'').trim();}}catch(e){}
+      if(authAnswered())mark('auth');
+      try{if(window.__bzTok)mark('key');}catch(e){}
+      if(liveOk())mark('live');
       if(signedIn()){wasIn=true;}
       else if(wasIn&&authAnswered()){wasIn=false;outAt=now;try{sessionStorage.removeItem('bzBootSignIn');}catch(e){}if(!lockAt){lock();}msg(L.out);}
       if(outAt&&now-outAt>900&&!signedIn()){unlock('signed out');outAt=0;return;}
@@ -88,11 +91,15 @@ html.bzBoot #bzBootScr{display:block}
       }
       if(signedIn()&&vis('dash')&&readyOffice()&&!document.body.classList.contains('bz5on')){
         if(iv){clearInterval(iv);iv=null;}
-        setTimeout(function(){try{sessionStorage.removeItem('bzBootSignIn');}catch(e){}unlock('office ready');},450);
+        mark('office');
+        setTimeout(function(){try{sessionStorage.removeItem('bzBootSignIn');}catch(e){}log(tmline());unlock('office ready');},450);
       }
     },100);
   }
   function inflight(){try{var v=parseInt(sessionStorage.getItem('bzBootSignIn')||'0',10)||0;return v>0&&(Date.now()-v)<90000;}catch(e){return false;}}
+  /* where the seconds go, in one line in the log: relative to this document's start */
+  var TM={};function mark(k){if(!TM[k])TM[k]=Math.round(performance.now());}
+  function tmline(){try{return 'timings auth='+(TM.auth||-1)+' key='+(TM.key||-1)+' live='+(TM.live||-1)+' office='+(TM.office||-1)+' bootdown='+Math.round(performance.now());}catch(e){return 'timings ?';}}
   window.__bzBootTapStart=function(){if(finished)return;tap=true;try{sessionStorage.setItem('bzBootSignIn',String(Date.now()));}catch(e){}lock();msg(L.tap);};
   /* a tap on any Google button on the card or on the gate's own step 1, whichever element the build uses */
   try{document.addEventListener('click',function(e){try{var t=e.target;var box=t&&t.closest&&t.closest('#bzS2,#gS1,#gS2,#gate');if(!box)return;var txt=(t.textContent||'')+' '+((t.getAttribute&&t.getAttribute('aria-label'))||'');if(/google/i.test(txt))window.__bzBootTapStart();}catch(x){}},true);}catch(e){}
