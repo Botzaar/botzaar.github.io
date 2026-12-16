@@ -3228,7 +3228,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v63"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v64"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3634,8 +3634,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v63"></script>
-<script src="bz-gsi.js?v=v63"></script><script src="bz-five.js?v=v63"></script>
+<script src="bz-signup.js?v=v64"></script>
+<script src="bz-gsi.js?v=v64"></script><script src="bz-five.js?v=v64"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3801,18 +3801,20 @@ window.__bzOpenApp=function(){
   };
  }
  function add(m){ev.push(new Date().toLocaleTimeString()+' '+m);if(ev.length>6)ev.shift();}
- function place(){try{var b=document.getElementById('xbar');var h=b?Math.round(b.getBoundingClientRect().height):62;if(bug)bug.style.bottom=(h+6)+'px';}catch(e){}}
+ function place(){try{var b=document.getElementById('xbar');var h=b?Math.round(b.getBoundingClientRect().height):62;if(bug)bug.style.bottom=(h+6)+'px';
+  try{if(panel)panel.style.bottom=(h+28)+'px';}catch(e){}}catch(e){}}
  function render(){try{
   if(!bug){bug=document.createElement('div');bug.id='bzBug';
-   bug.style.cssText='position:fixed;right:6px;z-index:2147483000;width:16px;height:16px;pointer-events:auto;background:transparent;color:#7CFC9A;font:11px/16px ui-monospace,monospace;text-align:center;opacity:.75;user-select:none;-webkit-user-select:none;touch-action:manipulation';
-   bug.textContent='\u25C9';
+   /* a small red ladybug, its own element on the left, just above the Timeline button. */
+   bug.style.cssText='position:fixed;left:20px;z-index:2147483000;width:15px;height:15px;pointer-events:auto;border-radius:50%;background:radial-gradient(circle at 32% 34%,#111 1.6px,transparent 1.9px),radial-gradient(circle at 68% 62%,#111 1.6px,transparent 1.9px),radial-gradient(circle at 50% 50%,#111 1.6px,transparent 1.9px),#e23b3b;box-shadow:0 0 0 1px rgba(0,0,0,.35);opacity:.9;user-select:none;-webkit-user-select:none;touch-action:manipulation';
+   bug.setAttribute('aria-label','Report');
    bug.addEventListener('click',function(e){try{e.stopPropagation();open=!open;render();}catch(x){}},true);
    document.body.appendChild(bug);place();
   }
   var o=info();
   if(o.now!==last){if(last)add('state changed');last=o.now;}
   if(!panel){panel=document.createElement('div');panel.id='bzRepPanel';
-   panel.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147482999;background:rgba(6,9,16,.97);color:#cfe0ff;font:11px/1.45 ui-monospace,monospace;padding:14px 12px 90px;overflow:auto;white-space:pre-wrap;word-break:break-word;display:none';
+   panel.style.cssText='position:fixed;left:8px;right:auto;width:min(268px,calc(100vw - 60px));max-height:232px;z-index:2147482998;background:rgba(6,9,16,.97);border:1px solid #1d2438;border-radius:10px;color:#cfe0ff;font:10.5px/1.4 ui-monospace,monospace;padding:9px 10px;overflow:auto;white-space:pre-wrap;word-break:break-word;display:none;box-shadow:0 6px 24px rgba(0,0,0,.5)';
    document.body.appendChild(panel);
   }
   panel.style.display=open?'block':'none';
@@ -3826,6 +3828,6 @@ window.__bzOpenApp=function(){
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 16:28 - v63";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 16:36 - v64";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
