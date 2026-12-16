@@ -4302,8 +4302,25 @@ window.__bzOpenApp=function(){
     if(ok){gb.style.opacity='1';gb.style.pointerEvents='auto';gb.style.cursor='pointer';gb.setAttribute('aria-disabled','false');}
     else{gb.style.opacity='.45';gb.style.pointerEvents='none';gb.style.cursor='not-allowed';gb.setAttribute('aria-disabled','true');}
   }
-  setTimeout(function(){try{css();decorate();dim();}catch(e){}},80);
-  setInterval(function(){try{css();decorate();dim();}catch(e){}},400);
+  /* v109: on a cold load the app deletes bz-onboard-done before it has read the member's key ("your key was
+     not made"), which puts a finished member back at step 3 on every refresh. The device's own claimed handle
+     is the better evidence, so the marker is put back from it, and the sheet the app then reopens is closed. */
+  function heal(){
+    try{
+      var me=localStorage.getItem('bzu-uid')||'';
+      if(!me)return;
+      var raw=function(k){try{return String(JSON.parse(localStorage.getItem(k)||'""')||'');}catch(e){return String(localStorage.getItem(k)||'').replace(/^"|"$/g,'');}};
+      var h=raw('femo-handle-v1'),st=raw('femo-handle-st-v1'),hu=localStorage.getItem('femo-handle-uid-v1')||'';
+      if(h&&st==='claimed'&&hu===me&&localStorage.getItem('bz-onboard-done')!==me){
+        localStorage.setItem('bz-onboard-done',me);
+      }
+      if(localStorage.getItem('bz-onboard-done')===me){
+        var n=el('bzKeyNote');if(n&&n.textContent&&/not made|not finished/i.test(n.textContent))n.textContent='';
+      }
+    }catch(e){}
+  }
+  setTimeout(function(){try{heal();css();decorate();dim();}catch(e){}},80);
+  setInterval(function(){try{heal();css();decorate();dim();}catch(e){}},400);
 }catch(e){}})();
 </script>
 <script id="bzSheetGuard99">/* v99: the signup sheet must never open for a member who has finished. The sheet's own file does not know
@@ -4447,7 +4464,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 19:18 - b146";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 19:22 - b147";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
