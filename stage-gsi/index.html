@@ -22,7 +22,7 @@ html.bzBoot #bzBootScr{display:flex}
   var h=document.documentElement;
   var AR=false;try{AR=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
   var L=AR?{tap:'بنسجّل دخولك…',read:'بقرأ حسابك…',build:'بحمّل المكتب…',out:'بنسجّل خروجك…'}:{tap:'Signing you in…',read:'Reading your account…',build:'Building your office…',out:'Signing you out…'};
-  var tap=false,lockAt=0,iv=null,shown='',down=0,wasIn=false,outAt=0;
+  var tap=false,lockAt=0,iv=null,shown='',finished=0,wasIn=false,outAt=0;
   function log(m){try{if(window.bzLog)window.bzLog('boot',m);}catch(e){}}
   function door(){
     try{if(/[?&]me=1/.test(location.search))return true;}catch(e){}
@@ -31,7 +31,8 @@ html.bzBoot #bzBootScr{display:flex}
     return false;
   }
   function lock(){
-    if(lockAt||down)return;
+    if(lockAt)return;
+    if(finished)return;
     lockAt=Date.now();
     try{h.className=(h.className+' bzBoot').replace(/\s+/g,' ').trim();}catch(e){}
     log('screen up'+(tap?' at tap':' at boot'));
@@ -39,7 +40,7 @@ html.bzBoot #bzBootScr{display:flex}
   }
   function unlock(why){
     if(!lockAt)return;
-    lockAt=0;down=1;
+    lockAt=0;if(why==='office ready')finished=1;
     try{h.className=h.className.replace(/\s*bzBoot\b/g,'').trim();}catch(e){}
     log('screen down: '+why);
     if(iv){clearInterval(iv);iv=null;}
@@ -78,7 +79,7 @@ html.bzBoot #bzBootScr{display:flex}
     },100);
   }
   function inflight(){try{var v=parseInt(sessionStorage.getItem('bzBootSignIn')||'0',10)||0;return v>0&&(Date.now()-v)<90000;}catch(e){return false;}}
-  window.__bzBootTapStart=function(){if(down)return;tap=true;try{sessionStorage.setItem('bzBootSignIn',String(Date.now()));}catch(e){}lock();msg(L.tap);};
+  window.__bzBootTapStart=function(){if(finished)return;tap=true;try{sessionStorage.setItem('bzBootSignIn',String(Date.now()));}catch(e){}lock();msg(L.tap);};
   /* a tap on any Google button on the card or on the gate's own step 1, whichever element the build uses */
   try{document.addEventListener('click',function(e){try{var t=e.target;var box=t&&t.closest&&t.closest('#bzS2,#gS1,#gS2,#gate');if(!box)return;var txt=(t.textContent||'')+' '+((t.getAttribute&&t.getAttribute('aria-label'))||'');if(/google/i.test(txt))window.__bzBootTapStart();}catch(x){}},true);}catch(e){}
   if(door()||inflight()){lock();}
