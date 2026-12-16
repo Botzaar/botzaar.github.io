@@ -1103,6 +1103,9 @@ try{(function(){
  function arm(){for(var i=0;i<watch.length;i++){(function(id){var e=document.getElementById(id);if(!e)return;try{new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['style']});}catch(x){}})(watch[i]);}sync();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm);else arm();
  setTimeout(arm,600);
+ /* v1043: the hold is a hold, not a lock. If the restored panel has not opened within four seconds the
+    office comes back, so a stored tab that the app never opens cannot leave a blank screen. */
+ setTimeout(function(){try{if(preHide){preHide=false;sync();}}catch(e){}},4000);
 })();}catch(e){}
 window.__bzApplyName=function(n){applyName(n);};
 function applyName(nm){try{var pr=$('prof'),pp=$('pp');pr.click();$('ppName').value=nm;$('ppOk').click();pp.style.display='none';}catch(e){}try{if(window.__bzSetBossName)window.__bzSetBossName(nm);}catch(e){}}
