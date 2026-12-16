@@ -28,7 +28,7 @@ html.bzBoot #bzBootScr{display:block}
 #bzBootScr .rt{position:absolute;left:0;right:0;top:calc(50% + 96px);text-align:center;display:none}
 #bzBootScr .rt button{margin-top:10px;background:#0c1120;color:#e8ecf4;border:1px solid #3ddc84;border-radius:12px;padding:12px 22px;font:inherit;font-size:14px;cursor:pointer}
 </style>
-<script>/* v950 STAGING - built 16 Dec 10:27 - v44"en"')==='ar';}catch(e){}
+<script>/* v950 STAGING: one label per destination - this line used to say "signup steps" for the office too. "en"')==='ar';}catch(e){}
   var L=AR?{tap:'بنسجّل دخولك…',read:'بقرأ حسابك…',build:'بحمّل المكتب…',out:'بنسجّل خروجك…',slow:'بياخد وقت أطول من اللازم.',retry:'حاول تاني'}:{tap:'Signing you in…',read:'Reading your account…',build:'Building your office…',out:'Signing you out…',slow:'This is taking longer than it should.',retry:'Try again'};
   var tap=false,lockAt=0,iv=null,shown='',finished=0,wasIn=false,outAt=0;
   function log(m){try{if(window.bzLog)window.bzLog('boot',m);}catch(e){}}
@@ -3750,7 +3750,7 @@ window.__bzOpenApp=function(){
 <script>/* v986 STAGING: the corner badge is a build stamp, written here at push time. It used to be composed
    at runtime from document.lastModified and the v parameter in the URL, so an old link showed an old
    version number while serving current code. The v parameter is cache busting only. */
-(function(){var T="STAGING - built 16 Dec 06:05 - v43";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 10:27 - v44";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 <script>/* v987 STAGING: while the profile panel is open the office stays hidden. Tapping the profile tab showed
    split-second fragments of the HQ through the profile, because whatever repaints the office was still
    running. The profile is the winner for as long as it is open; the office comes back when it closes. */
