@@ -70,6 +70,10 @@
       '#bz5more{position:fixed;left:0;right:0;bottom:0;height:56px;pointer-events:none;z-index:100000;',
       'background:linear-gradient(to bottom,rgba(11,15,26,0),#0b0f1a);opacity:0;transition:opacity .18s}',
       '#bz5more.on{opacity:1}',
+      /* v83: the hint sat on top of the bottom bar, over its labels. While the bar is on screen for a
+         signed-in member the hint moves above it, so the cue still says the page runs past the screen
+         and nothing overlaps the bar. */
+      'body.bzOk #bz5more{bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}',
       '#bz5more span{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11.5px;color:#8fa0c8}',
       /* pages 3 to 5, page 1's tokens */
       '#bz5{position:fixed;inset:0;z-index:2147483000;background:#0b0f1a;color:#e8ecf4;visibility:visible!important;',
