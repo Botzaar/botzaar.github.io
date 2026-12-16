@@ -803,6 +803,12 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
      The overlay now hands over as soon as any flow surface is on screen: the five-page sheet, or the app's own
      step panel. */
   function flowUp(){
+    /* v152: a member whose device already holds a finished account never hands over to the flow. Pressing
+       Generate key on a live office opens the app's own connect panel (#gS2) for a moment, and this function
+       read that as "onboarding is on screen", so the boot overlay cleared and the gate stayed up over a live
+       office with step 3 behind it. Onboarding is for a member who has not finished, not for a button inside
+       their own office. */
+    try{ if(deviceFinished())return false; }catch(e){}
     try{
       if(document.body&&document.body.classList.contains('bz5on'))return true;
       var s=document.getElementById('bz5');
