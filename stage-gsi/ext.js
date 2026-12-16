@@ -6542,7 +6542,7 @@ Object.defineProperty(vv,'offsetTop',{configurable:true,get:function(){return lo
    which left a dead dark band between the last card and the toolbar. With the bar hidden the panel now ends
    just under its own content. */
 (function(){try{var st=document.createElement('style');st.id='bz834pad';st.textContent=
-'body.bzSetOpen #xSet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}'+
+'/* v156: with the panel open this rule used to drop the bottom padding to 18px, which is why the last row (Pi account) sat under the tab bar on his phone even after v151 raised the padding on the closed panel. 140px clears the bar and the safe area with room to spare. */'+'body.bzSetOpen #xSet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140px)!important}'+
 'body.bzSetOpen #xSet.v3{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}';document.head.appendChild(st);}catch(e){}})();/* v839: every employee row reserves its second line from the first frame, so a task or status landing inside a
    row fills it instead of growing it. */
 (function(){try{var st=document.createElement('style');st.id='bz839row';st.textContent=
