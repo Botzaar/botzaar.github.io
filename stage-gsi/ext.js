@@ -7236,7 +7236,9 @@ requestAnimationFrame(tick);
   if(!h)return false;
   wr('femo-handle-v1',JSON.stringify(h));wr('femo-handle-st-v1','"claimed"');wr('femo-handle-uid-v1',u);wr('bz-onboard-done',u);
   try{window.__bzOnbFin=true;window.__bzAcctNoHandle=0;window.__bzAcctOnb=0;window.__bzAcctReadOk=1;}catch(e){}
-  try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}
+  /* v122: no gate poke here. Re-running the gate after the markers are written repainted the gate over an
+     office that was already up, which read as a flash. The app's own rule opens the office once the markers
+     are there; this block only has to make sure they are. */
   try{var s=document.getElementById('bz5');if(s)s.style.display='none';}catch(e){}
   try{if(window.__bzHome)window.__bzHome();}catch(e){}
   try{if(window.bzLog)window.bzLog('auth','bzRestore121: markers restored from the member record');}catch(e){}
