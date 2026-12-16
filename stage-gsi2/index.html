@@ -641,7 +641,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 #bzWaitAllL>div:not(.em){display:grid!important;grid-template-columns:minmax(0,1fr) 68px;column-gap:12px;align-items:start}
 #bzWaitAllL>div:not(.em)>.bzLater{float:none!important;margin:0!important;width:68px;min-width:68px;text-align:center}
 </style><script>/* the step overlay is released only when there is an answer, or at the ceiling. Nothing else is held: the loader, the office and the profile are untouched. */(function(){try{var h=document.documentElement,t0=Date.now();function answered(){try{if(window.__bzApiState==="ok"||window.__bzApiState==="err")return true;if(window.__bzSignup&&window.__bzSignup.state){var st=window.__bzSignup.state();if(st&&st.decided)return true;}}catch(e){}return false;}function show(){try{h.className=h.className.replace(/\s*bzStepHold\b/g,"").trim();}catch(e){}}var iv=setInterval(function(){try{if(answered()){clearInterval(iv);show();return;}if(Date.now()-t0>6000){clearInterval(iv);show();}}catch(e){}},80);}catch(e){}})();</script></head>
-<body class="view"><script id="bzBoot112">/* v112: one entry point for the first paint. The old sign-in card used to paint before the app had decided
+<body class="view"><script id="bzBoot112src" data-bz="boot112">/* v112: one entry point for the first paint. The old sign-in card used to paint before the app had decided
    anything, which is the page he sees on refresh; and a device that had lost its markers painted nothing at
    all. This holds the screen on a single loading state, decides once, and then hands over: the office for a
    member who is finished, the first unfinished step for a member who is not, the sign-in card for nobody.
@@ -4665,7 +4665,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 21:09 - b165";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 21:10 - b166";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
