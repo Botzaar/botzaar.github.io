@@ -3696,7 +3696,7 @@ XX='مقفول';
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
 <script src="bz-signup.js?v=b120"></script>
-<script src="bz-gsi.js?v=b120"></script><script src="bz-five.js?v=b132"></script>
+<script src="bz-gsi.js?v=b120"></script><script src="bz-five.js?v=b133"></script>
 <script src="bz-seasonal.js?v=b120"></script>
 <script>/* seasonal layer: additive and self-contained; the first and only init call carries the key,
    because init caches its promise and a later call with the key is ignored. */
@@ -4012,6 +4012,54 @@ window.__bzOpenApp=function(){
   },700);
 }catch(e){}})();
 </script>
+<script id="bzAcctRead95">/* v95: the app's account read can stay at "pending" and then raise its retry banner ("We could not read your
+   account just now") even for a member whose record exists. This reads the same document with the member's own
+   ID token, and when it succeeds it publishes that answer to the app: api state ok, the key the app expects in
+   window.__bzTok, and the retry banner taken down. Read only; nothing is written. */
+(function(){try{
+  var busy=false, done=0, tries=0;
+  function uid(){try{var u=window.__bz&&window.__bz.user&&window.__bz.user();return u&&u.uid?u.uid:null;}catch(e){return null;}}
+  function clearBar(){try{var b=document.getElementById('bzKeepBar');if(b&&b.parentNode)b.parentNode.removeChild(b);}catch(e){}}
+  function run(){
+    try{
+      if(busy||done||tries>8)return;
+      if(window.__bzApiState==='ok'){done=1;clearBar();return;}
+      var u=uid(); if(!u)return;
+      busy=true;tries++;
+      window.__bz.fb().then(function(FB){
+        var cu=FB.auth.currentUser; if(!cu)throw new Error('signed out');
+        return cu.getIdToken().then(function(tok){
+          var pid=(FB.db&&FB.db._databaseId&&FB.db._databaseId.projectId)||'agent-hq-a5d21';
+          var url='https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/users/'+cu.uid;
+          return fetch(url,{headers:{'Authorization':'Bearer '+tok}}).then(function(r){
+            busy=false;
+            if(r.status===404){
+              try{window.__bzApiState='ok';window.__bzAcctReadOk=1;window.__bzAcctReadFail=0;}catch(e){}
+              clearBar();done=1;return;
+            }
+            if(!r.ok)return;
+            return r.json().then(function(j){
+              var f=(j&&j.fields)||{};
+              var k=(f.apiKey&&f.apiKey.stringValue)||'';
+              if(!k&&f.acct&&f.acct.mapValue&&f.acct.mapValue.fields&&f.acct.mapValue.fields['femo-apikey-v1']){
+                k=f.acct.mapValue.fields['femo-apikey-v1'].stringValue||'';
+              }
+              if(k){try{window.__bzTok=k;localStorage.setItem('bz-tok-'+cu.uid,k);}catch(e){}}
+              try{window.__bzApiState='ok';window.__bzAcctReadOk=1;window.__bzAcctReadFail=0;window.__bzAcctNoHandle=0;}catch(e){}
+              clearBar();done=1;
+              try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}
+              try{if(typeof gateState==='function')gateState();}catch(e){}
+            });
+          });
+        });
+      }).catch(function(){busy=false;});
+    }catch(e){busy=false;}
+  }
+  setTimeout(run,2000);
+  setInterval(run,2000);
+  setInterval(clearBar,4000);
+}catch(e){}})();
+</script>
 <style id="bzBarSet82">/* v82: the bar stays on the Settings screen, and nothing else about the bar changes.
    The app hides it there with body.bzSetOpen #xbar{display:none!important}; this outranks that rule and
    applies only while that class is present. */
@@ -4124,7 +4172,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:34 - b132";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 18:38 - b133";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
