@@ -5429,7 +5429,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
 /* v627: a member who finished onboarding once is never walked through the six steps again, and opening the app
    while signed in lands on their own profile instead of a first screen. */
 (function(){try{
- function uid(){try{var u=(window.__bz&&window.__bz.user)?window.__bz.user():null;return String((u&&u.uid)||'');}catch(e){return '';}}
+ function uid(){try{var u=(window.__bz&&window.__bz.user)?window.__bz.user():null;var s=String((u&&u.uid)||'');/* b53: this waited on the account read, so a member who finished onboarding was shown the steps again whenever the read had not answered. The device already knows who it is. */if(!s){try{s=localStorage.getItem('bzu-uid')||'';}catch(e){}}return s;}catch(e){try{return localStorage.getItem('bzu-uid')||'';}catch(e2){return '';}}}
  var landed=false;
  function tickOn(){
   var u=uid();if(!u)return;
@@ -6642,7 +6642,7 @@ requestAnimationFrame(tick);
   if(kl>8||window.__bzTok)window.__bzKeySeen=true;
   var onKey=(window.__bzOnbStep===5&&!document.body.classList.contains('bzStep5'));
   if(onKey){try{if(gk){if(getComputedStyle(gk).display==='none')gk.style.display='block';if((gk.textContent||'').trim().length<8&&window.__bzTok){gk.textContent=window.__bzTok;}}var kn2=document.getElementById('bzKeyNext');if(kn2&&window.__bzTok&&kn2.disabled){kn2.disabled=false;kn2.style.opacity='1';}}catch(e2){}}
-  if(onKey&&!window.__bzKeySeen&&localStorage.getItem(DONE)){
+  if(onKey&&!window.__bzKeySeen&&!window.__bzTok&&localStorage.getItem(DONE)){
    localStorage.removeItem(DONE);
    var e=document.getElementById('bzKeyNote');
    if(e)e.textContent='Your key was not made, so your signup is not finished. Press Back and try again.';
