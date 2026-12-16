@@ -285,7 +285,27 @@
       setTimeout(function () { cp.textContent = 'Copy API key'; }, 2000);
     };
     var nx = $('bz5knext');
-    if (nx) nx.onclick = function () { page5(); }; /* v976: no guard - page 5 reads the key itself, so a key that arrives late cannot leave Next doing nothing */
+    if (nx) nx.onclick = function () { page5(); };
+    /* v978: the key arrives after the page paints on a cold load. Next waits for it, says it is waiting,
+       and enables itself the moment the key lands, so nobody presses a button that cannot work. */
+    try {
+      var _n = 0;
+      var _iv = setInterval(function () {
+        _n++;
+        var k2 = '';
+        try { k2 = readKey(); } catch (e) {}
+        var b2 = $('bz5knext');
+        if (k2) {
+          KEY = k2;
+          if (b2) { b2.disabled = false; b2.textContent = 'Next'; }
+          clearInterval(_iv);
+        } else if (b2) {
+          b2.disabled = true;
+          b2.textContent = 'Waiting for your key…';
+        }
+        if (_n > 25) clearInterval(_iv);
+      }, 400);
+    } catch (e) {} /* v976: no guard - page 5 reads the key itself, so a key that arrives late cannot leave Next doing nothing */
     var bk = $('bz5kback');
     if (bk) bk.onclick = function () { page3(); };
     waitKey();
