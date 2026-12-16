@@ -1595,7 +1595,10 @@ try{window.__bzPickPaint=paint;}catch(e){}/* small square tiles in one row, Muse
   written when their handle is claimed, so a member who has not finished can never match it and step five
   still paints for every new signup. */
   try{var _u9='';try{_u9=localStorage.getItem('bzu-uid')||'';}catch(e){}
-   if(_u9&&localStorage.getItem('bz-onboard-done')===_u9){try{document.body.classList.remove('bzStep5');}catch(e){}
+   /* v985: also refuse to paint while the profile panel is open - tapping the profile tab repeatedly was
+      showing the HQ flashing through between paints. */
+   var _pp9=G('pp');var _profOpen=false;try{_profOpen=!!(_pp9&&getComputedStyle(_pp9).visibility!=='hidden'&&_pp9.getBoundingClientRect().height>40);}catch(e){}
+   if(_u9&&(localStorage.getItem('bz-onboard-done')===_u9||_profOpen)){try{document.body.classList.remove('bzStep5');}catch(e){}
     show(w,false);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);
     var _g9=G('xGate');if(_g9)_g9.style.setProperty('display','none','important');
     window.__bzOnbStep=7;return;}}catch(e){}
