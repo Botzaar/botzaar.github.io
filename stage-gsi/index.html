@@ -3635,7 +3635,7 @@ XX='مقفول';
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
 <script src="bz-signup.js?v=v82"></script>
-<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v98"></script>
+<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v99"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4044,6 +4044,31 @@ window.__bzOpenApp=function(){
   setInterval(apply,800);
 }catch(e){}})();
 </script>
+<script id="bzSheetGuard99">/* v99: the signup sheet must never open for a member who has finished. The sheet's own file does not know
+   about the done marker, so its start is wrapped here: when the signed-in uid matches the done marker the sheet
+   is not opened at all, and any sheet already on screen is taken down. */
+(function(){try{
+  function finished(){
+    try{var u=localStorage.getItem('bzu-uid')||'';return !!u&&localStorage.getItem('bz-onboard-done')===u;}catch(e){return false;}
+  }
+  function down(){
+    try{var s=document.getElementById('bz5');if(s)s.style.setProperty('display','none','important');}catch(e){}
+    try{document.body.classList.remove('bz5on');}catch(e){}
+  }
+  function wrap(){
+    try{
+      var F=window.__bzFive;
+      if(!F||!F.start||F.__bzGuarded99)return !!F;
+      var orig=F.start;
+      F.start=function(){if(finished()){down();return;}var r=orig.apply(this,arguments);return r;};
+      F.__bzGuarded99=1;
+      return true;
+    }catch(e){return false;}
+  }
+  var tries=0,iv=setInterval(function(){tries++;if(wrap()||tries>40)clearInterval(iv);},250);
+  setInterval(function(){if(finished())down();},500);
+}catch(e){}})();
+</script>
 <style id="bzBarSet82">/* v82: the bar stays on the Settings screen, and nothing else about the bar changes.
    The app hides it there with body.bzSetOpen #xbar{display:none!important}; this outranks that rule and
    applies only while that class is present. */
@@ -4154,6 +4179,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:52 - v98";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 18:56 - v99";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
