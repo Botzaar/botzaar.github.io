@@ -117,7 +117,10 @@ html.bzBoot #bzBootScr{display:block}
          he sees. Asked of the app's own decision rather than guessed from what is on screen, so a
          returning member is never dropped into step 1 by a stray paint. */
       if(signedIn()&&signupDecided()){unlock('signup steps');return;}
-      if(signupSignIn()&&(!window.__bzFbReady||(now-(window.__bzFbReadyAt||0))>5000)){unlock('sign-in card');return;}
+      /* v954 STAGING: never on a decision made before a sign-in tap. While a sign-in is in flight the
+         screen stays up until there is a real answer, so the member is never bounced back to the card
+         he just left. */
+      if(!tapx&&signupSignIn()&&(!window.__bzFbReady||(now-(window.__bzFbReadyAt||0))>5000)){unlock('sign-in card');return;}
       if(!tapx){
         if(authAnswered()&&signedOut()&&!signedIn()){unlock('signed out');return;}
         if(!wasStored&&authAnswered()&&onb()){unlock('onboarding');return;}
@@ -144,6 +147,9 @@ html.bzBoot #bzBootScr{display:block}
 
   function tmline(){try{return 'timings auth='+(TM.auth||-1)+' key='+(TM.key||-1)+' live='+(TM.live||-1)+' office='+(TM.office||-1)+' bootdown='+Math.round(performance.now());}catch(e){return 'timings ?';}}
   window.__bzBootTapStart=function(){if(finished)return;tap=true;try{sessionStorage.setItem('bzBootSignIn',String(Date.now()));}catch(e){}lock();msg(L.tap);};
+  /* v954 STAGING: the module's own way to give the screen back, for a sign-in that failed or came
+     back with no session. A tap raises the screen and holds it; it must never hold it for ever. */
+  window.__bzBootUnlock=function(why){try{unlock(why||'released');}catch(e){}};
   /* a tap on any Google button on the card or on the gate's own step 1, whichever element the build uses */
   try{document.addEventListener('click',function(e){try{var t=e.target;var box=t&&t.closest&&t.closest('#bzS2,#gS1,#gS2,#gate');if(!box)return;var txt=(t.textContent||'')+' '+((t.getAttribute&&t.getAttribute('aria-label'))||'');if(/google/i.test(txt))window.__bzBootTapStart();}catch(x){}},true);}catch(e){}
   /* one shot per session: once the office has been up in this tab, a reload of the app must land on the
@@ -3608,7 +3614,7 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=37"></script>
+<script src="bz-signup.js?v=38"></script>
 <script src="bz-gsi.js?v=11"></script>
 <script src="bz-five.js?v=27"></script><script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){

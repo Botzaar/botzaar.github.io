@@ -17,6 +17,20 @@
   var decided = false;
   var LOG = [];
   function note(m) { try { LOG.push((Date.now() - t0) + 'ms ' + m); } catch (e) {} }
+  /* v954 STAGING: a sign-in that has been started owns the screen. The tap raises the loading screen
+     and marks the attempt in flight; the app's own boot poll refuses to act on any "signed out"
+     decision while that mark is set, so a decision made before the tap can never win after it and
+     bounce the member back to the card he just left. The mark is cleared when a real answer lands,
+     or when the attempt fails and the card must come back with its reason. */
+  function flightStart() {
+    note('sign-in in flight');
+    try { if (window.__bzBootTapStart) window.__bzBootTapStart(); } catch (e) {}
+  }
+  function flightEnd(why) {
+    note('sign-in flight end: ' + (why || ''));
+    try { sessionStorage.removeItem('bzBootSignIn'); } catch (e) {}
+    try { if (window.__bzBootUnlock) window.__bzBootUnlock(why || 'sign-in ended'); } catch (e) {}
+  }
   /* the live line under the wordmark: what is in flight right now, and any failure in plain
      English so a screenshot of his phone tells us the cause instead of another guess. */
   function status(txt) {
@@ -418,7 +432,7 @@
        how a cold load could sit on "Opening your office" for ever */
     if (uid && uid === decidingFor) { note('decide skipped, same uid already in flight'); return; }
     decidingFor = uid;
-    if (!uid) { decided = true; if (manual) { manual = false; showSignIn(REASON); } else { showSignIn(''); } return; }
+    if (!uid) { decided = true; flightEnd('no session'); if (manual) { manual = false; showSignIn(REASON); } else { showSignIn(''); } return; }
     status('Sign-in store: ' + (window.__bzPersist || 'not set yet') + ' · checking your sign-in…');
     try { if (window.bzLog) window.bzLog('boot', 'persist=' + (window.__bzPersist || '?') + ' hash=' + (location.hash ? 'y' : 'n') + ' q=' + (location.search ? 'y' : 'n')); } catch (e) {}
     showLoad('Opening your office…');
@@ -681,6 +695,7 @@
     var email = (el('bzS2e').value || '').trim();
     var pass = el('bzS2p').value || '';
     if (!email || !pass) { err('Enter your email and password.'); return; }
+    flightStart();
     busy = true; err('');
     el('bzS2go').textContent = 'Signing in…';
     fb().then(function (X) {
@@ -712,12 +727,14 @@
       busy = false;
       var b = el('bzS2go'); if (b) b.textContent = 'Sign in';
       err(friendly(e));
+      flightEnd('sign-in failed');
     });
   }
 
   function googleSignIn() {
     if (busy) return;
     manual = true;
+    flightStart();
     busy = true; err('');
     el('bzS2g').textContent = 'Opening Google…';
     fb().then(function (X) {
@@ -731,6 +748,7 @@
       busy = false;
       var g = el('bzS2g'); if (g) g.textContent = 'Sign in with Google';
       err(friendly(e));
+      flightEnd('sign-in failed');
     });
   }
 
