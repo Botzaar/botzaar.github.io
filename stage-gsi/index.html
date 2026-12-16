@@ -3500,7 +3500,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=158"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=159"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3912,8 +3912,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=158"></script>
-<script src="bz-gsi.js?v=158"></script><script src="bz-five.js?v=158"></script>
+<script src="bz-signup.js?v=159"></script>
+<script src="bz-gsi.js?v=159"></script><script src="bz-five.js?v=159"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4597,7 +4597,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
     which screen painted first instead of us guessing at it. */
  /* v125: the card samples the state, not the page text. Sampling body text printed a source comment at first
    paint, which told him nothing and repeated itself at every stamp. */
- var firstPaint=[];try{[0,80,160,320,640,1000].forEach(function(d){setTimeout(function(){try{var vis=function(i){var e=document.getElementById(i);return !!e&&getComputedStyle(e).display!=='none';};var s=[];if(document.getElementById('bzBoot112'))s.push('loading');if(vis('dash'))s.push('office');if(vis('bz5'))s.push('step3');if(vis('gate'))s.push('gate');var ae=document.getElementById('xAe');if(ae&&ae.offsetParent!==null)s.push('signup');firstPaint.push(d+'ms: '+(s.join('+')||'blank'));}catch(e){}},d);});}catch(e){}
+ var firstPaint=[];try{[0,80,160,320,640,1000].forEach(function(d){setTimeout(function(){try{var vis=function(i){var e=document.getElementById(i);return !!e&&getComputedStyle(e).display!=='none';};var s=[];if(document.getElementById('bzBoot112'))s.push('loading');/* v159: the report used to call the office '#dash' only, so a member whose office renders inside #main or #stage was reported as 'blank' while the screen was full of office. It now names whichever real container is on screen. */var _off=['dash','main','stage','sw'];for(var _i=0;_i<_off.length;_i++){var _e=document.getElementById(_off[_i]);if(_e&&getComputedStyle(_e).display!=='none'&&_e.getBoundingClientRect().height>0){s.push('office#'+_off[_i]);break;}}if(vis('bz5'))s.push('step3');if(vis('gate'))s.push('gate');var ae=document.getElementById('xAe');if(ae&&ae.offsetParent!==null)s.push('signup');firstPaint.push(d+'ms: '+(s.join('+')||'blank'));}catch(e){}},d);});}catch(e){}
  /* v1036: open by default, and the state survives a refresh. It is kept with the build string, so a new
     version starts open again instead of inheriting an old decision. The collection never depends on the
     card being visible: the interval and the listeners run whether it is open or closed. */
@@ -4612,7 +4612,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
   var ver=t(document.getElementById('bzBuildBadge'));
   return {
    ver:ver||'no badge',
-   now:'tab '+tab+' | office '+disp('dash')+' | profile '+disp('pp')+(disp('pp')==='flex'?(' ('+(nm||'no name')+' '+cp+'/'+cr+'/'+cf+')'):'')+' | gate '+disp('gate')+' | bar '+disp('xbar'),
+   now:'tab '+tab+' | office '+(function(){var ids=['dash','main','stage','sw'];for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0)return 'flex#'+ids[i];}return 'none';})()+' | profile '+disp('pp')+(disp('pp')==='flex'?(' ('+(nm||'no name')+' '+cp+'/'+cr+'/'+cf+')'):'')+' | gate '+disp('gate')+' | bar '+disp('xbar'),
    data:'uid '+(who||'-')+(mail?'  '+mail:'')+'  timeline '+disp('xTl')+'  bell '+disp('xMem')+'  settings '+disp('xSet'),
    report:'app '+(document.visibilityState||'?')+'  viewport '+innerWidth+'x'+innerHeight+'  taps '+(window.__bzTapSeen||'-')
   };
@@ -4683,6 +4683,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){/* v158: one source of truth. The script URLs carry the build number, so a deploy can never be served with an old ext.js or bz-five.js in the browser cache (they used to be pinned at v=v82 and v=v104, which is why his Settings looked byte-for-byte identical across two builds). The badge now reads that same number out of the ext.js URL instead of a hand-typed one, so the stamp and the cache-buster can never disagree. */var V=(function(){try{var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var m=/ext\.js\?v=([0-9A-Za-z]+)/.exec(a[i].src||"");if(m)return m[1];}}catch(e){}return "?";})();var T="STAGING - built 16 Dec 22:28 - v"+V;setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){/* v159: one source of truth. The script URLs carry the build number, so a deploy can never be served with an old ext.js or bz-five.js in the browser cache (they used to be pinned at v=v82 and v=v104, which is why his Settings looked byte-for-byte identical across two builds). The badge now reads that same number out of the ext.js URL instead of a hand-typed one, so the stamp and the cache-buster can never disagree. */var V=(function(){try{var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var m=/ext\.js\?v=([0-9A-Za-z]+)/.exec(a[i].src||"");if(m)return m[1];}}catch(e){}return "?";})();var T="STAGING - built 16 Dec 22:33 - v"+V;setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
