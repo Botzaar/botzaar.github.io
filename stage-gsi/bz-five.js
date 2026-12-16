@@ -314,27 +314,114 @@
     return out;
   }
 
-  /* The retired step-5 sheet is gone from this build. There is exactly one step 5 now: the app's own
-     sheet (#xGate with #xGi, #xGnm, #xFb/#xFg and #xGb). This hands over to it and takes the overlay
-     down, so forward, back and forward again all land on the same sheet - history cannot resurrect
-     a sheet that is no longer in the file. */
   function page5() {
-    try { window.__bzPage = 5; window.__bzOnbStep = 5; } catch (e) {}
-    try { hide(); } catch (e) {}
-    try { document.body.classList.remove('bz5on'); } catch (e) {}
-    var b5 = $('bz5'); if (b5) { try { b5.style.display = 'none'; } catch (e) {} }
-    var m = $('bz5more'); if (m) { try { m.className = ''; } catch (e) {} }
-    try { if (window.__bzGateHandoff === undefined) window.__bzGateHandoff = 1; } catch (e) {}
-    /* the app paints its own step 5 on its own tick; nudge it if it is between ticks */
-    setTimeout(function () {
-      try {
-        var x = $('xGate');
-        if (x && getComputedStyle(x).display === 'none') {
-          var s2 = $('gS2'); if (s2) s2.style.display = 'none';
-          x.style.display = 'block';
-        }
-      } catch (e) {}
-    }, 80);
+    PAGE = 5;
+    var pick = window.__bz5pick || '';
+    show(
+      logo() +
+      '<h1>Step 5 of 5. Your username.</h1>' +
+      '<p class="sub">Pick the name your office shows, and your Boss avatar.</p>' +
+      '<div class="card">' +
+      '<label for="bz5u">Username</label>' +
+      '<input id="bz5u" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname">' +
+      '<label for="bz5n">Botzaar name</label>' +
+      '<input id="bz5n" autocomplete="off" maxlength="14" placeholder="Your name">' +
+      '<label>Your boss</label>' +
+      '<div class="bosses" id="bz5bosses">' +
+      '<button type="button" class="bossfig" data-fig="xFb"><img alt="" src="bz-boss-boy.png"><span>Boy</span></button>' +
+      '<button type="button" class="bossfig" data-fig="xFg"><img alt="" src="bz-boss-girl.png"><span>Girl</span></button>' +
+      '</div>' +
+      '<div class="hint">This is the boss that stands next to your name in the office.</div>' +
+      '<button class="primary" id="bz5go" disabled style="margin-top:12px">Enter my office</button>' +
+      '<button class="back" id="bz5goback">Back</button>' +
+      '<div class="err" id="bz5err"></div>' +
+      '</div>'
+    );
+    /* the two figures are the app's own art, cropped from its sprite atlas at the same 92x128 the app draws:
+       femo is the boy, bossg is the girl. The choice is stored where the app already reads it. */
+    try {
+      if (!localStorage.getItem('femo-bossfig')) localStorage.setItem('femo-bossfig', 'boy');
+    } catch (e) {}
+    var curFig = 'xFg';
+    try { if ((localStorage.getItem('femo-bossfig') || 'boy') === 'boy') curFig = 'xFb'; } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('#bz5bosses .bossfig'), function (b) {
+      if (b.getAttribute('data-fig') === curFig) b.className = 'bossfig on';
+      b.onclick = function () {
+        curFig = b.getAttribute('data-fig');
+        window.__bz5pick = curFig;
+        try { localStorage.setItem('femo-bossfig', curFig === 'xFg' ? 'girl' : 'boy'); } catch (e) {}
+        Array.prototype.forEach.call(document.querySelectorAll('#bz5bosses .bossfig'), function (x) {
+          x.className = (x === b) ? 'bossfig on' : 'bossfig';
+        });
+      };
+    });
+    var u5 = $('bz5u'), n5 = $('bz5n');
+    function sync() {
+      var u = ((u5 && u5.value) || '').trim().toLowerCase();
+      var n = ((n5 && n5.value) || '').trim();
+      var b = $('bz5go');
+      if (b) b.disabled = !(/^[a-z0-9_]{3,20}$/.test(u) && n.length >= 2);
+    }
+    if (u5) u5.oninput = sync;
+    if (n5) n5.oninput = sync;
+    sync();
+    var go = $('bz5go');
+    if (go) go.onclick = save5;
+    var gb = $('bz5goback');
+    if (gb) gb.onclick = function () { page4(); };
+  }
+
+  function save5() {
+    if (busy) return;
+    var u = (($('bz5u') || {}).value || '').trim().toLowerCase();
+    var n = (($('bz5n') || {}).value || '').trim();
+    var pick = window.__bz5pick || '';
+    var err = $('bz5err');
+    if (!/^[a-z0-9_]{3,20}$/.test(u)) { if (err) err.textContent = 'Username: 3 to 20 letters, numbers or _.'; return; }
+    if (n.length < 2) { if (err) err.textContent = 'Enter your Botzaar name (2 to 14 characters).'; return; }
+
+    busy = true;
+    var go = $('bz5go');
+    if (go) { go.disabled = true; go.textContent = 'Saving…'; }
+    try {
+      var gi = $('xGi'), gnm = $('xGnm');
+      if (gi) gi.value = u;
+      if (gnm) gnm.value = n;
+      var fig = $(pick);
+      if (fig) fig.click();
+      var gb = $('xGb');
+      if (!gb) { if (err) err.textContent = 'The office is not ready. Reload and try again.'; busy = false; if (go) { go.disabled = false; go.textContent = 'Enter my office'; } return; }
+      gb.click();
+    } catch (e) {
+      if (err) err.textContent = 'Could not save: ' + (e && e.message);
+      busy = false;
+      return;
+    }
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      var h = '';
+      try { h = String(JSON.parse(localStorage.getItem('femo-handle-v1') || '""')); } catch (e) {}
+      var ge = $('ge');
+      var geTxt = ge ? (ge.textContent || '').trim() : '';
+      if (h && h.replace(/^@/, '').toLowerCase() === u) {
+        clearInterval(iv); busy = false; hide();
+        try { window.__bzFlowBusy = 0; } catch (e) {}
+        try { if (window.__bzOpenApp) window.__bzOpenApp(); } catch (e) {}
+        return;
+      }
+      if (geTxt && tries > 2) {
+        clearInterval(iv); busy = false;
+        var e2 = $('bz5err'); if (e2) e2.textContent = geTxt;
+        if (go) { go.disabled = false; go.textContent = 'Enter my office'; }
+        return;
+      }
+      if (tries > 40) {
+        clearInterval(iv); busy = false;
+        var e3 = $('bz5err'); if (e3) e3.textContent = 'The server did not answer. Try again.';
+        if (go) { go.disabled = false; go.textContent = 'Enter my office'; }
+      }
+    }, 400);
   }
 
   function copy(t) {

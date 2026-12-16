@@ -22,10 +22,3 @@ stage-gsi/bz-d1.js
 # that is refused on every write cannot stay silent. Firestore's free quota took the site down in December, so the
 # fallback can never re-arm itself on a timer.
 stage-gsi/bz-live.js
-
-# bz-five.js — production's file with the retired step-5 sheet removed. That sheet's save watched an
-# element that does not exist ("ge" instead of "xGe"), so it could only exit on its own sixteen second
-# timeout, and Back navigation could bring a member to it after they had already been through the real
-# sheet. There is one step 5 now, the app's own, and page five hands over to it. A dated copy of the
-# retired sheet is in archive/2026-12-16-page5-sheet/.
-stage-gsi/bz-five.js
