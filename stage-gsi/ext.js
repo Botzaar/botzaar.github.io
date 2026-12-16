@@ -491,7 +491,7 @@ var HT=['.XX...XX.','XXXX.XXXX','XXXXXXXXX','XXXXXXXXX','.XXXXXXX.','..XXXXX..',
 var HEART=(function(){var r='';for(var y=0;y<8;y++)for(var x=0;x<9;x++){if(HT[y][x]!=='X')continue;var e=false;[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var nx=x+d[0],ny=y+d[1];if(ny<0||ny>7||nx<0||nx>8||HT[ny][nx]!=='X')e=true;});r+='<rect class="'+(e?'o':'i')+'" x="'+x+'" y="'+y+'" width="1" height="1"/>';}return '<svg width="16" height="14" viewBox="0 0 9 8" shape-rendering="crispEdges" style="image-rendering:pixelated;vertical-align:middle">'+r+'</svg>';})();
 var css=document.createElement('style');css.textContent=
 '.nav{display:none!important}#dash .sc{padding-bottom:84px!important}'+
-'#xbar{position:fixed;left:0;right:0;bottom:0;z-index:140;display:none;background:#0a0d14;border-top:1px solid #1d2438;padding:0 8px 8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;gap:4px}'+
+'#xbar{position:fixed;left:0;right:0;bottom:0;z-index:140;display:none;background:#0a0d14;border-top:1px solid #1d2438;padding:0 8px calc(10px + env(safe-area-inset-bottom,0px));touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;gap:4px}'+
 '#xbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;background:none;border:0;border-radius:12px;margin:3px 0;color:#6f7da3;font:inherit;font-size:0;font-weight:bold;padding:9px 0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:background .08s ease,transform .08s ease}#xbar button.on{color:#5fd0c4}#xbar button:active{background:#161d2f;transform:scale(.95)}#xbar button:active svg{opacity:.6}#xbar svg{display:block;margin:0 auto}'+
 '#xHam{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:3;width:42px;height:42px;border-radius:50%;border:1px solid #2c3656;background:#10141f;color:#e8ecf4;display:flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation}'+
 '#pp .xst{display:flex;justify-content:space-around;margin:10px 0;padding:10px;background:#131a2c;border:1px solid #232c44;border-radius:14px}#pp .xst div{text-align:center}#pp .xst b{display:block;font-size:18px;color:#fff}#pp .xst span{font-size:10px;color:#8fa0c8}'+
@@ -731,6 +731,28 @@ bar.addEventListener('pointerdown',function(e){if(e.button&&e.button!==0)return;
 bar.addEventListener('touchstart',function(e){if(Date.now()-tabT<150)return;tabFrom(e);},{passive:true});
 var ptrSeen=false;bar.addEventListener('pointerdown',function(){ptrSeen=true;},true);
 bar.onclick=function(e){if(ptrSeen&&e.detail!==0)return;if(Date.now()-tabT<450)return;tabFrom(e);};
+
+/* v1014 STAGING: a fixed bar at bottom:0 sits under Safari's own bottom toolbar on a phone, and the toolbar
+   takes the touch - the icons are there and the taps do nothing. So the bar is placed at the bottom of what
+   the device says is actually visible, measured, not guessed: the gap between the layout viewport and the
+   visual viewport (plus its offset) is exactly the browser chrome over the page. Re-measured on every
+   resize, every visual-viewport change and every scroll, because the toolbar collapses and returns. */
+try{function bzBarLift(force){try{var off=0;if(typeof force==='number'){off=force;}else{var vv=window.visualViewport;if(vv){off=Math.max(0,Math.round(window.innerHeight-(vv.height+(vv.offsetTop||0))));}}if(!isFinite(off)||off<0)off=0;
+/* v1020: clamp. On iOS Safari innerHeight reports the layout height while visualViewport.height reports
+   the area above the toolbar and the URL bar, so the measured gap came out roughly three times the
+   toolbar and threw the bar into the middle of the screen. The worst case is now a bar that overlaps the
+   top edge of the toolbar slightly, never one that flies up the page. */
+if(off>56)off=56;
+/* v1016 STAGING: Safari on iPhone reports no safe-area inset and no viewport gap, but its own bottom
+   toolbar floats over the page and takes the touch. On an iPhone/iPad with nothing measured, lift the bar
+   clear of that toolbar by a fixed 52px. Measured values still win when they exist. */
+/* v1019: Safari only. From the Home Screen the site runs standalone with no toolbar at all, and a lift
+   there would only leave a gap, so navigator.standalone rules it out. */
+try{var _sa=false;try{_sa=!!(navigator.standalone||window.navigator.standalone||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches));}catch(e2){}
+ if(off===0&&!_sa&&/iPad|iPhone|iPod/.test(navigator.userAgent||''))off=52;}catch(e){}
+bar.style.setProperty('bottom',off+'px','important');}catch(e){}}
+window.__bzBarLift=bzBarLift;bzBarLift();
+try{window.addEventListener('resize',function(){bzBarLift();},{passive:true});window.addEventListener('scroll',function(){bzBarLift();},{passive:true});if(window.visualViewport){visualViewport.addEventListener('resize',function(){bzBarLift();},{passive:true});visualViewport.addEventListener('scroll',function(){bzBarLift();},{passive:true});}}catch(e){}setTimeout(function(){bzBarLift();},600);setTimeout(function(){bzBarLift();},2500);}catch(e){}
 function tick(){var ppo=pp.style.display==='flex',memo=mem.style.display==='block',tlo=!!($('xTl')&&$('xTl').style.display==='block'),fino=false;
  try{var _spf=document.getElementById('xTlSP');fino=!!_spf&&_spf.style.display==='block';}catch(xz){}
  var show=ppo||memo||tlo||fino||dashUp();
@@ -1595,8 +1617,8 @@ try{window.__bzPickPaint=paint;}catch(e){}/* small square tiles in one row, Muse
    where the onboarding screens get repainted. For a finished member it now paints the office and returns,
    instead of falling through to a step page - the guard used to live inside the pg>=5 branch, and pg is
    reset by the app's own renderer, so it never ran when it was needed. */
-var _du2='';try{_du2=localStorage.getItem('bzu-uid')||'';}catch(e){}
-if(_du2&&localStorage.getItem('bz-onboard-done')===_du2){
+var _fin=false;try{_fin=!!(window.__bzFinishedUid&&window.__bzFinishedUid());}catch(e){}
+if(_fin){
  try{document.body.classList.remove('bzStep5');}catch(e){}
  try{var _x2=document.getElementById('bzXgCss');if(_x2&&_x2.parentNode)_x2.parentNode.removeChild(_x2);}catch(e){}
  try{var _g3=document.getElementById('xGate');if(_g3)_g3.style.setProperty('display','none','important');}catch(e){}
@@ -1604,12 +1626,23 @@ if(_du2&&localStorage.getItem('bz-onboard-done')===_du2){
  try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e){}
  try{var _d3=document.getElementById('dash');if(_d3){_d3.classList.remove('bzWait');_d3.style.setProperty('display','flex','important');_d3.style.setProperty('visibility','visible','important');}}catch(e){}
  try{window.__bzOnbStep=7;}catch(e){}
- return;}var s2=G('gS2');if(!s2||s2.style.display==='none')return;var _st=window.__bzOnbStep;if(_st!==3&&_st!==4&&_st!==5){var _pn=G('gS2');var _cn=_pn?String(_pn.className||''):'';if(!(_pn&&_pn.style.display!=='none'&&_cn.indexOf('xp')<0&&_cn.indexOf('xq')<0))return;/* v934: a step changes only when the member taps something. This tick used to force the page pointer to 3, which moved a member from step 2 to step 3 with no tap. */_st=window.__bzPage||_st;}/* bz-fix5: the message page is identified by the panel on screen, not by a step number that can lag. */try{if(sessionStorage.getItem('maint-dev')==='1'){var gp=G('gSp');if(gp&&getComputedStyle(gp).display!=='none')gp.style.setProperty('display','none','important');var w0=G('bzMsgWrap');if(w0)w0.style.display='none';return;}}catch(e){}build();var w=G('bzMsgWrap'),gk=G('gKey'),gGen=G('gGen'),gCopy=G('gCopy'),gGo=G('gGo');var pg=window.__bzPage||3;var kNext=G('bzKeyNext');if(pg===3){try{document.body.classList.remove('bzStep5');}catch(e){}window.__bzOnbStep=4;show(w,true);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);hdr('Step 3 of 5.',' Copy this message and send it to your Instinct, then press Next.');if(!authUser()){return;}if(!tried){tried=true;try{if(gGen)gGen.click();}catch(e){}}}else if(pg===4){try{document.body.classList.remove('bzStep5');}catch(e){}window.__bzOnbStep=5;show(w,false);show(kNext,true);show(G('bzKeyBox'),true);var kf=G('gKF');var hasKf=!!(kf&&(kf.innerText||'').replace(/\s/g,'').length>10);show(kf,hasKf);show(gk,!hasKf);try{var hv=hasKf||!!(gk&&gk.value&&String(gk.value).replace(/\s/g,'').length>20);var knb=G('bzKeyNext');if(knb){if(!!knb.disabled!==!hv)knb.disabled=!hv;var _o=hv?'1':'.45';if(knb.style.opacity!==_o)knb.style.opacity=_o;}}catch(e){}hdr('Step 4 of 5.',' Your key is below. Copy it, then press Next.');var k=gk?gk.textContent.replace(/\s/g,''):'';if(k.length>8){note('');}else if(authUser()){note('Making your key. This page fills in when it is ready.');}else{note('Your session ended. Sign in again to make your key.');}}else if(pg>=5){/* v981: never paint step five over a member who is already in the office. This is the flash he
+ return;}
+/* v1011: and the other half - a member who is NOT the finished one must not keep an office that is on
+   screen. This is what makes an account change judged from scratch instead of leaving the previous
+   member's office painted. */
+try{if(window.__bzFinishedUid&&!window.__bzFinishedUid()){
+ var _d4=document.getElementById('dash');
+ if(_d4&&getComputedStyle(_d4).display!=='none'){_d4.classList.add('bzWait');_d4.style.setProperty('display','none','important');
+  try{var _mn4=document.getElementById('main');if(_mn4)_mn4.style.setProperty('display','none','important');}catch(e){}
+  try{var _gt4=document.getElementById('gate');if(_gt4)_gt4.style.setProperty('display','flex','important');}catch(e){}
+  try{var _xb4=document.getElementById('xbar');if(_xb4)_xb4.style.setProperty('visibility','hidden','important');}catch(e){}
+  try{if(window.__bzGateRender)window.__bzGateRender();}catch(e){}}
+}}catch(e){}
+var s2=G('gS2');if(!s2||s2.style.display==='none')return;var _st=window.__bzOnbStep;if(_st!==3&&_st!==4&&_st!==5){var _pn=G('gS2');var _cn=_pn?String(_pn.className||''):'';if(!(_pn&&_pn.style.display!=='none'&&_cn.indexOf('xp')<0&&_cn.indexOf('xq')<0))return;/* v934: a step changes only when the member taps something. This tick used to force the page pointer to 3, which moved a member from step 2 to step 3 with no tap. */_st=window.__bzPage||_st;}/* bz-fix5: the message page is identified by the panel on screen, not by a step number that can lag. */try{if(sessionStorage.getItem('maint-dev')==='1'){var gp=G('gSp');if(gp&&getComputedStyle(gp).display!=='none')gp.style.setProperty('display','none','important');var w0=G('bzMsgWrap');if(w0)w0.style.display='none';return;}}catch(e){}build();var w=G('bzMsgWrap'),gk=G('gKey'),gGen=G('gGen'),gCopy=G('gCopy'),gGo=G('gGo');var pg=window.__bzPage||3;var kNext=G('bzKeyNext');if(pg===3){try{document.body.classList.remove('bzStep5');}catch(e){}window.__bzOnbStep=4;show(w,true);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);hdr('Step 3 of 5.',' Copy this message and send it to your Instinct, then press Next.');if(!authUser()){return;}if(!tried){tried=true;try{if(gGen)gGen.click();}catch(e){}}}else if(pg===4){try{document.body.classList.remove('bzStep5');}catch(e){}window.__bzOnbStep=5;show(w,false);show(kNext,true);show(G('bzKeyBox'),true);var kf=G('gKF');var hasKf=!!(kf&&(kf.innerText||'').replace(/\s/g,'').length>10);show(kf,hasKf);show(gk,!hasKf);try{var hv=hasKf||!!(gk&&gk.value&&String(gk.value).replace(/\s/g,'').length>20);var knb=G('bzKeyNext');if(knb){if(!!knb.disabled!==!hv)knb.disabled=!hv;var _o=hv?'1':'.45';if(knb.style.opacity!==_o)knb.style.opacity=_o;}}catch(e){}hdr('Step 4 of 5.',' Your key is below. Copy it, then press Next.');var k=gk?gk.textContent.replace(/\s/g,''):'';if(k.length>8){note('');}else if(authUser()){note('Making your key. This page fills in when it is ready.');}else{note('Your session ended. Sign in again to make your key.');}}else if(pg>=5){/* v981: never paint step five over a member who is already in the office. This is the flash he
   reported first - the sign-up sheet appearing for a moment over a finished office - and the tick is its
   cause. The office state is consulted on every tick, not once at start. */
   try{
-   var _uid='';try{_uid=localStorage.getItem('bzu-uid')||'';}catch(e){}
-   var _done=false;try{_done=!!_uid&&localStorage.getItem('bz-onboard-done')===_uid;}catch(e){}
+   var _done=false;try{_done=!!(window.__bzFinishedUid&&window.__bzFinishedUid());}catch(e){}
    var _dash=G('dash');var _open=_done||!!(_dash&&getComputedStyle(_dash).display!=='none'&&_dash.getBoundingClientRect().height>40);
    if(_open){try{document.body.classList.remove('bzStep5');}catch(e){}
     show(w,false);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);
