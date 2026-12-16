@@ -6222,7 +6222,11 @@ setTimeout(seed,2500);setTimeout(seed,6000); /* v868: two tries, not a poll. The
 }catch(e){}})();
 
 /* v756: when a member signs out, the per-account records that carry a uid go with them. */
-(function(){try{var prev='',n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(FB){FB.A.onAuthStateChanged(FB.auth,function(u){if(u&&u.uid){prev=u.uid;return;}if(prev){prev='';try{['femo-consent','femo-consent-uid','bz-onboard-done'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}}});}).catch(function(){});}else if(n>80)clearInterval(t);},250);}catch(e){}})();
+(function(){try{var prev='',n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(FB){FB.A.onAuthStateChanged(FB.auth,function(u){if(u&&u.uid){prev=u.uid;return;}if(prev){prev='';try{/* v1006: this runs on every auth state change that ends with no user, and a token that has not
+   answered yet looks the same as a sign-out. Consent goes; the proof that this member finished stays
+   unless the member actually signed out (the manual door sets __bzManualOut). */
+['femo-consent','femo-consent-uid'].forEach(function(k){localStorage.removeItem(k);});
+if(window.__bzManualOut||window.__bzManualOutSet)localStorage.removeItem('bz-onboard-done');}catch(e){}}});}).catch(function(){});}else if(n>80)clearInterval(t);},250);}catch(e){}})();
 /* v756: step 4. The message box scrolls inside itself, so Copy, Next and Back stay on screen. */
 (function(){try{var st=document.createElement('style');st.id='bz756gk';st.textContent='#gate #gKey{max-height:26vh!important;overflow-y:auto!important}';document.head.appendChild(st);}catch(e){}})();
 
