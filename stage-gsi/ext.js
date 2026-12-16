@@ -1006,7 +1006,7 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
       slower than that. */
    piInit().then(function(){return window.Pi.authenticate(['username'],function(){});})
    .then(function(a){var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');msg('Linking...',0);
-    return fetch('https://staging-disabled.invalid/pi/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})});})
+    return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})});})
    .then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,j:j||{}};});})
    .then(function(r){var j=r.j||{};
     if(!r.ok||!j.email||!j.password){done('The Pi server did not answer with a login. Try again in a moment.',1);return;}
@@ -1428,7 +1428,7 @@ try{
   clearTimeout(_w);
    var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');
    _piM('Signing in...');
-   return fetch('https://staging-disabled.invalid/pi/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok,'X-Pi-Env':_test?'test':'main'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}};});});
+   return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok,'X-Pi-Env':_test?'test':'main'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}};});});
   }).then(function(r){
    var j=(r&&r.j)||{};
    var tk=j.customToken||j.token||j.firebaseToken;
@@ -1514,7 +1514,7 @@ go.onclick=function(){var em=E.value.trim(),pw=P.value;fclear();if(!em){fmsg('e'
  go.disabled=true;msg(mode==='in'?'Signing in...':'Creating your account...');
  if(!Z.fb){go.disabled=false;gmsg('Sign-in is not ready. Reload the page.');return;}
  Z.fb().then(function(FB){var A=FB.A;
-  var _isEm=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);var _un=em.replace(/^@/,'').toLowerCase();if(mode==='in'&&!_isEm&&!/^[a-z0-9_]{3,20}$/.test(_un)){go.disabled=false;fmsg('e','Type your email, or your @username.');return;}if(mode==='up'&&!_isEm){go.disabled=false;fmsg('e','Type your email.');return;}var p=mode==='in'?(_isEm?Promise.resolve(em):fetch('https://staging-disabled.invalid/pi/auth/user',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:_un,password:pw})}).then(function(r){if(r.status===429){var x=new Error('t');x.code='auth/too-many-requests';throw x;}if(!r.ok){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return r.json();}).then(function(j){if(!j||!j.email){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return j.email;},function(e){if(e&&e.code)throw e;var z=new Error('n');z.code='auth/network-request-failed';throw z;})).then(function(_em2){return A.signInWithEmailAndPassword(FB.auth,_em2,pw);}):A.createUserWithEmailAndPassword(FB.auth,em,pw).then(function(r){try{A.sendEmailVerification(r.user).catch(function(){});}catch(x){}return r;});
+  var _isEm=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);var _un=em.replace(/^@/,'').toLowerCase();if(mode==='in'&&!_isEm&&!/^[a-z0-9_]{3,20}$/.test(_un)){go.disabled=false;fmsg('e','Type your email, or your @username.');return;}if(mode==='up'&&!_isEm){go.disabled=false;fmsg('e','Type your email.');return;}var p=mode==='in'?(_isEm?Promise.resolve(em):fetch('https://botzaar-pi.femotest1.workers.dev/auth/user',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:_un,password:pw})}).then(function(r){if(r.status===429){var x=new Error('t');x.code='auth/too-many-requests';throw x;}if(!r.ok){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return r.json();}).then(function(j){if(!j||!j.email){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return j.email;},function(e){if(e&&e.code)throw e;var z=new Error('n');z.code='auth/network-request-failed';throw z;})).then(function(_em2){return A.signInWithEmailAndPassword(FB.auth,_em2,pw);}):A.createUserWithEmailAndPassword(FB.auth,em,pw).then(function(r){try{A.sendEmailVerification(r.user).catch(function(){});}catch(x){}return r;});
   return p.then(function(){P.value='';msg(mode==='up'?'Account created. We sent a verification link to your email.':'','k');go.disabled=false;});
  }).catch(function(e){go.disabled=false;var _c=(e&&e.code)||'';fclear();msg('');
   if(/invalid-email|email-already-in-use/.test(_c)){fmsg('e',err(e));}
@@ -3600,7 +3600,7 @@ function linkPi(){
  step.then(function(){return window.Pi.authenticate(['username'],function(){});}).then(function(a){
   var u=a&&a.user,tok=a&&a.accessToken;if(!u||!tok)throw new Error('nouser');
   M('Linking...',0);
-  return fetch('https://staging-disabled.invalid/pi/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})})
+  return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})})
    .then(function(r){return r.json().catch(function(){return{};});})
    .then(function(j){
     return br().then(function(FB){

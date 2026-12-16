@@ -212,7 +212,11 @@
     var _pib = el('bzS2pi');
     if (_pib) _pib.onclick = function () {
       _pib.disabled = true; _pib.textContent = 'Opening Pi…';
-      try { if (window.__bzPiGo) { window.__bzPiGo(); } else { throw new Error('no pi handler'); } } catch (e) {}
+      try {
+        if (window.__bzPiAuth) { window.__bzPiAuth(); }
+        else if (window.__bzPiGo) { window.__bzPiGo(); }
+        else { throw new Error('no pi handler'); }
+      } catch (e) {}
       setTimeout(function () { _pib.disabled = false; _pib.textContent = 'Continue with Pi'; }, 4000);
     };
     el('bzS2forgot').onclick = forgot;
