@@ -72,9 +72,15 @@
       '#gS2 #xNx5,#bzMsgWrap,#bzKeyBox,#bzOldBox{display:none!important}',
       /* pages 3 to 5, page 1's tokens */
       '#bz5{position:fixed;inset:0;z-index:2147483000;background:#0b0f1a;color:#e8ecf4;visibility:visible!important;',
-      'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:auto;',
-      'display:flex;align-items:flex-start;justify-content:center;padding:24px 18px 34px;box-sizing:border-box}',
-      '#bz5 .wrap{width:100%;max-width:360px;margin:0 auto;visibility:visible!important}',
+      'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;',
+      /* v134: every onboarding page fits one screen. The overlay never scrolls; the message area on step 3
+         scrolls inside its own frame, so Next is always on the screen it belongs to. */
+      'overflow:hidden!important;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;',
+      'padding:12px 18px calc(10px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;height:100%}',
+      '#bz5 .wrap{width:100%;max-width:360px;margin:0 auto;visibility:visible!important;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}',
+      '#bz5 .card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}',
+      '#bz5 .msgwrap{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}',
+      '#bz5 .primary{flex:0 0 auto}',
       'body.bz5on #gate,body.bz5on #xGate,body.bz5on #bzMaint,body.bz5on #xGate *{display:none!important}',
       'body.bz5on .bzDiag,.bzDiag{display:none!important}',
       '#bz5 .lock{display:flex;flex-direction:column;align-items:center;gap:10px;margin:80px 0 18px}',
