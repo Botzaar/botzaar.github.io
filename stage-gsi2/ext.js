@@ -748,7 +748,10 @@ function tick(){var ppo=pp.style.display==='flex',memo=mem.style.display==='bloc
    the profile, Settings, the timeline and the bell. If a screen is full screen and covers the bar, that
    screen is wrong, not the bar. */
  var setOpen=false;try{var _xs=document.getElementById('xSet');setOpen=!!(_xs&&getComputedStyle(_xs).display!=='none');}catch(e){}
- var show=ppo||memo||tlo||fino||setOpen||dashUp();
+ /* v1042: the bar is a constant of the app for a signed-in member. Any screen, any sheet, scrolled or not:
+    it is there. Hiding it is what made Settings the one place he could not leave from. */
+ var signed=false;try{signed=document.body.classList.contains('bzAuth')||document.body.classList.contains('bzOk');}catch(e){}
+ var show=ppo||memo||tlo||fino||setOpen||dashUp()||signed;
  var want=show?'flex':'none';if(bar.style.display!==want)bar.style.display=want;
  if(!ppo){add.style.display='none';if(!window.__bzSetFrozen)set.style.display='none';}
  [].forEach.call(bar.children,function(b){var t=b.getAttribute('data-t');b.classList.toggle('on',fino?t==='mem':(tlo?t==='tl':(memo?(window.__bell?t==='bl':t==='mem'):(ppo?t==='pr':t==='hq'))));});}
