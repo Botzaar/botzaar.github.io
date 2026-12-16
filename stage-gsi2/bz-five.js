@@ -259,6 +259,10 @@
       var v = (e.value || e.textContent || '').replace(/\s+/g, '');
       if (/^[0-9a-f]{24,}$/i.test(v)) t = v; /* v972: only a key-shaped value counts, so a message cannot be shown as the key */
     });
+    /* v998: the app holds the key in window.__bzTok, and its own key box (#gKey) only gets filled when the
+       app's own step-4 sheet renders - which this overlay hides. So a member whose key exists sat on
+       "Waiting for your key..." with Next disabled. Take the key the app already has. */
+    if (!t) { try { if (window.__bzTok) t = String(window.__bzTok); } catch (e) {} }
     return t;
   }
 
