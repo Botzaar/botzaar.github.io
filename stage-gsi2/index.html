@@ -731,7 +731,14 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
       }).catch(function(){if(DECIDED)return;DECIDED=true;clear();});
       return;
     }
-    if(Date.now()-t0>=DEADLINE){DECIDED=true;clear();return;}
+    if(Date.now()-t0>=DEADLINE){
+      /* v114: the deadline must not hand a finished member the gate. When auth is still silent, the device's
+         own uid with a claimed handle is the better evidence, so the office is preferred; only a device that
+         holds no claimed member falls through to the sign-in card. */
+      var dev=null;try{dev=localStorage.getItem('bzu-uid')||null;}catch(e){}
+      if(dev&&claimed(dev)){DECIDED=true;say('Opening your office…');office(dev);return;}
+      DECIDED=true;clear();return;
+    }
   }
   function tick(){
     if(DECIDED)return;
@@ -4564,7 +4571,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 19:48 - b151";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 19:52 - b152";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
