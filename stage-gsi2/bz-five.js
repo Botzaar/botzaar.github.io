@@ -265,7 +265,14 @@
   function page4() {
     clearStep5();
     PAGE = 4;
-    KEY = readKey();
+    /* b52: going Back to this page used to mint a second key, so a member could hand their assistant one
+       key and come back to a different one. Remember the key we showed for this account and show that
+       same one again; a different account starts clean. */
+    var _ck = '', _cu = '', _uid = '';
+    try { _ck = localStorage.getItem('bz5-key-shown') || ''; _cu = localStorage.getItem('bz5-key-uid') || ''; _uid = localStorage.getItem('bzu-uid') || ''; } catch (e) {}
+    if (_cu && _uid && _cu !== _uid) _ck = '';
+    KEY = _ck || readKey();
+    if (KEY) { try { localStorage.setItem('bz5-key-shown', KEY); localStorage.setItem('bz5-key-uid', _uid); } catch (e) {} }
     show(
       logo() +
       '<h1>Step 4 of 5. Your key.</h1>' +
@@ -319,6 +326,7 @@
     var iv = setInterval(function () {
       if (PAGE !== 4) { clearInterval(iv); return; }
       tries++;
+      try { var _c2 = localStorage.getItem('bz5-key-shown') || ''; if (_c2 && !KEY) KEY = _c2; } catch (e) {}
       var k = readKey();
       if (k && k !== KEY) {
         KEY = k;
@@ -329,7 +337,7 @@
         if (hint) hint.textContent = '';
         return;
       }
-      if (tries === 1) { try { var g = $('gGen'); if (g) g.click(); } catch (e) {} }
+      if (tries === 1 && !KEY) { try { var g = $('gGen'); if (g) g.click(); } catch (e) {} }
       if (tries > 40) {
         clearInterval(iv);
         var h = $('bz5khint');

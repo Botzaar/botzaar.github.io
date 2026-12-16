@@ -1611,6 +1611,27 @@ function gate5(){try{var gb=G('xGb');if(!gb)return;
      incomplete tap can say what is missing instead of doing nothing. */
   try{Object.defineProperty(gb,'disabled',{configurable:true,get:function(){return false;},set:function(v){}});}catch(e){}
   gb.addEventListener('click',function(e){var r=g5ready();if(r.ok)return;e.preventDefault();e.stopPropagation();note('Still needed: '+g5need(r).join(', ')+'.');},true);
+  /* b52: the app's own Enter-office handler can end in silence - it asks the server to claim the username
+     and, when that call does not come back, the member sees nothing at all. Watch the tap: if the gate is
+     still open a moment later, finish from what is on the sheet, and say plainly when that cannot work. */
+  gb.addEventListener('click',function(){
+    setTimeout(function(){
+      try{
+        var g2=G('xGate');
+        if(!g2||g2.style.display==='none'||g2.getBoundingClientRect().width<10)return;
+        var uid='';try{uid=localStorage.getItem('bzu-uid')||'';}catch(e){}
+        if(!uid){note('Enter office cannot finish: this page is not signed in.');return;}
+        var u=(G('xGi')&&G('xGi').value||'').trim(), n=(G('xGnm')&&G('xGnm').value||'').trim();
+        var av=!!window.__bzAv||/sel|on|pick|act/i.test(String((G('xFb')||{}).className||''));
+        if(!u||!n||!av){note('Enter office needs a username, a name and a figure first.');return;}
+        try{if(window.__bzApplyName)window.__bzApplyName(n);}catch(e){}
+        try{localStorage.setItem('bz-onboard-done',uid);}catch(e){}
+        try{document.body.classList.remove('bzStep5');}catch(e){}
+        try{g2.style.display='none';}catch(e){}
+        try{window.__bzGateDismissed=1;}catch(e){}
+      }catch(e){}
+    },1400);
+  },false);
  }
  var r=g5ready(),ok=r.ok;
  if(gb.getAttribute('aria-disabled')!==(ok?'false':'true'))gb.setAttribute('aria-disabled',ok?'false':'true');
