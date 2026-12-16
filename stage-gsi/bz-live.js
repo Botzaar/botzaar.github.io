@@ -60,29 +60,31 @@ export function query(ref, ...cs) {
   return tag(D.query(innerOf(ref), ...build(D)), F.query(altOf(ref), ...build(F)));
 }
 
-async function readD(name, dCall, fCall) {
+/* v173 STAGING: reads answer from D1 only.
+
+   Firestore reads are what the free quota refuses (429 RESOURCE_EXHAUSTED on every read, the
+   service account included), so a read that fell back to Firestore was not a rescue: it was the
+   same failure one round trip later, with the member waiting. A document D1 does not hold is a
+   miss here, a document it holds is the answer, and a D1 error is an error the app can name.
+   Writes still go to Firestore first and are mirrored to D1, exactly as before. */
+function d1Read(name, path) {
   try {
-    return await dCall();
-  } catch (e) {
-    note('read-fallback ' + name, e);
-    return await fCall();
-  }
+    const C = (window.__bzD1Reads = window.__bzD1Reads || { n: 0, paths: [] });
+    C.n++;
+    if (C.paths.length < 200) C.paths.push(name + ' ' + path);
+  } catch (e) {}
 }
 
 export function getDoc(ref) {
-  // A document D1 does not hold is not an error there, but today's app would still find it in
-  // Firestore (the directory's RTDB copy can lag), so a miss asks Firestore the same way a failure does.
-  return readD('get ' + pathOf(ref), async () => {
-    const got = await D.getDoc(innerOf(ref));
-    if (!got || typeof got.exists !== 'function' || got.exists()) return got;
-    const fb = await F.getDoc(altOf(ref));
-    if (fb && typeof fb.exists === 'function' && fb.exists()) note('read-fallback miss ' + pathOf(ref), { code: 'not-in-d1' });
-    return fb;
-  }, () => F.getDoc(altOf(ref)));
+  const path = pathOf(ref);
+  d1Read('get', path);
+  return D.getDoc(innerOf(ref));
 }
 
 export function getDocFromServer(ref) {
-  return readD('get ' + pathOf(ref), () => (D.getDocFromServer ? D.getDocFromServer(innerOf(ref)) : D.getDoc(innerOf(ref))), () => F.getDocFromServer(altOf(ref)));
+  const path = pathOf(ref);
+  d1Read('get', path);
+  return D.getDocFromServer ? D.getDocFromServer(innerOf(ref)) : D.getDoc(innerOf(ref));
 }
 
 export function getDocs(q) {
@@ -104,16 +106,9 @@ export function getDocs(q) {
     } catch (e) {}
     return s;
   };
-  return readD('query ' + pathOf(q), async () => {
-    const got = tagAll(await D.getDocs(innerOf(q)));
-    const n = (got && typeof got.size === 'number') ? got.size : 0;
-    if (n > 0) return got;
-    let fb = null;
-    try { fb = tagAll(await F.getDocs(altOf(q))); }
-    catch (e) { note('fallback-failed ' + pathOf(q), e); return got; }
-    if (fb && fb.size > 0) { note('read-fallback empty ' + pathOf(q), { code: 'd1-empty' }); return fb; }
-    return got;
-  }, () => F.getDocs(altOf(q)).catch((e) => { note('fallback-failed ' + pathOf(q), e); throw e; }));
+  /* v173 STAGING: the query's answer is D1's answer, empty included. See the note above getDoc. */
+  d1Read('query', pathOf(q));
+  return D.getDocs(innerOf(q)).then(tagAll);
 }
 
 /* v951: the Firestore fallback is a last resort with a hard cap, never a loop. Firestore's free quota
@@ -138,19 +133,11 @@ function fbTake(why, path) {
   try { if (window.bzLog) window.bzLog('live', 'd1 stalled (' + (why || 'error') + '), firestore fallback ' + window.__bzFbFallbacks + '/' + FB_MAX); } catch (x) {}
   return true;
 }
+/* v173 STAGING: a live view is D1's polling listener and nothing else. A listener that fell back
+   to a refused Firestore read showed the member an empty office and no way to know why. */
 export function onSnapshot(ref, cb, err) {
-  const path = pathOf(ref);
-  try {
-    return D.onSnapshot(innerOf(ref), cb, (e) => {
-      note('listen ' + path, e);
-      if (!fbTake((e && e.code) || 'error', path)) { try { if (err) err(e); } catch (x) {} return function () {}; }
-      try { return F.onSnapshot(altOf(ref), cb, err); } catch (x) { if (err) err(x); }
-    });
-  } catch (e) {
-    note('listen ' + path, e);
-    if (!fbTake((e && e.code) || 'error', path)) { try { if (err) err(e); } catch (x) {} return function () {}; }
-    return F.onSnapshot(altOf(ref), cb, err);
-  }
+  d1Read('listen', pathOf(ref));
+  return D.onSnapshot(innerOf(ref), cb, (e) => { note('listen ' + pathOf(ref), e); try { if (err) err(e); } catch (x) {} });
 }
 
 /* v955 STAGING: a refused mirror is never silent. The write already landed in Firestore, so the
