@@ -3626,5 +3626,18 @@ window.__bzOpenApp=function(){
  try{if(window.__bz&&window.__bz.show)window.__bz.show();}catch(e){}
  try{if(typeof dashRender==='function')dashRender();}catch(e){}
 };
-</script><div style="position:fixed;left:8px;bottom:8px;z-index:2147483600;font:11px ui-monospace,monospace;color:#5fd0c4;background:#000a;border:1px solid #5fd0c455;padding:3px 6px;border-radius:4px">STAGING GIS v11</div></body>
+</script><div id="bzBuildBadge" style="position:fixed;left:8px;bottom:8px;z-index:2147483600;font:11px ui-monospace,monospace;color:#5fd0c4;background:#000a;border:1px solid #5fd0c455;padding:3px 6px;border-radius:4px">STAGING</div><script>/* v955 STAGING: the corner badge says which build this page actually is. It used to be a fixed
+   label ("STAGING GIS v11") that never changed, so a badge could claim a build that was not running.
+   This one is derived, never typed: the build time the server reports for this very document, plus the
+   cache-busting value from the URL when there is one. Two builds can only share it if they are the same
+   file served in the same minute. */
+(function(){try{
+ var d=new Date(document.lastModified);
+ var mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ function p(n){return (n<10?'0':'')+n;}
+ var t=(isNaN(d.getTime())?'unknown':(p(d.getUTCDate())+' '+mo[d.getUTCMonth()]+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())+' UTC'));
+ var v='';try{var m=/[?&]v=([^&]+)/.exec(location.search);if(m)v=' · v'+m[1];}catch(e){}
+ var b=document.getElementById('bzBuildBadge');
+ if(b)b.textContent='STAGING · built '+t+v;
+}catch(e){}})();</script></body>
 </html>
