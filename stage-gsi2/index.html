@@ -3289,7 +3289,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=b76"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=b77"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3695,9 +3695,9 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=b76"></script>
-<script src="bz-gsi.js?v=b76"></script><script src="bz-five.js?v=b76"></script>
-<script src="bz-seasonal.js?v=b76"></script>
+<script src="bz-signup.js?v=b77"></script>
+<script src="bz-gsi.js?v=b77"></script><script src="bz-five.js?v=b77"></script>
+<script src="bz-seasonal.js?v=b77"></script>
 <script>/* seasonal layer: additive and self-contained; the first and only init call carries the key,
    because init caches its promise and a later call with the key is ignored. */
 (function(){try{if(!window.BZSeasonal)return;var _p=window.BZSeasonal.init({firebaseKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA"});/* the module ships generic tiles; these are tiles this office actually has, checked at 414 */var _t=function(){try{window.BZSeasonal.setLayout({bigTree:[17,25],smallTrees:[[15,19],[21,15],[25,25]],bossSpot:[20,20]});window.BZSeasonal.setGuestSpots([[22,22],[24,20],[23,23]]);}catch(e){}};if(_p&&_p.then)_p.then(_t,_t);else _t();}catch(e){}})();</script>
@@ -3839,6 +3839,6 @@ window.__bzOpenApp=function(){
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 13:36 - b76";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 13:38 - b77";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>

@@ -738,6 +738,14 @@ bar.onclick=function(e){if(ptrSeen&&e.detail!==0)return;if(Date.now()-tabT<450)r
 (function(){try{function snap(){try{var a=document.querySelector('#xbar button.on');return [a?a.getAttribute('data-t'):'-',(document.getElementById('pp')||{style:{}}).style.display||'',(document.getElementById('xTl')||{style:{}}).style.display||'',(document.getElementById('xMem')||{style:{}}).style.display||''].join('|');}catch(e){return '-';}}
 function watch(e){try{var b=e.target&&e.target.closest?e.target.closest('#xbar button'):null;if(!b)return;var t=b.getAttribute('data-t')||'';var act=document.querySelector('#xbar button.on');if(act&&act.getAttribute('data-t')===t&&t==='hq')return;var r=b.getBoundingClientRect();var s0=snap();setTimeout(function(){try{if(snap()===s0)toast('Tap '+t+' y='+Math.round(r.top)+'-'+Math.round(r.bottom)+' h='+Math.round(innerHeight)+' opened nothing');}catch(x){}},700);}catch(x){}}
 bar.addEventListener('pointerdown',watch,true);bar.addEventListener('touchstart',watch,{capture:true,passive:true});}catch(e){}})();
+/* v1014 STAGING: a fixed bar at bottom:0 sits under Safari's own bottom toolbar on a phone, and the toolbar
+   takes the touch - the icons are there and the taps do nothing. So the bar is placed at the bottom of what
+   the device says is actually visible, measured, not guessed: the gap between the layout viewport and the
+   visual viewport (plus its offset) is exactly the browser chrome over the page. Re-measured on every
+   resize, every visual-viewport change and every scroll, because the toolbar collapses and returns. */
+try{function bzBarLift(force){try{var off=0;if(typeof force==='number'){off=force;}else{var vv=window.visualViewport;if(vv){off=Math.max(0,Math.round(window.innerHeight-(vv.height+(vv.offsetTop||0))));}}if(!isFinite(off)||off<0)off=0;if(off>200)off=200;bar.style.setProperty('bottom',off+'px','important');}catch(e){}}
+window.__bzBarLift=bzBarLift;bzBarLift();
+try{window.addEventListener('resize',function(){bzBarLift();},{passive:true});window.addEventListener('scroll',function(){bzBarLift();},{passive:true});if(window.visualViewport){visualViewport.addEventListener('resize',function(){bzBarLift();},{passive:true});visualViewport.addEventListener('scroll',function(){bzBarLift();},{passive:true});}}catch(e){}setTimeout(function(){bzBarLift();},600);setTimeout(function(){bzBarLift();},2500);}catch(e){})();
 function tick(){var ppo=pp.style.display==='flex',memo=mem.style.display==='block',tlo=!!($('xTl')&&$('xTl').style.display==='block'),fino=false;
  try{var _spf=document.getElementById('xTlSP');fino=!!_spf&&_spf.style.display==='block';}catch(xz){}
  var show=ppo||memo||tlo||fino||dashUp();
