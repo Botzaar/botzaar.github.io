@@ -285,7 +285,7 @@
       setTimeout(function () { cp.textContent = 'Copy API key'; }, 2000);
     };
     var nx = $('bz5knext');
-    if (nx) nx.onclick = function () { if (KEY) page5(); };
+    if (nx) nx.onclick = function () { page5(); }; /* v976: no guard - page 5 reads the key itself, so a key that arrives late cannot leave Next doing nothing */
     var bk = $('bz5kback');
     if (bk) bk.onclick = function () { page3(); };
     waitKey();
@@ -329,6 +329,15 @@
   }
 
   function page5() {
+    /* v976: take the key at the moment the page opens, not at bind time. */
+    try { KEY = KEY || readKey(); } catch (e) {}
+    if (!KEY) {
+      try {
+        var _h = document.getElementById('bz5khint');
+        if (_h) { _h.textContent = 'Your key is not ready yet. Wait a moment, then press Next again.'; _h.style.color = '#ff9c9c'; }
+      } catch (e) {}
+      return;
+    }
     /* v961: this file no longer draws a step-5 sheet of its own. The app's own sheet (#xGate) is the only
        one: it is the sheet in the member's screenshot, with the username, the Botzaar name, the two boss
        figures and "Enter office". The copy that used to live here is what appeared on Back and then
