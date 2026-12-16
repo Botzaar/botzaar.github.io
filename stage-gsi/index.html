@@ -34,9 +34,9 @@ html.bzBoot #bzBootScr{display:block}
     try{if(localStorage.getItem('femo-owner-uid'))return true;}catch(e){}
     return false;
   }
-  function lock(){
+  function lock(force){
     if(lockAt)return;
-    if(finished)return;
+    if(finished&&!force)return;
     lockAt=Date.now();
     try{h.className=(h.className+' bzBoot').replace(/\s+/g,' ').trim();}catch(e){}
     log('screen up'+(tap?' at tap':' at boot'));
@@ -44,7 +44,7 @@ html.bzBoot #bzBootScr{display:block}
   }
   function unlock(why){
     if(!lockAt)return;
-    lockAt=0;if(why==='office ready')finished=1;
+    lockAt=0;if(why==='office ready'){finished=1;try{sessionStorage.setItem('bzBootDone',String(Date.now()));}catch(e){}}
     try{h.className=h.className.replace(/\s*bzBoot\b/g,'').trim();}catch(e){}
     log('screen down: '+why);
     if(iv){clearInterval(iv);iv=null;}
@@ -79,7 +79,7 @@ html.bzBoot #bzBootScr{display:block}
       try{if(window.__bzTok)mark('key');}catch(e){}
       if(liveOk())mark('live');
       if(signedIn()){wasIn=true;}
-      else if(wasIn&&authAnswered()){wasIn=false;outAt=now;try{sessionStorage.removeItem('bzBootSignIn');}catch(e){}if(!lockAt){lock();}msg(L.out);}
+      else if(wasIn&&authAnswered()){wasIn=false;outAt=now;try{sessionStorage.removeItem('bzBootSignIn');sessionStorage.removeItem('bzBootDone');}catch(e){}finished=0;if(!lockAt){lock(true);}msg(L.out);}
       if(outAt&&now-outAt>900&&!signedIn()){unlock('signed out');outAt=0;return;}
       if(tapx){msg(signedIn()?(readDone()?L.build:L.read):L.tap);}
       else if(!authAnswered()){msg(L.read);}
@@ -103,7 +103,11 @@ html.bzBoot #bzBootScr{display:block}
   window.__bzBootTapStart=function(){if(finished)return;tap=true;try{sessionStorage.setItem('bzBootSignIn',String(Date.now()));}catch(e){}lock();msg(L.tap);};
   /* a tap on any Google button on the card or on the gate's own step 1, whichever element the build uses */
   try{document.addEventListener('click',function(e){try{var t=e.target;var box=t&&t.closest&&t.closest('#bzS2,#gS1,#gS2,#gate');if(!box)return;var txt=(t.textContent||'')+' '+((t.getAttribute&&t.getAttribute('aria-label'))||'');if(/google/i.test(txt))window.__bzBootTapStart();}catch(x){}},true);}catch(e){}
-  if(door()||inflight()){lock();}
+  /* one shot per session: once the office has been up in this tab, a reload of the app must land on the
+     office, not pull him back through the loading screen */
+  var DONE=0;try{DONE=parseInt(sessionStorage.getItem('bzBootDone')||'0',10)||0;}catch(e){}
+  if(DONE&&(Date.now()-DONE)<1800000&&!inflight()){finished=1;poll();}
+  else if(door()||inflight()){lock();}
 })();
 </script><script>/* first thing the parser runs: the step overlay is marked as held before anything can paint */(function(){try{document.documentElement.className=(document.documentElement.className+" bzStepHold").trim();}catch(e){}})();</script><style id="bzStepHoldCSS">html.bzStepHold #xGate,html.bzStepHold #bz5,html.bzStepHold #bzS2{visibility:hidden!important}</style>
 <style>/* the page is dark: paint it before anything else loads, so the Google redirect leaving and returning never flashes white */html,body{background:#0b0f1a;color-scheme:dark}</style>
