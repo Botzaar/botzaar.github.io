@@ -409,6 +409,31 @@
          had never been drawn, so the sheet asked for a pick while hiding the picker. Show the row and draw. */
       try {
         var fb = document.getElementById('xFb'), fg = document.getElementById('xFg');
+        /* v995: the username block and the button below it were collapsed or hidden for the same reason as
+           the avatar row - nothing reveals them. Show them, and make a pick mark the figure instead of
+           navigating away from the sheet. */
+        try {
+          var gu = document.getElementById('xGu'), gi = document.getElementById('xGi'), gn = document.getElementById('xGnm');
+          if (gu) { gu.style.setProperty('display', 'block', 'important'); gu.style.setProperty('height', 'auto', 'important'); }
+          [gi, gn].forEach(function (el) {
+            if (!el) return;
+            el.style.setProperty('display', 'block', 'important');
+            el.style.setProperty('width', '100%', 'important');
+            el.style.setProperty('height', '44px', 'important');
+            el.style.setProperty('visibility', 'visible', 'important');
+          });
+          var gb5 = document.getElementById('xGb');
+          if (gb5) { gb5.style.setProperty('display', 'block', 'important'); gb5.style.setProperty('visibility', 'visible', 'important'); }
+          [fb, fg].forEach(function (b) {
+            if (!b || b.__bzPickBound) return;
+            b.__bzPickBound = 1;
+            b.addEventListener('click', function (ev) {
+              try { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); } catch (e) {}
+              try { window.__bzAv = true; window.__bz5pick = b.id; } catch (e) {}
+              [fb, fg].forEach(function (x) { if (x) x.classList.toggle('on', x === b); });
+            }, true);
+          });
+        } catch (e) {}
         if (fb && fb.parentNode) fb.parentNode.style.setProperty('display', 'flex', 'important');
         [fb, fg].forEach(function (b) {
           if (!b) return;
