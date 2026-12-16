@@ -1442,11 +1442,14 @@ t.innerHTML='<b style="color:#fff">Step 1 of 5.</b> Sign in or create your accou
 try{
  var _pb=!!window.__bzPiOnly;
  function _piM(t,e){var m=document.getElementById('xApiM')||document.getElementById('xAm');if(!m)return;m.textContent=t||'';m.className='ms'+(e?' e':' k');}
+ /* v142: the app's Pi sign-in had no caller anywhere in the page after the old sign-in panel was deleted, so
+    the new card exposes it here and nothing else changes. */
  function _piGo(){
   _piM('Opening Pi...');
   if(typeof window.Pi==='undefined'){_piM('This browser has no Pi. Open Botzaar inside Pi Browser to sign in with Pi.',1);return;}
   var _test=/[?&]pinet=test\b/.test(location.search)||(function(){try{var ao='';try{ao=location.ancestorOrigins&&location.ancestorOrigins[0]||'';}catch(e2){}function hn(u){if(!u)return '';try{return new URL(u).hostname;}catch(e3){return '';}}return hn(ao)==='sandbox.minepi.com'||hn(document.referrer)==='sandbox.minepi.com';}catch(e){return false;}})();
   var _dbg=/[?&]pidebug=1\b/.test(location.search);
+  try{window.__bzPiGo=_piGo;}catch(e0){}
   var _w=setTimeout(function(){_piM('Pi did not answer. Close Botzaar and open it again inside Pi Browser.',1);},20000);
   (window.__bzPiInit||Promise.resolve().then(function(){try{return window.Pi.init({version:'2.0'});}catch(e){}})).then(function(){
   return window.Pi.authenticate(['username'],function(){});}).then(function(a){

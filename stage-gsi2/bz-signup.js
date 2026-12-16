@@ -199,6 +199,9 @@
       '<button class="primary" id="bzS2go">Sign in</button>' +
       '<button class="link" id="bzS2forgot">Forgot password?</button>' +
       '<button class="gwhite" id="bzS2g">Sign in with Google</button>' +
+      /* v142: the Pi door lives in Pi Browser only. window.Pi exists there and nowhere else, so this button
+         renders there and never in Safari, with no explanatory line anywhere. */
+      (window.Pi ? '<button class="gwhite" id="bzS2pi">Continue with Pi</button>' : '') +
       '<p class="err" id="bzS2err"' + (reason ? '' : ' style="display:none"') + '>' + (reason || '') + '</p>' +
       '</div>' +
       '<p class="hint">New here? The same button creates your account. Your password stays with the sign-in service; Botzaar never sees it.</p>' +
@@ -206,6 +209,12 @@
       '</div>';
     el('bzS2go').onclick = emailSignIn;
     el('bzS2g').onclick = googleSignIn;
+    var _pib = el('bzS2pi');
+    if (_pib) _pib.onclick = function () {
+      _pib.disabled = true; _pib.textContent = 'Opening Pi…';
+      try { if (window.__bzPiGo) { window.__bzPiGo(); } else { throw new Error('no pi handler'); } } catch (e) {}
+      setTimeout(function () { _pib.disabled = false; _pib.textContent = 'Continue with Pi'; }, 4000);
+    };
     el('bzS2forgot').onclick = forgot;
     el('bzS2priv').onclick = function () { sheet('Privacy', PRIV); };
     el('bzS2conn').onclick = function () { sheet('How to connect', CONN); };
