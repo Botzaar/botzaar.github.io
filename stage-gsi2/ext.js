@@ -690,7 +690,9 @@ function tabGo(t){if(Date.now()-tabT>600)unexpl('tabGo('+t+') with no tab tap, b
   if(!_fo){var _s2=document.getElementById('xTlSP');if(_s2)_s2.style.display='block';else mem.style.display='block';}
   [].forEach.call(bar.children,function(b){b.classList.toggle('on',b.getAttribute('data-t')==='mem');});}
  else if(t==='bl'){closeAll();mem.style.display='block';}
- else{closeAll();try{$('prof').onclick();}catch(x){pp.style.display='flex';}try{if(window.__bzProfHold)window.__bzProfHold();}catch(x){}}
+ else{/* v1026: the panel is put up before the others are closed, so the office behind is never exposed
+   for the frame it takes to switch. The profile is opaque, so nothing shows through it. */
+try{pp.style.display='flex';}catch(x0){}closeAll();try{pp.style.display='flex';}catch(x0){}try{$('prof').onclick();}catch(x){}try{if(window.__bzProfHold)window.__bzProfHold();}catch(x){}}
  try{if(window.__bzSyncAlerts)window.__bzSyncAlerts();}catch(xs){}
  try{if(window.__bzHdr)window.__bzHdr();}catch(xh){}
  tick();}
