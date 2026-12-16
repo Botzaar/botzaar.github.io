@@ -324,6 +324,18 @@
     hide();
     /* v962: the gate is the app's own sheet and it is rendered by the app's own renderer; CSS alone left a
        blank screen because the gate sits inside a container the app hides. Ask the app to render it. */
+    /* v963: unhide the chain between the gate and the page root. display:block on #xGate alone painted
+       nothing because a hidden ancestor still swallowed it. */
+    try {
+      var g0 = document.getElementById('xGate'), hops = 0;
+      while (g0 && g0 !== document.body && hops < 12) {
+        var cs = getComputedStyle(g0);
+        if (cs.display === 'none') g0.style.setProperty('display', 'block', 'important');
+        if (cs.visibility === 'hidden') g0.style.setProperty('visibility', 'visible', 'important');
+        if (cs.opacity === '0') g0.style.setProperty('opacity', '1', 'important');
+        g0 = g0.parentNode; hops++;
+      }
+    } catch (e) {}
     try { if (window.__bzOnbMove) window.__bzOnbMove(5); } catch (e) {}
     try { if (window.__bzOnbHold) window.__bzOnbHold(); } catch (e) {}
     try { if (window.__bzGateRender) window.__bzGateRender(); } catch (e) {}
