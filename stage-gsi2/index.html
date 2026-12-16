@@ -4232,6 +4232,10 @@ window.__bzOpenApp=function(){
   function down(){
     try{var s=document.getElementById('bz5');if(s)s.style.setProperty('display','none','important');}catch(e){}
     try{document.body.classList.remove('bz5on');}catch(e){}
+    /* v103: a finished member kept the step-5 class and the gate's inline state after a refresh. Nothing was
+       visible, but the class is what reveals that sheet, so it goes with the sheet. */
+    try{document.body.classList.remove('bzStep5');}catch(e){}
+    try{var g=document.getElementById('xGate');if(g)g.style.setProperty('display','none','important');}catch(e){}
   }
   function wrap(){
     try{
@@ -4359,7 +4363,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:54 - b140";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 18:58 - b141";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
