@@ -2760,7 +2760,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=184')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=185')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
@@ -3500,7 +3500,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=184"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=185"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3906,8 +3906,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=184"></script>
-<script src="bz-gsi.js?v=184"></script><script src="bz-five.js?v=184"></script>
+<script src="bz-signup.js?v=185"></script>
+<script src="bz-gsi.js?v=185"></script><script src="bz-five.js?v=185"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4609,7 +4609,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
    now:'tab '+tab+' | office '+disp('dash')+' | profile '+disp('pp')+(disp('pp')==='flex'?(' ('+(nm||'no name')+' '+cp+'/'+cr+'/'+cf+')'):'')+' | gate '+disp('gate')+' | bar '+disp('xbar'),
    data:'uid '+(who||'-')+(mail?'  '+mail:'')+'  timeline '+disp('xTl')+'  bell '+disp('xMem')+'  settings '+disp('xSet'),
    report:'app '+(document.visibilityState||'?')+'  viewport '+innerWidth+'x'+innerHeight+'  taps '+(window.__bzTapSeen||'-'),
-   diag:(function(){try{var d=window.__bzDiag||{};
+   diag:(function(){try{var d=window.__bzDiag184||{};
      return 'sdk '+d.sdk+' auth '+d.authNs+' apps '+d.apps+' | fb() '+d.fb+(d.fbErr?(' '+d.fbErr):'')+' | curUser '+d.curUser+' appUid '+d.appUid+' | redirect '+d.redirect+' | cb '+(d.cb===1?('fired '+d.cbUid):d.cb)+' | reset '+(d.reset?'RAN':'no');}catch(e){return 'diag err';}})()
   };
  }
@@ -4779,7 +4779,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
    resolved, was rejected or is still pending (with the error text), Firebase's own currentUser, the app's cUser, the
    redirect result, whether the auth callback fired, and whether the hard reset ran. Nothing behavioural. */
 (function(){try{
- var D=window.__bzDiag={reset:0,cb:0,redirect:'none',fb:'pending',fbErr:'',sdk:'?',authNs:'?',apps:'?',curUser:'?',appUid:'none'};
+ var D=window.__bzDiag184={reset:0,cb:0,redirect:'none',fb:'pending',fbErr:'',sdk:'?',authNs:'?',apps:'?',curUser:'?',appUid:'none'};
  try{var HR=window.bzHardResetLocal;
    if(typeof HR==='function'){window.bzHardResetLocal=function(){D.reset=1;return HR.apply(this,arguments);};}}catch(e){}
  function sdk(){
