@@ -647,7 +647,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
    member who is finished, the first unfinished step for a member who is not, the sign-in card for nobody.
    Nothing here writes to another member's record; the only write is the member's own device markers. */
 (function(){try{
-  var DECIDED=false, t0=Date.now(), DEADLINE=2600;
+  var DECIDED=false, HARD=false, t0=Date.now(), DEADLINE=2600;
   var st=document.createElement('style');st.id='bzBoot112Css';
   /* v113: after the decision says "this member is finished", the app's own gate may never paint again in this
      session - it was reopening over the office a second after the office came up. */
@@ -691,7 +691,10 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
     try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e){}
     try{var d=document.getElementById('dash');if(d){d.classList.remove('bzWait');d.style.setProperty('display','flex','important');d.style.setProperty('visibility','visible','important');}}catch(e){}
   }
-  function fromServer(me){
+  /* v124: the read could hang - Firebase's own bootstrap promise never settled on a load that then sat on
+     the loading screen forever with every resource loaded. A read that has not answered in four seconds
+     is treated as no answer, so the decision always completes. */
+  function fromServerRaw(me){
     return window.__bz.fb().then(function(FB){
       var cu=FB.auth&&FB.auth.currentUser;if(!cu)throw new Error('no session');
       return cu.getIdToken().then(function(tok){
@@ -717,6 +720,9 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
         });
       });
     }).catch(function(){return null;});
+  }
+  function fromServer(me){
+    return Promise.race([fromServerRaw(me),new Promise(function(r){setTimeout(function(){r(null);},4000);})]);
   }
   function decide(){
     if(DECIDED)return;
@@ -754,6 +760,14 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
   }
   function tick(){
     if(DECIDED)return;
+    /* v124: a hard stop. Past nine seconds the screen hands over whatever the evidence says, so no load can
+       sit on the loading state with nothing behind it. */
+    if(Date.now()-t0>9000){
+      DECIDED=true;HARD=true;
+      var dev0=null;try{dev0=localStorage.getItem('bzu-uid')||null;}catch(e){}
+      if(dev0&&claimed(dev0)){office(dev0);return;}
+      clear();return;
+    }
     mk();decide();
     if(!DECIDED)setTimeout(tick,120);
   }
@@ -768,6 +782,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
     return dn===me?me:null;
   }
   function hold(){
+    if(HARD){var hd=document.getElementById('bzBoot112');if(hd&&hd.parentNode)hd.parentNode.removeChild(hd);return;}
     try{
       var g=document.getElementById('gate');
       var fin=deviceFinished();
@@ -4630,7 +4645,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 20:59 - b161";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
+(function(){var T="STAGING - built 16 Dec 21:01 - b162";setInterval/* v1018 STAGING: a latch, not a counter. One flag that flips on the first touch the page sees and never
    counts, because a count proved unreliable (it read 4153 after two taps) and cannot be trusted to tell
    "the page saw the touch" from "it did not". Before any touch it says so; after one it names what the
    bar received and stays put. */
