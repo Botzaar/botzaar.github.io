@@ -640,36 +640,8 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 /* Keep Later controls aligned in a fixed right-hand column; let long task text wrap in its own column. */
 #bzWaitAllL>div:not(.em){display:grid!important;grid-template-columns:minmax(0,1fr) 68px;column-gap:12px;align-items:start}
 #bzWaitAllL>div:not(.em)>.bzLater{float:none!important;margin:0!important;width:68px;min-width:68px;text-align:center}
-</style><script>/* the step overlay is released only when there is an answer, or at the ceiling. Nothing else is held: the loader, the office and the profile are untouched. */(function(){try{var h=document.documentElement,t0=Date.now();function answered(){try{if(window.__bzApiState==="ok"||window.__bzApiState==="err")return true;if(window.__bzSignup&&window.__bzSignup.state){var st=window.__bzSignup.state();if(st&&st.decided)return true;}}catch(e){}return false;}function show(){try{h.className=h.className.replace(/\s*bzStepHold\b/g,"").trim();}catch(e){}}var iv=setInterval(function(){try{if(answered()){clearInterval(iv);show();return;}if(Date.now()-t0>6000){clearInterval(iv);show();}}catch(e){}},80);}catch(e){}})();</script><script>/* v172: the lock has to be in place before the gate can be raised, so it is installed from the head: as soon
-   as a #gate element appears in the document its two ways of being displayed are intercepted, and while this device
-   holds an account it cannot be shown at all. A 200ms flash in the last run came from the patch arriving after the
-   app had already raised it. */
-(function(){try{
- function uidNow(){try{var u=window.__bz&&window.__bz.user&&window.__bz.user();if(u&&u.uid)return String(u.uid);}catch(e){}
-   try{var b=localStorage.getItem('bzu-uid');if(b)return String(b);}catch(e){}
-   try{var hu=localStorage.getItem('femo-handle-uid-v1');if(hu)return String(hu);}catch(e){}
-   try{var h=localStorage.getItem('femo-handle-v1');if(h&&String(h).replace(/^"|"$/g,'').length>1)return 'local';}catch(e){}
-   return '';}
- function lockNow(){try{window.__bzFinLock171=!!(uidNow()&&!window.__bzFlowUser);}catch(e){}}
- lockNow();setInterval(lockNow,200);
- function patch(g){
-   if(!g||g.__bzLock172)return;g.__bzLock172=1;
-   var st=g.style,sp=st.setProperty.bind(st);
-   st.setProperty=function(p,v,pr){try{if(window.__bzFinLock171&&String(p).toLowerCase()==='display'&&String(v)!=='none')return;}catch(e){}return sp(p,v,pr);};
-   try{var d=Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype,'display');
-     Object.defineProperty(st,'display',{configurable:true,get:function(){return d.get.call(st);},
-       set:function(v){try{if(window.__bzFinLock171&&String(v)!=='none')return;}catch(e){}d.set.call(st,v);}});}catch(e){}
-   try{if(window.__bzFinLock171)sp('display','none','important');}catch(e){}
- }
- function scan(){var g=document.getElementById('gate');if(g)patch(g);}
- var mo=new MutationObserver(scan);
- try{mo.observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
- scan();
- document.addEventListener('click',function(e){try{var b=e.target&&e.target.closest&&e.target.closest('#gBtn,#xAe,#gS1,#xSignUp,[data-bzsignup]');
-   if(b){window.__bzFlowUser=1;window.__bzFinLock171=0;}}catch(e){}},true);
-})();catch(e){}})();</script>
-</head>
-<body class="view"><div id="bzLd171" aria-live="polite" style="position:fixed;inset:0;z-index:2147483000;background:#0b0e17;display:flex;align-items:center;justify-content:center;color:#5fd0c4;font:600 15px/1.3 -apple-system,system-ui,sans-serif;letter-spacing:.2px">Reading your account&hellip;</div><script id="bzBoot112src" data-bz="boot112">/* v112: one entry point for the first paint. The old sign-in card used to paint before the app had decided
+</style><script>/* the step overlay is released only when there is an answer, or at the ceiling. Nothing else is held: the loader, the office and the profile are untouched. */(function(){try{var h=document.documentElement,t0=Date.now();function answered(){try{if(window.__bzApiState==="ok"||window.__bzApiState==="err")return true;if(window.__bzSignup&&window.__bzSignup.state){var st=window.__bzSignup.state();if(st&&st.decided)return true;}}catch(e){}return false;}function show(){try{h.className=h.className.replace(/\s*bzStepHold\b/g,"").trim();}catch(e){}}var iv=setInterval(function(){try{if(answered()){clearInterval(iv);show();return;}if(Date.now()-t0>6000){clearInterval(iv);show();}}catch(e){}},80);}catch(e){}})();</script></head>
+<body class="view"><script id="bzBoot112src" data-bz="boot112">/* v112: one entry point for the first paint. The old sign-in card used to paint before the app had decided
    anything, which is the page he sees on refresh; and a device that had lost its markers painted nothing at
    all. This holds the screen on a single loading state, decides once, and then hands over: the office for a
    member who is finished, the first unfinished step for a member who is not, the sign-in card for nobody.
@@ -3528,7 +3500,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=172"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=170"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3934,8 +3906,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=172"></script>
-<script src="bz-gsi.js?v=172"></script><script src="bz-five.js?v=172"></script>
+<script src="bz-signup.js?v=170"></script>
+<script src="bz-gsi.js?v=170"></script><script src="bz-five.js?v=170"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4705,65 +4677,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){/* v172: the build number lives in one place - the script URLs - and the badge reads it from there, so the stamp and the assets can never disagree. */var V=(function(){try{var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var m=/ext\.js\?v=([0-9A-Za-z]+)/.exec(a[i].src||"");if(m)return m[1];}}catch(e){}return "?";})();var T="STAGING - built 16 Dec 23:18 - v"+V;setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
-<script>/* v172: one change, and it is ordering rather than conditions.
-   1. The loader is the first thing in the document, so there is no blank frame - the first paint is the loader.
-   2. The decision comes from the device alone: if this device holds an account (a cached record, a done flag, or a
-      handle for a uid), the office is shown immediately. No read is waited on.
-   3. The gate cannot be reached from a load at all. Both ways of displaying it are intercepted on that element
-      while a uid is known, so a failed, slow or late read cannot produce it. It opens only on an explicit tap
-      (sign up / continue with Google) or when a successful read says the account is genuinely not onboarded.
-   Nothing here touches the read path itself, and the loader comes down only when the office is actually painted. */
-(function(){try{
- var L=document.getElementById('bzLd171');
- function uidNow(){try{var u=window.__bz&&window.__bz.user&&window.__bz.user();if(u&&u.uid)return String(u.uid);}catch(e){}
-   try{var b=localStorage.getItem('bzu-uid');if(b)return String(b);}catch(e){}
-   try{var hu=localStorage.getItem('femo-handle-uid-v1');if(hu)return String(hu);}catch(e){}
-   try{var h=localStorage.getItem('femo-handle-v1');if(h&&String(h).replace(/^"|"$/g,'').length>1)return 'local';}catch(e){}
-   return '';}
- function finished(){try{
-   var u=uidNow(); if(!u)return '';
-   var c=null;try{c=JSON.parse(localStorage.getItem('bz-rec-v1')||'null');}catch(e){}
-   if(c&&c.uid&&c.done)return c.uid;
-   var dn=localStorage.getItem('bz-onboard-done')||''; if(dn)return dn;
-   var h=String(localStorage.getItem('femo-handle-v1')||'').replace(/^"|"$/g,'');
-   var hu=localStorage.getItem('femo-handle-uid-v1')||'';
-   if(h&&h.length>1&&(!hu||hu===u||u==='local'))return hu||u;
-   return '';
- }catch(e){return '';}}
- /* the gate lock */
- var gate=document.getElementById('gate');
- if(gate&&!gate.__bzLock171){gate.__bzLock171=1;
-   var st=gate.style, sp=st.setProperty.bind(st);
-   st.setProperty=function(p,v,pr){try{if(window.__bzFinLock171&&String(p).toLowerCase()==='display'&&String(v)!=='none')return;}catch(e){}return sp(p,v,pr);};
-   try{var d=Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype,'display');
-     Object.defineProperty(st,'display',{configurable:true,get:function(){return d.get.call(st);},
-       set:function(v){try{if(window.__bzFinLock171&&String(v)!=='none')return;}catch(e){}d.set.call(st,v);}});}catch(e){}
- }
- function lock(){try{var u=uidNow();window.__bzFinLock171=!!(u&&!window.__bzFlowUser);}catch(e){}}
- lock();setInterval(lock,350);
- /* explicit tap is the only way in */
- document.addEventListener('click',function(e){try{var b=e.target&&e.target.closest&&e.target.closest('#gBtn,#xAe,#gS1,#xSignUp,[data-bzsignup]');
-   if(b){window.__bzFlowUser=1;window.__bzFinLock171=0;}}catch(e){}},true);
- /* decide from the device, then paint the office and take the loader down */
- var tries=0;
- var iv=setInterval(function(){try{
-   tries++;
-   var f=finished();
-   if(f){
-     window.__bzFlowUser=0;lock();
-     var dash=document.getElementById('dash');
-     if(dash&&getComputedStyle(dash).display==='none'){dash.style.setProperty('display','flex','important');dash.style.setProperty('visibility','visible','important');}
-     try{var g2=document.getElementById('gate');if(g2)g2.style.setProperty('display','none','important');}catch(e){}
-     try{document.body.classList.remove('bz5on','bzStep5');document.body.classList.add('bzAuth','bzOk');}catch(e){}
-     if(dash&&getComputedStyle(dash).display!=='none'&&L&&L.parentNode){L.parentNode.removeChild(L);L=null;}
-   }
-   /* v172: the loader is taken down by what is on screen, not by the branch that decided: as soon as the office is
-      displayed it goes, and if nothing is displayed after three seconds it goes too rather than sitting on top. */
-   try{var _d=document.getElementById('dash');
-     if(L&&L.parentNode&&_d&&getComputedStyle(_d).display!=='none'){L.parentNode.removeChild(L);L=null;}
-     if(tries>20&&L&&L.parentNode){L.parentNode.removeChild(L);L=null;clearInterval(iv);}}catch(e){}
- }catch(e){}},150);
-})();catch(e){}})();</script>
+(function(){/* v170: the build number lives in one place - the script URLs - and the badge reads it from there, so the stamp and the assets can never disagree. */var V=(function(){try{var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var m=/ext\.js\?v=([0-9A-Za-z]+)/.exec(a[i].src||"");if(m)return m[1];}}catch(e){}return "?";})();var T="STAGING - built 16 Dec 23:08 - v"+V;setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
