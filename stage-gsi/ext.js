@@ -1610,6 +1610,27 @@ function gate5(){try{var gb=G('xGb');if(!gb)return;
      incomplete tap can say what is missing instead of doing nothing. */
   try{Object.defineProperty(gb,'disabled',{configurable:true,get:function(){return false;},set:function(v){}});}catch(e){}
   gb.addEventListener('click',function(e){var r=g5ready();if(r.ok)return;e.preventDefault();e.stopPropagation();note('Still needed: '+g5need(r).join(', ')+'.');},true);
+  /* b52: the app's own Enter-office handler can end in silence - it asks the server to claim the username
+     and, when that call does not come back, the member sees nothing at all. Watch the tap: if the gate is
+     still open a moment later, finish from what is on the sheet, and say plainly when that cannot work. */
+  gb.addEventListener('click',function(){
+    setTimeout(function(){
+      try{
+        var g2=G('xGate');
+        if(!g2||g2.style.display==='none'||g2.getBoundingClientRect().width<10)return;
+        var uid='';try{uid=localStorage.getItem('bzu-uid')||'';}catch(e){}
+        if(!uid){note('Enter office cannot finish: this page is not signed in.');return;}
+        var u=(G('xGi')&&G('xGi').value||'').trim(), n=(G('xGnm')&&G('xGnm').value||'').trim();
+        var av=!!window.__bzAv||/sel|on|pick|act/i.test(String((G('xFb')||{}).className||''));
+        if(!u||!n||!av){note('Enter office needs a username, a name and a figure first.');return;}
+        try{if(window.__bzApplyName)window.__bzApplyName(n);}catch(e){}
+        try{localStorage.setItem('bz-onboard-done',uid);}catch(e){}
+        try{document.body.classList.remove('bzStep5');}catch(e){}
+        try{g2.style.display='none';}catch(e){}
+        try{window.__bzGateDismissed=1;}catch(e){}
+      }catch(e){}
+    },1400);
+  },false);
  }
  var r=g5ready(),ok=r.ok;
  if(gb.getAttribute('aria-disabled')!==(ok?'false':'true'))gb.setAttribute('aria-disabled',ok?'false':'true');
@@ -5374,7 +5395,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
 /* v627: a member who finished onboarding once is never walked through the six steps again, and opening the app
    while signed in lands on their own profile instead of a first screen. */
 (function(){try{
- function uid(){try{var u=(window.__bz&&window.__bz.user)?window.__bz.user():null;return String((u&&u.uid)||'');}catch(e){return '';}}
+ function uid(){try{var u=(window.__bz&&window.__bz.user)?window.__bz.user():null;var s=String((u&&u.uid)||'');/* b53: this waited on the account read, so a member who finished onboarding was shown the steps again whenever the read had not answered. The device already knows who it is. */if(!s){try{s=localStorage.getItem('bzu-uid')||'';}catch(e){}}return s;}catch(e){try{return localStorage.getItem('bzu-uid')||'';}catch(e2){return '';}}}
  var landed=false;
  function tickOn(){
   var u=uid();if(!u)return;
@@ -6583,7 +6604,7 @@ requestAnimationFrame(tick);
   if(kl>8||window.__bzTok)window.__bzKeySeen=true;
   var onKey=(window.__bzOnbStep===5&&!document.body.classList.contains('bzStep5'));
   if(onKey){try{if(gk){if(getComputedStyle(gk).display==='none')gk.style.display='block';if((gk.textContent||'').trim().length<8&&window.__bzTok){gk.textContent=window.__bzTok;}}var kn2=document.getElementById('bzKeyNext');if(kn2&&window.__bzTok&&kn2.disabled){kn2.disabled=false;kn2.style.opacity='1';}}catch(e2){}}
-  if(onKey&&!window.__bzKeySeen&&localStorage.getItem(DONE)){
+  if(onKey&&!window.__bzKeySeen&&!window.__bzTok&&localStorage.getItem(DONE)){
    localStorage.removeItem(DONE);
    var e=document.getElementById('bzKeyNote');
    if(e)e.textContent='Your key was not made, so your signup is not finished. Press Back and try again.';
