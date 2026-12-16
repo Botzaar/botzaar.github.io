@@ -403,6 +403,9 @@
     try { if (window.__bzOnbMove) window.__bzOnbMove(5); } catch (e) {}
     try { if (window.__bzOnbHold) window.__bzOnbHold(); } catch (e) {}
     try { if (window.__bzGateRender) window.__bzGateRender(); } catch (e) {}
+    /* v999: attach the tap fallback on the sheet the member is actually looking at. Without this the
+       gate renders, the member fills it, and Enter office has no listener that can finish. */
+    try { if (window.__bzGate5) window.__bzGate5(); } catch (e) {}
     try { window.scrollTo(0, 0); } catch (e) {}
     try { var _g = document.getElementById('xGate'); if (_g && _g.scrollIntoView) _g.scrollIntoView({ block: 'start' }); } catch (e) {}
     /* v980: the gate's own sections are hidden by whatever normally reveals them, so unhiding the ancestors
