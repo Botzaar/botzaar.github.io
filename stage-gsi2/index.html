@@ -3359,7 +3359,9 @@ XX='مقفول';
    var g0=document.getElementById('gate');if(g0&&g0.__bzForced){try{g0.style.removeProperty('display');}catch(e){}g0.__bzForced=0;}
    return;}
   var n=step();window.__bzOnbStep=n;
-  try{if(n<7&&n>1)localStorage.setItem('femo-onb-step-v1',(cUser&&cUser.uid?cUser.uid:'')+':'+String(n));}catch(e){}
+  try{if(n<7&&n>1){/* v968: a step pointer is written only for a signed-in account. Signed out it was written as ':2',
+  so a marker with no account behind it outlived sign-out and every delete. */
+  if(cUser&&cUser.uid)localStorage.setItem('femo-onb-step-v1',cUser.uid+':'+String(n));else localStorage.removeItem('femo-onb-step-v1');}}catch(e){}
   try{document.documentElement.setAttribute('data-onb',String(n));}catch(e){}
   var d=document.getElementById('dash'),g=document.getElementById('gate');
   window.__bzGateHold=n>=2&&n<=5;
@@ -3756,6 +3758,6 @@ window.__bzOpenApp=function(){
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING · built 16 Dec 04:30 · v967";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING · built 16 Dec 04:32 · v968";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
