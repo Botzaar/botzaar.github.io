@@ -3755,7 +3755,7 @@ window.__bzOpenApp=function(){
 <script>/* v986 STAGING: the corner badge is a build stamp, written here at push time. It used to be composed
    at runtime from document.lastModified and the v parameter in the URL, so an old link showed an old
    version number while serving current code. The v parameter is cache busting only. */
-(function(){var T="STAGING - built 16 Dec 05:45 - v39";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 05:56 - v40";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 <script>/* v987 STAGING: while the profile panel is open the office stays hidden. Tapping the profile tab showed
    split-second fragments of the HQ through the profile, because whatever repaints the office was still
    running. The profile is the winner for as long as it is open; the office comes back when it closes. */
@@ -3806,8 +3806,10 @@ window.__bzOpenApp=function(){
     var b=ev.target&&ev.target.closest?ev.target.closest("button[data-t]"):null;
     if(!b)return;
     var tg=b.getAttribute("data-t"),st=state();
-    var same=(tg==="prof"&&st.profOpen)||(tg==="dash"&&st.dashOpen);
-    panel(t+" "+tg+" "+(same?"CANCELLED":"pass")+" p="+(st.profOpen?1:0)+" d="+(st.dashOpen?1:0));
+    var cur=document.querySelector(".nav button[data-t].on")||document.querySelector("button[data-t].on");
+    var curT=cur?cur.getAttribute("data-t"):null;
+    var same=!!curT&&tg===curT;
+    panel(t+" "+tg+" "+(same?"CANCELLED":"pass")+" cur="+(curT||"?")+" p="+(st.profOpen?1:0)+" d="+(st.dashOpen?1:0));
     if(same){ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();}
    }catch(e){}
   },true);
