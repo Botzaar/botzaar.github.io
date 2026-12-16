@@ -3714,7 +3714,9 @@ window.__bzOpenApp=function(){
     var okFace=faceDrawn()||age>FACE;
     var okCnt=counters()||age>CNT;
     var okLock=!h.classList.contains('bzpLock');
-    if(okName&&okFace&&okCnt&&okLock)release('complete');
+    /* v984: release on the member's own name alone. Face and counters have time fallbacks and the lock can
+       be held by a sheet that never closes, so any of them could keep a member out of their own profile. */
+    if(okName)release('complete');
   }
   document.addEventListener('click',function(ev){try{var t=ev.target;if(t&&t.closest&&t.closest('#prof,#dProf,[data-t="prof"]'))start(0);}catch(x){}},true);
   /* the profile can also open without a tap: the app restores the tab it was on. Same rule there, so a
