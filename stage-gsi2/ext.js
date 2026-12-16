@@ -5313,12 +5313,25 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var _p=null;try{_p=window.__bz.fb();}catch(e){}
   if(!_p){pull2(u);return;}
   _p.then(function(FB){
-   var r=Promise.race([(FB.auth&&FB.auth.authStateReady)?FB.auth.authStateReady():Promise.resolve(),new Promise(function(res){setTimeout(res,4000);})]);/* v971: a readiness promise that never settles must not hold the boot forever */
-   r.then(function(){
+   var settled=false;
+   function done(why){
+    if(settled)return;settled=true;
     var cu=FB.auth&&FB.auth.currentUser;
-    if(!cu||!cu.uid){try{window.__bzAcctNoSession=1;window.__bzApiState='ok';}catch(e){}return;}
+    var has=!!(cu&&cu.uid);
+    try{window.__bzAuthDiag={why:why,user:has,at:Date.now()};}catch(e){}
+    try{console.log('[bz-auth] pull gate settled by '+why+' - currentUser '+(has?'present':'absent'));}catch(e){}
+    if(!has){try{window.__bzAcctNoSession=1;window.__bzApiState='ok';}catch(e){}return;}
     pull2(u);
-   },function(){pull2(u);});
+   }
+   /* v973: the first auth-state callback is the signal that decides this, not a readiness promise and not
+      the timeout. A callback always fires; the timeout only exists so a broken SDK cannot hold the boot. */
+   try{
+    if(FB.auth&&FB.auth.onAuthStateChanged){
+     var _off=FB.auth.onAuthStateChanged(function(){done('auth-state-callback');try{_off&&_off();}catch(e){}});
+    }
+   }catch(e){}
+   try{ if(FB.auth&&FB.auth.authStateReady){FB.auth.authStateReady().then(function(){done('authStateReady');},function(){done('authStateReady-rejected');});} }catch(e){}
+   setTimeout(function(){done('timeout-4s');},4000);
   },function(){pull2(u);});
  }
  function pull2(u){
