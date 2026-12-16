@@ -471,6 +471,18 @@
         var e = document.getElementById(id);
         if (e) { e.style.setProperty('display', (id === 'xFb' || id === 'xFg' || id === 'xGk') ? 'inline-block' : 'block', 'important'); }
       });
+      /* b50: the username and name inputs sat inside a wrapper that is display:none, so the sheet
+         asked for a username it never showed. Unhide the hidden ancestors of every step-5 field. */
+      try {
+        ['xGi', 'xGnm', 'xGa', 'xGb', 'xGu'].forEach(function (id) {
+          var e = document.getElementById(id);
+          while (e && e !== document.body) {
+            try { if (getComputedStyle(e).display === 'none') e.style.setProperty('display', 'block', 'important'); } catch (er) {}
+            e = e.parentElement;
+          }
+        });
+      } catch (e) {}
+
     } catch (e) {}
     try {
       if (!document.getElementById('bzXgCss')) {
