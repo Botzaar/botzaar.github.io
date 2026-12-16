@@ -12,8 +12,12 @@ import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const STAGE = join(ROOT, 'stage-gsi');
-const OVERRIDES = join(ROOT, 'tools', 'stage-gsi-sync', 'overrides.txt');
+/* which staging folder to sync, and its own override list: stage-gsi and stage-gsi2 are separate
+   builds with separate reasons to differ, so neither list can excuse the other. */
+const dirArg = process.argv.indexOf('--dir');
+const DIR = dirArg > -1 ? process.argv[dirArg + 1] : 'stage-gsi';
+const STAGE = join(ROOT, DIR);
+const OVERRIDES = join(ROOT, 'tools', 'stage-gsi-sync', DIR === 'stage-gsi' ? 'overrides.txt' : 'overrides-' + DIR + '.txt');
 const checkOnly = process.argv.includes('--check');
 
 function overrides() {
@@ -42,7 +46,7 @@ const staged = walk(STAGE);
 const same = [], differing = [], drift = [], missingAtRoot = [], copied = [];
 
 for (const rel of staged) {
-  const rootPath = join(ROOT, rel.replace(/^stage-gsi\//, ''));
+  const rootPath = join(ROOT, rel.replace(new RegExp('^' + DIR + '/'), ''));
   if (!existsSync(rootPath)) { missingAtRoot.push(rel); continue; }
   const a = readFileSync(rootPath), b = readFileSync(join(ROOT, rel));
   if (a.equals(b)) { same.push(rel); continue; }
@@ -59,14 +63,14 @@ if (drift.length) {
 
 if (!checkOnly) {
   for (const rel of drift) {
-    const rootPath = join(ROOT, rel.replace(/^stage-gsi\//, ''));
+    const rootPath = join(ROOT, rel.replace(new RegExp('^' + DIR + '/'), ''));
     writeFileSync(join(ROOT, rel), readFileSync(rootPath));
     copied.push(rel);
   }
 }
 
 const leftovers = drift.filter((rel) => {
-  const rootPath = join(ROOT, rel.replace(/^stage-gsi\//, ''));
+  const rootPath = join(ROOT, rel.replace(new RegExp('^' + DIR + '/'), ''));
   return !readFileSync(rootPath).equals(readFileSync(join(ROOT, rel)));
 });
 
