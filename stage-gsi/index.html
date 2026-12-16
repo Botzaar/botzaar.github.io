@@ -3755,7 +3755,7 @@ window.__bzOpenApp=function(){
 <script>/* v986 STAGING: the corner badge is a build stamp, written here at push time. It used to be composed
    at runtime from document.lastModified and the v parameter in the URL, so an old link showed an old
    version number while serving current code. The v parameter is cache busting only. */
-(function(){var T="STAGING - built 16 Dec 05:43 - v38";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 05:45 - v39";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 <script>/* v987 STAGING: while the profile panel is open the office stays hidden. Tapping the profile tab showed
    split-second fragments of the HQ through the profile, because whatever repaints the office was still
    running. The profile is the winner for as long as it is open; the office comes back when it closes. */
@@ -3789,5 +3789,29 @@ window.__bzOpenApp=function(){
  var e=ev.target;if(!e||!e.closest)return;if(!e.closest("button[data-t]"))return;
  window.__bzTapLog=window.__bzTapLog||[];var c=[],n=0,x=e;while(x&&n<6){c.push(x.tagName+"#"+(x.id||"-")+"."+String(x.className||"").slice(0,40));x=x.parentNode;n++;}
  window.__bzTapLog.push({t:Date.now(),type:t,chain:c});if(window.__bzTapLog.length>60)window.__bzTapLog.shift();}catch(e){}},true);});})();</script>
+<script>/* v990 STAGING: cancel, in the capture phase, any tap on the tab of the screen already showing,
+   whatever event type the app uses to navigate. Also shows the last taps in a corner panel so a screen
+   recording carries the evidence without a console. */
+(function(){
+ function state(){
+  var pp=document.getElementById("pp"),d=document.getElementById("dash");
+  var profOpen=!!(pp&&getComputedStyle(pp).visibility!=="hidden"&&pp.getBoundingClientRect().height>40);
+  var dashOpen=!!(d&&getComputedStyle(d).display!=="none"&&!profOpen);
+  return {profOpen:profOpen,dashOpen:dashOpen};
+ }
+ function panel(txt){try{var el=document.getElementById("bzTapPanel");if(!el){el=document.createElement("div");el.id="bzTapPanel";el.style.cssText="position:fixed;right:6px;bottom:44px;z-index:2147483600;max-width:46vw;font:10px ui-monospace,monospace;color:#9fe;background:#000c;border:1px solid #0ff3;border-radius:6px;padding:4px 6px;white-space:pre-wrap;pointer-events:none";document.body.appendChild(el);}el.textContent=txt;}catch(e){}}
+ ["pointerdown","touchstart","click"].forEach(function(t){
+  document.addEventListener(t,function(ev){
+   try{
+    var b=ev.target&&ev.target.closest?ev.target.closest("button[data-t]"):null;
+    if(!b)return;
+    var tg=b.getAttribute("data-t"),st=state();
+    var same=(tg==="prof"&&st.profOpen)||(tg==="dash"&&st.dashOpen);
+    panel(t+" "+tg+" "+(same?"CANCELLED":"pass")+" p="+(st.profOpen?1:0)+" d="+(st.dashOpen?1:0));
+    if(same){ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();}
+   }catch(e){}
+  },true);
+ });
+})();</script>
 </body>
 </html>
