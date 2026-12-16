@@ -407,18 +407,19 @@ window.__bzLinkCred=bzLinkCred;
    moment before the panel covers it. #dash goes to display:none through a body class, which beats the
    app's own inline display:flex, and comes back the moment every panel is closed again. */
 try{(function(){
- var panels=['pp','xMem','xTl'],watch=['pp','xMem','xTl','dash'],css=null;
+ var panels=['pp','xMem','xTl'],watch=['pp','xMem','xTl','dash'],css=null,preHide=false;
  function sync(){try{var on=false;for(var i=0;i<panels.length;i++){var e=document.getElementById(panels[i]);if(e&&getComputedStyle(e).display!=='none'){on=true;break;}}
-  document.body.classList.toggle('bzPanel',on);
+  if(on)preHide=false;
+  document.body.classList.toggle('bzPanel',on||preHide);
   /* v1028: the app sets #dash display with inline !important, and an inline !important beats a stylesheet
      !important, so the office has to be hidden the same way it is shown. We only ever undo our own write. */
-  var d=document.getElementById('dash');if(d){if(on){if(d.style.getPropertyValue('display')!=='none'){d.style.setProperty('display','none','important');d.setAttribute('data-bzhid','1');}}else if(d.getAttribute('data-bzhid')==='1'){d.style.removeProperty('display');d.setAttribute('data-bzhid','0');}}
+  var d=document.getElementById('dash');if(d){if(on||preHide){if(d.style.getPropertyValue('display')!=='none'){d.style.setProperty('display','none','important');d.setAttribute('data-bzhid','1');}}else if(d.getAttribute('data-bzhid')==='1'){d.style.removeProperty('display');d.setAttribute('data-bzhid','0');}}
   try{if(window.__bzRepDraw)window.__bzRepDraw();}catch(e){}
 }catch(e){}}
  try{if(!document.getElementById('bzPanelCss')){css=document.createElement('style');css.id='bzPanelCss';css.textContent='body.bzPanel #dash{display:none!important}';document.head.appendChild(css);}}catch(e){}
  /* the restored tab is known from sessionStorage before the office paints, so a load that restores the
     profile never shows the office first. */
- try{var _raw=sessionStorage.getItem(bzTabKey);if(_raw){var _v=JSON.parse(_raw);if(_v&&_v.tab==='pr')document.body.classList.add('bzPanel');}}catch(e){}
+ try{var _raw=sessionStorage.getItem(bzTabKey);if(_raw){var _v=JSON.parse(_raw);if(_v&&_v.tab==='pr'){document.body.classList.add('bzPanel');preHide=true;}}}catch(e){}
  function arm(){for(var i=0;i<watch.length;i++){(function(id){var e=document.getElementById(id);if(!e)return;try{new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['style']});}catch(x){}})(watch[i]);}sync();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm);else arm();
  setTimeout(arm,600);
@@ -754,7 +755,10 @@ var ptrSeen=false;bar.addEventListener('pointerdown',function(){ptrSeen=true;},t
 bar.onclick=function(e){if(ptrSeen&&e.detail!==0)return;if(Date.now()-tabT<450)return;tabFrom(e);};
 function tick(){var ppo=pp.style.display==='flex',memo=mem.style.display==='block',tlo=!!($('xTl')&&$('xTl').style.display==='block'),fino=false;
  try{var _spf=document.getElementById('xTlSP');fino=!!_spf&&_spf.style.display==='block';}catch(xz){}
- var show=ppo||memo||tlo||fino||dashUp();
+ /* v1031 (from v57, nothing else carried): the bottom bar is present on Settings too. The sheet's own
+   visibility counts as a screen that shows the bar, so it is not the one place the bar disappears. */
+ var setOpen=false;try{var _xs=document.getElementById('xSet');setOpen=!!(_xs&&getComputedStyle(_xs).display!=='none');}catch(e){}
+ var show=ppo||memo||tlo||fino||setOpen||dashUp();
  var want=show?'flex':'none';if(bar.style.display!==want)bar.style.display=want;
  if(!ppo){add.style.display='none';if(!window.__bzSetFrozen)set.style.display='none';}
  [].forEach.call(bar.children,function(b){var t=b.getAttribute('data-t');b.classList.toggle('on',fino?t==='mem':(tlo?t==='tl':(memo?(window.__bell?t==='bl':t==='mem'):(ppo?t==='pr':t==='hq'))));});}
