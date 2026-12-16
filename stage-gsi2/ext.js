@@ -1087,7 +1087,7 @@ try{window.__bzProfHold=function(){try{
    moment before the panel covers it. #dash goes to display:none through a body class, which beats the
    app's own inline display:flex, and comes back the moment every panel is closed again. */
 try{(function(){
- var panels=['pp','xMem','xTl'],css=null;
+ var panels=['pp','xMem','xTl'],watch=['pp','xMem','xTl','dash'],css=null;
  function sync(){try{var on=false;for(var i=0;i<panels.length;i++){var e=document.getElementById(panels[i]);if(e&&getComputedStyle(e).display!=='none'){on=true;break;}}
   document.body.classList.toggle('bzPanel',on);
   /* v1028: the app sets #dash display with inline !important, and an inline !important beats a stylesheet
@@ -1099,7 +1099,7 @@ try{(function(){
  /* the restored tab is known from sessionStorage before the office paints, so a load that restores the
     profile never shows the office first. */
  try{var _raw=sessionStorage.getItem(bzTabKey);if(_raw){var _v=JSON.parse(_raw);if(_v&&_v.tab==='pr')document.body.classList.add('bzPanel');}}catch(e){}
- function arm(){for(var i=0;i<panels.length;i++){(function(id){var e=document.getElementById(id);if(!e)return;try{new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['style']});}catch(x){}})(panels[i]);}sync();}
+ function arm(){for(var i=0;i<watch.length;i++){(function(id){var e=document.getElementById(id);if(!e)return;try{new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['style']});}catch(x){}})(watch[i]);}sync();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm);else arm();
  setTimeout(arm,600);
 })();}catch(e){}
