@@ -836,6 +836,10 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
         if(!DECIDED){DECIDED=true;}
         if(d&&getComputedStyle(d).display==='flex')clear();
       }
+      /* v147: hand over to whatever the app has actually put on screen - the office or a flow surface -
+         whatever this device's markers say. The overlay is a cover for a decision in progress, not a layer. */
+      var _dash=document.getElementById('dash');
+      if(_dash&&getComputedStyle(_dash).display==='flex')clear();
       if(flowUp())clear();
     }catch(e){}
   }
@@ -4661,6 +4665,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 21:46 - v146";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 21:47 - v147";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
