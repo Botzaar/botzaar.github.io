@@ -1,0 +1,12 @@
+# Files stage-gsi is allowed to differ from production in.
+# One path per line, relative to the repository root, with the reason on the line above.
+# Anything stage-gsi carries that is neither identical to production nor listed here is drift,
+# and the sync refuses to run until it is either reverted or listed with a reason.
+
+# index.html — staging copy of the app shell, carrying the boot screen block (v950) and
+# data-staging-open="1" on the html tag so staging opens without the owner door.
+stage-gsi/index.html
+
+# bz-gsi.js — production's file plus the three lines that raise the boot screen on the Google tap,
+# before the credential is exchanged.
+stage-gsi/bz-gsi.js

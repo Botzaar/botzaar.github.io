@@ -120,12 +120,10 @@ html.bzBoot #bzBootScr{display:block}
   try{document.addEventListener('click',function(e){try{var t=e.target;var box=t&&t.closest&&t.closest('#bzS2,#gS1,#gS2,#gate');if(!box)return;var txt=(t.textContent||'')+' '+((t.getAttribute&&t.getAttribute('aria-label'))||'');if(/google/i.test(txt))window.__bzBootTapStart();}catch(x){}},true);}catch(e){}
   /* one shot per session: once the office has been up in this tab, a reload of the app must land on the
      office, not pull him back through the loading screen */
-  var DONE=0;try{DONE=parseInt(sessionStorage.getItem('bzBootDone')||'0',10)||0;}catch(e){}
-  /* the app's own reload lands a second or two after the office was shown: that one must not pull him
-     back through the loading screen. A refresh of his own, later, does show it, so no sign-in page
-     can flash while the auth answer is still coming. */
-  if(DONE&&(Date.now()-DONE)<8000&&!inflight()){finished=1;poll();}
-  else if(expect()){lock();}
+  /* one rule, no window and no timer in it: if this device holds a session, the loading screen is what
+     he sees until the office is ready, on the first load and on every reload after it. The sign-in card
+     is only ever painted when the answer is definitively that there is no account. */
+  if(expect()){lock();}
 })();
 </script><script>/* first thing the parser runs: the step overlay is marked as held before anything can paint */(function(){try{document.documentElement.className=(document.documentElement.className+" bzStepHold").trim();}catch(e){}})();</script><style id="bzStepHoldCSS">html.bzStepHold #xGate,html.bzStepHold #bz5,html.bzStepHold #bzS2{visibility:hidden!important}</style>
 <style>/* the page is dark: paint it before anything else loads, so the Google redirect leaving and returning never flashes white */html,body{background:#0b0f1a;color-scheme:dark}</style>
@@ -3131,7 +3129,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
    screenshot can be tied to a build instead of a guess. */
 (function(){try{var m=(function(){var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var v=/ext\.js\?v=([0-9a-f]+)/.exec(a[i].src||'');if(v)return v[1];}return '';})();
  m='dbc3510e1411f4bc';if(m)document.documentElement.setAttribute('data-build',m);
- window.__bzBuild=m;window.__bzStg=/^\/staging(\/|$)/.test(location.pathname);
+ window.__bzBuild=m;window.__bzStg=/^\/(staging|stage-gsi)(\/|$)/.test(location.pathname);
 }catch(e){}})();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){try{
  if(window.__bzStg){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister();}catch(e){}});}).catch(function(){});
