@@ -803,7 +803,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
      The overlay now hands over as soon as any flow surface is on screen: the five-page sheet, or the app's own
      step panel. */
   function flowUp(){
-    /* v152: a member whose device already holds a finished account never hands over to the flow. Pressing
+    /* v153: a member whose device already holds a finished account never hands over to the flow. Pressing
        Generate key on a live office opens the app's own connect panel (#gS2) for a moment, and this function
        read that as "onboarding is on screen", so the boot overlay cleared and the gate stayed up over a live
        office with step 3 behind it. Onboarding is for a member who has not finished, not for a button inside
@@ -3438,9 +3438,15 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  function go(){
   try{
    var cur='816';
-   try{window.__bzBuild=cur;}catch(e){}
-   function bzShowBuild(){var e=document.getElementById('bldno');if(e)e.textContent='Build '+cur;}
+   /* v153: the number under the Settings heading used to be this hand-typed constant and never changed, so it
+      read "build 816" while staging was serving v153. It now reports the build that is actually served: the
+      vNNN in the staging badge, which is bumped with every push. The constant stays only as a last resort for
+      a page where the badge has not been painted yet, and the label is re-read once more after the badge lands. */
+   function bzNum(){try{var b=document.getElementById('bzBuildBadge');var m=b&&String(b.textContent||'').match(/v(\d+)/);if(m)return m[1];}catch(e){}return cur;}
+   try{window.__bzBuild=bzNum();}catch(e){}
+   function bzShowBuild(){var n=bzNum();try{window.__bzBuild=n;}catch(e){}var e=document.getElementById('bldno');if(e)e.textContent='Build '+n;var v=document.getElementById('ver');if(v&&/build/i.test(v.textContent||''))v.textContent='Botzaar \u00b7 build '+n;}
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bzShowBuild);else bzShowBuild();
+   setTimeout(bzShowBuild,1200);setTimeout(bzShowBuild,3000);
    /* v949: the build check never navigates while a sign-in or an onboarding step is in flight, keeps the
       query string it found, and runs once per page load, late, with a cheap revalidation instead of a
       no-store download of the whole document. A deploy used to bounce a member mid-tap back to the front door. */
@@ -3467,7 +3473,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
    screenshot can be tied to a build instead of a guess. */
 (function(){try{var m=(function(){var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var v=/ext\.js\?v=([0-9a-f]+)/.exec(a[i].src||'');if(v)return v[1];}return '';})();
  m='dbc3510e1411f4bc';if(m)document.documentElement.setAttribute('data-build',m);
- window.__bzBuild=m;window.__bzStg=/^\/(staging|stage-gsi)(\/|$)/.test(location.pathname);
+ window.__bzBuild=window.__bzBuild||m;window.__bzStg=/^\/(staging|stage-gsi)(\/|$)/.test(location.pathname);
 }catch(e){}})();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){try{
  if(window.__bzStg){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister();}catch(e){}});}).catch(function(){});
