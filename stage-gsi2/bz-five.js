@@ -260,7 +260,10 @@
       '<p class="sub">Copy the key, put it in the secure link from your Instinct, then press Next.</p>' +
       '<div class="card">' +
       '<div class="key" id="bz5key">' + (KEY ? esc(KEY) : 'Making your key…') + '</div>' +
-      '<button class="ghost" id="bz5copyk">Copy API key</button>' +
+      '<div style="display:flex;gap:8px">' +
+       '<button class="ghost" id="bz5copyk" style="flex:1">Copy API key</button>' +
+       '<button class="ghost" id="bz5genk" style="flex:1">Generate key</button>' +
+       '</div>' +
       '</div>' +
       '<button class="primary" id="bz5knext" style="margin-top:12px"' + (KEY ? '' : ' disabled') + '>Next</button>' +
       '<div class="hint" id="bz5khint">' + (KEY ? '' : 'This page fills in when the key is ready.') + '</div>' +
@@ -271,6 +274,46 @@
       copy(KEY);
       cp.textContent = 'Copied';
       setTimeout(function () { cp.textContent = 'Copy API key'; }, 2000);
+    };
+    /* v89: a key can be rotated from this page. It asks first, because the key a member already gave their
+       assistant stops working the moment it is replaced. The new key is written to the member's own record
+       (merge write) and only then shown, so what is on screen is what was saved. */
+    var gk = $('bz5genk'), armed = 0, armT = 0;
+    function mintKey() {
+      var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', out = '';
+      try { var a = new Uint8Array(40); (window.crypto || window.msCrypto).getRandomValues(a);
+            for (var i = 0; i < 40; i++) out += chars[a[i] % chars.length]; }
+      catch (e) { for (var j = 0; j < 40; j++) out += chars[Math.floor(Math.random() * chars.length)]; }
+      return window.__bz.fb().then(function (FB) {
+        var u = FB.auth.currentUser;
+        if (!u) throw new Error('signed out');
+        return FB.F.setDoc(FB.F.doc(FB.db, 'users', u.uid), { apiKey: out }, { merge: true })
+          .then(function () { return out; });
+      });
+    }
+    if (gk) gk.onclick = function () {
+      if (!armed) {
+        armed = 1;
+        gk.textContent = 'Generate a new key? The current one stops working';
+        gk.style.color = '#ff9c9c';
+        clearTimeout(armT);
+        armT = setTimeout(function () { armed = 0; gk.textContent = 'Generate key'; gk.style.color = ''; }, 6000);
+        return;
+      }
+      armed = 0; clearTimeout(armT);
+      gk.textContent = 'Generating…'; gk.disabled = true;
+      mintKey().then(function (k) {
+        KEY = k;
+        try { window.__bzTok = k; } catch (e) {}
+        try { localStorage.setItem('bz5-key-shown', k); localStorage.setItem('bz5-key-uid', localStorage.getItem('bzu-uid') || ''); } catch (e) {}
+        var box = $('bz5key'); if (box) box.textContent = k;
+        var nx2 = $('bz5knext'); if (nx2) nx2.disabled = false;
+        var hint = $('bz5khint'); if (hint) { hint.textContent = 'New key saved to your account. Copy it and put it in the secure link from your Instinct.'; hint.style.color = '#7ee2a8'; }
+        gk.textContent = 'Generate key'; gk.disabled = false; gk.style.color = '';
+      }).catch(function (err) {
+        gk.textContent = 'Generate key'; gk.disabled = false; gk.style.color = '';
+        var hint = $('bz5khint'); if (hint) { hint.textContent = 'Could not save a new key. Try again.'; hint.style.color = '#ff9c9c'; }
+      });
     };
     var nx = $('bz5knext');
     if (nx) nx.onclick = function () { page5(); };

@@ -3635,7 +3635,7 @@ XX='مقفول';
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
 <script src="bz-signup.js?v=v82"></script>
-<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v88"></script>
+<script src="bz-gsi.js?v=v82"></script><script src="bz-five.js?v=v89"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3855,6 +3855,28 @@ window.__bzOpenApp=function(){
   },700);
 }catch(e){}})();
 </script>
+<style id="bzStep5Css">/* v89: step 5 is the app's own sheet and its renderer hides the step label once the username is set.
+   The member still gets the same header as every other step: the BOTZAAR wordmark and "Step 5 of 5". */
+#xGate > div:first-child{display:block!important;visibility:visible!important}
+#xGate #xGs{display:block!important;visibility:visible!important}
+</style>
+<script id="bzStep5Js">(function(){try{
+  setInterval(function(){
+    try{
+      var g=document.getElementById('xGate');if(!g)return;
+      var cs=getComputedStyle(g);
+      if(cs.display==='none'||cs.visibility==='hidden')return;
+      var gs=document.getElementById('xGs');
+      if(gs){
+        if(!String(gs.textContent||'').trim())gs.textContent='Step 5 of 5';
+        if(getComputedStyle(gs).display==='none')gs.style.setProperty('display','block','important');
+      }
+      var head=g.firstElementChild;
+      if(head&&getComputedStyle(head).display==='none')head.style.setProperty('display','block','important');
+    }catch(e){}
+  },700);
+}catch(e){}})();
+</script>
 <style id="bzBarSet82">/* v82: the bar stays on the Settings screen, and nothing else about the bar changes.
    The app hides it there with body.bzSetOpen #xbar{display:none!important}; this outranks that rule and
    applies only while that class is present. */
@@ -3965,6 +3987,6 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 18:12 - v88";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 18:16 - v89";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
