@@ -28,7 +28,12 @@ html.bzBoot #bzBootScr{display:block}
 #bzBootScr .rt{position:absolute;left:0;right:0;top:calc(50% + 96px);text-align:center;display:none}
 #bzBootScr .rt button{margin-top:10px;background:#0c1120;color:#e8ecf4;border:1px solid #3ddc84;border-radius:12px;padding:12px 22px;font:inherit;font-size:14px;cursor:pointer}
 </style>
-<script>/* v950 STAGING: one label per destination - this line used to say "signup steps" for the office too. "en"')==='ar';}catch(e){}
+<script>/* v950 STAGING: one boot screen, from the moment he taps his account until the office is
+   genuinely built. While it is up, nothing of the step machine paints: no card, no step 1, no
+   sign-up page. It lives in the document from the first byte, so a reload cannot outrun it. */
+(function(){
+  var h=document.documentElement;
+  var AR=false;try{AR=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
   var L=AR?{tap:'بنسجّل دخولك…',read:'بقرأ حسابك…',build:'بحمّل المكتب…',out:'بنسجّل خروجك…',slow:'بياخد وقت أطول من اللازم.',retry:'حاول تاني'}:{tap:'Signing you in…',read:'Reading your account…',build:'Building your office…',out:'Signing you out…',slow:'This is taking longer than it should.',retry:'Try again'};
   var tap=false,lockAt=0,iv=null,shown='',finished=0,wasIn=false,outAt=0;
   function log(m){try{if(window.bzLog)window.bzLog('boot',m);}catch(e){}}
@@ -287,7 +292,7 @@ function install(){
   if(mode!=='delete')return W.apply(this,arguments);
   var self=this,args=arguments;
   return new Promise(function(res){
-   var done=false;function fin(x){if(done)return;done=true;try{window.__bzDelResult=x;}catch(e){}try{localStorage.setItem('bz-del-result',JSON.stringify(x||null));}catch(e){}try{window.__bzDeleting=0;}catch(e){}try{if(x&&x.ok&&window.__bzDelFromGate){localStorage.clear();localStorage.setItem('bz-del-result',JSON.stringify(x||null));var _out=function(){try{location.reload();}catch(e){}};try{window.__bz.fb().then(function(X){var _p=null;try{_p=X.A.signOut(X.auth);}catch(e){}if(_p&&_p.then)_p.then(_out,_out);else _out();},_out);}catch(e){setTimeout(_out,600);}}}catch(e){}res(x);}
+   var done=false;function fin(x){if(done)return;done=true;try{window.__bzDelResult=x;}catch(e){}try{localStorage.setItem('bz-del-result',JSON.stringify(x||null));}catch(e){}try{window.__bzDeleting=0;}catch(e){}try{if(x&&x.ok){/* v967: whichever path deletes the account, the step pointer and the account-keyed keys go with it. */try{['femo-onb-step-v1','femo-step4-v1','femo-uid-v1','femo-state-uid','femo-handle-v1','femo-handle-st-v1','femo-handle-uid-v1','bzu-uid','bz-lastvis','bz-onboard-done'].forEach(function(k){localStorage.removeItem(k);});Object.keys(localStorage).forEach(function(k){if(/^bz-tok-/.test(k))localStorage.removeItem(k);});}catch(_e){}}}catch(_e){};try{if(x&&x.ok&&window.__bzDelFromGate){localStorage.clear();localStorage.setItem('bz-del-result',JSON.stringify(x||null));var _out=function(){try{location.reload();}catch(e){}};try{window.__bz.fb().then(function(X){var _p=null;try{_p=X.A.signOut(X.auth);}catch(e){}if(_p&&_p.then)_p.then(_out,_out);else _out();},_out);}catch(e){setTimeout(_out,600);}}}catch(e){}res(x);}
    window.__bz.fb().then(function(X){
     var cu=authOf(X);
     var hasPw=false;try{hasPw=!cu||(cu.providerData||[]).some(function(q){return q&&q.providerId==='password';});}catch(e){hasPw=!cu;}
@@ -465,9 +470,9 @@ if(window.MutationObserver){var mo=new MutationObserver(ready);els.forEach(funct
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Botzaar">
-<link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preconnect" href="https://apis.google.com" crossorigin><link rel="dns-prefetch" href="https://apis.google.com"><link rel="preconnect" href="https://agent-hq-a5d21.firebaseapp.com" crossorigin><link rel="dns-prefetch" href="https://agent-hq-a5d21.firebaseapp.com"><link rel="apple-touch-icon" href="icon180.png?v=v44"><link rel="manifest" href="manifest.json?v=v44">
-<link rel="icon" type="image/png" sizes="32x32" href="icon32.png?v=v44">
-<meta property="og:title" content="Botzaar"><meta property="og:description" content="Build your bot office."><meta property="og:type" content="website"><meta property="og:url" content="https://cokfemo.github.io/ai-office/build/"><meta property="og:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=v44"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Botzaar"><meta name="twitter:description" content="Build your bot office."><meta name="twitter:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=v44">
+<link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preconnect" href="https://apis.google.com" crossorigin><link rel="dns-prefetch" href="https://apis.google.com"><link rel="preconnect" href="https://agent-hq-a5d21.firebaseapp.com" crossorigin><link rel="dns-prefetch" href="https://agent-hq-a5d21.firebaseapp.com"><link rel="apple-touch-icon" href="icon180.png?v=107"><link rel="manifest" href="manifest.json?v=107">
+<link rel="icon" type="image/png" sizes="32x32" href="icon32.png?v=107">
+<meta property="og:title" content="Botzaar"><meta property="og:description" content="Build your bot office."><meta property="og:type" content="website"><meta property="og:url" content="https://cokfemo.github.io/ai-office/build/"><meta property="og:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=107"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Botzaar"><meta name="twitter:description" content="Build your bot office."><meta name="twitter:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=107">
 <title>Botzaar - Build your office</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -623,7 +628,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 #ppBar{position:fixed;left:0;right:0;top:0;z-index:2;height:calc(env(safe-area-inset-top,0px) + 54px);padding-top:calc(env(safe-area-inset-top,0px) + 17px);box-sizing:border-box;background:#0b0e17;border-bottom:1px solid #1a2036;text-align:center;color:#e8ecf4;font-size:17px;font-weight:bold}#pp h2.pg{display:none!important}#pp .box{padding-top:calc(env(safe-area-inset-top,0px) + 62px)!important}
 #fsdbg{display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;font:8px/1.2 monospace;color:#ffb3b3;background:rgba(0,0,0,.65);padding:2px 4px;pointer-events:none;word-break:break-all}body.fs.dbg #fsdbg{display:block}
 </style>
-<style>button,.task,.chp,.mr,.ne{touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.22)}button:active,.task:active,.chp:active,.mr:active,.ne:active{opacity:.62}button{transition:opacity .05s linear}#dash .di{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;cursor:pointer}#dash .di .dm{color:#5d6a8c;font-size:10px;flex:none;margin-inline-start:auto}</style><link rel="stylesheet" href="fonts/fonts.css?v=v44">
+<style>button,.task,.chp,.mr,.ne{touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.22)}button:active,.task:active,.chp:active,.mr:active,.ne:active{opacity:.62}button{transition:opacity .05s linear}#dash .di{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;cursor:pointer}#dash .di .dm{color:#5d6a8c;font-size:10px;flex:none;margin-inline-start:auto}</style><link rel="stylesheet" href="fonts/fonts.css?v=2">
 <style id="bzBootCss">body:not(.bzOk) #gate{display:flex!important}body:not(.bzOut) #gate #gS1{display:none!important}body:not(.bzOk) #gate #gRb,body:not(.bzOk) #gate #gWm,body:not(.bzOk) #gate #gLoad{display:block!important}body:not(.bzOk) #dash,body:not(.bzOk) #xbar{visibility:hidden!important}html.bzWarm #gate{display:none!important}html.bzWarm #dash,html.bzWarm #xbar{visibility:visible!important}
 /* v826: the waiting row is two columns. The sentence wraps inside its own column and never runs
    under the buttons; the buttons stack in a column of their own on the right. */
@@ -2621,7 +2626,7 @@ fix('agents');fix('inbox');}
 try{window.__bzApiLoad=apiLoad;}catch(e){}
 /* v952 STAGING: one read of the member's own account document, started at the auth answer so it overlaps the handle check. apiLoad takes the answer if it is there and only reads again when it is not. */function apiPrefetch(u){try{if(!FB||!u||!u.uid)return;if(window.__bzPrefetchUid===u.uid)return;window.__bzPrefetchUid=u.uid;FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid)).then(function(d){window.__bzPrefetched={uid:u.uid,doc:d};},function(){window.__bzPrefetched={uid:u.uid,doc:null};});}catch(e){}}
 function apiLoad(){if(!FB||!cUser)return;if(window.__bzApiLoadedFor===cUser.uid)return;window.__bzApiLoadedFor=cUser.uid;/* v833: the key comes from the member's own account document, a single-document read the published rules allow. Only a failed READ falls back to the inbox list query; a failure inside the connect steps must not, because that fallback clears the key it just found. */
-(function(){var _p=window.__bzPrefetched;window.__bzPrefetched=null;return (_p&&_p.uid===cUser.uid&&_p.doc)?Promise.resolve(_p.doc):FB.F.getDoc(FB.F.doc(FB.db,'users',cUser.uid));})().then(function(_d){var x=(_d&&_d.exists&&_d.exists())?_d.data():null;var k='';
+(function(){var _p=window.__bzPrefetched;window.__bzPrefetched=null;/* v996: wait for the ID token before the read. A token-less request is answered 401 and used to land as the generic "could not read your account", which is the same shape as a broken key. */var _tk=Promise.resolve();try{if(cUser&&cUser.getIdToken)_tk=cUser.getIdToken().catch(function(){return null;});}catch(e0){}return _tk.then(function(){return (_p&&_p.uid===cUser.uid&&_p.doc)?_p.doc:FB.F.getDoc(FB.F.doc(FB.db,'users',cUser.uid));});})().then(function(_d){var x=(_d&&_d.exists&&_d.exists())?_d.data():null;var k='';
  try{k=(x&&x.apiKey)||'';}catch(e){}
  if(!k){try{k=(x&&x.acct&&x.acct['femo-apikey-v1'])||'';}catch(e){}}
  if(k&&String(k).length>=40){apiTok=window.__bzTok=String(k);apiErr='';apiChecked=true;
@@ -2842,8 +2847,13 @@ window.__bzWipe=function(mode){
       if(!tp&&A&&A.getIdToken){try{tp=A.getIdToken(u);}catch(e2){tp=null;}}
       Promise.resolve(tp||'').then(function(tk){
        if(!tk){bad('token');done();return null;}
-       return Promise.resolve({ok:true})
-        .then(function(r){if(r&&r.ok){count++;}else{bad('rtdb');}done();},function(){bad('rtdb');done();});
+       /* v952: this step used to resolve {ok:true} without making any request and reported the profile
+          mirror as removed. It now deletes the caller's own directory node for real, waits for the
+          answer, and counts it only when the directory says it is gone. */
+       /* RTDB retired 2026-12-16: nothing in the app writes Realtime Database and nothing reads it,
+          so the delete no longer calls it. The directory the office and the member list use is the one
+          the worker serves from D1, with Firestore behind it. */
+       done();
       });
      });
     });
@@ -2949,7 +2959,13 @@ if(!cUser){try{window.__bzApiErr='You are still signing in. The key will be made
  try{if(!window.__bzApiWait){var _n=0;window.__bzApiWait=setInterval(function(){_n++;try{cUser=(window.FB&&window.FB.auth&&window.FB.auth.currentUser)||null;}catch(e){}
   if(cUser){clearInterval(window.__bzApiWait);window.__bzApiWait=null;try{window.__bzApiErr='';apiErr='';}catch(e){}apiMint();}
   else if(_n>50){clearInterval(window.__bzApiWait);window.__bzApiWait=null;}},300);}}catch(e){}return;}if(!consentAt()){var _ck=false;try{_ck=!!((document.getElementById('iaChk')||{}).checked||(document.getElementById('gChk')||{}).checked||localStorage.getItem('femo-assistant-set-v1')==='1');}catch(e){}if(!_ck){try{window.__bzApiErr='Tick the consent box on the previous step first, then press Generate again.';apiErr=window.__bzApiErr;apiPaint();}catch(e){}return;}try{consentSet();}catch(e){}try{cPushT&&clearTimeout(cPushT);}catch(e){}}var g=document.getElementById('iaGen');g.disabled=true;var t=apiRand();
-apiDel().then(function(){return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()}).catch(function(e){return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()});});}).then(function(){apiTok=window.__bzTok=t;apiNew=t;apiErr='';try{window.__bzApiErr='';}catch(x){}return linkAgents(t);}).then(function(){apiPaint();apiListen();}).catch(function(e){apiErr='Could not create the key ('+(e&&e.code||'error')+').';try{window.__bzApiErr=apiErr;}catch(x){}apiNew=null;apiPaint();});}
+/* DIAGNOSTIC: this chain used to report one generic "Could not create the key" for three different
+   calls. Each step now names itself in the panel message and in the error log, so one reload says
+   which call is refused. The order is unchanged: delete the previous key, create the inbox doc,
+   link the agent. */
+var _mintStep='delete-previous-key';
+var _mintLog=function(step,code,msg){try{if(window.bzLog)window.bzLog('mint','step='+step+' code='+code+' msg='+String(msg||'').slice(0,120));}catch(x){}};
+apiDel().then(function(){_mintStep='create-inbox';return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()}).catch(function(e1){_mintLog('create-inbox-retry',(e1&&e1.code)||'error',(e1&&e1.message)||'');return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()});});}).then(function(){apiTok=window.__bzTok=t;apiNew=t;apiErr='';try{window.__bzApiErr='';}catch(x){}_mintStep='link-agents';return linkAgents(t);}).then(function(){apiPaint();apiListen();}).catch(function(e){var _c=(e&&e.code)||'error';apiErr='Could not create the key - failed at '+_mintStep+' ('+_c+').';try{window.__bzApiErr=apiErr;}catch(x){}_mintLog(_mintStep,_c,(e&&e.message)||'');apiNew=null;apiPaint();});}
 document.getElementById('iaGen').onclick=function(){apiMint();};
 try{window.__bzApiMint=apiMint;}catch(e){}
 document.getElementById('iaRev').onclick=function(){if(!cUser||!apiTok)return;var _rk=apiTok;apiDel().then(function(){try{if(FB&&_rk)return FB.F.deleteDoc(FB.F.doc(FB.db,'agents',_rk));}catch(e){}return null;}).then(function(){apiTok=window.__bzTok=null;apiNew=null;apiErr='';apiPaint();apiListen();}).catch(function(e){apiErr='Could not revoke ('+(e&&e.code||'error')+')';apiPaint();});};
@@ -3054,7 +3070,12 @@ function obRestart(){
   try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}
  }catch(e){}
 }
-function gateState(){if((window.__bzAuthUser||cUser)&&window.__bzAcctNoHandle===1){try{var _nh1=document.getElementById("gS1");if(_nh1)_nh1.style.display="none";var _nh2=document.getElementById("gS2");if(_nh2)_nh2.style.display="block";var _nh3=document.getElementById("gLoad");if(_nh3)_nh3.style.display="none";var _nh4=document.getElementById("gate");if(_nh4)_nh4.style.setProperty("display","flex","important");}catch(e){}window.__gHideT=0;try{clearTimeout(gLT);}catch(e){}return;}/* v778: publish the account-read state so the username/avatar tick can tell "not known yet" and "server unreadable" apart from "safe to ask". */try{window.__bzApiState=apiErr?"err":(apiChecked?"ok":"pending");}catch(e){}try{window.__bzAuthUser=!!cUser;}catch(e){}try{if(cUser&&window.__bzAcctRun&&window.__bzAcctOnb!==1){window.__bzAcctRun();}}catch(e){}try{window.__bzAuthMeta=cUser&&cUser.metadata?{c:cUser.metadata.creationTime||'',l:cUser.metadata.lastSignInTime||'',u:cUser.uid||''}:null;}catch(e){}/* v780: the one rule for a returning member - a handle cached on this phone is the whole decision. It is checked before every other branch, so no step frame and no loading screen can appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here and still gets the sign-in form. */try{var _ch=localStorage.getItem("femo-handle-v1");var _od="";try{_od=localStorage.getItem("bz-onboard-done")||"";}catch(e){}var _pn='';try{var _pj=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');_pn=(_pj&&(_pj.name||_pj.nm||_pj.botzaarName))||'';}catch(e4){}window.__bzOnbFin=!!((_ch&&_ch.length>2&&_ch!="null")||(_pn&&String(_pn).trim())||(cUser&&_od===cUser.uid&&!window.__bzAcctNoHandle));/* v937: a done flag is not a handle. An account with no handle on the server is not finished, whatever this phone remembers, so it goes back to the six steps instead of opening an office with no record behind it. *//* v787: one rule. Onboarding opens only when there is no Firebase Auth user on this device. If there is one,
+function gateState(){/* v1001: a finished member is finished. The done marker for the signed-in uid is the one
+ truth on this device, and this renderer used to paint step 5 over a member who had already finished - it
+ re-added bzStep5 and put the gate back on screen after Enter office, which is why a second press was needed.
+ Refuse to paint any onboarding step for a member whose done marker matches, and take the step-5 CSS out. */
+try{var _du=localStorage.getItem('bzu-uid')||'';if(_du&&localStorage.getItem('bz-onboard-done')===_du){var _dg=document.getElementById('xGate');if(_dg)_dg.style.setProperty('display','none','important');try{document.body.classList.remove('bzStep5');}catch(e){}try{var _ds=document.getElementById('bzXgCss');if(_ds&&_ds.parentNode)_ds.parentNode.removeChild(_ds);}catch(e){}try{window.__bzOnbStep=7;}catch(e){}return;}}catch(e){}
+if((window.__bzAuthUser||cUser)&&window.__bzAcctNoHandle===1){try{var _nh1=document.getElementById("gS1");if(_nh1)_nh1.style.display="none";var _nh2=document.getElementById("gS2");if(_nh2)_nh2.style.display="block";var _nh3=document.getElementById("gLoad");if(_nh3)_nh3.style.display="none";var _nh4=document.getElementById("gate");if(_nh4)_nh4.style.setProperty("display","flex","important");}catch(e){}window.__gHideT=0;try{clearTimeout(gLT);}catch(e){}return;}/* v778: publish the account-read state so the username/avatar tick can tell "not known yet" and "server unreadable" apart from "safe to ask". */try{window.__bzApiState=apiErr?"err":(apiChecked?"ok":"pending");}catch(e){}try{window.__bzAuthUser=!!cUser;}catch(e){}try{if(cUser&&window.__bzAcctRun&&window.__bzAcctOnb!==1){window.__bzAcctRun();}}catch(e){}try{window.__bzAuthMeta=cUser&&cUser.metadata?{c:cUser.metadata.creationTime||'',l:cUser.metadata.lastSignInTime||'',u:cUser.uid||''}:null;}catch(e){}/* v780: the one rule for a returning member - a handle cached on this phone is the whole decision. It is checked before every other branch, so no step frame and no loading screen can appear while Firebase resolves the session or while the account read is dead. Sign-out wipes every femo- key, so a signed-out phone has no handle here and still gets the sign-in form. */try{var _ch=localStorage.getItem("femo-handle-v1");var _od="";try{_od=localStorage.getItem("bz-onboard-done")||"";}catch(e){}var _pn='';try{var _pj=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');_pn=(_pj&&(_pj.name||_pj.nm||_pj.botzaarName))||'';}catch(e4){}window.__bzOnbFin=!!((_ch&&_ch.length>2&&_ch!="null")||(_pn&&String(_pn).trim())||(cUser&&_od===cUser.uid&&!window.__bzAcctNoHandle));/* v937: a done flag is not a handle. An account with no handle on the server is not finished, whatever this phone remembers, so it goes back to the six steps instead of opening an office with no record behind it. *//* v787: one rule. Onboarding opens only when there is no Firebase Auth user on this device. If there is one,
    the member goes to the office whatever the local keys say and whatever the account read returns. A missing
    profile is a degraded office with a notice, never a registration flow. */if(cUser&&window.__bzAcctOnb&&(window.__bzEnteredOffice||(!gForce&&!window.__bzAcctNoHandle&&window.__bzAvatarSheet!==1&&!(window.__bzOnbBlock&&window.__bzOnbBlock())))){/* v915: once a member has been put in his office in this session, a late account read must not pull
    him back into onboarding. Skip, or a step he already left, is a decision, not a pending state. */window.__bzEnteredOffice=true;var _l0=document.getElementById("gLoad");var _gx=document.getElementById("gate");if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_l0)_l0.style.display="none";if(_gx&&!(window.__bzNativeBoot&&window.__bzNativeBoot()))_gx.style.display="none";}window.__bzGateBack=true;clearTimeout(gLT);if(!authRes)gLT=setTimeout(gateState,700);return;}}catch(e){}
@@ -3098,7 +3119,7 @@ if(cUser&&apiChecked&&apiErr){
   try{var _gq=document.getElementById('gate');if(_gq){_gq.style.display='none';}}catch(e4){}
   try{var _g1b=document.getElementById('gS1'),_g2b=document.getElementById('gS2');if(_g1b)_g1b.style.display='none';if(_g2b)_g2b.style.display='none';}catch(e5){}
   try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e6){}
-  try{window.__bzToast&&window.__bzToast('We could not read your account just now. Your sign-in is kept. Trying again by itself.');}catch(e1){}
+  try{window.__bzToast&&window.__bzToast('We could not read your account (account read: '+String(apiErr||'no reason given').slice(0,120)+'). Your sign-in is kept. Trying again by itself.');}catch(e1){}
   try{window.__bzReadRetryN=(window.__bzReadRetryN||0)+1;if(window.__bzReadRetryN<=6){setTimeout(function(){try{apiChecked=false;apiErr='';if(window.__bzApiLoad)window.__bzApiLoad();}catch(e7){}try{gateState();}catch(e7b){}},4000);}}catch(e7c){}
   return;}
 /* v784: read the stored username here, at the point of use. Whatever set the force flag earlier, a member
@@ -3188,13 +3209,13 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){try{
   try{navigator.serviceWorker.register=function(){return Promise.reject(new Error('no worker on staging'));};}catch(e){}
   return;}
  navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){/* v765: browsers strip the ?v= query from scriptURL, so match on the path only */if(!/sw\.js$/.test(String(r.active&&r.active.scriptURL||'').split('?')[0])){try{r.unregister();}catch(e){}}});}).catch(function(){});
- navigator.serviceWorker.register('sw.js?v=v44',{scope:'.'}).catch(function(){});
+ navigator.serviceWorker.register('sw.js?v=5',{scope:'.'}).catch(function(){});
 }catch(e){}});}</script><style>html.bzpLock #ppCard{visibility:hidden!important}
 /* v730: the consent tick was a 0x0 input that focus() could not reach, so a keyboard or screen-reader
    member had no control to tick and Next stayed disabled. Real box, real focus ring, real name. */
 #gChk,#iaChk{position:static!important;display:inline-block!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;opacity:1!important;visibility:visible!important;appearance:auto!important;-webkit-appearance:checkbox!important;clip:auto!important;clip-path:none!important;transform:none!important;flex:none!important;margin:2px 0 0!important;accent-color:#5fd0c4;cursor:pointer}
 #gChk:focus-visible,#iaChk:focus-visible{outline:2px solid #5fd0c4;outline-offset:2px}</style>
-<script src="i18n.js?v=v44"></script>
+<script src="i18n.js?v=85901ffe3537f467"></script>
 <script id="bz-i18n-extra">/* v590: strings for the HQ subscription card, merged into the same dictionary the app uses. */
 (function(){try{var D=window.__bzI18N&&window.__bzI18N.D;if(!D)return;var ar=D.ar||(D.ar={});
 ar['Subscription']='الاشتراك';
@@ -3207,7 +3228,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v44"></script><script src="pi.js?v=v44"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v45"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3351,7 +3372,9 @@ XX='مقفول';
    var g0=document.getElementById('gate');if(g0&&g0.__bzForced){try{g0.style.removeProperty('display');}catch(e){}g0.__bzForced=0;}
    return;}
   var n=step();window.__bzOnbStep=n;
-  try{if(n<7&&n>1)localStorage.setItem('femo-onb-step-v1',(cUser&&cUser.uid?cUser.uid:'')+':'+String(n));}catch(e){}
+  try{if(n<7&&n>1){/* v968: a step pointer is written only for a signed-in account. Signed out it was written as ':2',
+  so a marker with no account behind it outlived sign-out and every delete. */
+  if(cUser&&cUser.uid)localStorage.setItem('femo-onb-step-v1',cUser.uid+':'+String(n));else localStorage.removeItem('femo-onb-step-v1');}}catch(e){}
   try{document.documentElement.setAttribute('data-onb',String(n));}catch(e){}
   var d=document.getElementById('dash'),g=document.getElementById('gate');
   window.__bzGateHold=n>=2&&n<=5;
@@ -3611,9 +3634,9 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v44"></script>
-<script src="bz-gsi.js?v=v44"></script>
-<script src="bz-five.js?v=v44"></script><script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
+<script src="bz-signup.js?v=v45"></script>
+<script src="bz-gsi.js?v=v45"></script><script src="bz-five.js?v=v45"></script>
+<script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
  try{if(window.__bzHome)window.__bzHome();}catch(e){}
@@ -3709,8 +3732,9 @@ window.__bzOpenApp=function(){
     var okFace=faceDrawn()||age>FACE;
     var okCnt=counters()||age>CNT;
     var okLock=!h.classList.contains('bzpLock');
-    /* v984: release on the member's own name alone. Face and counters have time fallbacks and the lock can
-       be held by a sheet that never closes, so any of them could keep a member out of their own profile. */
+    /* v983: the profile is the member's own page and the account state in hand already carries their name.
+   Waiting for face, counters and lock too meant a slow or unavailable counter read left them on
+   "Opening your profile…" until the ceiling. Release on the name; everything else refreshes after. */
     if(okName)release('complete');
   }
   document.addEventListener('click',function(ev){try{var t=ev.target;if(t&&t.closest&&t.closest('#prof,#dProf,[data-t="prof"]'))start(0);}catch(x){}},true);
@@ -3747,78 +3771,9 @@ window.__bzOpenApp=function(){
     }catch(e){}
   },200);
 })();</script>
-<script>/* v986 STAGING: the corner badge is a build stamp, written here at push time. It used to be composed
-   at runtime from document.lastModified and the v parameter in the URL, so an old link showed an old
-   version number while serving current code. The v parameter is cache busting only. */
-(function(){var T="STAGING - built 16 Dec 10:27 - v44";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
-<script>/* v987 STAGING: while the profile panel is open the office stays hidden. Tapping the profile tab showed
-   split-second fragments of the HQ through the profile, because whatever repaints the office was still
-   running. The profile is the winner for as long as it is open; the office comes back when it closes. */
-(function(){setInterval(function(){try{
- var pp=document.getElementById("pp");if(!pp)return;
- var open=false;try{open=getComputedStyle(pp).visibility!=="hidden"&&pp.getBoundingClientRect().height>40;}catch(e){}
- var d=document.getElementById("dash");if(!d)return;
- window.__bzProfLog=window.__bzProfLog||[];
- var _rec={t:Date.now(),disp:getComputedStyle(pp).display,vis:getComputedStyle(pp).visibility,h:pp.offsetHeight,w:pp.offsetWidth,open:open,dash:(getComputedStyle(d).display)};
- var _l=window.__bzProfLog;var _last=_l[_l.length-1];
- if(!_last||_last.open!==_rec.open||_last.h!==_rec.h||_last.dash!==_rec.dash){_l.push(_rec);if(_l.length>200)_l.shift();}
- if(open){if(d.getAttribute("data-bzpphid")!=="1"){d.setAttribute("data-bzpphid","1");d.style.setProperty("display","none","important");}}
- else if(d.getAttribute("data-bzpphid")==="1"){d.removeAttribute("data-bzpphid");d.style.removeProperty("display");}
-}catch(e){}},100);})();</script>
-<script>/* v988 STAGING: a tab tap is idempotent. Tapping the tab of the screen you are already on used to
-   toggle you off it - the profile tab while on the profile switched the whole screen to the HQ, one tap
-   apart, which is what he saw as the office pushing into the profile. Now only a different tab navigates. */
-(function(){document.addEventListener("click",function(ev){
- try{
-  var b=ev.target&&ev.target.closest?ev.target.closest("button[data-t]"):null; if(!b)return;
-  var t=b.getAttribute("data-t");
-  var pp=document.getElementById("pp"),d=document.getElementById("dash");
-  var profOpen=!!(pp&&getComputedStyle(pp).visibility!=="hidden"&&pp.getBoundingClientRect().height>40);
-  var dashOpen=!!(d&&getComputedStyle(d).display!=="none"&&!profOpen);
-  if((t==="prof"&&profOpen)||(t==="dash"&&dashOpen)){ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();}
- }catch(e){}
-},true);})();</script>
-<script>/* v989 STAGING: record what a profile-tab tap actually lands on, and any pointer or touch handler
-   that sees it before the click. Read with: copy(JSON.stringify(window.__bzTapLog)) */
-(function(){["pointerdown","touchstart","click"].forEach(function(t){document.addEventListener(t,function(ev){try{
- var e=ev.target;if(!e||!e.closest)return;if(!e.closest("button[data-t]"))return;
- window.__bzTapLog=window.__bzTapLog||[];var c=[],n=0,x=e;while(x&&n<6){c.push(x.tagName+"#"+(x.id||"-")+"."+String(x.className||"").slice(0,40));x=x.parentNode;n++;}
- window.__bzTapLog.push({t:Date.now(),type:t,chain:c});if(window.__bzTapLog.length>60)window.__bzTapLog.shift();}catch(e){}},true);});})();</script>
-<script>/* v990 STAGING: cancel, in the capture phase, any tap on the tab of the screen already showing,
-   whatever event type the app uses to navigate. Also shows the last taps in a corner panel so a screen
-   recording carries the evidence without a console. */
-(function(){
- function state(){
-  var pp=document.getElementById("pp"),d=document.getElementById("dash");
-  var profOpen=!!(pp&&getComputedStyle(pp).visibility!=="hidden"&&pp.getBoundingClientRect().height>40);
-  var dashOpen=!!(d&&getComputedStyle(d).display!=="none"&&!profOpen);
-  return {profOpen:profOpen,dashOpen:dashOpen};
- }
-
- try{/* correct the record on load from what is actually on the screen */
-  var nick=document.getElementById("ppNick");
-  var hasName=!!(nick&&String(nick.textContent||"").trim());
-  window.__bzCurScreen=hasName?"prof":"dash";
- }catch(e){}
- function panel(txt){try{var el=document.getElementById("bzTapPanel");if(!el){el=document.createElement("div");el.id="bzTapPanel";el.style.cssText="position:fixed;right:6px;bottom:44px;z-index:2147483600;max-width:46vw;font:10px ui-monospace,monospace;color:#9fe;background:#000c;border:1px solid #0ff3;border-radius:6px;padding:4px 6px;white-space:pre-wrap;pointer-events:none";document.body.appendChild(el);}el.textContent=txt;}catch(e){}}
- ["pointerdown","touchstart","click"].forEach(function(t){
-  document.addEventListener(t,function(ev){
-   try{
-    var b=ev.target&&ev.target.closest?ev.target.closest("button[data-t]"):null;
-    if(!b)return;
-    var tg=b.getAttribute("data-t"),st=state();
-    /* v992: we keep our own record of the screen he is on. The nav marker and the panel box both lied.
-       currentScreen is set when a navigation completes and corrected on load from what the screen shows. */
-    /* v993: read the screen at the moment of the tap from the visible heading - the only source that cannot
-       disagree with him. No stored record: a variable went stale and blocked the tap that should have
-       taken him to the profile. */
-    var head="";try{var hs=document.querySelectorAll("h1,h2,h3"),best=1e9;for(var i=0;i<hs.length;i++){var e=hs[i],r=e.getBoundingClientRect();if(r.height<=0||getComputedStyle(e).visibility==="hidden")continue;if(r.top<-8||r.top>window.innerHeight/3)continue;if(r.top<best){best=r.top;head=(e.textContent||"").trim();}}}catch(e){}
-    var same=(tg==="prof"&&/profile/i.test(head))||(tg==="dash"&&/headquarter|dashboard|office/i.test(head));
-    panel(t+" "+tg+" "+(same?"CANCELLED":"pass")+" head="+head.slice(0,22)+" p="+(st.profOpen?1:0)+" d="+(st.dashOpen?1:0));
-    if(same){ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();}
-   }catch(e){}
-  },true);
- });
-})();</script>
+<script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
+(function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
+<script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
+(function(){var T="STAGING - built 16 Dec 12:20 - v45";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>

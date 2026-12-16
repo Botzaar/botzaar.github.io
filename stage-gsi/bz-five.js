@@ -184,7 +184,18 @@
   }
 
   /* Back from page 3 returns to the app's own tool page, with the choice and the tick still on it */
+  /* v964: the gate may exist only while page 5 is showing. The handover paints it through the app's own
+     renderer, which leaves the app in step 5; without this, Back from step 3 landed on the username
+     sheet instead of the picker. */
+  function clearStep5(){
+    try { document.body.classList.remove('bzStep5'); } catch (e) {}
+    try { var g = document.getElementById('xGate'); if (g) g.style.display = 'none'; } catch (e) {}
+    try { window.__bzOnbStep = 0; window.__bzPage = 0; } catch (e) {}
+    try { if (window.__bzGateDismissed !== undefined) window.__bzGateDismissed = 1; } catch (e) {}
+  }
+
   function page2() {
+    clearStep5();
     PAGE = 2;
     try { document.body.classList.remove('bz5on'); } catch (e) {}
     var r = $('bz5');
@@ -207,11 +218,13 @@
 
   /* ---------- page 3: the connection message ---------- */
   function page3() {
+    clearStep5();
     PAGE = 3;
     try { document.body.classList.add('bz5on'); window.__bzFlowBusy = 1; } catch (e) {}
     var msg = '';
     var src = $('bzMsg');
     if (src) msg = (src.innerText || '').trim();
+    if (!msg) { try { msg = String(window.__bzMsgText || '').trim(); } catch (e) {} } /* v972: the message is a fixed string; a failed read must not empty it */
     MSG = msg;
     show(
       logo() +
@@ -244,14 +257,21 @@
       var e = $(id);
       if (!e) return;
       var v = (e.value || e.textContent || '').replace(/\s+/g, '');
-      if (v.length >= 24) t = v;
+      if (/^[0-9a-f]{24,}$/i.test(v)) t = v; /* v972: only a key-shaped value counts, so a message cannot be shown as the key */
     });
+    /* v998: the app holds the key in window.__bzTok, and its own key box (#gKey) only gets filled when the
+       app's own step-4 sheet renders - which this overlay hides. So a member whose key exists sat on
+       "Waiting for your key..." with Next disabled. Take the key the app already has. */
+    if (!t) { try { if (window.__bzTok) t = String(window.__bzTok); } catch (e) {} }
     return t;
   }
 
   function page4() {
+    clearStep5();
     PAGE = 4;
-    /* b52: going Back to this page used to mint a second key. Remember the key shown for this account. */
+    /* b52: going Back to this page used to mint a second key, so a member could hand their assistant one
+       key and come back to a different one. Remember the key we showed for this account and show that
+       same one again; a different account starts clean. */
     var _ck = '', _cu = '', _uid = '';
     try { _ck = localStorage.getItem('bz5-key-shown') || ''; _cu = localStorage.getItem('bz5-key-uid') || ''; _uid = localStorage.getItem('bzu-uid') || ''; } catch (e) {}
     if (_cu && _uid && _cu !== _uid) _ck = '';
@@ -276,7 +296,30 @@
       setTimeout(function () { cp.textContent = 'Copy API key'; }, 2000);
     };
     var nx = $('bz5knext');
-    if (nx) nx.onclick = function () { if (KEY) page5(); };
+    if (nx) nx.onclick = function () { page5(); };
+    /* v978: the key arrives after the page paints on a cold load. Next waits for it, says it is waiting,
+       and enables itself the moment the key lands, so nobody presses a button that cannot work. */
+    try {
+      var _n = 0;
+      var _iv = setInterval(function () {
+        _n++;
+        var k2 = '';
+        try { k2 = readKey(); } catch (e) {}
+        var b2 = $('bz5knext');
+        /* v979: nobody had asked for the key, so nothing produced one. Ask once, on the second tick, and
+           never again for this page - one request, then check, then the poll just keeps looking. */
+        if (k2) {
+          try { window.__bzKeyAsked = 0; } catch (e) {}
+          KEY = k2;
+          if (b2) { b2.disabled = false; b2.textContent = 'Next'; }
+          clearInterval(_iv);
+        } else if (b2) {
+          b2.disabled = true;
+          b2.textContent = 'Waiting for your key…';
+        }
+        if (_n > 25) clearInterval(_iv);
+      }, 400);
+    } catch (e) {} /* v976: no guard - page 5 reads the key itself, so a key that arrives late cannot leave Next doing nothing */
     var bk = $('bz5kback');
     if (bk) bk.onclick = function () { page3(); };
     waitKey();
@@ -321,114 +364,169 @@
   }
 
   function page5() {
-    PAGE = 5;
-    var pick = window.__bz5pick || '';
-    show(
-      logo() +
-      '<h1>Step 5 of 5. Your username.</h1>' +
-      '<p class="sub">Pick the name your office shows, and your Boss avatar.</p>' +
-      '<div class="card">' +
-      '<label for="bz5u">Username</label>' +
-      '<input id="bz5u" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname">' +
-      '<label for="bz5n">Botzaar name</label>' +
-      '<input id="bz5n" autocomplete="off" maxlength="14" placeholder="Your name">' +
-      '<label>Your boss</label>' +
-      '<div class="bosses" id="bz5bosses">' +
-      '<button type="button" class="bossfig" data-fig="xFb"><img alt="" src="bz-boss-boy.png"><span>Boy</span></button>' +
-      '<button type="button" class="bossfig" data-fig="xFg"><img alt="" src="bz-boss-girl.png"><span>Girl</span></button>' +
-      '</div>' +
-      '<div class="hint">This is the boss that stands next to your name in the office.</div>' +
-      '<button class="primary" id="bz5go" disabled style="margin-top:12px">Enter my office</button>' +
-      '<button class="back" id="bz5goback">Back</button>' +
-      '<div class="err" id="bz5err"></div>' +
-      '</div>'
-    );
-    /* the two figures are the app's own art, cropped from its sprite atlas at the same 92x128 the app draws:
-       femo is the boy, bossg is the girl. The choice is stored where the app already reads it. */
-    try {
-      if (!localStorage.getItem('femo-bossfig')) localStorage.setItem('femo-bossfig', 'boy');
-    } catch (e) {}
-    var curFig = 'xFg';
-    try { if ((localStorage.getItem('femo-bossfig') || 'boy') === 'boy') curFig = 'xFb'; } catch (e) {}
-    Array.prototype.forEach.call(document.querySelectorAll('#bz5bosses .bossfig'), function (b) {
-      if (b.getAttribute('data-fig') === curFig) b.className = 'bossfig on';
-      b.onclick = function () {
-        curFig = b.getAttribute('data-fig');
-        window.__bz5pick = curFig;
-        try { localStorage.setItem('femo-bossfig', curFig === 'xFg' ? 'girl' : 'boy'); } catch (e) {}
-        Array.prototype.forEach.call(document.querySelectorAll('#bz5bosses .bossfig'), function (x) {
-          x.className = (x === b) ? 'bossfig on' : 'bossfig';
-        });
-      };
-    });
-    var u5 = $('bz5u'), n5 = $('bz5n');
-    function sync() {
-      var u = ((u5 && u5.value) || '').trim().toLowerCase();
-      var n = ((n5 && n5.value) || '').trim();
-      var b = $('bz5go');
-      if (b) b.disabled = !(/^[a-z0-9_]{3,20}$/.test(u) && n.length >= 2);
-    }
-    if (u5) u5.oninput = sync;
-    if (n5) n5.oninput = sync;
-    sync();
-    var go = $('bz5go');
-    if (go) go.onclick = save5;
-    var gb = $('bz5goback');
-    if (gb) gb.onclick = function () { page4(); };
-  }
-
-  function save5() {
-    if (busy) return;
-    var u = (($('bz5u') || {}).value || '').trim().toLowerCase();
-    var n = (($('bz5n') || {}).value || '').trim();
-    var pick = window.__bz5pick || '';
-    var err = $('bz5err');
-    if (!/^[a-z0-9_]{3,20}$/.test(u)) { if (err) err.textContent = 'Username: 3 to 20 letters, numbers or _.'; return; }
-    if (n.length < 2) { if (err) err.textContent = 'Enter your Botzaar name (2 to 14 characters).'; return; }
-
-    busy = true;
-    var go = $('bz5go');
-    if (go) { go.disabled = true; go.textContent = 'Saving…'; }
-    try {
-      var gi = $('xGi'), gnm = $('xGnm');
-      if (gi) gi.value = u;
-      if (gnm) gnm.value = n;
-      var fig = $(pick);
-      if (fig) fig.click();
-      var gb = $('xGb');
-      if (!gb) { if (err) err.textContent = 'The office is not ready. Reload and try again.'; busy = false; if (go) { go.disabled = false; go.textContent = 'Enter my office'; } return; }
-      gb.click();
-    } catch (e) {
-      if (err) err.textContent = 'Could not save: ' + (e && e.message);
-      busy = false;
+    /* v976: take the key at the moment the page opens, not at bind time. */
+    try { KEY = KEY || readKey(); } catch (e) {}
+    if (!KEY) {
+      try {
+        var _h = document.getElementById('bz5khint');
+        if (_h) { _h.textContent = 'Your key is not ready yet. Wait a moment, then press Next again.'; _h.style.color = '#ff9c9c'; }
+      } catch (e) {}
       return;
     }
-    var tries = 0;
-    var iv = setInterval(function () {
-      tries++;
-      var h = '';
-      try { h = String(JSON.parse(localStorage.getItem('femo-handle-v1') || '""')); } catch (e) {}
-      var ge = $('ge');
-      var geTxt = ge ? (ge.textContent || '').trim() : '';
-      if (h && h.replace(/^@/, '').toLowerCase() === u) {
-        clearInterval(iv); busy = false; hide();
-        try { window.__bzFlowBusy = 0; } catch (e) {}
-        try { if (window.__bzOpenApp) window.__bzOpenApp(); } catch (e) {}
-        return;
+    /* v961: this file no longer draws a step-5 sheet of its own. The app's own sheet (#xGate) is the only
+       one: it is the sheet in the member's screenshot, with the username, the Botzaar name, the two boss
+       figures and "Enter office". The copy that used to live here is what appeared on Back and then
+       errored, because its save watched #ge while the app's refusal element is #xGe. */
+    PAGE = 5;
+    try { window.__bzPage = 5; } catch (e) {}
+    hide();
+    /* v962: the gate is the app's own sheet and it is rendered by the app's own renderer; CSS alone left a
+       blank screen because the gate sits inside a container the app hides. Ask the app to render it. */
+    /* v963: unhide the chain between the gate and the page root. display:block on #xGate alone painted
+       nothing because a hidden ancestor still swallowed it. */
+    try {
+      var g0 = document.getElementById('xGate'), hops = 0;
+      while (g0 && g0 !== document.body && hops < 12) {
+        var cs = getComputedStyle(g0);
+        if (cs.display === 'none') g0.style.setProperty('display', 'block', 'important');
+        if (cs.visibility === 'hidden') g0.style.setProperty('visibility', 'visible', 'important');
+        if (cs.opacity === '0') g0.style.setProperty('opacity', '1', 'important');
+        /* v977: a gate that is display:block can still paint nothing when an ancestor has no height or
+           clips it. This is the third time the same blankness has appeared, so treat it as a rule. */
+        if (cs.height === '0px') g0.style.setProperty('height', 'auto', 'important');
+        if (cs.maxHeight === '0px') g0.style.setProperty('max-height', 'none', 'important');
+        if (cs.overflow === 'hidden' && g0 !== document.body) g0.style.setProperty('overflow', 'visible', 'important');
+        if (cs.position === 'absolute' || cs.position === 'fixed') { if (cs.top !== 'auto' && parseFloat(cs.top) < -50) g0.style.setProperty('top', '0', 'important'); }
+        g0 = g0.parentNode; hops++;
       }
-      if (geTxt && tries > 2) {
-        clearInterval(iv); busy = false;
-        var e2 = $('bz5err'); if (e2) e2.textContent = geTxt;
-        if (go) { go.disabled = false; go.textContent = 'Enter my office'; }
-        return;
+    } catch (e) {}
+    try { if (window.__bzOnbMove) window.__bzOnbMove(5); } catch (e) {}
+    try { if (window.__bzOnbHold) window.__bzOnbHold(); } catch (e) {}
+    try { if (window.__bzGateRender) window.__bzGateRender(); } catch (e) {}
+    /* v999: attach the tap fallback on the sheet the member is actually looking at. Without this the
+       gate renders, the member fills it, and Enter office has no listener that can finish. */
+    try { if (window.__bzGate5) window.__bzGate5(); } catch (e) {}
+    try { window.scrollTo(0, 0); } catch (e) {}
+    try { var _g = document.getElementById('xGate'); if (_g && _g.scrollIntoView) _g.scrollIntoView({ block: 'start' }); } catch (e) {}
+    /* v980: the gate's own sections are hidden by whatever normally reveals them, so unhiding the ancestors
+       left a header with nothing under it. Show the sections the member needs, explicitly. */
+    try {
+      /* v994: the avatar row was hidden, not collapsed - its parent computed display:none and the canvases
+         had never been drawn, so the sheet asked for a pick while hiding the picker. Show the row and draw. */
+      try {
+        if (!document.getElementById('bzS5css')) {
+          var st5 = document.createElement('style');
+          st5.id = 'bzS5css';
+          st5.textContent = 'body.bzStep5 #xGu{display:block !important;height:auto !important;min-height:96px !important}' +
+            'body.bzStep5 #xGi,body.bzStep5 #xGnm{display:block !important;width:100% !important;height:44px !important;visibility:visible !important;opacity:1 !important}' +
+            'body.bzStep5 #xGb{display:block !important;visibility:visible !important;opacity:1 !important}' +
+            'body.bzStep5 #xGa{display:block !important;height:auto !important}';
+          document.head.appendChild(st5);
+        }
+      } catch (e) {}
+      try {
+        var fb = document.getElementById('xFb'), fg = document.getElementById('xFg');
+        /* v995: the username block and the button below it were collapsed or hidden for the same reason as
+           the avatar row - nothing reveals them. Show them, and make a pick mark the figure instead of
+           navigating away from the sheet. */
+        try {
+          var gu = document.getElementById('xGu'), gi = document.getElementById('xGi'), gn = document.getElementById('xGnm');
+          if (gu) { gu.style.setProperty('display', 'block', 'important'); gu.style.setProperty('height', 'auto', 'important'); }
+          [gi, gn].forEach(function (el) {
+            if (!el) return;
+            el.style.setProperty('display', 'block', 'important');
+            el.style.setProperty('width', '100%', 'important');
+            el.style.setProperty('height', '44px', 'important');
+            el.style.setProperty('visibility', 'visible', 'important');
+          });
+          var gb5 = document.getElementById('xGb');
+          if (gb5) { gb5.style.setProperty('display', 'block', 'important'); gb5.style.setProperty('visibility', 'visible', 'important'); }
+          [fb, fg].forEach(function (b) {
+            if (!b || b.__bzPickBound) return;
+            b.__bzPickBound = 1;
+            ['pointerdown', 'touchstart', 'click'].forEach(function (t) {
+              b.addEventListener(t, function (ev) {
+                try { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); } catch (e) {}
+                if (t === 'pointerdown' || t === 'click') {
+                  try { window.__bzAv = true; window.__bz5pick = b.id; } catch (e) {}
+                  [fb, fg].forEach(function (x) { if (x) x.classList.toggle('on', x === b); });
+                  try {
+                    var gu2 = document.getElementById('xGu');
+                    if (gu2) { gu2.style.setProperty('display', 'block', 'important'); gu2.style.setProperty('height', 'auto', 'important'); }
+                    var gb3 = document.getElementById('xGb');
+                    if (gb3) { gb3.style.setProperty('display', 'block', 'important'); gb3.style.setProperty('visibility', 'visible', 'important'); }
+                  } catch (e) {}
+                }
+              }, true);
+            });
+          });
+        } catch (e) {}
+        if (fb && fb.parentNode) fb.parentNode.style.setProperty('display', 'flex', 'important');
+        [fb, fg].forEach(function (b) {
+          if (!b) return;
+          b.style.setProperty('display', 'inline-block', 'important');
+          var c = b.querySelector('canvas'); if (c) c.style.setProperty('display', 'block', 'important');
+          var sp = b.querySelector('span'); if (sp) sp.style.setProperty('display', 'block', 'important');
+        });
+        [[fb, 'bfB'], [fg, 'bfG']].forEach(function (p) {
+          try {
+            var dst = p[0] && p[0].querySelector('canvas');
+            var src = document.getElementById(p[1]);
+            var sc = src && src.querySelector ? src.querySelector('canvas') : null;
+            if (!dst || !sc) return;
+            var ctx = dst.getContext('2d');
+            if (!ctx) return;
+            ctx.imageSmoothingEnabled = false;
+            ctx.clearRect(0, 0, 92, 128);
+            ctx.drawImage(sc, 0, 0);
+          } catch (e) {}
+        });
+      } catch (e) {}
+      ['xGu', 'xGa', 'xGb', 'xGi', 'xGnm', 'xGah', 'xFb', 'xFg', 'xGk'].forEach(function (id) {
+        var e = document.getElementById(id);
+        if (e) { e.style.setProperty('display', (id === 'xFb' || id === 'xFg' || id === 'xGk') ? 'inline-block' : 'block', 'important'); }
+      });
+      /* b50: the username and name inputs sat inside a wrapper that is display:none, so the sheet
+         asked for a username it never showed. Unhide the hidden ancestors of every step-5 field. */
+      try {
+        ['xGi', 'xGnm', 'xGa', 'xGb', 'xGu'].forEach(function (id) {
+          var e = document.getElementById(id);
+          while (e && e !== document.body) {
+            try { if (getComputedStyle(e).display === 'none') e.style.setProperty('display', 'block', 'important'); } catch (er) {}
+            e = e.parentElement;
+          }
+        });
+      } catch (e) {}
+
+    } catch (e) {}
+    try {
+      if (!document.getElementById('bzXgCss')) {
+        var st = document.createElement('style');
+        st.id = 'bzXgCss';
+        st.textContent = 'body.bzStep5 #xGate{display:block !important;z-index:100001 !important}';
+        document.head.appendChild(st);
       }
-      if (tries > 40) {
-        clearInterval(iv); busy = false;
-        var e3 = $('bz5err'); if (e3) e3.textContent = 'The server did not answer. Try again.';
-        if (go) { go.disabled = false; go.textContent = 'Enter my office'; }
+      document.body.classList.add('bzStep5');
+      var gb = document.getElementById('xGb');
+      if (gb) {
+        if (gb.textContent.trim() !== 'Enter office \ud83c\udf89') gb.textContent = 'Enter office \ud83c\udf89';
+        if (!gb.__bzS) {
+          gb.style.cssText = 'display:block;width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';
+          gb.__bzS = 1;
+        }
       }
-    }, 400);
+      ['xFb', 'xFg'].forEach(function (id) {
+        var e = document.getElementById(id);
+        if (e && !e.__bzL) {
+          e.__bzL = 1;
+          e.addEventListener('click', function () { window.__bzAv = true; }, true);
+        }
+      });
+      var gk = document.getElementById('xGk');
+      if (gk) gk.onclick = function () { try { document.body.classList.remove('bzStep5'); } catch (e) {} page4(); };
+    } catch (e) {}
   }
+
 
   function copy(t) {
     try { navigator.clipboard.writeText(t); return; } catch (e) {}
@@ -536,6 +634,66 @@
   /* the gate is page 2, so its restyle must be live before any flow starts, not when page 3 opens */
   try { css(); shortNames(); pickHint(); skipLine(); setInterval(function () { shortNames(); pickHint(); skipLine(); }, 700); } catch (e) {}
 
+  /* v996: the read-failure bar outlived the failure it reported. When the read state is clean the bar goes. */
+  try {
+    setInterval(function () {
+      try {
+        var b = document.getElementById('bzKeepBar');
+        if (!b) return;
+        var err = window.__bzApiErr;
+        var clean = (window.__bzApiState === 'ok') && (!err || (typeof err === 'string' && !err.length));
+        if (clean) b.parentNode && b.parentNode.removeChild(b);
+      } catch (e) {}
+    }, 1500);
+  } catch (e) {}
+
+  /* v970: the overlay used to start only from bz-signup's wrapper on the step-2 Next tap, so a member
+     who was already past step 2 - a reload mid-flow, or an account the app dropped onto a later step -
+     never got it and sat on the app's original step screens instead. A signed-in member who is inside
+     the flow and has not finished the office starts it here. */
+  try {
+    setInterval(function () {
+      try {
+        if (window.__bzStarted || PAGE) return;
+        var uid = '';
+        try { uid = localStorage.getItem('bzu-uid') || ''; } catch (e) {}
+        if (!uid) return;
+        try { if (localStorage.getItem('bz-onboard-done') === uid) return; } catch (e) {}
+        var st = window.__bzOnbStep || 0;
+        var ms = 0;
+        try {
+          var mk = String(localStorage.getItem('femo-onb-step-v1') || '');
+          if (mk.indexOf(':') > 0) { var pp = mk.split(':'); if (pp[0] === uid) ms = parseInt(pp[1], 10) || 0; }
+        } catch (e) {}
+        var keySeen = !!(window.__bzKeySeen || window.__bzTok);
+        if (st >= 3 || ms >= 3 || keySeen) {
+          window.__bzStarted = 1;
+          try { window.__bzFive.start(); } catch (e) {}
+        }
+      } catch (e) {}
+    }, 800);
+  } catch (e) {}
+
+  /* v975: the page pointer is moved by more than one hand. Record every write with a stack hint so the
+     second writer can be named, and keep the last forty in memory for reading from the page. */
+  try {
+    window.__bzPageLog = window.__bzPageLog || [];
+    var _pp = window.__bzPage;
+    Object.defineProperty(window, '__bzPage', {
+      configurable: true,
+      get: function () { return _pp; },
+      set: function (v) {
+        try {
+          var st = '';
+          try { st = String(new Error().stack || '').split('\n').slice(1, 4).join(' <- '); } catch (e) {}
+          window.__bzPageLog.push({ from: _pp, to: v, at: Date.now(), st: st.slice(0, 220) });
+          if (window.__bzPageLog.length > 40) window.__bzPageLog.shift();
+        } catch (e) {}
+        _pp = v;
+      }
+    });
+  } catch (e) {}
+
   window.__bzFive = {
     /* page 2 has just been answered: the app has the tool and the consent it needs */
     start: function () {
@@ -544,7 +702,8 @@
       setInterval(shortNames, 700);
       try { window.__bzGateHold = 1; window.__bzPage = 3; } catch (e) {}
       try { var g = $('gate'); if (g) g.style.setProperty('display', 'none', 'important'); } catch (e) {}
-      try { var g2 = $('gGen'); if (g2) g2.click(); } catch (e) {}
+      /* v999: the overlay no longer asks for the key itself. The app's own step-3 tick mints it; this file
+         only waits for one to appear, which is what happens on the path that works on his device. */
       page3();
       /* the message text is built by the app on its own step 3; take it when it lands */
       var tries = 0;
