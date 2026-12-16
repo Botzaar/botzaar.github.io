@@ -3124,7 +3124,7 @@ try{window.__bzFinishedUid=bzFinishedUid;}catch(e){}
   try{window.__bzApiLoadedFor=null;window.__bzPrefetched=null;}catch(e){}
   try{window.__bzOnbStep=0;window.__bzGateDismissed=0;}catch(e){}
   try{if(window.bzLog)window.bzLog('auth','account changed on this device ('+from+' -> '+to+'): office and key cleared');}catch(e){}
-  try{if(window.__bzGateRender)window.__bzGateRender();}catch(e){}
+  try{if(window.__bzGateForce)window.__bzGateForce();else if(window.__bzGateRender)window.__bzGateRender();}catch(e){}
  }
  setInterval(function(){try{var u=curUid();if(!u)return;if(last===null){last=u;return;}if(u!==last){var f=last;last=u;drop(f,u);}}catch(e){}},400);
 }catch(e){}})();
@@ -3211,6 +3211,9 @@ document.getElementById('gCopy').onclick=function(){var _t=tkGet();if(_t&&_t!=='
 document.getElementById('gChk').addEventListener('change',function(){gateState();});
 var _lf0=liveFix;liveFix=function(){_lf0.apply(this,arguments);gateState();};
 window.__bzGateRender=gateState;
+/* v1012: a public way to bring the gate back for a device whose account just changed. gateOff lives in
+   this scope, so this is the only place it can be reset from; without it the teardown left a blank page. */
+try{window.__bzGateForce=function(){try{gateOff=false;gForce=false;window.__gHideT=0;window.__bzOnbStep=0;}catch(e){}try{gateState();}catch(e){}};}catch(e){}
 var _acPaint2=acPaint;acPaint=function(){_acPaint2();gateState();};
 var _apiPaint=apiPaint;apiPaint=function(){_apiPaint();var _k=document.getElementById('iaKey'),_c=document.getElementById('iaCopy');if(_k)_k.style.display='none';if(_c)_c.style.display='none';if(typeof iaCK!=='undefined'&&iaCK)iaCK.style.display='none';var _s=document.getElementById('iaSt'),_gn=document.getElementById('iaGen');if(_gn)_gn.style.display='none';['iaCons','iaConsOk'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display='none';});if(_s&&cUser){if(apiTok){if(_s.getAttribute('data-k')!==apiTok){_s.setAttribute('data-k',apiTok);_s.innerHTML='<b style="color:#3ddc84">API linked</b><div id="bzKeyRow" style="margin-top:8px"><button type="button" id="bzKeyShow" style="padding:9px 14px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#cfe0ff;font:inherit;font-size:13px">Show API key</button><div id="bzKeyBox" style="display:none;margin-top:8px"><div id="bzKeyVal" style="word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;color:#5fd0c4;background:#0b0e17;border:1px solid #2b3560;border-radius:10px;padding:10px;text-align:left"></div><button type="button" id="bzKeyCopy" style="margin-top:8px;padding:9px 14px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#cfe0ff;font:inherit;font-size:13px">Copy</button></div></div>';}try{window.__bzKeyWire(apiTok);}catch(e){}}else{if(_s)_s.removeAttribute('data-k');if(apiChecked&&!apiErr)_s.textContent='API not linked.';}}if(typeof iaCn!=='undefined'&&iaCn)iaCn.textContent=apiTok?'Show Instinct message (steps 2 and 3)':'Connect Instinct';iaCn.style.display=(cUser&&apiChecked)?'block':'none';gateState();};
 document.getElementById('gBtn').onclick=function(){var b=this;b.disabled=true;b.textContent='Opening Google...';document.getElementById('acBtn').click();setTimeout(function(){gateState();},4000);};
@@ -3286,7 +3289,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=b74"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=b75"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3692,9 +3695,9 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=b74"></script>
-<script src="bz-gsi.js?v=b74"></script><script src="bz-five.js?v=b74"></script>
-<script src="bz-seasonal.js?v=b74"></script>
+<script src="bz-signup.js?v=b75"></script>
+<script src="bz-gsi.js?v=b75"></script><script src="bz-five.js?v=b75"></script>
+<script src="bz-seasonal.js?v=b75"></script>
 <script>/* seasonal layer: additive and self-contained; the first and only init call carries the key,
    because init caches its promise and a later call with the key is ignored. */
 (function(){try{if(!window.BZSeasonal)return;var _p=window.BZSeasonal.init({firebaseKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA"});/* the module ships generic tiles; these are tiles this office actually has, checked at 414 */var _t=function(){try{window.BZSeasonal.setLayout({bigTree:[17,25],smallTrees:[[15,19],[21,15],[25,25]],bossSpot:[20,20]});window.BZSeasonal.setGuestSpots([[22,22],[24,20],[23,23]]);}catch(e){}};if(_p&&_p.then)_p.then(_t,_t);else _t();}catch(e){}})();</script>
@@ -3836,6 +3839,6 @@ window.__bzOpenApp=function(){
 <script>/* v960 STAGING-2: steps 3, 4 and 5 are the app's own sheets only. The five-page overlay (bz-five.js) is not loaded here, so there is one sheet per step and back and forward always land on it. */
 (function(){function G(i){return document.getElementById(i);}setInterval(function(){try{var b=G("xGb");if(b&&b.textContent.trim()!=="Enter office 🎉")b.textContent="Enter office 🎉";}catch(e){}},250);})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){var T="STAGING - built 16 Dec 14:16 - b74";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){var T="STAGING - built 16 Dec 14:24 - b75";setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 </body>
 </html>
