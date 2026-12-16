@@ -5313,7 +5313,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var _p=null;try{_p=window.__bz.fb();}catch(e){}
   if(!_p){pull2(u);return;}
   _p.then(function(FB){
-   var r=(FB.auth&&FB.auth.authStateReady)?FB.auth.authStateReady():Promise.resolve();
+   var r=Promise.race([(FB.auth&&FB.auth.authStateReady)?FB.auth.authStateReady():Promise.resolve(),new Promise(function(res){setTimeout(res,4000);})]);/* v971: a readiness promise that never settles must not hold the boot forever */
    r.then(function(){
     var cu=FB.auth&&FB.auth.currentUser;
     if(!cu||!cu.uid){try{window.__bzAcctNoSession=1;window.__bzApiState='ok';}catch(e){}return;}
