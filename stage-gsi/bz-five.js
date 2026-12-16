@@ -66,15 +66,6 @@
       '#gS2 #xAx{width:100%!important;box-sizing:border-box!important;background:#2ee6c8!important;color:#06211d!important;border:0!important;border-radius:12px!important;padding:14px!important;font-size:15px!important;font-weight:700!important;margin:12px 0 0!important}',
       '#gS2 #xBk{background:transparent!important;border:0!important;color:#8fa0c8!important;font-size:12.5px!important;padding:10px 0!important;width:100%!important}',
       '#gS2 #xNx5,#bzMsgWrap,#bzKeyBox,#bzOldBox{display:none!important}',
-      /* a page that runs past the screen says so, instead of looking finished */
-      '#bz5more{position:fixed;left:0;right:0;bottom:0;height:56px;pointer-events:none;z-index:100000;',
-      'background:linear-gradient(to bottom,rgba(11,15,26,0),#0b0f1a);opacity:0;transition:opacity .18s}',
-      '#bz5more.on{opacity:1}',
-      /* v83: the hint sat on top of the bottom bar, over its labels. While the bar is on screen for a
-         signed-in member the hint moves above it, so the cue still says the page runs past the screen
-         and nothing overlaps the bar. */
-      'body.bzOk #bz5more{bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}',
-      '#bz5more span{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11.5px;color:#8fa0c8}',
       /* pages 3 to 5, page 1's tokens */
       '#bz5{position:fixed;inset:0;z-index:2147483000;background:#0b0f1a;color:#e8ecf4;visibility:visible!important;',
       'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:auto;',
@@ -153,30 +144,13 @@
     try { r.style.display = 'flex'; document.body.classList.add('bz5on'); } catch (e) {}
     r.innerHTML = '<div class="wrap">' + html + '</div>';
     r.scrollTop = 0;
-    watchMore(r);
   }
 
   /* the fade that says a page runs past the screen */
-  function watchMore(scroller) {
-    var el = $('bz5more');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'bz5more';
-      el.innerHTML = '<span>More below</span>';
-      document.body.appendChild(el);
-    }
-    function upd() {
-      var over = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
-      el.className = over > 24 ? 'on' : '';
-    }
-    scroller.addEventListener('scroll', upd);
-    setTimeout(upd, 60);
-    setTimeout(upd, 600);
-  }
+  
 
   function hide() {
     if (root) { try { root.parentNode.removeChild(root); } catch (e) {} root = null; }
-    var m = $('bz5more'); if (m) m.style.display = 'none';
   }
 
   function fadeMsg() {
@@ -204,7 +178,6 @@
     try { document.body.classList.remove('bz5on'); } catch (e) {}
     var r = $('bz5');
     if (r) r.style.display = 'none';
-    var m = $('bz5more'); if (m) m.className = '';
     try { window.__bzPage = 2; window.__bzOnbStep = 2; } catch (e) {}
     try { document.body.classList.remove('bzStep5'); } catch (e) {}
     var g = $('gate');
