@@ -295,7 +295,19 @@
         var k2 = '';
         try { k2 = readKey(); } catch (e) {}
         var b2 = $('bz5knext');
+        /* v979: nobody had asked for the key, so nothing produced one. Ask once, on the second tick, and
+           never again for this page - one request, then check, then the poll just keeps looking. */
+        if (!k2 && _n === 2) {
+          try {
+            if (!window.__bzKeyAsked) {
+              window.__bzKeyAsked = 1;
+              var _g = document.getElementById('gGen');
+              if (_g) _g.click();
+            }
+          } catch (e) {}
+        }
         if (k2) {
+          try { window.__bzKeyAsked = 0; } catch (e) {}
           KEY = k2;
           if (b2) { b2.disabled = false; b2.textContent = 'Next'; }
           clearInterval(_iv);
