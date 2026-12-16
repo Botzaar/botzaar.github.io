@@ -1077,13 +1077,16 @@ try{window.__bzProfHold=function(){try{
    moment before the panel covers it. #dash goes to display:none through a body class, which beats the
    app's own inline display:flex, and comes back the moment every panel is closed again. */
 try{(function(){
- var panels=['pp','xMem','xTl','xSet'],watch=['pp','xMem','xTl','xSet','dash'],css=null,preHide=false;
+ var panels=['pp','xMem','xTl','xSet'],watch=['pp','xMem','xTl','xSet','dash','main','tl'],css=null,preHide=false;
  function sync(){try{var on=false;for(var i=0;i<panels.length;i++){var e=document.getElementById(panels[i]);if(e&&getComputedStyle(e).display!=='none'){on=true;break;}}
   if(on)preHide=false;
   document.body.classList.toggle('bzPanel',on||preHide);
   /* v1028: the app sets #dash display with inline !important, and an inline !important beats a stylesheet
      !important, so the office has to be hidden the same way it is shown. We only ever undo our own write. */
-  var d=document.getElementById('dash');if(d){if(on||preHide){if(d.style.getPropertyValue('display')!=='none'){d.style.setProperty('display','none','important');d.setAttribute('data-bzhid','1');}}else if(d.getAttribute('data-bzhid')==='1'){d.style.removeProperty('display');d.setAttribute('data-bzhid','0');}}
+  /* v1040: the office is more than #dash. The HQ screen also lives in the shell (#main) and the office
+     scroller (#tl), so hiding only the dashboard left HQ painted behind a panel - the 'HQ first on refresh'.
+     Every screen that belongs to the office is hidden the same way. */
+  ['dash','main','tl'].forEach(function(id){try{var d=document.getElementById(id);if(!d)return;if(on||preHide){if(d.style.getPropertyValue('display')!=='none'){d.style.setProperty('display','none','important');d.setAttribute('data-bzhid','1');}}else if(d.getAttribute('data-bzhid')==='1'){d.style.removeProperty('display');d.setAttribute('data-bzhid','0');}}catch(e){}});
   try{if(window.__bzRepDraw)window.__bzRepDraw();}catch(e){}
 }catch(e){}}
  try{if(!document.getElementById('bzPanelCss')){css=document.createElement('style');css.id='bzPanelCss';css.textContent='body.bzPanel #dash{display:none!important}';document.head.appendChild(css);}}catch(e){}
