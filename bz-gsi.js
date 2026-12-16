@@ -50,11 +50,21 @@
     }, 80);
   }
 
+  /* v958 STAGING: a Google window that is closed or never answers gives the screen back. The tap rule holds
+     the loading screen until a real answer, and this is the honest end of that wait - otherwise an abandoned
+     window leaves him on the loading screen until the failsafe. */
+  function flightOver(why) {
+    try { sessionStorage.removeItem('bzBootSignIn'); } catch (e) {}
+    try { if (window.__bzBootUnlock) window.__bzBootUnlock(why || 'sign-in window closed'); } catch (e) {}
+  }
   function exchange(cred, how) {
     window.__bz.fb().then(function (X) {
       return X.A.signInWithCredential(X.auth, cred);
     }).then(function (r) {
       log('gsi', 'firebase signed in ' + (r && r.user ? (r.user.email || '') : '') + ' uid=' + (r && r.user ? (r.user.uid || '') : '') + ' via=' + how);
+      /* v957 STAGING: a credential that has just been adopted clears the manual sign-out flag, whatever
+         button produced it. Otherwise the manual-out listener undid this sign-in on the next tick. */
+      try { if (window.__bzManualOutClear) window.__bzManualOutClear(); } catch (e) {}
       holdSteps();
       releaseWhenAnswered();
       try { window.__bzSignup.decide(r.user); } catch (e) {}
@@ -95,6 +105,9 @@
     b.innerHTML = G + '<span>Sign in with Google</span>';
     b.onclick = function () {
       if (b.disabled) return;
+      /* the boot screen comes up on the tap itself, and the card is held from here, not after the exchange */
+      try { if (window.__bzBootTapStart) window.__bzBootTapStart(); } catch (e) {}
+      holdSteps();
       b.disabled = true;
       var was = b.innerHTML;
       b.innerHTML = '<span style="color:#8fa0c8">Opening Google…</span>';
@@ -102,7 +115,7 @@
       try {
         tokenClient.requestAccessToken({ prompt: 'select_account' });
         log('gsi', 'token client asked for a token');
-        setTimeout(function () { if (b.disabled) back(''); }, 15000);
+        setTimeout(function () { if (b.disabled) { flightOver('sign-in window did not answer'); back(''); } }, 15000);
       } catch (e) { back('requestAccessToken threw ' + String(e && e.message)); }
     };
     wrap.appendChild(b);
@@ -173,7 +186,7 @@
                 exchange(X.A.GoogleAuthProvider.credential(null, resp.access_token), 'token');
               }).catch(function () {});
             },
-            error_callback: function (err) { log('gsi', 'token client error ' + ((err && (err.type || err.message)) || '')); }
+            error_callback: function (err) { log('gsi', 'token client error ' + ((err && (err.type || err.message)) || '')); flightOver('sign-in window closed'); }
           });
           log('gsi', 'token client ready ' + VER);
         } catch (e) { tokenClient = null; log('gsi', 'initTokenClient threw ' + String(e && e.message)); }

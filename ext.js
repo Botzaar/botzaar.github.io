@@ -402,6 +402,38 @@ window.__bzLinkCred=bzLinkCred;
 /* v344: one writer for text the language engine should translate. It writes the English
    original only when the value changes, then translates the node at once, so no timer can
    paint English over a translation. */
+/* v1027: while a full-screen panel owns the display, the office is not painted at all. The panel being
+   opaque is not enough: the office is still live underneath and its last frame shows through for the
+   moment before the panel covers it. #dash goes to display:none through a body class, which beats the
+   app's own inline display:flex, and comes back the moment every panel is closed again. */
+try{(function(){
+ var panels=['pp','xMem','xTl'],watch=['pp','xMem','xTl','xSet','dash','main','tl'],css=null,preHide=false;
+ function sync(){try{var on=false;for(var i=0;i<panels.length;i++){var e=document.getElementById(panels[i]);if(e&&getComputedStyle(e).display!=='none'){on=true;break;}}
+  if(on)preHide=false;
+  document.body.classList.toggle('bzPanel',on||preHide);
+  /* v1028: the app sets #dash display with inline !important, and an inline !important beats a stylesheet
+     !important, so the office has to be hidden the same way it is shown. We only ever undo our own write. */
+  /* v1040: the office is more than #dash. The HQ screen also lives in the shell (#main) and the office
+     scroller (#tl), so hiding only the dashboard left HQ painted behind a panel - the 'HQ first on refresh'.
+     Every screen that belongs to the office is hidden the same way. */
+  ['dash','main','tl'].forEach(function(id){try{var d=document.getElementById(id);if(!d)return;if(on||preHide){if(d.style.getPropertyValue('display')!=='none'){d.style.setProperty('display','none','important');d.setAttribute('data-bzhid','1');}}else if(d.getAttribute('data-bzhid')==='1'){d.style.removeProperty('display');d.setAttribute('data-bzhid','0');}}catch(e){}});
+  try{if(window.__bzRepDraw)window.__bzRepDraw();}catch(e){}
+}catch(e){}}
+ try{if(!document.getElementById('bzPanelCss')){css=document.createElement('style');css.id='bzPanelCss';css.textContent='body.bzPanel #dash{display:none!important}';document.head.appendChild(css);}}catch(e){}
+ /* the restored tab is known from sessionStorage before the office paints, so a load that restores the
+    profile never shows the office first. */
+ /* v1041: the remembered tab is stored under a key that carries the page path (bz-open-tab:/stage-gsi/...),
+     so reading bzTabKey directly found nothing and the hold never armed. Find the key by its prefix. */
+ try{var _raw=null;for(var _ti=0;_ti<sessionStorage.length;_ti++){var _tk=sessionStorage.key(_ti);if(_tk&&_tk.indexOf('bz-open-tab')===0){_raw=sessionStorage.getItem(_tk);break;}}if(_raw){var _v=JSON.parse(_raw);/* v1037: any restored tab, not only the profile. A refresh keeps him where he was, and the office is
+    held hidden from parse time until that panel opens, so HQ never paints first. */
+ if(_v&&_v.tab&&_v.tab!=='hq'){document.body.classList.add('bzPanel');preHide=true;}}}catch(e){}
+ function arm(){for(var i=0;i<watch.length;i++){(function(id){var e=document.getElementById(id);if(!e)return;try{new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['style']});}catch(x){}})(watch[i]);}sync();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm);else arm();
+ setTimeout(arm,600);
+ /* v1043: the hold is a hold, not a lock. If the restored panel has not opened within four seconds the
+    office comes back, so a stored tab that the app never opens cannot leave a blank screen. */
+ setTimeout(function(){try{if(preHide){preHide=false;sync();}}catch(e){}},4000);
+})();}catch(e){}
 window.__bzSetT=function(el,en){if(!el)return;if(el.__bzSrc===en)return;el.__bzSrc=en;el.textContent=en;try{if(window.__bzTrNode)window.__bzTrNode(el);}catch(e){}};
 window.__T=function(el,en){window.__bzSetT(el,en);};
 /* In-app dialogs: replace every native confirm/alert/prompt with an app-styled card */
@@ -733,7 +765,13 @@ var ptrSeen=false;bar.addEventListener('pointerdown',function(){ptrSeen=true;},t
 bar.onclick=function(e){if(ptrSeen&&e.detail!==0)return;if(Date.now()-tabT<450)return;tabFrom(e);};
 function tick(){var ppo=pp.style.display==='flex',memo=mem.style.display==='block',tlo=!!($('xTl')&&$('xTl').style.display==='block'),fino=false;
  try{var _spf=document.getElementById('xTlSP');fino=!!_spf&&_spf.style.display==='block';}catch(xz){}
- var show=ppo||memo||tlo||fino||dashUp();
+ /* v1031 (from v57, nothing else carried): the bottom bar is present on Settings too. The sheet's own
+   visibility counts as a screen that shows the bar, so it is not the one place the bar disappears. */
+ var setOpen=false;try{var _xs=document.getElementById('xSet');setOpen=!!(_xs&&getComputedStyle(_xs).display!=='none');}catch(e){}
+ /* v1042: the bar is a constant of the app for a signed-in member. Any screen, any sheet, scrolled or not:
+    it is there. Hiding it is what made Settings the one place he could not leave from. */
+ var signed=false;try{signed=document.body.classList.contains('bzAuth')||document.body.classList.contains('bzOk');}catch(e){}
+ var show=ppo||memo||tlo||fino||setOpen||dashUp()||signed;
  var want=show?'flex':'none';if(bar.style.display!==want)bar.style.display=want;
  if(!ppo){add.style.display='none';if(!window.__bzSetFrozen)set.style.display='none';}
  [].forEach.call(bar.children,function(b){var t=b.getAttribute('data-t');b.classList.toggle('on',fino?t==='mem':(tlo?t==='tl':(memo?(window.__bell?t==='bl':t==='mem'):(ppo?t==='pr':t==='hq'))));});}
@@ -1591,7 +1629,36 @@ function xf(t){if(cur.id==='instinct')return t;
  t=t.replace('<API KEY> is the key I enter in that secure link.','<API KEY> is the key I will enter in the safe place you tell me about.');
  return t.replace(/^Hi,/,'Hi '+cur.n+',');}
 function names(){var w=document.createTreeWalker(s2,NodeFilter.SHOW_TEXT,null),n;while(n=w.nextNode()){if(n.parentNode===gk||n.parentNode===gc||bx.contains(n))continue;var o=orig.get(n);if(o===undefined||(n.nodeValue!==o&&n.nodeValue.indexOf('Instinct')>=0)){if(n.nodeValue.indexOf('Instinct')<0&&o===undefined)continue;o=n.nodeValue;orig.set(n,o);}if(o.indexOf('Instinct')>=0){var v=cur.id==='instinct'?o:o.replace(/Instinct/g,cur.n);if(n.nodeValue!==v)n.nodeValue=v;}}}
-try{window.__bzPickPaint=paint;}catch(e){}/* small square tiles in one row, Muse next to Instinct marked Soon */(function(){function bzTiles(){try{var rowI=document.getElementById('xAsI');if(!rowI)return;if(!document.getElementById('xAs_muse')){var m=document.createElement('button');m.type='button';m.id='xAs_muse';m.disabled=true;m.style.opacity='.55';m.innerHTML='<span class="xl" style="display:flex;align-items:center;justify-content:center;background:#1b2340;color:#8fa0c8"><svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Muse</title><path d="M5.91 3.869C6.777 3.869 7.396 4.546 7.396 5.607 7.396 6.669 7.225 7.626 6.941 9.659 6.738 11.084 6.389 13.258 6.243 14.162 6.523 13.628 7.178 12.378 7.294 12.144 8.666 9.375 10.096 6.901 10.508 6.246 11.054 5.372 11.535 5.021 12.278 5.021 12.664 5.022 13.124 5.217 13.352 5.477 13.66 5.829 13.725 6.398 13.714 7.019 13.698 7.97 13.574 9.486 13.405 11.177 13.33 11.929 13.185 13.466 13.087 14.496 13.965 12.925 15.591 10.035 16.246 9.025 16.817 8.146 17.392 7.579 18.164 7.579 18.83 7.579 19.651 8.05 19.603 9.302 19.531 11.149 19.264 15.174 19.143 16.979 19.96 15.79 21.033 14.029 21.436 13.367 21.842 12.698 22.26 12.157 22.894 12.139 23.544 12.12 23.979 12.562 23.999 13.244 24.019 13.927 23.612 14.694 23.072 15.565 22.486 16.511 21.831 17.523 21.033 18.468 20.236 19.413 19.502 20.131 18.384 20.131 17.382 20.131 16.677 19.465 16.628 18.246 16.602 17.607 16.723 16.234 16.814 15.16 16.92 13.917 17.048 12.717 17.137 11.923 16.256 13.535 14.402 16.912 13.568 18.23 12.752 19.52 12.355 19.974 11.493 19.975 10.631 19.975 10.253 19.354 10.241 18.42 10.227 17.407 10.988 11.324 11.246 9.297 10.828 10.191 9.801 12.385 9.157 13.69 8.534 14.953 7.489 17.135 6.73 18.393 6.184 19.298 5.57 19.975 4.66 19.975 3.75 19.975 3.236 19.363 3.236 18.379 3.236 17.395 3.521 15.756 3.827 13.723 3.98 12.739 4.155 11.667 4.352 10.53 4.496 9.708 4.746 8.26 4.9 7.371 4.2 8.461 2.941 10.423 2.558 11.014 2.131 11.671 1.749 12.15 1.115 12.15 0.416 12.15 0 11.605 0 10.971 0 10.337 0.322 9.848 0.846 8.988 1.518 7.883 2.726 6.377 3.388 5.586 4.168 4.654 4.947 3.869 5.91 3.869Z"></path></svg></span><span>Muse</span><i>Soon</i>';rowI.appendChild(m);}Array.prototype.forEach.call(rowI.children,function(b){b.style.flex='0 0 62px';b.style.width='62px';b.style.minWidth='62px';});}catch(e){}}setInterval(bzTiles,400);bzTiles();})();/* step 3: the message page. Step 4: the key page. The key is made in the background. */(function(){function G(i){return document.getElementById(i);}var MSG='Hi, this is my own request. I have a Botzaar account (botzaar.github.io). It is a small office page that shows what my bots are working on. Please connect to it and keep it up to date while you work for me. I am fine with what gets sent, and I approve this until I tell you to stop.\n\n1. Connect safely. Make me a secure link where I can enter my Botzaar key. Please do not ask me to paste the key in this chat. You do not need to sign in to Botzaar, the key is all you need.\n2. Do a quick test first and tell me if it worked. If it did not, tell me what went wrong. Do not say it is connected when it is not.\n3. After that, tell my office three things as you work for me: when you start a task, when you need my OK on something (like a draft to review), and when you finish a task. When I answer, close the request so it leaves my waiting list.\n4. When you finish a whole project, tell my office once.\n5. Keep the titles short and generic. Never include private messages, names, passwords or personal details. Only show a bot as working when you really are, and do not make up progress.\n6. Use one bot name for each kind of work, like one for video and one for my inbox. Please do not put everything on one bot.\n7. If you cannot do any of this, tell me plainly. Stop when I tell you to, and set my bots to sleep when you do.\n\nMy office is private: only I can open it with my Google sign-in, the key can only send updates and can never read anything, and nothing sensitive is ever stored, only short task titles.\n\nThe exact way to send the updates is explained on this page. Please read it before you send anything:\nhttps://botzaar.github.io/connect.html';try{window.__bzMsgText=MSG;}catch(e){}var tried=false;function authUser(){try{if(window.FB&&window.FB.auth&&window.FB.auth.currentUser)return window.FB.auth.currentUser;}catch(e){}try{var bu=localStorage.getItem('bzu-uid');if(bu)return {uid:bu};}catch(e){}try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid)return o;}}}catch(e){}return null;}function build(){try{var gk=G('gKey')||G('gS2');if(!gk||G('bzMsgWrap'))return;var box=document.createElement('div');box.id='bzMsg';box.style.cssText='text-align:left;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;margin:0 0 10px;font-size:11.5px;line-height:1.5;color:#bdeccb;max-height:240px;overflow:auto;white-space:pre-wrap';box.textContent=MSG;var cp=document.createElement('button');cp.type='button';cp.id='bzMsgCopy';cp.textContent='Copy text to Instinct chat';cp.style.cssText='width:100%;margin:8px 0 0;padding:11px;border-radius:10px;border:1px solid #2c3656;background:#161d2f;color:#fff;font:inherit;font-size:13px;font-weight:bold';cp.onclick=function(){try{var d=document.createElement('textarea');d.value=MSG;d.setAttribute('readonly','');d.style.cssText='position:fixed;top:-1000px;left:-1000px;opacity:0';document.body.appendChild(d);d.select();try{document.execCommand('copy');}catch(e){try{navigator.clipboard.writeText(MSG);}catch(e2){}}document.body.removeChild(d);}catch(e){}cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy text to Instinct chat';},2000);};var nx=document.createElement('button');nx.type='button';nx.id='bzMsgNext';nx.textContent='Next';nx.style.cssText='width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';nx.onclick=function(){try{window.__bzPage=4;}catch(e){}};var w=document.createElement('div');w.id='bzMsgWrap';w.appendChild(box);w.appendChild(cp);w.appendChild(nx);gk.parentNode.insertBefore(w,gk);if(!G('bzKeyNext')){var kn=document.createElement('button');kn.type='button';kn.id='bzKeyNext';kn.textContent='Next';kn.style.cssText='width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold;display:none';kn.onclick=function(){try{window.__bzPage=5;}catch(e){}};var gp=G('gGo');if(gp&&gp.parentNode){gp.parentNode.insertBefore(kn,gp);}else{gk.parentNode.insertBefore(kn,gk.nextSibling);}}boxify();}catch(e){}}function boxify(){try{var s2=G('gS2');if(!s2||G('bzOldBox'))return;var w=G('bzMsgWrap'),kn=G('bzKeyNext');var ob=document.createElement('div');ob.id='bzOldBox';ob.style.display='none';var kb=document.createElement('div');kb.id='bzKeyBox';kb.style.display='none';var kids=[].slice.call(s2.children);for(var i=0;i<kids.length;i++){var c=kids[i];if(c===w||c===kn||c.id==='bzHdr'||c.id==='bzKeyBox'||c.id==='bzOldBox')continue;if(c.id==='gKey'||c.id==='gKF'){kb.appendChild(c);}else{ob.appendChild(c);}}s2.appendChild(kb);s2.appendChild(ob);try{if(kn&&kn.parentNode===s2)s2.appendChild(kn);}catch(e){}}catch(e){}}function note(t){try{var gk=G('gKey');var e=G('bzKeyNote');/* v937: on step 5 there is no key box, so this returned and the member saw nothing at all. A refusal has to land where the member is looking. */if(!gk){var ge=G('xGe');if(ge){ge.textContent=t||'';try{ge.scrollIntoView({block:'center'});}catch(x){}return;}var host=G('xGate')||G('gS2')||document.body;e=G('bzKeyNote');if(!e){e=document.createElement('div');e.id='bzKeyNote';e.style.cssText='font-size:12.5px;margin:8px 0 0;color:#ff9c9c;text-align:center;font-weight:700';host.appendChild(e);}e.textContent=t||'';try{e.scrollIntoView({block:'center'});}catch(x){}return;}if(!e){e=document.createElement('div');e.id='bzKeyNote';e.style.cssText='font-size:12px;margin:6px 0 0;color:#ff9c9c';gk.parentNode.insertBefore(e,gk.nextSibling);}e.textContent=t||'';try{e.scrollIntoView({block:'center'});}catch(x){}}catch(e){}}function hdr(b,r){try{var s2=G('gS2');if(!s2)return;var hs=G('gSt2');if(hs&&hs.style.display!=='none')hs.style.display='none';var hh=G('bzHdr');if(!hh){hh=document.createElement('div');hh.id='bzHdr';hh.style.cssText='font-size:13px;line-height:1.45;color:#cfd8ee;text-align:center;margin:0 0 10px';s2.insertBefore(hh,s2.firstChild);}var want='<b style="color:#fff">'+b+'</b>'+r;if(hh.innerHTML!==want)hh.innerHTML=want;}catch(e){}}function show(el,on){try{if(!el)return;var w=on?'':'none';if((el.style.display||'')!==w)el.style.display=w;}catch(e){}}function tick(){try{var s2=G('gS2');if(!s2||s2.style.display==='none')return;var _st=window.__bzOnbStep;if(_st!==3&&_st!==4&&_st!==5){var _pn=G('gS2');var _cn=_pn?String(_pn.className||''):'';if(!(_pn&&_pn.style.display!=='none'&&_cn.indexOf('xp')<0&&_cn.indexOf('xq')<0))return;/* v934: a step changes only when the member taps something. This tick used to force the page pointer to 3, which moved a member from step 2 to step 3 with no tap. */_st=window.__bzPage||_st;}/* bz-fix5: the message page is identified by the panel on screen, not by a step number that can lag. */try{if(sessionStorage.getItem('maint-dev')==='1'){var gp=G('gSp');if(gp&&getComputedStyle(gp).display!=='none')gp.style.setProperty('display','none','important');var w0=G('bzMsgWrap');if(w0)w0.style.display='none';return;}}catch(e){}build();var w=G('bzMsgWrap'),gk=G('gKey'),gGen=G('gGen'),gCopy=G('gCopy'),gGo=G('gGo');var pg=window.__bzPage||3;var kNext=G('bzKeyNext');if(pg===3){try{document.body.classList.remove('bzStep5');}catch(e){}window.__bzOnbStep=4;show(w,true);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);hdr('Step 3 of 5.',' Copy this message and send it to your Instinct, then press Next.');if(!authUser()){return;}if(!tried){tried=true;try{if(gGen)gGen.click();}catch(e){}}}else if(pg===4){try{document.body.classList.remove('bzStep5');}catch(e){}window.__bzOnbStep=5;show(w,false);show(kNext,true);show(G('bzKeyBox'),true);var kf=G('gKF');var hasKf=!!(kf&&(kf.innerText||'').replace(/\s/g,'').length>10);show(kf,hasKf);show(gk,!hasKf);try{var hv=hasKf||!!(gk&&gk.value&&String(gk.value).replace(/\s/g,'').length>20);var knb=G('bzKeyNext');if(knb){if(!!knb.disabled!==!hv)knb.disabled=!hv;var _o=hv?'1':'.45';if(knb.style.opacity!==_o)knb.style.opacity=_o;}}catch(e){}hdr('Step 4 of 5.',' Your key is below. Copy it, then press Next.');var k=gk?gk.textContent.replace(/\s/g,''):'';if(k.length>8){note('');}else if(authUser()){note('Making your key. This page fills in when it is ready.');}else{note('Your session ended. Sign in again to make your key.');}}else{window.__bzOnbStep=5;show(w,false);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);note('');try{if(!G('bzXgCss')){var st=document.createElement('style');st.id='bzXgCss';st.textContent='body.bzStep5 #xGate{display:block !important;z-index:100001 !important}';document.head.appendChild(st);}document.body.classList.add('bzStep5');}catch(e){}try{var gb=G('xGb');if(gb){if(gb.textContent.trim()!=='Enter office 🎉')gb.textContent='Enter office 🎉';if(!gb.__bzS){gb.style.cssText='display:block;width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';gb.__bzS=1;}['xFb','xFg'].forEach(function(i){var e=G(i);if(e&&!e.__bzL){e.__bzL=1;e.addEventListener('click',function(){window.__bzAv=true;},true);}});gate5();}}catch(e){}hdr('Step 5 of 5.',' Press Enter my office to finish.');}}catch(e){}}function g5ready(){try{var u=(G('xGi')&&G('xGi').value||'').trim(),n=(G('xGnm')&&G('xGnm').value||'').trim();var av=!!window.__bzAv;['xFb','xFg'].forEach(function(i){var e=G(i);if(e&&/sel|on|pick|act/i.test(String(e.className||'')))av=true;});return {ok:/^[a-z0-9_]{3,20}$/.test(u)&&n.length>0&&av,u:u,n:n,av:av};}catch(e){return {ok:false,u:'',n:'',av:false};}}
+try{window.__bzPickPaint=paint;}catch(e){}/* small square tiles in one row, Muse next to Instinct marked Soon */(function(){function bzTiles(){try{var rowI=document.getElementById('xAsI');if(!rowI)return;if(!document.getElementById('xAs_muse')){var m=document.createElement('button');m.type='button';m.id='xAs_muse';m.disabled=true;m.style.opacity='.55';m.innerHTML='<span class="xl" style="display:flex;align-items:center;justify-content:center;background:#1b2340;color:#8fa0c8"><svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Muse</title><path d="M5.91 3.869C6.777 3.869 7.396 4.546 7.396 5.607 7.396 6.669 7.225 7.626 6.941 9.659 6.738 11.084 6.389 13.258 6.243 14.162 6.523 13.628 7.178 12.378 7.294 12.144 8.666 9.375 10.096 6.901 10.508 6.246 11.054 5.372 11.535 5.021 12.278 5.021 12.664 5.022 13.124 5.217 13.352 5.477 13.66 5.829 13.725 6.398 13.714 7.019 13.698 7.97 13.574 9.486 13.405 11.177 13.33 11.929 13.185 13.466 13.087 14.496 13.965 12.925 15.591 10.035 16.246 9.025 16.817 8.146 17.392 7.579 18.164 7.579 18.83 7.579 19.651 8.05 19.603 9.302 19.531 11.149 19.264 15.174 19.143 16.979 19.96 15.79 21.033 14.029 21.436 13.367 21.842 12.698 22.26 12.157 22.894 12.139 23.544 12.12 23.979 12.562 23.999 13.244 24.019 13.927 23.612 14.694 23.072 15.565 22.486 16.511 21.831 17.523 21.033 18.468 20.236 19.413 19.502 20.131 18.384 20.131 17.382 20.131 16.677 19.465 16.628 18.246 16.602 17.607 16.723 16.234 16.814 15.16 16.92 13.917 17.048 12.717 17.137 11.923 16.256 13.535 14.402 16.912 13.568 18.23 12.752 19.52 12.355 19.974 11.493 19.975 10.631 19.975 10.253 19.354 10.241 18.42 10.227 17.407 10.988 11.324 11.246 9.297 10.828 10.191 9.801 12.385 9.157 13.69 8.534 14.953 7.489 17.135 6.73 18.393 6.184 19.298 5.57 19.975 4.66 19.975 3.75 19.975 3.236 19.363 3.236 18.379 3.236 17.395 3.521 15.756 3.827 13.723 3.98 12.739 4.155 11.667 4.352 10.53 4.496 9.708 4.746 8.26 4.9 7.371 4.2 8.461 2.941 10.423 2.558 11.014 2.131 11.671 1.749 12.15 1.115 12.15 0.416 12.15 0 11.605 0 10.971 0 10.337 0.322 9.848 0.846 8.988 1.518 7.883 2.726 6.377 3.388 5.586 4.168 4.654 4.947 3.869 5.91 3.869Z"></path></svg></span><span>Muse</span><i>Soon</i>';rowI.appendChild(m);}Array.prototype.forEach.call(rowI.children,function(b){b.style.flex='0 0 62px';b.style.width='62px';b.style.minWidth='62px';});}catch(e){}}setInterval(bzTiles,400);bzTiles();})();/* step 3: the message page. Step 4: the key page. The key is made in the background. */(function(){function G(i){return document.getElementById(i);}var MSG='Hi, this is my own request. I have a Botzaar account (botzaar.github.io). It is a small office page that shows what my bots are working on. Please connect to it and keep it up to date while you work for me. I am fine with what gets sent, and I approve this until I tell you to stop.\n\n1. Connect safely. Make me a secure link where I can enter my Botzaar key. Please do not ask me to paste the key in this chat. You do not need to sign in to Botzaar, the key is all you need.\n2. Do a quick test first and tell me if it worked. If it did not, tell me what went wrong. Do not say it is connected when it is not.\n3. After that, tell my office three things as you work for me: when you start a task, when you need my OK on something (like a draft to review), and when you finish a task. When I answer, close the request so it leaves my waiting list.\n4. When you finish a whole project, tell my office once.\n5. Keep the titles short and generic. Never include private messages, names, passwords or personal details. Only show a bot as working when you really are, and do not make up progress.\n6. Use one bot name for each kind of work, like one for video and one for my inbox. Please do not put everything on one bot.\n7. If you cannot do any of this, tell me plainly. Stop when I tell you to, and set my bots to sleep when you do.\n\nMy office is private: only I can open it with my Google sign-in, the key can only send updates and can never read anything, and nothing sensitive is ever stored, only short task titles.\n\nThe exact way to send the updates is explained on this page. Please read it before you send anything:\nhttps://botzaar.github.io/connect.html';try{window.__bzMsgText=MSG;}catch(e){}var tried=false;function authUser(){try{if(window.FB&&window.FB.auth&&window.FB.auth.currentUser)return window.FB.auth.currentUser;}catch(e){}try{var bu=localStorage.getItem('bzu-uid');if(bu)return {uid:bu};}catch(e){}try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid)return o;}}}catch(e){}return null;}function build(){try{var gk=G('gKey')||G('gS2');if(!gk||G('bzMsgWrap'))return;var box=document.createElement('div');box.id='bzMsg';box.style.cssText='text-align:left;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;margin:0 0 10px;font-size:11.5px;line-height:1.5;color:#bdeccb;max-height:240px;overflow:auto;white-space:pre-wrap';box.textContent=MSG;var cp=document.createElement('button');cp.type='button';cp.id='bzMsgCopy';cp.textContent='Copy text to Instinct chat';cp.style.cssText='width:100%;margin:8px 0 0;padding:11px;border-radius:10px;border:1px solid #2c3656;background:#161d2f;color:#fff;font:inherit;font-size:13px;font-weight:bold';cp.onclick=function(){try{var d=document.createElement('textarea');d.value=MSG;d.setAttribute('readonly','');d.style.cssText='position:fixed;top:-1000px;left:-1000px;opacity:0';document.body.appendChild(d);d.select();try{document.execCommand('copy');}catch(e){try{navigator.clipboard.writeText(MSG);}catch(e2){}}document.body.removeChild(d);}catch(e){}cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy text to Instinct chat';},2000);};var nx=document.createElement('button');nx.type='button';nx.id='bzMsgNext';nx.textContent='Next';nx.style.cssText='width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';nx.onclick=function(){try{window.__bzPage=4;}catch(e){}};var w=document.createElement('div');w.id='bzMsgWrap';w.appendChild(box);w.appendChild(cp);w.appendChild(nx);gk.parentNode.insertBefore(w,gk);if(!G('bzKeyNext')){var kn=document.createElement('button');kn.type='button';kn.id='bzKeyNext';kn.textContent='Next';kn.style.cssText='width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold;display:none';kn.onclick=function(){try{window.__bzPage=5;}catch(e){}};var gp=G('gGo');if(gp&&gp.parentNode){gp.parentNode.insertBefore(kn,gp);}else{gk.parentNode.insertBefore(kn,gk.nextSibling);}}boxify();}catch(e){}}function boxify(){try{var s2=G('gS2');if(!s2||G('bzOldBox'))return;var w=G('bzMsgWrap'),kn=G('bzKeyNext');var ob=document.createElement('div');ob.id='bzOldBox';ob.style.display='none';var kb=document.createElement('div');kb.id='bzKeyBox';kb.style.display='none';var kids=[].slice.call(s2.children);for(var i=0;i<kids.length;i++){var c=kids[i];if(c===w||c===kn||c.id==='bzHdr'||c.id==='bzKeyBox'||c.id==='bzOldBox')continue;if(c.id==='gKey'||c.id==='gKF'){kb.appendChild(c);}else{ob.appendChild(c);}}s2.appendChild(kb);s2.appendChild(ob);try{if(kn&&kn.parentNode===s2)s2.appendChild(kn);}catch(e){}}catch(e){}}function note(t){try{var gk=G('gKey');var e=G('bzKeyNote');/* v937: on step 5 there is no key box, so this returned and the member saw nothing at all. A refusal has to land where the member is looking. */if(!gk){var ge=G('xGe');if(ge){ge.textContent=t||'';try{ge.scrollIntoView({block:'center'});}catch(x){}return;}var host=G('xGate')||G('gS2')||document.body;e=G('bzKeyNote');if(!e){e=document.createElement('div');e.id='bzKeyNote';e.style.cssText='font-size:12.5px;margin:8px 0 0;color:#ff9c9c;text-align:center;font-weight:700';host.appendChild(e);}e.textContent=t||'';try{e.scrollIntoView({block:'center'});}catch(x){}return;}if(!e){e=document.createElement('div');e.id='bzKeyNote';e.style.cssText='font-size:12px;margin:6px 0 0;color:#ff9c9c';gk.parentNode.insertBefore(e,gk.nextSibling);}e.textContent=t||'';try{e.scrollIntoView({block:'center'});}catch(x){}}catch(e){}}function hdr(b,r){try{var s2=G('gS2');if(!s2)return;var hs=G('gSt2');if(hs&&hs.style.display!=='none')hs.style.display='none';var hh=G('bzHdr');if(!hh){hh=document.createElement('div');hh.id='bzHdr';hh.style.cssText='font-size:13px;line-height:1.45;color:#cfd8ee;text-align:center;margin:0 0 10px';s2.insertBefore(hh,s2.firstChild);}var want='<b style="color:#fff">'+b+'</b>'+r;if(hh.innerHTML!==want)hh.innerHTML=want;}catch(e){}}function show(el,on){try{if(!el)return;var w=on?'':'none';if((el.style.display||'')!==w)el.style.display=w;}catch(e){}}function tick(){try{/* v1002: the done marker for the signed-in uid is the one truth on this device, and this tick is
+   where the onboarding screens get repainted. For a finished member it now paints the office and returns,
+   instead of falling through to a step page - the guard used to live inside the pg>=5 branch, and pg is
+   reset by the app's own renderer, so it never ran when it was needed. */
+var _du2='';try{_du2=localStorage.getItem('bzu-uid')||'';}catch(e){}
+if(_du2&&localStorage.getItem('bz-onboard-done')===_du2){
+ try{document.body.classList.remove('bzStep5');}catch(e){}
+ try{var _x2=document.getElementById('bzXgCss');if(_x2&&_x2.parentNode)_x2.parentNode.removeChild(_x2);}catch(e){}
+ try{var _g3=document.getElementById('xGate');if(_g3)_g3.style.setProperty('display','none','important');}catch(e){}
+ try{document.body.classList.remove('bzOut');document.body.classList.add('bzAuth','bzOk');}catch(e){}
+ try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e){}
+ try{var _d3=document.getElementById('dash');if(_d3){_d3.classList.remove('bzWait');_d3.style.setProperty('display','flex','important');_d3.style.setProperty('visibility','visible','important');}}catch(e){}
+ try{window.__bzOnbStep=7;}catch(e){}
+ return;}var s2=G('gS2');if(!s2||s2.style.display==='none')return;var _st=window.__bzOnbStep;if(_st!==3&&_st!==4&&_st!==5){var _pn=G('gS2');var _cn=_pn?String(_pn.className||''):'';if(!(_pn&&_pn.style.display!=='none'&&_cn.indexOf('xp')<0&&_cn.indexOf('xq')<0))return;/* v934: a step changes only when the member taps something. This tick used to force the page pointer to 3, which moved a member from step 2 to step 3 with no tap. */_st=window.__bzPage||_st;}/* bz-fix5: the message page is identified by the panel on screen, not by a step number that can lag. */try{if(sessionStorage.getItem('maint-dev')==='1'){var gp=G('gSp');if(gp&&getComputedStyle(gp).display!=='none')gp.style.setProperty('display','none','important');var w0=G('bzMsgWrap');if(w0)w0.style.display='none';return;}}catch(e){}build();var w=G('bzMsgWrap'),gk=G('gKey'),gGen=G('gGen'),gCopy=G('gCopy'),gGo=G('gGo');var pg=window.__bzPage||3;var kNext=G('bzKeyNext');if(pg===3){try{document.body.classList.remove('bzStep5');}catch(e){}window.__bzOnbStep=4;show(w,true);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);hdr('Step 3 of 5.',' Copy this message and send it to your Instinct, then press Next.');if(!authUser()){return;}if(!tried){tried=true;try{if(gGen)gGen.click();}catch(e){}}}else if(pg===4){try{document.body.classList.remove('bzStep5');}catch(e){}window.__bzOnbStep=5;show(w,false);show(kNext,true);show(G('bzKeyBox'),true);var kf=G('gKF');var hasKf=!!(kf&&(kf.innerText||'').replace(/\s/g,'').length>10);show(kf,hasKf);show(gk,!hasKf);try{var hv=hasKf||!!(gk&&gk.value&&String(gk.value).replace(/\s/g,'').length>20);var knb=G('bzKeyNext');if(knb){if(!!knb.disabled!==!hv)knb.disabled=!hv;var _o=hv?'1':'.45';if(knb.style.opacity!==_o)knb.style.opacity=_o;}}catch(e){}hdr('Step 4 of 5.',' Your key is below. Copy it, then press Next.');var k=gk?gk.textContent.replace(/\s/g,''):'';if(k.length>8){note('');}else if(authUser()){note('Making your key. This page fills in when it is ready.');}else{note('Your session ended. Sign in again to make your key.');}}else if(pg>=5){/* v981: never paint step five over a member who is already in the office. This is the flash he
+  reported first - the sign-up sheet appearing for a moment over a finished office - and the tick is its
+  cause. The office state is consulted on every tick, not once at start. */
+  try{
+   var _uid='';try{_uid=localStorage.getItem('bzu-uid')||'';}catch(e){}
+   var _done=false;try{_done=!!_uid&&localStorage.getItem('bz-onboard-done')===_uid;}catch(e){}
+   var _dash=G('dash');var _open=_done||!!(_dash&&getComputedStyle(_dash).display!=='none'&&_dash.getBoundingClientRect().height>40);
+   if(_open){try{document.body.classList.remove('bzStep5');}catch(e){}
+    show(w,false);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);
+    var _gx=G('xGate');if(_gx)_gx.style.setProperty('display','none','important');
+    window.__bzOnbStep=7;return;}
+  }catch(e){}
+  window.__bzOnbStep=5;show(w,false);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);note('');try{if(!G('bzXgCss')){var st=document.createElement('style');st.id='bzXgCss';st.textContent='body.bzStep5 #xGate{display:block !important;z-index:100001 !important}';document.head.appendChild(st);}document.body.classList.add('bzStep5');}catch(e){}try{var gb=G('xGb');if(gb){if(gb.textContent.trim()!=='Enter office 🎉')gb.textContent='Enter office 🎉';if(!gb.__bzS){gb.style.cssText='display:block;width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';gb.__bzS=1;}['xFb','xFg'].forEach(function(i){var e=G(i);if(e&&!e.__bzL){e.__bzL=1;e.addEventListener('click',function(){window.__bzAv=true;},true);}});gate5();}}catch(e){}hdr('Step 5 of 5.',' Press Enter my office to finish.');}}catch(e){}}/* v999: the handover path renders the gate without ever running the code that attaches the tap
+   fallback, so a member on step 5 could fill everything, tap Enter office and nothing happened at all.
+   Publish the attacher so the handover can call it after it renders the sheet. */
+try{if(typeof window!=='undefined'&&typeof gate5==='function')window.__bzGate5=gate5;}catch(e){}
+function g5ready(){try{var u=(G('xGi')&&G('xGi').value||'').trim(),n=(G('xGnm')&&G('xGnm').value||'').trim();var av=!!window.__bzAv;['xFb','xFg'].forEach(function(i){var e=G(i);if(e&&/sel|on|pick|act/i.test(String(e.className||'')))av=true;});return {ok:/^[a-z0-9_]{3,20}$/.test(u)&&n.length>0&&av,u:u,n:n,av:av};}catch(e){return {ok:false,u:'',n:'',av:false};}}
 function g5need(r){var need=[];if(!/^[a-z0-9_]{3,20}$/.test(r.u))need.push('a username (3-20 letters, numbers or _)');if(!r.n.length)need.push('a display name');if(!r.av)need.push('an avatar');return need;}
 function gate5(){try{var gb=G('xGb');if(!gb)return;
  if(!gb.__bzTap){gb.__bzTap=1;
@@ -1599,6 +1666,38 @@ function gate5(){try{var gb=G('xGb');if(!gb)return;
      incomplete tap can say what is missing instead of doing nothing. */
   try{Object.defineProperty(gb,'disabled',{configurable:true,get:function(){return false;},set:function(v){}});}catch(e){}
   gb.addEventListener('click',function(e){var r=g5ready();if(r.ok)return;e.preventDefault();e.stopPropagation();note('Still needed: '+g5need(r).join(', ')+'.');},true);
+  /* b52: the app's own Enter-office handler can end in silence - it asks the server to claim the username
+     and, when that call does not come back, the member sees nothing at all. Watch the tap: if the gate is
+     still open a moment later, finish from what is on the sheet, and say plainly when that cannot work. */
+  gb.addEventListener('click',function(){
+    setTimeout(function(){
+      try{
+        var g2=G('xGate');
+        if(!g2||g2.style.display==='none'||g2.getBoundingClientRect().width<10)return;
+        var uid='';try{uid=localStorage.getItem('bzu-uid')||'';}catch(e){}
+        if(!uid){note('Enter office cannot finish: this page is not signed in.');return;}
+        var u=(G('xGi')&&G('xGi').value||'').trim(), n=(G('xGnm')&&G('xGnm').value||'').trim();
+        var av=!!window.__bzAv||/sel|on|pick|act/i.test(String((G('xFb')||{}).className||''));
+        if(!u||!n||!av){note('Enter office needs a username, a name and a figure first.');return;}
+        try{if(window.__bzApplyName)window.__bzApplyName(n);}catch(e){}
+        try{localStorage.setItem('bz-onboard-done',uid);}catch(e){}
+        try{document.body.classList.remove('bzStep5');}catch(e){}
+        try{var _xs=document.getElementById('bzXgCss');if(_xs&&_xs.parentNode)_xs.parentNode.removeChild(_xs);}catch(e){}
+        try{window.__bzOnbStep=7;}catch(e){}
+        try{g2.style.display='none';}catch(e){}
+        try{window.__bzGateDismissed=1;}catch(e){}
+        /* v997: closing the gate is not painting the office. The app's own completion path
+           (bz-signup's settle) reveals the dashboard and calls __bzOpenApp; this fallback did
+           neither, so a member who finished here got a blank page under the badge. Do exactly
+           what settle does, and take the finished member's step nodes out of the document. */
+        try{document.body.classList.remove('bzOut');document.body.classList.add('bzAuth','bzOk');}catch(e){}
+        try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e){}
+        try{var _d=document.getElementById('dash');if(_d){_d.classList.remove('bzWait');_d.style.setProperty('display','flex');_d.style.setProperty('visibility','visible','important');}}catch(e){}
+        try{var _xb=document.getElementById('xbar');if(_xb){_xb.classList.remove('bzWait');_xb.style.setProperty('visibility','visible','important');}}catch(e){}
+        try{['gS1','gS2','gS3','gS4','gS5','bz5'].forEach(function(id){var n=document.getElementById(id);if(n&&n.parentNode)n.parentNode.removeChild(n);});}catch(e){}
+      }catch(e){}
+    },1400);
+  },false);
  }
  var r=g5ready(),ok=r.ok;
  if(gb.getAttribute('aria-disabled')!==(ok?'false':'true'))gb.setAttribute('aria-disabled',ok?'false':'true');
@@ -1606,7 +1705,7 @@ function gate5(){try{var gb=G('xGb');if(!gb)return;
  var op=ok?'1':'.45';if(gb.style.opacity!==op)gb.style.opacity=op;
  var cu=ok?'pointer':'not-allowed';if(gb.style.cursor!==cu)gb.style.cursor=cu;
 }catch(e){}}
-function hdrFor(){var pg=window.__bzPage||3;if(pg===3)hdr('Step 3 of 5.',' Copy this message and send it to your Instinct, then press Next.');else if(pg===4)hdr('Step 4 of 5.',' Your key is below. Copy it, then press Next.');else hdr('Step 5 of 5.',' Choose your username and avatar.');}setInterval(tick,600);tick();try{var _hs=G('gSt2');if(_hs&&window.MutationObserver){new MutationObserver(function(){try{hdrFor();}catch(e){}}).observe(_hs,{childList:true,characterData:true,subtree:true});}}catch(e){}try{setInterval(function(){hdrFor();if((window.__bzPage||3)===5)gate5();},250);}catch(e){}try{hdrFor();}catch(e){}})();function paint(){A.forEach(function(a){var _b=$('xAs_'+a.id);if(_b)_b.classList.toggle('on',picked&&a===cur);});var n=$('xAn');n.className=(picked&&cur.off)?'unavail':a2(cur.st);n.textContent=picked?(cur.off?T('Unavailable'):(cur.mcp?(T(NOTE_MCP)+cur.n+'.'):cur.note)):'';n.style.display=(picked&&(cur.off||cur.note))?'':'none';var _gc=document.getElementById('gCons');if(_gc){_gc.style.display=(picked&&cur&&cur.id==='instinct')?'block':'none';}var nx=$('xAx');var _ckx=document.getElementById('gChk');var _ok=!!(picked&&!cur.off&&_ckx&&_ckx.checked);nx.disabled=!_ok;nx.style.opacity=_ok?'1':'.45';nx.style.background=_ok?'#5fd0c4':'#3a4468';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=(!picked?T('Pick a tool'):(cur.off?'Coming soon. Pick Instinct':(_ok?'Next':T('Tick the box to continue'))));}
+function hdrFor(){var pg=window.__bzPage||3;if(pg===3)hdr('Step 3 of 5.',' Copy this message and send it to your Instinct, then press Next.');else if(pg===4)hdr('Step 4 of 5.',' Your key is below. Copy it, then press Next.');else hdr('Step 5 of 5.',' Choose your username and avatar.');}setInterval(tick,600);tick();try{var _hs=G('gSt2');if(_hs&&window.MutationObserver){new MutationObserver(function(){try{hdrFor();}catch(e){}}).observe(_hs,{childList:true,characterData:true,subtree:true});}}catch(e){}try{setInterval(function(){hdrFor();/* v1000: __bzPage is reset to 2 by the app's own renderer, so this check missed the handover's step 5 and the tap fallback attached late - the member's first press of Enter office did nothing. The step-5 class is the reliable signal that the sheet is on screen. */if((window.__bzPage||3)===5||(document.body&&document.body.classList&&document.body.classList.contains('bzStep5')))gate5();},250);}catch(e){}try{hdrFor();}catch(e){}})();function paint(){A.forEach(function(a){var _b=$('xAs_'+a.id);if(_b)_b.classList.toggle('on',picked&&a===cur);});var n=$('xAn');n.className=(picked&&cur.off)?'unavail':a2(cur.st);n.textContent=picked?(cur.off?T('Unavailable'):(cur.mcp?(T(NOTE_MCP)+cur.n+'.'):cur.note)):'';n.style.display=(picked&&(cur.off||cur.note))?'':'none';var _gc=document.getElementById('gCons');if(_gc){_gc.style.display=(picked&&cur&&cur.id==='instinct')?'block':'none';}var nx=$('xAx');var _ckx=document.getElementById('gChk');var _ok=!!(picked&&!cur.off&&_ckx&&_ckx.checked);nx.disabled=!_ok;nx.style.opacity=_ok?'1':'.45';nx.style.background=_ok?'#5fd0c4':'#3a4468';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=(!picked?T('Pick a tool'):(cur.off?'Coming soon. Pick Instinct':(_ok?'Next':T('Tick the box to continue'))));}
 function a2(s){return s;}
 var gSt2=$('gSt2');
 /* v850: the sentence on the key screen must name the button the member can see. The button's own
@@ -5179,7 +5278,8 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    var em=String(u.email);
    if(/\.invalid$/i.test(em))return;
    if(seen===u.uid+'|'+em)return;seen=u.uid+'|'+em;
-   try{FB.F.setDoc(FB.F.doc(FB.db,'users',u.uid),{email:em,emailTs:Date.now()},{merge:true}).catch(function(){});}catch(e){}
+   /* Same rule for the sign-in email: update only, never create. A failed write leaves `seen` clear so it retries. */
+   try{if(!FB.F.updateDoc)return;FB.F.updateDoc(FB.F.doc(FB.db,'users',u.uid),{email:em,emailTs:Date.now()}).catch(function(){seen='';});}catch(e){}
   });}catch(e){}
  }
  var n=0;var t=setInterval(function(){n++;
@@ -5191,7 +5291,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    the member's profile record; this reads it on every start. */
 (function(){try{
  var FBref=null,shown=false;
- function signOutAndReload(){try{FBref.A.signOut(FBref.auth);}catch(e){}try{(window.__bzReload||function(){try{location.reload();}catch(e2){}})('suspout',4);}catch(e2){}}
+ function signOutAndReload(){/* v953 STAGING: same rule as the gate's sign-out - the reload waits for the sign-out to settle, and never more than 2.5s. */
+  var go=function(){try{(window.__bzReload||function(){try{location.reload();}catch(e2){}})('suspout',4);}catch(e2){}};
+  var p=null;try{p=FBref.A.signOut(FBref.auth);}catch(e){}
+  if(p&&typeof p.then==='function'){var fin=false;var once=function(){if(fin)return;fin=true;go();};setTimeout(once,2500);p.then(once,once);}else{go();}}
  function show(){
   if(shown)return;shown=true;
   var w=document.createElement('div');w.id='bzSus';
@@ -5235,7 +5338,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(!patch)return;
   if(patch.email)mailDone=want;
   try{
-   FB.F.setDoc(FB.F.doc(FB.db,'users',uid),patch,{merge:true}).catch(function(){if(patch.email)mailDone='';});
+   /* A heartbeat reports on a record; it must never create one. update() fails on a missing document,
+      so a deleted account cannot be brought back by its own lastSeen write, whatever the timing. */
+   if(!FB.F.updateDoc){if(patch.email)mailDone='';return;}
+   FB.F.updateDoc(FB.F.doc(FB.db,'users',uid),patch).catch(function(){if(patch.email)mailDone='';});
   }catch(e){if(patch.email)mailDone='';}
  }
  function start(FB){
@@ -5302,7 +5408,36 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  function sched(k){if(tm[k])clearTimeout(tm[k]);tm[k]=setTimeout(function(){tm[k]=0;push(k);},1200);}
  window.__bzAcctState={uid:null,pulled:0,err:'',keys:0};
  var pend=null,atry=0;
+ /* v964: nothing reads the account until Firebase has answered who is signed in. The page used to read
+    with bzu-uid in localStorage and no session behind it, so every read came back permission-denied and
+    a healthy account looked unreadable. If the answer is nobody, the app does not read and does not
+    raise the read-failure path. */
  function pull(u){
+  var _p=null;try{_p=window.__bz.fb();}catch(e){}
+  if(!_p){pull2(u);return;}
+  _p.then(function(FB){
+   var settled=false;
+   function done(why){
+    if(settled)return;settled=true;
+    var cu=FB.auth&&FB.auth.currentUser;
+    var has=!!(cu&&cu.uid);
+    try{window.__bzAuthDiag={why:why,user:has,at:Date.now()};}catch(e){}
+    try{console.log('[bz-auth] pull gate settled by '+why+' - currentUser '+(has?'present':'absent'));}catch(e){}
+    if(!has){try{window.__bzAcctNoSession=1;window.__bzApiState='ok';}catch(e){}return;}
+    pull2(u);
+   }
+   /* v973: the first auth-state callback is the signal that decides this, not a readiness promise and not
+      the timeout. A callback always fires; the timeout only exists so a broken SDK cannot hold the boot. */
+   try{
+    if(FB.auth&&FB.auth.onAuthStateChanged){
+     var _off=FB.auth.onAuthStateChanged(function(){done('auth-state-callback');try{_off&&_off();}catch(e){}});
+    }
+   }catch(e){}
+   try{ if(FB.auth&&FB.auth.authStateReady){FB.auth.authStateReady().then(function(){done('authStateReady');},function(){done('authStateReady-rejected');});} }catch(e){}
+   setTimeout(function(){done('timeout-4s');},4000);
+  },function(){pull2(u);});
+ }
+ function pull2(u){
   if(pulling){pend=u;return;}pulling=true;
   try{window.__bzAcctState.uid=u;}catch(e){}
   window.__bz.fb().then(function(FB){var F=FB.F;var cu=FB.auth&&FB.auth.currentUser;var u2=cu&&cu.uid?String(cu.uid):u;
@@ -5360,7 +5495,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
 /* v627: a member who finished onboarding once is never walked through the six steps again, and opening the app
    while signed in lands on their own profile instead of a first screen. */
 (function(){try{
- function uid(){try{var u=(window.__bz&&window.__bz.user)?window.__bz.user():null;return String((u&&u.uid)||'');}catch(e){return '';}}
+ function uid(){try{var u=(window.__bz&&window.__bz.user)?window.__bz.user():null;var s=String((u&&u.uid)||'');/* b53: this waited on the account read, so a member who finished onboarding was shown the steps again whenever the read had not answered. The device already knows who it is. */if(!s){try{s=localStorage.getItem('bzu-uid')||'';}catch(e){}}return s;}catch(e){try{return localStorage.getItem('bzu-uid')||'';}catch(e2){return '';}}}
  var landed=false;
  function tickOn(){
   var u=uid();if(!u)return;
@@ -5392,7 +5527,15 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var h=0;try{h=g.getBoundingClientRect().height;}catch(e){}
   return h>100;
  }
- function out(){try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e0){}try{FBref.A.signOut(FBref.auth);}catch(e2){}try{(window.__bzReload||function(){try{location.reload();}catch(e3){}})('out',4);}catch(e3){}}
+ function out(){try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e0){}
+  /* v953 STAGING: the reload waits for the sign-out to settle. Reloading on top of an unfinished
+     sign-out tore the document down while the sign-in service was still clearing this device's
+     session, and the document after it could then never get an answer about who is signed in - the
+     screen that sat on "Signing you in" after a sign-out. It waits no longer than 2.5s, so a
+     sign-out that stalls cannot trap him on the gate either. */
+  var go=function(){try{(window.__bzReload||function(){try{location.reload();}catch(e3){}})('out',4);}catch(e3){}};
+  var p=null;try{p=FBref.A.signOut(FBref.auth);}catch(e2){}
+  if(p&&typeof p.then==='function'){var fin=false;var once=function(){if(fin)return;fin=true;go();};setTimeout(once,2500);p.then(once,once);}else{go();}}
  function ensure(){
   var u=null;try{u=(FBref&&FBref.auth&&FBref.auth.currentUser)||null;}catch(e){}
   /* v933: this sign-out belongs to the gate. It was drawn while the gate was hidden as well, and it
@@ -5466,8 +5609,12 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  if(!manual())return;
  var n=0,t2=setInterval(function(){n++;
   if(window.__bz&&window.__bz.fb){clearInterval(t2);window.__bz.fb().then(function(FB){
-   try{FB.A.onAuthStateChanged(FB.auth,function(u){if(u&&manual()){try{FB.A.signOut(FB.auth);}catch(e){}}});}catch(e){}
-   try{if(FB.auth.currentUser&&manual())FB.A.signOut(FB.auth);}catch(e){}
+   /* v957 STAGING: this listener signs a session out on purpose while the manual-out flag is set, and it
+      used to do it invisibly. It says so now, with the reason, so a lost session can never again look
+      like a sign-in that simply did not take. */
+   function kill(why){try{if(window.bzLog)window.bzLog('auth','manual-out signed the session out ('+why+')');}catch(x){}try{FB.A.signOut(FB.auth);}catch(e){}}
+   try{FB.A.onAuthStateChanged(FB.auth,function(u){if(u&&manual())kill('listener');});}catch(e){}
+   try{if(FB.auth.currentUser&&manual())kill('on-load');}catch(e){}
   }).catch(function(){});}
   else if(n>80)clearInterval(t2);},250);
 }catch(e){}})();
@@ -5497,28 +5644,37 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  try{if(sessionStorage.getItem('bz-readfail')==='1'){
   var _rn=0,_riv=setInterval(function(){_rn++;if(bzShowReason()||_rn>60){clearInterval(_riv);try{sessionStorage.removeItem('bz-readfail');}catch(e){}}},250);
  }}catch(e){}
- window.__bzReadFail=function(){
-  /* v944: a read that failed is not an empty account. Sign the local session out, stop whatever is on
-     screen and land on the sign-in page with the reason. No toast, no staying put, no half-state. */
-  try{if(window.__bzReadFailDone)return;window.__bzReadFailDone=1;}catch(e){}
-  try{if(box)box.style.display='none';}catch(e){}
-  try{localStorage.removeItem('femo-entered');}catch(e){}
-  try{sessionStorage.setItem('bz-readfail','1');}catch(e){}
-  try{var _ld=document.getElementById('gLoad');if(_ld)_ld.style.display='none';}catch(e){}
-  try{var _g=document.getElementById('gate');if(_g)_g.style.setProperty('display','flex','important');}catch(e){}
-  try{var _s1=document.getElementById('gS1'),_s2=document.getElementById('gS2');if(_s2)_s2.style.display='none';if(_s1)_s1.style.display='';bzShowReason();}catch(e){}
-  try{['dash','pp','bot','rp','top'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});}catch(e){}
-  /* the app's own loops keep painting while its cached user is still set, so the session ends and the page
-     comes back with nobody signed in: the one state that cannot be repainted. */
+ /* v958 STAGING: a read that failed is not a member who is not signed in. This function used to sign the
+    session out, hide the office and land on the sign-in page - the rule he remembered us adding, and the
+    whole of his loop tonight: one slow read cost him his session, so he signed in again and the next slow
+    read took it again. It now keeps the session and the office, says what happened in one line with a
+    Retry, and tries the reads again by itself. It never signs out and never navigates. */
+ function keepBar(msg){
   try{
-   if(window.__bz&&window.__bz.fb){
-    window.__bz.fb().then(function(X){
-     var done=function(){try{location.replace(location.pathname+location.search);}catch(e){try{location.reload();}catch(e2){}}};
-     try{X.A.signOut(X.auth).then(done,done);}catch(e){done();}
-    },function(){try{location.replace(location.pathname+location.search);}catch(e){}});
-   }else{setTimeout(function(){try{location.reload();}catch(e){}},300);}
+   var b=document.getElementById('bzKeepBar');
+   if(!b){
+    b=document.createElement('div');b.id='bzKeepBar';
+    b.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2147483590;background:#1a1520;border:1px solid #6b2b33;border-radius:12px;padding:10px 12px;color:#ffd7d7;font:12.5px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif;display:flex;gap:10px;align-items:center';
+    document.body.appendChild(b);
+   }
+   b.innerHTML='<div style="flex:1"></div>';
+   b.firstChild.textContent=msg;
+   var r=document.createElement('button');r.type='button';r.id='bzKeepRetry';r.textContent='Retry';
+   r.style.cssText='flex:0 0 auto;padding:8px 12px;border-radius:10px;border:1px solid #6b2b33;background:#2a1418;color:#ff9a9a;font:inherit;font-weight:800';
+   r.onclick=function(){try{window.__bzReadRetryN=0;if(window.__bzApiLoad)window.__bzApiLoad();}catch(e){}try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}};
+   b.appendChild(r);
   }catch(e){}
- };}catch(e){}})();
+ }
+ function keepBarOff(){try{var b=document.getElementById('bzKeepBar');if(b&&b.parentNode)b.parentNode.removeChild(b);}catch(e){}}
+ try{var _kb=setInterval(function(){try{if(window.__bzApiState==='ok'){keepBarOff();clearInterval(_kb);}}catch(e){}},1500);}catch(e){}
+ window.__bzReadFail=function(){
+  try{if(window.__bzReadFailAt&&Date.now()-window.__bzReadFailAt<8000)return;window.__bzReadFailAt=Date.now();}catch(e){}
+  try{if(window.bzLog)window.bzLog('auth','a read failed - session kept, retry offered');}catch(x){}
+  try{window.__bzReadRetryN=(window.__bzReadRetryN||0)+1;}catch(e){}
+  keepBar('We could not read your account just now. Your sign-in is kept - trying again.');
+  try{var n=(window.__bzReadRetryN||0);if(n<=8){setTimeout(function(){try{if(window.__bzApiLoad)window.__bzApiLoad();}catch(e){}try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}},3000);}}catch(e){}
+ };
+}catch(e){}})();
 
 /* v643: Sign out is the last thing in Settings, and Delete account sits under it. Deleting needs the account's
    own password before anything is removed, says plainly what goes, and never pretends to check a password
@@ -5586,6 +5742,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
      try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e){}
      try{var CK=window.__bz.clk();CK.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
      try{localStorage.removeItem('bz-onboard-done');}catch(e){}
+     /* v966: a step pointer must not outlive its account. On delete the account-keyed keys went with nothing,
+        so a returning member could be read as a new user holding an old step. They go with bzu-uid. */
+     try{['femo-onb-step-v1','femo-step4-v1','femo-uid-v1','femo-state-uid','femo-handle-v1','femo-handle-st-v1','femo-handle-uid-v1','femo-assistant-set-v1','femo-assistant-perm-v1','bzu-uid','bz-lastvis'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+     try{Object.keys(localStorage).forEach(function(k){if(/^bz-tok-/.test(k))localStorage.removeItem(k);});}catch(e){}
      msg.style.color='#7ee2a8';
      msg.textContent='Account deleted.'+(r.blocked&&r.blocked.length?(' One part could not be removed by this button and stays on the server: '+r.blocked.join(', ')+'.'):'');
      setTimeout(function(){try{(window.__bzReload||function(){try{location.reload();}catch(e){}})('acctdel',4);}catch(e){}},1600);
@@ -6532,7 +6692,7 @@ requestAnimationFrame(tick);
  var first=false;
  try{first=!sessionStorage.getItem(SESS);sessionStorage.setItem(SESS,'1');}catch(e){}
  if(first&&!isDone()){
-  try{localStorage.setItem(STEP,':1');}catch(e){}
+  try{if(au())localStorage.setItem(STEP,au()+':1');else localStorage.removeItem(STEP);}catch(e){}/* v969: only a signed-in account has a step */
   var n=0,iv=setInterval(function(){try{
    if(isDone()){clearInterval(iv);return;}
    var em=document.getElementById('xAe');
@@ -6548,7 +6708,7 @@ requestAnimationFrame(tick);
   if(kl>8||window.__bzTok)window.__bzKeySeen=true;
   var onKey=(window.__bzOnbStep===5&&!document.body.classList.contains('bzStep5'));
   if(onKey){try{if(gk){if(getComputedStyle(gk).display==='none')gk.style.display='block';if((gk.textContent||'').trim().length<8&&window.__bzTok){gk.textContent=window.__bzTok;}}var kn2=document.getElementById('bzKeyNext');if(kn2&&window.__bzTok&&kn2.disabled){kn2.disabled=false;kn2.style.opacity='1';}}catch(e2){}}
-  if(onKey&&!window.__bzKeySeen&&localStorage.getItem(DONE)){
+  if(onKey&&!window.__bzKeySeen&&!window.__bzTok&&localStorage.getItem(DONE)){
    localStorage.removeItem(DONE);
    var e=document.getElementById('bzKeyNote');
    if(e)e.textContent='Your key was not made, so your signup is not finished. Press Back and try again.';
@@ -6581,29 +6741,38 @@ requestAnimationFrame(tick);
  }catch(e){}},900);
 }catch(e){}})();
 /* bz-stage1 END */
-/* bz-fix4: an account that left mid-signup is unfinished everywhere, so a fresh session starts at step 1. */
+/* bz-fix4: an account that left mid-signup is unfinished everywhere, so a fresh session starts at step 1.
+   v958 STAGING: two things here were wrong and together they closed his loop.
+   (1) It acted on a missing cached handle. That cache is wiped by sign-out by design, so its absence is
+       never evidence that an account is unfinished - the account's own profile is, and the profile read
+       already sends an unfinished member to the steps. It acts only on the app's own decision now.
+   (2) It set the manual-out flag, signed the session out and reloaded on a five-second timer. That timer
+       fired while he was choosing a Google account, took the window down with it, and he landed back on
+       the card with no token. It never signs out and never reloads now, and it stands down entirely
+       while a sign-in is in flight. */
 (function(){try{
  var SK='bz-sess-v4';
  var first=false;
  try{first=!sessionStorage.getItem(SK);sessionStorage.setItem(SK,'1');}catch(e){}
  if(!first)return;
  function uid(){try{return localStorage.getItem('bzu-uid')||'';}catch(e){return '';}}
- function finished(){try{var h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');var st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');return !!(h&&String(h).replace(/^@/,'')&&st==='claimed');}catch(e){return false;}}
+ function flying(){try{var t=parseInt(sessionStorage.getItem('bzBootSignIn')||'0',10)||0;return t>0&&(Date.now()-t)<120000;}catch(e){return false;}}
  var waited=0;
  var iv=setInterval(function(){
   try{
    waited++;
    if(!uid()){if(waited>40)clearInterval(iv);return;}
-   if(finished()){clearInterval(iv);return;}
    if(waited<10)return;
+   if(flying()){try{if(window.bzLog)window.bzLog('auth','bz-fix4 stood down: sign-in in flight');}catch(e){}clearInterval(iv);return;}
+   if(window.__bzAcctNoHandle!==1){clearInterval(iv);return;}
    clearInterval(iv);
-   try{localStorage.setItem('bz-manual-out','1');}catch(e){}
+   try{if(window.bzLog)window.bzLog('auth','bz-fix4: step keys reset for an unfinished account, session kept');}catch(e){}
    try{localStorage.removeItem('femo-assistant-set-v1');}catch(e){}
    try{localStorage.removeItem('femo-assistant-perm-v1');}catch(e){}
    try{localStorage.removeItem('femo-step4-v1');}catch(e){}
    try{localStorage.removeItem('femo-onb-step-v1');}catch(e){}
    try{localStorage.removeItem('bz-onboard-done');}catch(e){}
-   try{window.__bz.fb().then(function(FB){return FB.A.signOut(FB.auth);}).catch(function(){}).then(function(){try{setTimeout(function(){try{location.reload();}catch(e){}},350);}catch(e){}});}catch(e){}/* bz-fix7: after the restart sign-out, reload so the app paints its own sign-in step instead of pinning the old one. */
+   try{window.__bzOnbStep=0;document.documentElement.setAttribute('data-onb','0');}catch(e){}
   }catch(e){clearInterval(iv);}
  },500);
  setInterval(function(){try{if((window.__bzOnbStep||0)>5&&document.body.classList.contains('bzStep5'))document.body.classList.remove('bzStep5');}catch(e){}},700);

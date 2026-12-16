@@ -29,7 +29,12 @@ async function token() {
   const a = await authReady();
   const u = a && a.currentUser;
   if (!u) return '';
-  try { return await u.getIdToken(); } catch (e) { return ''; }
+  try {
+    return await Promise.race([
+      u.getIdToken(),
+      new Promise(function (res) { setTimeout(function () { res(''); }, 6000); })
+    ]);
+  } catch (e) { return ''; }
 }
 
 function errOf(res) {
@@ -38,16 +43,25 @@ function errOf(res) {
   return e;
 }
 
+/* v951: a request that never answers is not an error and never will be, so it is given a deadline.
+   Without one, a stalled connection (what iOS does to a request it suspends) hung here for ever and
+   the live feed simply never arrived. */
+const CALL_TIMEOUT_MS = 8000;
 async function call(ops) {
   const t = await token();
   const headers = { 'content-type': 'application/json' };
   if (t) headers.authorization = 'Bearer ' + t;
   let r;
+  let ctl = null, to = 0;
+  try { ctl = new AbortController(); } catch (e) { ctl = null; }
+  if (ctl) to = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, CALL_TIMEOUT_MS);
   try {
-    r = await fetch(API + '/v1/batch', { method: 'POST', headers, body: JSON.stringify({ ops }) });
+    r = await fetch(API + '/v1/batch', { method: 'POST', headers, body: JSON.stringify({ ops }), signal: ctl ? ctl.signal : undefined });
   } catch (e) {
-    const err = new Error('offline'); err.code = 'unavailable'; throw err;
-  }
+    const err = new Error(ctl && ctl.signal && ctl.signal.aborted ? 'stalled' : 'offline');
+    err.code = ctl && ctl.signal && ctl.signal.aborted ? 'deadline-exceeded' : 'unavailable';
+    throw err;
+  } finally { if (to) clearTimeout(to); }
   if (r.status === 401) { const err = new Error('sign in again'); err.code = 'unauthenticated'; throw err; }
   if (!r.ok) { const err = new Error('http ' + r.status); err.code = 'unavailable'; throw err; }
   const j = await r.json();
@@ -130,8 +144,21 @@ function qsnap(docs, path) {
 }
 
 export async function getDoc(ref) {
-  const r = await one({ op: 'get', path: ref.__path });
-  return snap(ref.__path.split('/').pop(), r.exists ? r.data : null, ref.__path);
+  /* v955 STAGING: a document that does not exist is a miss, never a refusal. The API answers
+     permission-denied for a document it does not hold, and a new member's whole account is a
+     document that does not exist yet, so every new member's first read came back as an error.
+     A miss here lets the Firestore fallback answer, and Firestore is still where a real refusal
+     is decided - it is the next call, and its answer is what the app sees. */
+  try {
+    const r = await one({ op: 'get', path: ref.__path });
+    return snap(ref.__path.split('/').pop(), r.exists ? r.data : null, ref.__path);
+  } catch (e) {
+    if (e && e.code === 'permission-denied') {
+      try { (window.__bzD1Miss = window.__bzD1Miss || []).push(ref.__path); } catch (x) {}
+      return snap(ref.__path.split('/').pop(), null, ref.__path);
+    }
+    throw e;
+  }
 }
 export const getDocFromServer = getDoc;
 

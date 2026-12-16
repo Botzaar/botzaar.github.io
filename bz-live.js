@@ -116,23 +116,62 @@ export function getDocs(q) {
   }, () => F.getDocs(altOf(q)).catch((e) => { note('fallback-failed ' + pathOf(q), e); throw e; }));
 }
 
+/* v951: the Firestore fallback is a last resort with a hard cap, never a loop. Firestore's free quota
+   is what took the site down in December, so a stall may fall back a small fixed number of times per
+   session with a long floor between attempts, and after that the office stays usable with the counters
+   late. Every fallback is counted and written to the log, because a fallback means D1 stalled. */
+const FB_MAX = 2, FB_FLOOR_MS = 120000;
+function fbAllowed() {
+  const n = window.__bzFbFallbacks || 0, last = window.__bzFbLast || 0;
+  if (n >= FB_MAX) return false;
+  if (last && Date.now() - last < FB_FLOOR_MS) return false;
+  return true;
+}
+function fbTake(why, path) {
+  if (!fbAllowed()) {
+    note('fallback-capped ' + path, { code: why || 'stall' });
+    try { if (window.bzLog) window.bzLog('live', 'fallback capped at ' + (window.__bzFbFallbacks || 0) + ' for this session, staying on D1'); } catch (x) {}
+    return false;
+  }
+  window.__bzFbFallbacks = (window.__bzFbFallbacks || 0) + 1;
+  window.__bzFbLast = Date.now();
+  try { if (window.bzLog) window.bzLog('live', 'd1 stalled (' + (why || 'error') + '), firestore fallback ' + window.__bzFbFallbacks + '/' + FB_MAX); } catch (x) {}
+  return true;
+}
 export function onSnapshot(ref, cb, err) {
+  const path = pathOf(ref);
   try {
     return D.onSnapshot(innerOf(ref), cb, (e) => {
-      note('listen ' + pathOf(ref), e);
+      note('listen ' + path, e);
+      if (!fbTake((e && e.code) || 'error', path)) { try { if (err) err(e); } catch (x) {} return function () {}; }
       try { return F.onSnapshot(altOf(ref), cb, err); } catch (x) { if (err) err(x); }
     });
   } catch (e) {
-    note('listen ' + pathOf(ref), e);
+    note('listen ' + path, e);
+    if (!fbTake((e && e.code) || 'error', path)) { try { if (err) err(e); } catch (x) {} return function () {}; }
     return F.onSnapshot(altOf(ref), cb, err);
   }
 }
 
+/* v955 STAGING: a refused mirror is never silent. The write already landed in Firestore, so the
+   member sees nothing - which is exactly why a mirror that fails on every write could go unnoticed
+   while the D1 copy fell further behind. Every refusal is counted, and the first one of a session
+   is written to the log with its path and code. */
+function mirrorFail(name, e) {
+  note(name, e);
+  try {
+    window.__bzMirrorFail = (window.__bzMirrorFail || 0) + 1;
+    window.__bzMirrorFailLast = { at: Date.now(), name: name, code: (e && e.code) || String(e) };
+    if (window.__bzMirrorFail === 1 && window.bzLog) {
+      window.bzLog('mirror', 'D1 mirror refused: ' + name + ' (' + ((e && e.code) || e) + ') - the write is in Firestore only');
+    }
+  } catch (x) {}
+}
 function mirror(name, fn) {
   try {
     const p = fn();
-    if (p && p.catch) p.catch((e) => note(name, e));
-  } catch (e) { note(name, e); }
+    if (p && p.catch) p.catch((e) => mirrorFail(name, e));
+  } catch (e) { mirrorFail(name, e); }
 }
 
 export async function setDoc(ref, data, opts) {

@@ -17,6 +17,28 @@
   var decided = false;
   var LOG = [];
   function note(m) { try { LOG.push((Date.now() - t0) + 'ms ' + m); } catch (e) {} }
+  /* v954 STAGING: a sign-in that has been started owns the screen. The tap raises the loading screen
+     and marks the attempt in flight; the app's own boot poll refuses to act on any "signed out"
+     decision while that mark is set, so a decision made before the tap can never win after it and
+     bounce the member back to the card he just left. The mark is cleared when a real answer lands,
+     or when the attempt fails and the card must come back with its reason. */
+  function flightStart() {
+    note('sign-in in flight');
+    try { if (window.__bzBootTapStart) window.__bzBootTapStart(); } catch (e) {}
+  }
+  function flightEnd(why) {
+    note('sign-in flight end: ' + (why || ''));
+    try { sessionStorage.removeItem('bzBootSignIn'); } catch (e) {}
+    try { if (window.__bzBootUnlock) window.__bzBootUnlock(why || 'sign-in ended'); } catch (e) {}
+  }
+  /* v957 STAGING: a credential that has just arrived is the strongest statement that this person wants to
+     be signed in, so a successful sign-in clears the manual sign-out flag whatever button was used to get
+     here. That flag used to be cleared only by the old gate's buttons, so a sign-in from the new card was
+     undone by the manual-out listener the moment it landed - straight back to the sign-in page. */
+  function freshSignIn() {
+    note('fresh sign-in, manual-out cleared');
+    try { if (window.__bzManualOutClear) window.__bzManualOutClear(); } catch (e) {}
+  }
   /* the live line under the wordmark: what is in flight right now, and any failure in plain
      English so a screenshot of his phone tells us the cause instead of another guess. */
   function status(txt) {
@@ -391,6 +413,24 @@
     try { return String(JSON.parse(raw) || ''); } catch (e) { return String(raw).replace(/^"|"$/g, ''); }
   }
 
+  /* STAGING-ONLY DIAGNOSTIC: ?slow=<ms> makes the profile read wait that long before it reads, so the
+     loading screen's transition can be photographed frame by frame on a phone-like timeline. It reads
+     the parameter once, applies it once, and does nothing at all when the parameter is absent. It is
+     also refused anywhere but the staging path, so it cannot fire on production. */
+  var slowUsed = false;
+  function slowMs() {
+    if (slowUsed) return 0;
+    try {
+      if (!/[?&]slow=\d+/.test(location.search)) return 0;
+      if (!/\/stage-gsi\//.test(location.pathname)) return 0;
+      var m = /[?&]slow=(\d+)/.exec(location.search);
+      var v = m ? parseInt(m[1], 10) : 0;
+      if (!(v > 0 && v <= 30000)) return 0;
+      slowUsed = true;
+      return v;
+    } catch (e) { return 0; }
+  }
+
   /* ---------- the one decision ---------- */
   function decide(user) {
     if (decided) { note('decide skipped, already decided'); return; }
@@ -400,7 +440,7 @@
        how a cold load could sit on "Opening your office" for ever */
     if (uid && uid === decidingFor) { note('decide skipped, same uid already in flight'); return; }
     decidingFor = uid;
-    if (!uid) { decided = true; if (manual) { manual = false; showSignIn(REASON); } else { showSignIn(''); } return; }
+    if (!uid) { decided = true; flightEnd('no session'); if (manual) { manual = false; showSignIn(REASON); } else { showSignIn(''); } return; }
     status('Sign-in store: ' + (window.__bzPersist || 'not set yet') + ' · checking your sign-in…');
     try { if (window.bzLog) window.bzLog('boot', 'persist=' + (window.__bzPersist || '?') + ' hash=' + (location.hash ? 'y' : 'n') + ' q=' + (location.search ? 'y' : 'n')); } catch (e) {}
     showLoad('Opening your office…');
@@ -421,7 +461,10 @@
       quietRetry(uid, 0);
     }, DEADLINE);
 
-    readProfile(uid).then(function (state) {
+    var _slow = slowMs();
+    if (_slow) note('slow=' + _slow + ' before the profile read');
+    var firstRead = _slow ? new Promise(function (res) { setTimeout(res, _slow); }).then(function () { return readProfile(uid); }) : readProfile(uid);
+    firstRead.then(function (state) {
       note('state ' + JSON.stringify(state));
       if (settled) return;
       settled = true;
@@ -660,6 +703,7 @@
     var email = (el('bzS2e').value || '').trim();
     var pass = el('bzS2p').value || '';
     if (!email || !pass) { err('Enter your email and password.'); return; }
+    flightStart();
     busy = true; err('');
     el('bzS2go').textContent = 'Signing in…';
     fb().then(function (X) {
@@ -685,18 +729,21 @@
       });
     }).then(function (cred) {
       busy = false;
+      freshSignIn();
       decided = false;
       decide((cred && cred.user) || { uid: '' }, true);
     }).catch(function (e) {
       busy = false;
       var b = el('bzS2go'); if (b) b.textContent = 'Sign in';
       err(friendly(e));
+      flightEnd('sign-in failed');
     });
   }
 
   function googleSignIn() {
     if (busy) return;
     manual = true;
+    flightStart();
     busy = true; err('');
     el('bzS2g').textContent = 'Opening Google…';
     fb().then(function (X) {
@@ -704,12 +751,13 @@
       var go = X.A.signInWithPopup ? X.A.signInWithPopup(X.auth, provider) : X.A.signInWithRedirect(X.auth, provider);
       return go.then(function (res) {
         busy = false;
-        if (res && res.user) { decided = false; decide(res.user, true); }
+        if (res && res.user) { freshSignIn(); decided = false; decide(res.user, true); }
       });
     }).catch(function (e) {
       busy = false;
       var g = el('bzS2g'); if (g) g.textContent = 'Sign in with Google';
       err(friendly(e));
+      flightEnd('sign-in failed');
     });
   }
 
