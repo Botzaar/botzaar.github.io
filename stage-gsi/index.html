@@ -2760,7 +2760,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=185')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=186')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
@@ -3500,7 +3500,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=185"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=186"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3906,8 +3906,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=185"></script>
-<script src="bz-gsi.js?v=185"></script><script src="bz-five.js?v=185"></script>
+<script src="bz-signup.js?v=186"></script>
+<script src="bz-gsi.js?v=186"></script><script src="bz-five.js?v=186"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4804,6 +4804,66 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  }catch(e){D.fb='throw';D.fbErr=String(e&&e.message||e).slice(0,60);}
  setInterval(function(){try{var cu=window.__bz&&window.__bz.user&&window.__bz.user();
    D.appUid=cu&&cu.uid?String(cu.uid).slice(0,8):'none';}catch(e){}},500);
+})();catch(e){}})();</script>
+<script>/* v186: the page side of D1 auth, built against the worker contract agreed with main:
+   POST /auth/signup {email,password} -> {token}, POST /auth/signin {email,password} -> {token},
+   GET /auth/session (Bearer token) -> the member record or 401.
+   It draws its own email and password form at the top of page 1, stores the token on the device, and boots from
+   /auth/session with no Firebase anywhere in the path. Nothing here calls Firebase. Until the worker endpoints land
+   the buttons report the worker's answer instead of pretending to work. */
+(function(){try{
+ var API='https://botzaar-api.femotest1.workers.dev';
+ var TK='bz-session-v1';
+ function tok(){try{return localStorage.getItem(TK)||'';}catch(e){return '';}}
+ function setTok(t){try{if(t)localStorage.setItem(TK,t);else localStorage.removeItem(TK);}catch(e){}}
+ function post(path,body){
+   return fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+     .then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t);}catch(e){}return {ok:r.ok,status:r.status,body:j||t};});});
+ }
+ function session(){
+   var t=tok(); if(!t) return Promise.resolve(null);
+   return fetch(API+'/auth/session',{headers:{'Authorization':'Bearer '+t}})
+     .then(function(r){ if(r.status===401){setTok('');return null;} return r.ok?r.json():null; })
+     .catch(function(){return null;});
+ }
+ window.__bzAuthD1={token:tok,session:session,signOut:function(){setTok('');location.reload();}};
+ function msg(t,good){var e=document.getElementById('bzD1msg');if(!e)return;e.textContent=t;e.style.color=good?'#7ee2a8':'#ff9c9c';}
+ function build(){
+   if(document.getElementById('bzD1box'))return;
+   var host=document.getElementById('bzS2e')||document.getElementById('xAe');
+   if(!host)return;
+   var box=document.createElement('div');box.id='bzD1box';
+   box.style.cssText='margin:10px 0 4px;text-align:left';
+   box.innerHTML=
+     '<div style="font-size:12px;color:#8fa0c8;margin-bottom:6px">Sign in with your email and password</div>'+
+     '<input id="bzD1e" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com" style="width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid #2c3656;background:#10141f;color:#fff;font:inherit;margin-bottom:8px">'+
+     '<input id="bzD1p" type="password" autocomplete="current-password" placeholder="Your password" style="width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid #2c3656;background:#10141f;color:#fff;font:inherit;margin-bottom:8px">'+
+     '<div style="display:flex;gap:8px">'+
+     '<button id="bzD1in" type="button" style="flex:1;padding:11px;border-radius:12px;border:1px solid #5fd0c4;background:rgba(95,208,196,.12);color:#2ee6c8;font:inherit;font-weight:600">Sign in</button>'+
+     '<button id="bzD1up" type="button" style="flex:1;padding:11px;border-radius:12px;border:1px solid #2f3a5c;background:transparent;color:#c9d4f2;font:inherit">Create account</button>'+
+     '</div><div id="bzD1msg" style="font-size:11.5px;margin-top:6px;min-height:14px"></div>';
+   host.parentNode.insertBefore(box,host.parentNode.firstChild);
+   function go(path){
+     var e=(document.getElementById('bzD1e')||{}).value||'',p=(document.getElementById('bzD1p')||{}).value||'';
+     if(!e||!p){msg('Email and password, please.');return;}
+     msg('Working...',true);
+     post(path,{email:e,password:p}).then(function(r){
+       if(r.ok&&r.body&&r.body.token){setTok(r.body.token);msg('Signed in.',true);location.reload();return;}
+       msg('Could not sign in ('+r.status+(r.body&&r.body.error?(' '+r.body.error):'')+').');
+     }).catch(function(){msg('Could not reach the sign-in service.');});
+   }
+   document.getElementById('bzD1in').onclick=function(){go('/auth/signin');};
+   document.getElementById('bzD1up').onclick=function(){go('/auth/signup');};
+ }
+ setInterval(build,400);
+ /* boot: a stored token means one call to the worker, then the office; nothing else is consulted */
+ session().then(function(rec){
+   if(!rec)return;
+   window.__bzD1Member=rec;
+   try{var d=document.getElementById('dash');if(d){d.style.setProperty('display','flex','important');d.style.setProperty('visibility','visible','important');}
+     document.body.classList.remove('bz5on','bzStep5');document.body.classList.add('bzAuth','bzOk');
+     var g=document.getElementById('gate');if(g)g.style.setProperty('display','none','important');}catch(e){}
+ });
 })();catch(e){}})();</script>
 </body>
 </html>
