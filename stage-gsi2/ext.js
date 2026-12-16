@@ -1093,6 +1093,7 @@ try{(function(){
   /* v1028: the app sets #dash display with inline !important, and an inline !important beats a stylesheet
      !important, so the office has to be hidden the same way it is shown. We only ever undo our own write. */
   var d=document.getElementById('dash');if(d){if(on){if(d.style.getPropertyValue('display')!=='none'){d.style.setProperty('display','none','important');d.setAttribute('data-bzhid','1');}}else if(d.getAttribute('data-bzhid')==='1'){d.style.removeProperty('display');d.setAttribute('data-bzhid','0');}}
+  try{if(window.__bzRepDraw)window.__bzRepDraw();}catch(e){}
 }catch(e){}}
  try{if(!document.getElementById('bzPanelCss')){css=document.createElement('style');css.id='bzPanelCss';css.textContent='body.bzPanel #dash{display:none!important}';document.head.appendChild(css);}}catch(e){}
  /* the restored tab is known from sessionStorage before the office paints, so a load that restores the
