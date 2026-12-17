@@ -1049,6 +1049,7 @@
       if (xs0) {
         Array.prototype.forEach.call(xs0.children, function (c) {
           if (c.classList && c.classList.contains('xbox')) return;
+          if (c.id === 'gCons') return;
           c.style.setProperty('margin', '0 0 6px', 'important');
         });
       }
@@ -1097,6 +1098,15 @@
         var ax0 = document.getElementById('xAx');
         if (ax0 && ax0.style.getPropertyValue('margin-top') !== '12px') {
           ax0.style.setProperty('margin', '12px auto 0', 'important');
+        }
+      } catch (e) {}
+      /* v1038 STAGING: the button still stepped 8px because the consent card's own margin-bottom had two
+         writers (the app and my generic child-margin pass). The card is now written by one writer only,
+         8px, inline and !important, so the 12px button margin always lands in the same place. */
+      try {
+        var gc0 = document.getElementById('gCons');
+        if (gc0 && gc0.style.getPropertyValue('margin-bottom') !== '8px') {
+          gc0.style.setProperty('margin', '0 0 8px', 'important');
         }
       } catch (e) {}
       /* v1033 STAGING: the consent card was moving because two writers with !important fought over it - the app
