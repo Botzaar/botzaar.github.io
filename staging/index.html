@@ -63,16 +63,33 @@ html.bzBoot #bzBootScr{display:block}
   function uid(k) { try { return localStorage.getItem(k) || '-'; } catch (e) { return '?'; } }
   function jget(k) { try { var v = localStorage.getItem(k); if (!v) return ''; try { return String(JSON.parse(v) || ''); } catch (e) { return v.replace(/^"|"$/g, ''); } } catch (e) { return ''; } }
   var panel = null;
+  var open = false;
   function build() {
     if (panel || !document.body) return;
+    var bug = document.createElement('button');
+    bug.id = 'bzDbgB';
+    bug.type = 'button';
+    bug.setAttribute('aria-label', 'boot diagnostics');
+    bug.textContent = '\uD83D\uDC1E';
+    bug.setAttribute('style', 'position:fixed;right:10px;bottom:10px;width:42px;height:42px;border-radius:50%;' +
+      'border:2px solid #3ddc84;background:rgba(4,8,14,.9);color:#dfe8f6;font:20px/1 ui-monospace,monospace;' +
+      'z-index:2147483647;visibility:visible!important;pointer-events:auto;cursor:pointer;padding:0;' +
+      'box-shadow:0 4px 14px rgba(0,0,0,.5)');
+    bug.onclick = function (e) {
+      try { e.stopPropagation(); e.preventDefault(); } catch (x) {}
+      open = !open;
+      if (panel) panel.style.display = open ? 'block' : 'none';
+      bug.style.borderColor = open ? '#f5c60f' : '#3ddc84';
+    };
+    document.body.appendChild(bug);
     panel = document.createElement('div');
     panel.id = 'bzDbgP';
-    panel.setAttribute('style', 'position:fixed;left:0;top:0;right:0;z-index:2147483647;background:rgba(4,8,14,.94);' +
+    panel.setAttribute('style', 'display:none;position:fixed;left:0;top:0;right:0;z-index:2147483647;background:rgba(4,8,14,.94);' +
       'color:#dfe8f6;font:700 12px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:7px 9px 8px;' +
       'max-height:50vh;overflow:hidden;visibility:visible!important;pointer-events:none;white-space:pre-wrap;word-break:break-all;' +
       'border-bottom:2px solid #3ddc84;text-align:left;direction:ltr');
     document.body.appendChild(panel);
-    mark('panel up');
+    mark('bug button up');
   }
   function poll() {
     var t = now(), cls = (document.body && document.body.className) || '';
