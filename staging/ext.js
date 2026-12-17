@@ -5471,6 +5471,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
        when the account copy arrives. */
     try{if(typeof paintProj==='function')paintProj();else if(window.__bzPaintProj)window.__bzPaintProj();}catch(e){}try{/* v829: the pull repaired the photo but repainted nothing, so a fresh session kept an empty circle. */if(!blank(ls('femo-photo-v1'))){if(window.__bzShowPhoto)window.__bzShowPhoto();if(window.__bzPaintHead)window.__bzPaintHead();}}catch(e){}
     pulling=false;try{window.__bzAcctState.pulled++;window.__bzAcctState.keys=Object.keys(a).length;}catch(e){}
+    /* v1012 STAGING: a read that answered is the whole proof the account is readable, so it clears the
+       read-failure bar itself instead of waiting on a flag that may never settle. */
+    try{window.__bzAcctOk=1;window.__bzAcctErr='';}catch(e){}try{if(window.__bzKeepBarOff)window.__bzKeepBarOff();}catch(e){}
     if(pend){var q=pend;pend=null;setTimeout(function(){pull(q);},300);return;}
     /* v751: an empty acct map used to be re-read six times at 2.5 second gaps, which is 12 reads on every sign-in
    of a member who has never saved anything. Two retries cover a slow first write; the rest was pure cost. */
@@ -5666,8 +5669,14 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   }catch(e){}
  }
  function keepBarOff(){try{var b=document.getElementById('bzKeepBar');if(b&&b.parentNode)b.parentNode.removeChild(b);}catch(e){}}
- try{var _kb=setInterval(function(){try{if(window.__bzApiState==='ok'){keepBarOff();clearInterval(_kb);}}catch(e){}},1500);}catch(e){}
+ try{window.__bzKeepBarOff=keepBarOff;}catch(e){}
+ /* v1012 STAGING: the bar used to come down only on the read-state flag. A successful account read now
+    takes it down too, so a slow first read on a new account cannot leave it up for the rest of the session. */
+ try{var _kb=setInterval(function(){try{if(window.__bzApiState==='ok'||window.__bzAcctOk===1){keepBarOff();if(window.__bzApiState==='ok')clearInterval(_kb);}}catch(e){}},1500);}catch(e){}
  window.__bzReadFail=function(){
+  /* v1012 STAGING: once the account itself has been read, a failed side read (projects, public profile)
+     is not "we could not read your account" and must not raise that bar at all. */
+  try{if(window.__bzAcctOk===1)return;}catch(e){}
   try{if(window.__bzReadFailAt&&Date.now()-window.__bzReadFailAt<8000)return;window.__bzReadFailAt=Date.now();}catch(e){}
   try{if(window.bzLog)window.bzLog('auth','a read failed - session kept, retry offered');}catch(x){}
   try{window.__bzReadRetryN=(window.__bzReadRetryN||0)+1;}catch(e){}

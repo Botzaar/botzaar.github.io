@@ -951,7 +951,8 @@
         var b = document.getElementById('bzKeepBar');
         if (!b) return;
         var err = window.__bzApiErr;
-        var clean = (window.__bzApiState === 'ok') && (!err || (typeof err === 'string' && !err.length));
+        /* v1012 STAGING: a successful account read is clean on its own, even if the read-state flag never settled. */
+        var clean = (window.__bzApiState === 'ok' || window.__bzAcctOk === 1) && (!err || (typeof err === 'string' && !err.length));
         if (clean) b.parentNode && b.parentNode.removeChild(b);
       } catch (e) {}
     }, 1500);
