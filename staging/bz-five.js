@@ -61,7 +61,7 @@
       '#gS2 #xAs::after{content:none!important;display:none!important}',
       '#gS2{padding-bottom:8px!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
-      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:20px!important;padding:4px 5px 12px!important}',
+      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:20px!important;padding:4px 5px 10px!important}',
       '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
       /* tile names: two clean lines, never clipped by the cell */
       '#gS2 #xAsI button span:not(.xl):not([style*="border-radius"]),#gS2 #xAsM button span:not(.xl):not([style*="border-radius"]){display:block!important;width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;font-size:9.5px!important}',
@@ -784,7 +784,7 @@
       ['xAsM', 'xAs'].forEach(function (id) {
         var g = document.getElementById(id);
         if (!g) return;
-        g.style.setProperty('row-gap', '22px', 'important');
+        g.style.setProperty('row-gap', '20px', 'important');
         g.style.setProperty('column-gap', '6px', 'important');
         g.style.setProperty('grid-template-columns', (id === 'xAs' ? 'repeat(2,minmax(0,1fr))' : 'repeat(4,minmax(0,1fr))'), 'important');
         g.style.setProperty('justify-items', 'center', 'important');
@@ -892,7 +892,7 @@
         cons.style.setProperty('padding', '6px 9px', 'important');
         cons.style.setProperty('font-size', '10px', 'important');
         cons.style.setProperty('line-height', '1.22', 'important');
-        cons.style.setProperty('margin', '6px 0 6px', 'important');
+        cons.style.setProperty('margin', '4px 0 4px', 'important');
         Array.prototype.forEach.call(cons.querySelectorAll('*'), function (e) {
           e.style.setProperty('font-size', '10px', 'important');
           e.style.setProperty('line-height', '1.22', 'important');
@@ -919,7 +919,7 @@
       var hint = document.getElementById('bzPickHint');
       if (hint) { hint.style.setProperty('font-size', '9px', 'important'); hint.style.setProperty('line-height', '12px', 'important'); hint.style.setProperty('margin', '2px 0 0', 'important'); hint.style.setProperty('height', '12px', 'important'); hint.style.setProperty('text-align', 'center', 'important'); }
       var skip = document.getElementById('bzSkip');
-      if (skip) { skip.style.setProperty('font-size', '9.5px', 'important'); skip.style.setProperty('padding', '2px 0', 'important'); skip.style.setProperty('height', '26px', 'important'); skip.style.setProperty('display', 'block', 'important'); skip.style.setProperty('width', '100%', 'important'); skip.style.setProperty('text-align', 'center', 'important'); skip.style.setProperty('margin', '2px 0 0', 'important'); }
+      if (skip) { skip.style.setProperty('font-size', '9.5px', 'important'); skip.style.setProperty('padding', '2px 0', 'important'); skip.style.setProperty('height', '24px', 'important'); skip.style.setProperty('display', 'block', 'important'); skip.style.setProperty('width', '100%', 'important'); skip.style.setProperty('text-align', 'center', 'important'); skip.style.setProperty('margin', '2px 0 0', 'important'); }
     } catch (e) {}
   }
   try { css(); shortNames(); pickHint(); skipLine(); compact2(); setInterval(function () { shortNames(); pickHint(); skipLine(); compact2(); }, 700); } catch (e) {}
