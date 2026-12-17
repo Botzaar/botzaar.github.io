@@ -1033,7 +1033,7 @@
         if (!g) return;
         /* v1013 STAGING: the two grids are xAsI (API KEY, two tiles) and xAsM (MCP, eight). Both spread over the
            same four columns, so the API pair lines up with the outer MCP tiles instead of bunching on the left. */
-        g.style.setProperty('row-gap', '14px', 'important');
+        g.style.setProperty('row-gap', '21px', 'important');
         g.style.setProperty('column-gap', '6px', 'important');
         /* the API grid is a centred row of two tiles; the MCP grid keeps its four even columns */
         if (id === 'xAsI') {
