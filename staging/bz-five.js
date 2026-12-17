@@ -61,7 +61,7 @@
       '#gS2 #xAs::after{content:none!important;display:none!important}',
       '#gS2{padding-bottom:8px!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
-      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:20px!important;padding:12px 5px 20px!important}',
+      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:16px!important;padding:11px 5px 18px!important}',
       '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
       /* tile names: two clean lines, never clipped by the cell */
       '#gS2 #xAsI button span:not(.xl):not([style*="border-radius"]),#gS2 #xAsM button span:not(.xl):not([style*="border-radius"]){display:block!important;width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;font-size:9.5px!important}',
@@ -784,7 +784,7 @@
       ['xAsM', 'xAs'].forEach(function (id) {
         var g = document.getElementById(id);
         if (!g) return;
-        g.style.setProperty('row-gap', '32px', 'important');
+        g.style.setProperty('row-gap', '30px', 'important');
         g.style.setProperty('column-gap', '6px', 'important');
         g.style.setProperty('grid-template-columns', (id === 'xAs' ? 'repeat(2,minmax(0,1fr))' : 'repeat(4,minmax(0,1fr))'), 'important');
         g.style.setProperty('justify-items', 'center', 'important');
@@ -841,13 +841,13 @@
              they now sit clear above the tile, in the row gap, touching neither the logo nor the name */
           Array.prototype.forEach.call(b.querySelectorAll('i'), function (bd) {
             bd.style.setProperty('position', 'absolute', 'important');
-            bd.style.setProperty('top', '-10px', 'important');
+            bd.style.setProperty('top', '-9px', 'important');
             bd.style.setProperty('right', '0', 'important');
             bd.style.setProperty('left', 'auto', 'important');
             bd.style.setProperty('bottom', 'auto', 'important');
             bd.style.setProperty('font-size', '6.5px', 'important');
             bd.style.setProperty('line-height', '1', 'important');
-            bd.style.setProperty('padding', '1px 2px', 'important');
+            bd.style.setProperty('padding', '0 2px', 'important');
             bd.style.setProperty('border-radius', '3px', 'important');
             bd.style.setProperty('background', '#1b2337', 'important');
             bd.style.setProperty('color', '#8fa0c8', 'important');
@@ -860,7 +860,7 @@
             var t = (sp.textContent || '').trim();
             if (t === 'SOON' || t === 'BETA') {
               sp.style.setProperty('position', 'absolute', 'important');
-              sp.style.setProperty('top', '-10px', 'important');
+              sp.style.setProperty('top', '-9px', 'important');
               sp.style.setProperty('right', '0', 'important');
               sp.style.setProperty('left', 'auto', 'important');
               sp.style.setProperty('bottom', 'auto', 'important');
@@ -907,13 +907,13 @@
       }
       var cons = document.getElementById('gCons');
       if (cons) {
-        cons.style.setProperty('padding', '6px 9px', 'important');
-        cons.style.setProperty('font-size', '10px', 'important');
-        cons.style.setProperty('line-height', '1.22', 'important');
-        cons.style.setProperty('margin', '4px 0 4px', 'important');
+        cons.style.setProperty('padding', '5px 8px', 'important');
+        cons.style.setProperty('font-size', '9.5px', 'important');
+        cons.style.setProperty('line-height', '1.18', 'important');
+        cons.style.setProperty('margin', '3px 0 3px', 'important');
         Array.prototype.forEach.call(cons.querySelectorAll('*'), function (e) {
-          e.style.setProperty('font-size', '10px', 'important');
-          e.style.setProperty('line-height', '1.22', 'important');
+          e.style.setProperty('font-size', '9.5px', 'important');
+          e.style.setProperty('line-height', '1.18', 'important');
         });
       }
       var nx = document.getElementById('xAx');
@@ -935,11 +935,11 @@
         nx.style.setProperty('line-height', '36px', 'important');
       }
       var hint = document.getElementById('bzPickHint');
-      if (hint) { hint.style.setProperty('font-size', '9px', 'important'); hint.style.setProperty('line-height', '12px', 'important'); hint.style.setProperty('margin', '2px 0 0', 'important'); hint.style.setProperty('height', '12px', 'important'); hint.style.setProperty('text-align', 'center', 'important'); }
+      if (hint) { hint.style.setProperty('font-size', '9px', 'important'); hint.style.setProperty('line-height', '12px', 'important'); hint.style.setProperty('margin', '0', 'important'); hint.style.setProperty('height', '12px', 'important'); hint.style.setProperty('text-align', 'center', 'important'); }
       var ft = document.querySelector('#xAs > small');
       if (ft) { ft.style.setProperty('font-size', '9.5px', 'important'); ft.style.setProperty('line-height', '1.35', 'important'); }
       var skip = document.getElementById('bzSkip');
-      if (skip) { skip.style.setProperty('font-size', '9.5px', 'important'); skip.style.setProperty('padding', '2px 0', 'important'); skip.style.setProperty('height', '24px', 'important'); skip.style.setProperty('display', 'block', 'important'); skip.style.setProperty('width', '100%', 'important'); skip.style.setProperty('text-align', 'center', 'important'); skip.style.setProperty('margin', '2px 0 0', 'important'); }
+      if (skip) { skip.style.setProperty('font-size', '9.5px', 'important'); skip.style.setProperty('padding', '2px 0', 'important'); skip.style.setProperty('height', '24px', 'important'); skip.style.setProperty('display', 'block', 'important'); skip.style.setProperty('width', '100%', 'important'); skip.style.setProperty('text-align', 'center', 'important'); skip.style.setProperty('margin', '0', 'important'); }
     } catch (e) {}
   }
   try { css(); shortNames(); pickHint(); skipLine(); compact2(); setInterval(function () { shortNames(); pickHint(); skipLine(); compact2(); }, 700); } catch (e) {}
