@@ -1023,6 +1023,8 @@
   function compact2() {
     try {
       var P = 55; /* golden scale: tile 55, plate 34, icon 21, gaps 21 (8/13/21/34/55) */
+      var gm0 = document.getElementById('xAsM');
+      if (gm0) gm0.style.setProperty('margin-top', '-8px', 'important');
       ['xAsI', 'xAsM'].forEach(function (id) {
         var g = document.getElementById(id);
         if (!g) return;
@@ -1787,6 +1789,22 @@
       ic.style.setProperty('max-width', '34px', 'important');
       ic.style.setProperty('max-height', '34px', 'important');
       ic.style.setProperty('display', 'flex', 'important');
+      /* his note: the API pair must read in the same rhythm as the MCP row - icon centred the same way,
+         label sitting at the same place on the tile. */
+      ic.style.setProperty('margin-top', '8px', 'important');
+      var lab = null;
+      var ks = b.querySelectorAll('*');
+      for (var li = 0; li < ks.length; li++) {
+        var tx = (ks[li].textContent || '').trim();
+        if (tx && ks[li].children.length === 0 && tx.length < 14 && ks[li] !== ic) { lab = ks[li]; break; }
+      }
+      if (lab) {
+        lab.style.setProperty('position', 'absolute', 'important');
+        lab.style.setProperty('left', '0', 'important');
+        lab.style.setProperty('right', '0', 'important');
+        lab.style.setProperty('bottom', '0', 'important');
+        lab.style.setProperty('text-align', 'center', 'important');
+      }
       var inner = ic.querySelector('img, svg') || (ic.tagName === 'IMG' || ic.tagName === 'SVG' ? ic : null);
       if (inner) {
         inner.style.setProperty('width', '34px', 'important');
