@@ -1234,6 +1234,40 @@
           g0.style.setProperty('grid-auto-rows', '66px', 'important');
         });
       } catch (e) {}
+      /* v1055 STAGING: step 5 - the Enter office label carried a glyph the font does not have (it rendered as an
+         empty box), the hint was orange where the rest of the page is teal, and the sheet had no wordmark. */
+      try {
+        var gb0 = document.getElementById('xGb');
+        if (gb0) {
+          var t0 = (gb0.textContent || '');
+          var clean = t0.replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim();
+          if (clean && clean !== t0) gb0.textContent = clean;
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('#xGate *'), function (el) {
+          if (el.children.length) return;
+          var tx = (el.textContent || '').trim();
+          if (!tx) return;
+          if (tx.indexOf('Pick one avatar') === 0) el.style.setProperty('color', '#2ee6c8', 'important');
+          if (tx === 'Back') {
+            el.style.setProperty('position', 'fixed', 'important');
+            el.style.setProperty('top', '8px', 'important');
+            el.style.setProperty('left', '13px', 'important');
+            el.style.setProperty('font-size', '0', 'important');
+            el.style.setProperty('width', '34px', 'important');
+            el.style.setProperty('height', '34px', 'important');
+            el.style.setProperty('z-index', '9', 'important');
+            if (!el.__bzArrow) {
+              var ar = document.createElement('span');
+              ar.textContent = '\u2190';
+              ar.style.cssText = 'font-size:21px;line-height:34px;display:block;text-align:center;color:#cfd8ea';
+              el.appendChild(ar);
+              el.__bzArrow = 1;
+            }
+          }
+        });
+        var lg = document.getElementById('bz5logo');
+        if (lg) { lg.style.setProperty('display', 'flex', 'important'); lg.style.setProperty('justify-content', 'center', 'important'); lg.style.setProperty('margin', '0 0 13px', 'important'); }
+      } catch (e) {}
       /* v1053 STAGING: the API row was reserving a second empty row, the primary was not taking the full width,
          and the sheet carried 24px of top padding. All three written where they cannot be outranked. */
       try {
