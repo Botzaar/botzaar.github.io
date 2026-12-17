@@ -1787,6 +1787,13 @@
       ic.style.setProperty('max-width', '34px', 'important');
       ic.style.setProperty('max-height', '34px', 'important');
       ic.style.setProperty('display', 'flex', 'important');
+      var inner = ic.querySelector('img, svg') || (ic.tagName === 'IMG' || ic.tagName === 'SVG' ? ic : null);
+      if (inner) {
+        inner.style.setProperty('width', '34px', 'important');
+        inner.style.setProperty('height', '34px', 'important');
+        inner.style.setProperty('max-width', '34px', 'important');
+        inner.style.setProperty('max-height', '34px', 'important');
+      }
       ic.style.setProperty('align-items', 'center', 'important');
       ic.style.setProperty('justify-content', 'center', 'important');
     }
@@ -1883,11 +1890,18 @@
     try {
       var gb = document.getElementById('xGb');
       if (gb) {
-      gb.style.setProperty('box-shadow', 'inset 0 1px 0 rgba(255,255,255,0.10),0 0 21px rgba(46,230,200,0.38),0 0 34px rgba(46,230,200,0.18)', 'important');
-      gb.style.setProperty('width', '100%', 'important');
-      gb.style.setProperty('height', '44px', 'important');
-      if (/[^\x00-\x7F]/.test(gb.textContent || '')) gb.textContent = 'Enter office';
-      /* the app writes these two inline on its own tick as well, so they are held here, faster than it runs */
+        gb.style.setProperty('box-shadow', 'inset 0 1px 0 rgba(255,255,255,0.10),0 0 21px rgba(46,230,200,0.38),0 0 34px rgba(46,230,200,0.18)', 'important');
+        gb.style.setProperty('width', '100%', 'important');
+        gb.style.setProperty('height', '44px', 'important');
+        if (/[^\x00-\x7F]/.test(gb.textContent || '')) gb.textContent = 'Enter office';
+        if (!gb.querySelector('.bzRob') && window.__bzRobotImg) {
+          var rw = document.createElement('span');
+          rw.className = 'bzRob';
+          try { rw.innerHTML = window.__bzRobotImg('', 21, ''); } catch (e) {}
+          gb.insertBefore(rw, gb.firstChild);
+        }
+      }
+      /* the step-2 primary: the app repaints it on its own tick, so the glass values are held here */
       var ax = document.getElementById('xAx');
       if (ax) {
         var lit = !ax.disabled && ax.getAttribute('aria-disabled') !== 'true';
@@ -1897,13 +1911,9 @@
         ax.style.setProperty('color', lit ? '#ffffff' : '#9aa4bd', 'important');
         ax.style.setProperty('-webkit-text-fill-color', lit ? '#ffffff' : '#9aa4bd', 'important');
         ax.style.setProperty('border', '1px solid rgba(255,255,255,' + (lit ? '0.22' : '0.12') + ')', 'important');
+        ax.style.setProperty('box-shadow', 'inset 0 1px 0 rgba(255,255,255,0.08)', 'important');
       }
-      }
-      /* the app holds min-height:0 inline with !important on these two cards, which no stylesheet can beat.
-         One fixed number, written inline, is the only thing that settles them equal. */
-      /* v1078 STAGING: equal height was the wrong target - it left the API card with a dead empty half and
-         pushed the action below the fold. Both cards now size to their own content and match as a pair:
-         same width, same padding, same 21px gap. */
+      /* both cards hug their own content and match as a pair */
       ['xAsI', 'xAsM'].forEach(function (id) {
         var gr = document.getElementById(id);
         if (!gr) return;
@@ -1913,14 +1923,11 @@
         c.style.setProperty('height', 'auto', 'important');
         c.style.setProperty('min-height', '0', 'important');
       });
+      /* the consent card was being hidden by the app; it stays on the page, empty until he ticks it */
+      var gc = document.getElementById('gCons');
+      if (gc && getComputedStyle(gc).display === 'none') gc.style.setProperty('display', 'block', 'important');
       var ck = document.querySelector('#gCons input[type=checkbox]');
-      if (ck && ck.checked && !window.__bzUserTicked) { ck.checked = false; try { ck.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
-      if (!gb.querySelector('.bzRob') && window.__bzRobotImg) {
-        var rw = document.createElement('span');
-        rw.className = 'bzRob';
-        try { rw.innerHTML = window.__bzRobotImg('', 21, ''); } catch (e) {}
-        gb.insertBefore(rw, gb.firstChild);
-      }
+      if (ck && ck.checked && !window.__bzUserTicked) { ck.checked = false; }
     } catch (e) {}
   }, 120);
 })();
