@@ -214,7 +214,7 @@
       'html.bzP2 #gate #xAs .row > button,#gate #xAs .row > button{height:52px!important;min-height:52px!important;padding:4px 3px 5px!important}',
       'html.bzP2 #gate #xAs .row > button > .xl,html.bzP2 #gate #xAs .row > button > img,html.bzP2 #gate #xAs .row > button > svg{height:22px!important;width:22px!important;min-width:22px!important}',
       'html.bzP2 #gate #xAs .row > button > span:not(.xl),#gate #xAs .row > button > span:not(.xl){font-size:7.5px!important;line-height:1.05!important;white-space:normal!important;max-width:100%!important;overflow:visible!important}',
-      'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{padding-bottom:12px!important;overflow:visible!important}',
+      'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{padding:13px!important;overflow:visible!important}',
       /* v1045 STAGING: the hint and the skip line get air under the primary, equal gaps, and never touch it. */
       '#xAx{margin-bottom:0!important}',
       '#bzPickHint{margin:12px 0 0!important;font-size:9px!important;line-height:1.25!important;white-space:nowrap!important;overflow:visible!important;padding:0 4px!important}',
@@ -252,7 +252,7 @@
       'html.bzP2 #gate #xAs .row > button,#gate #xAs .row > button{height:auto!important;min-height:50px!important;overflow:visible!important;padding:6px 3px 7px!important;align-items:flex-start!important}',
       'html.bzP2 #gate #xAs .row > button > span:not(.xl),#gate #xAs .row > button > span:not(.xl){white-space:normal!important;display:block!important;max-width:100%!important;font-size:8.5px!important;line-height:1.15!important;overflow:visible!important;text-overflow:clip!important;word-break:keep-all!important}',
       'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{overflow:visible!important;padding-bottom:12px!important}',
-      '#gS2 #xAs .xbox{padding-top:4px!important}',
+      '#gS2 #xAs .xbox{padding-top:6px!important}',
       '#xAx{position:static!important;transition:none!important;animation:none!important}',
       /* v1029 STAGING: he asked for the idle motion, saw it, and does not want it. The avatars are still.
          A pick shows a ring and nothing moves. */
@@ -1204,12 +1204,12 @@
       try {
         Array.prototype.forEach.call(document.querySelectorAll('#xAs button'), function (b) {
           var lbb = b.querySelector('span:not(:first-child)');
-          var need = b.style.getPropertyValue('height') !== '50px' || (lbb && lbb.style.getPropertyValue('position') !== 'static');
+          var need = b.style.getPropertyValue('height') !== '56px' || (lbb && lbb.style.getPropertyValue('position') !== 'static');
           if (need) {
-            b.style.setProperty('height', '50px', 'important');
+            b.style.setProperty('height', '56px', 'important');
             b.style.setProperty('flex-direction', 'column', 'important');
             b.style.setProperty('justify-content', 'flex-start', 'important');
-            b.style.setProperty('padding', '4px 2px 3px', 'important');
+            b.style.setProperty('padding', '5px 2px 6px', 'important');
             var ic = b.querySelector('span:first-child');
             if (ic) { ic.style.setProperty('width', '22px', 'important'); ic.style.setProperty('height', '22px', 'important'); }
             var lb = lbb;
