@@ -17,9 +17,12 @@ html.bzBoot #bzBootScr{display:block}
 #bzBootScr .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
 #bzBootScr .rb{width:60px;height:60px;position:relative}
 #bzBootScr .rb img{position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated}
-#bzBootScr .rbB{opacity:.22}
-#bzBootScr .rbF{clip-path:inset(100% 0 0 0);animation:bzFill 3.4s cubic-bezier(.35,0,.25,1) forwards}
-@keyframes bzFill{0%{clip-path:inset(100% 0 0 0)}65%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 0)}}
+#bzBootScr .rbB{opacity:1}
+/* v236: no fill animation. The robot is drawn in full from the first paint and stays drawn: production
+   animates it in over 3.4s, and the phases he saw (robot, then nothing, then wordmark alone) read as
+   different loading screens. One state only: robot, wordmark, green line. */
+#bzBootScr .rbF{clip-path:none;animation:none}
+}
 #bzBootScr .wm{margin:14px 0 0;line-height:0}
 #bzBootScr .wm svg{height:26px;width:auto;display:block}
 /* a fixed box, so a longer line cannot push anything: 18px tall, one line, never wraps */
