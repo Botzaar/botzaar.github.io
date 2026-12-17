@@ -194,6 +194,9 @@
       '#xGate #xFb,#xGate #xFg{border-radius:14px!important;background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important}',
       '#xGate #xGb{display:block!important;width:210px!important;max-width:210px!important;margin:14px auto 0!important;height:36px!important;padding:0!important;line-height:34px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.28)!important;color:#ffffff!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
       '#xGate #xGb.bzOff{background:rgba(255,255,255,0.04)!important;border-color:rgba(255,255,255,0.12)!important;color:#9aa4bd!important}',
+      '#xGate [style*="dashed"]{border-style:solid!important;border-color:rgba(255,255,255,0.12)!important;background:rgba(255,255,255,0.04)!important}',
+      '#xGate .lock{display:flex!important;justify-content:center!important}',
+      '#xGate .lock .word{width:186px!important;height:38px!important}',
       '#xGate #xGk{display:block!important;width:210px!important;margin:8px auto 0!important;height:32px!important;line-height:30px!important;text-align:center!important;background:transparent!important;border:0!important;color:#9aa4bd!important;font-size:12px!important}',
       /* v1018 STAGING: step 4's copy control was 312px while step 3's is 300px; one shape for both. */
       '#bz5 #bz5copyk{display:block!important;width:300px!important;max-width:300px!important;margin:0 auto!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
@@ -503,6 +506,12 @@
     try { window.__bzPage = 5; } catch (e) {}
     try {
       var _g = document.getElementById('xGate');
+      try {
+        if (_g && !_g.querySelector('#bzLG')) {
+          var _sym = document.querySelector('#bz5 #bzLG') || document.getElementById('bzLG');
+          if (_sym) _g.appendChild(_sym.cloneNode(true));
+        }
+      } catch (e) {}
       if (_g && !document.getElementById('bz5logo')) {
         var _d = document.createElement('div');
         _d.id = 'bz5logo';
@@ -535,6 +544,10 @@
        blank sheet with only Back on it - no message, no way forward. The button already carries bzOff
        while no avatar is chosen, so hold the press there and repeat the instruction instead. */
     try {
+      try {
+        var _gb0 = document.getElementById('xGb');
+        if (_gb0 && /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(_gb0.textContent || '')) _gb0.textContent = 'Enter office';
+      } catch (e) {}
       var gb6 = document.getElementById('xGb');
       if (gb6 && !gb6.__bzGoGuard) {
         gb6.__bzGoGuard = 1;
