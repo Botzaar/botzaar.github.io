@@ -1335,6 +1335,67 @@
         var sm = document.querySelector('#xAs>small');
         if (sm && sm.style.getPropertyValue('margin-top') !== '13px') sm.style.setProperty('margin-top', '13px', 'important');
       } catch (e) {}
+      /* v1065 STAGING: step 5's name field talks to the stage worker. One rule everywhere: 3-20 characters,
+         letters, numbers and underscore. The server decides; the page only shows its answer. */
+      try {
+        var gi0 = document.getElementById('xGi');
+        if (gi0 && !gi0.__bzClaim) {
+          gi0.__bzClaim = 1;
+          gi0.setAttribute('pattern', '[A-Za-z0-9_]{3,20}');
+          gi0.setAttribute('minlength', '3');
+          gi0.setAttribute('maxlength', '20');
+          gi0.setAttribute('autocomplete', 'off');
+          var hint0 = document.createElement('div');
+          hint0.id = 'bzNameHint';
+          hint0.textContent = '3 to 20 characters. Letters, numbers and underscore only.';
+          hint0.style.cssText = 'font-size:11px;line-height:1.35;color:#8fa0c8;margin:6px 0 0';
+          var err0 = document.createElement('div');
+          err0.id = 'bzNameErr';
+          err0.style.cssText = 'font-size:11px;line-height:1.35;color:#ff8c8c;margin:4px 0 0;display:none';
+          gi0.parentNode.insertBefore(hint0, gi0.nextSibling);
+          gi0.parentNode.insertBefore(err0, hint0.nextSibling);
+          var API0 = (window.__bzD1Api || 'https://botzaar-api-stage.femotest1.workers.dev');
+          function bzTok() {
+            try { var a = window.firebase && window.firebase.auth && window.firebase.auth().currentUser; if (a && a.getIdToken) return a.getIdToken(); } catch (e) {}
+            return Promise.resolve(null);
+          }
+          function bzSay(t, bad) { err0.textContent = t; err0.style.color = bad ? '#ff8c8c' : '#7ee2a8'; err0.style.display = t ? 'block' : 'none'; }
+          function bzValid(v) { return /^[A-Za-z0-9_]{3,20}$/.test(v); }
+          var bzT = null;
+          gi0.addEventListener('input', function () {
+            var v = (gi0.value || '').trim();
+            bzSay('', false);
+            if (!v) return;
+            if (!bzValid(v)) { bzSay('3 to 20 characters. Letters, numbers and underscore only.', true); return; }
+            clearTimeout(bzT);
+            bzT = setTimeout(function () {
+              fetch(API0 + '/name/available?handle=' + encodeURIComponent(v), { method: 'GET' })
+                .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
+                .then(function (o2) { if (o2.j && o2.j.available === false) bzSay('@' + v + ' is taken. Pick another one.', true); })
+                .catch(function () {});
+            }, 350);
+          });
+          gi0.addEventListener('blur', function () {
+            var v = (gi0.value || '').trim();
+            if (!bzValid(v)) { if (v) bzSay('3 to 20 characters. Letters, numbers and underscore only.', true); return; }
+            bzTok().then(function (t) {
+              if (!t) { bzSay('Sign in again to claim your name.', true); return; }
+              return fetch(API0 + '/name/claim', { method: 'POST', headers: { 'content-type': 'application/json', 'authorization': 'Bearer ' + t }, body: JSON.stringify({ handle: v }) })
+                .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
+                .then(function (o3) {
+                  var code = (o3.j && (o3.j.code || o3.j.error)) || '';
+                  if (o3.s === 200 || o3.s === 201) { bzSay('@' + v + ' is yours.', false); return; }
+                  if (o3.s === 409 && String(code).indexOf('reserved') >= 0) { bzSay('That name is reserved. Pick another one.', true); return; }
+                  if (o3.s === 409) { bzSay('@' + v + ' is taken. Pick another one.', true); return; }
+                  if (o3.s === 400) { bzSay('3 to 20 characters. Letters, numbers and underscore only.', true); return; }
+                  if (o3.s === 401) { bzSay('Sign in again to claim your name.', true); return; }
+                  if (o3.s === 503) { bzSay('That did not go through. Try again in a moment.', true); return; }
+                  bzSay('That did not go through. Try again in a moment.', true);
+                });
+            }).catch(function () { bzSay('That did not go through. Try again in a moment.', true); });
+          });
+        }
+      } catch (e) {}
       /* v1063 STAGING: the consent card's line height is written inline, since the app's own inline value
          outranks the rule. This is where the height for the button's air comes from. */
       try {
