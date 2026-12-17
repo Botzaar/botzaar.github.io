@@ -641,14 +641,13 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 #bzWaitAllL>div:not(.em){display:grid!important;grid-template-columns:minmax(0,1fr) 68px;column-gap:12px;align-items:start}
 #bzWaitAllL>div:not(.em)>.bzLater{float:none!important;margin:0!important;width:68px;min-width:68px;text-align:center}
 </style><script>/* the step overlay is released only when there is an answer, or at the ceiling. Nothing else is held: the loader, the office and the profile are untouched. */(function(){try{var h=document.documentElement,t0=Date.now();function answered(){try{if(window.__bzApiState==="ok"||window.__bzApiState==="err")return true;if(window.__bzSignup&&window.__bzSignup.state){var st=window.__bzSignup.state();if(st&&st.decided)return true;}}catch(e){}return false;}function show(){try{h.className=h.className.replace(/\s*bzStepHold\b/g,"").trim();}catch(e){}}var iv=setInterval(function(){try{if(answered()){clearInterval(iv);show();return;}if(Date.now()-t0>6000){clearInterval(iv);show();}}catch(e){}},80);}catch(e){}})();</script><style id="bzOneCover">
-/* v211: one first-paint cover, one owner. The generations below (bzBoot112, gLoad, bzBootScr) are
-   kept in the document because other code still names them, but they never paint here: only #bzLd175
-   is allowed to cover the page, and only window.bzCover() ends it. xGate is left alone - it is the
-   flow's own container, not a cover. */
-#bzBoot112,#gLoad,#bzBootScr{display:none!important}
+/* v213: the loading screen is his - #bzBootScr, the robot with the wordmark and the green status line -
+   and it is the app-wide loading screen, not one step's. window.bzCoverEnd() is the only thing that ends
+   it. The older covers (bzBoot112, gLoad) never paint here. xGate is the flow's own container, not a cover. */
+#bzBoot112,#gLoad{display:none!important}
 </style>
 </head>
-<body class="view"><div id="bzLd175" style="position:fixed;inset:0;z-index:2147483000;background:#0b0e17;display:flex;align-items:center;justify-content:center;color:#5fd0c4;font:600 15px/1.3 -apple-system,system-ui,sans-serif">Reading your account&hellip;</div><script id="bzBoot112src" data-bz="boot112">/* v112: one entry point for the first paint. The old sign-in card used to paint before the app had decided
+<body class="view"><script id="bzBoot112src" data-bz="boot112">/* v112: one entry point for the first paint. The old sign-in card used to paint before the app had decided
    anything, which is the page he sees on refresh; and a device that had lost its markers painted nothing at
    all. This holds the screen on a single loading state, decides once, and then hands over: the office for a
    member who is finished, the first unfinished step for a member who is not, the sign-in card for nobody.
@@ -2843,7 +2842,7 @@ FB.A./* v913: __bzReload refuses after two automatic reloads in a tab. Returning
 /* v207 STAGING: a signed-out answer takes the first-paint covers down with it. After Sign out in
    Settings the page landed on the sign-in screen with "Reading your account…" still covering it, so
    the member saw a spinner where the sign-in card was. Nothing on that path may survive the answer. */
-try{['bzLd175','gLoad','bzBoot112','xGate'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.setProperty('display','none','important');});}catch(e){}try{if(window.bzCoverEnd)window.bzCoverEnd('signed-out');}catch(e){}/* v820: auth has answered, so the boot loading state ends and the sign-in step may paint. */try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}try{sessionStorage.removeItem('bzWarm');}catch(e){}/* v819b: a signed-out visitor keeps the office hidden, so a refresh never flashes the HQ. */try{var _d0=document.getElementById('dash');if(_d0)_d0.classList.add('bzWait');var _b0=document.getElementById('xbar');if(_b0)_b0.classList.add('bzWait');}catch(e){}try{localStorage.setItem('femo-cloud','0');}catch(e){}try{bzWipeLocal();localStorage.removeItem('femo-state-uid');}catch(e){}try{document.documentElement.classList.remove('bzpLock');}catch(e){}acPaint();return;}
+try{['gLoad','bzBoot112','xGate'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.setProperty('display','none','important');});}catch(e){}try{if(window.bzCoverEnd)window.bzCoverEnd('signed-out');}catch(e){}/* v820: auth has answered, so the boot loading state ends and the sign-in step may paint. */try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}try{sessionStorage.removeItem('bzWarm');}catch(e){}/* v819b: a signed-out visitor keeps the office hidden, so a refresh never flashes the HQ. */try{var _d0=document.getElementById('dash');if(_d0)_d0.classList.add('bzWait');var _b0=document.getElementById('xbar');if(_b0)_b0.classList.add('bzWait');}catch(e){}try{localStorage.setItem('femo-cloud','0');}catch(e){}try{bzWipeLocal();localStorage.removeItem('femo-state-uid');}catch(e){}try{document.documentElement.classList.remove('bzpLock');}catch(e){}acPaint();return;}
 /* v204 STAGING: the session is set the moment auth delivers it, before the two cleanup checks below.
    Reproduced at 01:11 on staging: with the account read throwing synchronously, ownGate/sanitize never
    called back, cUser was never assigned, and the app sat in "Loading your office" with the callback
@@ -2895,7 +2894,7 @@ try{if(window.__bzFlowUser)window.__bzFlowUser=null;}catch(e){}
    SDK path. A signed-out device renders the sign-in card here, and the first-paint covers come down,
    so there is nothing left to wait for and nothing left covering it. */
 try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}
-try{['bzLd175','gLoad','bzBoot112','xGate','gate'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.setProperty('display','none','important');});}catch(e){}
+try{['gLoad','bzBoot112','xGate','gate'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.setProperty('display','none','important');});}catch(e){}
 try{var _d2=document.getElementById('dash');if(_d2)_d2.classList.add('bzWait');var _b2=document.getElementById('xbar');if(_b2)_b2.classList.add('bzWait');}catch(e){}
 try{localStorage.setItem('femo-cloud','0');}catch(e){}
 acPaint();try{if(window.bzGateHide)window.bzGateHide();}catch(e){}try{if(window.__bzShowLogin)window.__bzShowLogin();}catch(e){}try{acSet('Signed out. Sign in to open your office.');}catch(e){}})();};/* v910: only the throwaway test account is wiped on sign-out. A real member keeps his office,
@@ -4593,13 +4592,12 @@ window.__bzOpenApp=function(){
       var F=window.__bzFive;
       if(!F||!F.start||F.__bzGuarded99)return !!F;
       var orig=F.start;
-      F.start=function(){if(finished()){down();return;}var r=orig.apply(this,arguments);return r;};
+      F.start=function(){if(finished()){return;}var r=orig.apply(this,arguments);return r;};
       F.__bzGuarded99=1;
       return true;
     }catch(e){return false;}
   }
   var tries=0,iv=setInterval(function(){tries++;if(wrap()||tries>40)clearInterval(iv);},250);
-  setInterval(function(){if(finished())down();},500);
 }catch(e){}})();
 </script>
 <style id="bzBarSet82">/* v82: the bar stays on the Settings screen, and nothing else about the bar changes.
@@ -4754,13 +4752,9 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
    }catch(x){}
  }
  function safe(where,fn){try{return fn();}catch(e){fail(where,e);return null;}}
- var L=null;
- safe('loader-lookup',function(){L=document.getElementById('bzLd175');});
  function officeOn(){var d=document.getElementById('dash');return !!d&&getComputedStyle(d).display!=='none'&&d.getBoundingClientRect().height>0;}
  function stripFlow(){['bz5','gS1','gS2','xAe','xGate'].forEach(function(id){
    var e=document.getElementById(id);if(e&&e.parentNode){try{e.parentNode.removeChild(e);}catch(x){}}});}
- function down(){var el=document.getElementById('bzLd175');
-   if(el){try{el.style.setProperty('display','none','important');}catch(x){}try{if(el.parentNode)el.parentNode.removeChild(el);}catch(x){}}}
  function showOffice(){var d=document.getElementById('dash');
    if(d&&getComputedStyle(d).display==='none'){d.style.setProperty('display','flex','important');d.style.setProperty('visibility','visible','important');}
    var g=document.getElementById('gate');if(g)g.style.setProperty('display','none','important');
@@ -4783,18 +4777,18 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
    return false;
  }
  if(!localSession()){
-   safe('page1-now',function(){ down(); showLogin(); });
+   safe('page1-now',function(){ showLogin(); });
    return;
  }
  var settled=false;
  function settle(user){
    if(settled)return;settled=true;
-   if(window.__bzFlowUser){down();return;}
+   if(window.__bzFlowUser){return;}
    if(user&&user.uid){
      safe('show-office',showOffice);
      var n=0;var iv2=setInterval(function(){safe('office-poll',function(){n++;
        if(officeOn()||n>60){safe('strip-flow',stripFlow);safe('loader-down',down);clearInterval(iv2);}});},100);
-   } else { safe('login',function(){down();if(!officeOn())showLogin();}); }
+   } else { safe('login',function(){if(!officeOn())showLogin();}); }
  }
  /* watchdog: whatever the auth path does, an office on screen means the loader goes and the flow is stripped */
  /* v181: his card showed a loading screen that is not the app's own. That was mine. It now lives for at most
@@ -4802,7 +4796,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  var born=Date.now();
  var wd=setInterval(function(){safe('watchdog',function(){
    var own=document.getElementById('gLoad')||document.getElementById('bzBoot112');
-   if(officeOn()||own||(Date.now()-born)>1200){stripFlowIfOffice();down();clearInterval(wd);}});},80);
+   if(officeOn()||own||(Date.now()-born)>1200){stripFlowIfOffice();clearInterval(wd);}});},80);
  function stripFlowIfOffice(){if(officeOn())stripFlow();}
  var t=0;
  var iv=setInterval(function(){safe('auth-poll',function(){t++;
@@ -5073,7 +5067,8 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
   function each(id,fn){try{var e=document.getElementById(id);if(e)fn(e);}catch(x){}}
   window.bzCoverEnd=function(reason){
     ENDED=1;window.__bzCoverEndedAt=Date.now();window.__bzCoverReason=reason||'';
-    each('bzLd175',function(e){e.style.setProperty('display','none','important');});
+    /* the boot screen is the page's only cover: ending it means the page behind it is ready to be seen */
+    try{document.documentElement.classList.remove('bzBoot');}catch(e){}
     each('bzBoot112',function(e){e.style.setProperty('display','none','important');});
     each('gLoad',function(e){e.style.setProperty('display','none','important');});
     each('bzBootScr',function(e){e.style.setProperty('display','none','important');});
@@ -5092,8 +5087,14 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
     var _uid=localStorage.getItem('femo-state-uid')||localStorage.getItem('bzu-uid')||'';
     if(!_rem&&!_uid){
       try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}
-      window.bzCoverEnd('no-session-at-boot');
-      setTimeout(function(){try{if(window.acPaint)acPaint();}catch(e){}},60);
+      /* v213: the sign-in card is built by the flow's own script, so hold his loading screen until the
+         card exists and then hand over. The 12s deadline stays the backstop if it never appears. */
+      var _gt0=Date.now();
+      (function waitCard(){
+        var card=null;try{card=document.getElementById('gBtn')||document.getElementById('gS1');}catch(e){}
+        if(card){window.bzCoverEnd('no-session-at-boot');try{if(window.acPaint)acPaint();}catch(e){}return;}
+        if(Date.now()-_gt0<9000)setTimeout(waitCard,80);
+      })();
     }
   }catch(e){}
 })();
