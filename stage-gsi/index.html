@@ -2881,8 +2881,15 @@ if(cUser){try{localStorage.setItem('femo-reconn','1');localStorage.removeItem('f
    the language and the device's own settings stay, per v910. */
 try{['femo-onb-step-v1','femo-step4-v1','femo-entered','femo-reconn','femo-owner-uid','femo-cloud'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}
 gateOff=true;gForce=false;gP=0;gTouched=false;apiTok=window.__bzTok=null;apiNew=null;try{window.__bzRestartDone=0;}catch(e){}
-try{var _g=document.getElementById('gate');if(_g)_g.style.setProperty('display','none','important');}catch(e){}
 try{if(window.__bzFlowUser)window.__bzFlowUser=null;}catch(e){}
+/* v210 STAGING: hiding the gate was only half of it. With the office hidden and the gate hidden and
+   nothing painted in their place, the screen went blank - seen in a second browser, and again on the
+   SDK path. A signed-out device renders the sign-in card here, and the first-paint covers come down,
+   so there is nothing left to wait for and nothing left covering it. */
+try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}
+try{['bzLd175','gLoad','bzBoot112','xGate','gate'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.setProperty('display','none','important');});}catch(e){}
+try{var _d2=document.getElementById('dash');if(_d2)_d2.classList.add('bzWait');var _b2=document.getElementById('xbar');if(_b2)_b2.classList.add('bzWait');}catch(e){}
+try{localStorage.setItem('femo-cloud','0');}catch(e){}
 acPaint();try{if(window.bzGateHide)window.bzGateHide();}catch(e){}try{if(window.__bzShowLogin)window.__bzShowLogin();}catch(e){}try{acSet('Signed out. Sign in to open your office.');}catch(e){}})();};/* v910: only the throwaway test account is wiped on sign-out. A real member keeps his office,
    his settings and his language when he signs out. */FB.A.signOut(FB.auth).then(function(){_so();}).catch(_so);return;}
 if(!FB){b.disabled=true;acSet('Loading sign-in...');fbLoad().then(function(){acPaint();acSet('Ready. Tap Sign in / Sign up with Google again.');}).catch(function(){acPaint();acSet('Could not load sign-in. Check your connection and try again.',true);});return;}
