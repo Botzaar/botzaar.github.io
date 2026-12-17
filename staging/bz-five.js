@@ -2003,3 +2003,38 @@
     } catch (e) {}
   }, 120);
 })();
+
+/* v105 STAGING: step 2 is one screen. The stack ran 80px past 736 because of card padding and
+   the gaps between the cards; the space comes out of those, never out of type or tap targets. */
+(function () {
+  function fit() {
+    try {
+      var boxes = document.querySelectorAll('#xAs .xbox');
+      for (var i = 0; i < boxes.length; i++) {
+        var b = boxes[i];
+        b.style.setProperty('padding-top', '6px', 'important');
+        b.style.setProperty('padding-bottom', '8px', 'important');
+        b.style.setProperty('margin-top', '6px', 'important');
+        b.style.setProperty('margin-bottom', '13px', 'important');
+      }
+      var gc = document.getElementById('gCons');
+      if (gc) {
+        gc.style.setProperty('padding-top', '8px', 'important');
+        gc.style.setProperty('padding-bottom', '8px', 'important');
+        gc.style.setProperty('margin-bottom', '13px', 'important');
+      }
+      var xa = document.getElementById('xAx');
+      if (xa) {
+        xa.style.setProperty('margin-top', '6px', 'important');
+        xa.style.setProperty('margin-bottom', '13px', 'important');
+      }
+      var xs = document.getElementById('xAs');
+      if (xs) {
+        xs.style.setProperty('row-gap', '5px', 'important');
+        xs.style.setProperty('padding-bottom', '5px', 'important');
+        xs.style.setProperty('margin-bottom', '5px', 'important');
+      }
+    } catch (e) {}
+  }
+  fit(); setInterval(fit, 120);
+})();
