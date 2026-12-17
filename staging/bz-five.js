@@ -206,6 +206,20 @@
       '#gS2 #xAs .row>button>span:not(:first-child){display:block!important;white-space:normal!important;word-break:keep-all!important;overflow-wrap:normal!important;max-width:100%!important;font-size:8.5px!important;line-height:1.12!important;overflow:visible!important}',
       '#gS2 #xAs .xbox{overflow:visible!important;padding-bottom:11px!important}',
       '#gS2 #xAs .row{flex-wrap:nowrap!important}',
+      /* v1043 STAGING: Back is the secondary, so it matches the primary's box (210x36, radius 12) and stays
+         quiet; the primary is the only green thing on the page. */
+      '#xBk{width:210px!important;max-width:210px!important;height:36px!important;min-height:36px!important;line-height:34px!important;margin:14px auto 0!important;border-radius:12px!important;font-size:13px!important;background:transparent!important;border:1px solid rgba(255,255,255,0.18)!important;color:#9aa4bd!important;box-shadow:none!important}',
+      /* v1044 STAGING: tiles are 58px so a two-word label gets two full lines inside the tile, and the last
+         row keeps the card's own side padding under it. */
+      'html.bzP2 #gate #xAs .row > button,#gate #xAs .row > button{height:58px!important;min-height:58px!important;padding:5px 3px 6px!important}',
+      'html.bzP2 #gate #xAs .row > button > .xl,html.bzP2 #gate #xAs .row > button > img,html.bzP2 #gate #xAs .row > button > svg{height:22px!important;width:22px!important;min-width:22px!important}',
+      'html.bzP2 #gate #xAs .row > button > span:not(.xl),#gate #xAs .row > button > span:not(.xl){font-size:8px!important;line-height:1.1!important;white-space:normal!important;max-width:100%!important;overflow:visible!important}',
+      'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{padding-bottom:12px!important;overflow:visible!important}',
+      /* v1045 STAGING: the hint and the skip line get air under the primary, equal gaps, and never touch it. */
+      '#xAx{margin-bottom:0!important}',
+      '#bzPickHint{margin:12px 0 0!important;font-size:9px!important;line-height:1.25!important;white-space:nowrap!important;overflow:visible!important;padding:0 4px!important}',
+      '#bzSkip{margin:8px 0 0!important;font-size:9px!important;line-height:1.25!important;white-space:nowrap!important;overflow:visible!important}',
+      '#xAs>small{margin-top:10px!important;display:block!important}',
       /* v1041 STAGING: the tool tiles keep their own name (Instinct), and a lit primary button carries black
          text so the word reads against the green. Dim buttons keep the grey they have now. */
       '#gate #gS2 #xAx:not([disabled]),#gate #xAs #xAx:not([disabled]),#gate #bz5next:not([disabled]),#gate #bz5knext:not([disabled]),#gate #xGb:not([disabled]),#bz5 #bz5next:not([disabled]),#bz5 #bz5knext:not([disabled]){color:#000!important}',
@@ -1127,6 +1141,31 @@
         if (gc0 && gc0.style.getPropertyValue('margin-bottom') !== '20px') {
           gc0.style.setProperty('margin', '0 0 20px', 'important');
         }
+      } catch (e) {}
+      /* v1042 STAGING: the lit primary was a dark glass button with white text - the app puts class bzOn on it
+         and a rule I cannot see in the sheet walk paints it. Writing the lit state inline with !important is
+         the one writer that beats every rule: green plate, black word. Dim buttons are left alone. */
+      try {
+        ['xAx','bz5next','bz5knext','xGb'].forEach(function (id) {
+          var b = document.getElementById(id);
+          if (!b) return;
+          var lit = !b.disabled && b.getAttribute('aria-disabled') !== 'true';
+          if (lit) {
+            if (b.style.getPropertyValue('background-color') !== 'rgb(46, 230, 200)') {
+              b.style.setProperty('background', '#2ee6c8', 'important');
+              b.style.setProperty('background-color', '#2ee6c8', 'important');
+              b.style.setProperty('color', '#000', 'important');
+              b.style.setProperty('border-color', '#2ee6c8', 'important');
+              b.style.setProperty('text-shadow', 'none', 'important');
+            }
+          } else if (b.style.getPropertyValue('color') === '#000') {
+            b.style.removeProperty('background');
+            b.style.removeProperty('background-color');
+            b.style.removeProperty('color');
+            b.style.removeProperty('border-color');
+            b.style.removeProperty('text-shadow');
+          }
+        });
       } catch (e) {}
       /* v1033 STAGING: the consent card was moving because two writers with !important fought over it - the app
          writes its own inline size on the card and on every child, and this pass wrote a smaller one back a
