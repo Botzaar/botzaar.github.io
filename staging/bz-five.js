@@ -1901,14 +1901,17 @@
       }
       /* the app holds min-height:0 inline with !important on these two cards, which no stylesheet can beat.
          One fixed number, written inline, is the only thing that settles them equal. */
+      /* v1078 STAGING: equal height was the wrong target - it left the API card with a dead empty half and
+         pushed the action below the fold. Both cards now size to their own content and match as a pair:
+         same width, same padding, same 21px gap. */
       ['xAsI', 'xAsM'].forEach(function (id) {
         var gr = document.getElementById(id);
         if (!gr) return;
         var c = gr, n = 0;
         while (c && n < 4 && parseFloat(getComputedStyle(c).borderTopWidth || '0') === 0) { c = c.parentElement; n++; }
         if (!c) return;
-        if (c.style.getPropertyValue('height') !== '184px') c.style.setProperty('height', '184px', 'important');
-        if (c.style.getPropertyValue('min-height') !== '184px') c.style.setProperty('min-height', '184px', 'important');
+        c.style.setProperty('height', 'auto', 'important');
+        c.style.setProperty('min-height', '0', 'important');
       });
       var ck = document.querySelector('#gCons input[type=checkbox]');
       if (ck && ck.checked && !window.__bzUserTicked) { ck.checked = false; try { ck.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
