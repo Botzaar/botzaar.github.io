@@ -181,6 +181,20 @@
       '#bz5 #bz5gen[disabled]{background:rgba(255,255,255,0.05)!important;border-color:rgba(255,255,255,0.14)!important;color:#9aa4bd!important}',
       '#bz5 #bz5copyk.dim{background:rgba(255,255,255,0.04)!important;border-color:rgba(255,255,255,0.12)!important;color:#9aa4bd!important}',
       '#bz5 #bz5key.empty{color:#7f8db0!important;font-size:12px!important;letter-spacing:.02em!important}',
+      /* v1021 STAGING: the app's own step-5 sheet gets the same treatment as the other four: logo at the top,
+         centred text, the avatar choices inside a glass card, one narrow centred glass primary that stays dim
+         until its requirement is met. */
+      '#xGate{padding:0 20px!important}',
+      '#xGate #bz5logo{display:flex!important;justify-content:center!important;margin:2px 0 8px!important}',
+      '#xGate #xGs,#xGate #xGh{text-align:center!important}',
+      '#xGate #xGs{font-size:10px!important;letter-spacing:.08em!important;color:#7f8db0!important;text-transform:uppercase!important;margin:0 0 4px!important}',
+      '#xGate #xGh{font-size:17px!important;margin:0 0 8px!important}',
+      '#xGate #xGi,#xGate #xGnm{width:100%!important;max-width:100%!important;box-sizing:border-box!important;height:36px!important;border-radius:10px!important;background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important;color:#e8ecf4!important;text-align:center!important;font-size:13px!important}',
+      '#xGate #xGah{text-align:center!important;font-size:11px!important;margin:6px 0 6px!important}',
+      '#xGate #xFb,#xGate #xFg{border-radius:14px!important;background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important}',
+      '#xGate #xGb{display:block!important;width:210px!important;max-width:210px!important;margin:14px auto 0!important;height:36px!important;padding:0!important;line-height:34px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.28)!important;color:#ffffff!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
+      '#xGate #xGb.bzOff{background:rgba(255,255,255,0.04)!important;border-color:rgba(255,255,255,0.12)!important;color:#9aa4bd!important}',
+      '#xGate #xGk{display:block!important;width:210px!important;margin:8px auto 0!important;height:32px!important;line-height:30px!important;text-align:center!important;background:transparent!important;border:0!important;color:#9aa4bd!important;font-size:12px!important}',
       /* v1018 STAGING: step 4's copy control was 312px while step 3's is 300px; one shape for both. */
       '#bz5 #bz5copyk{display:block!important;width:300px!important;max-width:300px!important;margin:0 auto!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
       /* v1019 STAGING: the first page's primary gets the same shape as every other step's: narrow, centred,
@@ -487,6 +501,15 @@
        errored, because its save watched #ge while the app's refusal element is #xGe. */
     PAGE = 5;
     try { window.__bzPage = 5; } catch (e) {}
+    try {
+      var _g = document.getElementById('xGate');
+      if (_g && !document.getElementById('bz5logo')) {
+        var _d = document.createElement('div');
+        _d.id = 'bz5logo';
+        _d.innerHTML = logo();
+        _g.insertBefore(_d, _g.firstChild);
+      }
+    } catch (e) {}
     hide();
     /* v962: the gate is the app's own sheet and it is rendered by the app's own renderer; CSS alone left a
        blank screen because the gate sits inside a container the app hides. Ask the app to render it. */
