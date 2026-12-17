@@ -5119,40 +5119,16 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
     setTimeout(function(){
       SETTLE=0;
       if(ENDED)return;
-      if(painted()){var ok=endNow(target);startGuard();return ok;}
+      if(painted()){return endNow(target);}
       PENDING=target;window.__bzCoverWaiting=1;
-      raiseCover();
+      /* the cover had not settled after all: put it back up, once, before it has ever ended */
+      try{document.documentElement.classList.add('bzBoot');}catch(e){}
+      try{var _s9=document.getElementById('bzBootScr');if(_s9)_s9.style.setProperty('display','block','important');}catch(e){}
       waitForPaint();
-    },400);
+    },700);
     return true;
   };
   window.bzCoverEnded=function(){return !!ENDED;};
-  /* v223: after the cover comes down, the app can still tear its own screen down - on a refresh the office
-     is painted first and then replaced by the step sheet, and that swap left about six tenths of a second
-     with nothing on screen. This watches the first few seconds and puts the cover back the moment the
-     document goes empty, so there is never a frame without something to look at. */
-  var GUARD=0,GUARD_T0=Date.now(),HOLD=0,COVER_DOWN=0,SETTLE=0;
-  function raiseCover(){
-    try{document.documentElement.classList.add('bzBoot');}catch(e){}
-    /* v229: ending the cover hides #bzBootScr with an inline !important. Raising it again without clearing
-       that left bzBoot on a page whose cover was still hidden - an empty screen with the class that hides
-       everything. The cover element is made visible again here, always. */
-    try{var _s=document.getElementById('bzBootScr');if(_s)_s.style.setProperty('display','block','important');}catch(e){}
-    try{var _m=document.querySelector('#bzBootScr .ms');if(_m&&!String(_m.textContent||'').trim()){
-      var _ar=false;try{_ar=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
-      _m.textContent=_ar?'بحمّل المكتب…':'Building your office…';}}catch(e){}
-  }
-  function guardTick(){
-    if(Date.now()-GUARD_T0>5000){clearInterval(GUARD);GUARD=0;return;}
-    /* a gap that short can start and end between two polls, so once one is seen the cover is held for a
-       moment rather than dropped the instant something paints */
-    if(Date.now()<HOLD){raiseCover();return;}
-    /* v225: when the page is painted again the guard must take its own cover down, or it leaves bzBoot on
-       a page whose cover is already hidden - which hides the page instead of protecting it */
-    if(painted()){ if(COVER_DOWN){try{document.documentElement.classList.remove('bzBoot');}catch(e){}} return; }
-    HOLD=Date.now()+300;raiseCover();ENDED=0;PENDING='after-paint-gap';waitForPaint();
-  }
-  function startGuard(){ if(GUARD)return; GUARD=setInterval(guardTick,30); }
   /* the cover may not outlive its wait: at the deadline it comes down whatever is behind it, so a page
      that never paints still shows its own screen instead of the cover forever. */
   setTimeout(function(){ if(!ENDED){ try{window.__bzCoverTimeout=1;}catch(e){} if(WAIT){clearInterval(WAIT);WAIT=0;} try{endNow('deadline');}catch(e){} } }, 12000);
