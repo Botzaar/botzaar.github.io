@@ -351,10 +351,10 @@
       logo() +
       '<button class="backhdr" id="bz5back" aria-label="Back">&#8249;</button>' +
       '<h1>Step 3 of 5. Copy this message.</h1>' +
-      '<p class="sub">Send it to your Instinct, then press Next.</p>' +
+      '<p class="sub">Send it to your AI agent, then press Next.</p>' +
       '<div class="card">' +
       '<div class="msgwrap" id="bz5msgw"><div class="msg" id="bz5msg">' + (msg ? esc(msg) : 'Reading the message…') + '</div></div>' +
-      '<button class="ghost" id="bz5copy">Copy message for my Instinct</button>' +
+      '<button class="ghost" id="bz5copy">Copy message for my AI agent</button>' +
       '</div>' +
       '<button class="primary" id="bz5next" style="margin-top:12px">Next</button>'
     );
@@ -365,7 +365,7 @@
       copy(MSG || (($('bz5msg') || {}).innerText || ''));
       try { document.body.classList.add('bz3copied'); } catch (e) {}
       cp.textContent = 'Copied';
-      setTimeout(function () { cp.textContent = 'Copy message for my Instinct'; }, 2000);
+      setTimeout(function () { cp.textContent = 'Copy message for my AI agent'; }, 2000);
     };
     var nx = $('bz5next');
     if (nx) nx.onclick = function () { page4(); };
