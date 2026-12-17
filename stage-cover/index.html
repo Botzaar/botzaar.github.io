@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-staging-open="1" class="bzBoot" data-build="241" data-built="17 Dec 03:42">
+<html lang="en" dir="ltr" data-staging-open="1" class="bzBoot" data-build="242" data-built="17 Dec 03:49">
 <head><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -25,6 +25,9 @@ html.bzBoot #bzBootScr{display:block}
 #bzBootScr .wm{margin:14px 0 0;line-height:0}
 #bzBootScr .wm svg{height:26px;width:auto;display:block}
 /* a fixed box, so a longer line cannot push anything: 18px tall, one line, never wraps */
+/* v242: the gate used to paint its own BOTZAAR wordmark splash before the card, and it flashed on and off
+   twice around 1.5s. It is a second loading screen, so it is gone: the gate keeps only its live content. */
+#gate #gRb,#gate #gWm,#gate #gSub,#gate #bzBootMsg,#gate #gSp{display:none!important}
 #bzBootScr .ms{position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:18px;font-size:13px;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 24px}
 </style>
 <script>/* v950 STAGING: one boot screen, from the moment he taps his account until the office is
@@ -2814,7 +2817,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=241')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=242')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
@@ -3580,7 +3583,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=241"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=242"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3983,8 +3986,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=241"></script>
-<script src="bz-gsi.js?v=241"></script><script src="bz-five.js?v=241"></script>
+<script src="bz-signup.js?v=242"></script>
+<script src="bz-gsi.js?v=242"></script><script src="bz-five.js?v=242"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -5097,7 +5100,16 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
   function vis(id,minH){try{var e=document.getElementById(id);if(!e)return false;var cs=getComputedStyle(e);
     return cs.display!=='none'&&e.getBoundingClientRect().height>=(minH||200);}catch(e){return false;}}
   /* something to look at: the office, the step sheet, the gate's own step, or the sign-in card */
-  function painted(){return vis('dash')||vis('bz5')||vis('gS2')||vis('bzS2');}
+  /* v242: what the cover hands over to depends on who is loading. With nothing remembered, the card is the
+     screen, and the office shell that paints under it is not something to hand over to. */
+  function cardUp(){try{var e=document.getElementById('bzS2');if(!e)return false;var cs=getComputedStyle(e);
+    return cs.display!=='none'&&cs.visibility!=='hidden'&&e.getBoundingClientRect().height>=200;}catch(e){return false;}}
+  function knownSession(){try{return (localStorage.getItem('femo-cloud')==='1')||!!(localStorage.getItem('femo-state-uid')||localStorage.getItem('bzu-uid'));}catch(e){return false;}}
+  function painted(){
+    if(cardUp())return true;
+    if(!knownSession())return false;
+    return vis('dash')||vis('bz5')||vis('gS2')||vis('bzS2');
+  }
   function endNow(reason){
     ENDED=1;window.__bzCoverEndedAt=Date.now();window.__bzCoverReason=reason||'';window.__bzCoverWaiting=0;
     try{if(window.__bzClearFail)window.__bzClearFail();}catch(e){}
