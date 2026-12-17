@@ -5113,6 +5113,7 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
     if(!painted()){
       PENDING=reason||'';window.__bzCoverWaiting=1;
       try{document.documentElement.classList.add('bzBoot');}catch(e){}
+      try{var _s0=document.getElementById('bzBootScr');if(_s0)_s0.style.setProperty('display','block','important');}catch(e){}
       /* the cover is on screen, so the green line has to say something while it is up */
       try{var _m=document.querySelector('#bzBootScr .ms');if(_m&&!String(_m.textContent||'').trim()){
         var _ar=false;try{_ar=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
@@ -5130,7 +5131,7 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
       if(ENDED)return;
       if(painted()){var ok=endNow(target);startGuard();return ok;}
       PENDING=target;window.__bzCoverWaiting=1;
-      try{document.documentElement.classList.add('bzBoot');}catch(e){}
+      raiseCover();
       waitForPaint();
     },400);
     return true;
@@ -5143,6 +5144,10 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
   var GUARD=0,GUARD_T0=Date.now(),HOLD=0,COVER_DOWN=0,SETTLE=0;
   function raiseCover(){
     try{document.documentElement.classList.add('bzBoot');}catch(e){}
+    /* v229: ending the cover hides #bzBootScr with an inline !important. Raising it again without clearing
+       that left bzBoot on a page whose cover was still hidden - an empty screen with the class that hides
+       everything. The cover element is made visible again here, always. */
+    try{var _s=document.getElementById('bzBootScr');if(_s)_s.style.setProperty('display','block','important');}catch(e){}
     try{var _m=document.querySelector('#bzBootScr .ms');if(_m&&!String(_m.textContent||'').trim()){
       var _ar=false;try{_ar=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
       _m.textContent=_ar?'بجهّز الشاشة…':'Getting your screen ready…';}}catch(e){}
