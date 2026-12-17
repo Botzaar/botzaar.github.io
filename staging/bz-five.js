@@ -939,7 +939,13 @@
       }
       var nx = document.getElementById('xAx');
       if (nx) {
-        var rdy = !/pick a tool/i.test((nx.textContent || '').trim());
+        /* v1016 STAGING: his word is that this step's button says "Next" like every other step, in both
+           states. Readiness is read from the page instead of from the app's own label: a tool is picked
+           and the consent box is ticked. The app's wording is replaced on every upkeep pass. */
+        var picked = !!(document.querySelector('#xAsI button.on,#xAsM button.on,#xAsI button[aria-pressed="true"],#xAsM button[aria-pressed="true"]'));
+        var ckb = document.querySelector('#gCons input[type=checkbox]');
+        var rdy = picked && !!(ckb && ckb.checked);
+        if ((nx.textContent || '').trim() !== 'Next') nx.textContent = 'Next';
         try { nx.classList.toggle('bzOn', rdy); document.body.classList.toggle('bz2ready', rdy); } catch (e) {}
         nx.style.setProperty('background', rdy ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)', 'important');
         nx.style.setProperty('border', '1px solid ' + (rdy ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.12)'), 'important');
