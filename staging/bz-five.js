@@ -125,6 +125,25 @@
       '#bz5 .figs button{width:auto;flex:1;background:#0c1120;border:1px solid #223050;border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#cfd8ea;font-size:11.5px}',
       '#bz5 .figs button.on{border-color:#2ee6c8;box-shadow:inset 0 0 0 1px #2ee6c8}',
       '#bz5 .figs button img{width:34px;height:34px;border-radius:9px;display:block}','#bz5 .figs button span{font-size:11px;color:#a9b6d4}'
+    ,
+      '#bz5 .backhdr{position:fixed!important;top:10px!important;left:10px!important;width:34px!important;height:34px!important;padding:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.18)!important;color:#e8ecf4!important;font-size:20px!important;line-height:1!important;z-index:9!important}',
+      '#bz5 .back{display:none!important}',
+      'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;',
+      'overflow:hidden!important;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;',
+      'padding:12px 18px calc(10px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;height:100%}',
+      '#bz5 .wrap{width:100%;max-width:360px;margin:0 auto;visibility:visible!important;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}',
+      '#bz5 .card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}',
+      '#bz5 .msgwrap{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}',
+      '#bz5 .primary{flex:0 0 auto}',
+      '#bz5{--u:clamp(6.5px,2.15vmin,9px)}',
+      '#bz5{justify-content:center!important;padding:calc(var(--u)*1.618) 18px calc(var(--u)*1.618 + env(safe-area-inset-bottom,0px))!important}',
+      '#bz5 .wrap{gap:calc(var(--u)*1.618)}',
+      '#bz5 h1{font-size:calc(var(--u)*2)!important;line-height:1.3!important;margin:0 0 calc(var(--u)*0.618)!important}',
+      '#bz5 .sub{font-size:calc(var(--u)*1.5)!important;line-height:1.45!important;margin:0 0 var(--u)!important}',
+      '#bz5 .card{padding:calc(var(--u)*2.618)!important;border-radius:calc(var(--u)*1.618)!important}',
+      '#bz5 .primary{padding:calc(var(--u)*2)!important;border-radius:calc(var(--u)*1.618)!important;margin-top:calc(var(--u)*1.618)!important;font-size:calc(var(--u)*1.75)!important}',
+      '#bz5 .ghost{padding:calc(var(--u)*1.618)!important;border-radius:calc(var(--u)*1.618)!important;margin-top:var(--u)!important}',
+      '#bz5 .backhdr{top:calc(var(--u)*1.618)!important;left:calc(var(--u)*1.618)!important;width:calc(var(--u)*4.2)!important;height:calc(var(--u)*4.2)!important}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -228,14 +247,14 @@
     MSG = msg;
     show(
       logo() +
+      '<button class="backhdr" id="bz5back" aria-label="Back">&#8249;</button>' +
       '<h1>Step 3 of 5. Copy this message.</h1>' +
       '<p class="sub">Send it to your Instinct, then press Next.</p>' +
       '<div class="card">' +
       '<div class="msgwrap" id="bz5msgw"><div class="msg" id="bz5msg">' + (msg ? esc(msg) : 'Reading the message…') + '</div></div>' +
       '<button class="ghost" id="bz5copy">Copy message for my Instinct</button>' +
       '</div>' +
-      '<button class="primary" id="bz5next" style="margin-top:12px">Next</button>' +
-      '<button class="back" id="bz5back">Back</button>'
+      '<button class="primary" id="bz5next" style="margin-top:12px">Next</button>'
     );
     fadeMsg();
     var cp = $('bz5copy');
@@ -279,6 +298,7 @@
     if (KEY) { try { localStorage.setItem('bz5-key-shown', KEY); localStorage.setItem('bz5-key-uid', _uid); } catch (e) {} }
     show(
       logo() +
+      '<button class="backhdr" id="bz5kback" aria-label="Back">&#8249;</button>' +
       '<h1>Step 4 of 5. Your key.</h1>' +
       '<p class="sub">Copy the key, put it in the secure link from your Instinct, then press Next.</p>' +
       '<div class="card">' +
@@ -286,8 +306,7 @@
       '<button class="ghost" id="bz5copyk">Copy API key</button>' +
       '</div>' +
       '<button class="primary" id="bz5knext" style="margin-top:12px"' + (KEY ? '' : ' disabled') + '>Next</button>' +
-      '<div class="hint" id="bz5khint">' + (KEY ? '' : 'This page fills in when the key is ready.') + '</div>' +
-      '<button class="back" id="bz5kback">Back</button>'
+      '<div class="hint" id="bz5khint">' + (KEY ? '' : 'This page fills in when the key is ready.') + '</div>'
     );
     var cp = $('bz5copyk');
     if (cp) cp.onclick = function () {
