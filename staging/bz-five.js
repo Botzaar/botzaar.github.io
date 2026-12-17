@@ -184,11 +184,16 @@
          re-wrapped between two sizes. A rule with !important on the card and everything inside it wins over
          those inline writes, so the text has one size and the card settles at one height. */
       '#gCons,#gCons *{font-size:10px!important;line-height:1.22!important;letter-spacing:0!important}',
-      '@keyframes bz5idle{0%{transform:translateY(0) rotate(0deg) scale(1)}25%{transform:translateY(-2px) rotate(-0.6deg) scale(1.008)}50%{transform:translateY(-3px) rotate(0deg) scale(1.014)}75%{transform:translateY(-2px) rotate(0.6deg) scale(1.008)}100%{transform:translateY(0) rotate(0deg) scale(1)}}',
-      '#xGate #xFb canvas,#xGate #xFg canvas{animation:bz5idle 3.2s ease-in-out infinite!important;transform-origin:50% 90%!important}',
-      '#xGate #xFb,#xGate #xFg{transition:transform .18s ease,box-shadow .18s ease!important}',
-      '#xGate #xFb.on,#xGate #xFg.on{transform:translateY(-2px)!important;box-shadow:0 0 0 2px rgba(255,255,255,0.28),0 6px 18px rgba(0,0,0,0.35)!important}',
-      '#xGate #xFb.on canvas,#xGate #xFg.on canvas{animation-play-state:paused!important}',
+      /* v1029 STAGING: he asked for the idle motion, saw it, and does not want it. The avatars are still.
+         A pick shows a ring and nothing moves. */
+      '#xGate #xFb canvas,#xGate #xFg canvas{animation:none!important;transform:none!important}',
+      '#xGate #xFb.on,#xGate #xFg.on{box-shadow:0 0 0 2px rgba(255,255,255,0.28)!important;transform:none!important}',
+      /* the app's dashed "pick one" outline is a warning shape he does not want on this sheet */
+      '#xGate #xGa.need{outline:0!important}',
+      '#xGate .xfg.xneed{border-style:solid!important;border-color:rgba(255,255,255,0.14)!important}',
+      /* the sheet's content sits in the middle of the screen, not hanging at the top */
+      '#xGate{display:flex!important;flex-direction:column!important;justify-content:center!important;min-height:100vh!important;box-sizing:border-box!important}',
+      '#xGate #bz5logo svg,#xGate #bz5logo svg use{fill:#e8ecf4!important}',
       '#bz5 #bz5gen{display:block!important;width:300px!important;max-width:300px!important;margin:10px auto 0!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
       '#bz5 #bz5gen[disabled]{background:rgba(255,255,255,0.05)!important;border-color:rgba(255,255,255,0.14)!important;color:#9aa4bd!important}',
       '#bz5 #bz5copyk.dim{background:rgba(255,255,255,0.04)!important;border-color:rgba(255,255,255,0.12)!important;color:#9aa4bd!important}',
@@ -1082,7 +1087,31 @@
       b.classList.toggle('bzOn', ok);
     } catch (x) {}
   }
-  try { css(); shortNames(); pickHint(); skipLine(); compact2(); signInState(); setInterval(function () { shortNames(); pickHint(); skipLine(); compact2(); signInState(); }, 700); } catch (e) {}
+  /* v1029 STAGING: the app repaints its step-5 sheet on its own timers, so these three tidy-ups are re-asserted
+     for as long as the sheet is on screen: the wordmark at the top, the emoji glyph dropped from the label, and
+     the dashed "pick one" outline off. */
+  function gateTidy() {
+    try {
+      var g = document.getElementById('xGate');
+      if (!g || getComputedStyle(g).display === 'none') return;
+      if (!document.getElementById('bz5logo')) {
+        var d = document.createElement('div');
+        d.id = 'bz5logo';
+        d.innerHTML = logo();
+        g.insertBefore(d, g.firstChild);
+      }
+      var gb = document.getElementById('xGb');
+      if (gb) {
+        var t0 = String(gb.textContent || '');
+        var t1 = t0.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+$/, '');
+        if (t1 !== t0) gb.textContent = t1;
+      }
+      var ga = document.getElementById('xGa'); if (ga) ga.classList.remove('need');
+      var xs = g.querySelectorAll('.xneed');
+      for (var i = 0; i < xs.length; i++) xs[i].classList.remove('xneed');
+    } catch (e) {}
+  }
+  try { css(); shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); setInterval(function () { shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); }, 700); } catch (e) {}
 
   /* v996: the read-failure bar outlived the failure it reported. When the read state is clean the bar goes. */
   try {
