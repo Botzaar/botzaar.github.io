@@ -177,6 +177,13 @@
       /* on step 3 the copy action is the lit button and Next stays off until it is pressed */
       '#bz5 #bz5copy{display:block!important;width:300px!important;max-width:300px!important;margin:0 auto!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
       '#bz5 #bz5next{margin:8px auto 0!important}',
+      /* v1027 STAGING: the two step-5 avatars are single still frames, so the life comes from motion, not from
+         new art: a slow bob with a slight sway and a breathing scale, and the picked one lifts and stops bobbing. */
+      '@keyframes bz5idle{0%{transform:translateY(0) rotate(0deg) scale(1)}25%{transform:translateY(-2px) rotate(-0.6deg) scale(1.008)}50%{transform:translateY(-3px) rotate(0deg) scale(1.014)}75%{transform:translateY(-2px) rotate(0.6deg) scale(1.008)}100%{transform:translateY(0) rotate(0deg) scale(1)}}',
+      '#xGate #xFb canvas,#xGate #xFg canvas{animation:bz5idle 3.2s ease-in-out infinite!important;transform-origin:50% 90%!important}',
+      '#xGate #xFb,#xGate #xFg{transition:transform .18s ease,box-shadow .18s ease!important}',
+      '#xGate #xFb.on,#xGate #xFg.on{transform:translateY(-2px)!important;box-shadow:0 0 0 2px rgba(255,255,255,0.28),0 6px 18px rgba(0,0,0,0.35)!important}',
+      '#xGate #xFb.on canvas,#xGate #xFg.on canvas{animation-play-state:paused!important}',
       '#bz5 #bz5gen{display:block!important;width:300px!important;max-width:300px!important;margin:10px auto 0!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
       '#bz5 #bz5gen[disabled]{background:rgba(255,255,255,0.05)!important;border-color:rgba(255,255,255,0.14)!important;color:#9aa4bd!important}',
       '#bz5 #bz5copyk.dim{background:rgba(255,255,255,0.04)!important;border-color:rgba(255,255,255,0.12)!important;color:#9aa4bd!important}',
@@ -460,126 +467,6 @@
     if (nx) nx.onclick = function () { if (KEY) page5(); };
     var bk = $('bz5kback');
     if (bk) bk.onclick = function () { page3(); };
-  }
-
-  function waitKey() {
-    var tries = 0;
-    var iv = setInterval(function () {
-      if (PAGE !== 4) { clearInterval(iv); return; }
-      tries++;
-      try { var _c2 = localStorage.getItem('bz5-key-shown') || ''; if (_c2 && !KEY) KEY = _c2; } catch (e) {}
-      var k = readKey();
-      if (k && k !== KEY) {
-        KEY = k;
-        clearInterval(iv);
-        var box = $('bz5key'), nx = $('bz5knext'), hint = $('bz5khint');
-        if (box) box.textContent = KEY;
-        if (nx) { nx.disabled = false; }
-        if (hint) hint.textContent = '';
-        return;
-      }
-      if (tries === 1 && !KEY) { try { var g = $('gGen'); if (g) g.click(); } catch (e) {} }
-      if (tries > 40) {
-        clearInterval(iv);
-        var h = $('bz5khint');
-        if (h) h.textContent = 'The key did not arrive. Press Back and try again.';
-      }
-    }, 400);
-  }
-
-  /* ---------- page 5: username, name, avatar ---------- */
-  function figs() {
-    var out = [];
-    ['xFb', 'xFg'].forEach(function (id) {
-      var e = $(id);
-      if (e) {
-        var sp = e.querySelector('span');
-        out.push({ id: id, el: e, html: e.innerHTML, label: (sp && sp.textContent || e.getAttribute('aria-label') || id).trim() });
-      }
-    });
-    return out;
-  }
-
-  /* v1025 STAGING: step 5 is a page of this overlay that owns the step. It shows the logo, the avatar
-     choices in a glass box and a username field, and its one narrow primary stays off until both are
-     given. The save is the app's own claim path, called directly through the entry point ext.js exposes
-     (window.__bzGateEnter / __bzSetPick), not by driving hidden inputs and hidden buttons. The page stays
-     on screen until the office is actually painted; if the claim refuses, the reason is printed here and
-     the page stays put instead of tearing the flow down. */
-  function page5() {
-    try { KEY = KEY || readKey(); } catch (e) {}
-    PAGE = 5;
-    try { window.__bzPage = 5; window.__bz5own = 1; } catch (e) {}
-    show(
-      '<button class="backhdr" id="bz5gback" aria-label="Back">&#8249;</button>' +
-      '<div class="bz5wrap">' +
-      logo() +
-      '<h1>Step 5 of 5. Your office.</h1>' +
-      '<p class="sub">Pick an avatar, choose your username, then step in.</p>' +
-      '<div class="card" id="bz5avcard"><div class="bz5avrow" id="bz5avrow"></div></div>' +
-      '<input class="bz5in" id="bz5uname" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="20" placeholder="yourname" />' +
-      '<button class="primary" id="bz5go" disabled>Enter office</button>' +
-      '<div class="hint" id="bz5gohint">Pick an avatar and type a username.</div>' +
-      '</div>'
-    );
-    var avRow = $('bz5avrow'), un = $('bz5uname'), go = $('bz5go'), hint = $('bz5gohint'), pick = '';
-    ['xFb', 'xFg'].forEach(function (id) {
-      var e = document.getElementById(id);
-      if (e && avRow) { e.style.removeProperty('display'); e.style.setProperty('display', 'block', 'important'); avRow.appendChild(e); }
-    });
-    function refresh() {
-      var name = String(un && un.value || '').replace(/[^a-z0-9_]/gi, '').toLowerCase();
-      if (un && un.value !== name) un.value = name;
-      var ok = !!(name.length >= 3 && pick);
-      if (go) { go.disabled = !ok; go.classList.toggle('bzOn', ok); }
-      if (hint) hint.textContent = ok ? '' : (!pick ? 'Pick an avatar and type a username.' : (name.length < 3 ? 'Usernames are 3 to 20 characters.' : ''));
-    }
-    ['xFb', 'xFg'].forEach(function (id) {
-      var e = document.getElementById(id);
-      if (e) e.addEventListener('click', function () {
-        pick = (id === 'xFb') ? 'boy' : 'girl';
-        try { if (window.__bzSetPick) window.__bzSetPick(pick); } catch (x) {}
-        refresh();
-      }, true);
-    });
-    if (un) un.addEventListener('input', refresh);
-    if (go) go.onclick = function () {
-      var name = String(un && un.value || '').trim();
-      if (!name || !pick) return;
-      var gi = document.getElementById('xGi'), gnm = document.getElementById('xGnm');
-      if (!window.__bzGateEnter) { fail('This page could not reach the office step. Go back and try again.'); return; }
-      if (gi) { gi.value = name; try { gi.oninput && gi.oninput(); } catch (e) {} }
-      if (gnm && !gnm.value) { gnm.value = name.slice(0, 14); }
-      go.disabled = true; go.textContent = 'Opening your office…';
-      try { window.__bzGateEnter(); } catch (e) { fail('The office did not answer. Try again.'); return; }
-      var tries = 0;
-      var iv = setInterval(function () {
-        tries++;
-        var uid = '';
-        try { uid = localStorage.getItem('bzu-uid') || ''; } catch (e) {}
-        var doneFlag = '';
-        try { doneFlag = localStorage.getItem('bz-onboard-done') || ''; } catch (e) {}
-        var pp = document.getElementById('pp');
-        var office = !!(uid && doneFlag === uid) || !!(pp && getComputedStyle(pp).display !== 'none' && document.getElementById('ppName') && document.getElementById('ppName').value);
-        if (office) { clearInterval(iv); return; }               /* the app takes over from here */
-        var err = '';
-        try { err = window.__bzGateErr ? window.__bzGateErr() : ''; } catch (e) {}
-        var busy = false;
-        try { busy = window.__bzGateBusy ? window.__bzGateBusy() : false; } catch (e) {}
-        if (err && !busy) { clearInterval(iv); fail(err); return; }
-        if (tries > 30) { clearInterval(iv); fail('The office did not open. Try again.'); }
-      }, 400);
-    };
-    function fail(msg) {
-      /* stay on this page and say what happened; never leave a blank screen */
-      try { if (!document.getElementById('bz5go')) page5(); } catch (e) {}
-      var g2 = $('bz5go'), h2 = $('bz5gohint');
-      if (g2) { g2.disabled = false; g2.textContent = 'Enter office'; }
-      if (h2) { h2.textContent = msg; h2.style.color = '#ff9c9c'; }
-    }
-    var bk = $('bz5gback');
-    if (bk) bk.onclick = function () { try { window.__bz5own = 0; } catch (e) {} page4(); };
-    refresh();
   }
 
   function waitKey() {
