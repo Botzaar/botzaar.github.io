@@ -176,7 +176,9 @@
       'body.bz3copied #bz5next,body.bz3copied #bz5knext,#gate #xAx.bzOn{background:rgba(255,255,255,0.10)!important;border-color:rgba(255,255,255,0.28)!important;color:#ffffff!important}',
       /* on step 3 the copy action is the lit button and Next stays off until it is pressed */
       '#bz5 #bz5copy{display:block!important;width:300px!important;max-width:300px!important;margin:0 auto!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
-      '#bz5 #bz5next{margin:8px auto 0!important}'
+      '#bz5 #bz5next{margin:8px auto 0!important}',
+      /* v1018 STAGING: step 4's copy control was 312px while step 3's is 300px; one shape for both. */
+      '#bz5 #bz5copyk{display:block!important;width:300px!important;max-width:300px!important;margin:0 auto!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}'
     ].join('\n');
     document.head.appendChild(st);
   }
