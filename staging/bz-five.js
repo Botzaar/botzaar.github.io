@@ -206,6 +206,12 @@
       '#gS2 #xAs .row>button>span:not(:first-child){display:block!important;white-space:normal!important;word-break:keep-all!important;overflow-wrap:normal!important;max-width:100%!important;font-size:8.5px!important;line-height:1.12!important;overflow:visible!important}',
       '#gS2 #xAs .xbox{overflow:visible!important;padding-bottom:11px!important}',
       '#gS2 #xAs .row{flex-wrap:nowrap!important}',
+      /* v1040 STAGING: index.html pins the tiles with html.bzP2 #gate #xAs .row > button (height 50px), which
+         outranked the v1039 rule, so the label still wrapped into the next row. Same selector, later in the
+         document, so this one wins: the tile grows with its label and nothing is cut. */
+      'html.bzP2 #gate #xAs .row > button,#gate #xAs .row > button{height:auto!important;min-height:50px!important;overflow:visible!important;padding:6px 3px 7px!important;align-items:flex-start!important}',
+      'html.bzP2 #gate #xAs .row > button > span:not(.xl),#gate #xAs .row > button > span:not(.xl){white-space:normal!important;display:block!important;max-width:100%!important;font-size:8.5px!important;line-height:1.15!important;overflow:visible!important;text-overflow:clip!important;word-break:keep-all!important}',
+      'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{overflow:visible!important;padding-bottom:12px!important}',
       '#gS2 #xAs .xbox{padding-top:9px!important}',
       '#xAx{position:static!important;transition:none!important;animation:none!important}',
       /* v1029 STAGING: he asked for the idle motion, saw it, and does not want it. The avatars are still.
