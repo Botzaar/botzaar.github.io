@@ -325,8 +325,8 @@
       /* v1068 STAGING: TEMPORARY. The Enter office label ends with an emoji the iOS font cannot draw, and the app
          rewrites the text on every tick, so the label is drawn as generated content instead of text. The overlay
          page replaces this. */
-      '#xGate #xGb{font-size:0!important}',
-      '#xGate #xGb::after{content:"Enter office"!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;color:inherit!important}',
+      '#xGate #xGb{color:transparent!important;-webkit-text-fill-color:transparent!important}',
+      '#xGate #xGb::after{content:"Enter office"!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;color:#cfd8ea!important;-webkit-text-fill-color:#cfd8ea!important}',
       '#xGate{padding:0 20px!important}',
       '#xGate #bz5logo{display:flex!important;justify-content:center!important;margin:2px 0 8px!important}',
       '#xGate #xGs,#xGate #xGh{text-align:center!important}',
