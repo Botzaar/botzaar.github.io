@@ -1787,9 +1787,28 @@
       ic.style.setProperty('justify-content', 'center', 'important');
     }
   }
+  function card(id) {
+    var e = document.getElementById(id);
+    if (!e) return null;
+    var c = e, n = 0;
+    while (c && n < 4 && parseFloat(getComputedStyle(c).borderTopWidth || '0') === 0) { c = c.parentElement; n++; }
+    return c;
+  }
   function fix() {
     tile('xAs_instinct');
     tile('xAs_muse');
+    /* v1071 STAGING, his words "stuck to the box below": cards on step 2 sat 8 apart. Every card-to-card gap
+       in the steps is now 21 on the golden scale (8/13/21/34/55), the same rhythm on every page. */
+    try {
+      var cM = card('xAsM'), cI = card('xAsI'), cC = document.getElementById('gCons');
+      if (cM) { cM.style.setProperty('margin-bottom', '21px', 'important'); }
+      if (cI && cM) { cI.style.setProperty('margin-bottom', '21px', 'important'); }
+      if (cC) {
+        var cc = cC, m = 0;
+        while (cc && m < 4 && parseFloat(getComputedStyle(cc).borderTopWidth || '0') === 0) { cc = cc.parentElement; m++; }
+        if (cc) { cc.style.setProperty('margin-top', '21px', 'important'); cc.style.setProperty('margin-bottom', '21px', 'important'); }
+      }
+    } catch (e) {}
     var g = document.getElementById('xAsI');
     if (g) {
       var c = g.parentElement, n = 0;
