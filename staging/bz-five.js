@@ -1044,6 +1044,25 @@
           c.style.setProperty('margin', '0 0 6px', 'important');
         });
       }
+      /* v1034 STAGING: the consent block is one card: his tighter wording, then the tick and its own sentence
+         directly under it, untouched. Written once per card, never in the upkeep loop, so nothing oscillates. */
+      try {
+        var cons0 = document.getElementById('gCons');
+        if (cons0 && !cons0.__bzTight) {
+          var lab0 = cons0.querySelector('label');
+          if (lab0) {
+            var p0 = document.createElement('div');
+            p0.className = 'bz5cons';
+            p0.textContent = "Your Instinct sends this office only your bot's name, task text, state (working, waiting, sleeping), progress, done and time. Nothing else. Don't put private details in task text.";
+            cons0.insertBefore(p0, lab0);
+            Array.prototype.slice.call(cons0.childNodes).forEach(function (k) {
+              if (k === lab0 || k === p0) return;
+              if (k.nodeType === 3 || (k.tagName === 'B')) { try { cons0.removeChild(k); } catch (e) {} }
+            });
+            cons0.__bzTight = 1;
+          }
+        }
+      } catch (e) {}
       /* v1033 STAGING: the consent card was moving because two writers with !important fought over it - the app
          writes its own inline size on the card and on every child, and this pass wrote a smaller one back a
          moment later, so the text re-wrapped and the card grew and shrank about twice a second. This pass no
