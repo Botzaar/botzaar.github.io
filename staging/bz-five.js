@@ -1899,6 +1899,17 @@
         ax.style.setProperty('border', '1px solid rgba(255,255,255,' + (lit ? '0.22' : '0.12') + ')', 'important');
       }
       }
+      /* the app holds min-height:0 inline with !important on these two cards, which no stylesheet can beat.
+         One fixed number, written inline, is the only thing that settles them equal. */
+      ['xAsI', 'xAsM'].forEach(function (id) {
+        var gr = document.getElementById(id);
+        if (!gr) return;
+        var c = gr, n = 0;
+        while (c && n < 4 && parseFloat(getComputedStyle(c).borderTopWidth || '0') === 0) { c = c.parentElement; n++; }
+        if (!c) return;
+        if (c.style.getPropertyValue('height') !== '210px') c.style.setProperty('height', '210px', 'important');
+        if (c.style.getPropertyValue('min-height') !== '210px') c.style.setProperty('min-height', '210px', 'important');
+      });
       var ck = document.querySelector('#gCons input[type=checkbox]');
       if (ck && ck.checked && !window.__bzUserTicked) { ck.checked = false; try { ck.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
       if (!gb.querySelector('.bzRob') && window.__bzRobotImg) {
