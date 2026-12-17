@@ -69,7 +69,7 @@
     var st = document.createElement('style');
     st.id = 'bzS2css';
     st.textContent = [
-      'html[data-bzs2="1"] #gate,html[data-bzs2="1"] #bzMaint{display:none!important}',
+      'html[data-bzs2="1"] #gate,html[data-bzs2="1"] #gLoad,html[data-bzs2="1"] #bzMaint{display:none!important}',
       /* the app prints its own boot counters here; a member must never see them */
       'html[data-bzs2="1"] .bzDiag{display:none!important}',
       'html[data-bzs2="1"] body{visibility:visible!important}',
@@ -77,16 +77,7 @@
       'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:auto;',
       'display:flex;align-items:flex-start;justify-content:center;padding:24px 18px 34px;box-sizing:border-box}',
       '#bzS2 .wrap{width:100%;max-width:360px;margin:auto}',
-      /* v148: he reads the sign-in card as not centred. The 6vh push down was the cause: the card sat 244px from
-         the top and 100px from the bottom. The wrapper now centres in the page instead of being pushed down. */
-      /* v149: the card reads centred. The header above it is pulled into a compact block so the space above the
-         card and the space below it are equal; the ratio still governs the spacing inside the card. */
-      '#bzS2 .wrap.top{margin:auto;padding-top:0}',
-      '#bzS2 .wrap.top .lock{margin:0 0 10px}',
-      '#bzS2 .wrap.top .lock .word{width:112px;height:23px}',
-      '#bzS2 .wrap.top .lock .badge{width:44px;height:44px;border-radius:11px}',
-      '#bzS2 .wrap.top h1{font-size:15px;margin:0 0 4px}',
-      '#bzS2 .wrap.top .sub{font-size:12.5px;margin:0 0 10px}',
+      '#bzS2 .wrap.top{margin:0 auto;padding-top:6vh}',
       '#bzS2 .lock{display:flex;flex-direction:column;align-items:center;gap:8px;margin:72px 0 12px}',
       '#bzS2 .lock .badge{display:block;width:60px;height:60px;border-radius:15px}',
       '#bzS2 .lock .word{display:block;width:185px;height:38px;opacity:.95}',
@@ -153,6 +144,7 @@
     try { if (window.bzLog) window.bzLog('boot', 'persist=' + (window.__bzPersist || '?') + ' hash=' + (location.hash ? 'y' : 'n') + ' q=' + (location.search ? 'y' : 'n') + ' ua=' + (navigator.userAgent.indexOf('iPhone') >= 0 ? 'iphone' : 'other')); } catch (e) {}
     /* the gate's robot fill is fake progress and used to creep to 85% and sit there. This module
        owns the screen from here, so let the fill finish rather than stall under our loader. */
+    try { var _gl = document.getElementById('gLoad'); if (_gl) _gl.setAttribute('data-done', '1'); } catch (e) {}
     /* while the decision is in flight nothing may paint a signup step: close the gate until we
        know whether this account is complete. handoff() re-opens it for an incomplete account. */
     try { var _g0 = document.getElementById('gate'); if (_g0) _g0.style.setProperty('display', 'none', 'important'); } catch (e) {}
@@ -160,6 +152,16 @@
        filling. This module used to draw a bare line of text instead, which is the plain loader
        he kept seeing. Take the robot and its fill layer from the gate so there is one artwork. */
     var _rb = '', _rf = '';
+    try {
+      var _gRb = document.getElementById('gRb'), _gRbF = document.getElementById('gRbF');
+      if (_gRb) {
+        _rf = _gRbF ? _gRbF.outerHTML
+          .replace('id="gRbF"', 'id="bzS2rbF"')
+          .replace('clip-path:inset(92% 0 0 0)', 'animation:bzS2fill 1.1s linear forwards') : '';
+        _rf = '<style>@keyframes bzS2fill{from{clip-path:inset(92% 0 0 0)}to{clip-path:inset(0 0 0 0)}}</style>' + _rf;
+        _rb = '<div style="width:60px;margin:0 auto 10px;position:relative">' + _gRb.innerHTML + _rf + '</div>';
+      }
+    } catch (e) {}
     if (!document.getElementById('bzLdCss')) {
       try {
         var _ls = document.createElement('style');
@@ -192,34 +194,22 @@
       '<h1>Your bot office</h1>' +
       '<p class="sub">Sign in to open your office.</p>' +
       '<div class="card">' +
-      /* v263: one form only. The email/password form that used to live here is deleted; the D1 form is built
-         into this host by the page-side D1 auth block, and the Google and Pi doors stay. */
-      '<div id="bzD1host"></div>' +
+      '<label for="bzS2e">Email</label><input id="bzS2e" type="email" autocomplete="username" inputmode="email" placeholder="name@example.com">' +
+      '<label for="bzS2p">Password</label><input id="bzS2p" type="password" autocomplete="current-password" placeholder="Your password">' +
+      '<button class="primary" id="bzS2go">Sign in</button>' +
+      '<button class="link" id="bzS2forgot">Forgot password?</button>' +
       '<button class="gwhite" id="bzS2g">Sign in with Google</button>' +
-      /* v142: the Pi door lives in Pi Browser only. window.Pi exists there and nowhere else, so this button
-         renders there and never in Safari, with no explanatory line anywhere. */
-      (window.Pi ? '<button class="gwhite" id="bzS2pi">Continue with Pi</button>' : '') +
       '<p class="err" id="bzS2err"' + (reason ? '' : ' style="display:none"') + '>' + (reason || '') + '</p>' +
       '</div>' +
       '<p class="hint">New here? The same button creates your account. Your password stays with the sign-in service; Botzaar never sees it.</p>' +
       '<div class="links"><a id="bzS2priv">Privacy</a><a id="bzS2conn">How to connect</a></div>' +
       '</div>';
-    var _go0=el('bzS2go'); if(_go0)_go0.onclick = emailSignIn;
+    el('bzS2go').onclick = emailSignIn;
     el('bzS2g').onclick = googleSignIn;
-    var _pib = el('bzS2pi');
-    if (_pib) _pib.onclick = function () {
-      _pib.disabled = true; _pib.textContent = 'Opening Pi…';
-      try {
-        if (window.__bzPiAuth) { window.__bzPiAuth(); }
-        else if (window.__bzPiGo) { window.__bzPiGo(); }
-        else { throw new Error('no pi handler'); }
-      } catch (e) {}
-      setTimeout(function () { _pib.disabled = false; _pib.textContent = 'Continue with Pi'; }, 4000);
-    };
-    var _fg0=el('bzS2forgot'); if(_fg0)_fg0.onclick = forgot;
+    el('bzS2forgot').onclick = forgot;
     el('bzS2priv').onclick = function () { sheet('Privacy', PRIV); };
     el('bzS2conn').onclick = function () { sheet('How to connect', CONN); };
-    var _pp0=el('bzS2p'); if(_pp0)_pp0.onkeydown = function (e) { if (e.key === 'Enter') emailSignIn(); };
+    el('bzS2p').onkeydown = function (e) { if (e.key === 'Enter') emailSignIn(); };
   }
 
   /* the app's own statements, nothing added: these are the words the old gate and the
@@ -647,6 +637,7 @@
     screen = 'done';
     try { document.documentElement.removeAttribute('data-bzs2'); } catch (e) {}
     if (root) { try { root.remove(); } catch (e) { root = null; } }
+    try { var _gl2 = document.getElementById('gLoad'); if (_gl2) { _gl2.setAttribute('data-done', '1'); _gl2.style.display = 'none'; } } catch (e) {}
     var css = el('bzS2css'); if (css) { try { css.remove(); } catch (e) {} }
     /* the app's own auth listener repaints the signed-out look when it answers late, so the module
        keeps asserting the office it decided on for a few seconds after entry */
