@@ -4732,7 +4732,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  try{window.__bzRepDraw=render;}catch(e){}
 }catch(e){}})();</script>
 <script>/* v963: the badge names the build that is actually served. The server Last-Modified on this path lags behind the push, so the badge read an older day and version than the files being served. This stamp is set by hand on every push. */
-(function(){/* v170: the build number lives in one place - the script URLs - and the badge reads it from there, so the stamp and the assets can never disagree. */var V=(function(){try{var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var m=/ext\.js\?v=([0-9A-Za-z]+)/.exec(a[i].src||"");if(m)return m[1];}}catch(e){}return "?";})();var T="STAGING - built 17 Dec 02:30 - cover-v"+V;setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
+(function(){/* v170: the build number lives in one place - the script URLs - and the badge reads it from there, so the stamp and the assets can never disagree. */var V=(function(){try{var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var m=/ext\.js\?v=([0-9A-Za-z]+)/.exec(a[i].src||"");if(m)return m[1];}}catch(e){}return "?";})();var T="STAGING - built 17 Dec 02:35 - cover-v"+V;setInterval(function(){try{var b=document.getElementById("bzBuildBadge");if(b&&b.textContent.trim()!==T)b.textContent=T;}catch(e){}},300);})();</script>
 <script>/* v180: the same decision, written so that a failure is visible instead of silent.
    Every step is wrapped on its own, and any throw is written to a red banner, to window.__bzBootErr and to the
    console, so the next build tells us what broke instead of us guessing.
@@ -5083,6 +5083,19 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
   /* the cover may not outlive its wait: if nothing has ended it by this deadline, it comes down and
      the reason is on screen with a way forward. */
   setTimeout(function(){ if(!ENDED){ try{window.__bzCoverTimeout=1;}catch(e){}; try{window.bzCoverEnd('deadline');}catch(e){} } }, 12000);
+  /* v212: the immediate paint. A device with no remembered session does not wait for the SDK to say
+     so - the absence of a session is the answer, and the sign-in card is what that looks like. The
+     SDK still loads behind it, and its answer takes over when it arrives. This is the five-second
+     blank cover he kept hitting on a cold load. */
+  try{
+    var _rem=localStorage.getItem('femo-cloud')==='1';
+    var _uid=localStorage.getItem('femo-state-uid')||localStorage.getItem('bzu-uid')||'';
+    if(!_rem&&!_uid){
+      try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}
+      window.bzCoverEnd('no-session-at-boot');
+      setTimeout(function(){try{if(window.acPaint)acPaint();}catch(e){}},60);
+    }
+  }catch(e){}
 })();
 </script>
 </body>
