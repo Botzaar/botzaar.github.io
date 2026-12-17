@@ -80,7 +80,10 @@ html.bzBoot #bzBootScr{display:block}
     log('screen down: '+why);
     if(iv){clearInterval(iv);iv=null;}
   }
-  function msg(t){var e=document.getElementById('bzBootScr');if(!e)return;var m=e.querySelector('.ms');if(!m||shown===t)return;shown=t;m.textContent=t;}
+  function msg(t){var e=document.getElementById('bzBootScr');if(!e)return;var m=e.querySelector('.ms');if(!m||shown===t)return;shown=t;m.textContent=t;
+    /* v216: every line the green line shows is kept with its time, in the tab, so a stall on his phone can
+       be read back afterwards instead of guessed at. */
+    try{var k='bzLineLog',a=JSON.parse(sessionStorage.getItem(k)||'[]');a.push(Math.round(performance.now())+'|'+t);if(a.length>40)a.shift();sessionStorage.setItem(k,JSON.stringify(a));}catch(x){}}
   function vis(id){var d=document.getElementById(id);if(!d)return false;try{var cs=getComputedStyle(d);return cs.display!=='none'&&cs.visibility!=='hidden'&&d.getBoundingClientRect().height>0;}catch(e){return false;}}
   function authAnswered(){try{return !!(document.body&&document.body.classList.contains('bzAuth'));}catch(e){return false;}}
   function signedOut(){try{return !!(document.body&&document.body.classList.contains('bzOut'));}catch(e){return false;}}
