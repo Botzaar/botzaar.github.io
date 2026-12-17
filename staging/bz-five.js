@@ -244,7 +244,7 @@
       /* v1051 STAGING: both card ends get the same 13px the sides have, the card hugs its content instead of
          carrying an empty top, and the rows sit 13 apart. */
       'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{padding:13px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:block!important}',
-      '#gS2 #xAsI,#gS2 #xAsM{row-gap:21px!important;column-gap:21px!important;grid-auto-rows:55px!important;align-items:start!important}',
+      '#gS2 #xAsI,#gS2 #xAsM{row-gap:34px!important;column-gap:21px!important;grid-auto-rows:55px!important;align-items:start!important}',
       /* v1064 STAGING: consent card pads 8 top and bottom (13 on the sides), disclaimer at 9px, so the stamp
          can sit under it inside the page. */
       '#gCons{padding-top:8px!important;padding-bottom:8px!important}',
@@ -1026,14 +1026,14 @@
       var gm0 = document.getElementById('xAsM');
       if (gm0) {
         gm0.style.setProperty('margin-top', '-8px', 'important');
-        gm0.style.setProperty('row-gap', '21px', 'important');
+        gm0.style.setProperty('row-gap', '34px', 'important');
       }
       ['xAsI', 'xAsM'].forEach(function (id) {
         var g = document.getElementById(id);
         if (!g) return;
         /* v1013 STAGING: the two grids are xAsI (API KEY, two tiles) and xAsM (MCP, eight). Both spread over the
            same four columns, so the API pair lines up with the outer MCP tiles instead of bunching on the left. */
-        g.style.setProperty('row-gap', '21px', 'important');
+        g.style.setProperty('row-gap', '34px', 'important');
         g.style.setProperty('column-gap', '6px', 'important');
         /* the API grid is a centred row of two tiles; the MCP grid keeps its four even columns */
         if (id === 'xAsI') {
@@ -1280,7 +1280,7 @@
         ['xAsI','xAsM'].forEach(function (rid) {
           var g0 = document.getElementById(rid);
           if (!g0) return;
-          g0.style.setProperty('row-gap', '21px', 'important');
+          g0.style.setProperty('row-gap', '34px', 'important');
           g0.style.setProperty('column-gap', '21px', 'important');
           g0.style.setProperty('grid-auto-rows', '55px', 'important');
         });
@@ -1963,10 +1963,10 @@
           if (!st2) {
             st2 = document.createElement('style'); st2.id = 'bzSoonTiles';
             st2.textContent =
-              '#xAsM{row-gap:21px!important}' +
+              '#xAsM{row-gap:34px!important}' +
               '#xAsM button:not(#xAs_instinct),#xAs_muse{position:relative!important}' +
 
-              '#xAsM button:not(#xAs_instinct)::before,#xAsI button:not(#xAs_instinct)::before,#xAs_muse::before{content:"soon"!important;position:absolute!important;top:-3px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.10em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;white-space:nowrap!important;pointer-events:none!important;font-style:normal!important}',
+              '#xAsM button:not(#xAs_instinct)::before,#xAsI button:not(#xAs_instinct)::before,#xAs_muse::before{content:"soon"!important;position:absolute!important;top:0px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.10em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;white-space:nowrap!important;pointer-events:none!important;font-style:normal!important}',
             document.head.appendChild(st2);
           }
         } catch (e) {}
