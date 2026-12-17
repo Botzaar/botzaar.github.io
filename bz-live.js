@@ -181,24 +181,30 @@ function mirror(name, fn) {
 }
 
 export async function setDoc(ref, data, opts) {
+  /* D1ONLY: the write goes to D1 and nowhere else. Otherwise today's behaviour is kept exactly: Firestore
+     first, then a mirror to D1, so reverting the switch reverts the write path with it. */
+  if (D1ONLY) return D.setDoc(D.doc(DB, ...pathOf(ref).split('/')), data, opts);
   const r = await F.setDoc(altOf(ref), data, opts);
   mirror('set ' + pathOf(ref), () => D.setDoc(D.doc(DB, ...pathOf(ref).split('/')), data, opts));
   return r;
 }
 
 export async function updateDoc(ref, data) {
+  if (D1ONLY) return D.updateDoc(D.doc(DB, ...pathOf(ref).split('/')), data);
   const r = await F.updateDoc(altOf(ref), data);
   mirror('update ' + pathOf(ref), () => D.updateDoc(D.doc(DB, ...pathOf(ref).split('/')), data));
   return r;
 }
 
 export async function deleteDoc(ref) {
+  if (D1ONLY) return D.deleteDoc(D.doc(DB, ...pathOf(ref).split('/')));
   const r = await F.deleteDoc(altOf(ref));
   mirror('delete ' + pathOf(ref), () => D.deleteDoc(D.doc(DB, ...pathOf(ref).split('/'))));
   return r;
 }
 
 export async function addDoc(col, data) {
+  if (D1ONLY) return D.addDoc(D.collection(DB, ...pathOf(col).split('/').filter(Boolean)), data);
   const ref = await F.addDoc(altOf(col), data);
   mirror('add ' + ref.path, () => D.setDoc(D.doc(DB, ...ref.path.split('/')), data));
   return ref;
