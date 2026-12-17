@@ -53,15 +53,15 @@
       '#gS2.xp #xAsI,#gS2.xp #xAsM{display:grid!important}',
       /* the robot badge above the wordmark is gone on every page; the space it held is kept so the wordmark does not jump and the header does not read as a hole. */
       '#gate #gRb,body:not(.bzOk) #gate #gRb{display:none!important}',
-      '#gate #gSp{height:84px!important}',
-      'body:not(.bzOk) #gate #gWm,#gate #gWm{margin-top:104px!important}',
+      '#gate #gSp{height:8px!important}',
+      'body:not(.bzOk) #gate #gWm,#gate #gWm{margin-top:6px!important}',
       /* the footer was inside the scroll area, so it scrolled away. Pin it to the bottom of the screen and give the scroll area room to clear it. */
       '#gate #gS2 #xAx,#gate #xAx{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;z-index:auto!important;background:#2ee6c8!important;border-radius:12px!important;box-shadow:none!important;margin:0!important}',
       '#gate #gS2 #xBk,#gate #xBk{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;z-index:auto!important;background:transparent!important;margin:8px 0 0!important}',
       '#gS2 #xAs::after{content:none!important;display:none!important}',
-      '#gS2{padding-bottom:34px!important}',
+      '#gS2{padding-bottom:8px!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
-      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:26px!important}',
+      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:10px!important}',
       '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
       /* tile names: two clean lines, never clipped by the cell */
       '#gS2 #xAsI button span:not(.xl):not([style*="border-radius"]),#gS2 #xAsM button span:not(.xl):not([style*="border-radius"]){display:block!important;width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;font-size:9.5px!important}',
@@ -778,26 +778,36 @@
         if (!g) return;
         g.style.setProperty('gap', '5px', 'important');
         g.style.setProperty('grid-template-columns', 'repeat(4,1fr)', 'important');
+        var th = (id === 'xAs') ? 54 : 50;
+        var ih = (id === 'xAs') ? 26 : 22;
         Array.prototype.forEach.call(g.querySelectorAll('button'), function (b) {
           b.style.setProperty('flex', '0 0 auto', 'important');
           b.style.setProperty('width', 'auto', 'important');
           b.style.setProperty('min-width', '0', 'important');
-          b.style.setProperty('height', '42px', 'important');
+          b.style.setProperty('height', th + 'px', 'important');
           b.style.setProperty('padding', '2px 0', 'important');
+          b.style.setProperty('overflow', 'visible', 'important');
           var sp = b.children[0];
           if (sp) {
-            sp.style.setProperty('width', '22px', 'important');
-            sp.style.setProperty('height', '22px', 'important');
+            sp.style.setProperty('width', ih + 'px', 'important');
+            sp.style.setProperty('height', ih + 'px', 'important');
             var sv = sp.querySelector('svg,img');
-            if (sv) { sv.style.setProperty('width', '15px', 'important'); sv.style.setProperty('height', '15px', 'important'); }
+            if (sv) { sv.style.setProperty('width', ih + 'px', 'important'); sv.style.setProperty('height', ih + 'px', 'important'); }
           }
           var lb = b.children[1];
-          if (lb) { lb.style.setProperty('font-size', '7.5px', 'important'); lb.style.setProperty('line-height', '1.05', 'important'); }
+          if (lb) {
+            lb.style.setProperty('font-size', '9.5px', 'important');
+            lb.style.setProperty('line-height', '1.15', 'important');
+            lb.style.setProperty('position', 'static', 'important');
+            lb.style.setProperty('display', 'block', 'important');
+            lb.style.setProperty('margin', '2px 0 0', 'important');
+            lb.style.setProperty('white-space', 'normal', 'important');
+          }
         });
       });
       var cons = document.getElementById('gCons');
       if (cons) {
-        cons.style.setProperty('padding', '8px 10px', 'important');
+        cons.style.setProperty('padding', '6px 9px', 'important');
         Array.prototype.forEach.call(cons.querySelectorAll('*'), function (e) {
           e.style.setProperty('font-size', '10px', 'important');
           e.style.setProperty('line-height', '1.25', 'important');
