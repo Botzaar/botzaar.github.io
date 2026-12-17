@@ -1968,7 +1968,7 @@
               '#xAsM button:not(#xAs_instinct),#xAs_muse,#xAs_instinct{position:relative!important}' +
 
               '#xAsM button:not(#xAs_instinct)::before,#xAsI button:not(#xAs_instinct)::before,#xAs_muse::before{content:"soon"!important;position:absolute!important;top:0px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.10em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;white-space:nowrap!important;pointer-events:none!important;font-style:normal!important}}' +
-              '#xAs_instinct::before{content:"beta"!important;position:absolute!important;top:0px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.10em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;white-space:nowrap!important;pointer-events:none!important;font-style:normal!important}}';
+              '#xAs_instinct::before{content:"beta"!important;position:absolute!important;top:-11px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.10em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;white-space:nowrap!important;pointer-events:none!important;font-style:normal!important}}';
             document.head.appendChild(st2);
           }
         } catch (e) {}
@@ -2061,17 +2061,6 @@
       if (!b) return;
       b.style.setProperty('overflow', 'visible', 'important');
       b.style.setProperty('position', 'relative', 'important');
-      var lb = b.querySelector('.bzBeta');
-      if (!lb) {
-        lb = document.createElement('span');
-        lb.className = 'bzBeta';
-        lb.textContent = 'beta';
-        b.appendChild(lb);
-      }
-      lb.setAttribute('style', ['position:absolute', 'top:-11px', 'left:0', 'right:0', 'text-align:center',
-        'font-size:9px', 'line-height:9px', 'letter-spacing:.10em', 'color:#8fa0c8', 'opacity:.75',
-        'font-weight:600', 'text-transform:lowercase', 'pointer-events:none', 'z-index:3',
-        'font-family:inherit'].join(' !important;') + ' !important');
       var im = b.querySelector('img');
       if (!im || !im.complete || !im.naturalWidth) return;
       var c = document.createElement('canvas');
