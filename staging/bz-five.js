@@ -1268,9 +1268,8 @@
         Array.prototype.forEach.call(document.querySelectorAll('#xAs .xbox'), function (bx) {
           if (bx.style.getPropertyValue('padding-top') !== '8px' || bx.style.getPropertyValue('padding-bottom') !== '13px') {
             bx.style.setProperty('padding', '8px 13px 13px', 'important');
-            bx.style.setProperty('height', 'auto', 'important');
-            bx.style.setProperty('min-height', '0', 'important');
-            bx.style.setProperty('max-height', 'none', 'important');
+            /* v1077 STAGING: the height comes from the shared static rule now; writing it here kept the two
+               cards different sizes. */
           }
         });
         ['xAsI','xAsM'].forEach(function (rid) {
@@ -1883,7 +1882,7 @@
   setInterval(function () {
     try {
       var gb = document.getElementById('xGb');
-      if (!gb) return;
+      if (gb) {
       gb.style.setProperty('box-shadow', 'inset 0 1px 0 rgba(255,255,255,0.10),0 0 21px rgba(46,230,200,0.38),0 0 34px rgba(46,230,200,0.18)', 'important');
       gb.style.setProperty('width', '100%', 'important');
       gb.style.setProperty('height', '44px', 'important');
@@ -1898,6 +1897,7 @@
         ax.style.setProperty('color', lit ? '#ffffff' : '#9aa4bd', 'important');
         ax.style.setProperty('-webkit-text-fill-color', lit ? '#ffffff' : '#9aa4bd', 'important');
         ax.style.setProperty('border', '1px solid rgba(255,255,255,' + (lit ? '0.22' : '0.12') + ')', 'important');
+      }
       }
       var ck = document.querySelector('#gCons input[type=checkbox]');
       if (ck && ck.checked && !window.__bzUserTicked) { ck.checked = false; try { ck.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
