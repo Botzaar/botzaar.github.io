@@ -1963,18 +1963,18 @@
         b.style.setProperty('padding-top', '6px', 'important');
         b.style.setProperty('padding-bottom', '8px', 'important');
         b.style.setProperty('margin-top', '6px', 'important');
-        b.style.setProperty('margin-bottom', '13px', 'important');
+        b.style.setProperty('margin-bottom', '8px', 'important');
       }
       var gc = document.getElementById('gCons');
       if (gc) {
         gc.style.setProperty('padding-top', '8px', 'important');
         gc.style.setProperty('padding-bottom', '8px', 'important');
-        gc.style.setProperty('margin-bottom', '13px', 'important');
+        gc.style.setProperty('margin-bottom', '8px', 'important');
       }
       var xa = document.getElementById('xAx');
       if (xa) {
         xa.style.setProperty('margin-top', '6px', 'important');
-        xa.style.setProperty('margin-bottom', '13px', 'important');
+        xa.style.setProperty('margin-bottom', '8px', 'important');
       }
       var xs = document.getElementById('xAs');
       if (xs) {
