@@ -1209,6 +1209,26 @@
           }
         });
       } catch (e) {}
+      /* v1052 STAGING: the card ends were set by six older rules in this same sheet, so the last word is written
+         inline instead: 13px on all four sides (the scale step the sides already used), the card hugs its
+         content, and the rows sit 13 apart. */
+      try {
+        Array.prototype.forEach.call(document.querySelectorAll('#xAs .xbox'), function (bx) {
+          if (bx.style.getPropertyValue('padding-top') !== '13px' || bx.style.getPropertyValue('padding-bottom') !== '13px') {
+            bx.style.setProperty('padding', '13px', 'important');
+            bx.style.setProperty('height', 'auto', 'important');
+            bx.style.setProperty('min-height', '0', 'important');
+            bx.style.setProperty('max-height', 'none', 'important');
+          }
+        });
+        ['xAsI','xAsM'].forEach(function (rid) {
+          var g0 = document.getElementById(rid);
+          if (!g0) return;
+          g0.style.setProperty('row-gap', '13px', 'important');
+          g0.style.setProperty('column-gap', '21px', 'important');
+          g0.style.setProperty('grid-auto-rows', '55px', 'important');
+        });
+      } catch (e) {}
       /* v1049 STAGING: the tile and its label carry the app's own inline !important, so CSS cannot place them.
          Write the placement inline too, once per element, and only when it has drifted: column flex, 52 high,
          the label static under the icon on one line. */
