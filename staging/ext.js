@@ -1722,7 +1722,7 @@ try{window.__bzGenName=bzGenName;}catch(x){}
 try{if(gSt2){var _ihd=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(gSt2,'innerHTML',{configurable:true,get:function(){return _ihd.get.call(this);},set:function(v){_ihd.set.call(this,v);try{lab();}catch(e){}}});}}catch(e){}
 function lab(){if(!gSt2)return;var h=gSt2.innerHTML;
  if(window.__bzGateHold&&window.__bzOnbStep===4&&window.__bzTok){var t='<b style="color:#fff">Step 3 of 5.</b> Your key is ready. Press Next to copy it.';if(h!==t)gSt2.innerHTML=t;return;}
- if(window.__bzGateHold&&window.__bzOnbStep===5&&window.__bzTok){var t='<b style="color:#fff">Step 4 of 5.</b> Copy your key and enter it in the secure link from Instinct, then press Next.';if(h!==t)gSt2.innerHTML=t;return;}
+ if(window.__bzGateHold&&window.__bzOnbStep===5&&window.__bzTok){var t='<b style="color:#fff">Step 4 of 5.</b> Copy your key and enter it in the secure link from your AI agent, then press Next.';if(h!==t)gSt2.innerHTML=t;return;}
 
  if(!window.__bzTok&&s2.style.display!=='none'){/* v850: the number is the flow's own step, not a guess from
    which button happens to be visible, and the sentence names the button that is on the screen. */
