@@ -1886,4 +1886,22 @@
   } catch (e) {}
   setInterval(fix, 500);
   fix();
+  /* the app rewrites this button's inline style and innerHTML on its own tick, so the writer for it runs
+     faster than that tick; every other rule above is static CSS and does not need this. */
+  setInterval(function () {
+    try {
+      var gb = document.getElementById('xGb');
+      if (!gb) return;
+      gb.style.setProperty('box-shadow', 'inset 0 1px 0 rgba(255,255,255,0.10),0 0 21px rgba(46,230,200,0.38),0 0 34px rgba(46,230,200,0.18)', 'important');
+      gb.style.setProperty('width', '100%', 'important');
+      gb.style.setProperty('height', '44px', 'important');
+      if (/[^\x00-\x7F]/.test(gb.textContent || '')) gb.textContent = 'Enter office';
+      if (!gb.querySelector('.bzRob') && window.__bzRobotImg) {
+        var rw = document.createElement('span');
+        rw.className = 'bzRob';
+        try { rw.innerHTML = window.__bzRobotImg('', 21, ''); } catch (e) {}
+        gb.insertBefore(rw, gb.firstChild);
+      }
+    } catch (e) {}
+  }, 120);
 })();
