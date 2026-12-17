@@ -15,6 +15,7 @@
   var root = null;       // our overlay
   var screen = '';       // 'load' | 'signin' | 'signup' | 'done'
   var decided = false;
+  var cachePainted = false;   /* STAGING v6: the office painted from this device's cached identity */
   var LOG = [];
   function note(m) { try { LOG.push((Date.now() - t0) + 'ms ' + m); } catch (e) {} }
   /* v954 STAGING: a sign-in that has been started owns the screen. The tap raises the loading screen
@@ -445,6 +446,7 @@
     try { if (window.bzLog) window.bzLog('boot', 'persist=' + (window.__bzPersist || '?') + ' hash=' + (location.hash ? 'y' : 'n') + ' q=' + (location.search ? 'y' : 'n')); } catch (e) {}
     showLoad('Opening your office…');
     var settled = false;
+    cachePaint(uid);
     /* STAGING v5: Firebase already proved he is signed in, because there is a uid here. A read that
        never answers opens the office with what we have and keeps reading behind it; it can never
        send him back to the card. That is the same rule as unknown-never-means-incomplete, one level up. */
@@ -453,6 +455,7 @@
       settled = true;
       decidingFor = '';
       decided = true;
+      cachePillOff();
       note('read deadline hit, opening the office on the session');
       try { if (window.bzLog) window.bzLog('boot', 'read deadline: office opened on the firebase session'); } catch (e) {}
       status('Opening your office…');
@@ -471,7 +474,9 @@
       decidingFor = '';
       clearTimeout(deadline);
       decided = true;
+      cachePillOff();
       if (state && state.complete) { status('Opening your office…'); stampLocal(state.handle, state.name, state.fig); enterOffice(); return; }
+      if (cachePainted) { note('cached office wiped: the server says this member has no profile'); cacheIdentityWipe(); cachePainted = false; }
       draft.handle = state.handle || '';
       draft.name = state.name || '';
       draft.fig = state.fig || '';
@@ -489,7 +494,9 @@
         settled = true;
         clearTimeout(deadline);
         decided = true;
+        cachePillOff();
         if (state && state.complete) { stampLocal(state.handle, state.name, state.fig); enterOffice(); return; }
+        if (cachePainted) { note('cached office wiped: the server says this member has no profile'); cacheIdentityWipe(); cachePainted = false; }
         draft.handle = state.handle || '';
         draft.name = state.name || '';
         draft.fig = state.fig || '';
@@ -497,6 +504,7 @@
       }).catch(function () {
         /* STAGING v5: a failed read is not a signed-out member. The session is the authority, so the
            office opens with what we have and the read keeps trying quietly behind it. */
+        cachePillOff();
         note('read failed twice, opening the office on the session');
         try { if (window.bzLog) window.bzLog('boot', 'read failed twice: office opened on the firebase session'); } catch (e) {}
         if (settled) return;
@@ -622,6 +630,62 @@
     });
   }
 
+  /* STAGING v6 cached-first boot.
+     The identity needed to paint the office is already stamped on this device by stampLocal(), so a
+     returning member does not have to wait for the profile read and the first listener to see their
+     office. Two rules keep this honest:
+       1. paint only when the remembered uid, the entered uid and the session uid are the same member;
+       2. if the server answers with no profile, wipe the cached identity instead of falling back to it.
+     Nothing here paints before the auth answer, so a device that switched members never shows the
+     previous member's office. */
+  function cachePillOn() {
+    try {
+      if (document.getElementById('bzUpd')) return;
+      var p = document.createElement('div');
+      p.id = 'bzUpd';
+      p.textContent = 'Updating…';
+      p.setAttribute('style', 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000;' +
+        'background:rgba(20,24,31,.92);color:#f2f4f8;font:600 12px/1 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;' +
+        'padding:8px 14px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.35);visibility:visible!important;' +
+        'pointer-events:none;letter-spacing:.2px');
+      document.body.appendChild(p);
+    } catch (e) {}
+  }
+  function cachePillOff() { try { var p = document.getElementById('bzUpd'); if (p) p.remove(); } catch (e) {} }
+  function cacheIdentityWipe() {
+    try {
+      ['femo-handle-v1', 'femo-handle-st-v1', 'femo-profile-v1', 'femo-bossfig', 'femo-uid-v1', 'femo-state-uid', 'femo-entered']
+        .forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    } catch (e) {}
+    try { if (typeof window.bzHardResetLocal === 'function') window.bzHardResetLocal(); } catch (e) {}
+  }
+  function cachePaint(uid) {
+    if (cachePainted || !uid) return false;
+    try {
+      var cUid = localStorage.getItem('femo-uid-v1') || '';
+      var cEnt = localStorage.getItem('femo-entered') || '';
+      var rawH = localStorage.getItem('femo-handle-v1') || '';
+      var rawSt = localStorage.getItem('femo-handle-st-v1') || '';
+      var h = '', st = '';
+      try { h = JSON.parse(rawH) || ''; } catch (e) { h = rawH; }
+      try { st = JSON.parse(rawSt) || ''; } catch (e) { st = rawSt; }
+      var prof = {};
+      try { prof = JSON.parse(localStorage.getItem('femo-profile-v1') || '{}') || {}; } catch (e) {}
+      var fig = localStorage.getItem('femo-bossfig') || '';
+      if (!h || st !== 'claimed' || !cEnt || cUid !== uid || cEnt !== uid) {
+        note('cache paint skipped uid=' + (cUid === uid ? 'match' : 'no') + ' entered=' + (cEnt === uid ? 'match' : 'no') +
+          ' handle=' + (h ? 'yes' : 'no') + ' st=' + (st || 'none'));
+        return false;
+      }
+      cachePainted = true;
+      note('cache paint uid=' + uid + ' handle=' + h);
+      try { if (window.bzLog) window.bzLog('boot', 'cache paint uid=' + uid + ' handle=' + h); } catch (e) {}
+      stampLocal(h, prof.name || '', fig);
+      cachePillOn();
+      enterOffice();
+      return true;
+    } catch (e) { note('cache paint error ' + (e && e.message)); return false; }
+  }
   function stampLocal(handle, name, fig) {
     try {
       localStorage.setItem('femo-handle-v1', JSON.stringify(handle || ''));
