@@ -194,6 +194,9 @@
       /* the sheet's content sits in the middle of the screen, not hanging at the top */
       'body.bzStep5 #xGate{display:flex!important;flex-direction:column!important;justify-content:center!important;min-height:100vh!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;padding:16px 20px!important}',
       /* the primary stays dim until a username and an avatar are both given */
+      /* v1031 STAGING: he changed his own narrow-button rule for this one button: wider and taller, still centred,
+         still glass. The other steps' primaries are untouched. */
+      'body.bzStep5 #xGate #xGb{display:block!important;width:264px!important;max-width:264px!important;height:46px!important;padding:0!important;line-height:44px!important;font-size:15px!important;margin:16px auto 0!important;text-align:center!important;border-radius:13px!important}',
       'body.bzStep5 #xGate .bz5lbl{display:block!important;font-size:10px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#8fa0c8!important;text-align:left!important;margin:10px 0 4px!important;font-weight:700!important}',
       'body.bzStep5 #xGate #xGb.bz5off{background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important;color:#9aa4bd!important}',
       '#xGate #bz5logo svg,#xGate #bz5logo svg use{fill:#e8ecf4!important}',
