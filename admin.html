@@ -826,57 +826,35 @@ th{font-size:10px;letter-spacing:.06em}
     if(u.__id===ADMIN_UID||String(u.handle||'').toLowerCase()==='femo'||String(u.handle||'').toLowerCase()==='femoo'){
       say('note','This account is protected. Suspend and Delete are refused for it.','err');return;
     }
-    if(!confirm('Delete '+name+'?\n\nTheir account record is removed, so a fresh sign-up starts clean. They are signed out of Botzaar and have to sign up again from scratch, with their email or with their Pi account. Their posts, projects, followers, picture and Pi link go with the record.'))return;
-    if(!confirm('Last check before deleting '+name+'.\n\nThis removes their Botzaar records: profile, user record, counts, handle, posts, projects and their API key. The sign-in account itself (their email, Google or Pi login) cannot be removed from this page, so the same person could sign in again and start a new empty office.\n\nDelete anyway?'))return;
+    if(!confirm('Delete '+name+'?\n\nThis removes the member everywhere: their profile, user record, counts, handle, posts, projects, API keys, inbox and events, and their sign-in account, so a fresh sign-up starts clean at step 1.'))return;
+    if(!confirm('Last check before deleting '+name+'.\n\nThe delete runs on the server and cannot be undone. Nothing on this page says "deleted" until the server reports the whole wipe finished.\n\nDelete anyway?'))return;
     var uid=String(u.__id||'');
-    var hd=String(u.handle||u.username||'').toLowerCase().replace(/^@+/,'');
-    var done=[],failed=[];
-    function why(e){return (e&&(e.code||e.message))||'refused';}
-    async function still(col,id){try{var d=await db.collection(col).doc(id).get();return !(d&&d.exists);}catch(e){return null;}}
-    /* v677: delete everything that belongs to the member, and prove it afterwards. A refused delete
-       is reported as a failure, never as success. There is no subs collection in this database. */
-    var keys=[];
+    say('note','Deleting '+name+' on the server…','');
     try{
-      var ks=await db.collection('inbox').where('uid','==',uid).get();
-      ks.forEach(function(d){keys.push(d.id);});
-    }catch(e){failed.push('inbox list: '+why(e));}
-    for(var ki=0;ki<keys.length;ki++){
-      var k=keys[ki];
-      try{await db.collection('inbox').doc(k).delete();done.push('API key '+k.slice(0,6)+'...');}
-      catch(e){failed.push('API key '+k.slice(0,6)+': '+why(e));}
-      try{await db.collection('agents').doc(k).delete();}catch(e){}
-    }
-    var byUid=['posts','publicProjects'];
-    for(var ci=0;ci<byUid.length;ci++){
-      var col=byUid[ci],ids=[];
-      try{
-        var qs=await db.collection(col).where('uid','==',uid).get();
-        qs.forEach(function(d){ids.push(d.id);});
-      }catch(e){failed.push(col+' list: '+why(e));}
-      for(var ii=0;ii<ids.length;ii++){
-        try{await db.collection(col).doc(ids[ii]).delete();done.push(col+' '+ids[ii]);}
-        catch(e){failed.push(col+' '+ids[ii]+': '+why(e));}
+      var tok=await auth.currentUser.getIdToken(true);
+      var cursor=null,total=0,last=null,rounds=0;
+      for(var round=0;round<40;round++){
+        var payload={uid:uid}; if(cursor) payload.cursor=cursor;
+        var r=await fetch('https://botzaar-api.femotest1.workers.dev/account/delete',{method:'POST',headers:{authorization:'Bearer '+tok,'content-type':'application/json'},body:JSON.stringify(payload)});
+        var jj=await r.json(); last=jj; rounds++;
+        var add=Number((jj.deleted&&jj.deleted.firestore)||0);
+        try{Object.keys((jj.deleted&&jj.deleted.d1)||{}).forEach(function(k){add+=Number(jj.deleted.d1[k]||0);});}catch(e){}
+        total+=add;
+        if(jj.error||!r.ok) break;
+        if(jj.done) break;
+        cursor=jj.cursor||null;
+        if(!cursor) break;
       }
+      if(last&&last.done){
+        say('note','Deleted '+name+'. Server reported every stage done: D1 rows, Firestore documents, inbox and events, and the sign-in account. '+total+' rows and documents removed over '+rounds+' call'+(rounds===1?'':'s')+'. The identity is gone, so signing up again starts a new member at step 1.','ok');
+      }else{
+        var st=[];try{Object.keys((last&&last.stage)||{}).forEach(function(k){if(last.stage[k]!=='done')st.push(k+': '+last.stage[k]);});}catch(e){}
+        say('note','Delete of '+name+' did NOT finish. '+(total?total+' rows and documents were removed. ':'')+(st.length?('Still open: '+st.join(', ')):'')+((last&&last.error)?(' ('+last.error+')'):'')+' The account keeps working until this completes, so run it again.','err');
+      }
+    }catch(e){
+      say('note','Delete of '+name+' could not run: '+((e&&(e.message||e.code))||'failed')+'. Nothing was reported as deleted.','err');
     }
-    var own=['publicProfiles','users','profileCounts'];
-    for(var oi=0;oi<own.length;oi++){
-      try{await db.collection(own[oi]).doc(uid).delete();done.push(own[oi]);}
-      catch(e){failed.push(own[oi]+': '+why(e));}
-    }
-    if(hd){try{await db.collection('handles').doc(hd).delete();done.push('handle @'+hd);}catch(e){failed.push('handle @'+hd+': '+why(e));}}
-    var left=[];
-    for(var vi=0;vi<own.length;vi++){
-      var g=await still(own[vi],uid);
-      if(g===false)left.push(own[vi]);
-      else if(g===null)left.push(own[vi]+' (could not check)');
-    }
-    if(hd){var gh=await still('handles',hd);if(gh===false)left.push('handle @'+hd);}
-    if(left.length||failed.length){
-      say('note','Delete did NOT finish for '+name+'. '+(left.length?('Still there: '+left.join(', ')+'. '):'')+(failed.length?('Refused: '+failed.join(' | ')+'. '):'')+'Nothing was reported as done that is not gone.','err');
-    }else{
-      say('note','Deleted '+name+'. Checked afterwards: profile, user record, counts, handle and their posts, projects and API key are all gone. The sign-in account itself (email, Google or Pi) cannot be removed from this page, so the same person could sign up again and start a new empty office.','ok');
-    }
-    logAction('delete',u);
+    try{logAction('delete',u);}catch(e){}
     load();
   }
 
