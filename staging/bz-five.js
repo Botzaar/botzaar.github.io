@@ -1110,7 +1110,10 @@ function bzSettle(fn) {
           /* a picked tile stays at full strength; the rest sit at 70% so every logo is still readable */
           var sel = false;
           try { sel = b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true'; } catch (e) {}
-          b.style.setProperty('opacity', sel ? '1' : '0.7', 'important');
+          /* the two API tiles are the same kind of tile: no dimming difference between them, so their
+             names carry the same weight whether or not one is picked */
+          var _api = (b.parentElement && b.parentElement.id === 'xAsI');
+          b.style.setProperty('opacity', (_api || sel) ? '1' : '0.7', 'important');
           Array.prototype.forEach.call(b.querySelectorAll('*'), function (c) { c.style.setProperty('opacity', '1', 'important'); });
           var lbl = null;
           /* the name sits under the tile, two lines allowed, so it cannot clip or touch the badge */
