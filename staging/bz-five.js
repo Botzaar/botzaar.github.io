@@ -1331,6 +1331,15 @@
         var sm = document.querySelector('#xAs>small');
         if (sm && sm.style.getPropertyValue('margin-top') !== '13px') sm.style.setProperty('margin-top', '13px', 'important');
       } catch (e) {}
+      /* v1063 STAGING: the consent card's line height is written inline, since the app's own inline value
+         outranks the rule. This is where the height for the button's air comes from. */
+      try {
+        var cn0 = document.getElementById('gCons');
+        if (cn0 && cn0.style.getPropertyValue('line-height') !== '1.35') {
+          cn0.style.setProperty('line-height', '1.35', 'important');
+          Array.prototype.forEach.call(cn0.querySelectorAll('*'), function (k) { k.style.setProperty('line-height', '1.35', 'important'); });
+        }
+      } catch (e) {}
       /* v1049 STAGING: the tile and its label carry the app's own inline !important, so CSS cannot place them.
          Write the placement inline too, once per element, and only when it has drifted: column flex, 52 high,
          the label static under the icon on one line. */
