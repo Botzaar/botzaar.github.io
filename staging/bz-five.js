@@ -1747,3 +1747,67 @@
     page: function () { return PAGE; }
   };
 })();
+
+/* v1070 STAGING: the API KEY card's two tiles rendered at 0x0, so the card showed a tall empty box with the
+   labels stranded at its bottom edge. Size the pair the same as an MCP tile (55 box, 34 plate), let the card
+   take its own height, and keep the consent tick empty until the member ticks it himself. */
+(function () {
+  if (window.__bzApiFix) return;
+  window.__bzApiFix = 1;
+  function tile(id) {
+    var b = document.getElementById(id);
+    if (!b) return;
+    b.style.setProperty('width', '55px', 'important');
+    b.style.setProperty('height', '55px', 'important');
+    b.style.setProperty('min-width', '55px', 'important');
+    b.style.setProperty('min-height', '55px', 'important');
+    b.style.setProperty('max-width', '55px', 'important');
+    b.style.setProperty('max-height', '55px', 'important');
+    b.style.setProperty('padding', '0', 'important');
+    b.style.setProperty('margin', '0', 'important');
+    b.style.setProperty('display', 'flex', 'important');
+    b.style.setProperty('align-items', 'center', 'important');
+    b.style.setProperty('justify-content', 'center', 'important');
+    b.style.setProperty('position', 'relative', 'important');
+    b.style.setProperty('overflow', 'visible', 'important');
+    var ic = b.querySelector('span, img, svg');
+    if (ic) {
+      ic.style.setProperty('width', '34px', 'important');
+      ic.style.setProperty('height', '34px', 'important');
+      ic.style.setProperty('min-width', '34px', 'important');
+      ic.style.setProperty('min-height', '34px', 'important');
+      ic.style.setProperty('max-width', '34px', 'important');
+      ic.style.setProperty('max-height', '34px', 'important');
+      ic.style.setProperty('display', 'flex', 'important');
+      ic.style.setProperty('align-items', 'center', 'important');
+      ic.style.setProperty('justify-content', 'center', 'important');
+    }
+  }
+  function fix() {
+    tile('xAs_instinct');
+    tile('xAs_muse');
+    var g = document.getElementById('xAsI');
+    if (g) {
+      var c = g.parentElement, n = 0;
+      while (c && n < 4 && parseFloat(getComputedStyle(c).borderTopWidth || '0') === 0) { c = c.parentElement; n++; }
+      if (c) {
+        c.style.setProperty('height', 'auto', 'important');
+        c.style.setProperty('min-height', '0', 'important');
+        c.style.setProperty('justify-content', 'flex-start', 'important');
+      }
+    }
+    var k = document.querySelector('#gCons input[type=checkbox]') || document.getElementById('gChk');
+    if (k && k.checked && !window.__bzUserTicked) {
+      k.checked = false;
+      try { k.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+    }
+  }
+  try {
+    document.addEventListener('pointerdown', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('input[type=checkbox]')) window.__bzUserTicked = 1;
+    }, true);
+  } catch (e) {}
+  setInterval(fix, 500);
+  fix();
+})();
