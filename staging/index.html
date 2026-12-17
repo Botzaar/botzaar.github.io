@@ -28,6 +28,105 @@ html.bzBoot #bzBootScr{display:block}
 #bzBootScr .rt{position:absolute;left:0;right:0;top:calc(50% + 96px);text-align:center;display:none}
 #bzBootScr .rt button{margin-top:10px;background:#0c1120;color:#e8ecf4;border:1px solid #3ddc84;border-radius:12px;padding:12px 22px;font:inherit;font-size:14px;cursor:pointer}
 </style>
+<script id="bzDbg">/* v1 STAGING DIAGNOSTIC: ?bzdbg=1 paints a panel of what the boot is doing and where the seconds go.
+   Off by default: without the flag this returns immediately and touches nothing. Read-only otherwise:
+   it samples the page, it never sets app state, never blocks and never changes a decision. */
+(function () {
+  try { if (!/[?&]bzdbg=1/.test(location.search)) return; } catch (e) { return; }
+  var EV = [], NET = [], LT = [], T0 = performance.now();
+  var lastLab = '', lastHb = null, lastApi = null, lastScr = '';
+  var P = { auth: null, ok: null, api: null, dash: null, name: null, ov: null, ovout: null, b5: null };
+  function now() { return Math.round(performance.now()); }
+  function mark(k) { EV.push(now() + 'ms ' + k); if (EV.length > 60) EV.shift(); }
+  function vis(el) { if (!el) return false; try { var s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && el.getBoundingClientRect().height > 0; } catch (e) { return false; } }
+  mark('bzdbg start');
+  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { LT.push(Math.round(e.startTime) + 'ms ' + Math.round(e.duration) + 'ms long'); if (LT.length > 6) LT.shift(); }); }).observe({ entryTypes: ['longtask'] }); } catch (e) {}
+  try {
+    var _f = window.fetch;
+    window.fetch = function (a, b) {
+      var u = (typeof a === 'string') ? a : ((a && a.url) || ''); var t0 = performance.now();
+      var p = _f.apply(this, arguments);
+      try { p.then(function (r) { NET.push('+' + Math.round(t0) + 'ms ' + Math.round(performance.now() - t0) + 'ms ' + r.status + ' ' + short(u)); if (NET.length > 8) NET.shift(); }, function () { NET.push('+' + Math.round(t0) + 'ms FAIL ' + short(u)); if (NET.length > 8) NET.shift(); }); } catch (e) {}
+      return p;
+    };
+    var _o = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (m, u) {
+      var self = this, t0 = performance.now();
+      this.addEventListener('loadend', function () { NET.push('+' + Math.round(t0) + 'ms ' + Math.round(performance.now() - t0) + 'ms ' + self.status + ' ' + short(u)); if (NET.length > 8) NET.shift(); });
+      return _o.apply(this, arguments);
+    };
+  } catch (e) {}
+  function short(u) {
+    u = String(u || '');
+    try { var p = new URL(u, location.href); var s = p.pathname.split('/').pop() || p.hostname; if (/Listen\/channel/.test(u)) s = 'firestore-listen'; if (/batch/.test(u)) s = 'api-batch'; if (/log$/.test(u)) s = 'errlog'; return s.slice(0, 22); } catch (e) { return u.slice(0, 22); }
+  }
+  function uid(k) { try { return localStorage.getItem(k) || '-'; } catch (e) { return '?'; } }
+  function jget(k) { try { var v = localStorage.getItem(k); if (!v) return ''; try { return String(JSON.parse(v) || ''); } catch (e) { return v.replace(/^"|"$/g, ''); } } catch (e) { return ''; } }
+  var panel = null;
+  function build() {
+    if (panel || !document.body) return;
+    panel = document.createElement('div');
+    panel.id = 'bzDbg';
+    panel.setAttribute('style', 'position:fixed;left:0;top:0;right:0;z-index:2147483000;background:rgba(4,8,14,.94);' +
+      'color:#dfe8f6;font:600 11px/1.34 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:7px 9px 8px;' +
+      'max-height:62vh;overflow:hidden;visibility:visible!important;pointer-events:none;white-space:pre-wrap;word-break:break-all;' +
+      'border-bottom:2px solid #3ddc84;text-align:left;direction:ltr');
+    document.body.appendChild(panel);
+    mark('panel up');
+  }
+  function poll() {
+    var t = now(), cls = (document.body && document.body.className) || '';
+    if (P.auth === null && /\bbzAuth\b/.test(cls)) { P.auth = t; mark('AUTH answered'); }
+    if (P.ok === null && /\bbzOk\b/.test(cls)) { P.ok = t; mark('SIGNED IN (bzOk)'); }
+    var api = window.__bzApiState || '';
+    if (api !== lastApi) { lastApi = api; if (api) { if (P.api === null) P.api = t; mark('api=' + api); } }
+    var d = document.getElementById('dash');
+    if (P.dash === null && vis(d)) { P.dash = t; mark('#dash visible'); }
+    if (P.name === null) {
+      var w = document.querySelector('#dash .who');
+      if (w) { var tx = (w.textContent || '').trim(); if (tx && tx !== '\u2014' && tx !== '-' && tx !== 'You') { P.name = t; mark('NAME painted: ' + tx.slice(0, 16)); } }
+    }
+    var L = document.getElementById('bzLd');
+    if (P.ov === null && L) { P.ov = t; mark('#bzLd overlay up'); }
+    if (P.ov !== null && !L && P.ovout === null) { P.ovout = t; mark('#bzLd overlay gone'); }
+    if (P.b5 === null && /\bbz5on\b/.test(cls)) { P.b5 = t; mark('bz5on'); }
+    var scr = document.getElementById('bzBootScr'), m = scr && scr.querySelector('.ms');
+    var lab = m ? (m.textContent || '').trim() : '';
+    if (lab !== lastLab) { lastLab = lab; if (lab) mark('LABEL: ' + lab); }
+    var hb = document.documentElement.classList.contains('bzBoot');
+    if (hb !== lastHb) { lastHb = hb; mark(hb ? 'boot screen UP' : 'boot screen DOWN'); }
+    var st = null; try { st = window.__bzSignup && window.__bzSignup.state ? window.__bzSignup.state() : null; } catch (e) {}
+    var scrName = st ? String(st.screen || '') : '';
+    if (scrName !== lastScr) { lastScr = scrName; if (scrName) mark('bzSignup screen=' + scrName); }
+    render(st);
+  }
+  function render(st) {
+    if (!panel) return;
+    var uidS = st ? String(st.uid || '') : '';
+    var cachedHandle = jget('femo-handle-v1'), cachedName = '', cachedFig = jget('femo-bossfig'), claimed = jget('femo-handle-st-v1');
+    try { var pr = JSON.parse(localStorage.getItem('femo-profile-v1') || '{}'); cachedName = (pr && pr.name) || ''; } catch (e) {}
+    var branch = '-';
+    try { var lg = (st && st.log) || []; for (var i = lg.length - 1; i >= 0; i--) { if (/cache paint/.test(lg[i])) { branch = lg[i].replace(/^\d+ms /, ''); break; } } } catch (e) {}
+    var tl = EV.slice(-13).join('\n');
+    var lines = [
+      'bzdbg  ' + now() + 'ms  ' + (document.documentElement.classList.contains('bzBoot') ? 'bootscreen' : 'noscreen'),
+      'REMEMBERED  ' + uid('femo-uid-v1'),
+      'ENTERED     ' + uid('femo-entered'),
+      'SESSION     ' + (uidS || '-'),
+      'CACHE  handle=' + (cachedHandle || '-') + '  name=' + (cachedName || '-') + '  fig=' + (cachedFig || '-') + '  claimed=' + (claimed || '-'),
+      'BRANCH  ' + branch,
+      '--- phases ---',
+      tl,
+      '--- net ---',
+      NET.slice(-5).join('\n'),
+      '--- long ---',
+      LT.slice(-2).join('\n')
+    ];
+    panel.textContent = lines.join('\n');
+  }
+  var boot = setInterval(function () { build(); if (panel) { clearInterval(boot); poll(); setInterval(poll, 100); } }, 40);
+})();
+</script>
 <script>/* v950 STAGING: one boot screen, from the moment he taps his account until the office is
    genuinely built. While it is up, nothing of the step machine paints: no card, no step 1, no
    sign-up page. It lives in the document from the first byte, so a reload cannot outrun it. */
