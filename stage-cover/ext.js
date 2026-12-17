@@ -3815,16 +3815,7 @@ document.head.appendChild(st);})();
 
 /* v210: the Botzaar logo sits above the sign-in form, inside and outside Pi Browser. */
 (function(){
- function hideWm(){
-  /* v227: keep the wordmark under the robot on the splash/loading screen; hide it only while the sign-in step shows its own bigger logo. */
-  var w=document.getElementById('gWm');if(!w)return;
-  var s1=document.getElementById('gS1');
-  var signin=false;
-  try{signin=!!s1&&getComputedStyle(s1).display!=='none';}catch(e){}
-  try{w.style.setProperty('display',signin?'none':'inline-block','important');}catch(e){w.style.display=signin?'none':'inline-block';}
- }
  function add(){
-  hideWm();
   var s1=document.getElementById('gS1');if(!s1)return;
   var d=document.getElementById('bzGLogo');
   if(!d){
@@ -3835,13 +3826,7 @@ document.head.appendChild(st);})();
   }
   if(!d.querySelector('svg'))d.innerHTML='<svg viewBox="0 0 6235 1280" style="height:39px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>';
   d.style.margin='0 0 13px';
-  var sub=document.getElementById('gSub');
-  if(sub){
-   if(sub.previousElementSibling!==d)d.insertAdjacentElement('afterend',sub);
-   sub.style.margin='0 0 34px';
-  }
  }
- try{var _wst=document.createElement('style');_wst.id='bzWm622';_wst.textContent='#gate:has(#gS1:not([style*="display: none"]):not([style*="display:none"])) #gWm{display:none!important}';document.head.appendChild(_wst);}catch(x){}
  add();setTimeout(add,700);setTimeout(add,1800);setTimeout(add,3500);
  setInterval(function(){if(!document.hidden)add();},1500);
 })();

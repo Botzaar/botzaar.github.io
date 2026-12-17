@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-staging-open="1" class="bzBoot" data-build="245" data-built="17 Dec 03:56">
+<html lang="en" dir="ltr" data-staging-open="1" class="bzBoot" data-build="247" data-built="17 Dec 03:55">
 <head><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -27,7 +27,7 @@ html.bzBoot #bzBootScr{display:block}
 /* a fixed box, so a longer line cannot push anything: 18px tall, one line, never wraps */
 /* v242: the gate used to paint its own BOTZAAR wordmark splash before the card, and it flashed on and off
    twice around 1.5s. It is a second loading screen, so it is gone: the gate keeps only its live content. */
-#gate #gRb,#gate #gWm,#gate #gSub,#gate #bzBootMsg,#gate #gSp{display:none!important}
+#gate #bzBootMsg,#gate #gSp{display:none!important}
 #bzBootScr .ms{position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:18px;font-size:13px;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 24px}
 </style>
 <script>/* v950 STAGING: one boot screen, from the moment he taps his account until the office is
@@ -451,7 +451,7 @@ html[data-bznative="1"] #bzGateOut{display:none!important}
 html[data-bznative="1"][data-maint-pending="1"] #gate{visibility:visible!important}
 html[data-bznative="1"][data-maint-pending="1"] #bzMaint{visibility:hidden}
 html[data-bznative="1"] #gate #gS1,html[data-bznative="1"] #gate #gS2,html[data-bznative="1"] #xGate{display:none!important}
-html[data-bznative="1"] #gate #gRb,html[data-bznative="1"] #gate #bzBootMsg{display:block!important}
+html[data-bznative="1"] #gate #bzBootMsg{display:block!important}
 html[data-bznative="1"] #gate #gSp{flex:0 0 calc(38.2vh - 89px)!important}
 </style>
 <style id="bzClaimCss">html:not([data-bzc]) #xSetUser{display:none!important}</style>
@@ -693,7 +693,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 #fsdbg{display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;font:8px/1.2 monospace;color:#ffb3b3;background:rgba(0,0,0,.65);padding:2px 4px;pointer-events:none;word-break:break-all}body.fs.dbg #fsdbg{display:block}
 </style>
 <style>button,.task,.chp,.mr,.ne{touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.22)}button:active,.task:active,.chp:active,.mr:active,.ne:active{opacity:.62}button{transition:opacity .05s linear}#dash .di{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;cursor:pointer}#dash .di .dm{color:#5d6a8c;font-size:10px;flex:none;margin-inline-start:auto}</style><link rel="stylesheet" href="fonts/fonts.css?v=2">
-<style id="bzBootCss">body:not(.bzOk) #gate{display:flex!important}body:not(.bzOut) #gate #gS1{display:none!important}body:not(.bzOk) #gate #gRb,body:not(.bzOk) #gate #gWm{display:block!important}body:not(.bzOk) #dash,body:not(.bzOk) #xbar{visibility:hidden!important}html.bzWarm #gate{display:none!important}html.bzWarm #dash,html.bzWarm #xbar{visibility:visible!important}
+<style id="bzBootCss">body:not(.bzOk) #gate{display:flex!important}body:not(.bzOut) #gate #gS1{display:none!important}body:not(.bzOk) #dash,body:not(.bzOk) #xbar{visibility:hidden!important}html.bzWarm #gate{display:none!important}html.bzWarm #dash,html.bzWarm #xbar{visibility:visible!important}
 /* v826: the waiting row is two columns. The sentence wraps inside its own column and never runs
    under the buttons; the buttons stack in a column of their own on the right. */
 .wi{display:flex!important;align-items:flex-start;gap:9px}
@@ -971,7 +971,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 if(dev){openIt(true);if(/[?&]maintkey=1(&|$)/.test(location.search))key();return;}h.setAttribute("data-maint-pending","1");apply(false);var ctl=null;try{ctl=new AbortController();}catch(e){}var t=setTimeout(function(){try{if(ctl)ctl.abort();}catch(e){}},2500);function fsGet(name,cb){var c=null;try{c=new AbortController();}catch(e){}var tt=setTimeout(function(){try{if(c)c.abort();}catch(e){}},2500);fetch(FS+name+"?key="+FK,{cache:"no-store",signal:c?c.signal:undefined}).then(function(r){clearTimeout(tt);if(r.status===404){cb(null);return;}if(!r.ok)throw new Error("http "+r.status);return r.json().then(function(j){cb(j);});}).catch(function(){clearTimeout(tt);cb(undefined);});}/* The file site.json is the site state we can change without any console: private means the wall, and a newer public mark in Firestore opens the site again the moment the admin switches it. */fetch("site.json?cb="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(f){var priv=!!(f&&f.private===true),ts=Number((f&&f.ts)||0);setMode((f&&f.mode==="maintenance")?"maintenance":"building");if(priv){fsGet("__maint",function(md){var mm=modeOf(md),mts=0;try{if(md&&md.fields&&md.fields.ts){var q=md.fields.ts;mts=Number(q.integerValue||q.doubleValue||0);}}catch(e){}if(mm&&mts>=ts)setMode(mm);});}fsGet(priv?"__public":"__maint",function(doc){/* a state read that never answers holds the gate: a failed read must never open the site, and never paint a sign-in card on top of the sheet */if(doc===undefined){openIt(false);return;}if(!priv){var pm=modeOf(doc);if(pm)setMode(pm);openIt(doc===null);return;}var pts=0;if(doc&&doc.fields&&doc.fields.ts){var q=doc.fields.ts;pts=Number(q.integerValue||q.doubleValue||0);}openIt(pts>ts);});});})();</script><div id="info"><div id="infoScrim"></div><div id="infoBody"></div></div><button id="infoBack">&larr; Back</button>
 <div id="fsdbg"></div><div id="gate" style="position:fixed;inset:0;z-index:100000;background:#0b0e17;display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px 24px 120px;text-align:center;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4"><div id="gSp" style="flex:1 0 12px"></div>
 <div id="bzBootMsg" dir="auto" style="font-size:13px;color:#8fa0c8;margin:10px 0 0;min-height:18px;text-align:center;font-family:inherit">Connecting to the server…</div><script>(function(){try{
- var root=document.documentElement,body=document.body,g=document.getElementById('gate'),m=document.getElementById('bzBootMsg'),r=document.getElementById('gRbF');
+ var root=document.documentElement,body=document.body,g=document.getElementById('gate'),m=document.getElementById('bzBootMsg'),r=null;
  if(root.getAttribute('data-bznative')!=='1')return;
  var ar=false;try{ar=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
  var labels=ar?['بتوصل بالسيرفر…','بقرأ حسابك…','بحمّل المكتب…','مش قادر أقرأ الحساب دلوقتي.']:['Connecting to the server…','Opening your account…','Loading your office…','Could not read your account just now.'];
@@ -992,14 +992,14 @@ if(dev){openIt(true);if(/[?&]maintkey=1(&|$)/.test(location.search))key();return
   if(rendered){if(++seen>=2)release(true);}else seen=0;
  }
  g.style.setProperty('display','flex','important');caption(0);fill(8);timer=setInterval(step,60);step();
-}catch(e){document.documentElement.removeAttribute('data-bznative');}})();</script><script>(function(){var m=document.getElementById("bzBootMsg");if(!m||document.documentElement.getAttribute("data-bznative")==="1")return;var last="";function lang(){try{var l=JSON.parse(localStorage.getItem("femo-lang-v1")||"\"en\"");if(!l)l="en";return l;}catch(e){return "en";}}var EN=["Preparing the app\u2026","Checking your sign-in\u2026","Opening your account and your office\u2026"];var AR=["\u0628\u062c\u0647\u0632 \u0627\u0644\u062a\u0637\u0628\u064a\u0642\u2026","\u0628\u062a\u0623\u0643\u062f \u0645\u0646 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644\u2026","\u0628\u0641\u062a\u062d \u062d\u0633\u0627\u0628\u0643 \u0648\u0628\u062c\u0647\u0632 \u0627\u0644\u0645\u0643\u062a\u0628\u2026"];function step(){try{var b=document.body;var T=lang()==="ar"?AR:EN;var k=!window.__bz?0:(!b.classList.contains("bzAuth")?1:(!b.classList.contains("bzOk")?2:-1));var t=k<0?"":T[k];if(t!==last){last=t;m.textContent=t;m.dir=lang()==="ar"?"rtl":"ltr";m.style.display=t?"block":"none";}}catch(e){}}var iv=setInterval(step,120);step();setTimeout(function(){clearInterval(iv);},20000);})();</script><script>(function(){var r=document.getElementById("gRb"),rf=document.getElementById("gRbF");if(!r||!rf)return;var sb=document.getElementById("gSub");
+}catch(e){document.documentElement.removeAttribute('data-bznative');}})();</script><script>(function(){var r=document.getElementById("gRb"),rf=document.getElementById("gRbF");if(!r||!rf)return;var sb=document.getElementById("gSub");
 var cur=8,target=8,t0=Date.now(),raf=0,wasOn=false;
 function tgt(){if(l.getAttribute("data-done")==="1")return 100;var t=8;try{if(window.authRes)t=45;if(window.authRes&&window.cUser&&window.apiChecked)t=88;if(window.authRes&&!window.cUser)t=96;}catch(e){}
 var creep=Math.min(85,8+(Date.now()-t0)/40);return Math.max(t,creep);}
 function paint(){rf.style.clipPath="inset("+(100-Math.min(100,cur))+"% 0 0 0)";}
 function tick2(){if(/^(1|done)$/.test(document.documentElement.getAttribute('data-bznative')||'')){raf=0;return;}var done=l.getAttribute("data-done")==="1";if(done){cur+=(100-cur)*0.3+0.6;if(cur>99)cur=100;}else{cur+=(target-cur)*0.1+0.12;if(cur>target)cur=target;}
 paint();if(l.style.display!=="none"&&cur<100){target=tgt();raf=requestAnimationFrame(tick2);}else{raf=0;}}
-function f(){var on=l.style.display!=="none";r.style.display=on?"block":"none";if(sb)sb.style.display=on?"none":"";var wm=document.getElementById("gWm");if(wm)wm.style.display="";var w=document.querySelector("#gWm svg");if(w)w.style.height=on?"37px":"34px";var sp=document.getElementById("gSp");if(sp)sp.style.flex=on?"0 0 calc(38.2vh - 89px)":"1 0 12px";
+function f(){var on=l.style.display!=="none";r.style.display=on?"block":"none";if(sb)sb.style.display=on?"none":"";var w=document.querySelector("#gWm svg");if(w)w.style.height=on?"37px":"34px";var sp=document.getElementById("gSp");if(sp)sp.style.flex=on?"0 0 calc(38.2vh - 89px)":"1 0 12px";
 if(on&&!wasOn){if(l.getAttribute("data-done")==="1"){cur=100;paint();}else{t0=Date.now();cur=8;target=8;}if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(tick2);}
 if(!on&&wasOn&&raf){cancelAnimationFrame(raf);raf=0;}
 wasOn=on;}
@@ -2817,7 +2817,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=245')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=247')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
@@ -3352,7 +3352,7 @@ window.__bzOutThenReload=function(max){var lim=(typeof max==='number')?max:2500;
 /* v829: one finish line for the loading screen. If the gate is on screen, the robot is filled to the end
    and the gate stays until the office is drawn and the live connection is open (2.5s cap). On a return to a
    warm tab the gate is already gone, so this returns false and nothing changes there. */
-window.__bzGateFinish=function(){try{var g=document.getElementById('gate'),rf=document.getElementById('gRbF');
+window.__bzGateFinish=function(){try{var g=document.getElementById('gate'),rf=null;
 if(!g||getComputedStyle(g).display==='none')return false;
 if(window.__bzGateHolding)return true;window.__bzGateHolding=1;
 
@@ -3583,7 +3583,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=245"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=247"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3986,8 +3986,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=245"></script>
-<script src="bz-gsi.js?v=245"></script><script src="bz-five.js?v=245"></script>
+<script src="bz-signup.js?v=247"></script>
+<script src="bz-gsi.js?v=247"></script><script src="bz-five.js?v=247"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -5005,9 +5005,6 @@ body.bzOut #xSetSave{display:none!important}
 html.bzOnb #xbar{display:none!important}
 html.bzP2 #gate{padding:14px 16px 6px!important;overflow:hidden!important}
 html.bzP2 #gate #gSp{display:none!important}
-html.bzP2 #gate #gWm{margin:0 0 3px!important}
-html.bzP2 #gate #gWm svg{height:22px!important;width:auto!important}
-html.bzP2 #gate #gSub{margin:0 0 4px!important;font-size:11px!important}
 html.bzP2 #gate #gS2{margin:0!important}
 html.bzP2 #gate #xAs{padding:0!important;margin:0!important}
 html.bzP2 #gate #xAs #xAh{margin:0 0 3px!important}

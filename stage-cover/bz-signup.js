@@ -160,16 +160,6 @@
        filling. This module used to draw a bare line of text instead, which is the plain loader
        he kept seeing. Take the robot and its fill layer from the gate so there is one artwork. */
     var _rb = '', _rf = '';
-    try {
-      var _gRb = document.getElementById('gRb'), _gRbF = document.getElementById('gRbF');
-      if (_gRb) {
-        _rf = _gRbF ? _gRbF.outerHTML
-          .replace('id="gRbF"', 'id="bzS2rbF"')
-          .replace('clip-path:inset(92% 0 0 0)', 'animation:bzS2fill 1.1s linear forwards') : '';
-        _rf = '<style>@keyframes bzS2fill{from{clip-path:inset(92% 0 0 0)}to{clip-path:inset(0 0 0 0)}}</style>' + _rf;
-        _rb = '<div style="width:60px;margin:0 auto 10px;position:relative">' + _gRb.innerHTML + _rf + '</div>';
-      }
-    } catch (e) {}
     if (!document.getElementById('bzLdCss')) {
       try {
         var _ls = document.createElement('style');

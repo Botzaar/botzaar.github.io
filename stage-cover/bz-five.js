@@ -27,9 +27,7 @@
       '#gS2.xp #xAs{display:block!important}',
       '#gS2.xp #xAsI,#gS2.xp #xAsM{display:grid!important}',
       /* the robot badge above the wordmark is gone on every page; the space it held is kept so the wordmark does not jump and the header does not read as a hole. */
-      '#gate #gRb,body:not(.bzOk) #gate #gRb{display:none!important}',
       '#gate #gSp{height:84px!important}',
-      'body:not(.bzOk) #gate #gWm,#gate #gWm{margin-top:104px!important}',
       /* the footer was inside the scroll area, so it scrolled away. Pin it to the bottom of the screen and give the scroll area room to clear it. */
       '#gate #gS2 #xAx,#gate #xAx{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;z-index:auto!important;background:#2ee6c8!important;border-radius:12px!important;box-shadow:none!important;margin:0!important}',
       '#gate #gS2 #xBk,#gate #xBk{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;z-index:auto!important;background:transparent!important;margin:8px 0 0!important}',
