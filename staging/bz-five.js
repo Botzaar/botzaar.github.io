@@ -2,6 +2,16 @@
    Page 1 is bz-signup.js. Page 2 is the app's own tool picker, restyled here.
    The app still owns the two things only it can do: it makes the API key, and it claims
    the username and saves the avatar. This file drives those and draws the screens. */
+
+/* v1080 STAGING: no writer repeats for ever. The app repaints itself for a moment after load, so each
+   writer runs a fixed few times over the first three seconds and then stops. A repeating interval was
+   what made the page visibly shake: two of them kept overwriting the same inline styles, frame after frame. */
+function bzSettle(fn) {
+  [0, 120, 300, 600, 1200, 2000, 3000].forEach(function (t) {
+    setTimeout(function () { try { fn(); } catch (e) {} }, t);
+  });
+}
+
 (function () {
   'use strict';
 
@@ -1618,7 +1628,7 @@
       for (var i = 0; i < xs.length; i++) xs[i].classList.remove('xneed');
     } catch (e) {}
   }
-  try { css(); shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); setInterval(function () { shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); }, 700); } catch (e) {}
+  try { css(); shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); bzSettle(function () { shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); }); } catch (e) {}
 
   /* v996: the read-failure bar outlived the failure it reported. When the read state is clean the bar goes. */
   try {
@@ -1686,7 +1696,7 @@
     start: function () {
       css();
       shortNames();
-      setInterval(shortNames, 700);
+      bzSettle(shortNames);
       try { window.__bzGateHold = 1; window.__bzPage = 3; } catch (e) {}
       try { var g = $('gate'); if (g) g.style.setProperty('display', 'none', 'important'); } catch (e) {}
       /* v999: the overlay no longer asks for the key itself. The app's own step-3 tick mints it; this file
@@ -1856,7 +1866,7 @@
       if (t && t.closest && t.closest('input[type=checkbox]')) window.__bzUserTicked = 1;
     }, true);
   } catch (e) {}
-  setInterval(fix, 500);
+  bzSettle(fix);
   fix();
   /* the app rewrites this button's inline style and innerHTML on its own tick, so the writer for it runs
      faster than that tick; every other rule above is static CSS and does not need this. */
@@ -1984,7 +1994,7 @@
       }
     } catch (e) {}
   }
-  fit(); setInterval(fit, 120);
+  bzSettle(fit);
 })();
 
 
