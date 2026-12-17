@@ -34,7 +34,7 @@ html.bzBoot #bzBootScr{display:block}
 (function () {
   try { if (!/[?&]bzdbg=1/.test(location.search)) return; } catch (e) { return; }
   var EV = [], NET = [], LT = [], T0 = performance.now();
-  var lastLab = '', lastHb = null, lastApi = null, lastScr = '';
+  var lastLab = '', lastLabAt = 0, lastHb = null, lastApi = null, lastScr = '';
   var P = { auth: null, ok: null, api: null, dash: null, name: null, ov: null, ovout: null, b5: null };
   function now() { return Math.round(performance.now()); }
   function mark(k) { EV.push(now() + 'ms ' + k); if (EV.length > 60) EV.shift(); }
@@ -92,7 +92,7 @@ html.bzBoot #bzBootScr{display:block}
     if (P.b5 === null && /\bbz5on\b/.test(cls)) { P.b5 = t; mark('bz5on'); }
     var scr = document.getElementById('bzBootScr'), m = scr && scr.querySelector('.ms');
     var lab = m ? (m.textContent || '').trim() : '';
-    if (lab !== lastLab) { lastLab = lab; if (lab) mark('LABEL: ' + lab); }
+    if (lab !== lastLab) { lastLab = lab; lastLabAt = t; if (lab) mark('LABEL: ' + lab); }
     var hb = document.documentElement.classList.contains('bzBoot');
     if (hb !== lastHb) { lastHb = hb; mark(hb ? 'boot screen UP' : 'boot screen DOWN'); }
     var st = null; try { st = window.__bzSignup && window.__bzSignup.state ? window.__bzSignup.state() : null; } catch (e) {}
@@ -107,6 +107,14 @@ html.bzBoot #bzBootScr{display:block}
     try { var pr = JSON.parse(localStorage.getItem('femo-profile-v1') || '{}'); cachedName = (pr && pr.name) || ''; } catch (e) {}
     var branch = '-';
     try { var lg = (st && st.log) || []; for (var i = lg.length - 1; i >= 0; i--) { if (/cache paint/.test(lg[i])) { branch = lg[i].replace(/^\d+ms /, ''); break; } } } catch (e) {}
+    var missing = [];
+    if (!P.auth) missing.push('auth');
+    if (!P.ok) missing.push('signedIn');
+    if (!P.dash) missing.push('dash');
+    if (!P.name) missing.push('memberName');
+    if (lastApi !== 'ok') missing.push('api=' + (lastApi || 'none'));
+    var waitLine = 'WAIT  ' + (lastLab ? ((now() - lastLabAt) / 1000).toFixed(1) + 's on "' + lastLab + '"' : 'no label') +
+      '  | still missing: ' + (missing.length ? missing.join(', ') : 'nothing');
     var tl = EV.slice(-13).join('\n');
     var lines = [
       'bzdbg  ' + now() + 'ms  ' + (document.documentElement.classList.contains('bzBoot') ? 'bootscreen' : 'noscreen'),
@@ -115,6 +123,7 @@ html.bzBoot #bzBootScr{display:block}
       'SESSION     ' + (uidS || '-'),
       'CACHE  handle=' + (cachedHandle || '-') + '  name=' + (cachedName || '-') + '  fig=' + (cachedFig || '-') + '  claimed=' + (claimed || '-'),
       'BRANCH  ' + branch,
+      waitLine,
       '--- phases ---',
       tl,
       '--- net ---',
