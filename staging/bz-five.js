@@ -239,6 +239,12 @@
          carrying an empty top, and the rows sit 13 apart. */
       'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{padding:13px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:block!important}',
       '#gS2 #xAsI,#gS2 #xAsM{row-gap:13px!important;column-gap:21px!important;grid-auto-rows:55px!important;align-items:start!important}',
+      /* v1060 STAGING: the primary gets its own air: 21 to the first line under it, 13 between the lines under
+         it, and the stamp under the last line. No line may touch the button or be cut by the edge. */
+      '#xAs>#xAx{margin-bottom:0!important}',
+      '#bzPickHint{margin:21px 0 0!important;font-size:10px!important;line-height:1.3!important;white-space:nowrap!important}',
+      '#bzSkip{margin:21px 0 0!important;font-size:10px!important;line-height:1.3!important;white-space:nowrap!important}',
+      '#xAs>small{margin:13px 0 0!important;font-size:10px!important;line-height:1.3!important}',
       /* v1059 STAGING: the three dark marks are svg+path, and the halo rule outranked the invert, so they stayed
          black. Inverted through a stronger selector. The Instinct mark is an img with a white square baked into
          the asset, so it is inverted too: the white ground goes black on the dark card and the figure goes white. */
