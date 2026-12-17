@@ -61,7 +61,7 @@
       '#gS2 #xAs::after{content:none!important;display:none!important}',
       '#gS2{padding-bottom:8px!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
-      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:12px!important;padding:10px 5px 18px!important}',
+      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:8px!important;padding:9px 5px 16px!important}',
       '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
       /* tile names: two clean lines, never clipped by the cell */
       '#gS2 #xAsI button span:not(.xl):not([style*="border-radius"]),#gS2 #xAsM button span:not(.xl):not([style*="border-radius"]){display:block!important;width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;font-size:9.5px!important}',
@@ -912,7 +912,7 @@
         if (!g) return;
         /* v1013 STAGING: the two grids are xAsI (API KEY, two tiles) and xAsM (MCP, eight). Both spread over the
            same four columns, so the API pair lines up with the outer MCP tiles instead of bunching on the left. */
-        g.style.setProperty('row-gap', '26px', 'important');
+        g.style.setProperty('row-gap', '22px', 'important');
         g.style.setProperty('column-gap', '6px', 'important');
         /* the API grid is a centred row of two tiles; the MCP grid keeps its four even columns */
         if (id === 'xAsI') {
@@ -1111,7 +1111,7 @@
       var ft = document.querySelector('#xAs > small');
       if (ft) { ft.style.setProperty('font-size', '8.5px', 'important'); ft.style.setProperty('line-height', '1.28', 'important'); }
       var skip = document.getElementById('bzSkip');
-      if (skip) { skip.style.setProperty('font-size', '9px', 'important'); skip.style.setProperty('padding', '0', 'important'); skip.style.setProperty('height', '20px', 'important'); skip.style.setProperty('display', 'block', 'important'); skip.style.setProperty('width', '100%', 'important'); skip.style.setProperty('text-align', 'center', 'important'); skip.style.setProperty('margin', '0', 'important'); }
+      if (skip) { skip.style.setProperty('font-size', '9px', 'important'); skip.style.setProperty('padding', '0', 'important'); skip.style.setProperty('height', '18px', 'important'); skip.style.setProperty('display', 'block', 'important'); skip.style.setProperty('width', '100%', 'important'); skip.style.setProperty('text-align', 'center', 'important'); skip.style.setProperty('margin', '0', 'important'); }
     } catch (e) {}
   }
   /* the first page's primary lights only when both fields have something in them */
