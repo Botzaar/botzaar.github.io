@@ -2059,8 +2059,9 @@
       if (document.getElementById('bzInstinctMark')) return;
       var b = document.getElementById('xAs_instinct');
       if (!b) return;
+      b.style.setProperty('overflow', 'visible', 'important');
+      b.style.setProperty('position', 'relative', 'important');
       if (!b.querySelector('.bzBeta')) {
-        b.style.setProperty('overflow', 'visible', 'important');
         var lb = document.createElement('span');
         lb.className = 'bzBeta';
         lb.textContent = 'beta';
