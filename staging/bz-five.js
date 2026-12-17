@@ -2061,6 +2061,27 @@
       if (!b) return;
       b.style.setProperty('overflow', 'visible', 'important');
       b.style.setProperty('position', 'relative', 'important');
+      /* the app's own badge on this tile says "Beta" but is switched off: switch it on in the
+         same tiny muted style as the soon labels, just above the mark */
+      var bd = b.querySelector('i');
+      if (bd) {
+        bd.style.setProperty('display', 'block', 'important');
+        bd.style.setProperty('position', 'absolute', 'important');
+        bd.style.setProperty('top', '-11px', 'important');
+        bd.style.setProperty('left', '0', 'important');
+        bd.style.setProperty('right', '0', 'important');
+        bd.style.setProperty('text-align', 'center', 'important');
+        bd.style.setProperty('font-size', '9px', 'important');
+        bd.style.setProperty('line-height', '9px', 'important');
+        bd.style.setProperty('letter-spacing', '.10em', 'important');
+        bd.style.setProperty('color', '#8fa0c8', 'important');
+        bd.style.setProperty('opacity', '.75', 'important');
+        bd.style.setProperty('font-weight', '600', 'important');
+        bd.style.setProperty('text-transform', 'lowercase', 'important');
+        bd.style.setProperty('font-style', 'normal', 'important');
+        bd.style.setProperty('height', 'auto', 'important');
+        bd.style.setProperty('width', 'auto', 'important');
+      }
       var im = b.querySelector('img');
       if (!im || !im.complete || !im.naturalWidth) return;
       var c = document.createElement('canvas');
