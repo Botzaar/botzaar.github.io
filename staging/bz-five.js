@@ -1966,8 +1966,8 @@
               '#xAsM{row-gap:34px!important}' +
               '#xAsM button:not(#xAs_instinct),#xAs_muse,#xAs_instinct{position:relative!important}' +
 
-              '#xAsM button:not(#xAs_instinct)::before,#xAsI button:not(#xAs_instinct)::before,#xAs_muse::before{content:"soon"!important;position:absolute!important;top:0px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.10em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;white-space:nowrap!important;pointer-events:none!important;font-style:normal!important}',
-              '#xAs_instinct::before{content:"beta"!important;position:absolute!important;top:0px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.10em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;white-space:nowrap!important;pointer-events:none!important;font-style:normal!important}',
+              '#xAsM button:not(#xAs_instinct)::before,#xAsI button:not(#xAs_instinct)::before,#xAs_muse::before{content:"soon"!important;position:absolute!important;top:0px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.10em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;white-space:nowrap!important;pointer-events:none!important;font-style:normal!important}}' +
+              '#xAs_instinct::before{content:"beta"!important;position:absolute!important;top:0px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.10em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;white-space:nowrap!important;pointer-events:none!important;font-style:normal!important}}';
             document.head.appendChild(st2);
           }
         } catch (e) {}
@@ -2046,4 +2046,40 @@
     } catch (e) {}
   }
   fit(); setInterval(fit, 120);
+})();
+
+
+/* v107 STAGING: the Instinct mark ships as a white square with a dark figure baked into the PNG,
+   so it cannot be made to sit bare on the dark tile with CSS filters. Hide it and paint the figure
+   itself as a white mask, same optical size as the Muse mark. */
+(function () {
+  function paint() {
+    try {
+      if (document.getElementById('bzInstinctMark')) return;
+      var b = document.getElementById('xAs_instinct');
+      if (!b) return;
+      var im = b.querySelector('img');
+      if (!im || !im.complete || !im.naturalWidth) return;
+      var c = document.createElement('canvas');
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      var x = c.getContext('2d');
+      x.drawImage(im, 0, 0);
+      var d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+      for (var i = 0; i < p.length; i += 4) {
+        var lum = p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114;
+        p[i] = 255; p[i + 1] = 255; p[i + 2] = 255; p[i + 3] = Math.round(255 - lum);
+      }
+      x.putImageData(d, 0, 0);
+      var url = c.toDataURL('image/png');
+      var st = document.createElement('style');
+      st.id = 'bzInstinctMark';
+      st.textContent =
+        '#xAs_instinct img{visibility:hidden!important}' +
+        '#xAs_instinct::after{content:""!important;position:absolute!important;top:2px!important;left:50%!important;margin-left:-26px!important;width:52px!important;height:52px!important;background:#fff!important;' +
+        '-webkit-mask-image:url(' + url + ')!important;mask-image:url(' + url + ')!important;' +
+        '-webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;pointer-events:none!important}';
+      document.head.appendChild(st);
+    } catch (e) {}
+  }
+  setInterval(paint, 300);
 })();
