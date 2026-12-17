@@ -1244,8 +1244,8 @@
          content, and the rows sit 13 apart. */
       try {
         Array.prototype.forEach.call(document.querySelectorAll('#xAs .xbox'), function (bx) {
-          if (bx.style.getPropertyValue('padding-top') !== '21px' || bx.style.getPropertyValue('padding-bottom') !== '13px') {
-            bx.style.setProperty('padding', '21px 13px 13px', 'important');
+          if (bx.style.getPropertyValue('padding-top') !== '13px' || bx.style.getPropertyValue('padding-bottom') !== '13px') {
+            bx.style.setProperty('padding', '13px', 'important');
             bx.style.setProperty('height', 'auto', 'important');
             bx.style.setProperty('min-height', '0', 'important');
             bx.style.setProperty('max-height', 'none', 'important');
