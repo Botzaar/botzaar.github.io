@@ -75,6 +75,7 @@ export function getDoc(ref) {
   return readD('get ' + pathOf(ref), async () => {
     const got = await D.getDoc(innerOf(ref));
     if (!got || typeof got.exists !== 'function' || got.exists()) return got;
+    if (D1ONLY) return got;
     const fb = await F.getDoc(altOf(ref));
     if (fb && typeof fb.exists === 'function' && fb.exists()) note('read-fallback miss ' + pathOf(ref), { code: 'not-in-d1' });
     return fb;
@@ -108,6 +109,7 @@ export function getDocs(q) {
     const got = tagAll(await D.getDocs(innerOf(q)));
     const n = (got && typeof got.size === 'number') ? got.size : 0;
     if (n > 0) return got;
+    if (D1ONLY) return got;
     let fb = null;
     try { fb = tagAll(await F.getDocs(altOf(q))); }
     catch (e) { note('fallback-failed ' + pathOf(q), e); return got; }
@@ -120,7 +122,11 @@ export function getDocs(q) {
    is what took the site down in December, so a stall may fall back a small fixed number of times per
    session with a long floor between attempts, and after that the office stays usable with the counters
    late. Every fallback is counted and written to the log, because a fallback means D1 stalled. */
-const FB_MAX = 2, FB_FLOOR_MS = 120000;
+/* Production cutover switch. window.__bzD1Only === true means: answer every read from D1 and never ask
+   Firestore, so a missing row is a plain refusal instead of a Firestore read. Staging already behaves this
+   way; production only does once the page sets the flag, which is the one line the switch is. */
+const D1ONLY = (typeof window !== 'undefined') && (window.__bzD1Only === true || /stage/i.test(window.__bzD1Api || ''));
+const FB_MAX = D1ONLY ? 0 : 2, FB_FLOOR_MS = 120000;
 function fbAllowed() {
   const n = window.__bzFbFallbacks || 0, last = window.__bzFbLast || 0;
   if (n >= FB_MAX) return false;
