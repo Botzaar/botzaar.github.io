@@ -1417,6 +1417,18 @@
           document.body.appendChild(bk1);
         }
       } catch (e) {}
+      /* v1069 STAGING: QA 1 - the consent box was remembered across visits, so a member came back to a tick they
+         did not give today. The tick starts empty on every load; the tool choice is still remembered. */
+      try {
+        if (!window.__bzConsentReset) {
+          var ck0 = document.querySelector('#gCons input[type=checkbox]') || document.getElementById('gChk');
+          if (ck0) {
+            window.__bzConsentReset = 1;
+            ['femo-assistant-perm-v1', 'femo-assistant-set-v1', 'femo-consent'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+            if (ck0.checked) { ck0.checked = false; try { ck0.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
+          }
+        }
+      } catch (e) {}
       /* v1065 STAGING: step 5's name field talks to the stage worker. One rule everywhere: 3-20 characters,
          letters, numbers and underscore. The server decides; the page only shows its answer. */
       try {
