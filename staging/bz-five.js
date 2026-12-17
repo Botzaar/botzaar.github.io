@@ -1806,7 +1806,12 @@
       if (gM) { gM.style.setProperty('justify-content', 'center', 'important'); gM.style.setProperty('padding-left', '0', 'important'); gM.style.setProperty('padding-right', '0', 'important'); }
       if (gI) { gI.style.setProperty('transform', 'translateX(-13px)', 'important'); }
       var cM0 = card('xAsM'), cI0 = card('xAsI');
-      if (cM0 && cI0 && !window.__bzCardSync) {
+      if (cM0 && cI0) {
+        /* measure the natural heights, not the heights we wrote last tick: clear both, read, then set the
+           taller of the two on both. Repeat every tick so it settles after the app's own re-layout. */
+        var wasM = cM0.style.getPropertyValue('height'), wasI = cI0.style.getPropertyValue('height');
+        cM0.style.setProperty('height', 'auto', 'important'); cM0.style.setProperty('min-height', '0', 'important');
+        cI0.style.setProperty('height', 'auto', 'important'); cI0.style.setProperty('min-height', '0', 'important');
         var hM = Math.round(cM0.getBoundingClientRect().height), hI = Math.round(cI0.getBoundingClientRect().height);
         if (hM > 0 && hI > 0) {
           var H = Math.max(hM, hI);
@@ -1814,7 +1819,7 @@
           cM0.style.setProperty('min-height', H + 'px', 'important');
           cI0.style.setProperty('height', H + 'px', 'important');
           cI0.style.setProperty('min-height', H + 'px', 'important');
-          window.__bzCardSync = 1;
+          window.__bzCardSync = hM + '/' + hI;
         }
       }
       var cM = card('xAsM'), cI = card('xAsI'), cC = document.getElementById('gCons');
