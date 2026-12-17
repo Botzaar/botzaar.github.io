@@ -1800,6 +1800,23 @@
     /* v1071 STAGING, his words "stuck to the box below": cards on step 2 sat 8 apart. Every card-to-card gap
        in the steps is now 21 on the golden scale (8/13/21/34/55), the same rhythm on every page. */
     try {
+      /* v1072 STAGING, his words: the MCP grid is centred inside its card, the API KEY pair sits a little
+         left of where it was, and the two cards are the same size as each other. */
+      var gM = document.getElementById('xAsM'), gI = document.getElementById('xAsI');
+      if (gM) { gM.style.setProperty('justify-content', 'center', 'important'); gM.style.setProperty('padding-left', '0', 'important'); gM.style.setProperty('padding-right', '0', 'important'); }
+      if (gI) { gI.style.setProperty('transform', 'translateX(-13px)', 'important'); }
+      var cM0 = card('xAsM'), cI0 = card('xAsI');
+      if (cM0 && cI0 && !window.__bzCardSync) {
+        var hM = Math.round(cM0.getBoundingClientRect().height), hI = Math.round(cI0.getBoundingClientRect().height);
+        if (hM > 0 && hI > 0) {
+          var H = Math.max(hM, hI);
+          cM0.style.setProperty('height', H + 'px', 'important');
+          cM0.style.setProperty('min-height', H + 'px', 'important');
+          cI0.style.setProperty('height', H + 'px', 'important');
+          cI0.style.setProperty('min-height', H + 'px', 'important');
+          window.__bzCardSync = 1;
+        }
+      }
       var cM = card('xAsM'), cI = card('xAsI'), cC = document.getElementById('gCons');
       if (cM) { cM.style.setProperty('margin-bottom', '21px', 'important'); }
       if (cI && cM) { cI.style.setProperty('margin-bottom', '21px', 'important'); }
