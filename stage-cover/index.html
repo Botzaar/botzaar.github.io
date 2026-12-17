@@ -4697,16 +4697,16 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
    opens the full data overlay - version, the NOW line, the marked data, the report and the events - and
    tapping it again closes. Only the glyph takes a tap; everything else is pointer-events:none. */
 (function(){try{
- var bug=null,panel=null,ev=[],last='',open=true,wasOpen=false,LSK='bzRepCard';
+ var bug=null,panel=null,ev=[],last='',open=false,wasOpen=false,LSK='bzRepCard';
  /* v1039: what was on screen first after this load, printed in the card, so a refresh on his phone tells us
     which screen painted first instead of us guessing at it. */
  /* v125: the card samples the state, not the page text. Sampling body text printed a source comment at first
    paint, which told him nothing and repeated itself at every stamp. */
  var firstPaint=[];try{[0,80,160,320,640,1000].forEach(function(d){setTimeout(function(){try{var vis=function(i){var e=document.getElementById(i);return !!e&&getComputedStyle(e).display!=='none';};var s=[];if(document.getElementById('bzBoot112'))s.push('loading');if(vis('dash'))s.push('office');if(vis('bz5'))s.push('step3');if(vis('gate'))s.push('gate');var ae=document.getElementById('xAe');if(ae&&ae.offsetParent!==null)s.push('signup');firstPaint.push(d+'ms: '+(s.join('+')||'blank'));}catch(e){}},d);});}catch(e){}
- /* v1036: open by default, and the state survives a refresh. It is kept with the build string, so a new
-    version starts open again instead of inheriting an old decision. The collection never depends on the
-    card being visible: the interval and the listeners run whether it is open or closed. */
- try{var _st=JSON.parse(localStorage.getItem(LSK)||'null');var _bd=t(document.getElementById('bzBuildBadge'));if(_st&&_st.v===_bd&&typeof _st.o==='boolean')open=_st.o;}catch(e){}
+ /* v219: the card never opens by itself. It used to open on every load, and it lands in the middle of the
+    screen where the robot, the wordmark and the green line are, so the page read as broken. The ladybug is
+    the only way in, a tap opens it, a second tap closes it, and a load always starts closed. The collection
+    never depends on the card being visible: the interval and the listeners run whether it is open or shut. */
  function t(e){return e?String(e.textContent||'').trim():'';}
  function disp(i){var e=document.getElementById(i);return e?getComputedStyle(e).display:'-';}
  function info(){
