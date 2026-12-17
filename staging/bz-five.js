@@ -1061,7 +1061,7 @@
           if (lab0) {
             var p0 = document.createElement('div');
             p0.className = 'bz5cons';
-            p0.textContent = "Your Instinct sends this office only your bot's name, task text, state (working, waiting, sleeping), progress, done and time. Nothing else. Don't put private details in task text.";
+            p0.textContent = "Your AI agent sends only your bot's name, task text, state and progress. Nothing else.";
             cons0.insertBefore(p0, lab0);
             Array.prototype.slice.call(cons0.childNodes).forEach(function (k) {
               if (k === lab0 || k === p0) return;
@@ -1069,6 +1069,25 @@
             });
             cons0.__bzTight = 1;
           }
+        }
+      } catch (e) {}
+      /* v1036 STAGING: the term is "your AI agent", not Instinct. Sweep step 2 (text and attributes) on every
+         pass, idempotent: after a replacement there is nothing left to match. */
+      try {
+        var s2s = document.getElementById('gS2');
+        if (s2s) {
+          var w2 = document.createTreeWalker(s2s, NodeFilter.SHOW_TEXT, null, false), n2;
+          while ((n2 = w2.nextNode())) {
+            if (n2.nodeValue && n2.nodeValue.indexOf('Instinct') >= 0) {
+              n2.nodeValue = n2.nodeValue.replace(/your Instinct/g, 'your AI agent').replace(/Instinct/g, 'your AI agent');
+            }
+          }
+          Array.prototype.forEach.call(s2s.querySelectorAll('[title],[alt],[aria-label],[placeholder]'), function (el) {
+            ['title', 'alt', 'aria-label', 'placeholder'].forEach(function (a) {
+              var v = el.getAttribute(a);
+              if (v && v.indexOf('Instinct') >= 0) el.setAttribute(a, v.replace(/your Instinct/g, 'your AI agent').replace(/Instinct/g, 'your AI agent'));
+            });
+          });
         }
       } catch (e) {}
       /* v1033 STAGING: the consent card was moving because two writers with !important fought over it - the app
