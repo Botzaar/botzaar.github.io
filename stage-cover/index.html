@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-staging-open="1" class="bzBoot" data-build="249" data-built="17 Dec 03:57">
+<html lang="en" dir="ltr" data-staging-open="1" class="bzBoot" data-build="250" data-built="03:59">
 <head><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -708,7 +708,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 /* Keep Later controls aligned in a fixed right-hand column; let long task text wrap in its own column. */
 #bzWaitAllL>div:not(.em){display:grid!important;grid-template-columns:minmax(0,1fr) 68px;column-gap:12px;align-items:start}
 #bzWaitAllL>div:not(.em)>.bzLater{float:none!important;margin:0!important;width:68px;min-width:68px;text-align:center}
-</style><script>/* the step overlay is released only when there is an answer, or at the ceiling. Nothing else is held: the loader, the office and the profile are untouched. */(function(){try{var h=document.documentElement,t0=Date.now();function answered(){try{if(window.__bzApiState==="ok"||window.__bzApiState==="err")return true;if(window.__bzSignup&&window.__bzSignup.state){var st=window.__bzSignup.state();if(st&&st.decided)return true;}}catch(e){}return false;}function show(){try{h.className=h.className.replace(/\s*bzStepHold\b/g,"").trim();}catch(e){}}var iv=setInterval(function(){try{if(answered()){clearInterval(iv);show();return;}if(Date.now()-t0>6000){clearInterval(iv);show();}}catch(e){}},80);}catch(e){}})();</script><style id="bzOneCover">
+</style><script>/* the step overlay is released only when there is an answer, or at the ceiling. Nothing else is held: the loader, the office and the profile are untouched. */(function(){try{var h=document.documentElement,t0=Date.now();function answered(){try{if(window.authRes&&!window.cUser)return true;/* v250: the auth answer with no user is an answer: the card is the destination, so it may paint at once. */if(window.__bzApiState==="ok"||window.__bzApiState==="err")return true;if(window.__bzSignup&&window.__bzSignup.state){var st=window.__bzSignup.state();if(st&&st.decided)return true;}}catch(e){}return false;}function show(){try{h.className=h.className.replace(/\s*bzStepHold\b/g,"").trim();}catch(e){}}var iv=setInterval(function(){try{if(answered()){clearInterval(iv);show();return;}if(Date.now()-t0>6000){clearInterval(iv);show();}}catch(e){}},80);}catch(e){}})();</script><style id="bzOneCover">
 /* v213/v221: the loading screen is his - #bzBootScr, the robot with the wordmark and the green status line -
    and it is the app-wide loading screen, not one step's. window.bzCoverEnd() is the only thing that ends
    it. xGate is the flow's container, not a cover. */
@@ -2821,7 +2821,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=249')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=250')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
@@ -3587,7 +3587,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=249"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=250"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3990,8 +3990,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=249"></script>
-<script src="bz-gsi.js?v=249"></script><script src="bz-five.js?v=249"></script>
+<script src="bz-signup.js?v=250"></script>
+<script src="bz-gsi.js?v=250"></script><script src="bz-five.js?v=250"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -5106,7 +5106,16 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
   function cardUp(){try{var e=document.getElementById('bzS2');if(!e)return false;var cs=getComputedStyle(e);
     return cs.display!=='none'&&cs.visibility!=='hidden'&&e.getBoundingClientRect().height>=200;}catch(e){return false;}}
   function knownSession(){try{return (localStorage.getItem('femo-cloud')==='1')||!!(localStorage.getItem('femo-state-uid')||localStorage.getItem('bzu-uid'));}catch(e){return false;}}
-  function painted(){return vis('dash')||vis('bz5')||vis('gS2')||vis('bzS2');}
+  /* v250: with no session the destination is the card. The office shell is not something to hand over to, so it
+     does not end the cover. A four second ceiling keeps a broken card from holding the cover. */
+  var COVER_T0=Date.now();
+  function cardVis(){try{var e=document.getElementById('bzS2');if(!e)return false;var cs=getComputedStyle(e);
+    return cs.display!=='none'&&cs.visibility!=='hidden'&&e.getBoundingClientRect().height>=200;}catch(e){return false;}}
+  function noSession(){try{return (window.authRes&&!window.cUser)||document.body.classList.contains('bzOut');}catch(e){return false;}}
+  function painted(){
+    if(noSession())return cardVis()||(Date.now()-COVER_T0>4000);
+    return vis('dash')||vis('bz5')||vis('gS2')||vis('bzS2');
+  }
   /* v244: v243 kept the cover painted on top until the card appeared. The app will not reveal the card while the
      boot screen is still on screen, so the cover never came down. Reverted: the cover ends and is removed as it
      did in v241. The hole between the cover and the card is still open and needs a fix on the app side. */
