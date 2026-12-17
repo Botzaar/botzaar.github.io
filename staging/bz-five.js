@@ -61,7 +61,7 @@
       '#gS2 #xAs::after{content:none!important;display:none!important}',
       '#gS2{padding-bottom:8px!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
-      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:14px!important;padding:11px 5px 18px!important}',
+      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:12px!important;padding:10px 5px 16px!important}',
       '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
       /* tile names: two clean lines, never clipped by the cell */
       '#gS2 #xAsI button span:not(.xl):not([style*="border-radius"]),#gS2 #xAsM button span:not(.xl):not([style*="border-radius"]){display:block!important;width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;font-size:9.5px!important}',
@@ -781,16 +781,22 @@
   function compact2() {
     try {
       var P = 44; /* variant C, two pixels tighter so the names clear the next row */
-      ['xAsM', 'xAs'].forEach(function (id) {
+      ['xAsI', 'xAsM'].forEach(function (id) {
         var g = document.getElementById(id);
         if (!g) return;
+        /* v1013 STAGING: the two grids are xAsI (API KEY, two tiles) and xAsM (MCP, eight). Both spread over the
+           same four columns, so the API pair lines up with the outer MCP tiles instead of bunching on the left. */
         g.style.setProperty('row-gap', '30px', 'important');
         g.style.setProperty('column-gap', '6px', 'important');
-        g.style.setProperty('grid-template-columns', (id === 'xAs' ? 'repeat(2,minmax(0,1fr))' : 'repeat(4,minmax(0,1fr))'), 'important');
+        g.style.setProperty('grid-template-columns', 'repeat(4,minmax(0,1fr))', 'important');
         g.style.setProperty('justify-items', 'center', 'important');
+        /* the app parks 16px of padding on the row itself, which is the dead band above the badges */
+        g.style.setProperty('padding-top', '0', 'important');
         g.style.setProperty('grid-auto-rows', P + 'px', 'important');
         g.style.setProperty('width', '100%', 'important');
-        Array.prototype.forEach.call(g.querySelectorAll('button'), function (b) {
+        Array.prototype.forEach.call(g.querySelectorAll('button'), function (b, bi) {
+          /* the API pair takes the first and last of the four columns, so it spreads like the MCP rows */
+          if (id === 'xAsI') b.style.setProperty('grid-column', bi === 0 ? '1' : (bi === 1 ? '4' : 'auto'), 'important');
           b.style.setProperty('flex', '0 0 auto', 'important');
           b.style.setProperty('width', P + 'px', 'important');
           b.style.setProperty('height', P + 'px', 'important');
@@ -842,8 +848,9 @@
           Array.prototype.forEach.call(b.querySelectorAll('i'), function (bd) {
             bd.style.setProperty('position', 'absolute', 'important');
             bd.style.setProperty('top', '-9px', 'important');
-            bd.style.setProperty('right', '0', 'important');
-            bd.style.setProperty('left', 'auto', 'important');
+            bd.style.setProperty('left', '50%', 'important');
+            bd.style.setProperty('right', 'auto', 'important');
+            bd.style.setProperty('transform', 'translateX(-50%)', 'important');
             bd.style.setProperty('bottom', 'auto', 'important');
             bd.style.setProperty('font-size', '6.5px', 'important');
             bd.style.setProperty('line-height', '1', 'important');
@@ -861,8 +868,9 @@
             if (t === 'SOON' || t === 'BETA') {
               sp.style.setProperty('position', 'absolute', 'important');
               sp.style.setProperty('top', '-9px', 'important');
-              sp.style.setProperty('right', '0', 'important');
-              sp.style.setProperty('left', 'auto', 'important');
+              sp.style.setProperty('left', '50%', 'important');
+              sp.style.setProperty('right', 'auto', 'important');
+              sp.style.setProperty('transform', 'translateX(-50%)', 'important');
               sp.style.setProperty('bottom', 'auto', 'important');
               sp.style.setProperty('font-size', '6.5px', 'important');
               sp.style.setProperty('line-height', '1', 'important');
