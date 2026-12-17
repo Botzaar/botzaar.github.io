@@ -239,6 +239,10 @@
          carrying an empty top, and the rows sit 13 apart. */
       'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{padding:13px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:block!important}',
       '#gS2 #xAsI,#gS2 #xAsM{row-gap:13px!important;column-gap:21px!important;grid-auto-rows:55px!important;align-items:start!important}',
+      /* v1054 STAGING: #xAs is a four-column grid, so the primary and the lines under it were each squeezed into
+         one 55px column. They span the whole row now. */
+      '#xAs>#xAx,#xAs>#bzSkip,#xAs>#bzPickHint,#xAs>small{grid-column:1/-1!important;width:100%!important;max-width:100%!important}',
+      '#xAs>#xAx{margin:13px 0 0!important}',
       '#gS2 #xAsI{gap:13px 21px!important;justify-content:flex-start!important;padding-left:13px!important}',
       /* the bottom row now carries only the primary, full width */
       '#gate #xAx{width:100%!important;max-width:100%!important;margin:13px 0 0!important}',
