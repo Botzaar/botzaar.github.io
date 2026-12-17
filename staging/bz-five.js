@@ -231,6 +231,12 @@
       '#bzPickHint{margin:13px 0 0!important}',
       '#bzSkip{margin:8px 0 0!important}',
       '#gS2 #xAs .xbt{margin:0 0 13px 2px!important;font-size:8px!important;letter-spacing:.14em!important}',
+      /* v1050 STAGING: Back leaves the bottom row and becomes a plain arrow at the very top of the page, in the
+         same place on every step. 34 box, 21 glyph, 13 from the edge and 8 from the top, all scale numbers. */
+      '#gate #xBk{position:fixed!important;top:8px!important;left:13px!important;right:auto!important;bottom:auto!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;line-height:34px!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;font-size:0!important;color:#cfd8ea!important;z-index:9!important}',
+      '#gate #xBk::before{content:"\u2190"!important;display:block!important;font-size:21px!important;line-height:34px!important;text-align:center!important;color:#cfd8ea!important}',
+      /* the bottom row now carries only the primary, full width */
+      '#gate #xAx{width:100%!important;max-width:100%!important;margin:13px 0 0!important}',
       /* v1047 STAGING: the tile label is absolutely positioned by the app and lands on the next row. It stays
          absolute but is anchored to the bottom inside the tile, one line, centred, with the icon shrunk so the
          two never touch. */
@@ -960,7 +966,7 @@
      tiles tighter. */
   function compact2() {
     try {
-      var P = 44; /* variant C, two pixels tighter so the names clear the next row */
+      var P = 55; /* golden scale: tile 55, plate 34, icon 21, gaps 21 (8/13/21/34/55) */
       ['xAsI', 'xAsM'].forEach(function (id) {
         var g = document.getElementById(id);
         if (!g) return;
@@ -977,7 +983,7 @@
           g.style.setProperty('align-items', 'flex-start', 'important');
           g.style.setProperty('gap', '30px 6px', 'important');
         } else {
-          g.style.setProperty('grid-template-columns', 'repeat(4,minmax(0,1fr))', 'important');
+          g.style.setProperty('grid-template-columns', 'repeat(4,55px)', 'important');
           g.style.setProperty('justify-items', 'center', 'important');
         }
         /* the app parks 16px of padding on the row itself, which is the dead band above the badges;
@@ -1004,7 +1010,7 @@
           /* one icon size for every tool, drawn at the full tile size rather than a dot in the middle */
           var ic = b.querySelector('svg,img');
           var plate = ic ? ic.closest('span') : null;
-          var Q = Math.round(P * 0.74);
+          var Q = 34;
           /* a square plate at its natural size, centred in both axes, so no logo is stretched and none is dark on dark */
           if (plate) {
             plate.style.setProperty('width', Q + 'px', 'important');
@@ -1023,7 +1029,7 @@
             plate.style.setProperty('box-sizing', 'border-box', 'important');
           }
           if (ic) {
-            var G = Math.round(Q * 0.68);
+            var G = 21;
             ic.style.setProperty('width', G + 'px', 'important');
             ic.style.setProperty('height', G + 'px', 'important');
             ic.style.setProperty('max-width', G + 'px', 'important');
@@ -1204,12 +1210,15 @@
       try {
         Array.prototype.forEach.call(document.querySelectorAll('#xAs button'), function (b) {
           var lbb = b.querySelector('span:not(:first-child)');
-          var need = b.style.getPropertyValue('height') !== '56px' || (lbb && lbb.style.getPropertyValue('position') !== 'static');
+          var need = b.style.getPropertyValue('height') !== '55px' || (lbb && lbb.style.getPropertyValue('position') !== 'static');
           if (need) {
-            b.style.setProperty('height', '56px', 'important');
+            b.style.setProperty('height', '55px', 'important');
+            b.style.setProperty('width', '55px', 'important');
+            b.style.setProperty('min-width', '55px', 'important');
+            b.style.setProperty('max-width', '55px', 'important');
             b.style.setProperty('flex-direction', 'column', 'important');
             b.style.setProperty('justify-content', 'flex-start', 'important');
-            b.style.setProperty('padding', '5px 2px 6px', 'important');
+            b.style.setProperty('padding', '8px 2px', 'important');
             var ic = b.querySelector('span:first-child');
             if (ic) { ic.style.setProperty('width', '22px', 'important'); ic.style.setProperty('height', '22px', 'important'); }
             var lb = lbb;
@@ -1220,10 +1229,10 @@
               lb.style.setProperty('bottom', 'auto', 'important');
               lb.style.setProperty('width', '100%', 'important');
               lb.style.setProperty('white-space', 'nowrap', 'important');
-              lb.style.setProperty('font-size', '7px', 'important');
+              lb.style.setProperty('font-size', '8px', 'important');
               lb.style.setProperty('line-height', '1.1', 'important');
               lb.style.setProperty('text-align', 'center', 'important');
-              lb.style.setProperty('margin', '2px 0 0', 'important');
+              lb.style.setProperty('margin', '8px 0 0', 'important');
             }
           }
         });
