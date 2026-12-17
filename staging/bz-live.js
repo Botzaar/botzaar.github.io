@@ -146,6 +146,7 @@ export function onSnapshot(ref, cb, err) {
   /* D1ONLY: no subscription is opened at all. The caller gets one snapshot from D1 and a no-op
      unsubscribe, so nothing can hold a Firestore listener open while the switch is on. */
   if (D1ONLY) {
+    try { window.__bzNoSub = (window.__bzNoSub || 0) + 1; window.__bzNoSubLast = path; } catch (x) {}
     let stop = false;
     Promise.resolve().then(() => D.getDoc(innerOf(ref))).then((sn) => {
       if (!stop && typeof cb === 'function') cb(sn);
