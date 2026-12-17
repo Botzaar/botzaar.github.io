@@ -295,29 +295,20 @@
   /* v1006 STAGING: after Enter office the app's sheet collapses to an empty page with a stray Back on it
      and holds that for seconds. That is not the loading screen we designed. This paints our own over the
      top, in the app's own palette, and it cannot be undone by the app's renderer. */
+  /* v1010 STAGING: the loader is the archive's own approved screen, copied whole - its markup, the robot
+     art, the wordmark and its line. Nothing here is redesigned; this is the screen he approved. */
+  var BZLD = `<div id="bzLd" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483600;background:#0b0e17;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none"><div style="width:60px;height:60px;position:relative"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==" style="width:60px;height:auto;display:block;image-rendering:pixelated;opacity:1"></div><div style="margin-top:14px;line-height:0"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:block" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div><div style="margin-top:16px;font-size:13px;color:#3ddc84;font-family:Inter,system-ui,-apple-system,\"Segoe UI\",Roboto,Arial,sans-serif">Building your office…</div></div>`;
   function showBoot() {
     try {
-      var id = 'bzBootOur';
-      var o = document.getElementById(id);
-      if (!o) {
-        o = document.createElement('div');
-        o.id = id;
-        o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0b0f1a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
-        o.innerHTML = '<svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:block" role="img" aria-label="BOTZAAR"><use href="#bzLG"></use></svg>' +
-          '<div style="width:180px;height:4px;border-radius:99px;background:#1a2135;overflow:hidden">' +
-          '<div id="bzBootOurBar" style="width:40%;height:100%;background:#3ddc84;border-radius:99px;animation:bzBootOurSlide 1.1s ease-in-out infinite"></div></div>' +
-          '<div id="bzBootOurTxt" style="font-size:13px;color:#8fa0c8">Opening your office…</div>';
-        var st = document.createElement('style');
-        st.id = 'bzBootOurCss';
-        st.textContent = '@keyframes bzBootOurSlide{0%{margin-left:-40%}100%{margin-left:100%}}';
-        if (document.head && !document.getElementById('bzBootOurCss')) document.head.appendChild(st);
-        document.body.appendChild(o);
-      }
-      o.style.display = 'flex';
+      if (document.getElementById('bzLd')) return;
+      var w = document.createElement('div');
+      w.innerHTML = BZLD;
+      var el = w.firstChild;
+      if (el) document.body.appendChild(el);
     } catch (e) {}
   }
   function hideBoot() {
-    try { var o = document.getElementById('bzBootOur'); if (o) o.parentNode.removeChild(o); } catch (e) {}
+    try { var o = document.getElementById('bzLd'); if (o && o.parentNode) o.parentNode.removeChild(o); } catch (e) {}
   }
   try {
     /* once the office is on screen the boot screen goes, whatever route got us there */
