@@ -28,132 +28,173 @@ html.bzBoot #bzBootScr{display:block}
 #bzBootScr .rt{position:absolute;left:0;right:0;top:calc(50% + 96px);text-align:center;display:none}
 #bzBootScr .rt button{margin-top:10px;background:#0c1120;color:#e8ecf4;border:1px solid #3ddc84;border-radius:12px;padding:12px 22px;font:inherit;font-size:14px;cursor:pointer}
 </style>
-<script id="bzDbg">/* v1 STAGING DIAGNOSTIC: ?bzdbg=1 paints a panel of what the boot is doing and where the seconds go.
-   Off by default: without the flag this returns immediately and touches nothing. Read-only otherwise:
-   it samples the page, it never sets app state, never blocks and never changes a decision. */
+<script id="bzDbg">/* v2 STAGING DIAGNOSTIC: ?bzdbg=1 puts a small bug button on the page. Tapping it opens a report
+   box in the app's own report design (the same box the employee report uses), tapping again closes
+   it. Off by default: without the flag this returns immediately and touches nothing. Read-only
+   otherwise: it samples the page, it never sets app state, never blocks, never changes a decision. */
 (function () {
   try { if (!/[?&]bzdbg=1/.test(location.search)) return; } catch (e) { return; }
-  var EV = [], NET = [], LT = [], T0 = performance.now();
+  var EV = [], NET = [], LT = [];
   var lastLab = '', lastLabAt = 0, lastHb = null, lastApi = null, lastScr = '';
   var P = { auth: null, ok: null, api: null, dash: null, name: null, ov: null, ovout: null, b5: null };
   function now() { return Math.round(performance.now()); }
-  function mark(k) { EV.push(now() + 'ms ' + k); if (EV.length > 60) EV.shift(); }
+  function esc(v) { return String(v == null ? '' : v).replace(/[<>&"]/g, function (c) { return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]; }); }
+  function mark(k) { EV.push([now(), k]); if (EV.length > 80) EV.shift(); }
   function vis(el) { if (!el) return false; try { var s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && el.getBoundingClientRect().height > 0; } catch (e) { return false; } }
-  mark('bzdbg start');
-  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { LT.push(Math.round(e.startTime) + 'ms ' + Math.round(e.duration) + 'ms long'); if (LT.length > 6) LT.shift(); }); }).observe({ entryTypes: ['longtask'] }); } catch (e) {}
+  mark('start');
+  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { LT.push([Math.round(e.startTime), Math.round(e.duration)]); if (LT.length > 6) LT.shift(); }); }).observe({ entryTypes: ['longtask'] }); } catch (e) {}
+  function short(u) {
+    u = String(u || '');
+    try {
+      var p = new URL(u, location.href), s = p.pathname.split('/').pop() || p.hostname;
+      if (/Listen\/channel/.test(u)) s = 'firestore-listen';
+      if (/\/batch/.test(u)) s = 'api-batch';
+      if (/log$/.test(u)) s = 'error log';
+      return s.slice(0, 24);
+    } catch (e) { return u.slice(0, 24); }
+  }
   try {
     var _f = window.fetch;
     window.fetch = function (a, b) {
-      var u = (typeof a === 'string') ? a : ((a && a.url) || ''); var t0 = performance.now();
+      var u = (typeof a === 'string') ? a : ((a && a.url) || ''), t0 = performance.now();
       var p = _f.apply(this, arguments);
-      try { p.then(function (r) { NET.push('+' + Math.round(t0) + 'ms ' + Math.round(performance.now() - t0) + 'ms ' + r.status + ' ' + short(u)); if (NET.length > 8) NET.shift(); }, function () { NET.push('+' + Math.round(t0) + 'ms FAIL ' + short(u)); if (NET.length > 8) NET.shift(); }); } catch (e) {}
+      try {
+        p.then(function (r) { NET.push([Math.round(t0), Math.round(performance.now() - t0), r.status, short(u)]); if (NET.length > 10) NET.shift(); },
+               function () { NET.push([Math.round(t0), -1, 0, short(u)]); if (NET.length > 10) NET.shift(); });
+      } catch (e) {}
       return p;
     };
     var _o = XMLHttpRequest.prototype.open;
     XMLHttpRequest.prototype.open = function (m, u) {
       var self = this, t0 = performance.now();
-      this.addEventListener('loadend', function () { NET.push('+' + Math.round(t0) + 'ms ' + Math.round(performance.now() - t0) + 'ms ' + self.status + ' ' + short(u)); if (NET.length > 8) NET.shift(); });
+      this.addEventListener('loadend', function () { NET.push([Math.round(t0), Math.round(performance.now() - t0), self.status, short(u)]); if (NET.length > 10) NET.shift(); });
       return _o.apply(this, arguments);
     };
   } catch (e) {}
-  function short(u) {
-    u = String(u || '');
-    try { var p = new URL(u, location.href); var s = p.pathname.split('/').pop() || p.hostname; if (/Listen\/channel/.test(u)) s = 'firestore-listen'; if (/batch/.test(u)) s = 'api-batch'; if (/log$/.test(u)) s = 'errlog'; return s.slice(0, 22); } catch (e) { return u.slice(0, 22); }
-  }
   function uid(k) { try { return localStorage.getItem(k) || '-'; } catch (e) { return '?'; } }
   function jget(k) { try { var v = localStorage.getItem(k); if (!v) return ''; try { return String(JSON.parse(v) || ''); } catch (e) { return v.replace(/^"|"$/g, ''); } } catch (e) { return ''; } }
-  var panel = null;
-  var open = false;
+
+  var shell = null, body = null, bug = null, open = false;
   function build() {
-    if (panel || !document.body) return;
-    var bug = document.createElement('button');
+    if (shell || !document.body) return;
+    bug = document.createElement('button');
     bug.id = 'bzDbgB';
     bug.type = 'button';
-    bug.setAttribute('aria-label', 'boot diagnostics');
+    bug.setAttribute('aria-label', 'boot report');
     bug.textContent = 'BUG';
-    bug.setAttribute('style', 'position:fixed;right:10px;bottom:10px;width:42px;height:42px;border-radius:50%;' +
-      'border:2px solid #3ddc84;background:rgba(4,8,14,.9);color:#dfe8f6;font:700 11px/1 ui-monospace,monospace;letter-spacing:.5px;' +
-      'z-index:2147483647;visibility:visible!important;pointer-events:auto;cursor:pointer;padding:0;' +
+    bug.setAttribute('style', 'position:fixed;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;' +
+      'border:2px solid #3ddc84;background:rgba(4,8,14,.9);color:#dfe8f6;font:700 11px/1 -apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif;' +
+      'letter-spacing:.5px;z-index:2147483647;visibility:visible!important;pointer-events:auto;cursor:pointer;padding:0;' +
       'box-shadow:0 4px 14px rgba(0,0,0,.5)');
     bug.onclick = function (e) {
       try { e.stopPropagation(); e.preventDefault(); } catch (x) {}
       open = !open;
-      if (panel) panel.style.display = open ? 'block' : 'none';
+      shell.style.display = open ? 'block' : 'none';
       bug.style.borderColor = open ? '#f5c60f' : '#3ddc84';
+      if (open) render();
     };
     document.body.appendChild(bug);
-    panel = document.createElement('div');
-    panel.id = 'bzDbgP';
-    panel.setAttribute('style', 'display:none;position:fixed;left:0;top:0;right:0;z-index:2147483647;background:rgba(4,8,14,.94);' +
-      'color:#dfe8f6;font:700 12px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:7px 9px 8px;' +
-      'max-height:50vh;overflow:hidden;visibility:visible!important;pointer-events:none;white-space:pre-wrap;word-break:break-all;' +
-      'border-bottom:2px solid #3ddc84;text-align:left;direction:ltr');
-    document.body.appendChild(panel);
+    /* the report box: same shell, colours, spacing and type as the app's own report box */
+    shell = document.createElement('div');
+    shell.id = 'bzDbgP';
+    shell.setAttribute('style', 'display:none;position:fixed;inset:0;z-index:2147483647;background:#0b0e17;overflow:auto;padding:14px;' +
+      'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4;visibility:visible!important;text-align:left;direction:ltr');
+    shell.innerHTML = '<div style="max-width:480px;margin:0 auto">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<b style="font-size:16px">Boot report</b>' +
+      '<button id="bzDbgX" style="background:#232c44;color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit">Close</button></div>' +
+      '<div style="font-size:11px;color:#8fa0c8;margin:6px 0 12px">Read-only. This page samples the boot and changes nothing.</div>' +
+      '<div id="bzDbgL"></div></div>';
+    document.body.appendChild(shell);
+    body = document.getElementById('bzDbgL');
+    document.getElementById('bzDbgX').onclick = function (e) {
+      try { e.stopPropagation(); e.preventDefault(); } catch (x) {}
+      open = false; shell.style.display = 'none'; bug.style.borderColor = '#3ddc84';
+    };
     mark('bug button up');
+  }
+  function kv(k, v) {
+    return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #1a2036;font-size:12px">' +
+      '<span style="color:#8fa0c8">' + esc(k) + '</span><b style="text-align:right;word-break:break-all">' + esc(v) + '</b></div>';
+  }
+  function sect(t) { return '<div style="font-size:11px;letter-spacing:1.5px;color:#8fa0c8;margin:14px 0 6px">' + esc(t) + '</div>'; }
+  function row(a, b, c, col) {
+    return '<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #1a2036;font-size:12px">' +
+      '<span style="color:#8fa0c8;min-width:56px;flex:none">' + esc(a) + '</span>' +
+      '<span style="flex:1;word-break:break-all">' + esc(b) + '</span>' +
+      (c ? '<span style="color:' + (col || '#8fa0c8') + ';font-size:11px;flex:none">' + esc(c) + '</span>' : '') + '</div>';
   }
   function poll() {
     var t = now(), cls = (document.body && document.body.className) || '';
-    if (P.auth === null && /\bbzAuth\b/.test(cls)) { P.auth = t; mark('AUTH answered'); }
-    if (P.ok === null && /\bbzOk\b/.test(cls)) { P.ok = t; mark('SIGNED IN (bzOk)'); }
+    if (P.auth === null && /\bbzAuth\b/.test(cls)) { P.auth = t; mark('auth answered'); }
+    if (P.ok === null && /\bbzOk\b/.test(cls)) { P.ok = t; mark('signed in'); }
     var api = window.__bzApiState || '';
     if (api !== lastApi) { lastApi = api; if (api) { if (P.api === null) P.api = t; mark('api=' + api); } }
     var d = document.getElementById('dash');
     if (P.dash === null && vis(d)) { P.dash = t; mark('#dash visible'); }
     if (P.name === null) {
       var w = document.querySelector('#dash .who');
-      if (w) { var tx = (w.textContent || '').trim(); if (tx && tx !== '\u2014' && tx !== '-' && tx !== 'You') { P.name = t; mark('NAME painted: ' + tx.slice(0, 16)); } }
+      if (w) { var tx = (w.textContent || '').trim(); if (tx && tx !== '\u2014' && tx !== '-' && tx !== 'You') { P.name = t; mark('member name painted'); } }
     }
     var L = document.getElementById('bzLd');
-    if (P.ov === null && L) { P.ov = t; mark('#bzLd overlay up'); }
-    if (P.ov !== null && !L && P.ovout === null) { P.ovout = t; mark('#bzLd overlay gone'); }
-    if (P.b5 === null && /\bbz5on\b/.test(cls)) { P.b5 = t; mark('bz5on'); }
+    if (P.ov === null && L) { P.ov = t; mark('overlay up'); }
+    if (P.ov !== null && !L && P.ovout === null) { P.ovout = t; mark('overlay gone'); }
+    if (P.b5 === null && /\bbz5on\b/.test(cls)) { P.b5 = t; mark('steps on'); }
     var dw = document.getElementById('dash'), bzW = !!(dw && dw.classList.contains('bzWait'));
-    if (bzW !== window.__bzW) { window.__bzW = bzW; mark('#dash bzWait ' + (bzW ? 'ON (office hidden)' : 'OFF')); }
+    if (bzW !== window.__bzW) { window.__bzW = bzW; mark('#dash ' + (bzW ? 'hidden (bzWait)' : 'shown (bzWait off)')); }
     var scr = document.getElementById('bzBootScr'), m = scr && scr.querySelector('.ms');
     var lab = m ? (m.textContent || '').trim() : '';
-    if (lab !== lastLab) { lastLab = lab; lastLabAt = t; if (lab) mark('LABEL: ' + lab); }
+    if (lab !== lastLab) { lastLab = lab; lastLabAt = t; if (lab) mark('label: ' + lab); }
     var hb = document.documentElement.classList.contains('bzBoot');
-    if (hb !== lastHb) { lastHb = hb; mark(hb ? 'boot screen UP' : 'boot screen DOWN'); }
+    if (hb !== lastHb) { lastHb = hb; mark(hb ? 'boot screen up' : 'boot screen down'); }
     var st = null; try { st = window.__bzSignup && window.__bzSignup.state ? window.__bzSignup.state() : null; } catch (e) {}
-    var scrName = st ? String(st.screen || '') : '';
-    if (scrName !== lastScr) { lastScr = scrName; if (scrName) mark('bzSignup screen=' + scrName); }
-    render(st);
+    var sn = st ? String(st.screen || '') : '';
+    if (sn !== lastScr) { lastScr = sn; if (sn) mark('signup screen=' + sn); }
+    if (open) render(st);
   }
   function render(st) {
-    if (!panel) return;
+    if (!body) return;
     var uidS = st ? String(st.uid || '') : '';
-    var cachedHandle = jget('femo-handle-v1'), cachedName = '', cachedFig = jget('femo-bossfig'), claimed = jget('femo-handle-st-v1');
-    try { var pr = JSON.parse(localStorage.getItem('femo-profile-v1') || '{}'); cachedName = (pr && pr.name) || ''; } catch (e) {}
+    var h = jget('femo-handle-v1'), nm = '', fig = jget('femo-bossfig'), cl = jget('femo-handle-st-v1');
+    try { var pr = JSON.parse(localStorage.getItem('femo-profile-v1') || '{}'); nm = (pr && pr.name) || ''; } catch (e) {}
     var branch = '-';
     try { var lg = (st && st.log) || []; for (var i = lg.length - 1; i >= 0; i--) { if (/cache paint/.test(lg[i])) { branch = lg[i].replace(/^\d+ms /, ''); break; } } } catch (e) {}
     var missing = [];
     if (!P.auth) missing.push('auth');
-    if (!P.ok) missing.push('signedIn');
-    if (!P.dash) missing.push('dash');
-    if (!P.name) missing.push('memberName');
-    if (lastApi !== 'ok') missing.push('api=' + (lastApi || 'none'));
-    var waitLine = 'WAIT  ' + (lastLab ? ((now() - lastLabAt) / 1000).toFixed(1) + 's on "' + lastLab + '"' : 'no label') +
-      '  | still missing: ' + (missing.length ? missing.join(', ') : 'nothing');
-    var tl = EV.slice(-13).join('\n');
-    var lines = [
-      'bzdbg  ' + now() + 'ms  ' + (document.documentElement.classList.contains('bzBoot') ? 'bootscreen' : 'noscreen'),
-      'REMEMBERED  ' + uid('femo-uid-v1'),
-      'ENTERED     ' + uid('femo-entered'),
-      'STATE-UID   ' + uid('femo-state-uid') + '   OWNER-UID ' + uid('femo-owner-uid'),
-      'SESSION     ' + (uidS || '-'),
-      'CACHE  handle=' + (cachedHandle || '-') + '  name=' + (cachedName || '-') + '  fig=' + (cachedFig || '-') + '  claimed=' + (claimed || '-'),
-      'BRANCH  ' + branch,
-      waitLine,
-      '--- phases ---',
-      tl,
-      '--- net ---',
-      NET.slice(-5).join('\n'),
-      '--- long ---',
-      LT.slice(-2).join('\n')
-    ];
-    panel.textContent = lines.join('\n');
+    if (!P.ok) missing.push('signed in');
+    if (!P.dash) missing.push('office');
+    if (!P.name) missing.push('name');
+    if (lastApi !== 'ok') missing.push('api ' + (lastApi || 'none'));
+    var wait = (lastLab ? ((now() - lastLabAt) / 1000).toFixed(1) + 's on "' + lastLab + '"' : 'no label') +
+      ' \u00b7 still missing: ' + (missing.length ? missing.join(', ') : 'nothing');
+    var out = '';
+    out += '<div style="background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:12px">';
+    out += '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">Account</b>' +
+      '<span style="font-size:11px;color:#5fd0c4;border:1px solid #5fd0c466;border-radius:8px;padding:2px 8px">' + esc(now() + ' ms') + '</span></div>';
+    out += kv('Remembered uid', uid('femo-uid-v1'));
+    out += kv('Entered uid', uid('femo-entered'));
+    out += kv('State uid', uid('femo-state-uid'));
+    out += kv('Owner uid', uid('femo-owner-uid'));
+    out += kv('Session uid', uidS || '-');
+    out += kv('Cached handle', h || '-');
+    out += kv('Cached name', nm || '-');
+    out += kv('Figure', fig || '-');
+    out += kv('Handle marked', cl || '-');
+    out += '</div>';
+    out += sect('WHICH BRANCH');
+    out += '<div style="background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:12px;font-size:12px;word-break:break-all">' + esc(branch) + '</div>';
+    out += sect('WAITING ON');
+    out += '<div style="background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:12px;font-size:12px">' + esc(wait) + '</div>';
+    out += sect('PHASES');
+    out += EV.slice(-16).map(function (e) { return row(e[0] + ' ms', e[1]); }).join('');
+    out += sect('NETWORK');
+    out += NET.slice(-6).map(function (n) { return row('+' + n[0] + ' ms', n[3], (n[1] < 0 ? 'failed' : n[1] + ' ms ' + n[2]), n[1] < 0 ? '#ff9c9c' : '#3ddc84'); }).join('');
+    out += sect('LONG TASKS');
+    out += LT.slice(-3).map(function (l) { return row(l[0] + ' ms', 'blocked ' + l[1] + ' ms'); }).join('');
+    out += '<div style="font-size:10px;color:#8fa0c8;margin-top:12px">Read-only sampling. Nothing on this page is set by it.</div>';
+    body.innerHTML = out;
   }
-  var boot = setInterval(function () { build(); if (panel) { clearInterval(boot); poll(); setInterval(poll, 100); } }, 40);
+  var boot = setInterval(function () { build(); if (shell) { clearInterval(boot); poll(); setInterval(poll, 100); } }, 40);
 })();
 </script>
 <script>/* v950 STAGING: one boot screen, from the moment he taps his account until the office is
