@@ -1815,6 +1815,14 @@
         var t = (gb.textContent || '');
         if (/[^\x00-\x7F]/.test(t)) { gb.textContent = 'Enter office'; }
         /* v1075 STAGING: the robot mark, no wordmark, inside the button on its left. */
+        /* the app writes this button's own background and shadow inline with !important, which a stylesheet
+           cannot beat: this is the one place that needs an inline !important writer. */
+        try {
+          gb.style.setProperty('box-shadow', 'inset 0 1px 0 rgba(255,255,255,0.10),0 0 21px rgba(46,230,200,0.38),0 0 34px rgba(46,230,200,0.18)', 'important');
+          gb.style.setProperty('width', '100%', 'important');
+          gb.style.setProperty('height', '44px', 'important');
+          gb.style.setProperty('border', '1px solid rgba(255,255,255,0.22)', 'important');
+        } catch (e) {}
         if (!gb.querySelector('.bzRob') && window.__bzRobotImg) {
           var rw = document.createElement('span');
           rw.className = 'bzRob';
