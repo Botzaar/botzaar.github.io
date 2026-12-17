@@ -62,7 +62,7 @@
       '#gS2{padding-bottom:8px!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
       '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:8px!important;padding:9px 5px 16px!important}',
-      '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
+      '#gS2 #xAs .xbt{position:static!important;top:auto!important;left:auto!important;right:auto!important;margin:0 0 7px 2px!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
       /* tile names: two clean lines, never clipped by the cell */
       '#gS2 #xAsI button span:not(.xl):not([style*="border-radius"]),#gS2 #xAsM button span:not(.xl):not([style*="border-radius"]){display:block!important;width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;font-size:9.5px!important}',
       /* one icon plate for both groups: a rounded square, glyph centred, name under it */
@@ -199,6 +199,7 @@
       '#gSt2{display:none!important}',
       /* each section label gets its own air above it */
       '#gS2 .xbt{margin-top:8px!important;margin-bottom:4px!important;display:block!important}',
+      '#gS2 #xAs .xbox{padding-top:9px!important}',
       '#xAx{position:static!important;transition:none!important;animation:none!important}',
       /* v1029 STAGING: he asked for the idle motion, saw it, and does not want it. The avatars are still.
          A pick shows a ring and nothing moves. */
