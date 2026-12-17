@@ -21,7 +21,7 @@
       /* v1005 STAGING: step 2 is taller than the phone (922px of content in 736px of screen) and the page
          itself does not scroll, so the explanation and the consent sat below the bottom edge with no way
          to reach them. Let the gate itself scroll instead of clipping. */
-      '#gate{overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain}',
+      '#gate{overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain;justify-content:flex-start!important}',
       /* auto margins centre a short step and collapse to nothing when the step is taller than the phone,
          so the top of a long step is never pushed out of reach the way a flex centre does */
       '#gS2{margin-top:auto!important;margin-bottom:auto!important}',
@@ -506,7 +506,9 @@
               try { h = localStorage.getItem('femo-handle-v1') || ''; } catch (e) {}
               if (h) return;
               if (PAGE !== 5) return;
-              try { hideBoot(); } catch (e) {}
+              /* v1007 STAGING: the retry must not drop the member back onto the empty sheet - the loader
+                 stays up while the second press is made behind it. */
+              try { showBoot(); } catch (e) {}
               var g = document.getElementById('gate');
               if (!g || getComputedStyle(g).display === 'none') return;
               var b = document.getElementById('xGb');
