@@ -1750,12 +1750,13 @@ function bzSettle(fn) {
       ic.style.setProperty('opacity', '1', 'important');
       /* his word: the two API marks end equal in height and smaller than the 34 they used to be, so
          neither one re-sizes against the other */
-      ic.style.setProperty('width', '26px', 'important');
-      ic.style.setProperty('height', '26px', 'important');
-      ic.style.setProperty('min-width', '26px', 'important');
-      ic.style.setProperty('min-height', '26px', 'important');
-      ic.style.setProperty('max-width', '26px', 'important');
-      ic.style.setProperty('max-height', '26px', 'important');
+      var _m = (b.id === 'xAs_muse') ? '26px' : '34px';
+      ic.style.setProperty('width', _m, 'important');
+      ic.style.setProperty('height', _m, 'important');
+      ic.style.setProperty('min-width', _m, 'important');
+      ic.style.setProperty('min-height', _m, 'important');
+      ic.style.setProperty('max-width', _m, 'important');
+      ic.style.setProperty('max-height', _m, 'important');
       ic.style.setProperty('display', 'flex', 'important');
       /* his note: the API pair must read in the same rhythm as the MCP row - icon centred the same way,
          label sitting at the same place on the tile. */
