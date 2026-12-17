@@ -1336,6 +1336,39 @@
         var sm = document.querySelector('#xAs>small');
         if (sm && sm.style.getPropertyValue('margin-top') !== '13px') sm.style.setProperty('margin-top', '13px', 'important');
       } catch (e) {}
+      /* v1066 STAGING: step 5 keeps the same furniture as every other step: the pixel wordmark at the top, a
+         plain arrow back at the top left, and no character the iOS font cannot draw (the celebration emoji was
+         rendering as an empty box). */
+      try {
+        var gb1 = document.getElementById('xGb');
+        if (gb1) {
+          var t1 = gb1.textContent || '';
+          var c1 = t1.replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim();
+          if (c1 !== t1) gb1.textContent = c1;
+        }
+        var lg1 = document.getElementById('bz5logo');
+        if (lg1) {
+          lg1.style.setProperty('display', 'flex', 'important');
+          lg1.style.setProperty('justify-content', 'center', 'important');
+          lg1.style.setProperty('margin', '0 0 13px', 'important');
+        }
+        if (!document.getElementById('bz5back') && document.getElementById('xGate') && getComputedStyle(document.getElementById('xGate')).display !== 'none') {
+          var bk1 = document.createElement('div');
+          bk1.id = 'bz5back';
+          bk1.textContent = '\u2190';
+          bk1.style.cssText = 'position:fixed;top:8px;left:13px;width:34px;height:34px;line-height:34px;text-align:center;font-size:21px;color:#cfd8ea;z-index:9;cursor:pointer';
+          bk1.onclick = function () {
+            try { if (window.__bzGateBack) { window.__bzGateBack(); return; } } catch (e) {}
+            var all = document.querySelectorAll('#xGate *'), tgt = null;
+            for (var i = 0; i < all.length; i++) {
+              var e2 = all[i];
+              if (e2.children.length === 0 && /^back$/i.test((e2.textContent || '').trim())) { tgt = e2; break; }
+            }
+            if (tgt) tgt.click();
+          };
+          document.body.appendChild(bk1);
+        }
+      } catch (e) {}
       /* v1065 STAGING: step 5's name field talks to the stage worker. One rule everywhere: 3-20 characters,
          letters, numbers and underscore. The server decides; the page only shows its answer. */
       try {
