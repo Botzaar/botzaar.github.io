@@ -143,6 +143,15 @@ function fbTake(why, path) {
 }
 export function onSnapshot(ref, cb, err) {
   const path = pathOf(ref);
+  /* D1ONLY: no subscription is opened at all. The caller gets one snapshot from D1 and a no-op
+     unsubscribe, so nothing can hold a Firestore listener open while the switch is on. */
+  if (D1ONLY) {
+    let stop = false;
+    Promise.resolve().then(() => D.getDoc(innerOf(ref))).then((sn) => {
+      if (!stop && typeof cb === 'function') cb(sn);
+    }).catch((e) => { note('listen-off ' + path, e); if (typeof err === 'function') err(e); });
+    return function () { stop = true; };
+  }
   try {
     return D.onSnapshot(innerOf(ref), cb, (e) => {
       note('listen ' + path, e);
