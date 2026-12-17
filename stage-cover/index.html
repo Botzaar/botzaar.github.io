@@ -371,32 +371,6 @@ function install(){
  /* v939: no delete control on any onboarding step. It lives in Settings only. */
  return true;
 }
-function gateLink(){
- try{
-  var g=el('gate');if(!g)return;
-  /* v934: this link is only for a member who is signed in but has no Settings screen yet
-     (they never finished signup). A visitor must never see it, so it is added and removed
-     with the live session instead of being appended once and left there. */
-  function signedIn(){
-   try{ if(window.__bz&&window.__bz.user&&window.__bz.user())return true; }catch(e){}
-   try{ if(window.__bzFirebaseX&&window.__bzFirebaseX.auth&&window.__bzFirebaseX.auth.currentUser)return true; }catch(e){}
-   try{
-    for(var i=0;i<localStorage.length;i++){
-     var k=localStorage.key(i)||'';
-     if(k.indexOf('firebase:authUser:')===0&&localStorage.getItem(k))return true;
-    }
-   }catch(e){}
-   return false;
-  }
-  function sync(){
-   var has=signedIn(), b=el('bzDelGate');
-   if(has&&!b){buildDelGate();}
-   else if(!has&&b&&b.parentNode){b.parentNode.removeChild(b);}
-  }
-  if(!window.__bzGateLinkSync){ window.__bzGateLinkSync=1; try{setInterval(sync,1200);}catch(e){} }
-  sync();
- }catch(e){}
-}
 function buildDelGate(){
  try{
   if(el('bzDelGate'))return;
@@ -2096,10 +2070,6 @@ var asleep=0;sim.forEach(function(a){if(a.st==='sleepbed'||a.st==='sleepdesk')as
 var dl=Math.max(asleep>sim.length/2?90:50,lastRenderMs*2.5);dl=Math.min(dl,400);
 playTimer=setTimeout(playTick,dl);
 }
-function goto(a,tc,tr,then){
-var b=bfs(Math.floor(a.x),Math.floor(a.y)),p=pathTo(b,tc,tr);
-if(!p){return false;}a.path=p;a.next=then;return true;
-}
 function stepAgent(a,dt){
 a.phase+=dt*8;
 if(a.nodesk){a.path=[];a.st='work';a.sit=0;return;}
@@ -2195,11 +2165,6 @@ function drawZ(g,x,y,t){
 if(zN++>=20)return;
 for(var i=0;i<2;i++){var ph=((t/1100)+i*0.5)%1,sz=TS*(0.6+i*0.4),zx=x+TS*(0.55+ph*0.8+i*0.2),zy=y-TS*(0.2+ph*1.7),z=zSpr(sz);g.globalAlpha=1-ph*0.7;g.drawImage(z.c,zx-z.cx,zy-z.cy);}
 g.globalAlpha=1;
-}
-function drawZold(g,x,y,t){
-g.save();g.font='bold '+Math.round(TS*0.62)+'px Verdana';g.textAlign='center';g.lineWidth=2;g.strokeStyle='rgba(0,0,0,.75)';g.fillStyle='#9ad8ff';
-for(var i=0;i<3;i++){var ph=((t/900)+i*0.33)%1,sz=0.6+i*0.28,zx=x+TS*(0.55+ph*0.8+i*0.2),zy=y-TS*(0.2+ph*1.7);g.globalAlpha=1-ph*0.7;g.font='bold '+Math.round(TS*sz)+'px Verdana';g.strokeText('z',zx,zy);g.fillText('z',zx,zy);}
-g.restore();
 }
 var empInfo={}; // per employee, set from outside later: {status:'short text', detail:'e.g. video title', channel:'channel name'}
 var capN=0,zN=0,capMap={},capRects=[],tabQ=[];var VBX=[0,0,1e9,1e9];
@@ -2697,14 +2662,6 @@ return '<div class="rpc" data-b="'+dEsc(b)+'" style="display:flex;align-items:ce
 Array.prototype.forEach.call(H.querySelectorAll('.rpc'),function(c){c.onclick=function(){rpDet=c.getAttribute('data-b');rpLive();};});
 document.getElementById('rp').style.display='block';}
 var hsDay=0,hsBot='';
-function histOpen(){clearInterval(rpTm);var d=new Date(),ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}).map(function(o){return o.id.slice(2);});
-var so='';for(var i=0;i<30;i++){var x=new Date(d.getTime()-i*864e5);so+='<option value="'+i+'"'+(i===hsDay?' selected':'')+'>'+(i===0?'Today':i===1?'Yesterday':i===2?'The day before':x.toDateString().slice(0,10))+'</option>';}
-var bo='<option value="">All bots</option>'+ags.map(function(n){return '<option value="'+n+'"'+(n===hsBot?' selected':'')+'>'+n.charAt(0).toUpperCase()+n.slice(1)+'</option>';}).join('');
-var sty='style="flex:1;background:#161c2e;color:#fff;border:1px solid #232c44;border-radius:8px;padding:9px;font:inherit;font-size:12px"';
-document.getElementById('rpT').textContent='Done by day';
-document.getElementById('rpNote').innerHTML='<div style="display:flex;gap:8px;margin-bottom:8px"><select id="hsD" '+sty+'>'+so+'</select><select id="hsB" '+sty+'>'+bo+'</select></div><span id="hsN"></span>';
-document.getElementById('hsD').onchange=function(){hsDay=+this.value;histFill();};document.getElementById('hsB').onchange=function(){hsBot=this.value;histFill();};
-document.getElementById('rp').style.display='block';histFill();}
 function histFill(){var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}).map(function(o){return o.id.slice(2);}),h='',card=function(n,t,c){return '<div style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+n+'</b><span style="color:#5df2a0;font-size:12px">'+c+'</span></div><div style="font-size:12px;color:#9fb0d8;margin-top:4px">'+dEsc(t)+'</div></div>';},cap=function(n){return n.charAt(0).toUpperCase()+n.slice(1);};
 var T=['Published a video and replied to comments','Cleaned the task queue and inboxes','Prepared the daily numbers report','Cut a reel, two passes','Triaged new messages','Wrote a script draft','Checked the transfer watch, no alerts'];
 var note=document.getElementById('hsN');
@@ -2883,8 +2840,6 @@ function bzHardResetLocal(){var _dv="";try{_dv=sessionStorage.getItem("maint-dev
 /* v912: the browser storage this app owns is localStorage and sessionStorage. IndexedDB is never
    touched: it is where the sign-in SDK keeps its own state, and deleting it can leave a sign-in
    that never completes. */
-function bzHardResetAll(){bzHardResetLocal();
- try{location.replace(location.pathname+(location.hash||""));}catch(e){try{location.reload();}catch(e2){}}}
 function hasIdent(){try{var h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');return !!h||localStorage.getItem('femo-handle-st-v1')!==null;}catch(e){return true;}}
 function lcH(){try{return String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){return '';}}
 function hOwn(u,h){return FB.F.getDoc(FB.F.doc(FB.db,'handles',h)).then(function(sn){return sn.exists()?String((sn.data()||{}).uid||'')===u.uid:null;}).catch(function(){return null;});}
@@ -3083,7 +3038,6 @@ try{[].forEach.call(document.querySelectorAll('#mcpPick .mcpCh'),function(x){var
 var out=document.getElementById('mcpOut');if(out)out.style.display='block';}
 
 
-function bzT(s){try{var l=document.documentElement.lang||'en';var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[l];return (d&&d[s])||s;}catch(e){return s;}}
 function tkApply(){var tk=tkGet();var pick=document.getElementById('mcpPick'),ih=document.getElementById('instHd'),mh=document.getElementById('mcpHd'),io=document.getElementById('instOut'),mo=document.getElementById('mcpOut');
 if(!tk){if(pick)pick.style.display='';if(ih)ih.style.display='';if(mh)mh.style.display='';if(io)io.style.display='';if(mo)mo.style.display='none';return;}
 var isInst=(tk==='Instinct');
@@ -4731,7 +4685,10 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
  function render(){try{
   if(!bug){bug=document.createElement('div');bug.id='bzBug';
    /* a small ladybug: red shell, black spots, head with eyes, legs. Its own element, left side, above the Timeline button. */
-   bug.style.cssText='position:fixed;left:18px;z-index:2147483000;width:28px;height:28px;pointer-events:auto;opacity:.95;user-select:none;-webkit-user-select:none;touch-action:manipulation;line-height:0';
+   /* v220: the ladybug is his own tool and it has to take the tap. It sat under div.wrap at phone width,
+      so a tap at its own centre landed on the wrapper. It is now the topmost thing on the page and every
+      part of it takes the tap, not only the shell. */
+   bug.style.cssText='position:fixed;left:18px;z-index:2147483647;width:28px;height:28px;pointer-events:auto;opacity:.95;user-select:none;-webkit-user-select:none;touch-action:manipulation;line-height:0;isolation:isolate';
    bug.innerHTML='<svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true">'
     +'<g stroke="#1a1a1a" stroke-width="1.1" stroke-linecap="round">'
     +'<path d="M6 6L2.5 3.5"/><path d="M14 6L17.5 3.5"/><path d="M5 11H1.5"/><path d="M15 11H18.5"/><path d="M6 15L2.5 17.5"/><path d="M14 15L17.5 17.5"/>'
@@ -4746,7 +4703,8 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
     +'</svg>';
    bug.setAttribute('aria-label','Report');
    bug.addEventListener('click',function(e){try{e.stopPropagation();open=!open;try{localStorage.setItem(LSK,JSON.stringify({v:t(document.getElementById('bzBuildBadge')),o:open}));}catch(y){}render();}catch(x){}},true);
-   document.body.appendChild(bug);place();
+   try{var _bs=document.createElement('style');_bs.id='bzBugHit';_bs.textContent='#bzBug,#bzBug *{pointer-events:auto!important}';document.head.appendChild(_bs);}catch(y){}
+   document.documentElement.appendChild(bug);place();
   }
   var o=info();
   if(o.now!==last){if(last)add('state changed');last=o.now;}
