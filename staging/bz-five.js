@@ -551,7 +551,7 @@
       logo() +
       '<button class="backhdr" id="bz5kback" aria-label="Back">&#8249;</button>' +
       '<h1>Step 4 of 5. Your key.</h1>' +
-      '<p class="sub">Generate your key, copy it into the secure link from your Instinct, then press Next.</p>' +
+      '<p class="sub">Generate your key, copy it into the secure link from your AI agent, then press Next.</p>' +
       '<div class="card">' +
       '<div class="key' + (have ? '' : ' empty') + '" id="bz5key">' + (have ? esc(KEY) : 'No key yet.') + '</div>' +
       '<button class="ghost" id="bz5gen">' + (have ? 'Key generated' : 'Generate API key') + '</button>' +
