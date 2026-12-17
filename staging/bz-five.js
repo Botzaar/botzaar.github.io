@@ -25,6 +25,17 @@
       /* auto margins centre a short step and collapse to nothing when the step is taller than the phone,
          so the top of a long step is never pushed out of reach the way a flex centre does */
       '#gS2{margin-top:auto!important;margin-bottom:auto!important}',
+      /* v1009 STAGING: step 2 was 922px of content on a 736px phone, so the consent and Next sat below the
+         fold. Fibonacci spacing and a tighter tool grid bring it onto one screen without touching logic. */
+      '#bzOldBox{padding:0!important;margin:0!important}',
+      '#gS2 #bzHdr{font-size:11px!important;line-height:1.3!important;margin:0 0 5px!important}',
+      '#gS2 #xAh{font-size:14px!important;margin:0 0 5px!important}',
+      '#gS2 #xAsI,#gS2 #xAsM{font-size:10px!important;letter-spacing:.08em!important;margin:8px 0 3px!important}',
+      '#xAs,#xAsM{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:5px!important}',
+      '#xAsM button,#xAs button{height:50px!important;min-height:50px!important;padding:2px!important;border-radius:10px!important}',
+      '#xAsM button svg,#xAs button svg{width:28px!important;height:28px!important}',
+      '#xAsM button span,#xAs button span{font-size:8px!important;line-height:1.05!important}',
+      '#gS2 p,#bzOldBox p,#bzOldBox div[style*="font-size:12px"]{font-size:10px!important;line-height:1.3!important}',
       '#xGate{margin-top:auto!important;margin-bottom:auto!important}',
       '#gS2 #bzHdr{font-size:13px;line-height:1.45;color:#cfd8ee;text-align:center;margin:0 0 10px}',
       '#gS2 #bzHdr b{color:#fff}',
