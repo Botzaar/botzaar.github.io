@@ -1934,6 +1934,48 @@
         if ((ax.textContent || '').trim() !== 'Next') ax.textContent = 'Next';
         ax.style.setProperty('margin-bottom', '21px', 'important');
       }
+      /* his words: the word "soon" in a very small font above every logo, on every page, except Instinct
+         which is live. Positioned absolutely so no tile and no header changes height. */
+      (function () {
+        function soon(el) {
+          if (!el) return;
+          if (el.querySelector(':scope > .bzSoon')) return;
+          var sp = document.createElement('span');
+          sp.className = 'bzSoon';
+          sp.textContent = 'soon';
+          el.insertBefore(sp, el.firstChild);
+        }
+        try {
+          var st = document.getElementById('bzSoonCss');
+          if (!st) {
+            st = document.createElement('style'); st.id = 'bzSoonCss';
+            st.textContent = '.bzSoon{position:absolute!important;top:-9px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.14em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;pointer-events:none!important}';
+            document.head.appendChild(st);
+          }
+        } catch (e) {}
+        Array.prototype.forEach.call(document.querySelectorAll('#xAsM button'), function (b) {
+          if (b.id === 'xAs_instinct') return;
+          if (getComputedStyle(b).position === 'static') b.style.setProperty('position', 'relative', 'important');
+          soon(b);
+        });
+        var mu = document.getElementById('xAs_muse');
+        if (mu) {
+          if (getComputedStyle(mu).position === 'static') mu.style.setProperty('position', 'relative', 'important');
+          soon(mu);
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('svg[aria-label="BOTZAAR"]'), function (sv) {
+          var w = sv.parentElement;
+          if (!w) return;
+          if (getComputedStyle(w).position === 'static') w.style.setProperty('position', 'relative', 'important');
+          if (!w.querySelector(':scope > .bzSoon')) {
+            var sp2 = document.createElement('span');
+            sp2.className = 'bzSoon';
+            sp2.textContent = 'soon';
+            sp2.style.setProperty('top', '-11px', 'important');
+            w.insertBefore(sp2, w.firstChild);
+          }
+        });
+      })();
       /* both cards hug their own content and match as a pair */
       ['xAsI', 'xAsM'].forEach(function (id) {
         var gr = document.getElementById(id);
