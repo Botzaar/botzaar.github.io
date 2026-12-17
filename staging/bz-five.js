@@ -61,7 +61,7 @@
       '#gS2 #xAs::after{content:none!important;display:none!important}',
       '#gS2{padding-bottom:8px!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
-      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:10px!important}',
+      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:8px!important;padding:6px 5px 17px!important}',
       '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
       /* tile names: two clean lines, never clipped by the cell */
       '#gS2 #xAsI button span:not(.xl):not([style*="border-radius"]),#gS2 #xAsM button span:not(.xl):not([style*="border-radius"]){display:block!important;width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;font-size:9.5px!important}',
@@ -773,35 +773,76 @@
      tiles tighter. */
   function compact2() {
     try {
+      var P = 46;
       ['xAsM', 'xAs'].forEach(function (id) {
         var g = document.getElementById(id);
         if (!g) return;
-        g.style.setProperty('gap', '5px', 'important');
-        g.style.setProperty('grid-template-columns', 'repeat(4,1fr)', 'important');
-        var th = (id === 'xAs') ? 54 : 50;
-        var ih = (id === 'xAs') ? 26 : 22;
+        g.style.setProperty('row-gap', '28px', 'important');
+        g.style.setProperty('column-gap', '6px', 'important');
+        g.style.setProperty('grid-template-columns', 'repeat(4,' + P + 'px)', 'important');
         Array.prototype.forEach.call(g.querySelectorAll('button'), function (b) {
           b.style.setProperty('flex', '0 0 auto', 'important');
-          b.style.setProperty('width', 'auto', 'important');
+          b.style.setProperty('width', P + 'px', 'important');
+          b.style.setProperty('height', P + 'px', 'important');
           b.style.setProperty('min-width', '0', 'important');
-          b.style.setProperty('height', th + 'px', 'important');
-          b.style.setProperty('padding', '2px 0', 'important');
+          b.style.setProperty('padding', '0', 'important');
+          b.style.setProperty('position', 'relative', 'important');
           b.style.setProperty('overflow', 'visible', 'important');
-          var sp = b.children[0];
-          if (sp) {
-            sp.style.setProperty('width', ih + 'px', 'important');
-            sp.style.setProperty('height', ih + 'px', 'important');
-            var sv = sp.querySelector('svg,img');
-            if (sv) { sv.style.setProperty('width', ih + 'px', 'important'); sv.style.setProperty('height', ih + 'px', 'important'); }
+          b.style.setProperty('border-radius', '12px', 'important');
+          /* one icon size for every tool, drawn at the full tile size rather than a dot in the middle */
+          var ic = b.querySelector('svg,img');
+          var plate = ic ? ic.closest('span') : null;
+          if (plate) {
+            plate.style.setProperty('width', (P - 6) + 'px', 'important');
+            plate.style.setProperty('height', (P - 6) + 'px', 'important');
+            plate.style.setProperty('min-width', (P - 6) + 'px', 'important');
+            plate.style.setProperty('margin', '0 auto', 'important');
+            plate.style.setProperty('display', 'flex', 'important');
+            plate.style.setProperty('align-items', 'center', 'important');
+            plate.style.setProperty('justify-content', 'center', 'important');
+            plate.style.setProperty('background', 'transparent', 'important');
           }
-          var lb = b.children[1];
-          if (lb) {
-            lb.style.setProperty('font-size', '9.5px', 'important');
-            lb.style.setProperty('line-height', '1.15', 'important');
-            lb.style.setProperty('position', 'static', 'important');
-            lb.style.setProperty('display', 'block', 'important');
-            lb.style.setProperty('margin', '2px 0 0', 'important');
-            lb.style.setProperty('white-space', 'normal', 'important');
+          if (ic) {
+            ic.style.setProperty('width', (P - 10) + 'px', 'important');
+            ic.style.setProperty('height', (P - 10) + 'px', 'important');
+          }
+          var lbl = null;
+          Array.prototype.forEach.call(b.querySelectorAll('span'), function (sp) {
+            var t = (sp.textContent || '').trim();
+            if (t === 'SOON' || t === 'BETA') {
+              sp.style.setProperty('position', 'absolute', 'important');
+              sp.style.setProperty('top', '-6px', 'important');
+              sp.style.setProperty('right', '-6px', 'important');
+              sp.style.setProperty('left', 'auto', 'important');
+              sp.style.setProperty('bottom', 'auto', 'important');
+              sp.style.setProperty('font-size', '6.5px', 'important');
+              sp.style.setProperty('line-height', '1', 'important');
+              sp.style.setProperty('padding', '1px 3px', 'important');
+              sp.style.setProperty('border-radius', '4px', 'important');
+              sp.style.setProperty('background', '#1b2337', 'important');
+              sp.style.setProperty('color', '#8fa0c8', 'important');
+              sp.style.setProperty('z-index', '3', 'important');
+              sp.style.setProperty('width', 'auto', 'important');
+              sp.style.setProperty('margin', '0', 'important');
+            } else if (sp !== plate && t && !sp.querySelector('svg,img')) {
+              lbl = sp;
+            }
+          });
+          /* the name sits under the tile, two lines allowed, so it cannot clip or touch the badge */
+          if (lbl) {
+            lbl.style.setProperty('position', 'absolute', 'important');
+            lbl.style.setProperty('left', '-6px', 'important');
+            lbl.style.setProperty('right', '-6px', 'important');
+            lbl.style.setProperty('top', (P + 2) + 'px', 'important');
+            lbl.style.setProperty('margin', '0', 'important');
+            lbl.style.setProperty('font-size', '9.5px', 'important');
+            lbl.style.setProperty('line-height', '1.12', 'important');
+            lbl.style.setProperty('text-align', 'center', 'important');
+            lbl.style.setProperty('white-space', 'normal', 'important');
+            lbl.style.setProperty('max-width', 'none', 'important');
+            lbl.style.setProperty('width', 'auto', 'important');
+            lbl.style.setProperty('display', 'block', 'important');
+            lbl.style.setProperty('overflow', 'visible', 'important');
           }
         });
       });
@@ -810,13 +851,22 @@
         cons.style.setProperty('padding', '6px 9px', 'important');
         Array.prototype.forEach.call(cons.querySelectorAll('*'), function (e) {
           e.style.setProperty('font-size', '10px', 'important');
-          e.style.setProperty('line-height', '1.25', 'important');
+          e.style.setProperty('line-height', '1.22', 'important');
         });
       }
+      var nx = document.getElementById('xAx');
+      if (nx) {
+        nx.style.setProperty('text-align', 'center', 'important');
+        nx.style.setProperty('width', '100%', 'important');
+        nx.style.setProperty('display', 'block', 'important');
+        nx.style.setProperty('padding', '0', 'important');
+        nx.style.setProperty('height', '36px', 'important');
+        nx.style.setProperty('line-height', '36px', 'important');
+      }
       var hint = document.getElementById('bzPickHint');
-      if (hint) { hint.style.setProperty('font-size', '10px', 'important'); hint.style.setProperty('margin', '4px 0 0', 'important'); }
+      if (hint) { hint.style.setProperty('font-size', '9px', 'important'); hint.style.setProperty('line-height', '12px', 'important'); hint.style.setProperty('margin', '2px 0 0', 'important'); hint.style.setProperty('height', '12px', 'important'); hint.style.setProperty('text-align', 'center', 'important'); }
       var skip = document.getElementById('bzSkip');
-      if (skip) { skip.style.setProperty('font-size', '10px', 'important'); skip.style.setProperty('padding', '4px', 'important'); }
+      if (skip) { skip.style.setProperty('font-size', '9.5px', 'important'); skip.style.setProperty('padding', '2px 0', 'important'); skip.style.setProperty('height', '26px', 'important'); skip.style.setProperty('display', 'block', 'important'); skip.style.setProperty('width', '100%', 'important'); skip.style.setProperty('text-align', 'center', 'important'); skip.style.setProperty('margin', '2px 0 0', 'important'); }
     } catch (e) {}
   }
   try { css(); shortNames(); pickHint(); skipLine(); compact2(); setInterval(function () { shortNames(); pickHint(); skipLine(); compact2(); }, 700); } catch (e) {}
