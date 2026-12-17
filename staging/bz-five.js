@@ -1949,20 +1949,22 @@
           var st = document.getElementById('bzSoonCss');
           if (!st) {
             st = document.createElement('style'); st.id = 'bzSoonCss';
-            st.textContent = '.bzSoon{position:absolute!important;top:-9px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.14em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;pointer-events:none!important}';
+            st.textContent = '.bzSoon{position:absolute!important;top:-9px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.14em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;pointer-events:none!important;white-space:nowrap!important}';
             document.head.appendChild(st);
           }
         } catch (e) {}
-        Array.prototype.forEach.call(document.querySelectorAll('#xAsM button'), function (b) {
-          if (b.id === 'xAs_instinct') return;
-          if (getComputedStyle(b).position === 'static') b.style.setProperty('position', 'relative', 'important');
-          soon(b);
-        });
-        var mu = document.getElementById('xAs_muse');
-        if (mu) {
-          if (getComputedStyle(mu).position === 'static') mu.style.setProperty('position', 'relative', 'important');
-          soon(mu);
-        }
+        /* the tile labels go on with ::before, so nothing is added to the DOM and no tile or header
+           changes height. Instinct is live, so it gets nothing. */
+        try {
+          var st2 = document.getElementById('bzSoonTiles');
+          if (!st2) {
+            st2 = document.createElement('style'); st2.id = 'bzSoonTiles';
+            st2.textContent =
+              '#xAsM button:not(#xAs_instinct),#xAs_muse{position:relative!important}' +
+              '#xAsM button:not(#xAs_instinct)::before,#xAs_muse::before{content:"soon"!important;position:absolute!important;top:-9px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.10em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;white-space:nowrap!important;pointer-events:none!important}';
+            document.head.appendChild(st2);
+          }
+        } catch (e) {}
         Array.prototype.forEach.call(document.querySelectorAll('svg[aria-label="BOTZAAR"]'), function (sv) {
           var w = sv.parentElement;
           if (!w) return;
@@ -1972,6 +1974,7 @@
             sp2.className = 'bzSoon';
             sp2.textContent = 'soon';
             sp2.style.setProperty('top', '-11px', 'important');
+            sp2.style.setProperty('white-space', 'nowrap', 'important');
             w.insertBefore(sp2, w.firstChild);
           }
         });
