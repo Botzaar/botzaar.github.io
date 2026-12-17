@@ -1801,6 +1801,20 @@
   function fix() {
     tile('xAs_instinct');
     tile('xAs_muse');
+    /* v1074 STAGING, his words: the floating @ sat on top of the placeholder. Drop the mark and let the
+       field be plain; the hint line underneath already explains what a username is. */
+    try {
+      if (!document.getElementById('bzAtCss')) {
+        var ac = document.createElement('style'); ac.id = 'bzAtCss';
+        ac.textContent = '#xGate .at{display:none!important}#xGate input{padding-left:14px!important}';
+        document.head.appendChild(ac);
+      }
+      var gb = document.getElementById('xGb');
+      if (gb) {
+        var t = (gb.textContent || '');
+        if (/[^\x00-\x7F]/.test(t)) { gb.textContent = 'Enter office'; }
+      }
+    } catch (e) {}
     /* v1071 STAGING, his words "stuck to the box below": cards on step 2 sat 8 apart. Every card-to-card gap
        in the steps is now 21 on the golden scale (8/13/21/34/55), the same rhythm on every page. */
     try {
