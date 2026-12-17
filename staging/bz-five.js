@@ -1336,6 +1336,49 @@
         var sm = document.querySelector('#xAs>small');
         if (sm && sm.style.getPropertyValue('margin-top') !== '13px') sm.style.setProperty('margin-top', '13px', 'important');
       } catch (e) {}
+      /* v1067 STAGING: these step-5 fixes must run whether or not the step-2 sheet exists, so they live on their
+         own timer: no glyph the iOS font cannot draw, wordmark at the top, plain arrow back at the top left,
+         inputs typed from the left with the scale padding, and the sheet centred as a whole. */
+      try {
+        if (!window.__bz5fix) {
+          window.__bz5fix = setInterval(function () {
+            var gate = document.getElementById('xGate');
+            if (!gate) return;
+            var vis = getComputedStyle(gate).display !== 'none';
+            if (!vis) return;
+            var gb = document.getElementById('xGb');
+            if (gb) {
+              var t = gb.textContent || '';
+              var c = t.replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim();
+              if (c && c !== t) gb.textContent = c;
+            }
+            var lg = document.getElementById('bz5logo');
+            if (lg) { lg.style.setProperty('display', 'flex', 'important'); lg.style.setProperty('justify-content', 'center', 'important'); lg.style.setProperty('margin', '0 0 13px', 'important'); }
+            gate.style.setProperty('min-height', '100vh', 'important');
+            gate.style.setProperty('justify-content', 'center', 'important');
+            ['xGi', 'xGnm'].forEach(function (id) {
+              var f = document.getElementById(id);
+              if (!f) return;
+              f.style.setProperty('text-align', 'left', 'important');
+              f.style.setProperty('padding-left', '13px', 'important');
+              f.style.setProperty('padding-right', '13px', 'important');
+            });
+            if (!document.getElementById('bz5back')) {
+              var bk = document.createElement('div');
+              bk.id = 'bz5back';
+              bk.textContent = '\u2190';
+              bk.style.cssText = 'position:fixed;top:8px;left:13px;width:34px;height:34px;line-height:34px;text-align:center;font-size:21px;color:#cfd8ea;z-index:9;cursor:pointer';
+              bk.onclick = function () {
+                try { if (window.__bzGateBack) { window.__bzGateBack(); return; } } catch (e) {}
+                var all = document.querySelectorAll('#xGate *'), tgt = null;
+                for (var i = 0; i < all.length; i++) { if (all[i].children.length === 0 && /^back$/i.test((all[i].textContent || '').trim())) { tgt = all[i]; break; } }
+                if (tgt) tgt.click();
+              };
+              document.body.appendChild(bk);
+            }
+          }, 400);
+        }
+      } catch (e) {}
       /* v1066 STAGING: step 5 keeps the same furniture as every other step: the pixel wordmark at the top, a
          plain arrow back at the top left, and no character the iOS font cannot draw (the celebration emoji was
          rendering as an empty box). */
