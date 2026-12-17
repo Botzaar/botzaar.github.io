@@ -737,7 +737,7 @@
         var tries = 0;
         var check = function () {
           try { if (X.auth && X.auth.currentUser) return Promise.resolve(cred); } catch (e) {}
-          if (tries >= 3) return Promise.resolve(cred);
+          if (tries >= 8) return Promise.resolve(cred);
           tries++;
           note('session missing after signup, signing in again');
           return X.A.signInWithEmailAndPassword(X.auth, email, pass).then(function (c2) { return c2 || cred; }, function () { return cred; });
@@ -746,7 +746,7 @@
            check runs now and again over the next few seconds instead of once */
         var first = check();
         var iv = setInterval(function () { check(); }, 1200);
-        setTimeout(function () { clearInterval(iv); }, 9000);
+        setTimeout(function () { clearInterval(iv); }, 30000);
         return first;
       });
     }).then(function (cred) {
