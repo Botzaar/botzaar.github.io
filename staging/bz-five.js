@@ -27,14 +27,16 @@
       '#gS2.xp #xAs{display:block!important}',
       '#gS2.xp #xAsI,#gS2.xp #xAsM{display:grid!important}',
       /* the robot badge above the wordmark is gone on every page; the space it held is kept so the wordmark does not jump and the header does not read as a hole. */
-      '#gate #gRb,body:not(.bzOk) #gate #gRb{display:none!important}',
       '#gate #gSp{height:84px!important}',
-      'body:not(.bzOk) #gate #gWm,#gate #gWm{margin-top:104px!important}',
       /* the footer was inside the scroll area, so it scrolled away. Pin it to the bottom of the screen and give the scroll area room to clear it. */
       '#gate #gS2 #xAx,#gate #xAx{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;z-index:auto!important;background:#2ee6c8!important;border-radius:12px!important;box-shadow:none!important;margin:0!important}',
       '#gate #gS2 #xBk,#gate #xBk{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;z-index:auto!important;background:transparent!important;margin:8px 0 0!important}',
       '#gS2 #xAs::after{content:none!important;display:none!important}',
       '#gS2{padding-bottom:34px!important}',
+      /* v133: one button at the bottom of every onboarding page - Next. The way back is a small control in
+         the header (and the browser's own back), never a second button in the bottom row. */
+      '#bz5 .backhdr{position:fixed!important;top:10px!important;left:10px!important;width:34px!important;height:34px!important;padding:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.18)!important;color:#e8ecf4!important;font-size:20px!important;line-height:1!important;z-index:9!important}',
+      '#bz5 .back{display:none!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
       '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:26px!important}',
       '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
@@ -66,16 +68,32 @@
       '#gS2 #xAx{width:100%!important;box-sizing:border-box!important;background:#2ee6c8!important;color:#06211d!important;border:0!important;border-radius:12px!important;padding:14px!important;font-size:15px!important;font-weight:700!important;margin:12px 0 0!important}',
       '#gS2 #xBk{background:transparent!important;border:0!important;color:#8fa0c8!important;font-size:12.5px!important;padding:10px 0!important;width:100%!important}',
       '#gS2 #xNx5,#bzMsgWrap,#bzKeyBox,#bzOldBox{display:none!important}',
-      /* a page that runs past the screen says so, instead of looking finished */
-      '#bz5more{position:fixed;left:0;right:0;bottom:0;height:56px;pointer-events:none;z-index:100000;',
-      'background:linear-gradient(to bottom,rgba(11,15,26,0),#0b0f1a);opacity:0;transition:opacity .18s}',
-      '#bz5more.on{opacity:1}',
-      '#bz5more span{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11.5px;color:#8fa0c8}',
       /* pages 3 to 5, page 1's tokens */
       '#bz5{position:fixed;inset:0;z-index:2147483000;background:#0b0f1a;color:#e8ecf4;visibility:visible!important;',
-      'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:auto;',
-      'display:flex;align-items:flex-start;justify-content:center;padding:24px 18px 34px;box-sizing:border-box}',
-      '#bz5 .wrap{width:100%;max-width:360px;margin:0 auto;visibility:visible!important}',
+      'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;',
+      /* v134: every onboarding page fits one screen. The overlay never scrolls; the message area on step 3
+         scrolls inside its own frame, so Next is always on the screen it belongs to. */
+      'overflow:hidden!important;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;',
+      'padding:12px 18px calc(10px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;height:100%}',
+      '#bz5 .wrap{width:100%;max-width:360px;margin:0 auto;visibility:visible!important;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}',
+      '#bz5 .card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}',
+      '#bz5 .msgwrap{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}',
+      '#bz5 .primary{flex:0 0 auto}',
+      /* v135: the golden-ratio rhythm. One base unit of 8px and every step of space at the next Fibonacci
+         step of it - 8, 13, 21, 34, 55 - which is 1.618 apart at each step. The header block takes the short
+         side of the split, the body the long side, and the block is centred so it does not sit high. */
+      /* v136: one root unit that scales with the phone, so the same proportions hold on a small Android phone,
+         his 414x736 iPhone and a large modern handset. Every space below is a Fibonacci step of it, which is
+         1.618 apart at each step: u, 1.618u, 2.618u, 4.236u. */
+      '#bz5{--u:clamp(6.5px,2.15vmin,9px)}',
+      '#bz5{justify-content:center!important;padding:calc(var(--u)*1.618) 18px calc(var(--u)*1.618 + env(safe-area-inset-bottom,0px))!important}',
+      '#bz5 .wrap{gap:calc(var(--u)*1.618)}',
+      '#bz5 h1{font-size:calc(var(--u)*2)!important;line-height:1.3!important;margin:0 0 calc(var(--u)*0.618)!important}',
+      '#bz5 .sub{font-size:calc(var(--u)*1.5)!important;line-height:1.45!important;margin:0 0 var(--u)!important}',
+      '#bz5 .card{padding:calc(var(--u)*2.618)!important;border-radius:calc(var(--u)*1.618)!important}',
+      '#bz5 .primary{padding:calc(var(--u)*2)!important;border-radius:calc(var(--u)*1.618)!important;margin-top:calc(var(--u)*1.618)!important;font-size:calc(var(--u)*1.75)!important}',
+      '#bz5 .ghost{padding:calc(var(--u)*1.618)!important;border-radius:calc(var(--u)*1.618)!important;margin-top:var(--u)!important}',
+      '#bz5 .backhdr{top:calc(var(--u)*1.618)!important;left:calc(var(--u)*1.618)!important;width:calc(var(--u)*4.2)!important;height:calc(var(--u)*4.2)!important}',
       'body.bz5on #gate,body.bz5on #xGate,body.bz5on #bzMaint,body.bz5on #xGate *{display:none!important}',
       'body.bz5on .bzDiag,.bzDiag{display:none!important}',
       '#bz5 .lock{display:flex;flex-direction:column;align-items:center;gap:10px;margin:80px 0 18px}',
@@ -149,30 +167,13 @@
     try { r.style.display = 'flex'; document.body.classList.add('bz5on'); } catch (e) {}
     r.innerHTML = '<div class="wrap">' + html + '</div>';
     r.scrollTop = 0;
-    watchMore(r);
   }
 
   /* the fade that says a page runs past the screen */
-  function watchMore(scroller) {
-    var el = $('bz5more');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'bz5more';
-      el.innerHTML = '<span>More below</span>';
-      document.body.appendChild(el);
-    }
-    function upd() {
-      var over = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
-      el.className = over > 24 ? 'on' : '';
-    }
-    scroller.addEventListener('scroll', upd);
-    setTimeout(upd, 60);
-    setTimeout(upd, 600);
-  }
+  
 
   function hide() {
     if (root) { try { root.parentNode.removeChild(root); } catch (e) {} root = null; }
-    var m = $('bz5more'); if (m) m.style.display = 'none';
   }
 
   function fadeMsg() {
@@ -200,7 +201,6 @@
     try { document.body.classList.remove('bz5on'); } catch (e) {}
     var r = $('bz5');
     if (r) r.style.display = 'none';
-    var m = $('bz5more'); if (m) m.className = '';
     try { window.__bzPage = 2; window.__bzOnbStep = 2; } catch (e) {}
     try { document.body.classList.remove('bzStep5'); } catch (e) {}
     var g = $('gate');
@@ -217,6 +217,8 @@
   }
 
   /* ---------- page 3: the connection message ---------- */
+  /* v104: the overlay's own copy of the app's step-3 message. */
+  var DEFAULT_MSG = "Hi, this is my own request. I have a Botzaar account (botzaar.github.io). It is a small office page that shows what my bots are working on. Please connect to it and keep it up to date while you work for me. I am fine with what gets sent, and I approve this until I tell you to stop.\n\n1. Connect safely. Make me a secure link where I can enter my Botzaar key. Please do not ask me to paste the key in this chat. You do not need to sign in to Botzaar, the key is all you need.\n2. Do a quick test first and tell me if it worked. If it did not, tell me what went wrong. Do not say it is connected when it is not.\n3. After that, tell my office three things as you work for me: when you start a task, when you need my OK on something (like a draft to review), and when you finish a task. When I answer, close the request so it leaves my waiting list.\n4. When you finish a whole project, tell my office once.\n5. Keep the titles short and generic. Never include private messages, names, passwords or personal details. Only show a bot as working when you really are, and do not make up progress.\n6. Use one bot name for each kind of work, like one for video and one for my inbox. Please do not put everything on one bot.\n7. If you cannot do any of this, tell me plainly. Stop when I tell you to, and set my bots to sleep when you do.\n\nMy office is private: only I can open it with my Google sign-in, the key can only send updates and can never read anything, and nothing sensitive is ever stored, only short task titles.\n\nThe exact way to send the updates is explained on this page. Please read it before you send anything:\nhttps://botzaar.github.io/connect.html";
   function page3() {
     clearStep5();
     PAGE = 3;
@@ -225,27 +227,36 @@
     var src = $('bzMsg');
     if (src) msg = (src.innerText || '').trim();
     if (!msg) { try { msg = String(window.__bzMsgText || '').trim(); } catch (e) {} } /* v972: the message is a fixed string; a failed read must not empty it */
+    /* v104: this overlay carried the message only when the app's own step-3 sheet had rendered it, so a load
+       where that sheet never renders showed the heading over an empty middle with no way past. The overlay now
+       carries the message itself, character for character the app's own text. */
+    if (!msg) msg = DEFAULT_MSG;
     MSG = msg;
     show(
       logo() +
+      '<button class="backhdr" id="bz5back" aria-label="Back">&#8249;</button>' +
       '<h1>Step 3 of 5. Copy this message.</h1>' +
       '<p class="sub">Send it to your Instinct, then press Next.</p>' +
       '<div class="card">' +
       '<div class="msgwrap" id="bz5msgw"><div class="msg" id="bz5msg">' + (msg ? esc(msg) : 'Reading the message…') + '</div></div>' +
       '<button class="ghost" id="bz5copy">Copy message for my Instinct</button>' +
       '</div>' +
-      '<button class="primary" id="bz5next" style="margin-top:12px">Next</button>' +
-      '<button class="back" id="bz5back">Back</button>'
+      '<button class="primary" id="bz5next" style="margin-top:12px">Next</button>'
     );
     fadeMsg();
     var cp = $('bz5copy');
     if (cp) cp.onclick = function () {
       copy(MSG || (($('bz5msg') || {}).innerText || ''));
       cp.textContent = 'Copied';
+      try { var _nx = $('bz5next'); if (_nx) { _nx.disabled = false; _nx.style.opacity = '1'; _nx.style.pointerEvents = 'auto'; } } catch (e) {}
       setTimeout(function () { cp.textContent = 'Copy message for my Instinct'; }, 2000);
     };
     var nx = $('bz5next');
-    if (nx) nx.onclick = function () { page4(); };
+    if (nx) {
+      /* v104: Next on this step opens only once the message has been copied - the app's own rule. */
+      nx.disabled = true; nx.style.opacity = '.45'; nx.style.pointerEvents = 'none';
+      nx.onclick = function () { if (nx.disabled) return; page4(); };
+    }
     var bk = $('bz5back');
     if (bk) bk.onclick = function () { page2(); };
   }
@@ -279,21 +290,77 @@
     if (KEY) { try { localStorage.setItem('bz5-key-shown', KEY); localStorage.setItem('bz5-key-uid', _uid); } catch (e) {} }
     show(
       logo() +
+      '<button class="backhdr" id="bz5kback" aria-label="Back">&#8249;</button>' +
       '<h1>Step 4 of 5. Your key.</h1>' +
       '<p class="sub">Copy the key, put it in the secure link from your Instinct, then press Next.</p>' +
       '<div class="card">' +
       '<div class="key" id="bz5key">' + (KEY ? esc(KEY) : 'Making your key…') + '</div>' +
-      '<button class="ghost" id="bz5copyk">Copy API key</button>' +
+      '<div style="display:flex;gap:8px">' +
+       '<button class="ghost" id="bz5copyk" style="flex:1">Copy API key</button>' +
+       '<button class="ghost" id="bz5genk" style="flex:1">Generate key</button>' +
+       '</div>' +
       '</div>' +
       '<button class="primary" id="bz5knext" style="margin-top:12px"' + (KEY ? '' : ' disabled') + '>Next</button>' +
-      '<div class="hint" id="bz5khint">' + (KEY ? '' : 'This page fills in when the key is ready.') + '</div>' +
-      '<button class="back" id="bz5kback">Back</button>'
+      '<div class="hint" id="bz5khint">' + (KEY ? '' : 'This page fills in when the key is ready.') + '</div>'
     );
     var cp = $('bz5copyk');
     if (cp) cp.onclick = function () {
       copy(KEY);
       cp.textContent = 'Copied';
       setTimeout(function () { cp.textContent = 'Copy API key'; }, 2000);
+    };
+    /* v89: a key can be rotated from this page. It asks first, because the key a member already gave their
+       assistant stops working the moment it is replaced. The new key is written to the member's own record
+       (merge write) and only then shown, so what is on screen is what was saved. */
+    var gk = $('bz5genk'), armed = 0, armT = 0;
+    function mintKey() {
+      var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', out = '';
+      try { var a = new Uint8Array(40); (window.crypto || window.msCrypto).getRandomValues(a);
+            for (var i = 0; i < 40; i++) out += chars[a[i] % chars.length]; }
+      catch (e) { for (var j = 0; j < 40; j++) out += chars[Math.floor(Math.random() * chars.length)]; }
+      /* v94: the app's own Firestore wrapper refuses this write (invalid-argument on users/<uid>), so the key
+         is saved with the same REST call the console uses, with the member's own ID token. The member's own
+         document, one field, nothing else. */
+      return window.__bz.fb().then(function (FB) {
+        var u = FB.auth.currentUser;
+        if (!u) throw new Error('signed out');
+        return u.getIdToken().then(function (tok) {
+          var pid = (FB.db && FB.db._databaseId && FB.db._databaseId.projectId) || 'agent-hq-a5d21';
+          var url = 'https://firestore.googleapis.com/v1/projects/' + pid +
+                    '/databases/(default)/documents/users/' + u.uid + '?updateMask.fieldPaths=apiKey';
+          return fetch(url, { method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+            body: JSON.stringify({ fields: { apiKey: { stringValue: out } } }) })
+            .then(function (r) {
+              if (!r.ok) return r.text().then(function (t) { throw new Error('save ' + r.status + ' ' + String(t).slice(0, 90)); });
+              return out;
+            });
+        });
+      });
+    }
+    if (gk) gk.onclick = function () {
+      if (!armed) {
+        armed = 1;
+        gk.textContent = 'Generate a new key? The current one stops working';
+        gk.style.color = '#ff9c9c';
+        clearTimeout(armT);
+        armT = setTimeout(function () { armed = 0; gk.textContent = 'Generate key'; gk.style.color = ''; }, 6000);
+        return;
+      }
+      armed = 0; clearTimeout(armT);
+      gk.textContent = 'Generating…'; gk.disabled = true;
+      mintKey().then(function (k) {
+        KEY = k;
+        try { window.__bzTok = k; } catch (e) {}
+        try { localStorage.setItem('bz5-key-shown', k); localStorage.setItem('bz5-key-uid', localStorage.getItem('bzu-uid') || ''); } catch (e) {}
+        var box = $('bz5key'); if (box) box.textContent = k;
+        var nx2 = $('bz5knext'); if (nx2) nx2.disabled = false;
+        var hint = $('bz5khint'); if (hint) { hint.textContent = 'New key saved to your account. Copy it and put it in the secure link from your Instinct.'; hint.style.color = '#7ee2a8'; }
+        gk.textContent = 'Generate key'; gk.disabled = false; gk.style.color = '';
+      }).catch(function (err) {
+        gk.textContent = 'Generate key'; gk.disabled = false; gk.style.color = '';
+        var hint = $('bz5khint'); if (hint) { hint.textContent = 'Could not save a new key. Try again.'; hint.style.color = '#ff9c9c'; }
+      });
     };
     var nx = $('bz5knext');
     if (nx) nx.onclick = function () { page5(); };
