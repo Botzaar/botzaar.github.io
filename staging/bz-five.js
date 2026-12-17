@@ -1113,6 +1113,15 @@ function bzSettle(fn) {
           /* the two API tiles are the same kind of tile: no dimming difference between them, so their
              names carry the same weight whether or not one is picked */
           var _api = (b.parentElement && b.parentElement.id === 'xAsI');
+          if (_api) {
+            var _nm = b.querySelector('span:last-of-type');
+            if (_nm) {
+              _nm.style.setProperty('color', '#ffffff', 'important');
+              _nm.style.setProperty('font-weight', '600', 'important');
+              _nm.style.setProperty('font-size', '9.5px', 'important');
+              _nm.style.setProperty('opacity', '1', 'important');
+            }
+          }
           b.style.setProperty('opacity', (_api || sel) ? '1' : '0.7', 'important');
           Array.prototype.forEach.call(b.querySelectorAll('*'), function (c) { c.style.setProperty('opacity', '1', 'important'); });
           var lbl = null;
