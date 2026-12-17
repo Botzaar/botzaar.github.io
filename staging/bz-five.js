@@ -262,7 +262,6 @@
          black. Inverted through a stronger selector. The Instinct mark is an img with a white square baked into
          the asset, so it is inverted too: the white ground goes black on the dark card and the figure goes white. */
       '#gS2 #xAs #xAs_cursor svg,#gS2 #xAs #xAs_vscode svg,#gS2 #xAs #xAs_windsurf svg{filter:invert(1) brightness(1.7)!important}',
-      '#gS2 #xAsI #xAs_instinct img{filter:invert(1) brightness(1.1)!important}',
       '#xAs>small{font-size:10px!important;line-height:1.3!important;margin:8px 0 0!important}',
       /* v1058 STAGING: the rounded square still visible around every logo was the tile's own border and fill, not
          a plate. Both are gone; the picked one now carries the teal ring on the mark itself. The three marks that
@@ -2044,60 +2043,3 @@
 })();
 
 
-/* v107 STAGING: the Instinct mark ships as a white square with a dark figure baked into the PNG,
-   so it cannot be made to sit bare on the dark tile with CSS filters. Hide it and paint the figure
-   itself as a white mask, same optical size as the Muse mark. */
-(function () {
-  function paint() {
-    try {
-      if (document.getElementById('bzInstinctMark')) return;
-      var b = document.getElementById('xAs_instinct');
-      if (!b) return;
-      b.style.setProperty('overflow', 'visible', 'important');
-      b.style.setProperty('position', 'relative', 'important');
-      /* the app's own badge on this tile says "Beta" but is switched off: switch it on in the
-         same tiny muted style as the soon labels, just above the mark */
-      var bd = b.querySelector('i');
-      if (bd) {
-        bd.style.setProperty('display', 'block', 'important');
-        bd.style.setProperty('position', 'absolute', 'important');
-        bd.style.setProperty('top', '-11px', 'important');
-        bd.style.setProperty('left', '0', 'important');
-        bd.style.setProperty('right', '0', 'important');
-        bd.style.setProperty('text-align', 'center', 'important');
-        bd.style.setProperty('font-size', '9px', 'important');
-        bd.style.setProperty('line-height', '9px', 'important');
-        bd.style.setProperty('letter-spacing', '.10em', 'important');
-        bd.style.setProperty('color', '#8fa0c8', 'important');
-        bd.style.setProperty('opacity', '.75', 'important');
-        bd.style.setProperty('font-weight', '600', 'important');
-        bd.style.setProperty('text-transform', 'lowercase', 'important');
-        bd.style.setProperty('font-style', 'normal', 'important');
-        bd.style.setProperty('height', 'auto', 'important');
-        bd.style.setProperty('width', 'auto', 'important');
-      }
-      var im = b.querySelector('img');
-      if (!im || !im.complete || !im.naturalWidth) return;
-      var c = document.createElement('canvas');
-      c.width = im.naturalWidth; c.height = im.naturalHeight;
-      var x = c.getContext('2d');
-      x.drawImage(im, 0, 0);
-      var d = x.getImageData(0, 0, c.width, c.height), p = d.data;
-      for (var i = 0; i < p.length; i += 4) {
-        var lum = p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114;
-        p[i] = 255; p[i + 1] = 255; p[i + 2] = 255; p[i + 3] = Math.round(255 - lum);
-      }
-      x.putImageData(d, 0, 0);
-      var url = c.toDataURL('image/png');
-      var st = document.createElement('style');
-      st.id = 'bzInstinctMark';
-      st.textContent =
-        '#xAs_instinct img{visibility:hidden!important}' +
-        '#xAs_instinct::after{content:""!important;position:absolute!important;top:2px!important;left:50%!important;margin-left:-26px!important;width:52px!important;height:52px!important;background:#fff!important;' +
-        '-webkit-mask-image:url(' + url + ')!important;mask-image:url(' + url + ')!important;' +
-        '-webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;pointer-events:none!important}';
-      document.head.appendChild(st);
-    } catch (e) {}
-  }
-  setInterval(paint, 300);
-})();
