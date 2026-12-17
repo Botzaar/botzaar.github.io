@@ -183,7 +183,15 @@
          inline font sizes on its children and our upkeep pass shrank them again a moment later: the text
          re-wrapped between two sizes. A rule with !important on the card and everything inside it wins over
          those inline writes, so the text has one size and the card settles at one height. */
-      '#gCons,#gCons *{font-size:10px!important;line-height:1.22!important;letter-spacing:0!important}',
+      '#gCons,#gCons *{font-size:10px!important;line-height:1.22!important;letter-spacing:0!important;transition:none!important;animation:none!important}',
+      /* the card holds its own content: box-sizing, no spill on either side, and the checkbox row inside it */
+      '#gCons{box-sizing:border-box!important;width:100%!important;max-width:100%!important;overflow:hidden!important;padding:6px 10px!important;margin:6px 0!important}',
+      '#gCons *{box-sizing:border-box!important;max-width:100%!important}',
+      '#gCons label{display:flex!important;width:100%!important;align-items:flex-start!important;gap:8px!important}',
+      '#gCons input[type=checkbox]{flex:0 0 auto!important;margin:2px 0 0!important}',
+      '#gCons span{flex:1 1 auto!important;min-width:0!important;overflow-wrap:anywhere!important}',
+      /* the primary sits fully below the card, never over it */
+      '#xAx{margin:20px auto 0!important;position:static!important}',
       /* v1029 STAGING: he asked for the idle motion, saw it, and does not want it. The avatars are still.
          A pick shows a ring and nothing moves. */
       '#xGate #xFb canvas,#xGate #xFg canvas{animation:none!important;transform:none!important}',
