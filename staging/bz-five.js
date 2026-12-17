@@ -171,7 +171,7 @@
       '#bz5 .backhdr{top:calc(var(--u)*1.618)!important;left:calc(var(--u)*1.618)!important;width:calc(var(--u)*4.2)!important;height:calc(var(--u)*4.2)!important}',
       /* build 266: the archive's glass button colours, asserted last in this sheet so no later rule can leave the label dark on dark. */
       /* one rule for every primary button in the five steps: glass, narrow and centred, dim until its own requirement is met */
-      '#bz5 .primary,#bz5next,#bz5knext,#gate #xAx{display:block!important;width:210px!important;max-width:210px!important;margin:0 auto!important;height:36px!important;padding:0!important;line-height:34px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important;color:#9aa4bd!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
+      '#bz5 .primary,#bz5next,#bz5knext,#gate #xAx{display:block!important;width:210px!important;max-width:210px!important;margin:12px auto 0!important;height:36px!important;padding:0!important;line-height:34px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important;color:#9aa4bd!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
       /* lit: only the fill, the border and the words change, so the button never moves or resizes */
       'body.bz3copied #bz5next,body.bz3copied #bz5knext,#gate #xAx.bzOn{background:rgba(255,255,255,0.10)!important;border-color:rgba(255,255,255,0.28)!important;color:#ffffff!important}',
       /* on step 3 the copy action is the lit button and Next stays off until it is pressed */
@@ -1088,6 +1088,15 @@
               if (v && v.indexOf('Instinct') >= 0) el.setAttribute(a, v.replace(/your Instinct/g, 'your AI agent').replace(/Instinct/g, 'your AI agent'));
             });
           });
+        }
+      } catch (e) {}
+      /* v1037 STAGING: the button wobbled 12px because the app writes its own inline margin-top with
+         !important and my rule said 0, so whoever wrote last won. Both writers now say 12px, inline too,
+         so the button cannot move whichever one wins. */
+      try {
+        var ax0 = document.getElementById('xAx');
+        if (ax0 && ax0.style.getPropertyValue('margin-top') !== '12px') {
+          ax0.style.setProperty('margin', '12px auto 0', 'important');
         }
       } catch (e) {}
       /* v1033 STAGING: the consent card was moving because two writers with !important fought over it - the app
