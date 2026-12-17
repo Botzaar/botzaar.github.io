@@ -788,6 +788,7 @@
         g.style.setProperty('column-gap', '6px', 'important');
         g.style.setProperty('grid-template-columns', (id === 'xAs' ? 'repeat(2,minmax(0,1fr))' : 'repeat(4,minmax(0,1fr))'), 'important');
         g.style.setProperty('justify-items', 'center', 'important');
+        g.style.setProperty('grid-auto-rows', P + 'px', 'important');
         g.style.setProperty('width', '100%', 'important');
         Array.prototype.forEach.call(g.querySelectorAll('button'), function (b) {
           b.style.setProperty('flex', '0 0 auto', 'important');
@@ -873,6 +874,8 @@
             lbl.style.setProperty('width', 'auto', 'important');
             lbl.style.setProperty('display', 'block', 'important');
             lbl.style.setProperty('overflow', 'visible', 'important');
+            lbl.style.setProperty('min-height', '0', 'important');
+            lbl.style.setProperty('height', 'auto', 'important');
           }
         });
       });
