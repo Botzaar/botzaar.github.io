@@ -460,6 +460,7 @@
       status('Opening your office…');
       try { if (draft && draft.handle) stampLocal(draft.handle, draft.name, draft.fig); } catch (e) {}
       enterOffice();
+      stampSessionUidSoon(uid);
       quietRetry(uid, 0);
     }, DEADLINE);
 
@@ -473,7 +474,7 @@
       decidingFor = '';
       clearTimeout(deadline);
       decided = true;
-      if (state && state.complete) { status('Opening your office…'); stampLocal(state.handle, state.name, state.fig); enterOffice(); return; }
+      if (state && state.complete) { status('Opening your office…'); stampLocal(state.handle, state.name, state.fig); enterOffice(); stampSessionUidSoon(uid); return; }
       if (cachePainted) { note('cached office wiped: the server says this member has no profile'); cacheIdentityWipe(); cachePainted = false; }
       draft.handle = state.handle || '';
       draft.name = state.name || '';
@@ -492,7 +493,7 @@
         settled = true;
         clearTimeout(deadline);
         decided = true;
-          if (state && state.complete) { stampLocal(state.handle, state.name, state.fig); enterOffice(); return; }
+          if (state && state.complete) { stampLocal(state.handle, state.name, state.fig); enterOffice(); stampSessionUidSoon(uid); return; }
         if (cachePainted) { note('cached office wiped: the server says this member has no profile'); cacheIdentityWipe(); cachePainted = false; }
         draft.handle = state.handle || '';
         draft.name = state.name || '';
@@ -510,6 +511,7 @@
         decidingFor = '';
         try { if (draft && draft.handle) stampLocal(draft.handle, draft.name, draft.fig); } catch (e) {}
         enterOffice();
+        stampSessionUidSoon(uid);
         quietRetry(uid, 0);
       });
     });
@@ -640,6 +642,25 @@
         .forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
     } catch (e) {}
     try { if (typeof window.bzHardResetLocal === 'function') window.bzHardResetLocal(); } catch (e) {}
+  }
+  /* STAGING v7: the cache is only usable when it is stamped with the member's uid, and on this device
+     the uid keys are not always there even though the handle is: the app's own account-read writer
+     restores the handle after a wipe without knowing the uid, and its uid write is conditional. So the
+     one place that always knows the session uid - this module, from the auth answer - stamps it, and
+     re-stamps it twice more so a later wipe cannot leave the next boot unable to paint. */
+  function stampSessionUid(u) {
+    if (!u) return;
+    try {
+      localStorage.setItem('femo-uid-v1', u);
+      localStorage.setItem('femo-state-uid', u);
+      localStorage.setItem('femo-entered', u);
+    } catch (e) {}
+  }
+  function stampSessionUidSoon(u) {
+    if (!u) return;
+    stampSessionUid(u);
+    try { [2000, 6000].forEach(function (d) { setTimeout(function () { stampSessionUid(u); }, d); }); } catch (e) {}
+    note('stamp session uid=' + u);
   }
   function cachePaint(uid) {
     if (cachePainted || !uid) return false;
