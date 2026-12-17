@@ -5101,6 +5101,7 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
     startPoll();return true;
   };
   window.bzCoverEnded=function(){return !!ENDED;};
+  window.__bzCoverDebug=function(){return {painted:painted(),stable:STABLE,poll:!!POLL,ended:ENDED,pending:PENDING};};
   /* the backstop: a page that never paints still shows itself rather than the cover forever */
   setTimeout(function(){ if(!ENDED){ try{window.__bzCoverTimeout=1;}catch(e){} endNow('deadline'); } },12000);
   /* a device with no remembered session: ask for the cover to end at once; the poll decides when it may */
