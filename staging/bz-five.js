@@ -199,6 +199,13 @@
       '#gSt2{display:none!important}',
       /* each section label gets its own air above it */
       '#gS2 .xbt{margin-top:8px!important;margin-bottom:4px!important;display:block!important}',
+      /* v1039 STAGING: tile labels were clipped - the buttons were pinned to 44px and the label wrapped
+         under the row. Tiles now grow with their label, the label wraps inside the tile, nothing is cut. */
+      '#gS2 #xAs .row{align-items:flex-start!important;row-gap:0!important}',
+      '#gS2 #xAs .row>button{height:auto!important;min-height:0!important;overflow:visible!important;padding:6px 3px 7px!important}',
+      '#gS2 #xAs .row>button>span:not(:first-child){display:block!important;white-space:normal!important;word-break:keep-all!important;overflow-wrap:normal!important;max-width:100%!important;font-size:8.5px!important;line-height:1.12!important;overflow:visible!important}',
+      '#gS2 #xAs .xbox{overflow:visible!important;padding-bottom:11px!important}',
+      '#gS2 #xAs .row{flex-wrap:nowrap!important}',
       '#gS2 #xAs .xbox{padding-top:9px!important}',
       '#xAx{position:static!important;transition:none!important;animation:none!important}',
       /* v1029 STAGING: he asked for the idle motion, saw it, and does not want it. The avatars are still.
