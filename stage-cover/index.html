@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-staging-open="1" class="bzBoot" data-build="236" data-built="17 Dec 03:34">
+<html lang="en" dir="ltr" data-staging-open="1" class="bzBoot" data-build="238" data-built="17 Dec 03:39">
 <head><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -22,7 +22,6 @@ html.bzBoot #bzBootScr{display:block}
    animates it in over 3.4s, and the phases he saw (robot, then nothing, then wordmark alone) read as
    different loading screens. One state only: robot, wordmark, green line. */
 #bzBootScr .rbF{clip-path:none;animation:none}
-}
 #bzBootScr .wm{margin:14px 0 0;line-height:0}
 #bzBootScr .wm svg{height:26px;width:auto;display:block}
 /* a fixed box, so a longer line cannot push anything: 18px tall, one line, never wraps */
@@ -2795,7 +2794,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=236')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=238')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
@@ -3529,11 +3528,12 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 })();</script>
 <script>/* v838: staging is never served stale. On the staging path any worker for this origin is removed and its
    caches deleted, and nothing is registered, so the bytes on staging are always the bytes on the server.
-   Production keeps its worker. Every build also stamps itself: data-build carries the ext.js hash, so any
-   screenshot can be tied to a build instead of a guess. */
+   Production keeps its worker. v238: data-build carries the build NUMBER (the same one build.json serves), because
+   a hash here made every tab disagree with build.json and reload itself once on every visit. The ext.js hash
+   keeps its own attribute, data-buildhash, so a screenshot can still be tied to a build. */
 (function(){try{var m=(function(){var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var v=/ext\.js\?v=([0-9a-f]+)/.exec(a[i].src||'');if(v)return v[1];}return '';})();
- m='dbc3510e1411f4bc';if(m)document.documentElement.setAttribute('data-build',m);
- window.__bzBuild=window.__bzBuild||m;window.__bzStg=/^\/(staging|stage-gsi)(\/|$)/.test(location.pathname);
+ m='dbc3510e1411f4bc';if(m)document.documentElement.setAttribute('data-buildhash',m);
+ window.__bzHash=m;window.__bzStg=/^\/(staging|stage-gsi)(\/|$)/.test(location.pathname);
 }catch(e){}})();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){try{
  if(window.__bzStg){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister();}catch(e){}});}).catch(function(){});
@@ -3560,7 +3560,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=236"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=238"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3963,8 +3963,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=236"></script>
-<script src="bz-gsi.js?v=236"></script><script src="bz-five.js?v=236"></script>
+<script src="bz-signup.js?v=238"></script>
+<script src="bz-gsi.js?v=238"></script><script src="bz-five.js?v=238"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -5111,10 +5111,16 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
       clearInterval(_ri);try{sessionStorage.setItem('bzCoverLog',JSON.stringify(_REC));}catch(e){}return;}
     try{var _ce=document.getElementById('bzBootScr');if(!_ce)return;
       var _rb=_ce.querySelector('.rb'),_wm=_ce.querySelector('.wm'),_ms=_ce.querySelector('.ms');
+      var _iB=_ce.querySelector('.rbB'),_iF=_ce.querySelector('.rbF');
+      function _op(e){try{return e?getComputedStyle(e).opacity:'-'}catch(x){return '?'}}
+      function _cl(e){try{return e?getComputedStyle(e).clipPath:'-'}catch(x){return '?'}}
       _REC.push([Math.round(performance.now()),
         _rb?Math.round(_rb.getBoundingClientRect().height):-1,
         _wm?Math.round(_wm.getBoundingClientRect().height):-1,
-        (_ms&&_ms.textContent)||'']);}catch(e){}
+        (_ms&&_ms.textContent)||'',
+        _op(_iB)+'/'+_op(_iF),
+        _cl(_iF),
+        (function(){try{return _ms?getComputedStyle(_ms).color:'-'}catch(x){return '?'}})()]);}catch(e){}
   },100);}catch(e){}
   /* the backstop: a page that never paints still shows itself rather than the cover forever */
   setTimeout(function(){ if(!ENDED){ try{window.__bzCoverTimeout=1;}catch(e){} endNow('deadline'); } },12000);
