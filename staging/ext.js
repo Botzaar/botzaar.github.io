@@ -1657,6 +1657,9 @@ if(_du2&&localStorage.getItem('bz-onboard-done')===_du2){
     var _gx=G('xGate');if(_gx)_gx.style.setProperty('display','none','important');
     window.__bzOnbStep=7;return;}
   }catch(e){}
+  /* v1026 STAGING: while the five-page overlay owns step 5 (window.__bz5own), the app must not open its own
+     step-5 gate or paint body.bzStep5: that was hiding the overlay's page and leaving the member nowhere. */
+  if(window.__bz5own===1){try{window.__bzOnbStep=5;}catch(e){}return;}
   window.__bzOnbStep=5;show(w,false);show(kNext,false);show(G('bzKeyBox'),false);show(G('bzOldBox'),false);note('');try{if(!G('bzXgCss')){var st=document.createElement('style');st.id='bzXgCss';st.textContent='body.bzStep5 #xGate{display:block !important;z-index:100001 !important}';document.head.appendChild(st);}document.body.classList.add('bzStep5');}catch(e){}try{var gb=G('xGb');if(gb){if(gb.textContent.trim()!=='Enter office 🎉')gb.textContent='Enter office 🎉';if(!gb.__bzS){gb.style.cssText='display:block;width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';gb.__bzS=1;}['xFb','xFg'].forEach(function(i){var e=G(i);if(e&&!e.__bzL){e.__bzL=1;e.addEventListener('click',function(){window.__bzAv=true;},true);}});gate5();}}catch(e){}hdr('Step 5 of 5.',' Press Enter my office to finish.');}}catch(e){}}/* v999: the handover path renders the gate without ever running the code that attaches the tap
    fallback, so a member on step 5 could fill everything, tap Enter office and nothing happened at all.
    Publish the attacher so the handover can call it after it renders the sheet. */
