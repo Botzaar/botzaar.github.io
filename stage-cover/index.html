@@ -4848,7 +4848,7 @@ body.bzSetOpen #xbar#xbar{display:flex!important}
    if(user&&user.uid){
      safe('show-office',showOffice);
      var n=0;var iv2=setInterval(function(){safe('office-poll',function(){n++;
-       if(officeOn()||n>60){safe('strip-flow',stripFlow);safe('loader-down',down);clearInterval(iv2);}});},100);
+       if(officeOn()||n>60){safe('strip-flow',stripFlow);clearInterval(iv2);}});},100);
    } else { safe('login',function(){if(!officeOn())showLogin();}); }
  }
  /* watchdog: whatever the auth path does, an office on screen means the loader goes and the flow is stripped */
