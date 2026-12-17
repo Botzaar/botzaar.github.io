@@ -18,6 +18,10 @@
     st.textContent = [
       /* page 2, the app's tool picker, brought onto page 1's system */
       '#gS2{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0b0f1a!important;color:#e8ecf4;padding-bottom:104px!important;box-sizing:border-box!important}',
+      /* v1005 STAGING: step 2 is taller than the phone (922px of content in 736px of screen) and the page
+         itself does not scroll, so the explanation and the consent sat below the bottom edge with no way
+         to reach them. Let the gate itself scroll instead of clipping. */
+      '#gate{overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain}',
       '#gS2 #bzHdr{font-size:13px;line-height:1.45;color:#cfd8ee;text-align:center;margin:0 0 10px}',
       '#gS2 #bzHdr b{color:#fff}',
       '#gS2 #xAh,#gS2 #xAsI,#gS2 #xAsM{font-size:11px!important;letter-spacing:.05em;text-transform:uppercase;color:#7f8db0!important;font-weight:700;margin:0 0 6px}',
@@ -448,12 +452,26 @@
         gb7.addEventListener('click', function () {
           if (gb7.classList.contains('bzOff')) return;
           if (gb7.__bzRetried) { gb7.__bzRetried = 0; return; }
+          /* v1005 STAGING: while the office boots the app's own sheet collapsed to an empty page with a
+             stray Back button on it - not our loading screen, and it sat there for seconds. Show our own
+             loader the moment the press lands, and put the sheet back only if nothing was saved. */
+          try {
+            var xg0 = document.getElementById('xGate'); if (xg0) xg0.style.setProperty('display', 'none', 'important');
+            var ld0 = document.getElementById('gLoad'); if (ld0) ld0.style.setProperty('display', 'block', 'important');
+            var bm0 = document.getElementById('bzBootMsg');
+            if (bm0) { bm0.style.setProperty('display', 'block', 'important'); bm0.textContent = 'Opening your office…'; }
+          } catch (e) {}
           setTimeout(function () {
             try {
               var h = '';
               try { h = localStorage.getItem('femo-handle-v1') || ''; } catch (e) {}
               if (h) return;
               if (PAGE !== 5) return;
+              try {
+                var ld2 = document.getElementById('gLoad'); if (ld2) ld2.style.removeProperty('display');
+                var bm2 = document.getElementById('bzBootMsg'); if (bm2) bm2.style.removeProperty('display');
+                var xg2 = document.getElementById('xGate'); if (xg2) xg2.style.removeProperty('display');
+              } catch (e) {}
               var g = document.getElementById('gate');
               if (!g || getComputedStyle(g).display === 'none') return;
               var b = document.getElementById('xGb');
@@ -485,6 +503,12 @@
           st5.textContent = 'body.bzStep5 #xGu{display:block !important;height:auto !important;min-height:96px !important}' +
             'body.bzStep5 #xGi,body.bzStep5 #xGnm{display:block !important;width:100% !important;height:44px !important;visibility:visible !important;opacity:1 !important}' +
             'body.bzStep5 #xGb{display:block !important;visibility:visible !important;opacity:1 !important}' +
+            /* v1005 STAGING: the button's label was #111 on a transparent fill, so "Enter office" was
+               invisible on the dark card. Give it a real fill and readable text, and keep the dimmed
+               look only while no avatar is picked. The heading was hidden, so the step had no title. */
+            'body.bzStep5 #xGb{background:#3ddc84 !important;color:#0b0e17 !important;border:0 !important;font-weight:bold !important}' +
+            'body.bzStep5 #xGb.bzOff{background:#1a2135 !important;color:#8fa0c8 !important;border:1px solid #2b3560 !important}' +
+            'body.bzStep5 #xGh{display:block !important}' +
             'body.bzStep5 #xGa{display:block !important;height:auto !important}';
           document.head.appendChild(st5);
         }
