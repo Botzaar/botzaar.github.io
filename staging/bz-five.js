@@ -286,8 +286,7 @@
          two never touch. */
       '#gate #xAs .row > button > span:first-child,#gate #xAs .row > button > .xl{width:22px!important;height:22px!important;min-width:22px!important;margin-top:-6px!important}',
       '#gate #xAs .row > button > span:first-child svg,#gate #xAs .row > button > span:first-child img{width:20px!important;height:20px!important}',
-      '#gate #xAs .row > button > i,#gate #xAs .row > button > i.bt{display:none!important}',
-      '#gate #xAs .row > button > span:not(:first-child){position:absolute!important;top:auto!important;bottom:3px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;max-width:none!important;white-space:nowrap!important;font-size:7px!important;line-height:1!important;text-align:center!important;overflow:visible!important;margin:0!important}',
+            '#gate #xAs .row > button > span:not(:first-child){position:absolute!important;top:auto!important;bottom:3px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;max-width:none!important;white-space:nowrap!important;font-size:7px!important;line-height:1!important;text-align:center!important;overflow:visible!important;margin:0!important}',
       /* v1048 STAGING: the app writes the lit plate inline with !important, which no rule of mine can outrank.
          The green is painted on the button's own ::before, which the app cannot touch, and sits behind the
          translucent plate so the result reads green. The word is painted black through the fill colour. */
@@ -1963,12 +1962,7 @@
           var st2 = document.getElementById('bzSoonTiles');
           if (!st2) {
             st2 = document.createElement('style'); st2.id = 'bzSoonTiles';
-            st2.textContent =
-              '#xAsM{row-gap:34px!important}' +
-              '#xAsM button:not(#xAs_instinct),#xAs_muse,#xAs_instinct{position:relative!important}' +
-
-              '#xAsM button:not(#xAs_instinct)::before,#xAsI button:not(#xAs_instinct)::before,#xAs_muse::before{content:"soon"!important;position:absolute!important;top:0px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.10em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;white-space:nowrap!important;pointer-events:none!important;font-style:normal!important}}' +
-              '#xAsI button#xAs_instinct::before,#xAs_instinct::before{content:"beta"!important;position:absolute!important;top:-11px!important;left:0!important;right:0!important;text-align:center!important;font-size:9px!important;line-height:9px!important;letter-spacing:.10em!important;color:#8fa0c8!important;opacity:.75!important;font-weight:600!important;text-transform:lowercase!important;white-space:nowrap!important;pointer-events:none!important;font-style:normal!important}}';
+            st2.textContent = '#xAsM{row-gap:34px!important}' + '#xAsM button:not(#xAs_instinct),#xAs_muse,#xAs_instinct{position:relative!important}';
             document.head.appendChild(st2);
           }
         } catch (e) {}
