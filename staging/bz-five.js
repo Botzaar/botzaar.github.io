@@ -325,6 +325,9 @@
       /* v1068 STAGING: TEMPORARY. The Enter office label ends with an emoji the iOS font cannot draw, and the app
          rewrites the text on every tick, so the label is drawn as generated content instead of text. The overlay
          page replaces this. */
+      /* v1070 STAGING: my own field labels were also landing on the sign-in card, which is where the stray
+         PASSWORD line above EMAIL came from. They belong to the step-5 sheet only. */
+      'body:not(.bzStep5) .bz5lbl{display:none!important}',
       '#xGate #xGb{color:transparent!important;-webkit-text-fill-color:transparent!important}',
       '#xGate #xGb::after{content:"Enter office"!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;color:#cfd8ea!important;-webkit-text-fill-color:#cfd8ea!important}',
       '#xGate{padding:0 20px!important}',
