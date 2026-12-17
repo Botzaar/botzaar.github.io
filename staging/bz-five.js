@@ -412,30 +412,41 @@
       KEY = k; GEN_FOR = _uid;
       try { localStorage.setItem('bz5-key-shown', k); localStorage.setItem('bz5-key-uid', _uid); } catch (e) {}
       if (box) { box.textContent = k; box.classList.remove('empty'); }
-      if (gen) { gen.textContent = 'Key generated'; gen.disabled = true; }
+      if (gen) { gen.textContent = 'Generate again'; gen.disabled = false; }
       if (cp) { cp.disabled = false; cp.classList.remove('dim'); }
       if (nx) { nx.disabled = false; nx.textContent = 'Next'; }
       if (hint) hint.textContent = '';
     }
+    /* v1022 STAGING: he wants to be able to generate again as many times as he needs, until the key is
+       in his Instinct correctly. Every press mints a fresh key: the app's own mint deletes the previous
+       key first, so the one on screen is the only valid one from the moment the new one lands. Copy
+       always copies what is on screen. */
     if (gen) gen.onclick = function () {
-      if (gen.disabled) return;
-      gen.disabled = true; gen.textContent = 'Generating…';
+      if (gen.disabled && gen.getAttribute('data-busy') !== '1') return;
+      var before = KEY || '';
+      gen.setAttribute('data-busy', '1');
+      gen.textContent = 'Generating…';
       if (hint) hint.textContent = '';
-      var existing = '';
-      try { existing = readKey(); } catch (e) {}
-      if (existing) { openUp(existing); return; }
-      /* nothing exists yet: ask the app to make one, once, then look for it */
-      try { var g = $('gGen'); if (g) g.click(); } catch (e) {}
+      try { if (window.__bzApiMint) window.__bzApiMint(); else { var g = $('gGen'); if (g) g.click(); } } catch (e) {}
       var tries = 0;
       var iv = setInterval(function () {
         tries++;
         var k = '';
         try { k = readKey(); } catch (e) {}
-        if (k) { clearInterval(iv); openUp(k); return; }
-        if (tries > 40) {
+        if (k && k !== before) {
           clearInterval(iv);
-          if (gen) { gen.disabled = false; gen.textContent = 'Generate API key'; }
-          if (hint) hint.textContent = 'The key did not arrive. Press Generate API key again.';
+          gen.removeAttribute('data-busy');
+          gen.disabled = false;
+          openUp(k);
+          gen.textContent = 'Generate again';
+          return;
+        }
+        if (tries > 45) {
+          clearInterval(iv);
+          gen.removeAttribute('data-busy');
+          gen.disabled = false;
+          gen.textContent = before ? 'Generate again' : 'Generate API key';
+          if (hint) hint.textContent = 'The key did not arrive. Press Generate again.';
         }
       }, 400);
     };
