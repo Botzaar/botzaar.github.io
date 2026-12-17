@@ -220,6 +220,17 @@
       '#bzPickHint{margin:12px 0 0!important;font-size:9px!important;line-height:1.25!important;white-space:nowrap!important;overflow:visible!important;padding:0 4px!important}',
       '#bzSkip{margin:8px 0 0!important;font-size:9px!important;line-height:1.25!important;white-space:nowrap!important;overflow:visible!important}',
       '#xAs>small{margin-top:10px!important;display:block!important}',
+      /* v1046 STAGING: one golden scale for the whole flow. Base unit 8px, steps 8 / 13 / 21 / 34 / 55
+         (each step 1.618x the one below it, rounded to whole pixels). Cards pad 13, cards sit 21 apart,
+         sections inside a card sit 13 apart, the primary is 34 high and 210 wide with a 13 radius, tiles are
+         55 high, labels are 8px and body text 13px. Every number below comes from that scale. */
+      '#gS2 #xAs .xbox{padding:13px!important;border-radius:21px!important}',
+      '#gS2 #xAs{gap:21px!important}',
+      'html.bzP2 #gate #xAs .row > button,#gate #xAs .row > button{height:55px!important;min-height:55px!important;padding:5px 3px 6px!important;border-radius:13px!important}',
+      '#gate #xAx,#gate #xBk,#gate #bz5next,#gate #bz5knext,#gate #xGb{height:34px!important;min-height:34px!important;line-height:32px!important;border-radius:13px!important}',
+      '#bzPickHint{margin:13px 0 0!important}',
+      '#bzSkip{margin:8px 0 0!important}',
+      '#gS2 #xAs .xbt{margin:0 0 13px 2px!important;font-size:8px!important;letter-spacing:.14em!important}',
       /* v1041 STAGING: the tool tiles keep their own name (Instinct), and a lit primary button carries black
          text so the word reads against the green. Dim buttons keep the grey they have now. */
       '#gate #gS2 #xAx:not([disabled]),#gate #xAs #xAx:not([disabled]),#gate #bz5next:not([disabled]),#gate #bz5knext:not([disabled]),#gate #xGb:not([disabled]),#bz5 #bz5next:not([disabled]),#bz5 #bz5knext:not([disabled]){color:#000!important}',
