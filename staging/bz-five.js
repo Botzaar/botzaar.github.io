@@ -61,7 +61,7 @@
       '#gS2 #xAs::after{content:none!important;display:none!important}',
       '#gS2{padding-bottom:8px!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
-      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:12px!important;padding:10px 5px 16px!important}',
+      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:12px!important;padding:8px 5px 16px!important}',
       '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
       /* tile names: two clean lines, never clipped by the cell */
       '#gS2 #xAsI button span:not(.xl):not([style*="border-radius"]),#gS2 #xAsM button span:not(.xl):not([style*="border-radius"]){display:block!important;width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;font-size:9.5px!important}',
@@ -790,8 +790,9 @@
         g.style.setProperty('column-gap', '6px', 'important');
         g.style.setProperty('grid-template-columns', 'repeat(4,minmax(0,1fr))', 'important');
         g.style.setProperty('justify-items', 'center', 'important');
-        /* the app parks 16px of padding on the row itself, which is the dead band above the badges */
-        g.style.setProperty('padding-top', '0', 'important');
+        /* the app parks 16px of padding on the row itself, which is the dead band above the badges;
+           6px is enough for the badge to breathe without a block of emptiness */
+        g.style.setProperty('padding-top', '6px', 'important');
         g.style.setProperty('grid-auto-rows', P + 'px', 'important');
         g.style.setProperty('width', '100%', 'important');
         Array.prototype.forEach.call(g.querySelectorAll('button'), function (b, bi) {
