@@ -734,9 +734,20 @@
          so when the session is missing, sign in once with them before the flow advances. On a normal
          sign-in this changes nothing. */
       return fb().then(function (X) {
-        try { if (X.auth && X.auth.currentUser) return cred; } catch (e) {}
-        note('session missing after signup, signing in again');
-        return X.A.signInWithEmailAndPassword(X.auth, email, pass).then(function (c2) { return c2 || cred; }, function () { return cred; });
+        var tries = 0;
+        var check = function () {
+          try { if (X.auth && X.auth.currentUser) return Promise.resolve(cred); } catch (e) {}
+          if (tries >= 3) return Promise.resolve(cred);
+          tries++;
+          note('session missing after signup, signing in again');
+          return X.A.signInWithEmailAndPassword(X.auth, email, pass).then(function (c2) { return c2 || cred; }, function () { return cred; });
+        };
+        /* the session can be dropped a moment after the create, not only at the instant it answers, so the
+           check runs now and again over the next few seconds instead of once */
+        var first = check();
+        var iv = setInterval(function () { check(); }, 1200);
+        setTimeout(function () { clearInterval(iv); }, 9000);
+        return first;
       });
     }).then(function (cred) {
       busy = false;
