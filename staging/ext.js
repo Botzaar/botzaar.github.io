@@ -1123,6 +1123,9 @@ $('xFb').onclick=function(){setPick('boy');};$('xFg').onclick=function(){setPick
 try{var _l6=document.getElementById('xLater6');if(_l6&&_l6.parentNode)_l6.parentNode.removeChild(_l6);}catch(e){}
 function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'bfG':'bfB')).click();$('ppOk').click();pp.style.display='none';}catch(e){try{localStorage.setItem('femo-bossfig',v);}catch(x){}}wr(FK,1);}
 function done(){ge.textContent='';gi.value='';g.style.display='none';window.__bzGateDismissed=1;window.__bzAvSheet=0;}
+/* v1024 STAGING: the five-page overlay draws its own step 5 and needs to run this same claim and save
+   without driving hidden inputs. Expose the entry point and the avatar picker instead. */
+try{window.__bzGateEnter=function(){try{return gb.onclick();}catch(e){return null;}};window.__bzSetPick=function(v){try{return setPick(v);}catch(e){}};window.__bzGateErr=function(){try{return (document.getElementById('xGe')||{}).textContent||'';}catch(e){return '';}};window.__bzGateBusy=function(){try{return !!busy;}catch(e){return false;}};}catch(e){}
 gb.onclick=function(){/* v684: while the background claim is in flight, say so instead of returning silently. */
   if(busy){gb.disabled=true;gb.textContent='Checking...';ge.textContent='Checking your username with the server. One moment.';
    var _wt=setInterval(function(){try{if(!busy){clearInterval(_wt);gb.disabled=false;gb.textContent='Continue';}}catch(e){clearInterval(_wt);}},300);
