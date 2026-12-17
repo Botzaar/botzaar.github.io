@@ -5085,7 +5085,10 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
     ENDED=1;COVER_DOWN=1;window.__bzCoverEndedAt=Date.now();window.__bzCoverReason=reason||'';window.__bzCoverWaiting=0;
     try{if(window.__bzClearFail)window.__bzClearFail();}catch(e){}
     try{document.documentElement.classList.remove('bzBoot');}catch(e){}
-    each('bzBootScr',function(e){e.style.setProperty('display','none','important');});
+    /* v233: the cover is hidden by removing bzBoot, never by an inline !important on the element itself.
+       That inline hide outlived the class, so a later bzBoot left the page "covered" in name while the cover
+       was display:none - the office painted with the cover nominally up: the two screens at once. */
+    try{var _c=document.getElementById('bzBootScr');if(_c)_c.style.removeProperty('display');}catch(e){}
     return true;
   }
   function waitForPaint(){
