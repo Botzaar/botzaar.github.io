@@ -784,7 +784,7 @@
       ['xAsM', 'xAs'].forEach(function (id) {
         var g = document.getElementById(id);
         if (!g) return;
-        g.style.setProperty('row-gap', '20px', 'important');
+        g.style.setProperty('row-gap', '28px', 'important');
         g.style.setProperty('column-gap', '6px', 'important');
         g.style.setProperty('grid-template-columns', (id === 'xAs' ? 'repeat(2,minmax(0,1fr))' : 'repeat(4,minmax(0,1fr))'), 'important');
         g.style.setProperty('justify-items', 'center', 'important');
