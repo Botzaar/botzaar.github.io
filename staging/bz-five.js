@@ -61,7 +61,7 @@
       '#gS2 #xAs::after{content:none!important;display:none!important}',
       '#gS2{padding-bottom:8px!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
-      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:20px!important;padding:4px 5px 20px!important}',
+      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:20px!important;padding:12px 5px 20px!important}',
       '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
       /* tile names: two clean lines, never clipped by the cell */
       '#gS2 #xAsI button span:not(.xl):not([style*="border-radius"]),#gS2 #xAsM button span:not(.xl):not([style*="border-radius"]){display:block!important;width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;font-size:9.5px!important}',
@@ -784,7 +784,7 @@
       ['xAsM', 'xAs'].forEach(function (id) {
         var g = document.getElementById(id);
         if (!g) return;
-        g.style.setProperty('row-gap', '22px', 'important');
+        g.style.setProperty('row-gap', '32px', 'important');
         g.style.setProperty('column-gap', '6px', 'important');
         g.style.setProperty('grid-template-columns', (id === 'xAs' ? 'repeat(2,minmax(0,1fr))' : 'repeat(4,minmax(0,1fr))'), 'important');
         g.style.setProperty('justify-items', 'center', 'important');
@@ -837,17 +837,18 @@
           try { sel = b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true'; } catch (e) {}
           b.style.setProperty('opacity', sel ? '1' : '0.7', 'important');
           Array.prototype.forEach.call(b.querySelectorAll('*'), function (c) { c.style.setProperty('opacity', '1', 'important'); });
-          /* the BETA/SOON badges are <i> elements the app parks at the tile's top edge, where they land on the row above; move them into the corner */
+          /* the BETA/SOON badges are <i> elements the app parks at the tile's top edge, where they land on the icon;
+             they now sit clear above the tile, in the row gap, touching neither the logo nor the name */
           Array.prototype.forEach.call(b.querySelectorAll('i'), function (bd) {
             bd.style.setProperty('position', 'absolute', 'important');
-            bd.style.setProperty('top', '2px', 'important');
-            bd.style.setProperty('right', '-7px', 'important');
+            bd.style.setProperty('top', '-10px', 'important');
+            bd.style.setProperty('right', '0', 'important');
             bd.style.setProperty('left', 'auto', 'important');
             bd.style.setProperty('bottom', 'auto', 'important');
             bd.style.setProperty('font-size', '6.5px', 'important');
             bd.style.setProperty('line-height', '1', 'important');
-            bd.style.setProperty('padding', '1px 3px', 'important');
-            bd.style.setProperty('border-radius', '4px', 'important');
+            bd.style.setProperty('padding', '1px 2px', 'important');
+            bd.style.setProperty('border-radius', '3px', 'important');
             bd.style.setProperty('background', '#1b2337', 'important');
             bd.style.setProperty('color', '#8fa0c8', 'important');
             bd.style.setProperty('z-index', '4', 'important');
@@ -859,8 +860,8 @@
             var t = (sp.textContent || '').trim();
             if (t === 'SOON' || t === 'BETA') {
               sp.style.setProperty('position', 'absolute', 'important');
-              sp.style.setProperty('top', '-6px', 'important');
-              sp.style.setProperty('right', '-6px', 'important');
+              sp.style.setProperty('top', '-10px', 'important');
+              sp.style.setProperty('right', '0', 'important');
               sp.style.setProperty('left', 'auto', 'important');
               sp.style.setProperty('bottom', 'auto', 'important');
               sp.style.setProperty('font-size', '6.5px', 'important');
