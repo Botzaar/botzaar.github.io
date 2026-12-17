@@ -1929,19 +1929,6 @@ function bzSettle(fn) {
             document.head.appendChild(st2);
           }
         } catch (e) {}
-        Array.prototype.forEach.call(document.querySelectorAll('svg[aria-label="BOTZAAR"]'), function (sv) {
-          var w = sv.parentElement;
-          if (!w) return;
-          if (getComputedStyle(w).position === 'static') w.style.setProperty('position', 'relative', 'important');
-          if (!w.querySelector(':scope > .bzSoon')) {
-            var sp2 = document.createElement('span');
-            sp2.className = 'bzSoon';
-            sp2.textContent = 'soon';
-            sp2.style.setProperty('top', '-11px', 'important');
-            sp2.style.setProperty('white-space', 'nowrap', 'important');
-            w.insertBefore(sp2, w.firstChild);
-          }
-        });
       })();
       /* both cards hug their own content and match as a pair */
       ['xAsI', 'xAsM'].forEach(function (id) {
