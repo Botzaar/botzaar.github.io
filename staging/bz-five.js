@@ -1,0 +1,724 @@
+/* The five pages, pages 3 to 5, on the same design system as page 1.
+   Page 1 is bz-signup.js. Page 2 is the app's own tool picker, restyled here.
+   The app still owns the two things only it can do: it makes the API key, and it claims
+   the username and saves the avatar. This file drives those and draws the screens. */
+(function () {
+  'use strict';
+
+  var PAGE = 0, KEY = '', MSG = '', busy = false;
+  var root = null;
+
+  function $(id) { return document.getElementById(id); }
+  function note(t) { try { window.__bzNote && window.__bzNote(t); } catch (e) {} }
+
+  function css() {
+    if ($('bz5css')) return;
+    var st = document.createElement('style');
+    st.id = 'bz5css';
+    st.textContent = [
+      /* page 2, the app's tool picker, brought onto page 1's system */
+      '#gS2{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0b0f1a!important;color:#e8ecf4;padding-bottom:104px!important;box-sizing:border-box!important}',
+      '#gS2 #bzHdr{font-size:13px;line-height:1.45;color:#cfd8ee;text-align:center;margin:0 0 10px}',
+      '#gS2 #bzHdr b{color:#fff}',
+      '#gS2 #xAh,#gS2 #xAsI,#gS2 #xAsM{font-size:11px!important;letter-spacing:.05em;text-transform:uppercase;color:#7f8db0!important;font-weight:700;margin:0 0 6px}',
+      '#gS2 #xAs{display:block!important;margin:0 0 10px}',
+      /* boxify() moves the picker inside #bzOldBox, which is display:none, so the app's own '#gS2.xp>#xAs' rule stops matching and the picker renders empty. Show the wrapper and the picker whenever the panel is in picker mode. */
+      '#gS2.xp #bzOldBox{display:block!important}',
+      '#gS2.xp #xAs{display:block!important}',
+      '#gS2.xp #xAsI,#gS2.xp #xAsM{display:grid!important}',
+      /* the robot badge above the wordmark is gone on every page; the space it held is kept so the wordmark does not jump and the header does not read as a hole. */
+      '#gate #gRb,body:not(.bzOk) #gate #gRb{display:none!important}',
+      '#gate #gSp{height:84px!important}',
+      'body:not(.bzOk) #gate #gWm,#gate #gWm{margin-top:104px!important}',
+      /* the footer was inside the scroll area, so it scrolled away. Pin it to the bottom of the screen and give the scroll area room to clear it. */
+      '#gate #gS2 #xAx,#gate #xAx{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;z-index:auto!important;background:#2ee6c8!important;border-radius:12px!important;box-shadow:none!important;margin:0!important}',
+      '#gate #gS2 #xBk,#gate #xBk{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;z-index:auto!important;background:transparent!important;margin:8px 0 0!important}',
+      '#gS2 #xAs::after{content:none!important;display:none!important}',
+      '#gS2{padding-bottom:34px!important}',
+      /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
+      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:26px!important}',
+      '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
+      /* tile names: two clean lines, never clipped by the cell */
+      '#gS2 #xAsI button span:not(.xl):not([style*="border-radius"]),#gS2 #xAsM button span:not(.xl):not([style*="border-radius"]){display:block!important;width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;font-size:9.5px!important}',
+      /* one icon plate for both groups: a rounded square, glyph centred, name under it */
+      '#gS2 #xAs .xl{display:flex!important;align-items:center!important;justify-content:center!important;width:32px!important;min-width:32px!important;height:32px!important;border-radius:9px!important;margin:0 auto 4px!important;opacity:1!important;background:transparent!important}',
+      '#gS2 #xAs .xl img{width:32px!important;height:32px!important;max-width:32px!important;max-height:32px!important;border-radius:9px!important}',
+      '#gS2 #xAsM button span[style*="border-radius"]{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:32px!important;min-width:32px!important;max-width:32px!important;height:32px!important;border-radius:9px!important;background:#fff!important;padding:0!important;margin:0 auto 4px!important}',
+      '#gS2 #xAsM button span[style*="border-radius"] svg{width:22px!important;height:22px!important}',
+      '#gS2 #xAsM button>span[style*="border-radius"]{height:32px!important;min-height:32px!important;max-height:32px!important;box-sizing:border-box!important}',
+      '#gS2 #xAsI button>span.xl{height:32px!important;min-height:32px!important;max-height:32px!important}',
+      '#gS2 #xAsI,#gS2 #xAsM{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;justify-content:stretch!important;column-gap:8px!important;row-gap:10px!important;margin:0 0 8px!important;padding:16px 5px 0!important}',
+      '#gS2 #xAs button{background:#0c1120!important;border:1px solid #223050!important;border-radius:12px!important;padding:8px 4px!important;min-height:0!important;height:auto!important;font-size:11px!important;line-height:1.25!important;color:#cfd8ea!important}',
+      '#gS2 #xAs button img{max-width:22px!important;max-height:22px!important;margin:0 auto 3px!important}',
+      '#gS2 #xAs button.on{border-color:#2ee6c8!important;box-shadow:inset 0 0 0 1px #2ee6c8!important}',
+      '#gS2 #xAsI button,#gS2 #xAsM button{position:relative!important;overflow:visible!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:6px 3px!important;margin-top:18px!important;aspect-ratio:1/1!important;min-height:0!important;height:auto!important}',
+      '#gS2 #xAs button i{order:3!important}',
+      '#gS2 #xAs button span{position:static!important;display:block!important;margin:0!important;font-size:9px!important;line-height:1.15!important;opacity:.75}',
+      '#gS2 #xAs button b,#gS2 #xAs button strong{font-size:10px!important;line-height:1.15!important;display:block!important}',
+      /* the Beta and Soon chips were absolutely placed, so they floated over the tool names. Put them in the flow, under the name, as a dim line that reserves its own space. */
+      '#gS2 #xAs button i{position:absolute!important;top:-15px!important;left:0!important;right:auto!important;bottom:auto!important;display:block!important;margin:0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;font-size:9.5px!important;line-height:1.1!important;letter-spacing:.05em!important;font-weight:700!important;color:#e2e9f8!important;opacity:1!important;text-transform:uppercase!important;white-space:nowrap!important;text-align:left!important}',
+      '#gS2 #xAx{position:static!important;bottom:auto!important;z-index:auto!important;margin:14px 0 0!important}',
+      '#gS2 #xBk{position:static!important;bottom:auto!important;z-index:auto!important;background:transparent!important}',
+      '#gS2 #xAn{font-size:12px!important;line-height:1.45!important;color:#8fa0c8!important}',
+      '#gS2 #gCons{background:#111725!important;border:1px solid #1d2740!important;border-radius:16px!important;padding:12px!important;margin:10px 0 0!important}',
+      '#gS2 #gCons,#gS2 #gCons *{font-size:12px!important;line-height:1.5!important;color:#a9b6d4!important}',
+      '#gS2 #gChk{width:18px!important;height:18px!important;accent-color:#2ee6c8}',
+      '#gS2 #xAx{width:100%!important;box-sizing:border-box!important;background:#2ee6c8!important;color:#06211d!important;border:0!important;border-radius:12px!important;padding:14px!important;font-size:15px!important;font-weight:700!important;margin:12px 0 0!important}',
+      '#gS2 #xBk{background:transparent!important;border:0!important;color:#8fa0c8!important;font-size:12.5px!important;padding:10px 0!important;width:100%!important}',
+      '#gS2 #xNx5,#bzMsgWrap,#bzKeyBox,#bzOldBox{display:none!important}',
+      /* a page that runs past the screen says so, instead of looking finished */
+      '#bz5more{position:fixed;left:0;right:0;bottom:0;height:56px;pointer-events:none;z-index:100000;',
+      'background:linear-gradient(to bottom,rgba(11,15,26,0),#0b0f1a);opacity:0;transition:opacity .18s}',
+      '#bz5more.on{opacity:1}',
+      '#bz5more span{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11.5px;color:#8fa0c8}',
+      /* pages 3 to 5, page 1's tokens */
+      '#bz5{position:fixed;inset:0;z-index:2147483000;background:#0b0f1a;color:#e8ecf4;visibility:visible!important;',
+      'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:auto;',
+      'display:flex;align-items:flex-start;justify-content:center;padding:24px 18px 34px;box-sizing:border-box}',
+      '#bz5 .wrap{width:100%;max-width:360px;margin:0 auto;visibility:visible!important}',
+      'body.bz5on #gate,body.bz5on #xGate,body.bz5on #bzMaint,body.bz5on #xGate *{display:none!important}',
+      'body.bz5on .bzDiag,.bzDiag{display:none!important}',
+      '#bz5 .lock{display:flex;flex-direction:column;align-items:center;gap:10px;margin:80px 0 18px}',
+      '#bz5 .lock .badge{display:block;width:60px;height:60px;border-radius:15px}',
+      '#bz5 .lock .word{display:block;width:185px;height:38px;opacity:.95}',
+      '#bz5 h1{font-size:15px;font-weight:800;text-align:center;margin:0 0 6px}',
+      '#bz5 .sub{font-size:12.5px;line-height:1.5;color:#8fa0c8;text-align:center;margin:0 0 12px}',
+      '#bz5 .card{background:#111725;border:1px solid #1d2740;border-radius:16px;padding:15px}',
+      '#bz5 label{display:block;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:#7f8db0;margin:0 0 6px}',
+      '#bz5 input{width:100%;box-sizing:border-box;background:#0c1120;border:1px solid #223050;color:#e8ecf4;',
+      'border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;margin:0 0 10px}',
+      '#bz5 input:focus{outline:2px solid #2ee6c8;outline-offset:1px}',
+      '#bz5 button{width:100%;box-sizing:border-box;border-radius:12px;border:0;padding:14px;font:inherit;',
+      'font-size:15px;font-weight:700;cursor:pointer}',
+      '#bz5 .primary{background:#2ee6c8;color:#06211d}',
+      '#bz5 .primary[disabled]{opacity:.45;cursor:not-allowed}',
+      '#bz5 .ghost{background:#0c1120;color:#cfd8ea;border:1px solid #223050;margin-top:10px}',
+      '#bz5 .back{display:block;width:100%;background:transparent;border:0;color:#8fa0c8;font-size:12.5px;padding:10px 0 0;text-align:center;cursor:pointer}',
+      '#bz5 .boss{display:flex;align-items:center;gap:10px;background:#0c1120;border:1px solid #223050;border-radius:12px;padding:10px}',
+      '#bz5 .boss img{width:34px;height:34px;border-radius:9px}',
+      '#bz5 .bosses{display:flex;gap:10px;margin:0 0 4px}',
+      '#bz5 .bossfig{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;background:#0c1120;border:1px solid #223050;border-radius:12px;padding:10px 6px 8px;min-height:104px;cursor:pointer}',
+      '#bz5 .bossfig img{width:auto;height:72px;image-rendering:pixelated;opacity:.6}',
+      '#bz5 .bossfig span{font-size:12px;color:#a9b6d4}',
+      '#bz5 .bossfig.on{border-color:#2ee6c8;box-shadow:inset 0 0 0 1px #2ee6c8}',
+      '#bz5 .bossfig.on img{opacity:1}',
+      '#bz5 .boss b{display:block;font-size:13px;color:#e8ecf4}',
+      '#bz5 .boss span{font-size:11.5px;color:#8fa0c8;line-height:1.4}',
+      '#gS2 #xBk{display:block!important;width:100%!important;box-sizing:border-box!important;background:transparent!important;border:0!important;color:#8fa0c8!important;font-size:12.5px!important;padding:10px 0!important;margin:2px 0 0!important;text-align:center!important}',
+      '#gS2 #xAx{margin-top:18px!important}',
+      '#gate #gS2 #xAs #bzSkip{display:block!important;width:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;color:#7f8db0!important;font-size:12px!important;line-height:1.4!important;padding:10px 0 0!important;margin:0!important;text-align:center!important;font-weight:400!important;text-decoration:none!important}',
+      '#gate #gS2 #xAs #small{margin-top:26px!important}',
+      '#gate #gS2 #xAx[disabled]{color:#eef2fa!important}',
+      '#gate #gS2 #xAs #xAx:not([disabled]) ~ #bzSkip{display:none!important}',
+      '#gS2 #gCons{margin-bottom:20px!important}',
+      '#bzPickHint{font-size:12px!important;line-height:1.4!important;color:#8fa0c8!important;text-align:center!important;margin:8px 0 0!important}',
+      '#bz5 .msgwrap{position:relative}',
+      '#bz5 .msgwrap.more:after{content:"";position:absolute;left:2px;right:2px;bottom:2px;height:30px;border-radius:0 0 12px 12px;pointer-events:none;',
+      'background:linear-gradient(to bottom,rgba(0,0,0,0),#000)}',
+      '#bz5 .msg{background:#000;border:1px solid #2ee6c8;border-radius:12px;padding:12px;',
+      'font-size:11.5px;line-height:1.5;color:#d8f5ec;white-space:pre-wrap;max-height:252px;overflow:auto;margin:0 0 10px}',
+      '#bz5 .key{background:#0c1120;border:1px solid #223050;border-radius:12px;padding:12px;margin:0 0 10px;',
+      'font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;letter-spacing:0;line-height:1.5;color:#8ef0dc;white-space:nowrap;overflow-x:auto}',
+      '#bz5 .err{color:#ff8c8c;font-size:12.5px;line-height:1.45;margin:10px 0 0;text-align:center;min-height:1px}',
+      '#bz5 .hint{color:#8fa0c8;font-size:11.5px;line-height:1.45;margin:8px 0 0}',
+      '#bz5 .figs{display:flex;gap:10px;margin:0 0 10px}',
+      '#bz5 .figs button{width:auto;flex:1;background:#0c1120;border:1px solid #223050;border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#cfd8ea;font-size:11.5px}',
+      '#bz5 .figs button.on{border-color:#2ee6c8;box-shadow:inset 0 0 0 1px #2ee6c8}',
+      '#bz5 .figs button img{width:34px;height:34px;border-radius:9px;display:block}','#bz5 .figs button span{font-size:11px;color:#a9b6d4}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function shell() {
+    css();
+    if (root && root.parentNode) return root;
+    root = document.createElement('div');
+    root.id = 'bz5';
+    document.body.appendChild(root);
+    return root;
+  }
+
+  function logo() {
+    return '<div class="lock">' +
+      '<svg class="word" viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>' +
+      '</div>';
+  }
+
+  function show(html) {
+    var r = shell();
+    try { r.style.display = 'flex'; document.body.classList.add('bz5on'); } catch (e) {}
+    r.innerHTML = '<div class="wrap">' + html + '</div>';
+    r.scrollTop = 0;
+    watchMore(r);
+  }
+
+  /* the fade that says a page runs past the screen */
+  function watchMore(scroller) {
+    var el = $('bz5more');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'bz5more';
+      el.innerHTML = '<span>More below</span>';
+      document.body.appendChild(el);
+    }
+    function upd() {
+      var over = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+      el.className = over > 24 ? 'on' : '';
+    }
+    scroller.addEventListener('scroll', upd);
+    setTimeout(upd, 60);
+    setTimeout(upd, 600);
+  }
+
+  function hide() {
+    if (root) { try { root.parentNode.removeChild(root); } catch (e) {} root = null; }
+    var m = $('bz5more'); if (m) m.style.display = 'none';
+  }
+
+  function fadeMsg() {
+    var w = $('bz5msgw'), m = $('bz5msg');
+    if (!w || !m) return;
+    function upd() { w.className = (m.scrollHeight - m.clientHeight - m.scrollTop > 12) ? 'msgwrap more' : 'msgwrap'; }
+    m.addEventListener('scroll', upd);
+    setTimeout(upd, 60);
+  }
+
+  /* Back from page 3 returns to the app's own tool page, with the choice and the tick still on it */
+  /* v964: the gate may exist only while page 5 is showing. The handover paints it through the app's own
+     renderer, which leaves the app in step 5; without this, Back from step 3 landed on the username
+     sheet instead of the picker. */
+  function clearStep5(){
+    try { document.body.classList.remove('bzStep5'); } catch (e) {}
+    try { var g = document.getElementById('xGate'); if (g) g.style.display = 'none'; } catch (e) {}
+    try { window.__bzOnbStep = 0; window.__bzPage = 0; } catch (e) {}
+    try { if (window.__bzGateDismissed !== undefined) window.__bzGateDismissed = 1; } catch (e) {}
+  }
+
+  function page2() {
+    clearStep5();
+    PAGE = 2;
+    try { document.body.classList.remove('bz5on'); } catch (e) {}
+    var r = $('bz5');
+    if (r) r.style.display = 'none';
+    var m = $('bz5more'); if (m) m.className = '';
+    try { window.__bzPage = 2; window.__bzOnbStep = 2; } catch (e) {}
+    try { document.body.classList.remove('bzStep5'); } catch (e) {}
+    var g = $('gate');
+    if (g) g.style.setProperty('display', 'flex', 'important');
+    var x = $('xGate'); if (x) x.style.display = 'none';
+    var s2 = $('gS2');
+    if (s2) { s2.style.display = 'block'; s2.className = 'xp'; }
+    ['bzMsgWrap', 'bzKeyBox', 'bzOldBox', 'bzKeyNext', 'gSt2'].forEach(function (id) {
+      var e = $(id); if (e) e.style.display = 'none';
+    });
+    var h = $('bzHdr');
+    if (h) h.innerHTML = '<b>Step 2 of 5.</b> Choose your AI assistant.';
+    try { window.scrollTo(0, 0); if (s2) s2.scrollTop = 0; } catch (e) {}
+  }
+
+  /* ---------- page 3: the connection message ---------- */
+  function page3() {
+    clearStep5();
+    PAGE = 3;
+    try { document.body.classList.add('bz5on'); window.__bzFlowBusy = 1; } catch (e) {}
+    var msg = '';
+    var src = $('bzMsg');
+    if (src) msg = (src.innerText || '').trim();
+    if (!msg) { try { msg = String(window.__bzMsgText || '').trim(); } catch (e) {} } /* v972: the message is a fixed string; a failed read must not empty it */
+    MSG = msg;
+    show(
+      logo() +
+      '<h1>Step 3 of 5. Copy this message.</h1>' +
+      '<p class="sub">Send it to your Instinct, then press Next.</p>' +
+      '<div class="card">' +
+      '<div class="msgwrap" id="bz5msgw"><div class="msg" id="bz5msg">' + (msg ? esc(msg) : 'Reading the message…') + '</div></div>' +
+      '<button class="ghost" id="bz5copy">Copy message for my Instinct</button>' +
+      '</div>' +
+      '<button class="primary" id="bz5next" style="margin-top:12px">Next</button>' +
+      '<button class="back" id="bz5back">Back</button>'
+    );
+    fadeMsg();
+    var cp = $('bz5copy');
+    if (cp) cp.onclick = function () {
+      copy(MSG || (($('bz5msg') || {}).innerText || ''));
+      cp.textContent = 'Copied';
+      setTimeout(function () { cp.textContent = 'Copy message for my Instinct'; }, 2000);
+    };
+    var nx = $('bz5next');
+    if (nx) nx.onclick = function () { page4(); };
+    var bk = $('bz5back');
+    if (bk) bk.onclick = function () { page2(); };
+  }
+
+  /* ---------- page 4: the key ---------- */
+  function readKey() {
+    var t = '';
+    ['gKF', 'gKey'].forEach(function (id) {
+      var e = $(id);
+      if (!e) return;
+      var v = (e.value || e.textContent || '').replace(/\s+/g, '');
+      if (/^[0-9a-f]{24,}$/i.test(v)) t = v; /* v972: only a key-shaped value counts, so a message cannot be shown as the key */
+    });
+    /* v998: the app holds the key in window.__bzTok, and its own key box (#gKey) only gets filled when the
+       app's own step-4 sheet renders - which this overlay hides. So a member whose key exists sat on
+       "Waiting for your key..." with Next disabled. Take the key the app already has. */
+    if (!t) { try { if (window.__bzTok) t = String(window.__bzTok); } catch (e) {} }
+    return t;
+  }
+
+  function page4() {
+    clearStep5();
+    PAGE = 4;
+    /* b52: going Back to this page used to mint a second key, so a member could hand their assistant one
+       key and come back to a different one. Remember the key we showed for this account and show that
+       same one again; a different account starts clean. */
+    var _ck = '', _cu = '', _uid = '';
+    try { _ck = localStorage.getItem('bz5-key-shown') || ''; _cu = localStorage.getItem('bz5-key-uid') || ''; _uid = localStorage.getItem('bzu-uid') || ''; } catch (e) {}
+    if (_cu && _uid && _cu !== _uid) _ck = '';
+    KEY = _ck || readKey();
+    if (KEY) { try { localStorage.setItem('bz5-key-shown', KEY); localStorage.setItem('bz5-key-uid', _uid); } catch (e) {} }
+    show(
+      logo() +
+      '<h1>Step 4 of 5. Your key.</h1>' +
+      '<p class="sub">Copy the key, put it in the secure link from your Instinct, then press Next.</p>' +
+      '<div class="card">' +
+      '<div class="key" id="bz5key">' + (KEY ? esc(KEY) : 'Making your key…') + '</div>' +
+      '<button class="ghost" id="bz5copyk">Copy API key</button>' +
+      '</div>' +
+      '<button class="primary" id="bz5knext" style="margin-top:12px"' + (KEY ? '' : ' disabled') + '>Next</button>' +
+      '<div class="hint" id="bz5khint">' + (KEY ? '' : 'This page fills in when the key is ready.') + '</div>' +
+      '<button class="back" id="bz5kback">Back</button>'
+    );
+    var cp = $('bz5copyk');
+    if (cp) cp.onclick = function () {
+      copy(KEY);
+      cp.textContent = 'Copied';
+      setTimeout(function () { cp.textContent = 'Copy API key'; }, 2000);
+    };
+    var nx = $('bz5knext');
+    if (nx) nx.onclick = function () { page5(); };
+    /* v978: the key arrives after the page paints on a cold load. Next waits for it, says it is waiting,
+       and enables itself the moment the key lands, so nobody presses a button that cannot work. */
+    try {
+      var _n = 0;
+      var _iv = setInterval(function () {
+        _n++;
+        var k2 = '';
+        try { k2 = readKey(); } catch (e) {}
+        var b2 = $('bz5knext');
+        /* v979: nobody had asked for the key, so nothing produced one. Ask once, on the second tick, and
+           never again for this page - one request, then check, then the poll just keeps looking. */
+        if (k2) {
+          try { window.__bzKeyAsked = 0; } catch (e) {}
+          KEY = k2;
+          if (b2) { b2.disabled = false; b2.textContent = 'Next'; }
+          clearInterval(_iv);
+        } else if (b2) {
+          b2.disabled = true;
+          b2.textContent = 'Waiting for your key…';
+        }
+        if (_n > 25) clearInterval(_iv);
+      }, 400);
+    } catch (e) {} /* v976: no guard - page 5 reads the key itself, so a key that arrives late cannot leave Next doing nothing */
+    var bk = $('bz5kback');
+    if (bk) bk.onclick = function () { page3(); };
+    waitKey();
+  }
+
+  function waitKey() {
+    var tries = 0;
+    var iv = setInterval(function () {
+      if (PAGE !== 4) { clearInterval(iv); return; }
+      tries++;
+      try { var _c2 = localStorage.getItem('bz5-key-shown') || ''; if (_c2 && !KEY) KEY = _c2; } catch (e) {}
+      var k = readKey();
+      if (k && k !== KEY) {
+        KEY = k;
+        clearInterval(iv);
+        var box = $('bz5key'), nx = $('bz5knext'), hint = $('bz5khint');
+        if (box) box.textContent = KEY;
+        if (nx) { nx.disabled = false; }
+        if (hint) hint.textContent = '';
+        return;
+      }
+      if (tries === 1 && !KEY) { try { var g = $('gGen'); if (g) g.click(); } catch (e) {} }
+      if (tries > 40) {
+        clearInterval(iv);
+        var h = $('bz5khint');
+        if (h) h.textContent = 'The key did not arrive. Press Back and try again.';
+      }
+    }, 400);
+  }
+
+  /* ---------- page 5: username, name, avatar ---------- */
+  function figs() {
+    var out = [];
+    ['xFb', 'xFg'].forEach(function (id) {
+      var e = $(id);
+      if (e) {
+        var sp = e.querySelector('span');
+        out.push({ id: id, el: e, html: e.innerHTML, label: (sp && sp.textContent || e.getAttribute('aria-label') || id).trim() });
+      }
+    });
+    return out;
+  }
+
+  function page5() {
+    /* v976: take the key at the moment the page opens, not at bind time. */
+    try { KEY = KEY || readKey(); } catch (e) {}
+    if (!KEY) {
+      try {
+        var _h = document.getElementById('bz5khint');
+        if (_h) { _h.textContent = 'Your key is not ready yet. Wait a moment, then press Next again.'; _h.style.color = '#ff9c9c'; }
+      } catch (e) {}
+      return;
+    }
+    /* v961: this file no longer draws a step-5 sheet of its own. The app's own sheet (#xGate) is the only
+       one: it is the sheet in the member's screenshot, with the username, the Botzaar name, the two boss
+       figures and "Enter office". The copy that used to live here is what appeared on Back and then
+       errored, because its save watched #ge while the app's refusal element is #xGe. */
+    PAGE = 5;
+    try { window.__bzPage = 5; } catch (e) {}
+    hide();
+    /* v962: the gate is the app's own sheet and it is rendered by the app's own renderer; CSS alone left a
+       blank screen because the gate sits inside a container the app hides. Ask the app to render it. */
+    /* v963: unhide the chain between the gate and the page root. display:block on #xGate alone painted
+       nothing because a hidden ancestor still swallowed it. */
+    try {
+      var g0 = document.getElementById('xGate'), hops = 0;
+      while (g0 && g0 !== document.body && hops < 12) {
+        var cs = getComputedStyle(g0);
+        if (cs.display === 'none') g0.style.setProperty('display', 'block', 'important');
+        if (cs.visibility === 'hidden') g0.style.setProperty('visibility', 'visible', 'important');
+        if (cs.opacity === '0') g0.style.setProperty('opacity', '1', 'important');
+        /* v977: a gate that is display:block can still paint nothing when an ancestor has no height or
+           clips it. This is the third time the same blankness has appeared, so treat it as a rule. */
+        if (cs.height === '0px') g0.style.setProperty('height', 'auto', 'important');
+        if (cs.maxHeight === '0px') g0.style.setProperty('max-height', 'none', 'important');
+        if (cs.overflow === 'hidden' && g0 !== document.body) g0.style.setProperty('overflow', 'visible', 'important');
+        if (cs.position === 'absolute' || cs.position === 'fixed') { if (cs.top !== 'auto' && parseFloat(cs.top) < -50) g0.style.setProperty('top', '0', 'important'); }
+        g0 = g0.parentNode; hops++;
+      }
+    } catch (e) {}
+    try { if (window.__bzOnbMove) window.__bzOnbMove(5); } catch (e) {}
+    try { if (window.__bzOnbHold) window.__bzOnbHold(); } catch (e) {}
+    try { if (window.__bzGateRender) window.__bzGateRender(); } catch (e) {}
+    /* v999: attach the tap fallback on the sheet the member is actually looking at. Without this the
+       gate renders, the member fills it, and Enter office has no listener that can finish. */
+    try { if (window.__bzGate5) window.__bzGate5(); } catch (e) {}
+    try { window.scrollTo(0, 0); } catch (e) {}
+    try { var _g = document.getElementById('xGate'); if (_g && _g.scrollIntoView) _g.scrollIntoView({ block: 'start' }); } catch (e) {}
+    /* v980: the gate's own sections are hidden by whatever normally reveals them, so unhiding the ancestors
+       left a header with nothing under it. Show the sections the member needs, explicitly. */
+    try {
+      /* v994: the avatar row was hidden, not collapsed - its parent computed display:none and the canvases
+         had never been drawn, so the sheet asked for a pick while hiding the picker. Show the row and draw. */
+      try {
+        if (!document.getElementById('bzS5css')) {
+          var st5 = document.createElement('style');
+          st5.id = 'bzS5css';
+          st5.textContent = 'body.bzStep5 #xGu{display:block !important;height:auto !important;min-height:96px !important}' +
+            'body.bzStep5 #xGi,body.bzStep5 #xGnm{display:block !important;width:100% !important;height:44px !important;visibility:visible !important;opacity:1 !important}' +
+            'body.bzStep5 #xGb{display:block !important;visibility:visible !important;opacity:1 !important}' +
+            'body.bzStep5 #xGa{display:block !important;height:auto !important}';
+          document.head.appendChild(st5);
+        }
+      } catch (e) {}
+      try {
+        var fb = document.getElementById('xFb'), fg = document.getElementById('xFg');
+        /* v995: the username block and the button below it were collapsed or hidden for the same reason as
+           the avatar row - nothing reveals them. Show them, and make a pick mark the figure instead of
+           navigating away from the sheet. */
+        try {
+          var gu = document.getElementById('xGu'), gi = document.getElementById('xGi'), gn = document.getElementById('xGnm');
+          if (gu) { gu.style.setProperty('display', 'block', 'important'); gu.style.setProperty('height', 'auto', 'important'); }
+          [gi, gn].forEach(function (el) {
+            if (!el) return;
+            el.style.setProperty('display', 'block', 'important');
+            el.style.setProperty('width', '100%', 'important');
+            el.style.setProperty('height', '44px', 'important');
+            el.style.setProperty('visibility', 'visible', 'important');
+          });
+          var gb5 = document.getElementById('xGb');
+          if (gb5) { gb5.style.setProperty('display', 'block', 'important'); gb5.style.setProperty('visibility', 'visible', 'important'); }
+          [fb, fg].forEach(function (b) {
+            if (!b || b.__bzPickBound) return;
+            b.__bzPickBound = 1;
+            ['pointerdown', 'touchstart', 'click'].forEach(function (t) {
+              b.addEventListener(t, function (ev) {
+                try { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); } catch (e) {}
+                if (t === 'pointerdown' || t === 'click') {
+                  try { window.__bzAv = true; window.__bz5pick = b.id; } catch (e) {}
+                  [fb, fg].forEach(function (x) { if (x) x.classList.toggle('on', x === b); });
+                  try {
+                    var gu2 = document.getElementById('xGu');
+                    if (gu2) { gu2.style.setProperty('display', 'block', 'important'); gu2.style.setProperty('height', 'auto', 'important'); }
+                    var gb3 = document.getElementById('xGb');
+                    if (gb3) { gb3.style.setProperty('display', 'block', 'important'); gb3.style.setProperty('visibility', 'visible', 'important'); }
+                  } catch (e) {}
+                }
+              }, true);
+            });
+          });
+        } catch (e) {}
+        if (fb && fb.parentNode) fb.parentNode.style.setProperty('display', 'flex', 'important');
+        [fb, fg].forEach(function (b) {
+          if (!b) return;
+          b.style.setProperty('display', 'inline-block', 'important');
+          var c = b.querySelector('canvas'); if (c) c.style.setProperty('display', 'block', 'important');
+          var sp = b.querySelector('span'); if (sp) sp.style.setProperty('display', 'block', 'important');
+        });
+        [[fb, 'bfB'], [fg, 'bfG']].forEach(function (p) {
+          try {
+            var dst = p[0] && p[0].querySelector('canvas');
+            var src = document.getElementById(p[1]);
+            var sc = src && src.querySelector ? src.querySelector('canvas') : null;
+            if (!dst || !sc) return;
+            var ctx = dst.getContext('2d');
+            if (!ctx) return;
+            ctx.imageSmoothingEnabled = false;
+            ctx.clearRect(0, 0, 92, 128);
+            ctx.drawImage(sc, 0, 0);
+          } catch (e) {}
+        });
+      } catch (e) {}
+      ['xGu', 'xGa', 'xGb', 'xGi', 'xGnm', 'xGah', 'xFb', 'xFg', 'xGk'].forEach(function (id) {
+        var e = document.getElementById(id);
+        if (e) { e.style.setProperty('display', (id === 'xFb' || id === 'xFg' || id === 'xGk') ? 'inline-block' : 'block', 'important'); }
+      });
+      /* b50: the username and name inputs sat inside a wrapper that is display:none, so the sheet
+         asked for a username it never showed. Unhide the hidden ancestors of every step-5 field. */
+      try {
+        ['xGi', 'xGnm', 'xGa', 'xGb', 'xGu'].forEach(function (id) {
+          var e = document.getElementById(id);
+          while (e && e !== document.body) {
+            try { if (getComputedStyle(e).display === 'none') e.style.setProperty('display', 'block', 'important'); } catch (er) {}
+            e = e.parentElement;
+          }
+        });
+      } catch (e) {}
+
+    } catch (e) {}
+    try {
+      if (!document.getElementById('bzXgCss')) {
+        var st = document.createElement('style');
+        st.id = 'bzXgCss';
+        st.textContent = 'body.bzStep5 #xGate{display:block !important;z-index:100001 !important}';
+        document.head.appendChild(st);
+      }
+      document.body.classList.add('bzStep5');
+      var gb = document.getElementById('xGb');
+      if (gb) {
+        if (gb.textContent.trim() !== 'Enter office \ud83c\udf89') gb.textContent = 'Enter office \ud83c\udf89';
+        if (!gb.__bzS) {
+          gb.style.cssText = 'display:block;width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';
+          gb.__bzS = 1;
+        }
+      }
+      ['xFb', 'xFg'].forEach(function (id) {
+        var e = document.getElementById(id);
+        if (e && !e.__bzL) {
+          e.__bzL = 1;
+          e.addEventListener('click', function () { window.__bzAv = true; }, true);
+        }
+      });
+      var gk = document.getElementById('xGk');
+      if (gk) gk.onclick = function () { try { document.body.classList.remove('bzStep5'); } catch (e) {} page4(); };
+    } catch (e) {}
+  }
+
+
+  function copy(t) {
+    try { navigator.clipboard.writeText(t); return; } catch (e) {}
+    try {
+      var d = document.createElement('textarea');
+      d.value = t; document.body.appendChild(d); d.select();
+      document.execCommand('copy'); document.body.removeChild(d);
+    } catch (e) {}
+  }
+
+  function esc(t) {
+    return String(t).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+
+  /* ---------- entry ---------- */
+  /* two labels do not fit one line at phone width; the parenthetical is the part that breaks them */
+  function pickHint() {
+    try {
+      var ax = document.querySelector('#gS2 #xAx');
+      if (!ax) return;
+      var on = document.querySelector('#gS2 button.on,#gS2 button[aria-pressed="true"]');
+      var h = document.getElementById('bzPickHint');
+      if (on) { if (h) h.style.display = 'none'; return; }
+      if (!h) {
+        h = document.createElement('div');
+        h.id = 'bzPickHint';
+        h.textContent = 'Choose a tool and tick the consent above to continue.';
+        if (ax.parentNode) ax.parentNode.insertBefore(h, ax.nextSibling);
+      }
+      h.style.display = 'block';
+    } catch (e) {}
+  }
+
+  /* a member with no assistant needs a way off the picker; this is a quiet line, not a second action */
+  function skipLine() {
+    try {
+      var s2 = document.getElementById('gS2');
+      if (!s2 || String(s2.className).indexOf('xp') < 0) return;
+      var xAs = document.getElementById('xAs');
+      if (!xAs) return;
+      var el = document.getElementById('bzSkip');
+      var sel = document.querySelector('#gS2 button.on,#gS2 button[aria-pressed="true"]');
+      var pick = document.getElementById('xAx');
+      if (sel || (pick && !pick.disabled)) { if (el) el.style.display = 'none'; return; }
+      if (!el) {
+        el = document.createElement('button');
+        el.type = 'button';
+        el.id = 'bzSkip';
+        el.textContent = "I don't use an assistant yet";
+        el.onclick = function (ev) {
+          try { ev.preventDefault(); ev.stopPropagation(); } catch (e) {}
+          try { window.__bzPage = 5; } catch (e) {}
+          page5();
+        };
+        var hint = document.getElementById('bzPickHint');
+        if (hint && hint.parentNode) hint.parentNode.insertBefore(el, hint.nextSibling); else xAs.appendChild(el);
+      }
+      el.style.display = 'block';
+    } catch (e) {}
+  }
+
+  function shortNames() {
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('#xAsM button'), function (b) {
+        Array.prototype.forEach.call(b.childNodes, function (n) {
+          if (n.nodeType === 3) {
+            var t = (n.nodeValue || '').trim();
+            if (t === 'VS Code (Copilot)') n.nodeValue = 'VS Code';
+            if (t === 'Devin (Windsurf)') n.nodeValue = 'Devin';
+          } else if (n.nodeType === 1) {
+            var x = (n.textContent || '').trim();
+            if (x === 'VS Code (Copilot)') n.textContent = 'VS Code';
+            if (x === 'Devin (Windsurf)') n.textContent = 'Devin';
+          }
+        });
+      });
+    } catch (e) {}
+  }
+
+
+  /* page 2: the button must not advance until a tool is actually chosen */
+  try {
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('#gS2 #xAx') : null;
+      if (!t) return;
+      var sel = document.querySelector('#gS2 button.on,#gS2 button[aria-pressed="true"],#gS2 .xbox button.on');
+      if (sel) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.stopImmediatePropagation();
+      try { t.setAttribute('aria-disabled', 'true'); } catch (e) {}
+      var hint = document.getElementById('bzPickHint');
+      if (!hint) {
+        hint = document.createElement('div');
+        hint.id = 'bzPickHint';
+        hint.style.cssText = 'font-size:12px;line-height:1.4;color:#8fa0c8;text-align:center;margin:8px 0 0';
+        if (t.parentNode) t.parentNode.insertBefore(hint, t.nextSibling);
+      }
+      hint.textContent = 'Choose a tool and tick the consent above to continue.';
+    }, true);
+  } catch (e) {}
+
+  /* the gate is page 2, so its restyle must be live before any flow starts, not when page 3 opens */
+  try { css(); shortNames(); pickHint(); skipLine(); setInterval(function () { shortNames(); pickHint(); skipLine(); }, 700); } catch (e) {}
+
+  /* v996: the read-failure bar outlived the failure it reported. When the read state is clean the bar goes. */
+  try {
+    setInterval(function () {
+      try {
+        var b = document.getElementById('bzKeepBar');
+        if (!b) return;
+        var err = window.__bzApiErr;
+        var clean = (window.__bzApiState === 'ok') && (!err || (typeof err === 'string' && !err.length));
+        if (clean) b.parentNode && b.parentNode.removeChild(b);
+      } catch (e) {}
+    }, 1500);
+  } catch (e) {}
+
+  /* v970: the overlay used to start only from bz-signup's wrapper on the step-2 Next tap, so a member
+     who was already past step 2 - a reload mid-flow, or an account the app dropped onto a later step -
+     never got it and sat on the app's original step screens instead. A signed-in member who is inside
+     the flow and has not finished the office starts it here. */
+  try {
+    setInterval(function () {
+      try {
+        if (window.__bzStarted || PAGE) return;
+        var uid = '';
+        try { uid = localStorage.getItem('bzu-uid') || ''; } catch (e) {}
+        if (!uid) return;
+        try { if (localStorage.getItem('bz-onboard-done') === uid) return; } catch (e) {}
+        var st = window.__bzOnbStep || 0;
+        var ms = 0;
+        try {
+          var mk = String(localStorage.getItem('femo-onb-step-v1') || '');
+          if (mk.indexOf(':') > 0) { var pp = mk.split(':'); if (pp[0] === uid) ms = parseInt(pp[1], 10) || 0; }
+        } catch (e) {}
+        var keySeen = !!(window.__bzKeySeen || window.__bzTok);
+        if (st >= 3 || ms >= 3 || keySeen) {
+          window.__bzStarted = 1;
+          try { window.__bzFive.start(); } catch (e) {}
+        }
+      } catch (e) {}
+    }, 800);
+  } catch (e) {}
+
+  /* v975: the page pointer is moved by more than one hand. Record every write with a stack hint so the
+     second writer can be named, and keep the last forty in memory for reading from the page. */
+  try {
+    window.__bzPageLog = window.__bzPageLog || [];
+    var _pp = window.__bzPage;
+    Object.defineProperty(window, '__bzPage', {
+      configurable: true,
+      get: function () { return _pp; },
+      set: function (v) {
+        try {
+          var st = '';
+          try { st = String(new Error().stack || '').split('\n').slice(1, 4).join(' <- '); } catch (e) {}
+          window.__bzPageLog.push({ from: _pp, to: v, at: Date.now(), st: st.slice(0, 220) });
+          if (window.__bzPageLog.length > 40) window.__bzPageLog.shift();
+        } catch (e) {}
+        _pp = v;
+      }
+    });
+  } catch (e) {}
+
+  window.__bzFive = {
+    /* page 2 has just been answered: the app has the tool and the consent it needs */
+    start: function () {
+      css();
+      shortNames();
+      setInterval(shortNames, 700);
+      try { window.__bzGateHold = 1; window.__bzPage = 3; } catch (e) {}
+      try { var g = $('gate'); if (g) g.style.setProperty('display', 'none', 'important'); } catch (e) {}
+      /* v999: the overlay no longer asks for the key itself. The app's own step-3 tick mints it; this file
+         only waits for one to appear, which is what happens on the path that works on his device. */
+      page3();
+      /* the message text is built by the app on its own step 3; take it when it lands */
+      var tries = 0;
+      var iv = setInterval(function () {
+        tries++;
+        var src = $('bzMsg');
+        var t = src ? (src.innerText || '').trim() : '';
+        if (t) {
+          clearInterval(iv);
+          MSG = t;
+          var box = $('bz5msg');
+          if (box) box.textContent = t;
+        } else if (tries > 25) { clearInterval(iv); }
+      }, 300);
+    },
+    page: function () { return PAGE; }
+  };
+})();
