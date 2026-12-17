@@ -974,12 +974,12 @@
 
   window.__bzSignup = { status: status, decide: function (u) { decided = false; decide(u); }, screen: function () { return screen; }, state: function () { return { screen: screen, decided: decided, uid: uid, step: step, log: LOG.slice() }; }, deadline: DEADLINE };
   /* The gate: while the site's blueprint sheet is up, the app paints nothing at all. The sheet is
-     the holding page for the whole site; only the owner door opens it. A site-state read that never
+     the holding page for the whole site, and only the admin switch writing the site open lifts it -
+     no query flag, session flag or stored key on the device can. A site-state read that never
      answers leaves the sheet up, so a failed read can never paint a sign-in card on top of it. */
   function gateOpen() {
     var h = document.documentElement;
     try {
-      if (h.getAttribute('data-owner') === '1') return true;
       if (h.hasAttribute('data-staging-open')) return true;
       if (h.getAttribute('data-maint') === '0') return true;
     } catch (e) { return true; }

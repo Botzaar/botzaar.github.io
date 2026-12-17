@@ -1074,9 +1074,39 @@ function bzSettle(fn) {
           b.style.setProperty('overflow', 'visible', 'important');
         b.style.setProperty('position', 'relative', 'important');
           b.style.setProperty('border-radius', '12px', 'important');
-          b.style.setProperty('display', 'flex', 'important');
+          /* v1201 STAGING: every tile is one fixed icon row and one fixed name row, so the name lands
+             on the same y in every tile whatever the mark inside does. It used to be a centred flex
+             column: the 34 plate plus the name plus the chip came to more than the 55 tile, flex
+             shrank the name to 2px and its text spilled below - which is why Muse sat lower than
+             Instinct. Two fixed rows cannot do that: row 1 is 34 for everyone, row 2 starts at the
+             same offset for everyone, and the chip goes back to being an absolute badge. */
+          b.style.setProperty('display', 'grid', 'important');
+          b.style.setProperty('grid-template-rows', '34px 12px', 'important');
+          b.style.setProperty('row-gap', '2px', 'important');
+          b.style.setProperty('align-content', 'center', 'important');
           b.style.setProperty('align-items', 'center', 'important');
-          b.style.setProperty('justify-content', 'center', 'important');
+          b.style.setProperty('justify-items', 'center', 'important');
+          var _nm = null;
+          try { var _sp = b.querySelectorAll(':scope > span'); _nm = _sp.length ? _sp[_sp.length - 1] : null; } catch (e) {}
+          if (_nm) {
+            _nm.style.setProperty('grid-row', '2', 'important');
+            _nm.style.setProperty('display', 'block', 'important');
+            _nm.style.setProperty('height', '12px', 'important');
+            _nm.style.setProperty('min-height', '12px', 'important');
+            _nm.style.setProperty('line-height', '12px', 'important');
+            _nm.style.setProperty('font-size', '9.5px', 'important');
+            _nm.style.setProperty('white-space', 'nowrap', 'important');
+            _nm.style.setProperty('align-self', 'center', 'important');
+          }
+          var _chip = null;
+          try { _chip = b.querySelector(':scope > i'); } catch (e) {}
+          if (_chip) {
+            _chip.style.setProperty('position', 'absolute', 'important');
+            _chip.style.setProperty('top', '-11px', 'important');
+            _chip.style.setProperty('left', '0', 'important');
+            _chip.style.setProperty('right', '0', 'important');
+            _chip.style.setProperty('text-align', 'center', 'important');
+          }
           /* one icon size for every tool, drawn at the full tile size rather than a dot in the middle */
           var ic = b.querySelector('svg,img');
           var plate = ic ? ic.closest('span') : null;
@@ -1090,7 +1120,8 @@ function bzSettle(fn) {
             plate.style.setProperty('max-width', Q + 'px', 'important');
             plate.style.setProperty('max-height', Q + 'px', 'important');
             plate.style.setProperty('flex', '0 0 auto', 'important');
-            plate.style.setProperty('margin', 'auto', 'important');
+            plate.style.setProperty('margin', '0', 'important');
+            plate.style.setProperty('grid-row', '1', 'important');
             plate.style.setProperty('display', 'flex', 'important');
             plate.style.setProperty('align-items', 'center', 'important');
             plate.style.setProperty('justify-content', 'center', 'important');
@@ -1106,6 +1137,7 @@ function bzSettle(fn) {
             ic.style.setProperty('max-height', G + 'px', 'important');
             ic.style.setProperty('object-fit', 'contain', 'important');
             ic.style.setProperty('flex', '0 0 auto', 'important');
+            ic.style.setProperty('grid-row', '1', 'important');
           }
           /* a picked tile stays at full strength; the rest sit at 70% so every logo is still readable */
           var sel = false;
@@ -1749,9 +1781,16 @@ function bzSettle(fn) {
     b.style.setProperty('max-height', '55px', 'important');
     b.style.setProperty('padding', '0', 'important');
     b.style.setProperty('margin', '0', 'important');
-    b.style.setProperty('display', 'flex', 'important');
+    /* v1201 STAGING: the pair gets the same two fixed rows as every other tile - a 34 icon row and a
+       12 name row - instead of a centred flex column with an absolutely placed label. That is what
+       made Muse sit lower than Instinct: this block hung the Instinct name off the bottom edge and
+       left the Muse name in the flex flow, where it was squeezed to 2px. Two fixed rows cannot. */
+    b.style.setProperty('display', 'grid', 'important');
+    b.style.setProperty('grid-template-rows', '34px 12px', 'important');
+    b.style.setProperty('row-gap', '2px', 'important');
+    b.style.setProperty('align-content', 'center', 'important');
     b.style.setProperty('align-items', 'center', 'important');
-    b.style.setProperty('justify-content', 'center', 'important');
+    b.style.setProperty('justify-items', 'center', 'important');
     b.style.setProperty('position', 'relative', 'important');
     b.style.setProperty('overflow', 'visible', 'important');
     var ic = b.querySelector('span, img, svg');
@@ -1764,21 +1803,25 @@ function bzSettle(fn) {
          neither one re-sizes against the other */
 
       ic.style.setProperty('display', 'flex', 'important');
-      /* his note: the API pair must read in the same rhythm as the MCP row - icon centred the same way,
-         label sitting at the same place on the tile. */
-      ic.style.setProperty('margin-top', '8px', 'important');
+      /* his note: the API pair must read in the same rhythm as the MCP row - the mark in the icon row,
+         the name in the name row directly under it. */
+      ic.style.setProperty('margin', '0', 'important');
+      ic.style.setProperty('grid-row', '1', 'important');
+      /* the name is the last span on the tile, never the mark's own text: the Muse plate carries an
+         SVG <title>Muse</title>, which an earlier version mistook for the label. */
       var lab = null;
-      var ks = b.querySelectorAll('*');
-      for (var li = 0; li < ks.length; li++) {
-        var tx = (ks[li].textContent || '').trim();
-        if (tx && ks[li].children.length === 0 && tx.length < 14 && ks[li] !== ic) { lab = ks[li]; break; }
-      }
-      if (lab) {
-        lab.style.setProperty('position', 'absolute', 'important');
-        lab.style.setProperty('left', '0', 'important');
-        lab.style.setProperty('right', '0', 'important');
-        lab.style.setProperty('bottom', '0', 'important');
+      try { var sp2 = b.querySelectorAll(':scope > span'); lab = sp2.length ? sp2[sp2.length - 1] : null; } catch (e) {}
+      if (lab && lab !== ic) {
+        lab.style.setProperty('position', 'static', 'important');
+        lab.style.setProperty('grid-row', '2', 'important');
+        lab.style.setProperty('display', 'block', 'important');
+        lab.style.setProperty('height', '12px', 'important');
+        lab.style.setProperty('min-height', '12px', 'important');
+        lab.style.setProperty('line-height', '12px', 'important');
+        lab.style.setProperty('font-size', '9.5px', 'important');
+        lab.style.setProperty('white-space', 'nowrap', 'important');
         lab.style.setProperty('text-align', 'center', 'important');
+        lab.style.setProperty('align-self', 'center', 'important');
       }
       var inner = ic.querySelector('img, svg') || (ic.tagName === 'IMG' || ic.tagName === 'SVG' ? ic : null);
       if (inner) {
