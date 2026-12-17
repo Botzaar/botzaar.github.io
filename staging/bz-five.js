@@ -88,7 +88,7 @@
       '#gS2 #gCons{background:#111725!important;border:1px solid #1d2740!important;border-radius:16px!important;padding:12px!important;margin:10px 0 0!important}',
       '#gS2 #gCons,#gS2 #gCons *{font-size:12px!important;line-height:1.5!important;color:#a9b6d4!important}',
       '#gS2 #gChk{width:18px!important;height:18px!important;accent-color:#2ee6c8}',
-      '#gS2 #xAx{width:100%!important;box-sizing:border-box!important;background:#2ee6c8!important;color:#06211d!important;border:0!important;border-radius:12px!important;padding:14px!important;font-size:15px!important;font-weight:700!important;margin:12px 0 0!important}',
+      '#gS2 #xAx{width:100%!important;box-sizing:border-box!important;background:rgba(255,255,255,0.06)!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;border:1px solid rgba(255,255,255,0.22)!important;border-radius:12px!important;padding:14px!important;font-size:15px!important;font-weight:700!important;margin:12px 0 0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.08)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}',
       '#gS2 #xBk{background:transparent!important;border:0!important;color:#8fa0c8!important;font-size:12.5px!important;padding:10px 0!important;width:100%!important}',
       '#gS2 #xNx5,#bzMsgWrap,#bzKeyBox,#bzOldBox{display:none!important}',
       /* a page that runs past the screen says so, instead of looking finished */
@@ -1282,6 +1282,7 @@
         if (!document.getElementById('bzStamp')) {
           var st0 = document.createElement('div');
           st0.id = 'bzStamp';
+          st0.style.setProperty('display', 'none', 'important');
           st0.textContent = 'build 1056';
           st0.style.cssText = 'display:block;text-align:center;font-size:13px;line-height:21px;letter-spacing:.08em;color:#9aa4bd;margin:8px 0 0';
           var host0 = document.getElementById('xAs');
@@ -1806,16 +1807,18 @@
       if (gM) { gM.style.setProperty('justify-content', 'center', 'important'); gM.style.setProperty('padding-left', '0', 'important'); gM.style.setProperty('padding-right', '0', 'important'); }
       if (gI) { gI.style.setProperty('transform', 'translateX(-13px)', 'important'); }
       var cM0 = card('xAsM'), cI0 = card('xAsI');
-      if (cM0 && cI0 && !window.__bzCardSync) {
-        var hM = Math.round(cM0.getBoundingClientRect().height), hI = Math.round(cI0.getBoundingClientRect().height);
-        if (hM > 0 && hI > 0) {
-          var H = Math.max(hM, hI);
-          cM0.style.setProperty('height', H + 'px', 'important');
-          cM0.style.setProperty('min-height', H + 'px', 'important');
-          cI0.style.setProperty('height', H + 'px', 'important');
-          cI0.style.setProperty('min-height', H + 'px', 'important');
-          window.__bzCardSync = 1;
-        }
+      /* v1073 STAGING: both step-2 cards take one fixed height from one CSS class, so nothing measures and
+         nothing races the app's layout. 184px is the MCP grid's own height. */
+      if (cM0 && cI0 && !window.__bzEq2) {
+        try {
+          if (!document.getElementById('bzEq2css')) {
+            var eq = document.createElement('style'); eq.id = 'bzEq2css';
+            eq.textContent = '.bzEq2{height:184px!important;min-height:184px!important;box-sizing:border-box!important}';
+            document.head.appendChild(eq);
+          }
+          cM0.classList.add('bzEq2'); cI0.classList.add('bzEq2');
+          window.__bzEq2 = 1;
+        } catch (e) {}
       }
       var cM = card('xAsM'), cI = card('xAsI'), cC = document.getElementById('gCons');
       if (cM) { cM.style.setProperty('margin-bottom', '21px', 'important'); }
