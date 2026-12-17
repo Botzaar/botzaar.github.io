@@ -61,7 +61,7 @@
       '#gS2 #xAs::after{content:none!important;display:none!important}',
       '#gS2{padding-bottom:8px!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
-      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:20px!important;padding:6px 5px 17px!important}',
+      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:20px!important;padding:6px 5px 14px!important}',
       '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
       /* tile names: two clean lines, never clipped by the cell */
       '#gS2 #xAsI button span:not(.xl):not([style*="border-radius"]),#gS2 #xAsM button span:not(.xl):not([style*="border-radius"]){display:block!important;width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;font-size:9.5px!important}',
@@ -784,7 +784,7 @@
       ['xAsM', 'xAs'].forEach(function (id) {
         var g = document.getElementById(id);
         if (!g) return;
-        g.style.setProperty('row-gap', '28px', 'important');
+        g.style.setProperty('row-gap', '24px', 'important');
         g.style.setProperty('column-gap', '6px', 'important');
         g.style.setProperty('grid-template-columns', (id === 'xAs' ? 'repeat(2,minmax(0,1fr))' : 'repeat(4,minmax(0,1fr))'), 'important');
         g.style.setProperty('justify-items', 'center', 'important');
@@ -879,6 +879,8 @@
       var cons = document.getElementById('gCons');
       if (cons) {
         cons.style.setProperty('padding', '6px 9px', 'important');
+        cons.style.setProperty('font-size', '10px', 'important');
+        cons.style.setProperty('line-height', '1.22', 'important');
         Array.prototype.forEach.call(cons.querySelectorAll('*'), function (e) {
           e.style.setProperty('font-size', '10px', 'important');
           e.style.setProperty('line-height', '1.22', 'important');
@@ -888,6 +890,13 @@
       if (nx) {
         var rdy = !/pick a tool/i.test((nx.textContent || '').trim());
         try { nx.classList.toggle('bzOn', rdy); document.body.classList.toggle('bz2ready', rdy); } catch (e) {}
+        nx.style.setProperty('background', rdy ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)', 'important');
+        nx.style.setProperty('border', '1px solid ' + (rdy ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.12)'), 'important');
+        nx.style.setProperty('color', rdy ? '#ffffff' : '#9aa4bd', 'important');
+        nx.style.setProperty('box-shadow', 'inset 0 1px 0 rgba(255,255,255,0.06)', 'important');
+        nx.style.setProperty('-webkit-backdrop-filter', 'blur(10px)', 'important');
+        nx.style.setProperty('backdrop-filter', 'blur(10px)', 'important');
+        nx.style.setProperty('font-weight', '600', 'important');
         nx.style.setProperty('text-align', 'center', 'important');
         nx.style.setProperty('width', '100%', 'important');
         nx.style.setProperty('display', 'block', 'important');
