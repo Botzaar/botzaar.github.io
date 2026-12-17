@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="272">
+<html lang="en" dir="ltr" data-build="273">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -3391,7 +3391,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v142"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v143"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3797,8 +3797,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v142"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v142"></script>
+<script src="bz-signup.js?v=v143"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v143"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4003,15 +4003,36 @@ actually recorded. My placeholder grip is gone: one control only. */
     appended (never replaced) in localStorage, and the card shows the entries from before the reload
     next to the ones after it, so a reload is visible as its own line in the list. */
  var RK='bzRepLog';
+ var SID='r'+Date.now().toString(36).slice(-5); /* one id per page load: a refresh gets its own group */
  function bno(){try{var t=document.getElementById('bzVer');return (t&&t.textContent||'build ?').trim();}catch(e){return 'build ?';}}
+ function now(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);}
  function rlog(){try{return JSON.parse(localStorage.getItem(RK)||'[]')||[];}catch(e){return [];}}
- function rec(m){try{var a=rlog();a.push({t:new Date().toISOString().slice(11,19),b:bno(),m:String(m).slice(0,220)});if(a.length>200)a=a.slice(-200);localStorage.setItem(RK,JSON.stringify(a));}catch(e){}}
- function rlist(){try{var a=rlog().slice(-14);return a.map(function(e){return e.b+' '+e.t+'  '+e.m;});}catch(e){return [];}}
- rec('load '+location.pathname+(location.search||''));
- try{window.addEventListener('error',function(e){rec('ERR '+(e.message||'error')+' @'+(e.lineno||0));});}catch(e){}
- try{window.addEventListener('unhandledrejection',function(e){rec('REJ '+((e.reason&&e.reason.message)||e.reason||'rejection'));});}catch(e){}
- var _seen=0;
- function syncApp(){try{var a=JSON.parse(sessionStorage.getItem('femo-dbg')||'[]')||[];if(a.length<_seen)_seen=0;for(var i=_seen;i<a.length;i++)rec('app '+a[i]);_seen=a.length;}catch(e){}}
+ function rec(o){try{var a=rlog();o.t=now();o.b=bno();o.id=SID;a.push(o);if(a.length>400)a=a.slice(-400);localStorage.setItem(RK,JSON.stringify(a));}catch(e){}}
+ /* v1207 STAGING: one entry per refresh, and under it the screens in the order they appeared. A refresh
+    that skips a screen shows as a gap in that list, which is the thing he is hunting. */
+ function rview(){try{var a=rlog(),out=[];for(var i=0;i<a.length;i++){var e=a[i];
+   if(e.k==='refresh'){out.push('');out.push('REFRESH '+e.b+'  '+e.t+'  '+(e.path||''));}
+   else if(e.k==='screen'){out.push('    '+e.t+'  '+e.s);}
+   else{out.push('    '+e.t+'  '+(e.k==='err'?'ERR ':'')+(e.m||''));}}
+  return out.slice(-20);}catch(e){return [];}}
+ function rlist(){return rview();}
+ function rlogLen(){return rlog().length;}
+ rec({k:'refresh',path:location.pathname+(location.search||'')});
+ try{window.addEventListener('error',function(e){rec({k:'err',m:(e.message||'error')+' @'+(e.lineno||0)});});}catch(e){}
+ try{window.addEventListener('unhandledrejection',function(e){rec({k:'err',m:'REJ '+((e.reason&&e.reason.message)||e.reason||'rejection')});});}catch(e){}
+ var _seen=0,_lastScr='';
+ function screenNow(){try{
+   var vis=function(i){var e=document.getElementById(i);if(!e)return false;var c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'&&e.getBoundingClientRect().height>0;};
+   if(document.body.classList.contains('bzStep5')||(window.__bzPage||0)===5)return 'step 5';
+   if((window.__bzPage||0)===4)return 'step 4';
+   if((window.__bzPage||0)===3)return 'step 3';
+   if(vis('dash'))return 'office';
+   if(vis('gS2')||vis('xGate'))return 'step 2';
+   if(vis('bzS2')||vis('gS1')||vis('gate'))return 'sign-in';
+   return '';
+ }catch(e){return '';}}
+ function syncApp(){try{var a=JSON.parse(sessionStorage.getItem('femo-dbg')||'[]')||[];if(a.length<_seen)_seen=0;for(var i=_seen;i<a.length;i++)rec({k:'app',m:a[i]});_seen=a.length;
+   var sc=screenNow();if(sc&&sc!==_lastScr){_lastScr=sc;rec({k:'screen',s:sc});}}catch(e){}}
  setInterval(syncApp,700);syncApp();
  /* v1039: what was on screen first after this load, printed in the card, so a refresh on his phone tells us
     which screen painted first instead of us guessing at it. */
@@ -4071,7 +4092,7 @@ actually recorded. My placeholder grip is gone: one control only. */
    document.documentElement.appendChild(bug);place();
   }
   var o=info();
-  if(o.now!==last){if(last){add('state changed');rec('screen '+o.now);}last=o.now;}
+  if(o.now!==last){if(last)add('state changed');last=o.now;}
   if(!panel){panel=document.createElement('div');panel.id='bzRepPanel';
    panel.style.cssText='position:fixed;left:8px;right:auto;width:min(268px,calc(100vw - 60px));max-height:232px;z-index:2147482998;background:rgba(6,9,16,.97);border:1px solid #1d2438;border-radius:10px;color:#cfe0ff;font:10.5px/1.4 ui-monospace,monospace;padding:9px 10px;overflow:auto;white-space:pre-wrap;word-break:break-word;display:none;box-shadow:0 6px 24px rgba(0,0,0,.5)';
    document.body.appendChild(panel);
@@ -4101,7 +4122,7 @@ actually recorded. My placeholder grip is gone: one control only. */
     +'<div style="color:#c9d3ee">\nDIAG\n'+esc(info().diag||'-')+'</div>'
     +'<div style="color:'+OKC+'">\nSTATE\n'+esc(o.report)+'</div>'
     +'<div style="color:'+(evBad?BADC:OKC)+'">\nEVENTS\n'+esc(ev.join('\n')||'none yet')+'</div>'
-    +'<div style="color:'+((rlist().length&&/error|fail|could not|cannot|refused|missing|rej/i.test(rlist().join(' ')))?BADC:OKC)+'">\nRECORDED ('+rlog().length+', survives refresh)\n'+esc(rlist().join('\n')||'nothing recorded yet')+'</div>'
+    +'<div style="color:'+((rlist().length&&/ERR |REJ /.test(rlist().join(' ')))?BADC:OKC)+'">\nRECORDED ('+rlogLen()+' entries, survives refresh)\n'+esc(rlist().join('\n')||'nothing recorded yet')+'</div>'
     +'<div style="color:'+OKC+'">\nTap the ladybug to close.</div>';}
    panel.scrollTop=panel.__st||0;panel.__st=panel.scrollTop;
   }
