@@ -735,10 +735,7 @@
           if (mk.indexOf(':') > 0) { var pp = mk.split(':'); if (pp[0] === uid) ms = parseInt(pp[1], 10) || 0; }
         } catch (e) {}
         var keySeen = !!(window.__bzKeySeen || window.__bzTok);
-        /* v206 STAGING: this used to re-enter step 3 on any load where the device remembered step 3 or a
-           key had ever been seen, which is what kept pulling him back. Only a member genuinely on step 3
-           enters it now. */
-        if (st === 3) {
+        if (st >= 3 || ms >= 3 || keySeen) {
           window.__bzStarted = 1;
           try { window.__bzFive.start(); } catch (e) {}
         }
