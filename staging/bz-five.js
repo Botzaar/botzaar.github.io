@@ -191,6 +191,14 @@
       '#gCons input[type=checkbox]{flex:0 0 auto!important;margin:2px 0 0!important}',
       '#gCons span{flex:1 1 auto!important;min-width:0!important;overflow-wrap:anywhere!important}',
       /* the primary sits fully below the card, never over it */
+      /* v1036 STAGING: the footer line is written after first paint, which moved everything above it by 14px.
+         Its space is reserved from the first frame so nothing below can shift. */
+      '#xAs > small{min-height:34px!important;display:block!important}',
+      /* the app's own header must not draw on this step: it was landing over our wordmark */
+      '#gS2 > div:first-child{display:none!important}',
+      '#gSt2{display:none!important}',
+      /* each section label gets its own air above it */
+      '#gS2 .xbt{margin-top:12px!important;margin-bottom:6px!important;display:block!important}',
       '#xAx{margin:20px auto 0!important;position:static!important;transition:none!important;animation:none!important}',
       /* v1029 STAGING: he asked for the idle motion, saw it, and does not want it. The avatars are still.
          A pick shows a ring and nothing moves. */
