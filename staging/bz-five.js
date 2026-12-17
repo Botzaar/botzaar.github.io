@@ -208,7 +208,7 @@
       '#gS2 #xAs .row{flex-wrap:nowrap!important}',
       /* v1041 STAGING: the tool tiles keep their own name (Instinct), and a lit primary button carries black
          text so the word reads against the green. Dim buttons keep the grey they have now. */
-      '#gate #xAx:not([disabled]),#bz5next:not([disabled]),#bz5knext:not([disabled]),#xGb:not([disabled]){color:#000!important}',
+      '#gate #gS2 #xAx:not([disabled]),#gate #xAs #xAx:not([disabled]),#gate #bz5next:not([disabled]),#gate #bz5knext:not([disabled]),#gate #xGb:not([disabled]),#bz5 #bz5next:not([disabled]),#bz5 #bz5knext:not([disabled]){color:#000!important}',
       /* v1040 STAGING: index.html pins the tiles with html.bzP2 #gate #xAs .row > button (height 50px), which
          outranked the v1039 rule, so the label still wrapped into the next row. Same selector, later in the
          document, so this one wins: the tile grows with its label and nothing is cut. */
