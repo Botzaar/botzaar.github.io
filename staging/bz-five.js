@@ -957,6 +957,9 @@
         nx.style.setProperty('text-align', 'center', 'important');
         /* v1014 STAGING: the button sat at the left of the column; centre the control itself */
         nx.style.setProperty('width', '100%', 'important');
+        /* v1017 STAGING: the button sat 2px under the consent card while every other block gets air;
+           16px gives it the same breathing room and still leaves room under the fold. */
+        nx.style.setProperty('margin-top', '16px', 'important');
         nx.style.setProperty('margin-left', 'auto', 'important');
         nx.style.setProperty('margin-right', 'auto', 'important');
         nx.style.setProperty('display', 'block', 'important');
