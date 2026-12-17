@@ -1316,6 +1316,16 @@
           gt0.style.setProperty('padding-top', '13px', 'important');
         }
       } catch (e) {}
+      /* v1061 STAGING: the margins under the primary are written inline, because the app's own inline values
+         outrank every rule: 21 to the first line, 13 to the disclaimer, nothing touching the button. */
+      try {
+        var hp = document.getElementById('bzPickHint');
+        if (hp && hp.style.getPropertyValue('margin-top') !== '21px') hp.style.setProperty('margin-top', '21px', 'important');
+        var sk = document.getElementById('bzSkip');
+        if (sk && sk.style.getPropertyValue('margin-top') !== '21px') sk.style.setProperty('margin-top', '21px', 'important');
+        var sm = document.querySelector('#xAs>small');
+        if (sm && sm.style.getPropertyValue('margin-top') !== '13px') sm.style.setProperty('margin-top', '13px', 'important');
+      } catch (e) {}
       /* v1049 STAGING: the tile and its label carry the app's own inline !important, so CSS cannot place them.
          Write the placement inline too, once per element, and only when it has drifted: column flex, 52 high,
          the label static under the icon on one line. */
