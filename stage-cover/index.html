@@ -5081,8 +5081,11 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
 (function(){
   var ENDED=0, WAIT=0, PENDING='';
   function each(id,fn){try{var e=document.getElementById(id);if(e)fn(e);}catch(x){}}
+  /* v222: visibility is not part of this test. While the cover is up, html.bzBoot forces every other
+     element to visibility:hidden - so testing visibility made the cover wait for something it was itself
+     hiding, and the cover never came down. Display and a real height are what the app controls. */
   function vis(id,minH){try{var e=document.getElementById(id);if(!e)return false;var cs=getComputedStyle(e);
-    return cs.display!=='none'&&cs.visibility!=='hidden'&&e.getBoundingClientRect().height>=(minH||120);}catch(e){return false;}}
+    return cs.display!=='none'&&e.getBoundingClientRect().height>=(minH||120);}catch(e){return false;}}
   /* one of these really on screen means there is something to look at: the office, the step sheet, the
      gate's own step, or the sign-in card the flow paints. Nothing else counts. */
   function painted(){return vis('dash',200)||vis('bz5',200)||vis('gS2',200)||vis('bzS2',200);}
@@ -5105,6 +5108,10 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
     if(!painted()){
       PENDING=reason||'';window.__bzCoverWaiting=1;
       try{document.documentElement.classList.add('bzBoot');}catch(e){}
+      /* the cover is on screen, so the green line has to say something while it is up */
+      try{var _m=document.querySelector('#bzBootScr .ms');if(_m&&!String(_m.textContent||'').trim()){
+        var _ar=false;try{_ar=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
+        _m.textContent=_ar?'بجهّز الشاشة…':'Getting your screen ready…';}}catch(e){}
       waitForPaint();return false;
     }
     return endNow(reason);
