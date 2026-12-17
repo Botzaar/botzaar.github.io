@@ -1105,8 +1105,8 @@
          8px, inline and !important, so the 12px button margin always lands in the same place. */
       try {
         var gc0 = document.getElementById('gCons');
-        if (gc0 && gc0.style.getPropertyValue('margin-bottom') !== '8px') {
-          gc0.style.setProperty('margin', '0 0 8px', 'important');
+        if (gc0 && gc0.style.getPropertyValue('margin-bottom') !== '20px') {
+          gc0.style.setProperty('margin', '0 0 20px', 'important');
         }
       } catch (e) {}
       /* v1033 STAGING: the consent card was moving because two writers with !important fought over it - the app
