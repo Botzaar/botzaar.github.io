@@ -61,7 +61,7 @@
       '#gS2 #xAs::after{content:none!important;display:none!important}',
       '#gS2{padding-bottom:8px!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
-      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:16px!important;padding:11px 5px 20px!important}',
+      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:12px!important;padding:10px 5px 18px!important}',
       '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
       /* tile names: two clean lines, never clipped by the cell */
       '#gS2 #xAsI button span:not(.xl):not([style*="border-radius"]),#gS2 #xAsM button span:not(.xl):not([style*="border-radius"]){display:block!important;width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;font-size:9.5px!important}',
@@ -193,12 +193,12 @@
       /* the primary sits fully below the card, never over it */
       /* v1036 STAGING: the footer line is written after first paint, which moved everything above it by 14px.
          Its space is reserved from the first frame so nothing below can shift. */
-      '#xAs > small{min-height:34px!important;display:block!important}',
+      '#xAs > small{min-height:30px!important;display:block!important;overflow:hidden!important}',
       /* the app's own header must not draw on this step: it was landing over our wordmark */
       '#gS2 > div:first-child{display:none!important}',
       '#gSt2{display:none!important}',
       /* each section label gets its own air above it */
-      '#gS2 .xbt{margin-top:12px!important;margin-bottom:6px!important;display:block!important}',
+      '#gS2 .xbt{margin-top:8px!important;margin-bottom:4px!important;display:block!important}',
       '#xAx{margin:20px auto 0!important;position:static!important;transition:none!important;animation:none!important}',
       /* v1029 STAGING: he asked for the idle motion, saw it, and does not want it. The avatars are still.
          A pick shows a ring and nothing moves. */
@@ -912,7 +912,7 @@
         if (!g) return;
         /* v1013 STAGING: the two grids are xAsI (API KEY, two tiles) and xAsM (MCP, eight). Both spread over the
            same four columns, so the API pair lines up with the outer MCP tiles instead of bunching on the left. */
-        g.style.setProperty('row-gap', '30px', 'important');
+        g.style.setProperty('row-gap', '26px', 'important');
         g.style.setProperty('column-gap', '6px', 'important');
         /* the API grid is a centred row of two tiles; the MCP grid keeps its four even columns */
         if (id === 'xAsI') {
