@@ -314,7 +314,7 @@
     /* once the office is on screen the boot screen goes, whatever route got us there */
     setInterval(function () {
       try {
-        if (!document.getElementById('bzBootOur')) return;
+        if (!document.getElementById('bzLd')) return;
         var d = document.getElementById('dash');
         var vis = d && getComputedStyle(d).visibility !== 'hidden' && getComputedStyle(d).display !== 'none';
         /* v1008 STAGING: the step counter reaches 7 a moment before the office is painted, and hiding the
