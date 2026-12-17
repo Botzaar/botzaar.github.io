@@ -36,7 +36,6 @@
       '#xAsM button>span:first-child,#xAs button>span:first-child{width:26px!important;height:26px!important;border-radius:7px!important}',
       '#xAsM button>span:first-child svg,#xAs button>span:first-child svg{width:18px!important;height:18px!important}',
       '#xAsM button>span:nth-child(2),#xAs button>span:nth-child(2){font-size:7px!important;line-height:1!important;margin-top:2px!important}',
-      '#xAsM button>i.bt,#xAs button>i.bt{font-size:6px!important;height:auto!important;top:2px!important}',
       '#xAsM,#xAs{gap:5px 5px!important}',
       '#bzOldBox div,#bzOldBox p,#bzOldBox span{font-size:10px!important;line-height:1.3!important}',
       '#xAsM button svg,#xAs button svg{width:28px!important;height:28px!important}',
@@ -1103,54 +1102,9 @@
           try { sel = b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true'; } catch (e) {}
           b.style.setProperty('opacity', sel ? '1' : '0.7', 'important');
           Array.prototype.forEach.call(b.querySelectorAll('*'), function (c) { c.style.setProperty('opacity', '1', 'important'); });
-          /* the BETA/SOON badges are <i> elements the app parks at the tile's top edge, where they land on the icon;
-             they now sit clear above the tile, in the row gap, touching neither the logo nor the name */
-          Array.prototype.forEach.call(b.querySelectorAll('i'), function (bd) {
-            bd.style.setProperty('position', 'absolute', 'important');
-            bd.style.setProperty('top', '-9px', 'important');
-            bd.style.setProperty('left', '50%', 'important');
-            bd.style.setProperty('right', 'auto', 'important');
-            bd.style.setProperty('transform', 'translateX(-50%)', 'important');
-            bd.style.setProperty('bottom', 'auto', 'important');
-            bd.style.setProperty('font-size', '6.5px', 'important');
-            bd.style.setProperty('line-height', '1', 'important');
-            bd.style.setProperty('padding', '0 2px', 'important');
-            bd.style.setProperty('border-radius', '3px', 'important');
-            bd.style.setProperty('background', '#1b2337', 'important');
-            bd.style.setProperty('color', '#8fa0c8', 'important');
-            bd.style.setProperty('z-index', '4', 'important');
-            bd.style.setProperty('margin', '0', 'important');
-            bd.style.setProperty('width', 'auto', 'important');
-          });
           var lbl = null;
-          Array.prototype.forEach.call(b.querySelectorAll('span'), function (sp) {
-            var t = (sp.textContent || '').trim();
-            if (t === 'SOON' || t === 'BETA') {
-              sp.style.setProperty('position', 'absolute', 'important');
-              sp.style.setProperty('top', '-9px', 'important');
-              sp.style.setProperty('left', '50%', 'important');
-              sp.style.setProperty('right', 'auto', 'important');
-              sp.style.setProperty('transform', 'translateX(-50%)', 'important');
-              sp.style.setProperty('bottom', 'auto', 'important');
-              sp.style.setProperty('font-size', '6.5px', 'important');
-              sp.style.setProperty('line-height', '1', 'important');
-              sp.style.setProperty('padding', '1px 3px', 'important');
-              sp.style.setProperty('border-radius', '4px', 'important');
-              sp.style.setProperty('background', '#1b2337', 'important');
-              sp.style.setProperty('color', '#8fa0c8', 'important');
-              sp.style.setProperty('z-index', '3', 'important');
-              sp.style.setProperty('width', 'auto', 'important');
-              sp.style.setProperty('margin', '0', 'important');
-            } else if (sp !== plate && t && !sp.querySelector('svg,img')) {
-              lbl = sp;
-            }
-          });
           /* the name sits under the tile, two lines allowed, so it cannot clip or touch the badge */
           if (lbl) {
-            lbl.style.setProperty('position', 'absolute', 'important');
-            lbl.style.setProperty('left', '-6px', 'important');
-            lbl.style.setProperty('right', '-6px', 'important');
-            lbl.style.setProperty('top', (P - 2) + 'px', 'important');
             lbl.style.setProperty('margin', '0', 'important');
             lbl.style.setProperty('font-size', '9.5px', 'important');
             lbl.style.setProperty('line-height', '1.12', 'important');
