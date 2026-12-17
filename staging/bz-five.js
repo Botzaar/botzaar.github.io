@@ -173,7 +173,7 @@
       /* one rule for every primary button in the five steps: glass, narrow and centred, dim until its own requirement is met */
       '#bz5 .primary,#bz5next,#bz5knext,#gate #xAx{display:block!important;width:210px!important;max-width:210px!important;margin:12px auto 0!important;height:36px!important;padding:0!important;line-height:34px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important;color:#9aa4bd!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
       /* lit: only the fill, the border and the words change, so the button never moves or resizes */
-      'body.bz3copied #bz5next,body.bz3copied #bz5knext,#gate #xAx.bzOn{background:#2ee6c8!important;background-color:#2ee6c8!important;background-image:none!important;border-color:#2ee6c8!important;color:#000!important;-webkit-text-fill-color:#000!important;text-shadow:none!important}',
+      'body.bz3copied #bz5next,body.bz3copied #bz5knext,#gate #xAx.bzOn{background:rgba(255,255,255,0.10)!important;background-color:rgba(255,255,255,0.10)!important;background-image:none!important;border-color:rgba(255,255,255,0.28)!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;text-shadow:none!important}',
       /* on step 3 the copy action is the lit button and Next stays off until it is pressed */
       '#bz5 #bz5copy{display:block!important;width:300px!important;max-width:300px!important;margin:0 auto!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
       '#bz5 #bz5next{margin:8px auto 0!important}',
@@ -291,8 +291,8 @@
       /* v1048 STAGING: the app writes the lit plate inline with !important, which no rule of mine can outrank.
          The green is painted on the button's own ::before, which the app cannot touch, and sits behind the
          translucent plate so the result reads green. The word is painted black through the fill colour. */
-      '#gate #xAx.bzOn{position:relative!important;color:#000!important;-webkit-text-fill-color:#000!important}',
-      '#gate #xAx.bzOn::before{content:""!important;position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;background:#2ee6c8!important;border-radius:13px!important;z-index:-1!important}',
+      '#gate #xAx.bzOn{position:relative!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}',
+      '#gate #xAx.bzOn::before{content:""!important;position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;background:rgba(255,255,255,0.10)!important;border-radius:13px!important;z-index:-1!important}',
       /* v1041 STAGING: the tool tiles keep their own name (Instinct), and a lit primary button carries black
          text so the word reads against the green. Dim buttons keep the grey they have now. */
       '#gate #gS2 #xAx:not([disabled]),#gate #xAs #xAx:not([disabled]),#gate #bz5next:not([disabled]),#gate #bz5knext:not([disabled]),#gate #xGb:not([disabled]),#bz5 #bz5next:not([disabled]),#bz5 #bz5knext:not([disabled]){color:#000!important}',
