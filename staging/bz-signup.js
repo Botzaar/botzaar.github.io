@@ -455,7 +455,6 @@
       settled = true;
       decidingFor = '';
       decided = true;
-      cachePillOff();
       note('read deadline hit, opening the office on the session');
       try { if (window.bzLog) window.bzLog('boot', 'read deadline: office opened on the firebase session'); } catch (e) {}
       status('Opening your office…');
@@ -474,7 +473,6 @@
       decidingFor = '';
       clearTimeout(deadline);
       decided = true;
-      cachePillOff();
       if (state && state.complete) { status('Opening your office…'); stampLocal(state.handle, state.name, state.fig); enterOffice(); return; }
       if (cachePainted) { note('cached office wiped: the server says this member has no profile'); cacheIdentityWipe(); cachePainted = false; }
       draft.handle = state.handle || '';
@@ -494,8 +492,7 @@
         settled = true;
         clearTimeout(deadline);
         decided = true;
-        cachePillOff();
-        if (state && state.complete) { stampLocal(state.handle, state.name, state.fig); enterOffice(); return; }
+          if (state && state.complete) { stampLocal(state.handle, state.name, state.fig); enterOffice(); return; }
         if (cachePainted) { note('cached office wiped: the server says this member has no profile'); cacheIdentityWipe(); cachePainted = false; }
         draft.handle = state.handle || '';
         draft.name = state.name || '';
@@ -504,8 +501,7 @@
       }).catch(function () {
         /* STAGING v5: a failed read is not a signed-out member. The session is the authority, so the
            office opens with what we have and the read keeps trying quietly behind it. */
-        cachePillOff();
-        note('read failed twice, opening the office on the session');
+          note('read failed twice, opening the office on the session');
         try { if (window.bzLog) window.bzLog('boot', 'read failed twice: office opened on the firebase session'); } catch (e) {}
         if (settled) return;
         settled = true;
@@ -638,20 +634,6 @@
        2. if the server answers with no profile, wipe the cached identity instead of falling back to it.
      Nothing here paints before the auth answer, so a device that switched members never shows the
      previous member's office. */
-  function cachePillOn() {
-    try {
-      if (document.getElementById('bzUpd')) return;
-      var p = document.createElement('div');
-      p.id = 'bzUpd';
-      p.textContent = 'Updating…';
-      p.setAttribute('style', 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000;' +
-        'background:rgba(20,24,31,.92);color:#f2f4f8;font:600 12px/1 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;' +
-        'padding:8px 14px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.35);visibility:visible!important;' +
-        'pointer-events:none;letter-spacing:.2px');
-      document.body.appendChild(p);
-    } catch (e) {}
-  }
-  function cachePillOff() { try { var p = document.getElementById('bzUpd'); if (p) p.remove(); } catch (e) {} }
   function cacheIdentityWipe() {
     try {
       ['femo-handle-v1', 'femo-handle-st-v1', 'femo-profile-v1', 'femo-bossfig', 'femo-uid-v1', 'femo-state-uid', 'femo-entered']
@@ -681,7 +663,6 @@
       note('cache paint uid=' + uid + ' handle=' + h);
       try { if (window.bzLog) window.bzLog('boot', 'cache paint uid=' + uid + ' handle=' + h); } catch (e) {}
       stampLocal(h, prof.name || '', fig);
-      cachePillOn();
       enterOffice();
       return true;
     } catch (e) { note('cache paint error ' + (e && e.message)); return false; }
