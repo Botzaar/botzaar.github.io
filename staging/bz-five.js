@@ -1034,12 +1034,12 @@
             plate.style.setProperty('display', 'flex', 'important');
             plate.style.setProperty('align-items', 'center', 'important');
             plate.style.setProperty('justify-content', 'center', 'important');
-            plate.style.setProperty('background', '#f2f5fb', 'important');
-            plate.style.setProperty('border-radius', '9px', 'important');
+            plate.style.setProperty('background', 'transparent', 'important');
+            plate.style.setProperty('border-radius', '0', 'important');
             plate.style.setProperty('box-sizing', 'border-box', 'important');
           }
           if (ic) {
-            var G = 21;
+            var G = 34;
             ic.style.setProperty('width', G + 'px', 'important');
             ic.style.setProperty('height', G + 'px', 'important');
             ic.style.setProperty('max-width', G + 'px', 'important');
@@ -1219,8 +1219,8 @@
          content, and the rows sit 13 apart. */
       try {
         Array.prototype.forEach.call(document.querySelectorAll('#xAs .xbox'), function (bx) {
-          if (bx.style.getPropertyValue('padding-top') !== '13px' || bx.style.getPropertyValue('padding-bottom') !== '13px') {
-            bx.style.setProperty('padding', '13px', 'important');
+          if (bx.style.getPropertyValue('padding-top') !== '21px' || bx.style.getPropertyValue('padding-bottom') !== '13px') {
+            bx.style.setProperty('padding', '21px 13px 13px', 'important');
             bx.style.setProperty('height', 'auto', 'important');
             bx.style.setProperty('min-height', '0', 'important');
             bx.style.setProperty('max-height', 'none', 'important');
@@ -1233,6 +1233,16 @@
           g0.style.setProperty('column-gap', '21px', 'important');
           g0.style.setProperty('grid-auto-rows', '66px', 'important');
         });
+      } catch (e) {}
+      /* v1056 STAGING: a build stamp on the page in small type, so a cached copy is obvious at a glance. */
+      try {
+        if (!document.getElementById('bzStamp')) {
+          var st0 = document.createElement('div');
+          st0.id = 'bzStamp';
+          st0.textContent = 'build 1056';
+          st0.style.cssText = 'position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:8px;letter-spacing:.08em;color:#4a5570;z-index:9;pointer-events:none';
+          document.body.appendChild(st0);
+        }
       } catch (e) {}
       /* v1055 STAGING: step 5 - the Enter office label carried a glyph the font does not have (it rendered as an
          empty box), the hint was orange where the rest of the page is teal, and the sheet had no wordmark. */
