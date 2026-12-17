@@ -43,7 +43,9 @@ html.bzBoot #bzBootScr{display:block}
   function stage(){
     if(failText)return failText;
     try{if(navigator.onLine===false)return L.off;}catch(e){}
-    if((tap||inflight())&&!signedIn())return L.tap;
+    /* v217: only a tap in THIS document is a sign-in. A marker left in the tab by an earlier sign-in is not,
+       and the line used to say "Signing you in…" on a plain reload because of it. */
+    if(tap&&!signedIn())return L.tap;
     if(!sdkReady())return L.start;
     if(!authAnswered())return L.check;
     if(wasIn&&!signedIn())return L.out;
