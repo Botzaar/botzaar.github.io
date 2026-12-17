@@ -231,6 +231,12 @@
       '#bzPickHint{margin:13px 0 0!important}',
       '#bzSkip{margin:8px 0 0!important}',
       '#gS2 #xAs .xbt{margin:0 0 13px 2px!important;font-size:8px!important;letter-spacing:.14em!important}',
+      /* v1071 STAGING: the sign-in page matches his reference: the Sign in button is full width, green, with a
+         dark word, sitting on the same grid as the two fields. */
+      '#bzS2go{display:block!important;width:100%!important;max-width:100%!important;height:44px!important;margin:21px 0 0!important;padding:0!important;border:0!important;border-radius:12px!important;background:#2ee6c8!important;color:#06211d!important;-webkit-text-fill-color:#06211d!important;font-size:15px!important;font-weight:700!important;text-align:center!important}',
+      /* v1072 STAGING: the MCP tools sit up off the bottom of their card: 21 under the last row, 13 above. */
+      '#xAsM{ }',
+      '#gS2 #xAsM{ padding-bottom:8px!important }',
       /* v1050 STAGING: Back leaves the bottom row and becomes a plain arrow at the very top of the page, in the
          same place on every step. 34 box, 21 glyph, 13 from the edge and 8 from the top, all scale numbers. */
       '#gate #xBk{position:fixed!important;top:8px!important;left:13px!important;right:auto!important;bottom:auto!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;line-height:34px!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;font-size:0!important;color:#cfd8ea!important;z-index:9!important}',
