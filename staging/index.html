@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="268">
+<html lang="en" dir="ltr" data-build="269">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -3391,7 +3391,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v138"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v139"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3797,8 +3797,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v138"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v138"></script>
+<script src="bz-signup.js?v=v139"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v139"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3980,17 +3980,18 @@ m.appendChild(b);document.body.appendChild(m);
 },1000);})();</script>
 <script>/* staging: the Sign in button matches his reference - full width, green, dark word */
 </script>
-<script>/* v1202 STAGING: the version is on the page itself. It reads the build stamp the build script
-writes into this document, so it costs no request and can never disagree with the file being served.
-Fixed to the corner with pointer-events off, so it cannot move or reflow anything. */
+<script>/* v1203 STAGING: the version is on the page itself. It cannot read data-build: that attribute
+carries the ext.js hash at runtime, so it would print a hash. The number lives in build.json beside
+this page, written by the same build-stamp script, so the label asks for that and shows vNNN.
+Fixed to the corner with pointer-events off: it cannot move or reflow anything. */
 (function(){try{
-var n=document.documentElement.getAttribute('data-build')||'';
-if(!n)return;
-function put(){try{if(document.getElementById('bzVer'))return;
+function num(v){v=String(v==null?'':v);return /^\d+$/.test(v)?v:'';}
+function put(n){try{n=num(n);if(!n||document.getElementById('bzVer'))return;
 var d=document.createElement('div');d.id='bzVer';d.textContent='v'+n;
 d.style.cssText='position:fixed;right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483020;font:600 10px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.06em;color:rgba(143,160,200,.55);pointer-events:none;-webkit-user-select:none;user-select:none;margin:0;padding:0;background:none;border:0';
 document.body.appendChild(d);}catch(e){}}
-if(document.body)put();else document.addEventListener('DOMContentLoaded',put);
+function go(){try{fetch('build.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){put(j&&j.build);}).catch(function(){});}catch(e){}}
+if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
 }catch(e){}})();</script>
 </body>
 </html>
