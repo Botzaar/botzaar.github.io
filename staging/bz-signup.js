@@ -728,6 +728,17 @@
         throw e;
       });
     }).then(function (cred) {
+      /* v1002 STAGING: a brand-new account could end up with the SDK holding no current user, and then
+         nothing that needs the session works: the key mint refuses at its first check, the account read
+         fails, and the member sits on the key step with no key. The credentials are in hand right here,
+         so when the session is missing, sign in once with them before the flow advances. On a normal
+         sign-in this changes nothing. */
+      return fb().then(function (X) {
+        try { if (X.auth && X.auth.currentUser) return cred; } catch (e) {}
+        note('session missing after signup, signing in again');
+        return X.A.signInWithEmailAndPassword(X.auth, email, pass).then(function (c2) { return c2 || cred; }, function () { return cred; });
+      });
+    }).then(function (cred) {
       busy = false;
       freshSignIn();
       decided = false;
