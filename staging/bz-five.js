@@ -225,7 +225,7 @@
          sections inside a card sit 13 apart, the primary is 34 high and 210 wide with a 13 radius, tiles are
          55 high, labels are 8px and body text 13px. Every number below comes from that scale. */
       '#gS2 #xAs .xbox{padding:13px!important;border-radius:21px!important}',
-      '#gS2 #xAs{gap:21px!important}',
+      '#gS2 #xAs{gap:13px!important}',
       'html.bzP2 #gate #xAs .row > button,#gate #xAs .row > button{height:55px!important;min-height:55px!important;padding:5px 3px 6px!important;border-radius:13px!important}',
       '#gate #xAx,#gate #xBk,#gate #bz5next,#gate #bz5knext,#gate #xGb{height:34px!important;min-height:34px!important;line-height:32px!important;border-radius:13px!important}',
       '#bzPickHint{margin:13px 0 0!important}',
@@ -1194,6 +1194,34 @@
             b.style.removeProperty('background-image');
             b.style.removeProperty('filter');
             b.style.removeProperty('box-shadow');
+          }
+        });
+      } catch (e) {}
+      /* v1049 STAGING: the tile and its label carry the app's own inline !important, so CSS cannot place them.
+         Write the placement inline too, once per element, and only when it has drifted: column flex, 52 high,
+         the label static under the icon on one line. */
+      try {
+        Array.prototype.forEach.call(document.querySelectorAll('#xAs button'), function (b) {
+          if (b.style.getPropertyValue('height') !== '52px') {
+            b.style.setProperty('height', '52px', 'important');
+            b.style.setProperty('flex-direction', 'column', 'important');
+            b.style.setProperty('justify-content', 'flex-start', 'important');
+            b.style.setProperty('padding', '5px 2px 4px', 'important');
+            var ic = b.querySelector('span:first-child');
+            if (ic) { ic.style.setProperty('width', '22px', 'important'); ic.style.setProperty('height', '22px', 'important'); }
+            var lb = b.querySelector('span:not(:first-child)');
+            if (lb) {
+              lb.style.setProperty('position', 'static', 'important');
+              lb.style.setProperty('transform', 'none', 'important');
+              lb.style.setProperty('left', 'auto', 'important');
+              lb.style.setProperty('bottom', 'auto', 'important');
+              lb.style.setProperty('width', '100%', 'important');
+              lb.style.setProperty('white-space', 'nowrap', 'important');
+              lb.style.setProperty('font-size', '7px', 'important');
+              lb.style.setProperty('line-height', '1.1', 'important');
+              lb.style.setProperty('text-align', 'center', 'important');
+              lb.style.setProperty('margin', '2px 0 0', 'important');
+            }
           }
         });
       } catch (e) {}
