@@ -840,7 +840,7 @@
           /* the BETA/SOON badges are <i> elements the app parks at the tile's top edge, where they land on the row above; move them into the corner */
           Array.prototype.forEach.call(b.querySelectorAll('i'), function (bd) {
             bd.style.setProperty('position', 'absolute', 'important');
-            bd.style.setProperty('top', '-6px', 'important');
+            bd.style.setProperty('top', '2px', 'important');
             bd.style.setProperty('right', '-7px', 'important');
             bd.style.setProperty('left', 'auto', 'important');
             bd.style.setProperty('bottom', 'auto', 'important');
