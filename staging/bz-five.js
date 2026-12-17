@@ -192,7 +192,9 @@
       '#xGate #xGa.need{outline:0!important}',
       '#xGate .xfg.xneed{border-style:solid!important;border-color:rgba(255,255,255,0.14)!important}',
       /* the sheet's content sits in the middle of the screen, not hanging at the top */
-      '#xGate{display:flex!important;flex-direction:column!important;justify-content:center!important;min-height:100vh!important;box-sizing:border-box!important}',
+      'body.bzStep5 #xGate{display:flex!important;flex-direction:column!important;justify-content:center!important;min-height:100vh!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;padding:16px 20px!important}',
+      /* the primary stays dim until a username and an avatar are both given */
+      'body.bzStep5 #xGate #xGb.bz5off{background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important;color:#9aa4bd!important}',
       '#xGate #bz5logo svg,#xGate #bz5logo svg use{fill:#e8ecf4!important}',
       '#bz5 #bz5gen{display:block!important;width:300px!important;max-width:300px!important;margin:10px auto 0!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
       '#bz5 #bz5gen[disabled]{background:rgba(255,255,255,0.05)!important;border-color:rgba(255,255,255,0.14)!important;color:#9aa4bd!important}',
@@ -1093,7 +1095,7 @@
   function gateTidy() {
     try {
       var g = document.getElementById('xGate');
-      if (!g || getComputedStyle(g).display === 'none') return;
+      if (!g) return;
       if (!document.getElementById('bz5logo')) {
         var d = document.createElement('div');
         d.id = 'bz5logo';
@@ -1107,6 +1109,13 @@
         if (t1 !== t0) gb.textContent = t1;
       }
       var ga = document.getElementById('xGa'); if (ga) ga.classList.remove('need');
+      /* the step's own rule: the primary is off until a username and an avatar are both there */
+      var gi2 = document.getElementById('xGi');
+      var av = document.querySelector('#xGate #xFb.on, #xGate #xFg.on');
+      var nm = gi2 ? String(gi2.value || '').trim() : '';
+      var ready = !!(nm.length >= 3 && (av || window.__bzAv));
+      var gb2 = document.getElementById('xGb');
+      if (gb2) gb2.classList.toggle('bz5off', !ready);
       var xs = g.querySelectorAll('.xneed');
       for (var i = 0; i < xs.length; i++) xs[i].classList.remove('xneed');
     } catch (e) {}
