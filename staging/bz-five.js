@@ -1021,7 +1021,7 @@
            the badge sits in the box's own 11px of padding instead */
         g.style.setProperty('padding-top', '0', 'important');
         g.style.setProperty('margin-top', '0', 'important');
-        g.style.setProperty('grid-auto-rows', '66px', 'important');
+        g.style.setProperty('grid-auto-rows', '55px', 'important');
         g.style.setProperty('width', '100%', 'important');
         Array.prototype.forEach.call(g.querySelectorAll('button'), function (b, bi) {
           if (b.id === 'xAx' || b.id === 'xBk') return;
@@ -1061,7 +1061,7 @@
             plate.style.setProperty('box-sizing', 'border-box', 'important');
           }
           if (ic) {
-            var G = 34;
+            var G = 21;
             ic.style.setProperty('width', G + 'px', 'important');
             ic.style.setProperty('height', G + 'px', 'important');
             ic.style.setProperty('max-width', G + 'px', 'important');
@@ -1253,7 +1253,7 @@
           if (!g0) return;
           g0.style.setProperty('row-gap', '13px', 'important');
           g0.style.setProperty('column-gap', '21px', 'important');
-          g0.style.setProperty('grid-auto-rows', '66px', 'important');
+          g0.style.setProperty('grid-auto-rows', '55px', 'important');
         });
       } catch (e) {}
       /* v1056 STAGING: a build stamp on the page in small type, so a cached copy is obvious at a glance. */
@@ -1304,7 +1304,7 @@
          and the sheet carried 24px of top padding. All three written where they cannot be outranked. */
       try {
         var r1 = document.getElementById('xAsI');
-        if (r1) { r1.style.setProperty('grid-template-rows', '66px', 'important'); r1.style.setProperty('height', '66px', 'important'); }
+        if (r1) { r1.style.setProperty('grid-template-rows', '55px', 'important'); r1.style.setProperty('height', '55px', 'important'); }
         var nx0 = document.getElementById('xAx');
         if (nx0 && nx0.style.getPropertyValue('width') !== '100%') {
           nx0.style.setProperty('width', '100%', 'important');
@@ -1323,6 +1323,8 @@
         if (hp && hp.style.getPropertyValue('margin-top') !== '21px') hp.style.setProperty('margin-top', '21px', 'important');
         var sk = document.getElementById('bzSkip');
         if (sk && sk.style.getPropertyValue('margin-top') !== '21px') sk.style.setProperty('margin-top', '21px', 'important');
+        var nx1 = document.getElementById('xAx');
+        if (nx1 && nx1.style.getPropertyValue('margin-bottom') !== '21px') nx1.style.setProperty('margin-bottom', '21px', 'important');
         var sm = document.querySelector('#xAs>small');
         if (sm && sm.style.getPropertyValue('margin-top') !== '13px') sm.style.setProperty('margin-top', '13px', 'important');
       } catch (e) {}
@@ -1332,9 +1334,9 @@
       try {
         Array.prototype.forEach.call(document.querySelectorAll('#xAsI button, #xAsM button'), function (b) {
           var lbb = b.querySelector('span:not(:first-child)');
-          var need = b.style.getPropertyValue('height') !== '66px' || (lbb && lbb.style.getPropertyValue('position') !== 'static');
+          var need = b.style.getPropertyValue('height') !== '55px' || (lbb && lbb.style.getPropertyValue('position') !== 'static');
           if (need) {
-            b.style.setProperty('height', '66px', 'important');
+            b.style.setProperty('height', '55px', 'important');
             b.style.setProperty('width', '55px', 'important');
             b.style.setProperty('min-width', '55px', 'important');
             b.style.setProperty('max-width', '55px', 'important');
