@@ -437,6 +437,34 @@
         }, true);
       }
     } catch (e) {}
+    /* v1004 STAGING: the first press of Enter office sometimes ends with the sheet collapsed and nothing
+       saved - the member sees a blank page with a Back button. The press itself is not lost: pressing it
+       again completes. So when a press has not produced a username after a moment, press it once more
+       instead of leaving the member on a blank sheet. */
+    try {
+      var gb7 = document.getElementById('xGb');
+      if (gb7 && !gb7.__bzGoRetry) {
+        gb7.__bzGoRetry = 1;
+        gb7.addEventListener('click', function () {
+          if (gb7.classList.contains('bzOff')) return;
+          if (gb7.__bzRetried) { gb7.__bzRetried = 0; return; }
+          setTimeout(function () {
+            try {
+              var h = '';
+              try { h = localStorage.getItem('femo-handle-v1') || ''; } catch (e) {}
+              if (h) return;
+              if (PAGE !== 5) return;
+              var g = document.getElementById('gate');
+              if (!g || getComputedStyle(g).display === 'none') return;
+              var b = document.getElementById('xGb');
+              if (!b || b.classList.contains('bzOff')) return;
+              b.__bzRetried = 1;
+              b.click();
+            } catch (e) {}
+          }, 2500);
+        }, true);
+      }
+    } catch (e) {}
     try { if (window.__bzOnbMove) window.__bzOnbMove(5); } catch (e) {}
     try { if (window.__bzOnbHold) window.__bzOnbHold(); } catch (e) {}
     try { if (window.__bzGateRender) window.__bzGateRender(); } catch (e) {}
