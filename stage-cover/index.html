@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-staging-open="1" class="bzBoot">
+<html lang="en" dir="ltr" data-staging-open="1" class="bzBoot" data-build="231">
 <head><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -2792,7 +2792,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=210')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=231')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
@@ -3557,7 +3557,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=210"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=231"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3960,8 +3960,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=210"></script>
-<script src="bz-gsi.js?v=210"></script><script src="bz-five.js?v=210"></script>
+<script src="bz-signup.js?v=231"></script>
+<script src="bz-gsi.js?v=231"></script><script src="bz-five.js?v=231"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -5164,6 +5164,45 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
       try{if(window.acPaint)acPaint();}catch(e){}
     }
   }catch(e){}
+})();
+</script>
+<script id="bzStamp">/* v231: a tab can keep serving an old copy of this page from its cache, and then every test is a test
+   of the old build - which is exactly what happened tonight. This compares the stamp this document was served
+   with against the one on the server and reloads itself once when they differ. It never loops: one reload per
+   detected change, remembered for the tab. It never reloads while a sign-in or a write is in flight. */
+(function(){
+  var STAMP='';try{STAMP=document.documentElement.getAttribute('data-build')||'';}catch(e){}
+  if(!STAMP)return;
+  /* writes in flight: count every non-GET fetch, so a reload cannot cut one off */
+  try{var _f=window.fetch;if(_f&&!_f.__bzWrapped){var w=function(a,b){var m='GET';
+      try{m=String((b&&b.method)||(a&&a.method)||'GET').toUpperCase();}catch(e){}
+      if(m==='GET'||m==='HEAD')return _f.apply(this,arguments);
+      window.__bzWriting=(window.__bzWriting||0)+1;
+      return _f.apply(this,arguments).then(function(r){window.__bzWriting=Math.max(0,(window.__bzWriting||1)-1);return r;},
+        function(e){window.__bzWriting=Math.max(0,(window.__bzWriting||1)-1);throw e;});};
+    w.__bzWrapped=1;window.fetch=w;}
+  }catch(e){}
+  function busy(){
+    try{if((window.__bzWriting||0)>0)return true;}catch(e){}
+    try{if(window.__bzSigning&&Date.now()-window.__bzSigning<120000)return true;}catch(e){}
+    try{var t=parseInt(sessionStorage.getItem('bzBootSignIn')||'0',10)||0;if(t&&Date.now()-t<90000)return true;}catch(e){}
+    try{if(document.documentElement.classList.contains('bzBoot'))return true;}catch(e){}
+    return false;
+  }
+  function check(){
+    try{
+      fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+        if(!j||!j.build||j.build===STAMP)return;
+        if(busy())return;
+        var k='bzStampReloaded';
+        try{if(sessionStorage.getItem(k)===j.build)return;sessionStorage.setItem(k,j.build);}catch(e){}
+        try{window.bzLog&&window.bzLog('stamp','reload '+STAMP+' -> '+j.build);}catch(e){}
+        location.replace(location.pathname+'?v='+encodeURIComponent(j.build));
+      }).catch(function(){});
+    }catch(e){}
+  }
+  setTimeout(check,8000);
+  setInterval(check,30000);
 })();
 </script>
 </body>
