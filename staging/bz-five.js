@@ -1044,17 +1044,10 @@
           c.style.setProperty('margin', '0 0 6px', 'important');
         });
       }
-      var cons = document.getElementById('gCons');
-      if (cons) {
-        cons.style.setProperty('padding', '5px 8px', 'important');
-        cons.style.setProperty('font-size', '9.5px', 'important');
-        cons.style.setProperty('line-height', '1.18', 'important');
-        cons.style.setProperty('margin', '2px 0 2px', 'important');
-        Array.prototype.forEach.call(cons.querySelectorAll('*'), function (e) {
-          e.style.setProperty('font-size', '9.5px', 'important');
-          e.style.setProperty('line-height', '1.18', 'important');
-        });
-      }
+      /* v1033 STAGING: the consent card was moving because two writers with !important fought over it - the app
+         writes its own inline size on the card and on every child, and this pass wrote a smaller one back a
+         moment later, so the text re-wrapped and the card grew and shrank about twice a second. This pass no
+         longer touches the card at all: the app's own inline values stand, and the card is still. */
       var nx = document.getElementById('xAx');
       if (nx) {
         /* v1016 STAGING: his word is that this step's button says "Next" like every other step, in both
