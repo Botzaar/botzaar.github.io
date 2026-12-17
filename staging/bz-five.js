@@ -2058,6 +2058,18 @@
       if (document.getElementById('bzInstinctMark')) return;
       var b = document.getElementById('xAs_instinct');
       if (!b) return;
+      if (!b.querySelector('.bzBeta')) {
+        b.style.setProperty('overflow', 'visible', 'important');
+        var lb = document.createElement('span');
+        lb.className = 'bzBeta';
+        lb.textContent = 'beta';
+        var L = ['position:absolute', 'top:-11px', 'left:0', 'right:0', 'text-align:center',
+                 'font-size:9px', 'line-height:9px', 'letter-spacing:.10em', 'color:#8fa0c8',
+                 'opacity:.75', 'font-weight:600', 'text-transform:lowercase',
+                 'pointer-events:none', 'z-index:3', 'font-family:inherit'];
+        lb.setAttribute('style', L.join(' !important;') + ' !important');
+        b.appendChild(lb);
+      }
       var im = b.querySelector('img');
       if (!im || !im.complete || !im.naturalWidth) return;
       var c = document.createElement('canvas');
