@@ -197,6 +197,7 @@
       /* v1031 STAGING: he changed his own narrow-button rule for this one button: wider and taller, still centred,
          still glass. The other steps' primaries are untouched. */
       'body.bzStep5 #xGate #xGb{display:block!important;width:264px!important;max-width:264px!important;height:46px!important;padding:0!important;line-height:44px!important;font-size:15px!important;margin:16px auto 0!important;text-align:center!important;border-radius:13px!important}',
+      '#bzS2e-bz5lbl,.bz5lbl{display:block!important;font-size:10px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#8fa0c8!important;text-align:left!important;margin:10px 0 4px!important;font-weight:700!important}',
       'body.bzStep5 #xGate .bz5lbl{display:block!important;font-size:10px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#8fa0c8!important;text-align:left!important;margin:10px 0 4px!important;font-weight:700!important}',
       'body.bzStep5 #xGate #xGb.bz5off{background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important;color:#9aa4bd!important}',
       '#xGate #bz5logo svg,#xGate #bz5logo svg use{fill:#e8ecf4!important}',
@@ -1117,6 +1118,22 @@
       /* v1030 STAGING: every field carries a visible label above it, not only a placeholder. */
       try {
         [['xGi', 'Botzaar name'], ['xGnm', 'Your name in the office']].forEach(function (pair) {
+          var f = document.getElementById(pair[0]);
+          if (!f) return;
+          var id = 'bz5lbl_' + pair[0];
+          var lab = document.getElementById(id);
+          if (!lab) {
+            lab = document.createElement('div');
+            lab.id = id;
+            lab.className = 'bz5lbl';
+            f.parentNode.insertBefore(lab, f.parentNode.firstChild);
+          }
+          if (lab.textContent !== pair[1]) lab.textContent = pair[1];
+        });
+      } catch (e) {}
+      /* v1032 STAGING: the same visible label above each field on the first page too (email, password). */
+      try {
+        [['bzS2e', 'Email'], ['bzS2p', 'Password']].forEach(function (pair) {
           var f = document.getElementById(pair[0]);
           if (!f) return;
           var id = 'bz5lbl_' + pair[0];
