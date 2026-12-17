@@ -1248,8 +1248,8 @@
          content, and the rows sit 13 apart. */
       try {
         Array.prototype.forEach.call(document.querySelectorAll('#xAs .xbox'), function (bx) {
-          if (bx.style.getPropertyValue('padding-top') !== '13px' || bx.style.getPropertyValue('padding-bottom') !== '13px') {
-            bx.style.setProperty('padding', '13px', 'important');
+          if (bx.style.getPropertyValue('padding-top') !== '8px' || bx.style.getPropertyValue('padding-bottom') !== '13px') {
+            bx.style.setProperty('padding', '8px 13px 13px', 'important');
             bx.style.setProperty('height', 'auto', 'important');
             bx.style.setProperty('min-height', '0', 'important');
             bx.style.setProperty('max-height', 'none', 'important');
@@ -1269,8 +1269,9 @@
           var st0 = document.createElement('div');
           st0.id = 'bzStamp';
           st0.textContent = 'build 1056';
-          st0.style.cssText = 'position:fixed;left:0;right:0;bottom:0;text-align:center;font-size:13px;line-height:21px;letter-spacing:.08em;color:#9aa4bd;background:#0b1220;z-index:9;pointer-events:none';
-          document.body.appendChild(st0);
+          st0.style.cssText = 'display:block;text-align:center;font-size:13px;line-height:21px;letter-spacing:.08em;color:#9aa4bd;margin:8px 0 0';
+          var host0 = document.getElementById('xAs');
+          (host0 || document.body).appendChild(st0);
         }
       } catch (e) {}
       /* v1055 STAGING: step 5 - the Enter office label carried a glyph the font does not have (it rendered as an
