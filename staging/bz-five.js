@@ -1912,6 +1912,9 @@
         ax.style.setProperty('-webkit-text-fill-color', lit ? '#ffffff' : '#9aa4bd', 'important');
         ax.style.setProperty('border', '1px solid rgba(255,255,255,' + (lit ? '0.22' : '0.12') + ')', 'important');
         ax.style.setProperty('box-shadow', 'inset 0 1px 0 rgba(255,255,255,0.08)', 'important');
+        /* his words: the tool button is replaced by a Next button */
+        if ((ax.textContent || '').trim() !== 'Next') ax.textContent = 'Next';
+        ax.style.setProperty('margin-bottom', '21px', 'important');
       }
       /* both cards hug their own content and match as a pair */
       ['xAsI', 'xAsM'].forEach(function (id) {
