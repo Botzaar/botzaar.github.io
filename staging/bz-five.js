@@ -1202,14 +1202,16 @@
          the label static under the icon on one line. */
       try {
         Array.prototype.forEach.call(document.querySelectorAll('#xAs button'), function (b) {
-          if (b.style.getPropertyValue('height') !== '52px') {
-            b.style.setProperty('height', '52px', 'important');
+          var lbb = b.querySelector('span:not(:first-child)');
+          var need = b.style.getPropertyValue('height') !== '58px' || (lbb && lbb.style.getPropertyValue('position') !== 'static');
+          if (need) {
+            b.style.setProperty('height', '58px', 'important');
             b.style.setProperty('flex-direction', 'column', 'important');
             b.style.setProperty('justify-content', 'flex-start', 'important');
             b.style.setProperty('padding', '5px 2px 4px', 'important');
             var ic = b.querySelector('span:first-child');
             if (ic) { ic.style.setProperty('width', '22px', 'important'); ic.style.setProperty('height', '22px', 'important'); }
-            var lb = b.querySelector('span:not(:first-child)');
+            var lb = lbb;
             if (lb) {
               lb.style.setProperty('position', 'static', 'important');
               lb.style.setProperty('transform', 'none', 'important');
