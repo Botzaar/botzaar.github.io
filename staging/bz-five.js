@@ -1862,16 +1862,8 @@
         if (cc) { cc.style.setProperty('margin-top', '21px', 'important'); cc.style.setProperty('margin-bottom', '21px', 'important'); }
       }
     } catch (e) {}
-    var g = document.getElementById('xAsI');
-    if (g) {
-      var c = g.parentElement, n = 0;
-      while (c && n < 4 && parseFloat(getComputedStyle(c).borderTopWidth || '0') === 0) { c = c.parentElement; n++; }
-      if (c) {
-        c.style.setProperty('height', 'auto', 'important');
-        c.style.setProperty('min-height', '0', 'important');
-        c.style.setProperty('justify-content', 'flex-start', 'important');
-      }
-    }
+    /* v1077 STAGING: this used to force height:auto on the API KEY card, which fought the shared height and
+       kept the two cards different. The height now comes from one static rule in the page's own stylesheet. */
     var k = document.querySelector('#gCons input[type=checkbox]') || document.getElementById('gChk');
     if (k && k.checked && !window.__bzUserTicked) {
       k.checked = false;
@@ -1896,6 +1888,19 @@
       gb.style.setProperty('width', '100%', 'important');
       gb.style.setProperty('height', '44px', 'important');
       if (/[^\x00-\x7F]/.test(gb.textContent || '')) gb.textContent = 'Enter office';
+      /* the app writes these two inline on its own tick as well, so they are held here, faster than it runs */
+      var ax = document.getElementById('xAx');
+      if (ax) {
+        var lit = !ax.disabled && ax.getAttribute('aria-disabled') !== 'true';
+        ax.style.setProperty('background', lit ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)', 'important');
+        ax.style.setProperty('background-color', lit ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)', 'important');
+        ax.style.setProperty('background-image', 'none', 'important');
+        ax.style.setProperty('color', lit ? '#ffffff' : '#9aa4bd', 'important');
+        ax.style.setProperty('-webkit-text-fill-color', lit ? '#ffffff' : '#9aa4bd', 'important');
+        ax.style.setProperty('border', '1px solid rgba(255,255,255,' + (lit ? '0.22' : '0.12') + ')', 'important');
+      }
+      var ck = document.querySelector('#gCons input[type=checkbox]');
+      if (ck && ck.checked && !window.__bzUserTicked) { ck.checked = false; try { ck.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
       if (!gb.querySelector('.bzRob') && window.__bzRobotImg) {
         var rw = document.createElement('span');
         rw.className = 'bzRob';
