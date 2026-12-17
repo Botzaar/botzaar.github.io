@@ -194,6 +194,7 @@
       /* the sheet's content sits in the middle of the screen, not hanging at the top */
       'body.bzStep5 #xGate{display:flex!important;flex-direction:column!important;justify-content:center!important;min-height:100vh!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;padding:16px 20px!important}',
       /* the primary stays dim until a username and an avatar are both given */
+      'body.bzStep5 #xGate .bz5lbl{display:block!important;font-size:10px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#8fa0c8!important;text-align:left!important;margin:10px 0 4px!important;font-weight:700!important}',
       'body.bzStep5 #xGate #xGb.bz5off{background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important;color:#9aa4bd!important}',
       '#xGate #bz5logo svg,#xGate #bz5logo svg use{fill:#e8ecf4!important}',
       '#bz5 #bz5gen{display:block!important;width:300px!important;max-width:300px!important;margin:10px auto 0!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
@@ -1110,6 +1111,22 @@
       }
       var ga = document.getElementById('xGa'); if (ga) ga.classList.remove('need');
       /* the step's own rule: the primary is off until a username and an avatar are both there */
+      /* v1030 STAGING: every field carries a visible label above it, not only a placeholder. */
+      try {
+        [['xGi', 'Botzaar name'], ['xGnm', 'Your name in the office']].forEach(function (pair) {
+          var f = document.getElementById(pair[0]);
+          if (!f) return;
+          var id = 'bz5lbl_' + pair[0];
+          var lab = document.getElementById(id);
+          if (!lab) {
+            lab = document.createElement('div');
+            lab.id = id;
+            lab.className = 'bz5lbl';
+            f.parentNode.insertBefore(lab, f.parentNode.firstChild);
+          }
+          if (lab.textContent !== pair[1]) lab.textContent = pair[1];
+        });
+      } catch (e) {}
       var gi2 = document.getElementById('xGi');
       var av = document.querySelector('#xGate #xFb.on, #xGate #xFg.on');
       var nm = gi2 ? String(gi2.value || '').trim() : '';
