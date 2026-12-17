@@ -5105,7 +5105,7 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
     if(WAIT)return;
     WAIT=setInterval(function(){
       if(ENDED){clearInterval(WAIT);WAIT=0;return;}
-      if(painted()){clearInterval(WAIT);WAIT=0;endNow(PENDING||'painted');}
+      if(painted()){clearInterval(WAIT);WAIT=0;window.bzCoverEnd(PENDING||'painted');}
     },80);
   }
   window.bzCoverEnd=function(reason){
@@ -5119,14 +5119,28 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
         _m.textContent=_ar?'بجهّز الشاشة…':'Getting your screen ready…';}}catch(e){}
       waitForPaint();return false;
     }
-    var ok=endNow(reason);startGuard();return ok;
+    /* v227: a screen that is painted for a moment is not a destination. The app paints the office and then
+       swaps it for the step sheet, and ending the cover on the first paint is what left the gap. The cover
+       only comes down once something has stayed painted for 400ms. */
+    if(SETTLE)return true;
+    SETTLE=1;
+    var target=reason;
+    setTimeout(function(){
+      SETTLE=0;
+      if(ENDED)return;
+      if(painted()){var ok=endNow(target);startGuard();return ok;}
+      PENDING=target;window.__bzCoverWaiting=1;
+      try{document.documentElement.classList.add('bzBoot');}catch(e){}
+      waitForPaint();
+    },400);
+    return true;
   };
   window.bzCoverEnded=function(){return !!ENDED;};
   /* v223: after the cover comes down, the app can still tear its own screen down - on a refresh the office
      is painted first and then replaced by the step sheet, and that swap left about six tenths of a second
      with nothing on screen. This watches the first few seconds and puts the cover back the moment the
      document goes empty, so there is never a frame without something to look at. */
-  var GUARD=0,GUARD_T0=Date.now(),HOLD=0,COVER_DOWN=0;
+  var GUARD=0,GUARD_T0=Date.now(),HOLD=0,COVER_DOWN=0,SETTLE=0;
   function raiseCover(){
     try{document.documentElement.classList.add('bzBoot');}catch(e){}
     try{var _m=document.querySelector('#bzBootScr .ms');if(_m&&!String(_m.textContent||'').trim()){
