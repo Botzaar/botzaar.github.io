@@ -225,7 +225,7 @@
          sections inside a card sit 13 apart, the primary is 34 high and 210 wide with a 13 radius, tiles are
          55 high, labels are 8px and body text 13px. Every number below comes from that scale. */
       '#gS2 #xAs .xbox{padding:13px!important;border-radius:21px!important}',
-      '#gS2 #xAs{gap:13px!important}',
+      '#gS2 #xAs{gap:8px!important}',
       'html.bzP2 #gate #xAs .row > button,#gate #xAs .row > button{height:55px!important;min-height:55px!important;padding:5px 3px 6px!important;border-radius:13px!important}',
       '#gate #xAx,#gate #xBk,#gate #bz5next,#gate #bz5knext,#gate #xGb{height:34px!important;min-height:34px!important;line-height:32px!important;border-radius:13px!important}',
       '#bzPickHint{margin:13px 0 0!important}',
@@ -1204,12 +1204,12 @@
       try {
         Array.prototype.forEach.call(document.querySelectorAll('#xAs button'), function (b) {
           var lbb = b.querySelector('span:not(:first-child)');
-          var need = b.style.getPropertyValue('height') !== '58px' || (lbb && lbb.style.getPropertyValue('position') !== 'static');
+          var need = b.style.getPropertyValue('height') !== '50px' || (lbb && lbb.style.getPropertyValue('position') !== 'static');
           if (need) {
-            b.style.setProperty('height', '58px', 'important');
+            b.style.setProperty('height', '50px', 'important');
             b.style.setProperty('flex-direction', 'column', 'important');
             b.style.setProperty('justify-content', 'flex-start', 'important');
-            b.style.setProperty('padding', '5px 2px 4px', 'important');
+            b.style.setProperty('padding', '4px 2px 3px', 'important');
             var ic = b.querySelector('span:first-child');
             if (ic) { ic.style.setProperty('width', '22px', 'important'); ic.style.setProperty('height', '22px', 'important'); }
             var lb = lbb;
