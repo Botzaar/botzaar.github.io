@@ -239,6 +239,9 @@
          carrying an empty top, and the rows sit 13 apart. */
       'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{padding:13px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:block!important}',
       '#gS2 #xAsI,#gS2 #xAsM{row-gap:13px!important;column-gap:21px!important;grid-auto-rows:55px!important;align-items:start!important}',
+      /* v1057 STAGING: with the plates gone, a black logo sat invisible on the dark card. A thin white halo on
+         every mark keeps each one readable on the card's own ground without bringing the boxes back. */
+      '#xAs button svg,#xAs button img{filter:drop-shadow(0 0 2px rgba(255,255,255,.55))!important}',
       /* v1054 STAGING: #xAs is a four-column grid, so the primary and the lines under it were each squeezed into
          one 55px column. They span the whole row now. */
       '#xAs>#xAx,#xAs>#bzSkip,#xAs>#bzPickHint,#xAs>small{grid-column:1/-1!important;width:100%!important;max-width:100%!important}',
