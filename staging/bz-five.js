@@ -1065,6 +1065,7 @@
           b.style.setProperty('padding', '0', 'important');
           b.style.setProperty('position', 'relative', 'important');
           b.style.setProperty('overflow', 'visible', 'important');
+        b.style.setProperty('position', 'relative', 'important');
           b.style.setProperty('border-radius', '12px', 'important');
           b.style.setProperty('display', 'flex', 'important');
           b.style.setProperty('align-items', 'center', 'important');
