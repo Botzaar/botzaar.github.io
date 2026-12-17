@@ -191,7 +191,7 @@
       '#gCons input[type=checkbox]{flex:0 0 auto!important;margin:2px 0 0!important}',
       '#gCons span{flex:1 1 auto!important;min-width:0!important;overflow-wrap:anywhere!important}',
       /* the primary sits fully below the card, never over it */
-      '#xAx{margin:20px auto 0!important;position:static!important}',
+      '#xAx{margin:20px auto 0!important;position:static!important;transition:none!important;animation:none!important}',
       /* v1029 STAGING: he asked for the idle motion, saw it, and does not want it. The avatars are still.
          A pick shows a ring and nothing moves. */
       '#xGate #xFb canvas,#xGate #xFg canvas{animation:none!important;transform:none!important}',
@@ -1089,7 +1089,8 @@
         nx.style.setProperty('width', '100%', 'important');
         /* v1017 STAGING: the button sat 2px under the consent card while every other block gets air;
            16px gives it the same breathing room and still leaves room under the fold. */
-        nx.style.setProperty('margin-top', '16px', 'important');
+        /* v1035 STAGING: the button's top margin is set once by CSS, not rewritten here every 700ms - two
+           writers on the same property was what made it jump by 4px. */
         nx.style.setProperty('margin-left', 'auto', 'important');
         nx.style.setProperty('margin-right', 'auto', 'important');
         nx.style.setProperty('display', 'block', 'important');
