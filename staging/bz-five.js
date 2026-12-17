@@ -837,6 +837,23 @@
           try { sel = b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true'; } catch (e) {}
           b.style.setProperty('opacity', sel ? '1' : '0.7', 'important');
           Array.prototype.forEach.call(b.querySelectorAll('*'), function (c) { c.style.setProperty('opacity', '1', 'important'); });
+          /* the BETA/SOON badges are <i> elements the app parks at the tile's top edge, where they land on the row above; move them into the corner */
+          Array.prototype.forEach.call(b.querySelectorAll('i'), function (bd) {
+            bd.style.setProperty('position', 'absolute', 'important');
+            bd.style.setProperty('top', '-6px', 'important');
+            bd.style.setProperty('right', '-7px', 'important');
+            bd.style.setProperty('left', 'auto', 'important');
+            bd.style.setProperty('bottom', 'auto', 'important');
+            bd.style.setProperty('font-size', '6.5px', 'important');
+            bd.style.setProperty('line-height', '1', 'important');
+            bd.style.setProperty('padding', '1px 3px', 'important');
+            bd.style.setProperty('border-radius', '4px', 'important');
+            bd.style.setProperty('background', '#1b2337', 'important');
+            bd.style.setProperty('color', '#8fa0c8', 'important');
+            bd.style.setProperty('z-index', '4', 'important');
+            bd.style.setProperty('margin', '0', 'important');
+            bd.style.setProperty('width', 'auto', 'important');
+          });
           var lbl = null;
           Array.prototype.forEach.call(b.querySelectorAll('span'), function (sp) {
             var t = (sp.textContent || '').trim();
