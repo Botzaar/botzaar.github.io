@@ -5117,7 +5117,7 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
       /* the cover is on screen, so the green line has to say something while it is up */
       try{var _m=document.querySelector('#bzBootScr .ms');if(_m&&!String(_m.textContent||'').trim()){
         var _ar=false;try{_ar=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
-        _m.textContent=_ar?'بجهّز الشاشة…':'Getting your screen ready…';}}catch(e){}
+        _m.textContent=_ar?'بحمّل المكتب…':'Building your office…';}}catch(e){}
       waitForPaint();return false;
     }
     /* v227: a screen that is painted for a moment is not a destination. The app paints the office and then
@@ -5150,7 +5150,7 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
     try{var _s=document.getElementById('bzBootScr');if(_s)_s.style.setProperty('display','block','important');}catch(e){}
     try{var _m=document.querySelector('#bzBootScr .ms');if(_m&&!String(_m.textContent||'').trim()){
       var _ar=false;try{_ar=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
-      _m.textContent=_ar?'بجهّز الشاشة…':'Getting your screen ready…';}}catch(e){}
+      _m.textContent=_ar?'بحمّل المكتب…':'Building your office…';}}catch(e){}
   }
   function guardTick(){
     if(Date.now()-GUARD_T0>5000){clearInterval(GUARD);GUARD=0;return;}
