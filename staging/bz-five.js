@@ -61,7 +61,7 @@
       '#gS2 #xAs::after{content:none!important;display:none!important}',
       '#gS2{padding-bottom:8px!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
-      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:8px!important;padding:6px 5px 17px!important}',
+      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:20px!important;padding:6px 5px 17px!important}',
       '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
       /* tile names: two clean lines, never clipped by the cell */
       '#gS2 #xAsI button span:not(.xl):not([style*="border-radius"]),#gS2 #xAsM button span:not(.xl):not([style*="border-radius"]){display:block!important;width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;font-size:9.5px!important}',
@@ -170,8 +170,13 @@
       '#bz5 .ghost{padding:calc(var(--u)*1.618)!important;border-radius:calc(var(--u)*1.618)!important;margin-top:var(--u)!important}',
       '#bz5 .backhdr{top:calc(var(--u)*1.618)!important;left:calc(var(--u)*1.618)!important;width:calc(var(--u)*4.2)!important;height:calc(var(--u)*4.2)!important}',
       /* build 266: the archive's glass button colours, asserted last in this sheet so no later rule can leave the label dark on dark. */
-      '#bz5 .primary,#bz5next,#bz5knext{background:linear-gradient(180deg,rgba(13,26,32,.88),rgba(9,17,22,.80))!important;color:#7ff0dc!important;border:1px solid rgba(95,208,196,.5)!important}',
-      '#bz5 .primary:disabled,#bz5next:disabled,#bz5knext:disabled{opacity:.45!important;color:#7ff0dc!important}'
+      /* one rule for every primary button in the five steps: glass, narrow and centred, dim until its own requirement is met */
+      '#bz5 .primary,#bz5next,#bz5knext,#gate #xAx{display:block!important;width:210px!important;max-width:210px!important;margin:0 auto!important;height:36px!important;padding:0!important;line-height:34px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important;color:#9aa4bd!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
+      /* lit: only the fill, the border and the words change, so the button never moves or resizes */
+      'body.bz3copied #bz5next,body.bz3copied #bz5knext,#gate #xAx.bzOn{background:rgba(255,255,255,0.10)!important;border-color:rgba(255,255,255,0.28)!important;color:#ffffff!important}',
+      /* on step 3 the copy action is the lit button and Next stays off until it is pressed */
+      '#bz5 #bz5copy{display:block!important;width:300px!important;max-width:300px!important;margin:0 auto!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
+      '#bz5 #bz5next{margin:8px auto 0!important}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -285,9 +290,11 @@
       '<button class="primary" id="bz5next" style="margin-top:12px">Next</button>'
     );
     fadeMsg();
+    try { document.body.classList.remove('bz3copied'); } catch (e) {}
     var cp = $('bz5copy');
     if (cp) cp.onclick = function () {
       copy(MSG || (($('bz5msg') || {}).innerText || ''));
+      try { document.body.classList.add('bz3copied'); } catch (e) {}
       cp.textContent = 'Copied';
       setTimeout(function () { cp.textContent = 'Copy message for my Instinct'; }, 2000);
     };
@@ -773,13 +780,15 @@
      tiles tighter. */
   function compact2() {
     try {
-      var P = 46;
+      var P = 46; /* variant C */
       ['xAsM', 'xAs'].forEach(function (id) {
         var g = document.getElementById(id);
         if (!g) return;
         g.style.setProperty('row-gap', '28px', 'important');
         g.style.setProperty('column-gap', '6px', 'important');
-        g.style.setProperty('grid-template-columns', 'repeat(4,' + P + 'px)', 'important');
+        g.style.setProperty('grid-template-columns', (id === 'xAs' ? 'repeat(2,minmax(0,1fr))' : 'repeat(4,minmax(0,1fr))'), 'important');
+        g.style.setProperty('justify-items', 'center', 'important');
+        g.style.setProperty('width', '100%', 'important');
         Array.prototype.forEach.call(g.querySelectorAll('button'), function (b) {
           b.style.setProperty('flex', '0 0 auto', 'important');
           b.style.setProperty('width', P + 'px', 'important');
@@ -789,23 +798,44 @@
           b.style.setProperty('position', 'relative', 'important');
           b.style.setProperty('overflow', 'visible', 'important');
           b.style.setProperty('border-radius', '12px', 'important');
+          b.style.setProperty('display', 'flex', 'important');
+          b.style.setProperty('align-items', 'center', 'important');
+          b.style.setProperty('justify-content', 'center', 'important');
           /* one icon size for every tool, drawn at the full tile size rather than a dot in the middle */
           var ic = b.querySelector('svg,img');
           var plate = ic ? ic.closest('span') : null;
+          var Q = Math.round(P * 0.74);
+          /* a square plate at its natural size, centred in both axes, so no logo is stretched and none is dark on dark */
           if (plate) {
-            plate.style.setProperty('width', (P - 6) + 'px', 'important');
-            plate.style.setProperty('height', (P - 6) + 'px', 'important');
-            plate.style.setProperty('min-width', (P - 6) + 'px', 'important');
-            plate.style.setProperty('margin', '0 auto', 'important');
+            plate.style.setProperty('width', Q + 'px', 'important');
+            plate.style.setProperty('height', Q + 'px', 'important');
+            plate.style.setProperty('min-width', Q + 'px', 'important');
+            plate.style.setProperty('min-height', Q + 'px', 'important');
+            plate.style.setProperty('max-width', Q + 'px', 'important');
+            plate.style.setProperty('max-height', Q + 'px', 'important');
+            plate.style.setProperty('flex', '0 0 auto', 'important');
+            plate.style.setProperty('margin', 'auto', 'important');
             plate.style.setProperty('display', 'flex', 'important');
             plate.style.setProperty('align-items', 'center', 'important');
             plate.style.setProperty('justify-content', 'center', 'important');
-            plate.style.setProperty('background', 'transparent', 'important');
+            plate.style.setProperty('background', '#f2f5fb', 'important');
+            plate.style.setProperty('border-radius', '9px', 'important');
+            plate.style.setProperty('box-sizing', 'border-box', 'important');
           }
           if (ic) {
-            ic.style.setProperty('width', (P - 10) + 'px', 'important');
-            ic.style.setProperty('height', (P - 10) + 'px', 'important');
+            var G = Math.round(Q * 0.68);
+            ic.style.setProperty('width', G + 'px', 'important');
+            ic.style.setProperty('height', G + 'px', 'important');
+            ic.style.setProperty('max-width', G + 'px', 'important');
+            ic.style.setProperty('max-height', G + 'px', 'important');
+            ic.style.setProperty('object-fit', 'contain', 'important');
+            ic.style.setProperty('flex', '0 0 auto', 'important');
           }
+          /* a picked tile stays at full strength; the rest sit at 70% so every logo is still readable */
+          var sel = false;
+          try { sel = b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true'; } catch (e) {}
+          b.style.setProperty('opacity', sel ? '1' : '0.7', 'important');
+          Array.prototype.forEach.call(b.querySelectorAll('*'), function (c) { c.style.setProperty('opacity', '1', 'important'); });
           var lbl = null;
           Array.prototype.forEach.call(b.querySelectorAll('span'), function (sp) {
             var t = (sp.textContent || '').trim();
@@ -856,6 +886,8 @@
       }
       var nx = document.getElementById('xAx');
       if (nx) {
+        var rdy = !/pick a tool/i.test((nx.textContent || '').trim());
+        try { nx.classList.toggle('bzOn', rdy); document.body.classList.toggle('bz2ready', rdy); } catch (e) {}
         nx.style.setProperty('text-align', 'center', 'important');
         nx.style.setProperty('width', '100%', 'important');
         nx.style.setProperty('display', 'block', 'important');
