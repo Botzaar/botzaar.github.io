@@ -69,7 +69,7 @@
     var st = document.createElement('style');
     st.id = 'bzS2css';
     st.textContent = [
-      'html[data-bzs2="1"] #gate,html[data-bzs2="1"] #gLoad,html[data-bzs2="1"] #bzMaint{display:none!important}',
+      'html[data-bzs2="1"] #gate,html[data-bzs2="1"] #bzMaint{display:none!important}',
       /* the app prints its own boot counters here; a member must never see them */
       'html[data-bzs2="1"] .bzDiag{display:none!important}',
       'html[data-bzs2="1"] body{visibility:visible!important}',
@@ -153,7 +153,6 @@
     try { if (window.bzLog) window.bzLog('boot', 'persist=' + (window.__bzPersist || '?') + ' hash=' + (location.hash ? 'y' : 'n') + ' q=' + (location.search ? 'y' : 'n') + ' ua=' + (navigator.userAgent.indexOf('iPhone') >= 0 ? 'iphone' : 'other')); } catch (e) {}
     /* the gate's robot fill is fake progress and used to creep to 85% and sit there. This module
        owns the screen from here, so let the fill finish rather than stall under our loader. */
-    try { var _gl = document.getElementById('gLoad'); if (_gl) _gl.setAttribute('data-done', '1'); } catch (e) {}
     /* while the decision is in flight nothing may paint a signup step: close the gate until we
        know whether this account is complete. handoff() re-opens it for an incomplete account. */
     try { var _g0 = document.getElementById('gate'); if (_g0) _g0.style.setProperty('display', 'none', 'important'); } catch (e) {}
@@ -659,7 +658,6 @@
     screen = 'done';
     try { document.documentElement.removeAttribute('data-bzs2'); } catch (e) {}
     if (root) { try { root.remove(); } catch (e) { root = null; } }
-    try { var _gl2 = document.getElementById('gLoad'); if (_gl2) { _gl2.setAttribute('data-done', '1'); _gl2.style.display = 'none'; } } catch (e) {}
     var css = el('bzS2css'); if (css) { try { css.remove(); } catch (e) {} }
     /* the app's own auth listener repaints the signed-out look when it answers late, so the module
        keeps asserting the office it decided on for a few seconds after entry */
