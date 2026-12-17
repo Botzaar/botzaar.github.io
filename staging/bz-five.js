@@ -177,6 +177,10 @@
       /* on step 3 the copy action is the lit button and Next stays off until it is pressed */
       '#bz5 #bz5copy{display:block!important;width:300px!important;max-width:300px!important;margin:0 auto!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
       '#bz5 #bz5next{margin:8px auto 0!important}',
+      '#bz5 #bz5gen{display:block!important;width:300px!important;max-width:300px!important;margin:10px auto 0!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
+      '#bz5 #bz5gen[disabled]{background:rgba(255,255,255,0.05)!important;border-color:rgba(255,255,255,0.14)!important;color:#9aa4bd!important}',
+      '#bz5 #bz5copyk.dim{background:rgba(255,255,255,0.04)!important;border-color:rgba(255,255,255,0.12)!important;color:#9aa4bd!important}',
+      '#bz5 #bz5key.empty{color:#7f8db0!important;font-size:12px!important;letter-spacing:.02em!important}',
       /* v1018 STAGING: step 4's copy control was 312px while step 3's is 300px; one shape for both. */
       '#bz5 #bz5copyk{display:block!important;width:300px!important;max-width:300px!important;margin:0 auto!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
       /* v1019 STAGING: the first page's primary gets the same shape as every other step's: narrow, centred,
@@ -360,63 +364,73 @@
     return t;
   }
 
+  var GEN_FOR = '';
   function page4() {
     clearStep5();
     PAGE = 4;
-    /* b52: going Back to this page used to mint a second key, so a member could hand their assistant one
-       key and come back to a different one. Remember the key we showed for this account and show that
-       same one again; a different account starts clean. */
-    var _ck = '', _cu = '', _uid = '';
-    try { _ck = localStorage.getItem('bz5-key-shown') || ''; _cu = localStorage.getItem('bz5-key-uid') || ''; _uid = localStorage.getItem('bzu-uid') || ''; } catch (e) {}
-    if (_cu && _uid && _cu !== _uid) _ck = '';
-    KEY = _ck || readKey();
-    if (KEY) { try { localStorage.setItem('bz5-key-shown', KEY); localStorage.setItem('bz5-key-uid', _uid); } catch (e) {} }
+    /* v1020 STAGING: he asked for an explicit Generate API key button. The key used to appear by itself
+       (the page quietly pressed the app's generate control), which is not what he wants: nothing exists
+       until he presses the button, and that press is what opens Copy and Next. If a key already exists on
+       the account the press reveals it instead of minting a second one. */
+    var _uid = '';
+    try { _uid = localStorage.getItem('bzu-uid') || ''; } catch (e) {}
+    if (GEN_FOR !== _uid) { GEN_FOR = ''; KEY = ''; }
+    if (GEN_FOR === _uid && !KEY) { try { KEY = readKey(); } catch (e) {} }
+    var have = !!KEY;
     show(
       logo() +
       '<button class="backhdr" id="bz5kback" aria-label="Back">&#8249;</button>' +
       '<h1>Step 4 of 5. Your key.</h1>' +
-      '<p class="sub">Copy the key, put it in the secure link from your Instinct, then press Next.</p>' +
+      '<p class="sub">Generate your key, copy it into the secure link from your Instinct, then press Next.</p>' +
       '<div class="card">' +
-      '<div class="key" id="bz5key">' + (KEY ? esc(KEY) : 'Making your key…') + '</div>' +
-      '<button class="ghost" id="bz5copyk">Copy API key</button>' +
+      '<div class="key' + (have ? '' : ' empty') + '" id="bz5key">' + (have ? esc(KEY) : 'No key yet.') + '</div>' +
+      '<button class="ghost" id="bz5gen">' + (have ? 'Key generated' : 'Generate API key') + '</button>' +
+      '<button class="ghost dim" id="bz5copyk"' + (have ? '' : ' disabled') + '>Copy API key</button>' +
       '</div>' +
-      '<button class="primary" id="bz5knext" style="margin-top:12px"' + (KEY ? '' : ' disabled') + '>Next</button>' +
-      '<div class="hint" id="bz5khint">' + (KEY ? '' : 'This page fills in when the key is ready.') + '</div>'
+      '<button class="primary" id="bz5knext" style="margin-top:12px"' + (have ? '' : ' disabled') + '>Next</button>' +
+      '<div class="hint" id="bz5khint">' + (have ? '' : 'Press Generate API key to make one.') + '</div>'
     );
-    var cp = $('bz5copyk');
+    var gen = $('bz5gen'), cp = $('bz5copyk'), nx = $('bz5knext'), box = $('bz5key'), hint = $('bz5khint');
+    function openUp(k) {
+      KEY = k; GEN_FOR = _uid;
+      try { localStorage.setItem('bz5-key-shown', k); localStorage.setItem('bz5-key-uid', _uid); } catch (e) {}
+      if (box) { box.textContent = k; box.classList.remove('empty'); }
+      if (gen) { gen.textContent = 'Key generated'; gen.disabled = true; }
+      if (cp) { cp.disabled = false; cp.classList.remove('dim'); }
+      if (nx) { nx.disabled = false; nx.textContent = 'Next'; }
+      if (hint) hint.textContent = '';
+    }
+    if (gen) gen.onclick = function () {
+      if (gen.disabled) return;
+      gen.disabled = true; gen.textContent = 'Generating…';
+      if (hint) hint.textContent = '';
+      var existing = '';
+      try { existing = readKey(); } catch (e) {}
+      if (existing) { openUp(existing); return; }
+      /* nothing exists yet: ask the app to make one, once, then look for it */
+      try { var g = $('gGen'); if (g) g.click(); } catch (e) {}
+      var tries = 0;
+      var iv = setInterval(function () {
+        tries++;
+        var k = '';
+        try { k = readKey(); } catch (e) {}
+        if (k) { clearInterval(iv); openUp(k); return; }
+        if (tries > 40) {
+          clearInterval(iv);
+          if (gen) { gen.disabled = false; gen.textContent = 'Generate API key'; }
+          if (hint) hint.textContent = 'The key did not arrive. Press Generate API key again.';
+        }
+      }, 400);
+    };
     if (cp) cp.onclick = function () {
+      if (!KEY) return;
       copy(KEY);
       cp.textContent = 'Copied';
       setTimeout(function () { cp.textContent = 'Copy API key'; }, 2000);
     };
-    var nx = $('bz5knext');
-    if (nx) nx.onclick = function () { page5(); };
-    /* v978: the key arrives after the page paints on a cold load. Next waits for it, says it is waiting,
-       and enables itself the moment the key lands, so nobody presses a button that cannot work. */
-    try {
-      var _n = 0;
-      var _iv = setInterval(function () {
-        _n++;
-        var k2 = '';
-        try { k2 = readKey(); } catch (e) {}
-        var b2 = $('bz5knext');
-        /* v979: nobody had asked for the key, so nothing produced one. Ask once, on the second tick, and
-           never again for this page - one request, then check, then the poll just keeps looking. */
-        if (k2) {
-          try { window.__bzKeyAsked = 0; } catch (e) {}
-          KEY = k2;
-          if (b2) { b2.disabled = false; b2.textContent = 'Next'; }
-          clearInterval(_iv);
-        } else if (b2) {
-          b2.disabled = true;
-          b2.textContent = 'Waiting for your key…';
-        }
-        if (_n > 25) clearInterval(_iv);
-      }, 400);
-    } catch (e) {} /* v976: no guard - page 5 reads the key itself, so a key that arrives late cannot leave Next doing nothing */
+    if (nx) nx.onclick = function () { if (KEY) page5(); };
     var bk = $('bz5kback');
     if (bk) bk.onclick = function () { page3(); };
-    waitKey();
   }
 
   function waitKey() {
