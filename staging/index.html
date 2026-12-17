@@ -90,6 +90,8 @@ html.bzBoot #bzBootScr{display:block}
     if (P.ov === null && L) { P.ov = t; mark('#bzLd overlay up'); }
     if (P.ov !== null && !L && P.ovout === null) { P.ovout = t; mark('#bzLd overlay gone'); }
     if (P.b5 === null && /\bbz5on\b/.test(cls)) { P.b5 = t; mark('bz5on'); }
+    var dw = document.getElementById('dash'), bzW = !!(dw && dw.classList.contains('bzWait'));
+    if (bzW !== window.__bzW) { window.__bzW = bzW; mark('#dash bzWait ' + (bzW ? 'ON (office hidden)' : 'OFF')); }
     var scr = document.getElementById('bzBootScr'), m = scr && scr.querySelector('.ms');
     var lab = m ? (m.textContent || '').trim() : '';
     if (lab !== lastLab) { lastLab = lab; lastLabAt = t; if (lab) mark('LABEL: ' + lab); }
@@ -185,7 +187,9 @@ html.bzBoot #bzBootScr{display:block}
        that can fail independently and leave him with nothing. */
     return readyName();
   }catch(e){return false;}}
-  function readDone(){try{return window.__bzApiState==='ok'||window.__bzApiState==='err';}catch(e){return false;}}
+  /* STAGING v7: a member whose own name is already in the office has had their account read. The api key
+     state is a separate, slower read and must never hold this label. */
+  function readDone(){try{if(window.__bzApiState==='ok'||window.__bzApiState==='err')return true;return signedIn()&&readyName();}catch(e){return false;}}
   function onb(){try{var o=h.getAttribute('data-onb');return !!(o&&o!=='0')||vis('gS1')||vis('gS2');}catch(e){return false;}}
   function signupDecided(){try{var st=window.__bzSignup&&window.__bzSignup.state&&window.__bzSignup.state();if(!st||!st.decided)return false;var sc=String(st.screen||'');return sc!==''&&sc!=='signin';}catch(e){return false;}}
   /* the third destination: the app has decided this visitor is signed out and has painted its own
@@ -237,7 +241,7 @@ html.bzBoot #bzBootScr{display:block}
       if(signedIn()&&vis('dash')&&readyOffice()&&!document.body.classList.contains('bz5on')){
         if(iv){clearInterval(iv);iv=null;}
         mark('office');
-        setTimeout(function(){try{sessionStorage.removeItem('bzBootSignIn');}catch(e){}log(tmline());unlock('office ready');},450);
+        setTimeout(function(){try{sessionStorage.removeItem('bzBootSignIn');}catch(e){}log(tmline());unlock('office ready');},120);
       }
     },100);
   }
@@ -3188,7 +3192,9 @@ function obRestart(){
   try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}
  }catch(e){}
 }
-function gateState(){/* v1001: a finished member is finished. The done marker for the signed-in uid is the one
+function gateState(){
+/* STAGING v7: publish the account-read state before any early return. A finished member returns at the top of this function, so the line further down never ran and window.__bzApiState stayed undefined - the boot screen then waited on a state that was never coming. */
+ try{window.__bzApiState=apiErr?"err":(apiChecked?"ok":"pending");}catch(e){}/* v1001: a finished member is finished. The done marker for the signed-in uid is the one
  truth on this device, and this renderer used to paint step 5 over a member who had already finished - it
  re-added bzStep5 and put the gate back on screen after Enter office, which is why a second press was needed.
  Refuse to paint any onboarding step for a member whose done marker matches, and take the step-5 CSS out. */
