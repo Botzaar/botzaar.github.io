@@ -2034,6 +2034,15 @@
         xs.style.setProperty('padding-bottom', '5px', 'important');
         xs.style.setProperty('margin-bottom', '5px', 'important');
       }
+      /* the Instinct mark is a white square with a dark figure baked into the PNG: invert it and
+         screen it onto the dark card, so the square disappears and only the white mark is left */
+      var im = document.querySelector('#xAs_instinct img');
+      if (im) {
+        im.style.setProperty('mix-blend-mode', 'screen', 'important');
+        im.style.setProperty('filter', 'invert(1) brightness(1.25)', 'important');
+      }
+      var xl = document.querySelector('#xAs_instinct .xl');
+      if (xl) { xl.style.setProperty('filter', 'none', 'important'); }
     } catch (e) {}
   }
   fit(); setInterval(fit, 120);
