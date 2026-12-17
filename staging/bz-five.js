@@ -184,16 +184,6 @@
       /* v1021 STAGING: the app's own step-5 sheet gets the same treatment as the other four: logo at the top,
          centred text, the avatar choices inside a glass card, one narrow centred glass primary that stays dim
          until its requirement is met. */
-      '#bz5 .bz5wrap{display:flex!important;flex-direction:column!important;justify-content:center!important;min-height:calc(100vh - 90px)!important;text-align:center!important;align-items:center!important}',
-      '#bz5 .bz5wrap h1{font-size:17px!important;margin:6px 0 4px!important;text-align:center!important}',
-      '#bz5 .bz5wrap .sub{text-align:center!important;margin:0 0 10px!important}',
-      '#bz5 #bz5avcard{display:block!important;width:100%!important;max-width:302px!important;margin:0 auto!important;padding:10px!important;border-radius:16px!important;background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important}',
-      '#bz5 #bz5avrow{display:flex!important;justify-content:center!important;gap:10px!important}',
-      '#bz5 #bz5avrow>div{flex:1 1 0!important;max-width:130px!important;border-radius:12px!important}',
-      '#bz5 .bz5in{display:block!important;width:210px!important;max-width:210px!important;margin:12px auto 0!important;height:36px!important;border-radius:10px!important;background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important;color:#e8ecf4!important;text-align:center!important;font-size:13px!important}',
-      '#bz5 #bz5go{display:block!important;width:210px!important;max-width:210px!important;margin:14px auto 0!important;height:36px!important;padding:0!important;line-height:34px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important;color:#9aa4bd!important}',
-      '#bz5 #bz5go.bzOn{background:rgba(255,255,255,0.10)!important;border-color:rgba(255,255,255,0.28)!important;color:#ffffff!important}',
-      '#bz5 #bz5gohint{text-align:center!important;font-size:10px!important;margin:8px 0 0!important}',
       '#xGate{padding:0 20px!important}',
       '#xGate #bz5logo{display:flex!important;justify-content:center!important;margin:2px 0 8px!important}',
       '#xGate #xGs,#xGate #xGh{text-align:center!important}',
@@ -470,114 +460,6 @@
     if (nx) nx.onclick = function () { if (KEY) page5(); };
     var bk = $('bz5kback');
     if (bk) bk.onclick = function () { page3(); };
-  }
-
-  function waitKey() {
-    var tries = 0;
-    var iv = setInterval(function () {
-      if (PAGE !== 4) { clearInterval(iv); return; }
-      tries++;
-      try { var _c2 = localStorage.getItem('bz5-key-shown') || ''; if (_c2 && !KEY) KEY = _c2; } catch (e) {}
-      var k = readKey();
-      if (k && k !== KEY) {
-        KEY = k;
-        clearInterval(iv);
-        var box = $('bz5key'), nx = $('bz5knext'), hint = $('bz5khint');
-        if (box) box.textContent = KEY;
-        if (nx) { nx.disabled = false; }
-        if (hint) hint.textContent = '';
-        return;
-      }
-      if (tries === 1 && !KEY) { try { var g = $('gGen'); if (g) g.click(); } catch (e) {} }
-      if (tries > 40) {
-        clearInterval(iv);
-        var h = $('bz5khint');
-        if (h) h.textContent = 'The key did not arrive. Press Back and try again.';
-      }
-    }, 400);
-  }
-
-  /* ---------- page 5: username, name, avatar ---------- */
-  function figs() {
-    var out = [];
-    ['xFb', 'xFg'].forEach(function (id) {
-      var e = $(id);
-      if (e) {
-        var sp = e.querySelector('span');
-        out.push({ id: id, el: e, html: e.innerHTML, label: (sp && sp.textContent || e.getAttribute('aria-label') || id).trim() });
-      }
-    });
-    return out;
-  }
-
-  /* v1023 STAGING: step 5 is now a page of this overlay, not the app's own sheet with our styling on top.
-     It owns the step: the avatar choice, the username, and the save, then it hands the member into the
-     office. The avatar tiles themselves are the app's own canvases, moved into this page's glass box, so
-     the pictures and the pick behaviour are the app's; the save is the app's own claim path, driven from
-     here with the name the member typed. If that path cannot be reached the page falls back to the app's
-     sheet, so nobody is ever stranded. */
-  function page5() {
-    try { KEY = KEY || readKey(); } catch (e) {}
-    PAGE = 5;
-    try { window.__bzPage = 5; } catch (e) {}
-    var avRow = null, picked = false;
-    show(
-      '<button class="backhdr" id="bz5gback" aria-label="Back">&#8249;</button>' +
-      '<div class="bz5wrap">' +
-      logo() +
-      '<h1>Step 5 of 5. Your office.</h1>' +
-      '<p class="sub">Pick an avatar, choose your username, then step in.</p>' +
-      '<div class="card" id="bz5avcard"><div class="bz5avrow" id="bz5avrow"></div></div>' +
-      '<input class="bz5in" id="bz5uname" type="text" autocomplete="username" placeholder="yourname" />' +
-      '<button class="primary" id="bz5go" disabled>Enter office</button>' +
-      '<div class="hint" id="bz5gohint">Pick an avatar and type a username.</div>' +
-      '</div>'
-    );
-    avRow = $('bz5avrow');
-    ['xFb', 'xFg'].forEach(function (id) {
-      var e = document.getElementById(id);
-      if (e && avRow) { e.style.removeProperty('display'); avRow.appendChild(e); }
-    });
-    if (avRow) avRow.addEventListener('click', function (ev) {
-      var t = ev.target; while (t && t !== avRow && !(t.id === 'xFb' || t.id === 'xFg')) t = t.parentNode;
-      if (t && t !== avRow) { picked = true; refresh(); }
-    }, true);
-    var un = $('bz5uname'), go = $('bz5go'), hint = $('bz5gohint');
-    function refresh() {
-      var name = un ? String(un.value || '').trim() : '';
-      var ok = !!(name && picked);
-      if (go) { go.disabled = !ok; go.classList.toggle('bzOn', ok); }
-      if (hint) hint.textContent = ok ? '' : (picked ? 'Type a username to continue.' : 'Pick an avatar and type a username.');
-    }
-    if (un) { un.addEventListener('input', refresh); }
-    if (go) go.onclick = function () {
-      var name = String(un && un.value || '').trim();
-      if (!name || !picked) return;
-      go.disabled = true; go.textContent = 'Opening your office…';
-      var gi = document.getElementById('xGi');
-      var gb = document.getElementById('xGb');
-      if (gi) { gi.value = name; gi.dispatchEvent(new Event('input', { bubbles: true })); gi.dispatchEvent(new Event('change', { bubbles: true })); }
-      if (!gb) { fallbackGate(); return; }
-      try { gb.click(); } catch (e) {}
-      var tries = 0;
-      var iv = setInterval(function () {
-        tries++;
-        var done = false;
-        try { done = !!window.__bzOnbFin || (document.body.classList.contains('bz5off') && !document.getElementById('bz5')); } catch (e) {}
-        if (done) { clearInterval(iv); return; }
-        if (tries > 20) { clearInterval(iv); fallbackGate(); }
-      }, 500);
-    };
-    var bk = $('bz5gback');
-    if (bk) bk.onclick = function () { page4(); };
-    refresh();
-    function fallbackGate() {
-      try {
-        var g0 = document.getElementById('xGate');
-        if (g0) { g0.style.setProperty('display', 'block', 'important'); }
-        hide();
-      } catch (e) {}
-    }
   }
 
   function waitKey() {
