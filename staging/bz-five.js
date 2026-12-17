@@ -199,7 +199,7 @@
       '#gSt2{display:none!important}',
       /* each section label gets its own air above it */
       '#gS2 .xbt{margin-top:8px!important;margin-bottom:4px!important;display:block!important}',
-      '#xAx{margin:20px auto 0!important;position:static!important;transition:none!important;animation:none!important}',
+      '#xAx{margin:6px auto 0!important;position:static!important;transition:none!important;animation:none!important}',
       /* v1029 STAGING: he asked for the idle motion, saw it, and does not want it. The avatars are still.
          A pick shows a ring and nothing moves. */
       '#xGate #xFb canvas,#xGate #xFg canvas{animation:none!important;transform:none!important}',
