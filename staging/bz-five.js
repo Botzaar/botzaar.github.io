@@ -235,6 +235,11 @@
          same place on every step. 34 box, 21 glyph, 13 from the edge and 8 from the top, all scale numbers. */
       '#gate #xBk{position:fixed!important;top:8px!important;left:13px!important;right:auto!important;bottom:auto!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;line-height:34px!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;font-size:0!important;color:#cfd8ea!important;z-index:9!important}',
       '#gate #xBk::before{content:"\u2190"!important;display:block!important;font-size:21px!important;line-height:34px!important;text-align:center!important;color:#cfd8ea!important}',
+      /* v1051 STAGING: both card ends get the same 13px the sides have, the card hugs its content instead of
+         carrying an empty top, and the rows sit 13 apart. */
+      'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{padding:13px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:block!important}',
+      '#gS2 #xAsI,#gS2 #xAsM{row-gap:13px!important;column-gap:21px!important;grid-auto-rows:55px!important;align-items:start!important}',
+      '#gS2 #xAsI{gap:13px 21px!important;justify-content:flex-start!important;padding-left:13px!important}',
       /* the bottom row now carries only the primary, full width */
       '#gate #xAx{width:100%!important;max-width:100%!important;margin:13px 0 0!important}',
       /* v1047 STAGING: the tile label is absolutely positioned by the app and lands on the next row. It stays
