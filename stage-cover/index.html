@@ -31,7 +31,10 @@ html.bzBoot #bzBootScr{display:block}
 (function(){
   var h=document.documentElement;
   var AR=false;try{AR=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
-  var L=AR?{start:'ببدأ بوتزار…',check:'بتأكد من جلستك…',tap:'بنسجّل دخولك…',read:'بفتح حسابك…',key:'بجيب مفتاحك…',live:'بوصّل مكتبك…',build:'بحمّل مكتبك…',out:'بنسجّل خروجك…',card:'مفيش جلسة - بعرض الدخول…',off:'مفيش نت. هعيد لما يرجع…',slow:'بياخد وقت أطول من اللازم.',retry:'بعيد المحاولة',still:'مستني: '}:{start:'Starting Botzaar…',check:'Checking your session…',tap:'Signing you in…',read:'Opening your account…',key:'Getting your key…',live:'Connecting your office…',build:'Loading your office…',out:'Signing you out…',card:'No session - showing sign-in…',off:'Offline. Retrying when back…',slow:'Taking longer than it should.',retry:'Retrying',still:'waiting on '};
+  /* v226: the words are production's, unchanged. The line he approved says 'Building your office…' while the app
+     is loading, 'Signing you in…' while a sign-in is in flight and 'Signing you out…' on the way out. The
+     staging-only labels below them (no session, offline, retrying) exist because production has no such state. */
+  var L=AR?{start:'بحمّل المكتب…',check:'بحمّل المكتب…',tap:'بنسجّل دخولك…',read:'بحمّل المكتب…',key:'بحمّل المكتب…',live:'بحمّل المكتب…',build:'بحمّل المكتب…',out:'بنسجّل خروجك…',card:'مفيش جلسة - بعرض الدخول…',off:'مفيش نت. هعيد لما يرجع…',slow:'بياخد وقت أطول من اللازم.',retry:'بعيد المحاولة',still:'مستني: '}:{start:'Building your office…',check:'Building your office…',tap:'Signing you in…',read:'Building your office…',key:'Building your office…',live:'Building your office…',build:'Building your office…',out:'Signing you out…',card:'No session - showing sign-in…',off:'Offline. Retrying when back…',slow:'This is taking longer than it should.',retry:'Retrying',still:'waiting on '};
   var tap=false,lockAt=0,iv=null,shown='',finished=0,wasIn=false,outAt=0;
   function log(m){try{if(window.bzLog)window.bzLog('boot',m);}catch(e){}}
   /* v215: the green line reports the stage the page is really in. Each line is gated on a condition the
