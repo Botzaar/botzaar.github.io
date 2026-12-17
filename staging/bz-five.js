@@ -206,6 +206,9 @@
       '#gS2 #xAs .row>button>span:not(:first-child){display:block!important;white-space:normal!important;word-break:keep-all!important;overflow-wrap:normal!important;max-width:100%!important;font-size:8.5px!important;line-height:1.12!important;overflow:visible!important}',
       '#gS2 #xAs .xbox{overflow:visible!important;padding-bottom:11px!important}',
       '#gS2 #xAs .row{flex-wrap:nowrap!important}',
+      /* v1041 STAGING: the tool tiles keep their own name (Instinct), and a lit primary button carries black
+         text so the word reads against the green. Dim buttons keep the grey they have now. */
+      '#gate #xAx:not([disabled]),#bz5next:not([disabled]),#bz5knext:not([disabled]),#xGb:not([disabled]){color:#000!important}',
       /* v1040 STAGING: index.html pins the tiles with html.bzP2 #gate #xAs .row > button (height 50px), which
          outranked the v1039 rule, so the label still wrapped into the next row. Same selector, later in the
          document, so this one wins: the tile grows with its label and nothing is cut. */
@@ -1093,11 +1096,13 @@
         if (s2s) {
           var w2 = document.createTreeWalker(s2s, NodeFilter.SHOW_TEXT, null, false), n2;
           while ((n2 = w2.nextNode())) {
-            if (n2.nodeValue && n2.nodeValue.indexOf('Instinct') >= 0) {
+            var inTile = n2.parentElement && n2.parentElement.closest ? n2.parentElement.closest('#xAs button') : null;
+            if (!inTile && n2.nodeValue && n2.nodeValue.indexOf('Instinct') >= 0) {
               n2.nodeValue = n2.nodeValue.replace(/your Instinct/g, 'your AI agent').replace(/Instinct/g, 'your AI agent');
             }
           }
           Array.prototype.forEach.call(s2s.querySelectorAll('[title],[alt],[aria-label],[placeholder]'), function (el) {
+            if (el.closest && el.closest('#xAs button')) return;
             ['title', 'alt', 'aria-label', 'placeholder'].forEach(function (a) {
               var v = el.getAttribute(a);
               if (v && v.indexOf('Instinct') >= 0) el.setAttribute(a, v.replace(/your Instinct/g, 'your AI agent').replace(/Instinct/g, 'your AI agent'));
