@@ -77,7 +77,9 @@ html.bzBoot #bzBootScr{display:block}
     if(!lockAt)return;
     failText='';
     lockAt=0;if(why==='office ready'){finished=1;try{sessionStorage.removeItem('bzBootStart');}catch(e){}}
-    try{h.className=h.className.replace(/\s*bzBoot\b/g,'').trim();}catch(e){}
+    /* v221: the screen comes down only through the one owner, which refuses while there is nothing
+       painted behind it. Removing the class here directly is what left the empty document on a refresh. */
+    try{if(window.bzCoverEnd){window.bzCoverEnd(why||'unlock');}else{h.className=h.className.replace(/\s*bzBoot\b/g,'').trim();}}catch(e){}
     log('screen down: '+why);
     if(iv){clearInterval(iv);iv=null;}
   }
@@ -4150,7 +4152,7 @@ window.__bzOpenApp=function(){
           /* v85: the boot screen waits for an office that a new member does not have yet, so it has to come
              down here too, or the member sits on "Opening your account..." with a step behind it. This is the
              same state the app's own gateState paints for "signed in, no handle yet": step 2 on the gate. */
-          try{document.documentElement.classList.remove('bzBoot');}catch(e){}
+          try{if(window.bzCoverEnd){window.bzCoverEnd('signed-in-no-handle');}else{document.documentElement.classList.remove('bzBoot');}}catch(e){}
           try{var _bm=document.getElementById('bzBootMsg');if(_bm)_bm.style.display='none';}catch(e){}
           try{var _s1=document.getElementById('gS1');if(_s1)_s1.style.display='none';}catch(e){}
           try{var _s2=document.getElementById('gS2');if(_s2){_s2.style.display='block';_s2.style.setProperty('display','block','important');}}catch(e){}
@@ -5071,40 +5073,55 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
 }catch(e){}})();
 </script>
 <script id="bzOneCoverJS">
-/* v211: the single owner of the first-paint cover. Everything that used to hide its own cover calls
-   this instead, so a cover cannot outlive the thing it waits for and two layers cannot disagree. */
+/* v211/v221: the single owner of the first-paint cover. Everything that used to hide its own cover calls
+   this instead, so a cover cannot outlive the thing it waits for and two layers cannot disagree.
+   v221: the cover also refuses to come down until there is something real behind it. On a refresh the
+   sign-in card is torn down and repainted by the flow, and the cover used to end inside that gap, which
+   left an empty document for about two seconds - the wrong loading screen he saw in the recording. */
 (function(){
-  var ENDED=0;
+  var ENDED=0, WAIT=0, PENDING='';
   function each(id,fn){try{var e=document.getElementById(id);if(e)fn(e);}catch(x){}}
-  window.bzCoverEnd=function(reason){
-    ENDED=1;window.__bzCoverEndedAt=Date.now();window.__bzCoverReason=reason||'';
-    /* the boot screen is the page's only cover: ending it means the page behind it is ready to be seen */
+  function vis(id,minH){try{var e=document.getElementById(id);if(!e)return false;var cs=getComputedStyle(e);
+    return cs.display!=='none'&&cs.visibility!=='hidden'&&e.getBoundingClientRect().height>=(minH||120);}catch(e){return false;}}
+  /* one of these really on screen means there is something to look at: the office, the step sheet, the
+     gate's own step, or the sign-in card the flow paints. Nothing else counts. */
+  function painted(){return vis('dash',200)||vis('bz5',200)||vis('gS2',200)||vis('bzS2',200);}
+  function endNow(reason){
+    ENDED=1;window.__bzCoverEndedAt=Date.now();window.__bzCoverReason=reason||'';window.__bzCoverWaiting=0;
     try{document.documentElement.classList.remove('bzBoot');}catch(e){}
     each('bzBoot112',function(e){e.style.setProperty('display','none','important');});
     each('bzBootScr',function(e){e.style.setProperty('display','none','important');});
     return true;
+  }
+  function waitForPaint(){
+    if(WAIT)return;
+    WAIT=setInterval(function(){
+      if(ENDED){clearInterval(WAIT);WAIT=0;return;}
+      if(painted()){clearInterval(WAIT);WAIT=0;endNow(PENDING||'painted');}
+    },80);
+  }
+  window.bzCoverEnd=function(reason){
+    if(ENDED)return true;
+    if(!painted()){
+      PENDING=reason||'';window.__bzCoverWaiting=1;
+      try{document.documentElement.classList.add('bzBoot');}catch(e){}
+      waitForPaint();return false;
+    }
+    return endNow(reason);
   };
   window.bzCoverEnded=function(){return !!ENDED;};
-  /* the cover may not outlive its wait: if nothing has ended it by this deadline, it comes down and
-     the reason is on screen with a way forward. */
-  setTimeout(function(){ if(!ENDED){ try{window.__bzCoverTimeout=1;}catch(e){}; try{window.bzCoverEnd('deadline');}catch(e){} } }, 12000);
-  /* v212: the immediate paint. A device with no remembered session does not wait for the SDK to say
-     so - the absence of a session is the answer, and the sign-in card is what that looks like. The
-     SDK still loads behind it, and its answer takes over when it arrives. This is the five-second
-     blank cover he kept hitting on a cold load. */
+  /* the cover may not outlive its wait: at the deadline it comes down whatever is behind it, so a page
+     that never paints still shows its own screen instead of the cover forever. */
+  setTimeout(function(){ if(!ENDED){ try{window.__bzCoverTimeout=1;}catch(e){} if(WAIT){clearInterval(WAIT);WAIT=0;} try{endNow('deadline');}catch(e){} } }, 12000);
+  /* v212: a device with no remembered session does not wait for the SDK to say so. The cover is asked to
+     come down at once, and the v221 guard above holds it until the sign-in card is really painted. */
   try{
     var _rem=localStorage.getItem('femo-cloud')==='1';
     var _uid=localStorage.getItem('femo-state-uid')||localStorage.getItem('bzu-uid')||'';
     if(!_rem&&!_uid){
       try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}
-      /* v213: the sign-in card is built by the flow's own script, so hold his loading screen until the
-         card exists and then hand over. The 12s deadline stays the backstop if it never appears. */
-      var _gt0=Date.now();
-      (function waitCard(){
-        var card=null;try{card=document.getElementById('gBtn')||document.getElementById('gS1');}catch(e){}
-        if(card){window.bzCoverEnd('no-session-at-boot');try{if(window.acPaint)acPaint();}catch(e){}return;}
-        if(Date.now()-_gt0<9000)setTimeout(waitCard,80);
-      })();
+      window.bzCoverEnd('no-session-at-boot');
+      try{if(window.acPaint)acPaint();}catch(e){}
     }
   }catch(e){}
 })();
