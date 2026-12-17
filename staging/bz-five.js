@@ -179,6 +179,11 @@
       '#bz5 #bz5next{margin:8px auto 0!important}',
       /* v1027 STAGING: the two step-5 avatars are single still frames, so the life comes from motion, not from
          new art: a slow bob with a slight sway and a breathing scale, and the picked one lifts and stops bobbing. */
+      /* v1028 STAGING: the consent card kept changing height while the page was live, because the app re-writes
+         inline font sizes on its children and our upkeep pass shrank them again a moment later: the text
+         re-wrapped between two sizes. A rule with !important on the card and everything inside it wins over
+         those inline writes, so the text has one size and the card settles at one height. */
+      '#gCons,#gCons *{font-size:10px!important;line-height:1.22!important;letter-spacing:0!important}',
       '@keyframes bz5idle{0%{transform:translateY(0) rotate(0deg) scale(1)}25%{transform:translateY(-2px) rotate(-0.6deg) scale(1.008)}50%{transform:translateY(-3px) rotate(0deg) scale(1.014)}75%{transform:translateY(-2px) rotate(0.6deg) scale(1.008)}100%{transform:translateY(0) rotate(0deg) scale(1)}}',
       '#xGate #xFb canvas,#xGate #xFg canvas{animation:bz5idle 3.2s ease-in-out infinite!important;transform-origin:50% 90%!important}',
       '#xGate #xFb,#xGate #xFg{transition:transform .18s ease,box-shadow .18s ease!important}',
