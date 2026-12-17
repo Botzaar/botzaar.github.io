@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="269">
+<html lang="en" dir="ltr" data-build="270">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -3391,7 +3391,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v139"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v140"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3797,8 +3797,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v139"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v139"></script>
+<script src="bz-signup.js?v=v140"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v140"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -3992,6 +3992,38 @@ d.style.cssText='position:fixed;right:calc(env(safe-area-inset-right,0px) + 8px)
 document.body.appendChild(d);}catch(e){}}
 function go(){try{fetch('build.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){put(j&&j.build);}).catch(function(){});}catch(e){}}
 if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+}catch(e){}})();</script>
+<script>/* v1204 STAGING: the ladybug. A small quiet button on the left edge that opens the errors the app
+has actually recorded on this device - the same femo-dbg session log the app itself writes - and says
+whether the remote error sink is up. Fixed to the edge with a 22px grip: it cannot move or reflow
+anything, and it stays out of the way of every step. */
+(function(){try{
+if(document.getElementById('bzBug'))return;
+function log(){try{return JSON.parse(sessionStorage.getItem('femo-dbg')||'[]')||[];}catch(e){return [];}}
+function mk(){try{
+if(!document.body||document.getElementById('bzBug'))return;
+var b=document.createElement('button');b.id='bzBug';b.type='button';b.setAttribute('aria-label','Errors');
+b.style.cssText='position:fixed;left:0;top:50%;transform:translateY(-50%);width:22px;height:34px;padding:0;margin:0;border:0;border-radius:0 8px 8px 0;background:rgba(208,52,44,.5);z-index:2147483030;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent';
+b.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><ellipse cx="12" cy="13" rx="5" ry="6.5" fill="#fff" fill-opacity=".92" stroke="none"/><path d="M12 6.5v13"/><path d="M6.5 9.5L2.5 7M6.5 13H2M6.5 16.5L2.5 19M17.5 9.5L21.5 7M17.5 13H22M17.5 16.5L21.5 19"/><circle cx="9.5" cy="10" r="1" fill="#d0342c" stroke="none"/><circle cx="14.5" cy="12.5" r="1" fill="#d0342c" stroke="none"/><circle cx="10" cy="16" r="1" fill="#d0342c" stroke="none"/></svg>';
+b.onclick=open;document.body.appendChild(b);}catch(e){}}
+function open(){try{
+if(document.getElementById('bzBugPanel'))return;
+var p=document.createElement('div');p.id='bzBugPanel';
+p.style.cssText='position:fixed;inset:0;z-index:2147483646;background:rgba(6,9,16,.97);color:#cfd8ea;font:12px/1.45 ui-monospace,Menlo,monospace;padding:calc(env(safe-area-inset-top,0px) + 14px) 12px calc(env(safe-area-inset-bottom,0px) + 14px);overflow:auto;display:flex;flex-direction:column;gap:8px';
+var rows=log();
+var head=document.createElement('div');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 13px/1.2 Inter,system-ui,sans-serif;color:#fff';
+var t=document.createElement('span');t.textContent='Errors this session ('+rows.length+')';head.appendChild(t);
+var x=document.createElement('button');x.type='button';x.textContent='Close';x.style.cssText='padding:7px 12px;border-radius:9px;border:1px solid #2c3656;background:#141a29;color:#cfd8ea;font:600 12px/1 Inter,system-ui,sans-serif';
+x.onclick=function(){try{p.remove();}catch(e){}};head.appendChild(x);p.appendChild(head);
+var body=document.createElement('div');body.style.cssText='flex:1 1 auto;overflow:auto;border:1px solid #232c44;border-radius:10px;background:#0b0e17;padding:8px';
+if(!rows.length){body.textContent='Nothing recorded on this device yet.';}
+else rows.slice().reverse().forEach(function(r){var d=document.createElement('div');d.textContent=r;d.style.cssText='padding:5px 2px;border-bottom:1px solid #161d2f;word-break:break-word';body.appendChild(d);});
+p.appendChild(body);
+var f=document.createElement('div');f.textContent='sink: checking...';f.style.cssText='opacity:.7';p.appendChild(f);
+document.body.appendChild(p);
+try{fetch('https://botzaar-errors.femotest1.workers.dev/ping',{cache:'no-store'}).then(function(r){f.textContent='sink: /ping '+r.status+(r.ok?' (up)':' (down)');}).catch(function(){f.textContent='sink: unreachable';});}catch(e){}
+}catch(e){}}
+if(document.body)mk();else document.addEventListener('DOMContentLoaded',mk);
 }catch(e){}})();</script>
 </body>
 </html>
