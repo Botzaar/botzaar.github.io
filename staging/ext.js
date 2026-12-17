@@ -535,7 +535,7 @@ var css=document.createElement('style');css.textContent=
 '#pp .xc .ow{display:flex;align-items:center;gap:5px;font-size:11px;color:#8fa0c8;margin-top:3px}'+
 '#pp .xc .pvl{flex:none;align-self:flex-start;font-size:10px;color:#8fa0c8;display:flex;align-items:center;gap:4px;margin-left:8px}#pp .xc .bt .rmv{color:#ff8a8a;border-color:#5a2a33}.pvs{flex:none;align-self:flex-start;display:flex;gap:0;margin-left:8px;border:1px solid #2b3560;border-radius:10px;overflow:hidden}#pp .xc .pvs button{padding:7px 9px;border:0;background:#161c2e;color:#8fa0c8;font:inherit;font-size:11px;font-weight:bold;display:flex;gap:4px;align-items:center;touch-action:manipulation}#pp .xc .pvs button.on{background:#5fd0c4;color:#000}#xProjSec .xpe{float:right;margin-right:8px;padding:5px 10px;border-radius:9px;border:1px solid #2b3560;background:#161c2e;color:#c9d3ee;font:inherit;font-size:11px;font-weight:bold}#xProjSec .xpe.on{background:#5fd0c4;border-color:#5fd0c4;color:#000}#pp .xc .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#pp .xc .bt .pub{flex:1 1 100%}#pp .xc .bt .pub.on{background:#5fd0c4;border-color:#5fd0c4;color:#000;font-weight:bold}#pp .xc .bt button{flex:1;min-height:42px;padding:9px 4px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:12px;touch-action:manipulation}'+
 '#pp .xc .hrt .o{fill:#e8ecf4}#pp .xc .hrt .i{fill:none}#pp .xc .hrt.on .o,#pp .xc .hrt.on .i{fill:#ff4d5e}#pp .xc .hrt.on{border-color:#ff4d5e}'+
-'#xAdd,#xSet{position:fixed;inset:0;z-index:5;background:#0b0e17;overflow-y:auto;display:none;padding:0 14px calc(130px + env(safe-area-inset-bottom,0px));text-align:left}'+
+'#xAdd,#xSet{position:fixed;inset:0;z-index:5;background:#0b0e17;overflow-y:auto;display:none;padding:0 14px calc(212px + env(safe-area-inset-bottom,0px));text-align:left}'+
 /* v821: the settings scroller kept a transform and a will-change from its entrance animation for the whole session.
    On iOS a composited, fixed, overflow scroller is the classic will-not-scroll, rubber-bands case, so this scroller
    keeps no transform, no layer hint and no entrance animation. Geometry is unchanged. */
@@ -871,7 +871,9 @@ function lbl(){var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user(
  var L=J('femo-projects-v1',[]);if(!Array.isArray(L))L=[];var np=L.filter(function(p){return p&&p.pub;}).length,t;
  if(!u||!h||!cl)t='Private profile (only on this phone)';else if(hid)t='Hidden from Members';else t='Visible to signed-in members as '+h+(np?' \u00b7 '+np+' public project'+(np>1?'s':''):'');
  var e=$('xPvl');if(e&&e.textContent!==t)e.textContent=t;
- var c=window.__bzCnt||{},f=$('xCf'),r=$('xCr'),q=$('xCp');if(!window.__bzFolCnt&&window.__bzFwLoad){var _nw=Date.now();if(!lbl.__fk||_nw-lbl.__fk>30000){try{var _fu=window.__bz.user&&window.__bz.user();if(_fu){lbl.__fk=_nw;window.__bzFwLoad(function(){try{lbl();}catch(e){}});}}catch(e){}}}var fc=window.__bzFolCnt;if(f)f.textContent=fc?String(fc.following):'-';if(r)r.textContent=fc?String(fc.followers):'-';if(q)q.textContent=String(L.length);var _n1=$('xN1');if(_n1)_n1.textContent=String(L.length);}
+ var c=window.__bzCnt||{},f=$('xCf'),r=$('xCr'),q=$('xCp');if(!window.__bzFolCnt&&window.__bzFwLoad){var _nw=Date.now();if(!lbl.__fk||_nw-lbl.__fk>30000){try{var _fu=window.__bz.user&&window.__bz.user();if(_fu){lbl.__fk=_nw;window.__bzFwLoad(function(){try{lbl();}catch(e){}});}}catch(e){}}}var fc=window.__bzFolCnt;/* v192: paint the numbers this phone already knows at once; the follow read replaces them when it lands. */
+ if(!fc){try{var _pc=JSON.parse(localStorage.getItem('femo-folcnt-v1')||'null');var _pu=window.__bz&&window.__bz.user&&window.__bz.user();var _pid=(_pu&&_pu.uid)?String(_pu.uid):(localStorage.getItem('femo-state-uid')||'');if(_pc&&_pc.u&&_pid&&String(_pc.u)===String(_pid)&&_pc.f!=null&&_pc.g!=null)fc={followers:_pc.f,following:_pc.g};}catch(e){}}
+ if(f)f.textContent=fc?String(fc.following):'-';if(r)r.textContent=fc?String(fc.followers):'-';if(q)q.textContent=String(L.length);var _n1=$('xN1');if(_n1)_n1.textContent=String(L.length);}
 setInterval(function(){if(!document.hidden)lbl();},2000);lbl();
 })();
 
@@ -1006,7 +1008,7 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
       slower than that. */
    piInit().then(function(){return window.Pi.authenticate(['username'],function(){});})
    .then(function(a){var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');msg('Linking...',0);
-    return fetch('https://staging-disabled.invalid/pi/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})});})
+    return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})});})
    .then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,j:j||{}};});})
    .then(function(r){var j=r.j||{};
     if(!r.ok||!j.email||!j.password){done('The Pi server did not answer with a login. Try again in a moment.',1);return;}
@@ -1146,16 +1148,6 @@ gb.onclick=function(){/* v684: while the background claim is in flight, say so i
    unfinished flow. A member who has not chosen an assistant and given consent yet is taken through steps 2
    to 5 first, and this screen opens when that is done. Completion is read from the acct mirror, which is
    pulled from users/{uid}.acct on sign-in, so a member who finished on another device is not walked again. */
-function onbDone6(){try{
- /* v655: consent alone is not the end of the flow - the key step comes after it, so step 6 waits for the key
-    (or for a claimed username, which a returning member already has). */
- /* bz-fix4: the key step is not the end of onboarding; completion needs the claimed username from step 5. */
- var _h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');
- var _st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');
- /* bz-fix8: completion needs a claimed handle that belongs to this account. The old step6 escape let an empty username finish. */
- var _hu8='',_me8='';try{_hu8=String(localStorage.getItem('femo-handle-uid-v1')||'');_me8=String(localStorage.getItem('bzu-uid')||'');}catch(e){}
- if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed'&&_hu8&&_me8&&_hu8===_me8)return true;
-}catch(e){}return false;}
 window.__bzHealSt=function(){try{var raw=String(localStorage.getItem('femo-handle-st-v1')||'').replace(/^"|"$/g,'');if(raw==='step6'&&!window.__bzForceStep6){try{localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}catch(e){}return 'claimed';}return raw;}catch(e){return '';}};
 window.__bzHandleArrived=function(){try{if(!handle())return;window.__bzHealSt();var _gu=$('xGu');var _su=document.getElementById('xSetUser');if(_su)_su.style.display='none';if(_gu)_gu.style.display='none';var _gg=document.getElementById('xGate')||g;if(_gg&&_gg.style.display==='block'&&!window.__bzForceStep6){if(figHave()){_gg.style.display='none';}else{var _gh=$('xGh');if(_gh)_gh.textContent='Choose your avatar';}}}catch(e){}};
 function gateTick(){/* v829: a handle that is already here wins over a stale step6 flag and over an open username block, so a member who has one never sees the username pill again. */try{if(handle()){window.__bzHealSt();var _gu0=$('xGu');if(_gu0)_gu0.style.display='none';}}catch(e){}
@@ -1251,8 +1243,7 @@ if(mem){mem.innerHTML='<div dir="ltr" style="text-align:center"><svg viewBox="0 
  var st2=document.createElement('style');st2.textContent='.srw{position:relative;display:flex;align-items:center;margin-top:8px}.srw .sic{position:absolute;left:11px;color:#6f7da3;pointer-events:none}#xMem .srw .sr{flex:1;padding:11px 40px 11px 40px;margin-top:0;font-size:14px;font-weight:400;color:#c9d3ee;line-height:1.2}#xMem .srw .sr::placeholder{font-size:13px;color:#7f8db3}.srw .sic{left:14px!important}#xSrX{position:absolute;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:#232c44;color:#c9d3ee;align-items:center;justify-content:center;padding:0;touch-action:manipulation}';document.head.appendChild(st2);
  var sr=$('xSr'),srx=$('xSrX'),sl=$('xSl'),slM=$('xSlM'),slP=$('xSlP'),tm=0,dir=null,dirTry=false,dirErr='';
  function msg(t){slM.innerHTML='<div class="xnote" style="text-align:left;margin-top:12px">'+t+'</div>';}
- function srcCv(v){var pr=$('prof'),pp=$('pp'),e=$(v==='girl'?'bfG':'bfB');var c=e&&e.querySelector('canvas');if(!c&&pr&&pp&&pp.style.display!=='flex'){try{pr.click();pp.style.display='none';}catch(x){}e=$(v==='girl'?'bfG':'bfB');c=e&&e.querySelector('canvas');}return c;}
- function paintAv(a){var els=sl.querySelectorAll('.av');for(var k=0;k<els.length;k++){var x=a[+els[k].getAttribute('data-i')],el=els[k];el.className='av ph2';el.innerHTML=window.__bzId?window.__bzId.av(x&&x.handle?x.handle:'?',46,(x&&x.robotColour)||''):'';}}
+  function paintAv(a){var els=sl.querySelectorAll('.av');for(var k=0;k<els.length;k++){var x=a[+els[k].getAttribute('data-i')],el=els[k];el.className='av ph2';el.innerHTML=window.__bzId?window.__bzId.av(x&&x.handle?x.handle:'?',46,(x&&x.robotColour)||''):'';}}
  function row(x,i){return '<div class="mr" data-s="'+esc(((x.handle||'')+' '+(x.name||'')).toLowerCase())+'" data-u="'+esc(x.uid||'')+'" data-h="'+esc(x.handle)+'"><i class="av" data-i="'+i+'"></i><div class="tx"><b dir="ltr">'+esc(x.handle)+'</b>'+(window.__bzCeo?window.__bzCeo(x.handle,x):'')+(x.name?'<span>'+esc(x.name)+'</span>':'')+(x.bio?'<span>'+esc(x.bio)+'</span>':'')+'</div></div>';}
  function filt(v){v=(v||'').trim().toLowerCase();if(!dir)return [];if(!v)return dir;return dir.filter(function(x){return (x.handle||'').toLowerCase().indexOf(v)>=0||(x.name||'').toLowerCase().indexOf(v)>=0;});}
  var HINT='Type a username, project or email to search.';
@@ -1298,14 +1289,47 @@ var out={},inn={},loaded=false,busy=false,err='',lastLoad=0,cur=null,ops={},infl
 var st=document.createElement('style');st.textContent='#xFw{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}#xFw button{padding:9px 14px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:13px;font-weight:bold}#xFw button.y{background:#5fd0c4;border-color:#5fd0c4;color:#000}#xFw .s{font-size:11.5px;color:#8fa0c8}#xFw .e{flex-basis:100%;font-size:12px;color:#ff9c9c}#xFq .rw{display:flex;gap:10px;align-items:center;background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:10px 12px;margin-top:8px}#xFq .rw b{flex:1;color:#fff;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis}#xFq .rw button{padding:8px 12px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:12.5px;font-weight:bold}#xFq .rw .y{background:#5fd0c4;border-color:#5fd0c4;color:#000}#xFq h4{font-size:11px;letter-spacing:1px;color:#8fa0c8;margin:18px 0 6px}#xFq .xnote{font-size:12px;color:#8fa0c8;line-height:1.5}#xFw button.dn{background:transparent;border-color:transparent;color:#8fa0c8;font-size:12px;font-weight:normal;padding:9px 6px;text-decoration:underline}#xPv #xFw button.dn{flex:0 1 auto;max-width:none;padding:6px 4px;font-size:12px}#xFw button{transition:transform .12s ease,background-color .15s ease,color .15s ease,border-color .15s ease}#xFw button:active{transform:scale(.95)}#xFq .rw button{transition:transform .12s ease,background-color .15s ease}#xFq .rw button:active{transform:scale(.95)}@keyframes fwPop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}#xFw.chg button{animation:fwPop .18s ease}';
 document.head.appendChild(st);
 function fb(fn){return Z.fb().then(function(FB){return fn(FB.F,FB.db);});}
+/* v192 STAGING: keep the numbers the head last showed, keyed to this member's uid, so the Profile tab can
+   paint them on the first frame instead of waiting for the follow read. Nothing is read back for a
+   different member, and the read still overwrites it the moment it lands. */
+/* v199 STAGING, his words: "Pick a tool" read as a dim box with text in it, not a button. A stylesheet
+   rule lost to the app's own disabled styling, so the button is dressed from here instead, inline and
+   important: full width, the teal primary when it is live, a quiet glass panel while it is disabled. */
+(function(){try{function px(){try{var a=document.getElementById('xAx');if(!a)return;
+ /* v202 STAGING, his rule: Pick a tool does not light up and does nothing until a tool is actually
+    selected AND the consent box below the text is ticked. Until both it is muted and disabled, so a
+    tap with only one of the two done cannot advance. */
+ var sel=document.querySelector('#xAs .row button.on');var ck=document.getElementById('gChk');
+ var on=!!sel&&!!(ck&&ck.checked);
+ /* v203 STAGING: a disabled button cannot be tapped, so it is never disabled - the tap is caught here,
+    blocked, and answered with one short line saying what is still missing. Nothing advances. */
+ if(a.disabled)a.disabled=false;if(a.getAttribute('aria-disabled')!==String(!on))a.setAttribute('aria-disabled',String(!on));
+ if(!a.__bzTap){a.__bzTap=1;a.addEventListener('click',function(ev){
+   var s2=document.querySelector('#xAs .row button.on'),c2=document.getElementById('gChk');
+   var tool=!!s2,cons=!!(c2&&c2.checked);if(tool&&cons)return;
+   ev.preventDefault();ev.stopImmediatePropagation();
+   var m=document.getElementById('bzPickMsg');
+   if(!m){m=document.createElement('div');m.id='bzPickMsg';m.style.cssText='font-size:10.5px;line-height:12px;color:#ffb3b3;text-align:center;margin:2px 0 0;font-weight:700';if(a.parentNode)a.parentNode.insertBefore(m,a.nextSibling);}
+   m.textContent=(!tool&&!cons)?'Pick a tool and tick the consent box.':(!tool?'Pick a tool first.':'Tick the consent box to continue.');
+ },true);}
+ a.style.setProperty('width','100%','important');a.style.setProperty('height','40px','important');
+ a.style.setProperty('line-height','40px','important');a.style.setProperty('padding','0 12px','important');
+ a.style.setProperty('border-radius','12px','important');a.style.setProperty('font-size','14px','important');
+ a.style.setProperty('font-weight','bold','important');
+ if(on){a.style.setProperty('background','#5fd0c4','important');a.style.setProperty('color','#111','important');
+  a.style.setProperty('border','0','important');a.style.setProperty('box-shadow','0 6px 18px rgba(95,208,196,.22)','important');}
+ else{a.style.setProperty('background','rgba(255,255,255,.06)','important');a.style.setProperty('color','#8fa0c8','important');
+  a.style.setProperty('border','1px solid rgba(255,255,255,.14)','important');a.style.setProperty('box-shadow','none','important');}
+}catch(e){}}setInterval(px,400);px();}catch(e){}})();
+function bzCntSave(fi,fo){try{var u=me();if(!u||!u.uid)return;localStorage.setItem('femo-folcnt-v1',JSON.stringify({u:String(u.uid),f:fi,g:fo,t:Date.now()}));}catch(e){}}
 function load(cb){var u=me();if(!u||!Z.fb||busy||inflight){if(cb)cb();return;}/* v752: once loaded, do not re-read the graph for five minutes */if(loaded&&lastLoad&&(Date.now()-lastLoad)<300000){if(cb)cb();return;}busy=true;lastLoad=Date.now();
  fb(function(F,db){var c=F.collection(db,'follows');return Promise.all([F.getDocs(F.query(c,F.where('follower','==',u.uid),F.limit(100))),F.getDocs(F.query(c,F.where('followee','==',u.uid),F.limit(100)))]);}).then(function(r){
   out={};inn={};r[0].forEach(function(d){var x=d.data();if(x)out[x.followee]={status:x.status,h:x.followeeHandle||''};});r[1].forEach(function(d){var x=d.data();if(x)inn[x.follower]={status:x.status,h:x.followerHandle||''};});
   loaded=true;err='';var fo=0,fi=0,p=0;Object.keys(out).forEach(function(k){if(out[k].status==='accepted')fo++;});Object.keys(inn).forEach(function(k){if(inn[k].status==='accepted')fi++;else if(inn[k].status==='pending')p++;});
-  window.__bzFolCnt={followers:fi,following:fo};window.__bzFolPend=p;
+  window.__bzFolCnt={followers:fi,following:fo};window.__bzFolPend=p;bzCntSave(fi,fo);
  }).catch(function(){err='Follow is not switched on yet. It needs new server rules.';}).then(function(){busy=false;try{window.__bzPaintBadge();}catch(e){}paintQ();if(cur)paint(cur.uid,cur.h);try{if(window.__bzFrKick)window.__bzFrKick();}catch(e2){}if(cb)cb();});}
 function bump(){var fo=0,fi=0,p=0;Object.keys(out).forEach(function(k){if(out[k].status==='accepted')fo++;});Object.keys(inn).forEach(function(k){if(inn[k].status==='accepted')fi++;else if(inn[k].status==='pending')p++;});
- window.__bzFolCnt={followers:fi,following:fo};window.__bzFolPend=p;try{window.__bzPaintBadge();}catch(e){}paintQ();if(cur)paint(cur.uid,cur.h);
+ window.__bzFolCnt={followers:fi,following:fo};window.__bzFolPend=p;bzCntSave(fi,fo);try{window.__bzPaintBadge();}catch(e){}paintQ();if(cur)paint(cur.uid,cur.h);
  var Cr=document.getElementById('xPcR'),Cf=document.getElementById('xPcF'),inPv=function(e){try{return !!(e&&e.closest&&e.closest('#xPv'));}catch(_e){return false;}};if(Cr&&!inPv(Cr))Cr.textContent=String(fi);if(Cf&&!inPv(Cf))Cf.textContent=String(fo);}
 function later(uid,job){inflight++;var done=function(){inflight--;if(!inflight)load();};ops[uid]=(ops[uid]||Promise.resolve()).then(job).then(done,done);ops[uid]=ops[uid].catch(function(){});}
 function put(uid,h,skip){var u=me(),mh=myH();if(!u||!mh){err2('Pick your @username first.');return;}
@@ -1353,11 +1377,7 @@ window.__bzFwSync=function(pairs){var u=me();if(!u||!loaded||!pairs)return;pairs
 window.__bzFwLists=function(){var fo=[],fi=[];Object.keys(out).forEach(function(k){if(out[k].status==='accepted')fo.push({uid:k,h:out[k].h});});Object.keys(inn).forEach(function(k){if(inn[k].status==='accepted')fi.push({uid:k,h:inn[k].h});});return {following:fo,followers:fi};};
 /* Alerts: follow requests */
 var guard=false;
-function paintQ(){var pane=document.getElementById('xBp');if(!pane)return;guard=true;var q=document.getElementById('xFq');if(q&&q.parentNode)q.parentNode.removeChild(q);guard=false;return;}function paintQ_(){var pane=document.getElementById('xBp');if(!pane)return;var q=document.getElementById('xFq');if(!q)return;
- var u=me();if(!u){if(q.__h!==''){q.__h='';q.innerHTML='';}return;}var ids=Object.keys(inn).filter(function(k){return inn[k].status==='pending';});
- var H=(!err&&loaded&&ids.length)?'<h4>FOLLOW REQUESTS</h4>'+(err?'<div class="xnote" style="color:#ff9c9c">'+esc(err)+'</div>':!loaded?'<div class="xnote">Checking...</div>':ids.length?ids.map(function(k){return '<div class="rw"><b dir="ltr" data-pu="'+esc(k)+'" style="cursor:pointer">'+esc(inn[k].h)+'</b><button class="y" data-f="acc" data-u="'+esc(k)+'">Accept</button><button data-f="dec" data-u="'+esc(k)+'">Decline</button></div>';}).join(''):''):'';if(q.__h!==H){q.__h=H;q.innerHTML=H;}
- guard=false;[].forEach.call(q.querySelectorAll('button'),function(b){b.onclick=function(){var k=b.getAttribute('data-f'),uid=b.getAttribute('data-u');if(k==='acc')acc(uid);else del(uid,me().uid);};});[].forEach.call(q.querySelectorAll('b[data-pu]'),function(b){b.onclick=function(){var k2=b.getAttribute('data-pu');if(window.__bzOpenPv&&inn[k2])window.__bzOpenPv(k2,inn[k2].h,{});};});}
-var pqT=0;new MutationObserver(function(){if(guard||pqT)return;pqT=1;requestAnimationFrame(function(){pqT=0;if(!guard)paintQ();});}).observe(mem,{childList:true,subtree:true});
+function paintQ(){var pane=document.getElementById('xBp');if(!pane)return;guard=true;var q=document.getElementById('xFq');if(q&&q.parentNode)q.parentNode.removeChild(q);guard=false;return;}var pqT=0;new MutationObserver(function(){if(guard||pqT)return;pqT=1;requestAnimationFrame(function(){pqT=0;if(!guard)paintQ();});}).observe(mem,{childList:true,subtree:true});
 /* v817: the ten minute auto reload is off. Reads happen on load and on an explicit action. */
 setTimeout(function(){if(me())load();},3000);
 })();
@@ -1414,18 +1434,21 @@ t.innerHTML='<b style="color:#fff">Step 1 of 5.</b> Sign in or create your accou
 try{
  var _pb=!!window.__bzPiOnly;
  function _piM(t,e){var m=document.getElementById('xApiM')||document.getElementById('xAm');if(!m)return;m.textContent=t||'';m.className='ms'+(e?' e':' k');}
+ /* v142: the app's Pi sign-in had no caller anywhere in the page after the old sign-in panel was deleted, so
+    the new card exposes it here and nothing else changes. */
  function _piGo(){
   _piM('Opening Pi...');
   if(typeof window.Pi==='undefined'){_piM('This browser has no Pi. Open Botzaar inside Pi Browser to sign in with Pi.',1);return;}
   var _test=/[?&]pinet=test\b/.test(location.search)||(function(){try{var ao='';try{ao=location.ancestorOrigins&&location.ancestorOrigins[0]||'';}catch(e2){}function hn(u){if(!u)return '';try{return new URL(u).hostname;}catch(e3){return '';}}return hn(ao)==='sandbox.minepi.com'||hn(document.referrer)==='sandbox.minepi.com';}catch(e){return false;}})();
   var _dbg=/[?&]pidebug=1\b/.test(location.search);
+  try{window.__bzPiGo=_piGo;}catch(e0){}
   var _w=setTimeout(function(){_piM('Pi did not answer. Close Botzaar and open it again inside Pi Browser.',1);},20000);
   (window.__bzPiInit||Promise.resolve().then(function(){try{return window.Pi.init({version:'2.0'});}catch(e){}})).then(function(){
   return window.Pi.authenticate(['username'],function(){});}).then(function(a){
   clearTimeout(_w);
    var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');
    _piM('Signing in...');
-   return fetch('https://staging-disabled.invalid/pi/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok,'X-Pi-Env':_test?'test':'main'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}};});});
+   return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok,'X-Pi-Env':'test'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}};});});
   }).then(function(r){
    var j=(r&&r.j)||{};
    var tk=j.customToken||j.token||j.firebaseToken;
@@ -1460,8 +1483,10 @@ try{
    }
    if(!r){_piM('Could not reach the Pi server. Try again in a moment.',1);return;}
    if(r.ok===false){
-    var _e=(r.j&&r.j.error)||('status '+r.status);
-    _piM(_dbg?('Pi server refused the sign-in: '+_e):('Pi did not accept this sign-in ('+(r.status===401?'token not accepted':'server said no')+'). Try again inside Pi Browser.'),1);
+    /* v144: the failure now says exactly what the Pi server answered, so one screenshot from his phone
+       carries the status and the body and no second test is needed. */
+    var _e=(r.j&&r.j.error)||'';
+    _piM('Pi sign-in was refused: HTTP '+r.status+' from the Pi server'+(r.j&&r.j.error?(' - '+r.j.error):'')+'. Tap once more inside Pi Browser; if it repeats, send this line.',1);
     try{console.warn('[bz pi] /auth/pi',r.status,r.j);}catch(e2){}
     return;
    }
@@ -1470,7 +1495,7 @@ try{
    clearTimeout(_w);
    var m=(e&&e.message)||'';
    if(m==='notoken'){_piM('Pi did not return a login. Open Botzaar inside Pi Browser and try again.',1);return;}
-   _piM('Pi sign-in did not complete. Open Botzaar inside Pi Browser and try again.',1);
+   _piM('Pi sign-in did not complete'+(m?(' - '+m):'')+'. Open Botzaar inside Pi Browser and try again.',1);
   });
  }
  if(_pb){
@@ -1511,7 +1536,7 @@ go.onclick=function(){var em=E.value.trim(),pw=P.value;fclear();if(!em){fmsg('e'
  go.disabled=true;msg(mode==='in'?'Signing in...':'Creating your account...');
  if(!Z.fb){go.disabled=false;gmsg('Sign-in is not ready. Reload the page.');return;}
  Z.fb().then(function(FB){var A=FB.A;
-  var _isEm=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);var _un=em.replace(/^@/,'').toLowerCase();if(mode==='in'&&!_isEm&&!/^[a-z0-9_]{3,20}$/.test(_un)){go.disabled=false;fmsg('e','Type your email, or your @username.');return;}if(mode==='up'&&!_isEm){go.disabled=false;fmsg('e','Type your email.');return;}var p=mode==='in'?(_isEm?Promise.resolve(em):fetch('https://staging-disabled.invalid/pi/auth/user',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:_un,password:pw})}).then(function(r){if(r.status===429){var x=new Error('t');x.code='auth/too-many-requests';throw x;}if(!r.ok){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return r.json();}).then(function(j){if(!j||!j.email){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return j.email;},function(e){if(e&&e.code)throw e;var z=new Error('n');z.code='auth/network-request-failed';throw z;})).then(function(_em2){return A.signInWithEmailAndPassword(FB.auth,_em2,pw);}):A.createUserWithEmailAndPassword(FB.auth,em,pw).then(function(r){try{A.sendEmailVerification(r.user).catch(function(){});}catch(x){}return r;});
+  var _isEm=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);var _un=em.replace(/^@/,'').toLowerCase();if(mode==='in'&&!_isEm&&!/^[a-z0-9_]{3,20}$/.test(_un)){go.disabled=false;fmsg('e','Type your email, or your @username.');return;}if(mode==='up'&&!_isEm){go.disabled=false;fmsg('e','Type your email.');return;}var p=mode==='in'?(_isEm?Promise.resolve(em):fetch('https://botzaar-pi.femotest1.workers.dev/auth/user',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:_un,password:pw})}).then(function(r){if(r.status===429){var x=new Error('t');x.code='auth/too-many-requests';throw x;}if(!r.ok){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return r.json();}).then(function(j){if(!j||!j.email){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return j.email;},function(e){if(e&&e.code)throw e;var z=new Error('n');z.code='auth/network-request-failed';throw z;})).then(function(_em2){return A.signInWithEmailAndPassword(FB.auth,_em2,pw);}):A.createUserWithEmailAndPassword(FB.auth,em,pw).then(function(r){try{A.sendEmailVerification(r.user).catch(function(){});}catch(x){}return r;});
   return p.then(function(){P.value='';msg(mode==='up'?'Account created. We sent a verification link to your email.':'','k');go.disabled=false;});
  }).catch(function(e){go.disabled=false;var _c=(e&&e.code)||'';fclear();msg('');
   if(/invalid-email|email-already-in-use/.test(_c)){fmsg('e',err(e));}
@@ -1629,7 +1654,7 @@ function xf(t){if(cur.id==='instinct')return t;
  t=t.replace('<API KEY> is the key I enter in that secure link.','<API KEY> is the key I will enter in the safe place you tell me about.');
  return t.replace(/^Hi,/,'Hi '+cur.n+',');}
 function names(){var w=document.createTreeWalker(s2,NodeFilter.SHOW_TEXT,null),n;while(n=w.nextNode()){if(n.parentNode===gk||n.parentNode===gc||bx.contains(n))continue;var o=orig.get(n);if(o===undefined||(n.nodeValue!==o&&n.nodeValue.indexOf('Instinct')>=0)){if(n.nodeValue.indexOf('Instinct')<0&&o===undefined)continue;o=n.nodeValue;orig.set(n,o);}if(o.indexOf('Instinct')>=0){var v=cur.id==='instinct'?o:o.replace(/Instinct/g,cur.n);if(n.nodeValue!==v)n.nodeValue=v;}}}
-try{window.__bzPickPaint=paint;}catch(e){}/* small square tiles in one row, Muse next to Instinct marked Soon */(function(){function bzTiles(){try{var rowI=document.getElementById('xAsI');if(!rowI)return;if(!document.getElementById('xAs_muse')){var m=document.createElement('button');m.type='button';m.id='xAs_muse';m.disabled=true;m.style.opacity='.55';m.innerHTML='<span class="xl" style="display:flex;align-items:center;justify-content:center;background:#1b2340;color:#8fa0c8"><svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Muse</title><path d="M5.91 3.869C6.777 3.869 7.396 4.546 7.396 5.607 7.396 6.669 7.225 7.626 6.941 9.659 6.738 11.084 6.389 13.258 6.243 14.162 6.523 13.628 7.178 12.378 7.294 12.144 8.666 9.375 10.096 6.901 10.508 6.246 11.054 5.372 11.535 5.021 12.278 5.021 12.664 5.022 13.124 5.217 13.352 5.477 13.66 5.829 13.725 6.398 13.714 7.019 13.698 7.97 13.574 9.486 13.405 11.177 13.33 11.929 13.185 13.466 13.087 14.496 13.965 12.925 15.591 10.035 16.246 9.025 16.817 8.146 17.392 7.579 18.164 7.579 18.83 7.579 19.651 8.05 19.603 9.302 19.531 11.149 19.264 15.174 19.143 16.979 19.96 15.79 21.033 14.029 21.436 13.367 21.842 12.698 22.26 12.157 22.894 12.139 23.544 12.12 23.979 12.562 23.999 13.244 24.019 13.927 23.612 14.694 23.072 15.565 22.486 16.511 21.831 17.523 21.033 18.468 20.236 19.413 19.502 20.131 18.384 20.131 17.382 20.131 16.677 19.465 16.628 18.246 16.602 17.607 16.723 16.234 16.814 15.16 16.92 13.917 17.048 12.717 17.137 11.923 16.256 13.535 14.402 16.912 13.568 18.23 12.752 19.52 12.355 19.974 11.493 19.975 10.631 19.975 10.253 19.354 10.241 18.42 10.227 17.407 10.988 11.324 11.246 9.297 10.828 10.191 9.801 12.385 9.157 13.69 8.534 14.953 7.489 17.135 6.73 18.393 6.184 19.298 5.57 19.975 4.66 19.975 3.75 19.975 3.236 19.363 3.236 18.379 3.236 17.395 3.521 15.756 3.827 13.723 3.98 12.739 4.155 11.667 4.352 10.53 4.496 9.708 4.746 8.26 4.9 7.371 4.2 8.461 2.941 10.423 2.558 11.014 2.131 11.671 1.749 12.15 1.115 12.15 0.416 12.15 0 11.605 0 10.971 0 10.337 0.322 9.848 0.846 8.988 1.518 7.883 2.726 6.377 3.388 5.586 4.168 4.654 4.947 3.869 5.91 3.869Z"></path></svg></span><span>Muse</span><i>Soon</i>';rowI.appendChild(m);}Array.prototype.forEach.call(rowI.children,function(b){b.style.flex='0 0 62px';b.style.width='62px';b.style.minWidth='62px';});}catch(e){}}setInterval(bzTiles,400);bzTiles();})();/* step 3: the message page. Step 4: the key page. The key is made in the background. */(function(){function G(i){return document.getElementById(i);}var MSG='Hi, this is my own request. I have a Botzaar account (botzaar.github.io). It is a small office page that shows what my bots are working on. Please connect to it and keep it up to date while you work for me. I am fine with what gets sent, and I approve this until I tell you to stop.\n\n1. Connect safely. Make me a secure link where I can enter my Botzaar key. Please do not ask me to paste the key in this chat. You do not need to sign in to Botzaar, the key is all you need.\n2. Do a quick test first and tell me if it worked. If it did not, tell me what went wrong. Do not say it is connected when it is not.\n3. After that, tell my office three things as you work for me: when you start a task, when you need my OK on something (like a draft to review), and when you finish a task. When I answer, close the request so it leaves my waiting list.\n4. When you finish a whole project, tell my office once.\n5. Keep the titles short and generic. Never include private messages, names, passwords or personal details. Only show a bot as working when you really are, and do not make up progress.\n6. Use one bot name for each kind of work, like one for video and one for my inbox. Please do not put everything on one bot.\n7. If you cannot do any of this, tell me plainly. Stop when I tell you to, and set my bots to sleep when you do.\n\nMy office is private: only I can open it with my Google sign-in, the key can only send updates and can never read anything, and nothing sensitive is ever stored, only short task titles.\n\nThe exact way to send the updates is explained on this page. Please read it before you send anything:\nhttps://botzaar.github.io/connect.html';try{window.__bzMsgText=MSG;}catch(e){}var tried=false;function authUser(){try{if(window.FB&&window.FB.auth&&window.FB.auth.currentUser)return window.FB.auth.currentUser;}catch(e){}try{var bu=localStorage.getItem('bzu-uid');if(bu)return {uid:bu};}catch(e){}try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid)return o;}}}catch(e){}return null;}function build(){try{var gk=G('gKey')||G('gS2');if(!gk||G('bzMsgWrap'))return;var box=document.createElement('div');box.id='bzMsg';box.style.cssText='text-align:left;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;margin:0 0 10px;font-size:11.5px;line-height:1.5;color:#bdeccb;max-height:240px;overflow:auto;white-space:pre-wrap';box.textContent=MSG;var cp=document.createElement('button');cp.type='button';cp.id='bzMsgCopy';cp.textContent='Copy text to Instinct chat';cp.style.cssText='width:100%;margin:8px 0 0;padding:11px;border-radius:10px;border:1px solid #2c3656;background:#161d2f;color:#fff;font:inherit;font-size:13px;font-weight:bold';cp.onclick=function(){try{var d=document.createElement('textarea');d.value=MSG;d.setAttribute('readonly','');d.style.cssText='position:fixed;top:-1000px;left:-1000px;opacity:0';document.body.appendChild(d);d.select();try{document.execCommand('copy');}catch(e){try{navigator.clipboard.writeText(MSG);}catch(e2){}}document.body.removeChild(d);}catch(e){}cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy text to Instinct chat';},2000);};var nx=document.createElement('button');nx.type='button';nx.id='bzMsgNext';nx.textContent='Next';nx.style.cssText='width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';nx.onclick=function(){try{window.__bzPage=4;}catch(e){}};var w=document.createElement('div');w.id='bzMsgWrap';w.appendChild(box);w.appendChild(cp);w.appendChild(nx);gk.parentNode.insertBefore(w,gk);if(!G('bzKeyNext')){var kn=document.createElement('button');kn.type='button';kn.id='bzKeyNext';kn.textContent='Next';kn.style.cssText='width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold;display:none';kn.onclick=function(){try{window.__bzPage=5;}catch(e){}};var gp=G('gGo');if(gp&&gp.parentNode){gp.parentNode.insertBefore(kn,gp);}else{gk.parentNode.insertBefore(kn,gk.nextSibling);}}boxify();}catch(e){}}function boxify(){try{var s2=G('gS2');if(!s2||G('bzOldBox'))return;var w=G('bzMsgWrap'),kn=G('bzKeyNext');var ob=document.createElement('div');ob.id='bzOldBox';ob.style.display='none';var kb=document.createElement('div');kb.id='bzKeyBox';kb.style.display='none';var kids=[].slice.call(s2.children);for(var i=0;i<kids.length;i++){var c=kids[i];if(c===w||c===kn||c.id==='bzHdr'||c.id==='bzKeyBox'||c.id==='bzOldBox')continue;if(c.id==='gKey'||c.id==='gKF'){kb.appendChild(c);}else{ob.appendChild(c);}}s2.appendChild(kb);s2.appendChild(ob);try{if(kn&&kn.parentNode===s2)s2.appendChild(kn);}catch(e){}}catch(e){}}function note(t){try{var gk=G('gKey');var e=G('bzKeyNote');/* v937: on step 5 there is no key box, so this returned and the member saw nothing at all. A refusal has to land where the member is looking. */if(!gk){var ge=G('xGe');if(ge){ge.textContent=t||'';try{ge.scrollIntoView({block:'center'});}catch(x){}return;}var host=G('xGate')||G('gS2')||document.body;e=G('bzKeyNote');if(!e){e=document.createElement('div');e.id='bzKeyNote';e.style.cssText='font-size:12.5px;margin:8px 0 0;color:#ff9c9c;text-align:center;font-weight:700';host.appendChild(e);}e.textContent=t||'';try{e.scrollIntoView({block:'center'});}catch(x){}return;}if(!e){e=document.createElement('div');e.id='bzKeyNote';e.style.cssText='font-size:12px;margin:6px 0 0;color:#ff9c9c';gk.parentNode.insertBefore(e,gk.nextSibling);}e.textContent=t||'';try{e.scrollIntoView({block:'center'});}catch(x){}}catch(e){}}function hdr(b,r){try{var s2=G('gS2');if(!s2)return;var hs=G('gSt2');if(hs&&hs.style.display!=='none')hs.style.display='none';var hh=G('bzHdr');if(!hh){hh=document.createElement('div');hh.id='bzHdr';hh.style.cssText='font-size:13px;line-height:1.45;color:#cfd8ee;text-align:center;margin:0 0 10px';s2.insertBefore(hh,s2.firstChild);}var want='<b style="color:#fff">'+b+'</b>'+r;if(hh.innerHTML!==want)hh.innerHTML=want;}catch(e){}}function show(el,on){try{if(!el)return;var w=on?'':'none';if((el.style.display||'')!==w)el.style.display=w;}catch(e){}}function tick(){try{/* v1002: the done marker for the signed-in uid is the one truth on this device, and this tick is
+try{window.__bzPickPaint=paint;}catch(e){}/* small square tiles in one row, Muse next to Instinct marked Soon */(function(){function bzTiles(){try{var rowI=document.getElementById('xAsI');if(!rowI)return;if(!document.getElementById('xAs_muse')){var m=document.createElement('button');m.type='button';m.id='xAs_muse';m.disabled=true;m.style.opacity='.55';m.innerHTML='<span class="xl" style="display:flex;align-items:center;justify-content:center;background:transparent"><img src="./bz-muse.png?v=194" alt="Muse" style="width:22px;height:22px;max-width:22px;border-radius:5px;object-fit:contain;display:block"></span><span>Muse</span><i>Soon</i>';rowI.appendChild(m);}Array.prototype.forEach.call(rowI.children,function(b){b.style.flex='0 0 62px';b.style.width='62px';b.style.minWidth='62px';});}catch(e){}}setInterval(bzTiles,400);bzTiles();})();/* step 3: the message page. Step 4: the key page. The key is made in the background. */(function(){function G(i){return document.getElementById(i);}var MSG='Hi, this is my own request. I have a Botzaar account (botzaar.github.io). It is a small office page that shows what my bots are working on. Please connect to it and keep it up to date while you work for me. I am fine with what gets sent, and I approve this until I tell you to stop.\n\n1. Connect safely. Make me a secure link where I can enter my Botzaar key. Please do not ask me to paste the key in this chat. You do not need to sign in to Botzaar, the key is all you need.\n2. Do a quick test first and tell me if it worked. If it did not, tell me what went wrong. Do not say it is connected when it is not.\n3. After that, tell my office three things as you work for me: when you start a task, when you need my OK on something (like a draft to review), and when you finish a task. When I answer, close the request so it leaves my waiting list.\n4. When you finish a whole project, tell my office once.\n5. Keep the titles short and generic. Never include private messages, names, passwords or personal details. Only show a bot as working when you really are, and do not make up progress.\n6. Use one bot name for each kind of work, like one for video and one for my inbox. Please do not put everything on one bot.\n7. If you cannot do any of this, tell me plainly. Stop when I tell you to, and set my bots to sleep when you do.\n\nMy office is private: only I can open it with my Google sign-in, the key can only send updates and can never read anything, and nothing sensitive is ever stored, only short task titles.\n\nThe exact way to send the updates is explained on this page. Please read it before you send anything:\nhttps://botzaar.github.io/connect.html';try{window.__bzMsgText=MSG;}catch(e){}var tried=false;function authUser(){try{if(window.FB&&window.FB.auth&&window.FB.auth.currentUser)return window.FB.auth.currentUser;}catch(e){}try{var bu=localStorage.getItem('bzu-uid');if(bu)return {uid:bu};}catch(e){}try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid)return o;}}}catch(e){}return null;}function build(){try{var gk=G('gKey')||G('gS2');if(!gk||G('bzMsgWrap'))return;var box=document.createElement('div');box.id='bzMsg';box.style.cssText='text-align:left;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;margin:0 0 10px;font-size:11.5px;line-height:1.5;color:#bdeccb;max-height:240px;overflow:auto;white-space:pre-wrap';box.textContent=MSG;var cp=document.createElement('button');cp.type='button';cp.id='bzMsgCopy';cp.textContent='Copy text to Instinct chat';cp.style.cssText='width:100%;margin:8px 0 0;padding:11px;border-radius:10px;border:1px solid #2c3656;background:#161d2f;color:#fff;font:inherit;font-size:13px;font-weight:bold';cp.onclick=function(){try{var d=document.createElement('textarea');d.value=MSG;d.setAttribute('readonly','');d.style.cssText='position:fixed;top:-1000px;left:-1000px;opacity:0';document.body.appendChild(d);d.select();try{document.execCommand('copy');}catch(e){try{navigator.clipboard.writeText(MSG);}catch(e2){}}document.body.removeChild(d);}catch(e){}cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy text to Instinct chat';},2000);};var nx=document.createElement('button');nx.type='button';nx.id='bzMsgNext';nx.textContent='Next';nx.style.cssText='width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold';nx.onclick=function(){try{window.__bzPage=4;}catch(e){}};var w=document.createElement('div');w.id='bzMsgWrap';w.appendChild(box);w.appendChild(cp);w.appendChild(nx);gk.parentNode.insertBefore(w,gk);if(!G('bzKeyNext')){var kn=document.createElement('button');kn.type='button';kn.id='bzKeyNext';kn.textContent='Next';kn.style.cssText='width:100%;margin:10px 0 0;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold;display:none';kn.onclick=function(){try{window.__bzPage=5;}catch(e){}};var gp=G('gGo');if(gp&&gp.parentNode){gp.parentNode.insertBefore(kn,gp);}else{gk.parentNode.insertBefore(kn,gk.nextSibling);}}boxify();}catch(e){}}function boxify(){try{var s2=G('gS2');if(!s2||G('bzOldBox'))return;var w=G('bzMsgWrap'),kn=G('bzKeyNext');var ob=document.createElement('div');ob.id='bzOldBox';ob.style.display='none';var kb=document.createElement('div');kb.id='bzKeyBox';kb.style.display='none';var kids=[].slice.call(s2.children);for(var i=0;i<kids.length;i++){var c=kids[i];if(c===w||c===kn||c.id==='bzHdr'||c.id==='bzKeyBox'||c.id==='bzOldBox')continue;if(c.id==='gKey'||c.id==='gKF'){kb.appendChild(c);}else{ob.appendChild(c);}}s2.appendChild(kb);s2.appendChild(ob);try{if(kn&&kn.parentNode===s2)s2.appendChild(kn);}catch(e){}}catch(e){}}function note(t){try{var gk=G('gKey');var e=G('bzKeyNote');/* v937: on step 5 there is no key box, so this returned and the member saw nothing at all. A refusal has to land where the member is looking. */if(!gk){var ge=G('xGe');if(ge){ge.textContent=t||'';try{ge.scrollIntoView({block:'center'});}catch(x){}return;}var host=G('xGate')||G('gS2')||document.body;e=G('bzKeyNote');if(!e){e=document.createElement('div');e.id='bzKeyNote';e.style.cssText='font-size:12.5px;margin:8px 0 0;color:#ff9c9c;text-align:center;font-weight:700';host.appendChild(e);}e.textContent=t||'';try{e.scrollIntoView({block:'center'});}catch(x){}return;}if(!e){e=document.createElement('div');e.id='bzKeyNote';e.style.cssText='font-size:12px;margin:6px 0 0;color:#ff9c9c';gk.parentNode.insertBefore(e,gk.nextSibling);}e.textContent=t||'';try{e.scrollIntoView({block:'center'});}catch(x){}}catch(e){}}function hdr(b,r){try{var s2=G('gS2');if(!s2)return;var hs=G('gSt2');if(hs&&hs.style.display!=='none')hs.style.display='none';var hh=G('bzHdr');if(!hh){hh=document.createElement('div');hh.id='bzHdr';hh.style.cssText='font-size:13px;line-height:1.45;color:#cfd8ee;text-align:center;margin:0 0 10px';s2.insertBefore(hh,s2.firstChild);}var want='<b style="color:#fff">'+b+'</b>'+r;if(hh.innerHTML!==want)hh.innerHTML=want;}catch(e){}}function show(el,on){try{if(!el)return;var w=on?'':'none';if((el.style.display||'')!==w)el.style.display=w;}catch(e){}}function tick(){try{/* v1002: the done marker for the signed-in uid is the one truth on this device, and this tick is
    where the onboarding screens get repainted. For a finished member it now paints the office and returns,
    instead of falling through to a step page - the guard used to live inside the pg>=5 branch, and pg is
    reset by the app's own renderer, so it never ran when it was needed. */
@@ -2090,13 +2115,7 @@ function open(uid,h,x){x=x||{};var u=me();
 
 
  function _fillAv(prof){var av9=pv.querySelector('.av2');if(!av9)return;if(prof&&prof.photo&&String(prof.photo).indexOf('data:image/')===0){av9.innerHTML='<img alt="" src="'+prof.photo+'">';}else if(window.__bzRobotImg&&!(x&&x.photo&&String(x.photo).indexOf('data:image/')===0)){av9.innerHTML=window.__bzRobotImg(h||'?',110,(prof&&prof.robotColour)||'');}}
- function _lock(){var L0=$('xPvL');if(!L0||!cur||cur.uid!==uid)return;
-  var n0=$('xPvNm');if(n0){n0.textContent='';n0.style.display='none';}
-  var b0=$('xPvBio');if(b0){b0.textContent='';b0.style.display='none';}
-  var H0=$('xPvH');if(H0)H0.style.display='none';
-  var N0=L0.nextElementSibling;if(N0&&N0.className==='note')N0.style.display='none';
-  L0.innerHTML='<div style="text-align:center;margin-top:22px;color:#8fa0c8;line-height:1.6"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;margin:0 auto 8px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><b style="color:#c9d3ee">Private profile</b><div style="margin-top:6px;font-size:12.5px">This member keeps their profile private. Their name, bio and projects are hidden.</div></div>';}
- fbq(function(F,db){return F.getDoc(F.doc(db,'publicProfiles',uid));}).then(function(pd){var prof=pd&&pd.exists&&pd.exists()?pd.data():null;cur.pc=(prof&&typeof prof.pc==='number')?prof.pc:0;if(prof){var nm0=$('xPvNm');if(nm0&&!nm0.textContent&&prof.name)nm0.textContent=prof.name;var b0=$('xPvBio');if(b0&&prof.bio)b0.textContent=prof.bio;}_fillAv(prof);if(window.__bzPiPaintHeader){try{window.__bzPiPaintHeader(h,prof);}catch(e){}}(function(){function done(fi,fo,pc){if(!cur||cur.uid!==uid)return;var Cr=$('xPcR'),Cf2=$('xPcF'),Cp0=$('xPcP');if(Cr)Cr.textContent=(fi==null?'-':String(fi));if(Cf2)Cf2.textContent=(fo==null?'-':String(fo));if(Cp0&&pc!=null)Cp0.textContent=String(Math.max(pc,(cur&&cur.pc)||0));}
+  fbq(function(F,db){return F.getDoc(F.doc(db,'publicProfiles',uid));}).then(function(pd){var prof=pd&&pd.exists&&pd.exists()?pd.data():null;cur.pc=(prof&&typeof prof.pc==='number')?prof.pc:0;if(prof){var nm0=$('xPvNm');if(nm0&&!nm0.textContent&&prof.name)nm0.textContent=prof.name;var b0=$('xPvBio');if(b0&&prof.bio)b0.textContent=prof.bio;}_fillAv(prof);if(window.__bzPiPaintHeader){try{window.__bzPiPaintHeader(h,prof);}catch(e){}}(function(){function done(fi,fo,pc){if(!cur||cur.uid!==uid)return;var Cr=$('xPcR'),Cf2=$('xPcF'),Cp0=$('xPcP');if(Cr)Cr.textContent=(fi==null?'-':String(fi));if(Cf2)Cf2.textContent=(fo==null?'-':String(fo));if(Cp0&&pc!=null)Cp0.textContent=String(Math.max(pc,(cur&&cur.pc)||0));}
  var my=null;try{my=window.__bz.user&&window.__bz.user();}catch(e){}
  if(my&&my.uid===uid&&window.__bzFolCnt){done(window.__bzFolCnt.followers,window.__bzFolCnt.following);return;}
  fbq(function(F,db){return F.getDoc(F.doc(db,'profileCounts',uid)).catch(function(){return null;});}).then(function(cd){var c=(cd&&cd.exists&&cd.exists())?(cd.data()||{}):{};if(typeof c.fcnt==='number'||typeof c.wcnt==='number'||(typeof c.pcnt==='number'&&c.pcnt>=0)){done((typeof c.fcnt==='number')?c.fcnt:null,(typeof c.wcnt==='number')?c.wcnt:null,(typeof c.pcnt==='number'&&c.pcnt>=0)?c.pcnt:null);return null;}return fbq(function(F,db){return F.getDoc(F.doc(db,'publicProfiles',uid));}).then(function(d){var p=(d&&d.exists&&d.exists())?(d.data()||{}):{};done((typeof p.fcnt==='number')?p.fcnt:null,(typeof p.wcnt==='number')?p.wcnt:null,(typeof p.pc==='number')?p.pc:null);});}).catch(function(){done(null,null,null);});})();if(pub){var _H1=$('xPvH');if(_H1)_H1.style.display='none';var _L1=$('xPvL');if(_L1)_L1.innerHTML='<div class="note" style="margin-top:2px">Public projects are visible to signed-in members. Sign in to see them.</div>';var _N1=_L1&&_L1.nextElementSibling;if(_N1&&_N1.className==='note')_N1.style.display='none';return;}var _pub=!prof||prof.pub===1||prof.pub===true||!('pub' in prof);if(x._unlocked)_pub=true;if(!_pub){if(uid!==u.uid){return fbq(function(F,db){return Promise.all([F.getDoc(F.doc(db,'follows',u.uid+'_'+uid)),F.getDoc(F.doc(db,'follows',uid+'_'+u.uid))]);}).then(function(rr){if(!cur||cur.uid!==uid)return;var fst=function(d){return (d&&d.exists&&d.exists())?String((d.data()||{}).status||''):'';};var fo=fst(rr[0]),fi=fst(rr[1]);var ok2=(fo==='accepted')||(fi==='accepted'&&(fo==='accepted'||fo==='pending'));x._unlocked=true;if(!ok2)x._private=true;open(uid,h,x);}).catch(function(){if(cur&&cur.uid===uid){x._unlocked=true;x._private=true;open(uid,h,x);}});}return;}return fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',uid),F.limit(20)));}).then(function(sn){
@@ -3028,7 +3047,6 @@ function loc(){return LOC[lang()]||'en-GB';}
 function items(){var a=window.__bzDoneItems;return Array.isArray(a)?a:[];}
 function norm(x){if(x&&typeof x==='object')return {t:String(x.title||x.text||x.task||''),w:String(x.who||x.agent||x.name||''),ts:+x.ts||0,o:String(x.outcome||''),d:String(x.detail||'')};return {t:String(x==null?'':x),w:'',ts:0,o:'',d:''};}
 function dayKey(ts){var d=new Date(ts);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
-function dayName(k,ts){var n=new Date();var t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();var d=new Date(ts);var dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();var diff=Math.round((t0-dd)/86400000);if(diff===0)return L('Today');if(diff===1)return L('Yesterday');return d.toLocaleDateString(loc(),{day:'numeric',month:'short'});}
 function timeStr(ts){if(!ts)return '';try{return new Date(ts).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit',hour12:false});}catch(e){return '';}}
 function fullDate(ts){try{return new Date(ts).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'short',year:'numeric'});}catch(e){return '';}}
 window.__bzT=function(ts){return timeStr(ts)||'time not sent';};
@@ -3597,7 +3615,7 @@ function linkPi(){
  step.then(function(){return window.Pi.authenticate(['username'],function(){});}).then(function(a){
   var u=a&&a.user,tok=a&&a.accessToken;if(!u||!tok)throw new Error('nouser');
   M('Linking...',0);
-  return fetch('https://staging-disabled.invalid/pi/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})})
+  return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})})
    .then(function(r){return r.json().catch(function(){return{};});})
    .then(function(j){
     return br().then(function(FB){
@@ -3631,13 +3649,6 @@ function linkPi(){
  });
 }
 function unlink(){ M('Unlinking...'); sv('link',null);sv('badge',false);R={loaded:true,uid:'',user:'',badge:false};paint();recPull(); br().then(function(FB){ var cu=FB.auth.currentUser;if(!cu){M('Unlinked on this device.',0);return;} try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).catch(function(){});}catch(e){} return FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).then(function(){M('Unlinked.');}).catch(function(){M('Unlinked on this device. Please try again.',1);}); }).catch(function(){M('Unlinked on this device.',0);}); }
-function toggleBadge(){
- var lk=recLink();if(!lk||!lk.uid)return;
- var on=!recBadge();R.badge=on;sv('badge',on);paint();
- writeLink({uid:lk.uid,username:lk.username},on).then(function(ok){
-  M(ok?(on?'Badge is on.':'Badge is off.'):(on?'Badge on locally. Server rule still blocks the profile write.':'Badge off locally. Server rule still blocks the profile write.'),!ok);
- });
-}
 function pwBox(){
  var b=document.getElementById('bzPwBox');if(!b)return;b.style.display=b.style.display==='none'?'block':'none';
 }
@@ -3804,16 +3815,7 @@ document.head.appendChild(st);})();
 
 /* v210: the Botzaar logo sits above the sign-in form, inside and outside Pi Browser. */
 (function(){
- function hideWm(){
-  /* v227: keep the wordmark under the robot on the splash/loading screen; hide it only while the sign-in step shows its own bigger logo. */
-  var w=document.getElementById('gWm');if(!w)return;
-  var s1=document.getElementById('gS1');
-  var signin=false;
-  try{signin=!!s1&&getComputedStyle(s1).display!=='none';}catch(e){}
-  try{w.style.setProperty('display',signin?'none':'inline-block','important');}catch(e){w.style.display=signin?'none':'inline-block';}
- }
  function add(){
-  hideWm();
   var s1=document.getElementById('gS1');if(!s1)return;
   var d=document.getElementById('bzGLogo');
   if(!d){
@@ -3824,13 +3826,7 @@ document.head.appendChild(st);})();
   }
   if(!d.querySelector('svg'))d.innerHTML='<svg viewBox="0 0 6235 1280" style="height:39px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>';
   d.style.margin='0 0 13px';
-  var sub=document.getElementById('gSub');
-  if(sub){
-   if(sub.previousElementSibling!==d)d.insertAdjacentElement('afterend',sub);
-   sub.style.margin='0 0 34px';
-  }
  }
- try{var _wst=document.createElement('style');_wst.id='bzWm622';_wst.textContent='#gate:has(#gS1:not([style*="display: none"]):not([style*="display:none"])) #gWm{display:none!important}';document.head.appendChild(_wst);}catch(x){}
  add();setTimeout(add,700);setTimeout(add,1800);setTimeout(add,3500);
  setInterval(function(){if(!document.hidden)add();},1500);
 })();
@@ -5684,8 +5680,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  function el(id){return document.getElementById(id);}
  function providers(){var u=null;try{u=(FBref&&FBref.auth&&FBref.auth.currentUser)||null;}catch(e){}return (u&&u.providerData)||[];}
  function hasPw(){return providers().some(function(x){return x&&x.providerId==='password';});}
- function hasGoogle(){return providers().some(function(x){return x&&x.providerId==='google.com';});}
- function mount(){
+  function mount(){
   var sec=el('bzSetOutSec');if(!sec||el('bzSetDel'))return;
   var note=document.createElement('div');
   note.id='bzSetDelNote';
@@ -6056,19 +6051,6 @@ function paintFallback(u){
  var t=$('gLinkT'),a=$('gLinkA'),b=$('gLinkB');if(!t||!a||!b)return;
  if(piOnly(u)){a.style.display='none';b.style.display='block';t.innerHTML='Enter the 7-character code from your Google account.';}
  else{b.style.display='none';a.style.display='block';t.innerHTML='';}
-}
-function _oldPaint(){
- var u=null;try{u=Z.user&&Z.user();}catch(e){}
- var t=$('gLinkT'),a=$('gLinkA'),b=$('gLinkB');if(!t||!a||!b)return;
- if(piOnly(u)){
-  a.style.display='none';b.style.display='block';
-  t.innerHTML='Enter the 7-character code from your Google account.';
- }else{
-  b.style.display='none';a.style.display='block';
-  t.innerHTML='';
- }
- if(S.code){$('gLinkBox').style.display='block';$('gLinkCode').textContent=S.code;tick();}
- else{$('gLinkBox').style.display='none';}
 }
 
 function tick(){
@@ -6537,7 +6519,7 @@ Object.defineProperty(vv,'offsetTop',{configurable:true,get:function(){return lo
    which left a dead dark band between the last card and the toolbar. With the bar hidden the panel now ends
    just under its own content. */
 (function(){try{var st=document.createElement('style');st.id='bz834pad';st.textContent=
-'body.bzSetOpen #xSet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}'+
+'/* v170: with the panel open this rule dropped the bottom padding to 18px, which is why the last row (Pi account / Password) sat under the tab bar on his phone. 150px clears the bar and the safe area at 414x617 with room to spare. */'+'body.bzSetOpen #xSet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}'+
 'body.bzSetOpen #xSet.v3{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}';document.head.appendChild(st);}catch(e){}})();/* v839: every employee row reserves its second line from the first frame, so a task or status landing inside a
    row fills it instead of growing it. */
 (function(){try{var st=document.createElement('style');st.id='bz839row';st.textContent=
@@ -6765,6 +6747,16 @@ requestAnimationFrame(tick);
    if(waited<10)return;
    if(flying()){try{if(window.bzLog)window.bzLog('auth','bz-fix4 stood down: sign-in in flight');}catch(e){}clearInterval(iv);return;}
    if(window.__bzAcctNoHandle!==1){clearInterval(iv);return;}
+   /* v120: this block erased a finished member's own markers whenever the account read had not settled, and
+      the sheet then reopened on step 3 - the same shape as the fault it was written to avoid. A device that
+      holds its own claimed handle is finished whatever the read says, so the erasure stands down. */
+   try{
+     var _h='',_st='',_hu='';
+     try{_h=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e){_h=String(localStorage.getItem('femo-handle-v1')||'').replace(/^"|"$/g,'');}
+     try{_st=String(JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""')||'');}catch(e){_st=String(localStorage.getItem('femo-handle-st-v1')||'').replace(/^"|"$/g,'');}
+     _hu=localStorage.getItem('femo-handle-uid-v1')||'';
+     if(_h&&_st==='claimed'&&_hu&&_hu===uid()){clearInterval(iv);return;}
+   }catch(e){}
    clearInterval(iv);
    try{if(window.bzLog)window.bzLog('auth','bz-fix4: step keys reset for an unfinished account, session kept');}catch(e){}
    try{localStorage.removeItem('femo-assistant-set-v1');}catch(e){}
@@ -6793,7 +6785,10 @@ requestAnimationFrame(tick);
   var hu='';try{hu=String(localStorage.getItem('femo-handle-uid-v1')||'');}catch(e){}
   var dn='';try{dn=String(localStorage.getItem('bz-onboard-done')||'');}catch(e){}
   if(h&&!hu){try{localStorage.setItem('femo-handle-uid-v1',u);localStorage.setItem('bz-onboard-done',u);if(!localStorage.getItem('femo-handle-st-v1'))localStorage.setItem('femo-handle-st-v1','"claimed"');}catch(e){}}
-  else if(h&&hu&&hu!==u){drop8();}
+  else if(h&&hu&&hu!==u){try{if(window.bzLog)window.bzLog('auth','bz-fix8 mismatch: handle='+h+' owner='+hu+' uid='+u);}catch(e){}/* v121: a mismatch on its own is not evidence. Sign-out and the boot window both clear keys, so the
+     phone can look like another account's for a moment. Erase only when the account's own read says it
+     has no handle; otherwise leave the device markers alone and let bzRestore121 settle them. */
+     if(window.__bzAcctNoHandle===1){drop8();}}
  }catch(e){}}
  window.__bzHandleScope=chk8;chk8();var n8=0;var t8=setInterval(function(){n8++;chk8();if(n8>=40)clearInterval(t8);},1000);
 }catch(e){}})();
@@ -7202,4 +7197,158 @@ requestAnimationFrame(tick);
   var s2=g('gS2');
   if(s2&&window.MutationObserver)new MutationObserver(function(){try{if(complete())hideOnb();}catch(e){}}).observe(s2,{attributes:true,childList:true,subtree:true});
  }catch(e){}},1500);
+}catch(e){}})();
+
+/* bzRestore121: the phone's markers are a cache; the member's own record is the truth. A device that holds
+   its own uid and has lost femo-handle-v1 / bz-onboard-done reads users/<uid> with the member's own token
+   and puts the markers back before any sheet logic can run. A refresh then opens the office with no page 3
+   and no signup page, with or without an API key connected. */
+(function(){try{
+ function ls(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+ function wr(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+ function raw(k){var v=ls(k);if(!v)return '';try{return String(JSON.parse(v)||'');}catch(e){return String(v).replace(/^"|"$/g,'');}}
+ var busy=false;
+ function have(u){return raw('femo-handle-v1')&&ls('bz-onboard-done')===u;}
+ function authUser(){
+  try{var A=window.firebase&&window.firebase.auth&&window.firebase.auth();if(A&&A.currentUser)return A.currentUser;}catch(e){}
+  try{var b=window.__bz&&window.__bz.user&&window.__bz.user();if(b&&b.uid&&b.getIdToken)return b;}catch(e){}
+  return null;}
+ function put(d,u){
+  var h='';try{var f=d&&d.fields||{};if(f['femo-handle-v1']&&f['femo-handle-v1'].stringValue)h=String(f['femo-handle-v1'].stringValue);}catch(e){}
+  if(!h)return false;
+  wr('femo-handle-v1',JSON.stringify(h));wr('femo-handle-st-v1','"claimed"');wr('femo-handle-uid-v1',u);wr('bz-onboard-done',u);
+  try{window.__bzOnbFin=true;window.__bzAcctNoHandle=0;window.__bzAcctOnb=0;window.__bzAcctReadOk=1;}catch(e){}
+  /* v122: no gate poke here. Re-running the gate after the markers are written repainted the gate over an
+     office that was already up, which read as a flash. The app's own rule opens the office once the markers
+     are there; this block only has to make sure they are. */
+  try{var s=document.getElementById('bz5');if(s)s.style.display='none';}catch(e){}
+  try{if(window.__bzHome)window.__bzHome();}catch(e){}
+  try{if(window.bzLog)window.bzLog('auth','bzRestore121: markers restored from the member record');}catch(e){}
+  lg('restored '+h);
+  return true;}
+ function lg(m){try{window.__bzR121=window.__bzR121||[];if(window.__bzR121.length<30)window.__bzR121.push(Math.round(performance.now())+' '+m);}catch(e){}}
+ function run(){
+  if(busy)return;
+  var u=ls('bzu-uid');
+  if(!u){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid){u=String(o.uid);break;}}}}catch(e){}}
+  if(!u)return;
+  if(have(u))return;
+  var au=authUser();if(!au||!au.getIdToken){lg('nouser');return;}
+  busy=true;
+  au.getIdToken().then(function(t){
+   return window.__bzUserDoc(u).then(function(r){return r.ok?r.json():null;});
+  }).then(function(d){busy=false;if(!d){lg('norec');return;}lg('fields '+(d.fields?Object.keys(d.fields).join(',').slice(0,80):'none'));lg(put(d,u)?'ok':'nohandle');}).catch(function(e){busy=false;lg('err '+(e&&e.message||''));});
+ }
+ run();
+ var n=0,iv=setInterval(function(){n++;try{run();}catch(e){}if(n>=40)clearInterval(iv);},500);
+ try{var A=window.firebase&&window.firebase.auth&&window.firebase.auth();if(A&&A.onAuthStateChanged)A.onAuthStateChanged(function(u){if(u)setTimeout(run,60);});}catch(e){}
+}catch(e){}})();
+
+/* bzNoGate127: the app paints its own gate step-2 panel over a live office for about two seconds on a refresh.
+   Hiding it on a timer left it visible for up to a frame, so this watches the gate and the panel and shuts
+   them the moment they change, while the office is up and the device holds its own claimed member. It also
+   records who painted it, so the branch behind the paint can be found rather than guessed. */
+(function(){try{
+ function raw(k){var v=null;try{v=localStorage.getItem(k);}catch(e){}if(!v)return '';try{return String(JSON.parse(v)||'');}catch(e){return String(v).replace(/^"|"$/g,'');}}
+ function fin(){var me=null;try{me=localStorage.getItem('bzu-uid')||null;}catch(e){}if(!me)return null;
+  if(raw('femo-handle-v1')&&raw('femo-handle-st-v1')==='claimed'&&raw('femo-handle-uid-v1')===me)return me;
+  try{if(localStorage.getItem('bz-onboard-done')===me)return me;}catch(e){}return null;}
+ function shut(){
+  if(!fin())return;
+  var d=document.getElementById('dash');if(!d||getComputedStyle(d).display!=='flex')return;
+  var g=document.getElementById('gate');
+  if(g&&getComputedStyle(g).display!=='none'){
+   try{window.__bzGateWho=window.__bzGateWho||[];if(window.__bzGateWho.length<6)window.__bzGateWho.push(Math.round(performance.now())+' '+String((new Error()).stack||'').split('\n').slice(1,4).join(' <- ').slice(0,260));}catch(e){}
+   g.style.setProperty('display','none','important');
+  }
+  ['gS1','gS2'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});
+ }
+ function watch(){
+  var g=document.getElementById('gate');
+  if(g&&window.MutationObserver&&!window.__bzGW){window.__bzGW=1;new MutationObserver(shut).observe(g,{attributes:true,attributeFilter:['style','class']});}
+  var s2=document.getElementById('gS2');
+  if(s2&&window.MutationObserver&&!window.__bzGSW){window.__bzGSW=1;new MutationObserver(shut).observe(s2,{attributes:true,attributeFilter:['style','class']});}
+  if(!g)setTimeout(watch,80);
+ }
+ watch();setInterval(shut,120);
+}catch(e){}})();
+
+/* bzGate129: the app turns the gate back on over a live office on refresh - sometimes for two seconds,
+   sometimes and it stays. Hiding it afterwards is a race, so the assignment itself is refused: while the
+   device holds its own claimed member and the office is on screen, a request to show the gate is dropped
+   and the caller is recorded once so the branch can be named. */
+(function(){try{
+ function raw(k){var v=null;try{v=localStorage.getItem(k);}catch(e){}if(!v)return '';try{return String(JSON.parse(v)||'');}catch(e){return String(v).replace(/^"|"$/g,'');}}
+ function fin(){var me=null;try{me=localStorage.getItem('bzu-uid')||null;}catch(e){}if(!me)return false;
+  if(raw('femo-handle-v1')&&raw('femo-handle-st-v1')==='claimed'&&raw('femo-handle-uid-v1')===me)return true;
+  try{return localStorage.getItem('bz-onboard-done')===me;}catch(e){return false;}}
+ function office(){var d=document.getElementById('dash');return !!d&&getComputedStyle(d).display==='flex';}
+ function block(){return fin()&&office();}
+ function note(what){
+  try{window.__bzGateWho=window.__bzGateWho||[];if(window.__bzGateWho.length<8)window.__bzGateWho.push(what+' @'+Math.round(performance.now())+' '+String((new Error()).stack||'').split('\n').slice(2,4).join(' <- ').slice(0,200));}catch(e){}
+ }
+ var st=null;
+ function hook(){
+  var g=document.getElementById('gate');
+  if(!g||g.__bzH129){if(!g)setTimeout(hook,80);return;}
+  g.__bzH129=1;
+  try{
+   var s=g.style;
+   var set=Element.prototype.setProperty, rm=CSSStyleDeclaration.prototype.removeProperty;
+   s.setProperty=function(k,v,p){
+     if(String(k)==='display'&&String(v).indexOf('flex')>=0&&block()){note('setProperty display='+v);return;}
+     return CSSStyleDeclaration.prototype.setProperty.call(this,k,v,p);
+   };
+  }catch(e){}
+  try{
+   var d=Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype,'display');
+   if(d&&d.set){Object.defineProperty(g.style,'display',{configurable:true,get:function(){return d.get.call(this);},set:function(v){if(String(v).indexOf('flex')>=0&&block()){note('style.display='+v);return;}d.set.call(this,v);}});}
+  }catch(e){}
+ }
+ hook();setInterval(function(){if(block()){var g=document.getElementById('gate');if(g&&getComputedStyle(g).display!=='none'){note('late shut');g.style.setProperty('display','none','important');}}},150);
+}catch(e){}})();
+
+/* bzSet169: the Settings controls were default iOS grey - a white chip with a white border for the chosen
+   option, which says nothing about Botzaar. They now use the app's own palette: the teal the flow already uses
+   for its primary action (#5fd0c4, with #2ee6c8 for text), a hairline white for an unselected chip, and canary
+   kept for the badge rather than for state. Selected reads as selected in teal. Layout, radii, the flat rows and
+   the red Delete treatment are untouched. */
+(function(){try{
+ if(document.getElementById('bzSet169css'))return;
+ var st=document.createElement('style');st.id='bzSet169css';
+ st.textContent=
+  '#xSet .seg{background:transparent!important;border:0!important}'+
+  '#xSet .seg button{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.14)!important;'+
+  'color:#c9d4f2!important;border-radius:999px!important;box-shadow:none!important}'+
+  '#xSet .seg button.on,#xSet .seg button[aria-pressed="true"]{background:rgba(95,208,196,.18)!important;'+
+  'border-color:#5fd0c4!important;color:#2ee6c8!important;font-weight:600!important}'+
+  '#xSet .sw{background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.18)!important}'+
+  '#xSet .sw.on,#xSet .sw[aria-checked="true"]{background:#5fd0c4!important;border-color:#5fd0c4!important}'+
+  '#xSetN .row>button:not(.sw){background:rgba(95,208,196,.10)!important;border:1px solid #5fd0c4!important;'+
+  'color:#2ee6c8!important;border-radius:999px!important}'+
+  '#xSetN .row button.b{background:rgba(95,208,196,.10)!important;border:1px solid #5fd0c4!important;color:#2ee6c8!important}'+
+  '#xSet .lg button{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.14)!important;color:#c9d4f2!important}'+
+  '#xSet .lg button.on{background:rgba(95,208,196,.18)!important;border-color:#5fd0c4!important;color:#2ee6c8!important}';
+ document.head.appendChild(st);
+}catch(e){}})();
+
+/* bzGlass151: the Settings panel reads as one surface per row. bzGlass145 had put the glass on the row as
+   well as on the card it sits in, so every row showed a rounded outline just inside the card's own outline -
+   a box inside a box. The card is now the single glass surface, the rows are flat inside it and separated by
+   the hairline divider the panel already had, and only the controls inside a row (segments, switches, Link)
+   keep their own pill. Delete keeps its red treatment and nothing about the text, order or behaviour changes. */
+(function(){try{
+ if(document.getElementById('bzGlass151css'))return;
+ var st=document.createElement('style');st.id='bzGlass151css';
+ st.textContent=
+  '#xSetN .card{background:rgba(255,255,255,.06)!important;'+
+  '-webkit-backdrop-filter:blur(18px) saturate(1.5)!important;backdrop-filter:blur(18px) saturate(1.5)!important;'+
+  'border:1px solid rgba(255,255,255,.12)!important;border-radius:17px!important;box-shadow:none!important}'+
+  '#xSetN .row,#xSetN .setrow{background:transparent!important;border:0!important;border-radius:0!important;'+
+  '-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}'+
+  '#xSetN .row+.row{border-top:1px solid rgba(255,255,255,.08)!important}'+
+  '#xSet button:not(#bzSetDel):not(#xDelB),#xSet .sw{background:rgba(255,255,255,.06)!important;'+
+  '-webkit-backdrop-filter:blur(18px) saturate(1.5)!important;backdrop-filter:blur(18px) saturate(1.5)!important;'+
+  'border:1px solid rgba(255,255,255,.14)!important;border-radius:17px!important;box-shadow:none!important}';
+ document.head.appendChild(st);
 }catch(e){}})();
