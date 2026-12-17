@@ -239,6 +239,12 @@
          carrying an empty top, and the rows sit 13 apart. */
       'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{padding:13px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:block!important}',
       '#gS2 #xAsI,#gS2 #xAsM{row-gap:13px!important;column-gap:21px!important;grid-auto-rows:55px!important;align-items:start!important}',
+      /* v1059 STAGING: the three dark marks are svg+path, and the halo rule outranked the invert, so they stayed
+         black. Inverted through a stronger selector. The Instinct mark is an img with a white square baked into
+         the asset, so it is inverted too: the white ground goes black on the dark card and the figure goes white. */
+      '#gS2 #xAs #xAs_cursor svg,#gS2 #xAs #xAs_vscode svg,#gS2 #xAs #xAs_windsurf svg{filter:invert(1) brightness(1.7)!important}',
+      '#gS2 #xAsI #xAs_instinct img{filter:invert(1) brightness(1.1)!important}',
+      '#xAs>small{font-size:10px!important;line-height:1.3!important;margin:8px 0 0!important}',
       /* v1058 STAGING: the rounded square still visible around every logo was the tile's own border and fill, not
          a plate. Both are gone; the picked one now carries the teal ring on the mark itself. The three marks that
          are black get inverted to a light tone, since a halo did not read at this size. */
@@ -1250,7 +1256,7 @@
           var st0 = document.createElement('div');
           st0.id = 'bzStamp';
           st0.textContent = 'build 1056';
-          st0.style.cssText = 'position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:8px;letter-spacing:.08em;color:#4a5570;z-index:9;pointer-events:none';
+          st0.style.cssText = 'position:fixed;left:0;right:0;bottom:0;text-align:center;font-size:13px;line-height:21px;letter-spacing:.08em;color:#9aa4bd;background:#0b1220;z-index:9;pointer-events:none';
           document.body.appendChild(st0);
         }
       } catch (e) {}
