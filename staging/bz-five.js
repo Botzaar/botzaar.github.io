@@ -244,7 +244,7 @@
       /* v1051 STAGING: both card ends get the same 13px the sides have, the card hugs its content instead of
          carrying an empty top, and the rows sit 13 apart. */
       'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{padding:13px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:block!important}',
-      '#gS2 #xAsI,#gS2 #xAsM{row-gap:13px!important;column-gap:21px!important;grid-auto-rows:55px!important;align-items:start!important}',
+      '#gS2 #xAsI,#gS2 #xAsM{row-gap:21px!important;column-gap:21px!important;grid-auto-rows:55px!important;align-items:start!important}',
       /* v1064 STAGING: consent card pads 8 top and bottom (13 on the sides), disclaimer at 9px, so the stamp
          can sit under it inside the page. */
       '#gCons{padding-top:8px!important;padding-bottom:8px!important}',
@@ -1280,7 +1280,7 @@
         ['xAsI','xAsM'].forEach(function (rid) {
           var g0 = document.getElementById(rid);
           if (!g0) return;
-          g0.style.setProperty('row-gap', '13px', 'important');
+          g0.style.setProperty('row-gap', '21px', 'important');
           g0.style.setProperty('column-gap', '21px', 'important');
           g0.style.setProperty('grid-auto-rows', '55px', 'important');
         });
