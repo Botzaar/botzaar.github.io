@@ -1979,8 +1979,8 @@
       var xs = document.getElementById('xAs');
       if (xs) {
         xs.style.setProperty('row-gap', '5px', 'important');
-        xs.style.setProperty('padding-bottom', '5px', 'important');
-        xs.style.setProperty('margin-bottom', '5px', 'important');
+        xs.style.setProperty('padding-bottom', '0px', 'important');
+        xs.style.setProperty('margin-bottom', '0px', 'important');
       }
     } catch (e) {}
   }
