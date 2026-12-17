@@ -1024,7 +1024,10 @@
     try {
       var P = 55; /* golden scale: tile 55, plate 34, icon 21, gaps 21 (8/13/21/34/55) */
       var gm0 = document.getElementById('xAsM');
-      if (gm0) gm0.style.setProperty('margin-top', '-8px', 'important');
+      if (gm0) {
+        gm0.style.setProperty('margin-top', '-8px', 'important');
+        gm0.style.setProperty('row-gap', '21px', 'important');
+      }
       ['xAsI', 'xAsM'].forEach(function (id) {
         var g = document.getElementById(id);
         if (!g) return;
