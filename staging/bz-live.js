@@ -6,8 +6,11 @@
 // That is what lets a failed D1 read fall back to the same query on Firestore instead of failing:
 // a D1 reference cannot be handed to the Firestore SDK.
 
-import * as F from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import * as D from './bz-d1.js';
+/* STAGING CUTOVER: the Firestore SDK is not imported at all, so no Firestore request can be made from
+   this page. Every call the app makes through FB.F lands on the D1 client, which answers the same API. */
+const F = D;
+const D1ONLY = true;
 
 let DB = null;
 let FDB = null;
