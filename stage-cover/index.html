@@ -5065,83 +5065,50 @@ html.bzP4 #bz5 #bz5khint{margin:0!important;flex:0 0 auto!important;text-align:c
 }catch(e){}})();
 </script>
 <script id="bzOneCoverJS">
-/* v211/v221: the single owner of the first-paint cover. Everything that used to hide its own cover calls
-   this instead, so a cover cannot outlive the thing it waits for and two layers cannot disagree.
-   v221: the cover also refuses to come down until there is something real behind it. On a refresh the
-   sign-in card is torn down and repainted by the flow, and the cover used to end inside that gap, which
-   left an empty document for about two seconds - the wrong loading screen he saw in the recording. */
+/* v235: the single owner of the first paint, written as one simple rule instead of a pile of special cases.
+   The cover is on from the document's first byte (bzBoot is on the html element). It comes down exactly once,
+   when something real has been painted and stayed painted for a moment. Nothing ever raises it again, so the
+   order can only be: cover, then the screen it hands over to. */
 (function(){
-  var ENDED=0, WAIT=0, PENDING='';
-  function each(id,fn){try{var e=document.getElementById(id);if(e)fn(e);}catch(x){}}
-  /* v222: visibility is not part of this test. While the cover is up, html.bzBoot forces every other
-     element to visibility:hidden - so testing visibility made the cover wait for something it was itself
-     hiding, and the cover never came down. Display and a real height are what the app controls. */
+  var ENDED=0, POLL=0, STABLE=0, PENDING='';
   function vis(id,minH){try{var e=document.getElementById(id);if(!e)return false;var cs=getComputedStyle(e);
-    return cs.display!=='none'&&e.getBoundingClientRect().height>=(minH||120);}catch(e){return false;}}
-  /* one of these really on screen means there is something to look at: the office, the step sheet, the
-     gate's own step, or the sign-in card the flow paints. Nothing else counts. */
-  function painted(){return vis('dash',200)||vis('bz5',200)||vis('gS2',200)||vis('bzS2',200);}
+    return cs.display!=='none'&&e.getBoundingClientRect().height>=(minH||200);}catch(e){return false;}}
+  /* something to look at: the office, the step sheet, the gate's own step, or the sign-in card */
+  function painted(){return vis('dash')||vis('bz5')||vis('gS2')||vis('bzS2');}
   function endNow(reason){
-    ENDED=1;COVER_DOWN=1;window.__bzCoverEndedAt=Date.now();window.__bzCoverReason=reason||'';window.__bzCoverWaiting=0;
+    ENDED=1;window.__bzCoverEndedAt=Date.now();window.__bzCoverReason=reason||'';window.__bzCoverWaiting=0;
     try{if(window.__bzClearFail)window.__bzClearFail();}catch(e){}
     try{document.documentElement.classList.remove('bzBoot');}catch(e){}
-    /* v233: the cover is hidden by removing bzBoot, never by an inline !important on the element itself.
-       That inline hide outlived the class, so a later bzBoot left the page "covered" in name while the cover
-       was display:none - the office painted with the cover nominally up: the two screens at once. */
-    try{var _c=document.getElementById('bzBootScr');if(_c)_c.style.removeProperty('display');}catch(e){}
+    try{var c=document.getElementById('bzBootScr');if(c)c.style.removeProperty('display');}catch(e){}
+    if(POLL){clearInterval(POLL);POLL=0;}
     return true;
   }
-  function waitForPaint(){
-    if(WAIT)return;
-    WAIT=setInterval(function(){
-      if(ENDED){clearInterval(WAIT);WAIT=0;return;}
-      if(painted()){clearInterval(WAIT);WAIT=0;window.bzCoverEnd(PENDING||'painted');}
-    },80);
+  function tick(){
+    if(ENDED){if(POLL){clearInterval(POLL);POLL=0;}return;}
+    if(painted()){
+      if(!STABLE)STABLE=Date.now();
+      if(Date.now()-STABLE>=350){endNow(PENDING||'painted');}
+    }else{STABLE=0;}
   }
+  function startPoll(){ if(!POLL&&!ENDED)POLL=setInterval(tick,60); }
   window.bzCoverEnd=function(reason){
     if(ENDED)return true;
-    if(!painted()){
-      PENDING=reason||'';window.__bzCoverWaiting=1;
-      try{document.documentElement.classList.add('bzBoot');}catch(e){}
-      try{var _s0=document.getElementById('bzBootScr');if(_s0)_s0.style.setProperty('display','block','important');}catch(e){}
-      /* the cover is on screen, so the green line has to say something while it is up */
-      try{var _m=document.querySelector('#bzBootScr .ms');if(_m&&!String(_m.textContent||'').trim()){
-        var _ar=false;try{_ar=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
-        _m.textContent=_ar?'بحمّل المكتب…':'Building your office…';}}catch(e){}
-      waitForPaint();return false;
-    }
-    /* v227: a screen that is painted for a moment is not a destination. The app paints the office and then
-       swaps it for the step sheet, and ending the cover on the first paint is what left the gap. The cover
-       only comes down once something has stayed painted for 400ms. */
-    if(SETTLE)return true;
-    SETTLE=1;
-    var target=reason;
-    setTimeout(function(){
-      SETTLE=0;
-      if(ENDED)return;
-      if(painted()){return endNow(target);}
-      PENDING=target;window.__bzCoverWaiting=1;
-      /* the cover had not settled after all: put it back up, once, before it has ever ended */
-      try{document.documentElement.classList.add('bzBoot');}catch(e){}
-      try{var _s9=document.getElementById('bzBootScr');if(_s9)_s9.style.setProperty('display','block','important');}catch(e){}
-      waitForPaint();
-    },700);
-    return true;
+    if(reason)PENDING=reason;
+    if(!painted()){window.__bzCoverWaiting=1;try{document.documentElement.classList.add('bzBoot');}catch(e){}
+      try{var m=document.querySelector('#bzBootScr .ms');if(m&&!String(m.textContent||'').trim()){
+        var ar=false;try{ar=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
+        m.textContent=ar?'بحمّل المكتب…':'Building your office…';}}catch(e){}}
+    startPoll();return true;
   };
   window.bzCoverEnded=function(){return !!ENDED;};
-  /* the cover may not outlive its wait: at the deadline it comes down whatever is behind it, so a page
-     that never paints still shows its own screen instead of the cover forever. */
-  setTimeout(function(){ if(!ENDED){ try{window.__bzCoverTimeout=1;}catch(e){} if(WAIT){clearInterval(WAIT);WAIT=0;} try{endNow('deadline');}catch(e){} } }, 12000);
-  /* v212: a device with no remembered session does not wait for the SDK to say so. The cover is asked to
-     come down at once, and the v221 guard above holds it until the sign-in card is really painted. */
+  /* the backstop: a page that never paints still shows itself rather than the cover forever */
+  setTimeout(function(){ if(!ENDED){ try{window.__bzCoverTimeout=1;}catch(e){} endNow('deadline'); } },12000);
+  /* a device with no remembered session: ask for the cover to end at once; the poll decides when it may */
   try{
-    var _rem=localStorage.getItem('femo-cloud')==='1';
-    var _uid=localStorage.getItem('femo-state-uid')||localStorage.getItem('bzu-uid')||'';
-    if(!_rem&&!_uid){
-      try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}
-      window.bzCoverEnd('no-session-at-boot');
-      try{if(window.acPaint)acPaint();}catch(e){}
-    }
+    var rem=localStorage.getItem('femo-cloud')==='1';
+    var uid=localStorage.getItem('femo-state-uid')||localStorage.getItem('bzu-uid')||'';
+    if(!rem&&!uid){try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}
+      window.bzCoverEnd('no-session-at-boot');try{if(window.acPaint)acPaint();}catch(e){}}
   }catch(e){}
 })();
 </script>
