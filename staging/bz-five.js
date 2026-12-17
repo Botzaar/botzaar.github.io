@@ -322,6 +322,11 @@
       /* v1021 STAGING: the app's own step-5 sheet gets the same treatment as the other four: logo at the top,
          centred text, the avatar choices inside a glass card, one narrow centred glass primary that stays dim
          until its requirement is met. */
+      /* v1068 STAGING: TEMPORARY. The Enter office label ends with an emoji the iOS font cannot draw, and the app
+         rewrites the text on every tick, so the label is drawn as generated content instead of text. The overlay
+         page replaces this. */
+      '#xGate #xGb{font-size:0!important}',
+      '#xGate #xGb::after{content:"Enter office"!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;color:inherit!important}',
       '#xGate{padding:0 20px!important}',
       '#xGate #bz5logo{display:flex!important;justify-content:center!important;margin:2px 0 8px!important}',
       '#xGate #xGs,#xGate #xGh{text-align:center!important}',
@@ -1367,7 +1372,7 @@
               var bk = document.createElement('div');
               bk.id = 'bz5back';
               bk.textContent = '\u2190';
-              bk.style.cssText = 'position:fixed;top:8px;left:13px;width:34px;height:34px;line-height:34px;text-align:center;font-size:21px;color:#cfd8ea;z-index:9;cursor:pointer';
+              bk.style.cssText = 'position:fixed;top:8px;left:13px;width:34px;height:34px;line-height:34px;text-align:center;font-size:21px;color:#cfd8ea;z-index:99999;cursor:pointer';
               bk.onclick = function () {
                 try { if (window.__bzGateBack) { window.__bzGateBack(); return; } } catch (e) {}
                 var all = document.querySelectorAll('#xGate *'), tgt = null;
@@ -1399,7 +1404,7 @@
           var bk1 = document.createElement('div');
           bk1.id = 'bz5back';
           bk1.textContent = '\u2190';
-          bk1.style.cssText = 'position:fixed;top:8px;left:13px;width:34px;height:34px;line-height:34px;text-align:center;font-size:21px;color:#cfd8ea;z-index:9;cursor:pointer';
+          bk1.style.cssText = 'position:fixed;top:8px;left:13px;width:34px;height:34px;line-height:34px;text-align:center;font-size:21px;color:#cfd8ea;z-index:99999;cursor:pointer';
           bk1.onclick = function () {
             try { if (window.__bzGateBack) { window.__bzGateBack(); return; } } catch (e) {}
             var all = document.querySelectorAll('#xGate *'), tgt = null;
