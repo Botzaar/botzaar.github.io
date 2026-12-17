@@ -1233,18 +1233,18 @@
           if (!b) return;
           var lit = !b.disabled && b.getAttribute('aria-disabled') !== 'true';
           if (lit) {
-            if (b.style.getPropertyValue('background-color') !== 'rgb(46, 230, 200)') {
-              b.style.setProperty('background', '#2ee6c8', 'important');
-              b.style.setProperty('background-color', '#2ee6c8', 'important');
-              b.style.setProperty('color', '#000', 'important');
-              b.style.setProperty('border-color', '#2ee6c8', 'important');
+            if (b.style.getPropertyValue('background-color') !== 'rgba(255, 255, 255, 0.1)') {
+              b.style.setProperty('background', 'rgba(255,255,255,0.10)', 'important');
+              b.style.setProperty('background-color', 'rgba(255,255,255,0.10)', 'important');
+              b.style.setProperty('color', '#ffffff', 'important');
+              b.style.setProperty('border-color', 'rgba(255,255,255,0.28)', 'important');
               b.style.setProperty('text-shadow', 'none', 'important');
-              b.style.setProperty('-webkit-text-fill-color', '#000', 'important');
+              b.style.setProperty('-webkit-text-fill-color', '#ffffff', 'important');
               b.style.setProperty('background-image', 'none', 'important');
               b.style.setProperty('filter', 'none', 'important');
               b.style.setProperty('box-shadow', 'none', 'important');
             }
-          } else if (b.style.getPropertyValue('color') === '#000') {
+          } else if (b.style.getPropertyValue('color') === '#ffffff') {
             b.style.removeProperty('background');
             b.style.removeProperty('background-color');
             b.style.removeProperty('color');
@@ -1772,6 +1772,10 @@
     b.style.setProperty('overflow', 'visible', 'important');
     var ic = b.querySelector('span, img, svg');
     if (ic) {
+      /* the two marks were drawn dark on a dark plate; lift them to the same legibility as the MCP row */
+      if (b.id === 'xAs_instinct') ic.style.setProperty('filter', 'brightness(1.9) saturate(1.2)', 'important');
+      if (b.id === 'xAs_muse') ic.style.setProperty('filter', 'brightness(1.7) grayscale(0.2)', 'important');
+      ic.style.setProperty('opacity', '1', 'important');
       ic.style.setProperty('width', '34px', 'important');
       ic.style.setProperty('height', '34px', 'important');
       ic.style.setProperty('min-width', '34px', 'important');
