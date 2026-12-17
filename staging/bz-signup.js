@@ -15,7 +15,6 @@
   var root = null;       // our overlay
   var screen = '';       // 'load' | 'signin' | 'signup' | 'done'
   var decided = false;
-  var cachePainted = false;   /* STAGING v6: the office painted from this device's cached identity */
   var LOG = [];
   function note(m) { try { LOG.push((Date.now() - t0) + 'ms ' + m); } catch (e) {} }
   /* v954 STAGING: a sign-in that has been started owns the screen. The tap raises the loading screen
@@ -446,7 +445,6 @@
     try { if (window.bzLog) window.bzLog('boot', 'persist=' + (window.__bzPersist || '?') + ' hash=' + (location.hash ? 'y' : 'n') + ' q=' + (location.search ? 'y' : 'n')); } catch (e) {}
     showLoad('Opening your office…');
     var settled = false;
-    cachePaint(uid);
     /* STAGING v5: Firebase already proved he is signed in, because there is a uid here. A read that
        never answers opens the office with what we have and keeps reading behind it; it can never
        send him back to the card. That is the same rule as unknown-never-means-incomplete, one level up. */
@@ -460,7 +458,6 @@
       status('Opening your office…');
       try { if (draft && draft.handle) stampLocal(draft.handle, draft.name, draft.fig); } catch (e) {}
       enterOffice();
-      stampSessionUidSoon(uid);
       quietRetry(uid, 0);
     }, DEADLINE);
 
@@ -474,8 +471,7 @@
       decidingFor = '';
       clearTimeout(deadline);
       decided = true;
-      if (state && state.complete) { status('Opening your office…'); stampLocal(state.handle, state.name, state.fig); enterOffice(); stampSessionUidSoon(uid); return; }
-      if (cachePainted) { note('cached office wiped: the server says this member has no profile'); cacheIdentityWipe(); cachePainted = false; }
+      if (state && state.complete) { status('Opening your office…'); stampLocal(state.handle, state.name, state.fig); enterOffice(); return; }
       draft.handle = state.handle || '';
       draft.name = state.name || '';
       draft.fig = state.fig || '';
@@ -493,8 +489,7 @@
         settled = true;
         clearTimeout(deadline);
         decided = true;
-          if (state && state.complete) { stampLocal(state.handle, state.name, state.fig); enterOffice(); stampSessionUidSoon(uid); return; }
-        if (cachePainted) { note('cached office wiped: the server says this member has no profile'); cacheIdentityWipe(); cachePainted = false; }
+        if (state && state.complete) { stampLocal(state.handle, state.name, state.fig); enterOffice(); return; }
         draft.handle = state.handle || '';
         draft.name = state.name || '';
         draft.fig = state.fig || '';
@@ -502,7 +497,7 @@
       }).catch(function () {
         /* STAGING v5: a failed read is not a signed-out member. The session is the authority, so the
            office opens with what we have and the read keeps trying quietly behind it. */
-          note('read failed twice, opening the office on the session');
+        note('read failed twice, opening the office on the session');
         try { if (window.bzLog) window.bzLog('boot', 'read failed twice: office opened on the firebase session'); } catch (e) {}
         if (settled) return;
         settled = true;
@@ -511,7 +506,6 @@
         decidingFor = '';
         try { if (draft && draft.handle) stampLocal(draft.handle, draft.name, draft.fig); } catch (e) {}
         enterOffice();
-        stampSessionUidSoon(uid);
         quietRetry(uid, 0);
       });
     });
@@ -628,66 +622,6 @@
     });
   }
 
-  /* STAGING v6 cached-first boot.
-     The identity needed to paint the office is already stamped on this device by stampLocal(), so a
-     returning member does not have to wait for the profile read and the first listener to see their
-     office. Two rules keep this honest:
-       1. paint only when the remembered uid, the entered uid and the session uid are the same member;
-       2. if the server answers with no profile, wipe the cached identity instead of falling back to it.
-     Nothing here paints before the auth answer, so a device that switched members never shows the
-     previous member's office. */
-  function cacheIdentityWipe() {
-    try {
-      ['femo-handle-v1', 'femo-handle-st-v1', 'femo-profile-v1', 'femo-bossfig', 'femo-uid-v1', 'femo-state-uid', 'femo-entered']
-        .forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
-    } catch (e) {}
-    try { if (typeof window.bzHardResetLocal === 'function') window.bzHardResetLocal(); } catch (e) {}
-  }
-  /* STAGING v7: the cache is only usable when it is stamped with the member's uid, and on this device
-     the uid keys are not always there even though the handle is: the app's own account-read writer
-     restores the handle after a wipe without knowing the uid, and its uid write is conditional. So the
-     one place that always knows the session uid - this module, from the auth answer - stamps it, and
-     re-stamps it twice more so a later wipe cannot leave the next boot unable to paint. */
-  function stampSessionUid(u) {
-    if (!u) return;
-    try {
-      localStorage.setItem('femo-uid-v1', u);
-      localStorage.setItem('femo-state-uid', u);
-      localStorage.setItem('femo-entered', u);
-    } catch (e) {}
-  }
-  function stampSessionUidSoon(u) {
-    if (!u) return;
-    stampSessionUid(u);
-    try { [2000, 6000].forEach(function (d) { setTimeout(function () { stampSessionUid(u); }, d); }); } catch (e) {}
-    note('stamp session uid=' + u);
-  }
-  function cachePaint(uid) {
-    if (cachePainted || !uid) return false;
-    try {
-      var cUid = localStorage.getItem('femo-uid-v1') || '';
-      var cEnt = localStorage.getItem('femo-entered') || '';
-      var rawH = localStorage.getItem('femo-handle-v1') || '';
-      var rawSt = localStorage.getItem('femo-handle-st-v1') || '';
-      var h = '', st = '';
-      try { h = JSON.parse(rawH) || ''; } catch (e) { h = rawH; }
-      try { st = JSON.parse(rawSt) || ''; } catch (e) { st = rawSt; }
-      var prof = {};
-      try { prof = JSON.parse(localStorage.getItem('femo-profile-v1') || '{}') || {}; } catch (e) {}
-      var fig = localStorage.getItem('femo-bossfig') || '';
-      if (!h || st !== 'claimed' || !cEnt || cUid !== uid || cEnt !== uid) {
-        note('cache paint skipped uid=' + (cUid === uid ? 'match' : 'no') + ' entered=' + (cEnt === uid ? 'match' : 'no') +
-          ' handle=' + (h ? 'yes' : 'no') + ' st=' + (st || 'none'));
-        return false;
-      }
-      cachePainted = true;
-      note('cache paint uid=' + uid + ' handle=' + h);
-      try { if (window.bzLog) window.bzLog('boot', 'cache paint uid=' + uid + ' handle=' + h); } catch (e) {}
-      stampLocal(h, prof.name || '', fig);
-      enterOffice();
-      return true;
-    } catch (e) { note('cache paint error ' + (e && e.message)); return false; }
-  }
   function stampLocal(handle, name, fig) {
     try {
       localStorage.setItem('femo-handle-v1', JSON.stringify(handle || ''));
