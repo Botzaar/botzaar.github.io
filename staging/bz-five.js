@@ -792,7 +792,8 @@
         if (id === 'xAsI') {
           g.style.setProperty('display', 'flex', 'important');
           g.style.setProperty('flex-wrap', 'wrap', 'important');
-          g.style.setProperty('justify-content', 'center', 'important');
+          /* v1015 STAGING: his final word is the pair sits on the left, side by side, with the box's own padding */
+          g.style.setProperty('justify-content', 'flex-start', 'important');
           g.style.setProperty('align-items', 'flex-start', 'important');
           g.style.setProperty('gap', '30px 6px', 'important');
         } else {
