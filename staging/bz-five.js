@@ -422,6 +422,21 @@
         g0 = g0.parentNode; hops++;
       }
     } catch (e) {}
+    /* v1003 STAGING: pressing Enter office before an avatar is picked used to submit anyway and leave a
+       blank sheet with only Back on it - no message, no way forward. The button already carries bzOff
+       while no avatar is chosen, so hold the press there and repeat the instruction instead. */
+    try {
+      var gb6 = document.getElementById('xGb');
+      if (gb6 && !gb6.__bzGoGuard) {
+        gb6.__bzGoGuard = 1;
+        gb6.addEventListener('click', function (ev) {
+          if (!gb6.classList.contains('bzOff')) return;
+          ev.preventDefault(); ev.stopImmediatePropagation();
+          var h6 = document.getElementById('xGa');
+          if (h6) h6.textContent = 'Pick one avatar to continue.';
+        }, true);
+      }
+    } catch (e) {}
     try { if (window.__bzOnbMove) window.__bzOnbMove(5); } catch (e) {}
     try { if (window.__bzOnbHold) window.__bzOnbHold(); } catch (e) {}
     try { if (window.__bzGateRender) window.__bzGateRender(); } catch (e) {}
