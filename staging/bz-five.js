@@ -335,7 +335,10 @@
          PASSWORD line above EMAIL came from. They belong to the step-5 sheet only. */
       'body:not(.bzStep5) .bz5lbl{display:none!important}',
       '#xGate #xGb{color:transparent!important;-webkit-text-fill-color:transparent!important}',
-      '#xGate #xGb::after{content:"Enter office"!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;color:#cfd8ea!important;-webkit-text-fill-color:#cfd8ea!important}',
+      '#xGate #xGb::after{content:none!important;display:none!important}',
+      '#xGate #xGb{color:#cfd8ea!important;-webkit-text-fill-color:#cfd8ea!important;padding-top:34px!important}',
+      '#xGate{padding-top:34px!important}',
+      '#xGate #xGb-old::after{content:"Enter office"!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;color:#cfd8ea!important;-webkit-text-fill-color:#cfd8ea!important}',
       '#xGate{padding:0 20px!important}',
       '#xGate #bz5logo{display:flex!important;justify-content:center!important;margin:2px 0 8px!important}',
       '#xGate #xGs,#xGate #xGh{text-align:center!important}',
