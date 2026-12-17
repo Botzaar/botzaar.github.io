@@ -1229,6 +1229,22 @@
           g0.style.setProperty('grid-auto-rows', '66px', 'important');
         });
       } catch (e) {}
+      /* v1053 STAGING: the API row was reserving a second empty row, the primary was not taking the full width,
+         and the sheet carried 24px of top padding. All three written where they cannot be outranked. */
+      try {
+        var r1 = document.getElementById('xAsI');
+        if (r1) { r1.style.setProperty('grid-template-rows', '66px', 'important'); r1.style.setProperty('height', '66px', 'important'); }
+        var nx0 = document.getElementById('xAx');
+        if (nx0 && nx0.style.getPropertyValue('width') !== '100%') {
+          nx0.style.setProperty('width', '100%', 'important');
+          nx0.style.setProperty('max-width', '100%', 'important');
+          nx0.style.setProperty('margin', '13px 0 0', 'important');
+        }
+        var gt0 = document.getElementById('gate');
+        if (gt0 && gt0.style.getPropertyValue('padding-top') !== '13px') {
+          gt0.style.setProperty('padding-top', '13px', 'important');
+        }
+      } catch (e) {}
       /* v1049 STAGING: the tile and its label carry the app's own inline !important, so CSS cannot place them.
          Write the placement inline too, once per element, and only when it has drifted: column flex, 52 high,
          the label static under the icon on one line. */
