@@ -998,6 +998,7 @@
         g.style.setProperty('grid-auto-rows', '66px', 'important');
         g.style.setProperty('width', '100%', 'important');
         Array.prototype.forEach.call(g.querySelectorAll('button'), function (b, bi) {
+          if (b.id === 'xAx' || b.id === 'xBk') return;
           /* v1014 STAGING: the API pair reads as a pair, side by side and centred, with the same 6px of air
              between them as the MCP columns. They used to take columns 1 and 4, which spread them to the edges. */
           if (id === 'xAsI') b.style.setProperty('grid-column', 'auto', 'important');
@@ -1249,7 +1250,7 @@
          Write the placement inline too, once per element, and only when it has drifted: column flex, 52 high,
          the label static under the icon on one line. */
       try {
-        Array.prototype.forEach.call(document.querySelectorAll('#xAs button'), function (b) {
+        Array.prototype.forEach.call(document.querySelectorAll('#xAsI button, #xAsM button'), function (b) {
           var lbb = b.querySelector('span:not(:first-child)');
           var need = b.style.getPropertyValue('height') !== '66px' || (lbb && lbb.style.getPropertyValue('position') !== 'static');
           if (need) {
