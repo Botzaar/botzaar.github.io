@@ -1748,12 +1748,14 @@ function bzSettle(fn) {
       if (b.id === 'xAs_instinct') ic.style.setProperty('filter', 'brightness(1.9) saturate(1.2)', 'important');
       if (b.id === 'xAs_muse') ic.style.setProperty('filter', 'brightness(1.7) grayscale(0.2)', 'important');
       ic.style.setProperty('opacity', '1', 'important');
-      ic.style.setProperty('width', '34px', 'important');
-      ic.style.setProperty('height', '34px', 'important');
-      ic.style.setProperty('min-width', '34px', 'important');
-      ic.style.setProperty('min-height', '34px', 'important');
-      ic.style.setProperty('max-width', '34px', 'important');
-      ic.style.setProperty('max-height', '34px', 'important');
+      /* his word: the two API marks end equal in height and smaller than the 34 they used to be, so
+         neither one re-sizes against the other */
+      ic.style.setProperty('width', '26px', 'important');
+      ic.style.setProperty('height', '26px', 'important');
+      ic.style.setProperty('min-width', '26px', 'important');
+      ic.style.setProperty('min-height', '26px', 'important');
+      ic.style.setProperty('max-width', '26px', 'important');
+      ic.style.setProperty('max-height', '26px', 'important');
       ic.style.setProperty('display', 'flex', 'important');
       /* his note: the API pair must read in the same rhythm as the MCP row - icon centred the same way,
          label sitting at the same place on the tile. */
