@@ -192,10 +192,9 @@
       '<h1>Your bot office</h1>' +
       '<p class="sub">Sign in to open your office.</p>' +
       '<div class="card">' +
-      '<label for="bzS2e">Email</label><input id="bzS2e" type="email" autocomplete="username" inputmode="email" placeholder="name@example.com">' +
-      '<label for="bzS2p">Password</label><input id="bzS2p" type="password" autocomplete="current-password" placeholder="Your password">' +
-      '<button class="primary" id="bzS2go">Sign in</button>' +
-      '<button class="link" id="bzS2forgot">Forgot password?</button>' +
+      /* v263: one form only. The email/password form that used to live here is deleted; the D1 form is built
+         into this host by the page-side D1 auth block, and the Google and Pi doors stay. */
+      '<div id="bzD1host"></div>' +
       '<button class="gwhite" id="bzS2g">Sign in with Google</button>' +
       /* v142: the Pi door lives in Pi Browser only. window.Pi exists there and nowhere else, so this button
          renders there and never in Safari, with no explanatory line anywhere. */
@@ -205,7 +204,7 @@
       '<p class="hint">New here? The same button creates your account. Your password stays with the sign-in service; Botzaar never sees it.</p>' +
       '<div class="links"><a id="bzS2priv">Privacy</a><a id="bzS2conn">How to connect</a></div>' +
       '</div>';
-    el('bzS2go').onclick = emailSignIn;
+    var _go0=el('bzS2go'); if(_go0)_go0.onclick = emailSignIn;
     el('bzS2g').onclick = googleSignIn;
     var _pib = el('bzS2pi');
     if (_pib) _pib.onclick = function () {
@@ -217,10 +216,10 @@
       } catch (e) {}
       setTimeout(function () { _pib.disabled = false; _pib.textContent = 'Continue with Pi'; }, 4000);
     };
-    el('bzS2forgot').onclick = forgot;
+    var _fg0=el('bzS2forgot'); if(_fg0)_fg0.onclick = forgot;
     el('bzS2priv').onclick = function () { sheet('Privacy', PRIV); };
     el('bzS2conn').onclick = function () { sheet('How to connect', CONN); };
-    el('bzS2p').onkeydown = function (e) { if (e.key === 'Enter') emailSignIn(); };
+    var _pp0=el('bzS2p'); if(_pp0)_pp0.onkeydown = function (e) { if (e.key === 'Enter') emailSignIn(); };
   }
 
   /* the app's own statements, nothing added: these are the words the old gate and the
