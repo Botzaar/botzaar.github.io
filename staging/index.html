@@ -2642,6 +2642,8 @@ var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Err
 fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
+try{(function(){var orig=FB.F.onSnapshot;if(typeof orig!=='function')return;window.__bzSnapCalls=[];
+FB.F.onSnapshot=function(){try{window.__bzSnapCalls.push((new Error()).stack.split('\n').slice(1,4).join(' | '));}catch(e){};return orig.apply(this,arguments);};})();}catch(e){}
 /* v752: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
    getDoc and getDocs calls, and the documents a live listener delivers. It changes no data path and costs
    nothing; it exists so the read bill per session is measured, not guessed. */
