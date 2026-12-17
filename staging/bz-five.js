@@ -767,8 +767,49 @@
     }, true);
   } catch (e) {}
 
-  /* the gate is page 2, so its restyle must be live before any flow starts, not when page 3 opens */
-  try { css(); shortNames(); pickHint(); skipLine(); setInterval(function () { shortNames(); pickHint(); skipLine(); }, 700); } catch (e) {}
+  /* v1011 STAGING: step 2 was 913px on a 736px phone. The app writes its tile sizes inline and re-writes
+     them as it renders, so the sizes are set here, on the elements themselves, and re-asserted with the
+     rest of the page-2 upkeep. Nothing a member must read is removed; the text gets smaller and the
+     tiles tighter. */
+  function compact2() {
+    try {
+      ['xAsM', 'xAs'].forEach(function (id) {
+        var g = document.getElementById(id);
+        if (!g) return;
+        g.style.setProperty('gap', '5px', 'important');
+        g.style.setProperty('grid-template-columns', 'repeat(4,1fr)', 'important');
+        Array.prototype.forEach.call(g.querySelectorAll('button'), function (b) {
+          b.style.setProperty('flex', '0 0 auto', 'important');
+          b.style.setProperty('width', 'auto', 'important');
+          b.style.setProperty('min-width', '0', 'important');
+          b.style.setProperty('height', '42px', 'important');
+          b.style.setProperty('padding', '2px 0', 'important');
+          var sp = b.children[0];
+          if (sp) {
+            sp.style.setProperty('width', '22px', 'important');
+            sp.style.setProperty('height', '22px', 'important');
+            var sv = sp.querySelector('svg,img');
+            if (sv) { sv.style.setProperty('width', '15px', 'important'); sv.style.setProperty('height', '15px', 'important'); }
+          }
+          var lb = b.children[1];
+          if (lb) { lb.style.setProperty('font-size', '7.5px', 'important'); lb.style.setProperty('line-height', '1.05', 'important'); }
+        });
+      });
+      var cons = document.getElementById('gCons');
+      if (cons) {
+        cons.style.setProperty('padding', '8px 10px', 'important');
+        Array.prototype.forEach.call(cons.querySelectorAll('*'), function (e) {
+          e.style.setProperty('font-size', '10px', 'important');
+          e.style.setProperty('line-height', '1.25', 'important');
+        });
+      }
+      var hint = document.getElementById('bzPickHint');
+      if (hint) { hint.style.setProperty('font-size', '10px', 'important'); hint.style.setProperty('margin', '4px 0 0', 'important'); }
+      var skip = document.getElementById('bzSkip');
+      if (skip) { skip.style.setProperty('font-size', '10px', 'important'); skip.style.setProperty('padding', '4px', 'important'); }
+    } catch (e) {}
+  }
+  try { css(); shortNames(); pickHint(); skipLine(); compact2(); setInterval(function () { shortNames(); pickHint(); skipLine(); compact2(); }, 700); } catch (e) {}
 
   /* v996: the read-failure bar outlived the failure it reported. When the read state is clean the bar goes. */
   try {
