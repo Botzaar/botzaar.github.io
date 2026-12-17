@@ -1907,8 +1907,8 @@
         var c = gr, n = 0;
         while (c && n < 4 && parseFloat(getComputedStyle(c).borderTopWidth || '0') === 0) { c = c.parentElement; n++; }
         if (!c) return;
-        if (c.style.getPropertyValue('height') !== '210px') c.style.setProperty('height', '210px', 'important');
-        if (c.style.getPropertyValue('min-height') !== '210px') c.style.setProperty('min-height', '210px', 'important');
+        if (c.style.getPropertyValue('height') !== '184px') c.style.setProperty('height', '184px', 'important');
+        if (c.style.getPropertyValue('min-height') !== '184px') c.style.setProperty('min-height', '184px', 'important');
       });
       var ck = document.querySelector('#gCons input[type=checkbox]');
       if (ck && ck.checked && !window.__bzUserTicked) { ck.checked = false; try { ck.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
