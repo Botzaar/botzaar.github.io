@@ -239,6 +239,13 @@
          carrying an empty top, and the rows sit 13 apart. */
       'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{padding:13px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:block!important}',
       '#gS2 #xAsI,#gS2 #xAsM{row-gap:13px!important;column-gap:21px!important;grid-auto-rows:55px!important;align-items:start!important}',
+      /* v1058 STAGING: the rounded square still visible around every logo was the tile's own border and fill, not
+         a plate. Both are gone; the picked one now carries the teal ring on the mark itself. The three marks that
+         are black get inverted to a light tone, since a halo did not read at this size. */
+      '#gS2 #xAs button{background:transparent!important;border:0!important;box-shadow:none!important}',
+      '#gS2 #xAs button.on{box-shadow:none!important;background:transparent!important}',
+      '#gS2 #xAs button.on span:first-child{box-shadow:0 0 0 2px #2ee6c8!important;border-radius:50%!important}',
+      '#xAs_cursor svg,#xAs_vscode svg,#xAs_windsurf svg,#xAs_cursor img,#xAs_vscode img,#xAs_windsurf img{filter:invert(1) brightness(1.6)!important}',
       /* v1057 STAGING: with the plates gone, a black logo sat invisible on the dark card. A thin white halo on
          every mark keeps each one readable on the card's own ground without bringing the boxes back. */
       '#xAs button svg,#xAs button img{filter:drop-shadow(0 0 2px rgba(255,255,255,.55))!important}',
