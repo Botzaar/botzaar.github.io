@@ -336,7 +336,8 @@
       'body:not(.bzStep5) .bz5lbl{display:none!important}',
       '#xGate #xGb{color:transparent!important;-webkit-text-fill-color:transparent!important}',
       '#xGate #xGb::after{content:none!important;display:none!important}',
-      '#xGate #xGb{color:#cfd8ea!important;-webkit-text-fill-color:#cfd8ea!important;padding-top:34px!important}',
+      '#xGate #xGb{display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;width:100%!important;max-width:100%!important;height:44px!important;padding:0!important;border-radius:12px!important;background:rgba(255,255,255,0.06)!important;border:1px solid rgba(255,255,255,0.22)!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;font-size:15px!important;font-weight:700!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10)!important,0 0 21px rgba(46,230,200,0.38)!important,0 0 34px rgba(46,230,200,0.18)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}',
+      '#xGate #xGb .bzRob{position:absolute!important;left:13px!important;top:50%!important;transform:translateY(-50%)!important;width:21px!important;height:21px!important;display:flex!important;align-items:center!important;justify-content:center!important;pointer-events:none!important}',
       '#xGate{padding-top:34px!important}',
       '#xGate #xGb-old::after{content:"Enter office"!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;color:#cfd8ea!important;-webkit-text-fill-color:#cfd8ea!important}',
       '#xGate{padding:0 20px!important}',
@@ -1813,6 +1814,13 @@
       if (gb) {
         var t = (gb.textContent || '');
         if (/[^\x00-\x7F]/.test(t)) { gb.textContent = 'Enter office'; }
+        /* v1075 STAGING: the robot mark, no wordmark, inside the button on its left. */
+        if (!gb.querySelector('.bzRob') && window.__bzRobotImg) {
+          var rw = document.createElement('span');
+          rw.className = 'bzRob';
+          try { rw.innerHTML = window.__bzRobotImg('', 21, ''); } catch (e) { rw.innerHTML = ''; }
+          gb.insertBefore(rw, gb.firstChild);
+        }
       }
     } catch (e) {}
     /* v1071 STAGING, his words "stuck to the box below": cards on step 2 sat 8 apart. Every card-to-card gap
