@@ -61,7 +61,7 @@
       '#gS2 #xAs::after{content:none!important;display:none!important}',
       '#gS2{padding-bottom:8px!important}',
       /* API KEY and MCP TOOLS were printed inside their cards. Put them above the card, outside the border, same weight and colour as each other. */
-      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:18px!important;padding:11px 5px 16px!important}',
+      '#gS2 #xAs .xbox{position:relative!important;overflow:visible!important;margin-top:26px!important;padding:11px 5px 16px!important}',
       '#gS2 #xAs .xbt{position:absolute!important;top:-17px!important;left:2px!important;right:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#2ee6c8!important;font-size:10px!important;line-height:1.1!important;letter-spacing:.06em!important;font-weight:700!important;text-transform:uppercase!important;opacity:1!important}',
       /* tile names: two clean lines, never clipped by the cell */
       '#gS2 #xAsI button span:not(.xl):not([style*="border-radius"]),#gS2 #xAsM button span:not(.xl):not([style*="border-radius"]){display:block!important;width:100%!important;min-height:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;font-size:9.5px!important}',
@@ -798,7 +798,7 @@
         g.style.setProperty('width', '100%', 'important');
         Array.prototype.forEach.call(g.querySelectorAll('button'), function (b, bi) {
           /* the API pair takes the first and last of the four columns, so it spreads like the MCP rows */
-          if (id === 'xAsI') b.style.setProperty('grid-column', bi === 0 ? '1' : (bi === 1 ? '4' : 'auto'), 'important');
+          if (id === 'xAsI') b.style.setProperty('grid-column', bi === 0 ? '2' : (bi === 1 ? '3' : 'auto'), 'important');
           b.style.setProperty('flex', '0 0 auto', 'important');
           b.style.setProperty('width', P + 'px', 'important');
           b.style.setProperty('height', P + 'px', 'important');
