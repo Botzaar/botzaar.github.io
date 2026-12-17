@@ -995,7 +995,7 @@
            the badge sits in the box's own 11px of padding instead */
         g.style.setProperty('padding-top', '0', 'important');
         g.style.setProperty('margin-top', '0', 'important');
-        g.style.setProperty('grid-auto-rows', P + 'px', 'important');
+        g.style.setProperty('grid-auto-rows', '66px', 'important');
         g.style.setProperty('width', '100%', 'important');
         Array.prototype.forEach.call(g.querySelectorAll('button'), function (b, bi) {
           /* v1014 STAGING: the API pair reads as a pair, side by side and centred, with the same 6px of air
@@ -1226,7 +1226,7 @@
           if (!g0) return;
           g0.style.setProperty('row-gap', '13px', 'important');
           g0.style.setProperty('column-gap', '21px', 'important');
-          g0.style.setProperty('grid-auto-rows', '55px', 'important');
+          g0.style.setProperty('grid-auto-rows', '66px', 'important');
         });
       } catch (e) {}
       /* v1049 STAGING: the tile and its label carry the app's own inline !important, so CSS cannot place them.
@@ -1235,9 +1235,9 @@
       try {
         Array.prototype.forEach.call(document.querySelectorAll('#xAs button'), function (b) {
           var lbb = b.querySelector('span:not(:first-child)');
-          var need = b.style.getPropertyValue('height') !== '55px' || (lbb && lbb.style.getPropertyValue('position') !== 'static');
+          var need = b.style.getPropertyValue('height') !== '66px' || (lbb && lbb.style.getPropertyValue('position') !== 'static');
           if (need) {
-            b.style.setProperty('height', '55px', 'important');
+            b.style.setProperty('height', '66px', 'important');
             b.style.setProperty('width', '55px', 'important');
             b.style.setProperty('min-width', '55px', 'important');
             b.style.setProperty('max-width', '55px', 'important');
