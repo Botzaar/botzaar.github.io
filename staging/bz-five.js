@@ -143,7 +143,7 @@
       '#bz5 .card{padding:calc(var(--u)*2.618)!important;border-radius:calc(var(--u)*1.618)!important}',
       '#bz5 .primary{padding:calc(var(--u)*2)!important;border-radius:calc(var(--u)*1.618)!important;margin-top:calc(var(--u)*1.618)!important;font-size:calc(var(--u)*1.75)!important}',
       '#bz5 .ghost{padding:calc(var(--u)*1.618)!important;border-radius:calc(var(--u)*1.618)!important;margin-top:var(--u)!important}',
-      '#bz5 .backhdr{top:calc(var(--u)*1.618)!important;left:calc(var(--u)*1.618)!important;width:calc(var(--u)*4.2)!important;height:calc(var(--u)*4.2)!important}'
+      '#bz5 .backhdr{top:calc(var(--u)*1.618)!important;left:calc(var(--u)*1.618)!important;width:calc(var(--u)*4.2)!important;height:calc(var(--u)*4.2)!important}',
       /* build 266: the archive's glass button colours, asserted last in this sheet so no later rule can leave the label dark on dark. */
       '#bz5 .primary,#bz5next,#bz5knext{background:linear-gradient(180deg,rgba(13,26,32,.88),rgba(9,17,22,.80))!important;color:#7ff0dc!important;border:1px solid rgba(95,208,196,.5)!important}',
       '#bz5 .primary:disabled,#bz5next:disabled,#bz5knext:disabled{opacity:.45!important;color:#7ff0dc!important}'
