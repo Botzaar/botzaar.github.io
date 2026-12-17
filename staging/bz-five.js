@@ -22,6 +22,10 @@
          itself does not scroll, so the explanation and the consent sat below the bottom edge with no way
          to reach them. Let the gate itself scroll instead of clipping. */
       '#gate{overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain}',
+      /* auto margins centre a short step and collapse to nothing when the step is taller than the phone,
+         so the top of a long step is never pushed out of reach the way a flex centre does */
+      '#gS2{margin-top:auto!important;margin-bottom:auto!important}',
+      '#xGate{margin-top:auto!important;margin-bottom:auto!important}',
       '#gS2 #bzHdr{font-size:13px;line-height:1.45;color:#cfd8ee;text-align:center;margin:0 0 10px}',
       '#gS2 #bzHdr b{color:#fff}',
       '#gS2 #xAh,#gS2 #xAsI,#gS2 #xAsM{font-size:11px!important;letter-spacing:.05em;text-transform:uppercase;color:#7f8db0!important;font-weight:700;margin:0 0 6px}',
@@ -276,6 +280,46 @@
     if (bk) bk.onclick = function () { page2(); };
   }
 
+  /* ---------- our own boot screen, used while the office opens ---------- */
+  /* v1006 STAGING: after Enter office the app's sheet collapses to an empty page with a stray Back on it
+     and holds that for seconds. That is not the loading screen we designed. This paints our own over the
+     top, in the app's own palette, and it cannot be undone by the app's renderer. */
+  function showBoot() {
+    try {
+      var id = 'bzBootOur';
+      var o = document.getElementById(id);
+      if (!o) {
+        o = document.createElement('div');
+        o.id = id;
+        o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0b0f1a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+        o.innerHTML = '<svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:block" role="img" aria-label="BOTZAAR"><use href="#bzLG"></use></svg>' +
+          '<div style="width:180px;height:4px;border-radius:99px;background:#1a2135;overflow:hidden">' +
+          '<div id="bzBootOurBar" style="width:40%;height:100%;background:#3ddc84;border-radius:99px;animation:bzBootOurSlide 1.1s ease-in-out infinite"></div></div>' +
+          '<div id="bzBootOurTxt" style="font-size:13px;color:#8fa0c8">Opening your office…</div>';
+        var st = document.createElement('style');
+        st.id = 'bzBootOurCss';
+        st.textContent = '@keyframes bzBootOurSlide{0%{margin-left:-40%}100%{margin-left:100%}}';
+        if (document.head && !document.getElementById('bzBootOurCss')) document.head.appendChild(st);
+        document.body.appendChild(o);
+      }
+      o.style.display = 'flex';
+    } catch (e) {}
+  }
+  function hideBoot() {
+    try { var o = document.getElementById('bzBootOur'); if (o) o.parentNode.removeChild(o); } catch (e) {}
+  }
+  try {
+    /* once the office is on screen the boot screen goes, whatever route got us there */
+    setInterval(function () {
+      try {
+        if (!document.getElementById('bzBootOur')) return;
+        var d = document.getElementById('dash');
+        var vis = d && getComputedStyle(d).visibility !== 'hidden' && getComputedStyle(d).display !== 'none';
+        if (vis || document.body.classList.contains('bzOk') && window.__bzOnbStep === 7) hideBoot();
+      } catch (e) {}
+    }, 500);
+  } catch (e) {}
+
   /* ---------- page 4: the key ---------- */
   function readKey() {
     var t = '';
@@ -455,23 +499,14 @@
           /* v1005 STAGING: while the office boots the app's own sheet collapsed to an empty page with a
              stray Back button on it - not our loading screen, and it sat there for seconds. Show our own
              loader the moment the press lands, and put the sheet back only if nothing was saved. */
-          try {
-            var xg0 = document.getElementById('xGate'); if (xg0) xg0.style.setProperty('display', 'none', 'important');
-            var ld0 = document.getElementById('gLoad'); if (ld0) ld0.style.setProperty('display', 'block', 'important');
-            var bm0 = document.getElementById('bzBootMsg');
-            if (bm0) { bm0.style.setProperty('display', 'block', 'important'); bm0.textContent = 'Opening your office…'; }
-          } catch (e) {}
+          try { showBoot(); } catch (e) {}
           setTimeout(function () {
             try {
               var h = '';
               try { h = localStorage.getItem('femo-handle-v1') || ''; } catch (e) {}
               if (h) return;
               if (PAGE !== 5) return;
-              try {
-                var ld2 = document.getElementById('gLoad'); if (ld2) ld2.style.removeProperty('display');
-                var bm2 = document.getElementById('bzBootMsg'); if (bm2) bm2.style.removeProperty('display');
-                var xg2 = document.getElementById('xGate'); if (xg2) xg2.style.removeProperty('display');
-              } catch (e) {}
+              try { hideBoot(); } catch (e) {}
               var g = document.getElementById('gate');
               if (!g || getComputedStyle(g).display === 'none') return;
               var b = document.getElementById('xGb');
