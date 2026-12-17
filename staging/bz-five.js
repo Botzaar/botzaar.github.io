@@ -178,7 +178,12 @@
       '#bz5 #bz5copy{display:block!important;width:300px!important;max-width:300px!important;margin:0 auto!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
       '#bz5 #bz5next{margin:8px auto 0!important}',
       /* v1018 STAGING: step 4's copy control was 312px while step 3's is 300px; one shape for both. */
-      '#bz5 #bz5copyk{display:block!important;width:300px!important;max-width:300px!important;margin:0 auto!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}'
+      '#bz5 #bz5copyk{display:block!important;width:300px!important;max-width:300px!important;margin:0 auto!important;height:38px!important;padding:0!important;line-height:36px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.10)!important;border:1px solid rgba(255,255,255,0.30)!important;color:#ffffff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
+      /* v1019 STAGING: the first page's primary gets the same shape as every other step's: narrow, centred,
+         glass, and dim until its own requirement is met (an email and a password typed). Its word stays
+         "Sign in", because this button signs in rather than advancing a step. */
+      '#bzS2go{display:block!important;width:210px!important;max-width:210px!important;margin:14px auto 0!important;height:36px!important;padding:0!important;line-height:34px!important;text-align:center!important;font-size:13px!important;font-weight:600!important;border-radius:12px!important;background:rgba(255,255,255,0.04)!important;border:1px solid rgba(255,255,255,0.12)!important;color:#9aa4bd!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}',
+      '#bzS2go.bzOn{background:rgba(255,255,255,0.10)!important;border-color:rgba(255,255,255,0.28)!important;color:#ffffff!important}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -977,7 +982,16 @@
       if (skip) { skip.style.setProperty('font-size', '9px', 'important'); skip.style.setProperty('padding', '0', 'important'); skip.style.setProperty('height', '20px', 'important'); skip.style.setProperty('display', 'block', 'important'); skip.style.setProperty('width', '100%', 'important'); skip.style.setProperty('text-align', 'center', 'important'); skip.style.setProperty('margin', '0', 'important'); }
     } catch (e) {}
   }
-  try { css(); shortNames(); pickHint(); skipLine(); compact2(); setInterval(function () { shortNames(); pickHint(); skipLine(); compact2(); }, 700); } catch (e) {}
+  /* the first page's primary lights only when both fields have something in them */
+  function signInState() {
+    try {
+      var b = document.getElementById('bzS2go'); if (!b) return;
+      var e = document.getElementById('bzS2e'), p = document.getElementById('bzS2p');
+      var ok = !!(e && p && String(e.value || '').trim() && String(p.value || '').trim());
+      b.classList.toggle('bzOn', ok);
+    } catch (x) {}
+  }
+  try { css(); shortNames(); pickHint(); skipLine(); compact2(); signInState(); setInterval(function () { shortNames(); pickHint(); skipLine(); compact2(); signInState(); }, 700); } catch (e) {}
 
   /* v996: the read-failure bar outlived the failure it reported. When the read state is clean the bar goes. */
   try {
