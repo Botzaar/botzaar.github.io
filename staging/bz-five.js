@@ -82,7 +82,7 @@
       '#gS2 #xAs button b,#gS2 #xAs button strong{font-size:10px!important;line-height:1.15!important;display:block!important}',
       /* the Beta and Soon chips were absolutely placed, so they floated over the tool names. Put them in the flow, under the name, as a dim line that reserves its own space. */
       '#gS2 #xAs button i{position:absolute!important;top:-15px!important;left:0!important;right:auto!important;bottom:auto!important;display:block!important;margin:0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;font-size:9.5px!important;line-height:1.1!important;letter-spacing:.05em!important;font-weight:700!important;color:#e2e9f8!important;opacity:1!important;text-transform:uppercase!important;white-space:nowrap!important;text-align:left!important}',
-      '#gS2 #xAx{position:static!important;bottom:auto!important;z-index:auto!important;margin:14px 0 0!important}',
+      '#gS2 #xAx{position:static!important;bottom:auto!important;z-index:auto!important;}',
       '#gS2 #xBk{position:static!important;bottom:auto!important;z-index:auto!important;background:transparent!important}',
       '#gS2 #xAn{font-size:12px!important;line-height:1.45!important;color:#8fa0c8!important}',
       '#gS2 #gCons{background:#111725!important;border:1px solid #1d2740!important;border-radius:16px!important;padding:12px!important;margin:10px 0 0!important}',
@@ -130,7 +130,7 @@
       '#bz5 .boss b{display:block;font-size:13px;color:#e8ecf4}',
       '#bz5 .boss span{font-size:11.5px;color:#8fa0c8;line-height:1.4}',
       '#gS2 #xBk{display:block!important;width:100%!important;box-sizing:border-box!important;background:transparent!important;border:0!important;color:#8fa0c8!important;font-size:12.5px!important;padding:10px 0!important;margin:2px 0 0!important;text-align:center!important}',
-      '#gS2 #xAx{margin-top:18px!important}',
+      '#gS2 #xAx{}',
       '#gate #gS2 #xAs #bzSkip{display:block!important;width:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;color:#7f8db0!important;font-size:12px!important;line-height:1.4!important;padding:10px 0 0!important;margin:0!important;text-align:center!important;font-weight:400!important;text-decoration:none!important}',
       '#gate #gS2 #xAs #small{margin-top:26px!important}',
       '#gate #gS2 #xAx[disabled]{color:#eef2fa!important}',
@@ -199,7 +199,7 @@
       '#gSt2{display:none!important}',
       /* each section label gets its own air above it */
       '#gS2 .xbt{margin-top:8px!important;margin-bottom:4px!important;display:block!important}',
-      '#xAx{margin:6px auto 0!important;position:static!important;transition:none!important;animation:none!important}',
+      '#xAx{position:static!important;transition:none!important;animation:none!important}',
       /* v1029 STAGING: he asked for the idle motion, saw it, and does not want it. The avatars are still.
          A pick shows a ring and nothing moves. */
       '#xGate #xFb canvas,#xGate #xFg canvas{animation:none!important;transform:none!important}',
