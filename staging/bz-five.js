@@ -231,6 +231,17 @@
       '#bzPickHint{margin:13px 0 0!important}',
       '#bzSkip{margin:8px 0 0!important}',
       '#gS2 #xAs .xbt{margin:0 0 13px 2px!important;font-size:8px!important;letter-spacing:.14em!important}',
+      /* v1047 STAGING: the tile label is absolutely positioned by the app and lands on the next row. It stays
+         absolute but is anchored to the bottom inside the tile, one line, centred, with the icon shrunk so the
+         two never touch. */
+      '#gate #xAs .row > button > span:first-child,#gate #xAs .row > button > .xl{width:22px!important;height:22px!important;min-width:22px!important;margin-top:-6px!important}',
+      '#gate #xAs .row > button > span:first-child svg,#gate #xAs .row > button > span:first-child img{width:20px!important;height:20px!important}',
+      '#gate #xAs .row > button > span:not(:first-child){position:absolute!important;top:auto!important;bottom:3px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;max-width:none!important;white-space:nowrap!important;font-size:7px!important;line-height:1!important;text-align:center!important;overflow:visible!important;margin:0!important}',
+      /* v1048 STAGING: the app writes the lit plate inline with !important, which no rule of mine can outrank.
+         The green is painted on the button's own ::before, which the app cannot touch, and sits behind the
+         translucent plate so the result reads green. The word is painted black through the fill colour. */
+      '#gate #xAx.bzOn{position:relative!important;color:#000!important;-webkit-text-fill-color:#000!important}',
+      '#gate #xAx.bzOn::before{content:""!important;position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;background:#2ee6c8!important;border-radius:13px!important;z-index:-1!important}',
       /* v1041 STAGING: the tool tiles keep their own name (Instinct), and a lit primary button carries black
          text so the word reads against the green. Dim buttons keep the grey they have now. */
       '#gate #gS2 #xAx:not([disabled]),#gate #xAs #xAx:not([disabled]),#gate #bz5next:not([disabled]),#gate #bz5knext:not([disabled]),#gate #xGb:not([disabled]),#bz5 #bz5next:not([disabled]),#bz5 #bz5knext:not([disabled]){color:#000!important}',
