@@ -211,9 +211,9 @@
       '#xBk{width:210px!important;max-width:210px!important;height:36px!important;min-height:36px!important;line-height:34px!important;margin:14px auto 0!important;border-radius:12px!important;font-size:13px!important;background:transparent!important;border:1px solid rgba(255,255,255,0.18)!important;color:#9aa4bd!important;box-shadow:none!important}',
       /* v1044 STAGING: tiles are 58px so a two-word label gets two full lines inside the tile, and the last
          row keeps the card's own side padding under it. */
-      'html.bzP2 #gate #xAs .row > button,#gate #xAs .row > button{height:58px!important;min-height:58px!important;padding:5px 3px 6px!important}',
+      'html.bzP2 #gate #xAs .row > button,#gate #xAs .row > button{height:52px!important;min-height:52px!important;padding:4px 3px 5px!important}',
       'html.bzP2 #gate #xAs .row > button > .xl,html.bzP2 #gate #xAs .row > button > img,html.bzP2 #gate #xAs .row > button > svg{height:22px!important;width:22px!important;min-width:22px!important}',
-      'html.bzP2 #gate #xAs .row > button > span:not(.xl),#gate #xAs .row > button > span:not(.xl){font-size:8px!important;line-height:1.1!important;white-space:normal!important;max-width:100%!important;overflow:visible!important}',
+      'html.bzP2 #gate #xAs .row > button > span:not(.xl),#gate #xAs .row > button > span:not(.xl){font-size:7.5px!important;line-height:1.05!important;white-space:normal!important;max-width:100%!important;overflow:visible!important}',
       'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{padding-bottom:12px!important;overflow:visible!important}',
       /* v1045 STAGING: the hint and the skip line get air under the primary, equal gaps, and never touch it. */
       '#xAx{margin-bottom:0!important}',
@@ -229,7 +229,7 @@
       'html.bzP2 #gate #xAs .row > button,#gate #xAs .row > button{height:auto!important;min-height:50px!important;overflow:visible!important;padding:6px 3px 7px!important;align-items:flex-start!important}',
       'html.bzP2 #gate #xAs .row > button > span:not(.xl),#gate #xAs .row > button > span:not(.xl){white-space:normal!important;display:block!important;max-width:100%!important;font-size:8.5px!important;line-height:1.15!important;overflow:visible!important;text-overflow:clip!important;word-break:keep-all!important}',
       'html.bzP2 #gate #xAs .xbox,#gate #xAs .xbox{overflow:visible!important;padding-bottom:12px!important}',
-      '#gS2 #xAs .xbox{padding-top:9px!important}',
+      '#gS2 #xAs .xbox{padding-top:4px!important}',
       '#xAx{position:static!important;transition:none!important;animation:none!important}',
       /* v1029 STAGING: he asked for the idle motion, saw it, and does not want it. The avatars are still.
          A pick shows a ring and nothing moves. */
@@ -943,7 +943,7 @@
         if (!g) return;
         /* v1013 STAGING: the two grids are xAsI (API KEY, two tiles) and xAsM (MCP, eight). Both spread over the
            same four columns, so the API pair lines up with the outer MCP tiles instead of bunching on the left. */
-        g.style.setProperty('row-gap', '22px', 'important');
+        g.style.setProperty('row-gap', '14px', 'important');
         g.style.setProperty('column-gap', '6px', 'important');
         /* the API grid is a centred row of two tiles; the MCP grid keeps its four even columns */
         if (id === 'xAsI') {
@@ -1157,6 +1157,10 @@
               b.style.setProperty('color', '#000', 'important');
               b.style.setProperty('border-color', '#2ee6c8', 'important');
               b.style.setProperty('text-shadow', 'none', 'important');
+              b.style.setProperty('-webkit-text-fill-color', '#000', 'important');
+              b.style.setProperty('background-image', 'none', 'important');
+              b.style.setProperty('filter', 'none', 'important');
+              b.style.setProperty('box-shadow', 'none', 'important');
             }
           } else if (b.style.getPropertyValue('color') === '#000') {
             b.style.removeProperty('background');
@@ -1164,6 +1168,10 @@
             b.style.removeProperty('color');
             b.style.removeProperty('border-color');
             b.style.removeProperty('text-shadow');
+            b.style.removeProperty('-webkit-text-fill-color');
+            b.style.removeProperty('background-image');
+            b.style.removeProperty('filter');
+            b.style.removeProperty('box-shadow');
           }
         });
       } catch (e) {}
