@@ -196,6 +196,7 @@
       '#xGate #xGb.bzOff{background:rgba(255,255,255,0.04)!important;border-color:rgba(255,255,255,0.12)!important;color:#9aa4bd!important}',
       '#xGate [style*="dashed"]{border-style:solid!important;border-color:rgba(255,255,255,0.12)!important;background:rgba(255,255,255,0.04)!important}',
       '#xGate .lock{display:flex!important;justify-content:center!important}',
+      '#xGate .lock svg,#xGate .lock svg use,#xGate .lock .word{fill:#e8ecf4!important;color:#e8ecf4!important}',
       '#xGate .lock .word{width:186px!important;height:38px!important}',
       '#xGate #xGk{display:block!important;width:210px!important;margin:8px auto 0!important;height:32px!important;line-height:30px!important;text-align:center!important;background:transparent!important;border:0!important;color:#9aa4bd!important;font-size:12px!important}',
       /* v1018 STAGING: step 4's copy control was 312px while step 3's is 300px; one shape for both. */
@@ -555,9 +556,26 @@
        blank sheet with only Back on it - no message, no way forward. The button already carries bzOff
        while no avatar is chosen, so hold the press there and repeat the instruction instead. */
     try {
+      /* the app paints the sheet after this runs, so the tidy-ups are re-asserted for a few seconds:
+         no dashed warning box around the avatar picker, and no emoji the font cannot draw. */
       try {
-        var _gb0 = document.getElementById('xGb');
-        if (_gb0 && /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(_gb0.textContent || '')) _gb0.textContent = 'Enter office';
+        var _tidyN = 0;
+        var _tidy = setInterval(function () {
+          _tidyN++;
+          try {
+            var gb0 = document.getElementById('xGb');
+            if (gb0) { var t0 = String(gb0.textContent || ''); var t1 = t0.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+$/, ''); if (t1 !== t0) gb0.textContent = t1; }
+            var els = document.querySelectorAll('#xGate *');
+            for (var i2 = 0; i2 < els.length; i2++) {
+              var cs2 = getComputedStyle(els[i2]);
+              if (cs2.borderTopStyle === 'dashed' || cs2.borderBottomStyle === 'dashed') {
+                els[i2].style.setProperty('border-style', 'solid', 'important');
+                els[i2].style.setProperty('border-color', 'rgba(255,255,255,0.12)', 'important');
+              }
+            }
+          } catch (e) {}
+          if (_tidyN > 12) clearInterval(_tidy);
+        }, 300);
       } catch (e) {}
       var gb6 = document.getElementById('xGb');
       if (gb6 && !gb6.__bzGoGuard) {
