@@ -1674,7 +1674,9 @@ function bzSettle(fn) {
       /* the step's own rule: the primary is off until a username and an avatar are both there */
       /* v1030 STAGING: every field carries a visible label above it, not only a placeholder. */
       try {
-        [['xGi', 'Botzaar name'], ['xGnm', 'Your name in the office']].forEach(function (pair) {
+        /* v1279: the two fields were labelled the wrong way round - the username box read "Botzaar name".
+           They now carry the approved page's own labels, and the username keeps its rule underneath. */
+        [['xGi', 'Username'], ['xGnm', 'Botzaar name']].forEach(function (pair) {
           var f = document.getElementById(pair[0]);
           if (!f) return;
           var id = 'bz5lbl_' + pair[0];
@@ -1687,6 +1689,39 @@ function bzSettle(fn) {
           }
           if (lab.textContent !== pair[1]) lab.textContent = pair[1];
         });
+        /* the username rule under its field, as on the approved page */
+        try {
+          var _u = document.getElementById('xGi');
+          if (_u) {
+            var _h2 = document.getElementById('bz5uHint');
+            if (!_h2) {
+              _h2 = document.createElement('div');
+              _h2.id = 'bz5uHint';
+              _h2.className = 'bz5lbl';
+              _h2.style.cssText = 'font-size:11px;color:#8fa0c8;margin:4px 0 2px';
+              _u.parentNode.insertBefore(_h2, _u.nextSibling);
+            }
+            if (_h2.textContent !== '3 to 20 characters. Letters, numbers and underscore only.') _h2.textContent = '3 to 20 characters. Letters, numbers and underscore only.';
+          }
+        } catch (e) {}
+        /* the step line and the note at the bottom, as on the approved page */
+        try {
+          var _gt2 = document.getElementById('xGate');
+          if (_gt2 && !document.getElementById('bz5step5')) {
+            var _s5 = document.createElement('div');
+            _s5.id = 'bz5step5';
+            _s5.style.cssText = 'font-size:11.5px;letter-spacing:.12em;color:#8fa0c8;text-align:center;margin:2px 0 6px';
+            _s5.textContent = 'STEP 5 OF 5';
+            _gt2.insertBefore(_s5, _gt2.firstChild ? _gt2.firstChild.nextSibling : null);
+          }
+          if (_gt2 && !document.getElementById('bz5note5')) {
+            var _n5 = document.createElement('div');
+            _n5.id = 'bz5note5';
+            _n5.style.cssText = 'font-size:11px;color:#8fa0c8;text-align:center;margin:10px 0 0;line-height:1.5';
+            _n5.textContent = 'Your username is shown on your profile as @username. Other signed-in members can find you by it in Members search.';
+            _gt2.appendChild(_n5);
+          }
+        } catch (e) {}
       } catch (e) {}
       /* v1032 STAGING: the same visible label above each field on the first page too (email, password). */
       try {
