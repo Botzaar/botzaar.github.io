@@ -1126,6 +1126,14 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
  if(!ok&&pr&&pp&&pp.style.display!=='flex'){pr.click();pp.style.display='none';}
  var _copy=function(){cs.forEach(function(p){var src=p[1]&&p[1].querySelector('canvas'),dst=p[0].querySelector('canvas');if(src&&dst){var x=dst.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,92,128);x.drawImage(src,0,0);}});};
  _copy();window.__bzPaintFOnce=_copy;
+ /* v1287: the sheet must offer both figures; the app hides the second tile once a boss is chosen, which
+    left one empty box and one figure. Both are shown while this sheet is open. */
+ try{
+  var _xg=document.getElementById('xGate');
+  if(_xg&&getComputedStyle(_xg).display!=='none'){
+   ['xFb','xFg'].forEach(function(id){var e=document.getElementById(id);if(e&&getComputedStyle(e).display==='none')e.style.setProperty('display','block','important');});
+  }
+ }catch(e){}
  try{var d0=$('xFb').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,d1=$('xFg').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,n0=0,n1=0;for(var i=3;i<d0.length;i+=4){if(d0[i])n0++;if(d1[i])n1++;}if(n0>50&&n1<=50&&!window.atlasReady){var g0=$('xGate');if(g0&&g0.style.display==='block')setTimeout(paintF,500);}else if(n0>50){$('xFg').style.display=n1>50?'':'none';if(n1<=50&&pick==='girl')setPick('');}}catch(e){}}
 /* v851: the pinned Continue must never sit over a field or an avatar card. It stays pinned whenever it is
    clear of them, and drops back into the flow the moment it would cover one. Nothing runs while the sheet
