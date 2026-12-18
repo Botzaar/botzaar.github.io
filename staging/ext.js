@@ -1115,27 +1115,6 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
      if(n1>50&&n2>50){clearInterval(window.__bzFigTick);window.__bzFigTick=null;return;}
      var b1=$('bfB'),b2=$('bfG');
      if((b1&&!b1.querySelector('canvas'))||(b2&&!b2.querySelector('canvas'))){if(window.__bzPaintBoss)window.__bzPaintBoss();}
-     /* v1290: the wordmark. Every step carries it, but on this sheet the svg measured 0x0 - the rule that
-        sizes it does not reach it - so step 6 opened with no logo at all. It is placed and sized here. */
-     try{
-      var _xg3=document.getElementById('xGate');
-      if(_xg3&&getComputedStyle(_xg3).display!=='none'){
-       var _lg=_xg3.querySelector('#bz5logo');
-       if(!_lg){
-        var _d2=document.createElement('div');_d2.id='bz5logo';
-        _d2.innerHTML='<div class="lock"><svg class="word" viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div>';
-        _xg3.insertBefore(_d2,_xg3.firstChild);
-        _lg=_d2;
-       }
-       _lg.style.setProperty('display','flex','important');
-       _lg.style.setProperty('justify-content','center','important');
-       _lg.style.setProperty('margin','0 0 12px','important');
-       var _sv=_lg.querySelector('svg');
-       if(_sv){var _r=_sv.getBoundingClientRect();
-        if(_r.height<10){_sv.style.setProperty('width','186px','important');_sv.style.setProperty('height','38px','important');_sv.style.setProperty('display','block','important');}
-       }
-      }
-     }catch(e){}
      /* v1289: the Enter office button carries a character the font has no glyph for, which paints as a
         box on his phone. The character is dropped, not the label. */
      try{
@@ -1175,6 +1154,28 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
  if(!ok&&pr&&pp&&pp.style.display!=='flex'){pr.click();pp.style.display='none';}
  var _copy=function(){cs.forEach(function(p){var src=p[1]&&p[1].querySelector('canvas'),dst=p[0].querySelector('canvas');if(src&&dst){var x=dst.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,92,128);x.drawImage(src,0,0);}});};
  _copy();window.__bzPaintFOnce=_copy;
+ /* v1296: the wordmark. Every other step carries it; this sheet had none that measured - the logo that
+    exists in the document belongs to a hidden shell, and a second one could not be added because the id
+    was already taken. This one is marked by class, sits at the top of the open sheet, and is put back if
+    the app rewrites the sheet. */
+ try{
+  var _wm=function(){
+   try{
+    var xg=document.getElementById('xGate');
+    if(!xg||getComputedStyle(xg).display==='none')return;
+    var d=xg.querySelector('.bzWordmark');
+    if(!d){d=document.createElement('div');d.className='bzWordmark';
+     d.style.cssText='display:flex;justify-content:center;margin:0 0 12px';
+     d.innerHTML='<svg viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR" style="width:186px;height:38px;display:block"><use href="#bzLG"/></svg>';
+     xg.insertBefore(d,xg.firstChild);}
+    var sv=d.querySelector('svg');
+    if(sv){sv.style.setProperty('width','186px','important');sv.style.setProperty('height','38px','important');sv.style.setProperty('display','block','important');}
+    d.style.setProperty('display','flex','important');
+    if(!xg.__bzWmWatch){xg.__bzWmWatch=1;new MutationObserver(function(){setTimeout(_wm,60);}).observe(xg,{childList:true});}
+   }catch(e){}
+  };
+  window.__bzWordmark=_wm;_wm();setTimeout(_wm,300);setTimeout(_wm,900);
+ }catch(e){}
  /* v1287: the sheet must offer both figures; the app hides the second tile once a boss is chosen, which
     left one empty box and one figure. Both are shown while this sheet is open. */
  try{
