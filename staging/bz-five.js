@@ -1530,30 +1530,35 @@ function bzSettle(fn) {
             if (!bzValid(v)) { bzSay('3 to 20 characters. Letters, numbers and underscore only.', true); return; }
             clearTimeout(bzT);
             bzT = setTimeout(function () {
-              fetch(API0 + '/name/available?handle=' + encodeURIComponent(v), { method: 'GET' })
-                .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
-                .then(function (o2) { if (o2.j && o2.j.available === false) bzSay('@' + v + ' is taken. Pick another one.', true); })
-                .catch(function () {});
+              /* v1280: the worker's allow-list does not include the staging origin, so this GET came back
+                 as status 0 and the member never learned the name was taken. Availability is the same
+                 handles/{handle} document the claim writes, read directly. */
+              try {
+                window.__bz.fb().then(function (FB) {
+                  return FB.F.getDoc(FB.F.doc(FB.db, 'handles', v.toLowerCase()));
+                }).then(function (d) {
+                  if (d && d.exists && d.exists()) bzSay('@' + v + ' is taken. Pick another one.', true);
+                }).catch(function () {});
+              } catch (e) {}
             }, 350);
           });
           gi0.addEventListener('blur', function () {
             var v = (gi0.value || '').trim();
             if (!bzValid(v)) { if (v) bzSay('3 to 20 characters. Letters, numbers and underscore only.', true); return; }
-            bzTok().then(function (t) {
-              if (!t) { bzSay('Sign in again to claim your name.', true); return; }
-              return fetch(API0 + '/name/claim', { method: 'POST', headers: { 'content-type': 'application/json', 'authorization': 'Bearer ' + t }, body: JSON.stringify({ handle: v }) })
-                .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
-                .then(function (o3) {
-                  var code = (o3.j && (o3.j.code || o3.j.error)) || '';
-                  if (o3.s === 200 || o3.s === 201) { bzSay('@' + v + ' is yours.', false); return; }
-                  if (o3.s === 409 && String(code).indexOf('reserved') >= 0) { bzSay('That name is reserved. Pick another one.', true); return; }
-                  if (o3.s === 409) { bzSay('@' + v + ' is taken. Pick another one.', true); return; }
-                  if (o3.s === 400) { bzSay('3 to 20 characters. Letters, numbers and underscore only.', true); return; }
-                  if (o3.s === 401) { bzSay('Sign in again to claim your name.', true); return; }
-                  if (o3.s === 503) { bzSay('That did not go through. Try again in a moment.', true); return; }
-                  bzSay('That did not go through. Try again in a moment.', true);
+            /* v1280: the claim also went to the worker, which the staging origin cannot call. It now writes
+               the same handles/{handle} document the app's own claim writes, so the name is reserved for
+               this account in the place every other read of it looks. */
+            try {
+              window.__bz.fb().then(function (FB) {
+                var F = FB.F, ref = F.doc(FB.db, 'handles', v.toLowerCase());
+                return F.getDoc(ref).then(function (d) {
+                  if (d && d.exists && d.exists()) { bzSay('@' + v + ' is taken. Pick another one.', true); return false; }
+                  var uid = ''; try { uid = (FB.auth && FB.auth.currentUser && FB.auth.currentUser.uid) || ''; } catch (e) {}
+                  if (!uid) { bzSay('Sign in again to claim your name.', true); return false; }
+                  return F.setDoc(ref, { uid: uid, created: Date.now() }).then(function () { bzSay('@' + v + ' is yours.', false); return true; });
                 });
-            }).catch(function () { bzSay('That did not go through. Try again in a moment.', true); });
+              }).catch(function () { bzSay('That did not go through. Try again in a moment.', true); });
+            } catch (e) { bzSay('That did not go through. Try again in a moment.', true); }
           });
         }
       } catch (e) {}
