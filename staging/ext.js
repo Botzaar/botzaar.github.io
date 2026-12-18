@@ -7465,6 +7465,19 @@ requestAnimationFrame(tick);
    n.style.setProperty('border-color',ok?'#5fd0c4':'#2b3560','important');
    n.style.setProperty('opacity',ok?'1':'.6','important');
    if(ok&&n.disabled)n.disabled=false;
+   /* the line under Next that tells him to choose a tool must go when there is nothing left to choose */
+   try{
+    var s2=document.getElementById('gS2');
+    if(s2){
+     var els=s2.querySelectorAll('div,p,span');
+     for(var i=0;i<els.length;i++){
+      var t=String(els[i].textContent||'');
+      if(/Choose a tool and tick the consent/i.test(t)&&els[i].children.length===0){
+       els[i].style.setProperty('display',ok?'none':'block','important');
+      }
+     }
+    }
+   }catch(e){}
   }catch(e){}
  }
  window.__bzSyncNext=syncNext;
