@@ -3078,6 +3078,27 @@ if(grid){
 })();
 
 
+/* STAGING v1299: the profile's MY PROJECTS box sat on "Loading your projects..." forever - the same
+   failure as the office pill: a label waiting on a read that never answers. Once the read has failed,
+   or a few seconds have passed with nothing arriving, it says the empty state and keeps the + button. */
+(function(){try{
+ function fix(){
+  try{
+   var l=document.getElementById('xPL');if(!l)return;
+   var t=String(l.textContent||'');
+   if(t.indexOf('Loading')<0)return;
+   if(!window.__bzProjT0)window.__bzProjT0=Date.now();
+   var late=(Date.now()-window.__bzProjT0)>3500;
+   if(window.__bzProjOk===1||window.__bzProjFail===1||late){
+    var a=[];try{a=JSON.parse(localStorage.getItem('femo-projects-v1')||'[]')||[];}catch(e){}
+    if(a.length)return;
+    l.innerHTML='<div class="em" style="font-size:12px;color:#8fa0c8;padding:6px 0">No projects yet. Tap + to add one.</div>';
+   }
+  }catch(e){}
+ }
+ setInterval(fix,700);
+}catch(e){}})();
+
 /* STAGING v1288: the username sheet must offer both figures. The app hides the second tile once a boss
    is chosen; a rule in the sheet beats a plain inline hide, and the inline important set below covers
    the rest. */
