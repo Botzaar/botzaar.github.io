@@ -742,6 +742,17 @@
         if (res && res.user) { freshSignIn(); decided = false; decide(res.user, true); }
       });
     }).catch(function (e) {
+      /* v1261 STAGING: a popup that the phone blocked, or that this browser cannot open at all, is not a
+         failed sign-in - it is a different way of doing the same one. Fall back to a full-page redirect,
+         which no popup blocker can stop. The flow is Firebase's own in both cases, so the request still
+         goes through the authDomain and no origin has to be added to the OAuth client. */
+      var c0 = (e && (e.code || e.message)) || '';
+      if (/popup-blocked|cancelled-popup-request|popup-closed-by-user|operation-not-supported-in-this-environment/i.test(c0)) {
+        try {
+          var pr = new X.A.GoogleAuthProvider();
+          if (X.A.signInWithRedirect) { X.A.signInWithRedirect(X.auth, pr); return; }
+        } catch (e2) {}
+      }
       busy = false;
       var g = el('bzS2g'); if (g) g.textContent = 'Sign in with Google';
       err(friendly(e));
@@ -752,7 +763,8 @@
   function friendly(e) {
     var c = (e && (e.code || e.message)) || '';
     var code = c.replace(/^Firebase: /, '');
-    if (/unauthorized-domain/.test(c)) return 'Google sign-in is not allowed from this web address. This is the test copy, so use email and password here; Google works on botzaar.github.io.';
+    if (/unauthorized-domain/.test(c)) return 'Google sign-in is not allowed from this web address yet. Use email and password here, or try again in a few minutes.';
+    if (/popup-blocked|popup-closed/.test(c)) return 'Your browser blocked the Google window. Allow pop-ups for this page, then try again.';
     if (/operation-not-allowed/.test(c)) return 'This way of signing in is switched off for Botzaar right now.';
     if (/email-already-in-use/.test(c)) return 'That email already has a Botzaar account, but that password is not right for it. Check the password, or use Sign in with Google.';
     if (/wrong-password/.test(c)) return 'That password is not right for this email.';
