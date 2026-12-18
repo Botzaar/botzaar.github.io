@@ -1453,7 +1453,7 @@ if(_pbOnly){/* v685: no Google buttons inside Pi Browser. One line of small prin
  }catch(e){}},700);}
  /* v706: the paragraph about Google accounts and passwords is gone; the sign-in link below carries it. */
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
-t.innerHTML='<b style="color:#fff">Step 1 of 5.</b> Sign in or create your account.';
+t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
 /* Pi sign-in: only option inside Pi Browser, extra option outside */
 try{
  var _pb=!!window.__bzPiOnly;
@@ -1520,7 +1520,7 @@ try{
  if(_pb){
   /* Inside Pi Browser the Google buttons used to be removed, which locked out members whose
      account was created with Google. Keep them: Google stays available, and Pi is added next to it. */
-  t.innerHTML=(window.__bzPiLine?window.__bzPiLine():'<b style="color:#fff">Step 1 of 5.</b> Sign in with Pi, Google, or your email.');
+  t.innerHTML=(window.__bzPiLine?window.__bzPiLine():'<b style="color:#fff">Step 1 of 6.</b> Sign in with Pi, Google, or your email.');
   var _a1=document.getElementById('xAg1'),_a2=document.getElementById('xAg2');
   if(_a1)_a1.style.display='';
   if(_a2)_a2.style.display='';
@@ -1643,7 +1643,7 @@ var chosen=false;try{chosen=localStorage.getItem(CHK)==='1'||!!localStorage.getI
    as made on load and send him straight to the consent step, so step 2 of 6 never appeared. The choice
    is now recorded only when he taps a tool and presses Next. */
 try{var _sv=localStorage.getItem(AK);if(_sv){for(var _si=0;_si<A.length;_si++){if(A[_si].id===_sv){cur=A[_si];picked=true;break;}}}}catch(e){}
-var pl=document.createElement('div');pl.id='xPl';pl.innerHTML='<b style="color:#fff">Step 2 of 5.</b> Allow the connection.';var gCons=$('gCons'),gChk=$('gChk');
+var pl=document.createElement('div');pl.id='xPl';pl.style.display='none';pl.innerHTML='';var gCons=$('gCons'),gChk=$('gChk');
 /* v1273: he wants the consent straight under the tools grid, so it is placed there rather than after
    the Change-assistant link and the Allow-the-connection line. */
 if(gCons)s2.insertBefore(gCons,bx.nextSibling);if(gCons)s2.insertBefore(pl,gCons);
