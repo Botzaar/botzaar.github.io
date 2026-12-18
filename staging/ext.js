@@ -1644,7 +1644,9 @@ var chosen=false;try{chosen=localStorage.getItem(CHK)==='1'||!!localStorage.getI
    is now recorded only when he taps a tool and presses Next. */
 try{var _sv=localStorage.getItem(AK);if(_sv){for(var _si=0;_si<A.length;_si++){if(A[_si].id===_sv){cur=A[_si];picked=true;break;}}}}catch(e){}
 var pl=document.createElement('div');pl.id='xPl';pl.innerHTML='<b style="color:#fff">Step 2 of 5.</b> Allow the connection.';var gCons=$('gCons'),gChk=$('gChk');
-if(gCons)s2.insertBefore(pl,gCons);
+/* v1273: he wants the consent straight under the tools grid, so it is placed there rather than after
+   the Change-assistant link and the Allow-the-connection line. */
+if(gCons)s2.insertBefore(gCons,bx.nextSibling);if(gCons)s2.insertBefore(pl,gCons);
 var pn=document.createElement('button');pn.type='button';pn.id='xPn';pn.textContent='Next';
 if(gCons)s2.insertBefore(pn,gCons.nextSibling);
 function pnState(){if(consentOk()&&gChk)gChk.checked=true;var ok=!!(gChk&&gChk.checked)||!!consentOk();pn.disabled=!ok;pn.style.opacity=ok?'1':'.45';pn.style.background=ok?'#5fd0c4':'#1b2238';pn.style.color=ok?'#111':'#6f7da3';}
