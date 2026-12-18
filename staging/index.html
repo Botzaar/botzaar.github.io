@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="309">
+<html lang="en" dir="ltr" data-build="310">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -648,7 +648,19 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 </style><script>/* the step overlay is released only when there is an answer, or at the ceiling. Nothing else is held: the loader, the office and the profile are untouched. */(function(){try{var h=document.documentElement,t0=Date.now();function answered(){try{if(window.__bzApiState==="ok"||window.__bzApiState==="err")return true;if(window.__bzSignup&&window.__bzSignup.state){var st=window.__bzSignup.state();if(st&&st.decided)return true;}}catch(e){}return false;}function show(){try{h.className=h.className.replace(/\s*bzStepHold\b/g,"").trim();}catch(e){}}var iv=setInterval(function(){try{if(answered()){clearInterval(iv);show();return;}if(Date.now()-t0>6000){clearInterval(iv);show();}}catch(e){}},80);}catch(e){}})();</script><style id="bzBadgeHide">/* the version strip is off the screen: the version lives in the report the ladybug opens. */
 #bzBuildBadge{display:none!important}
 </style>
-<style id="bzGlassC91">/* v91: style C, the deep smoked glass with the mint edge and glow, for the app's buttons and the bottom bar.
+<style id="bzStep3Fix">/* v1250 STAGING: step 3 reads as one frame, and the message is fully readable.
+   The message box gets a real scroller with a visible mint scrollbar instead of running under the Copy
+   button; its own mint border goes, so the card keeps the only frame; the ladybug moves out of the
+   content column to the bottom-left corner; and Next stops reading as disabled, which it never was -
+   its text was #111 on dark glass. */
+#bzMsgWrap{max-height:42vh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;border:0!important;background:#05070d!important;border-radius:12px!important;padding:14px 14px 16px!important;scrollbar-width:thin;scrollbar-color:rgba(95,208,196,.55) transparent}
+#bzMsgWrap::-webkit-scrollbar{width:6px}
+#bzMsgWrap::-webkit-scrollbar-track{background:transparent}
+#bzMsgWrap::-webkit-scrollbar-thumb{background:rgba(95,208,196,.55);border-radius:3px}
+#bzBug{left:6px!important;right:auto!important;bottom:6px!important;top:auto!important}
+#bz5next{color:#7ff0dc!important;border:1px solid rgba(95,208,196,.55)!important}
+#bz5next:disabled{color:#111!important}
+</style><style id="bzGlassC91">/* v91: style C, the deep smoked glass with the mint edge and glow, for the app's buttons and the bottom bar.
    Restyle only: no size, position, padding or tap-target change. Labels keep real contrast: mint or light text
    on smoked glass, never light text on a light fill. */
 #xAx,#xGb,#xAgo,#bz5next,#bz5knext,button.primary{
@@ -3460,7 +3472,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v179"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v180"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3883,8 +3895,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v179"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v179"></script>
+<script src="bz-signup.js?v=v180"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v180"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
