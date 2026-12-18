@@ -7328,12 +7328,16 @@ requestAnimationFrame(tick);
   function mark(c,on){
    try{
     c.classList.toggle('on',!!on);
+    /* v1270: he does not want a green box drawn around the tool. The card itself lights up: its own
+       fill goes pale and a soft glow sits behind it, with no hard outline square. */
     if(on){
-     c.style.setProperty('border','2px solid #5fd0c4','important');
-     c.style.setProperty('background','rgba(95,208,196,.16)','important');
-     c.style.setProperty('box-shadow','0 0 0 2px rgba(95,208,196,.35)','important');
+     c.style.setProperty('background','rgba(95,208,196,.22)','important');
+     c.style.setProperty('border-color','rgba(95,208,196,.45)','important');
+     c.style.setProperty('box-shadow','0 6px 22px rgba(95,208,196,.28), inset 0 0 24px rgba(95,208,196,.18)','important');
+     c.style.setProperty('border-radius','14px','important');
     }else{
-     c.style.removeProperty('border');c.style.removeProperty('background');c.style.removeProperty('box-shadow');
+     c.style.removeProperty('background');c.style.removeProperty('border-color');
+     c.style.removeProperty('box-shadow');c.style.removeProperty('border-radius');
     }
    }catch(e){}
   }
