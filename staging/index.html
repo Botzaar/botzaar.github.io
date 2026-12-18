@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="284">
+<html lang="en" dir="ltr" data-build="285">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -3400,7 +3400,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v154"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v155"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3806,8 +3806,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v154"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v154"></script>
+<script src="bz-signup.js?v=v155"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v155"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4193,39 +4193,65 @@ actually recorded. My placeholder grip is gone: one control only. */
    /* v1214 STAGING: the panel carries everything needed to fix a problem from the pasted log alone.
       Plain lines, in his order, so COPY copies exactly what is shown. Nothing sensitive is written:
       no keys, no tokens, no passwords, no cookies. */
-   var LINES=[],_w=who(),_page=(window.__bzPage||0);
-   LINES.push('STAGING - built '+fmtLM()+' - '+bno());
-   LINES.push('PATH  '+location.pathname+(location.hash||'')+(location.search||''));
-   LINES.push('TITLE  '+(document.title||'-'));
-   LINES.push('');
-   LINES.push('REFRESH (one line per load, screens in order, load time)');
-   var _rl=rlist();for(var _i=0;_i<_rl.length;_i++)LINES.push(_rl[_i]);
-   LINES.push('  first paint '+( _tFirst||'-')+'   usable '+(_tUsable||'-'));
-   LINES.push('');
-   LINES.push('NOW  '+o.now);
-   LINES.push('');
-   LINES.push('FIRST PAINT (in order)');
-   var _fp=firstPaint.join('\n').split('\n');for(var _j=0;_j<_fp.length;_j++)LINES.push('  '+_fp[_j]);
-   LINES.push('');
-   LINES.push('MARKED  uid '+(_w.uid||'-')+(_w.email?'  '+_w.email:''));
-   LINES.push('');
-   LINES.push('STATE  signed '+(document.body.classList.contains('bzOk')?'in':'out')+' | step '+(_page||'-')+' | gate '+(document.documentElement.getAttribute('data-maint')==='0'?'open':'closed')+' | tier '+(function(){try{return localStorage.getItem('femo-tier-v1')||'none';}catch(e){return 'none';}}()));
-   LINES.push('');
-   LINES.push('DIAG');
-   LINES.push('  env '+((/PiBrowser|Pi Browser/i.test(navigator.userAgent))?'Pi Browser':'normal browser')+' | viewport '+innerWidth+'x'+innerHeight+' | dpr '+(window.devicePixelRatio||1)+' | '+(navigator.onLine?'online':'offline'));
-   LINES.push('  workers api '+(window.__bzApiBase||'https://botzaar-api.femotest1.workers.dev')+' | stage https://botzaar-api-stage.femotest1.workers.dev | errors https://botzaar-errors.femotest1.workers.dev');
-   LINES.push('  firestore last '+lastStatus('firestore.googleapis.com')+' | D1 last '+lastStatus('workers.dev/v1')+' | errors worker last '+lastStatus('botzaar-errors'));
-   LINES.push('');
-   LINES.push('EVENTS');
-   var _ev=(ev.join('\n')||'none yet').split('\n');for(var _k=0;_k<_ev.length;_k++)LINES.push('  '+_ev[_k]);
-   LINES.push('');
-   LINES.push('NETWORK (last '+NET.length+')');
-   if(!NET.length)LINES.push('  none yet');
-   for(var _n=Math.max(0,NET.length-10);_n<NET.length;_n++)LINES.push('  '+NET[_n].m);
-   LINES.push('');
-   LINES.push('Tap the ladybug to close.');
+   /* v1217 STAGING: the panel shows the path he is walking. The number of steps is read from the app's
+      own header ("Step N of M"), never hardcoded, and the list marks done, current and not-reached. A
+      step that opens out of order, or one that is skipped, is an error and goes red. All normal text is
+      green; only real errors are red. */
+   var _w=who(),_page=(window.__bzPage||0);
+   var _stepsTxt='',_m=/Step\s+(\d+)\s+of\s+(\d+)/i.exec(document.body?document.body.innerText:'');
+   var TOTAL=_m?parseInt(_m[2],10):0,CUR=_m?parseInt(_m[1],10):0;
+   if(!TOTAL){try{var _h=document.getElementById('bzHdr');var _m2=/of\s+(\d+)/i.exec(_h?_h.textContent:'');if(_m2)TOTAL=parseInt(_m2[1],10);}catch(e){}}
+   if(!CUR){CUR=(_page>=3&&_page<=5)?_page:0;}
+   var NAMES={1:'sign in',2:'tools',3:'message',4:'key',5:'name'};
+   if(TOTAL){
+     var _parts=[];
+     for(var _s=1;_s<=TOTAL;_s++){
+       var mark=(_s<CUR)?'done':(_s===CUR?'<':'.');
+       _parts.push(_s+' '+(NAMES[_s]||('step '+_s))+' '+mark);
+     }
+     _stepsTxt=_parts.join('  ');
+   }else{_stepsTxt='step not recognised yet (page '+(_page||'-')+')';}
+   var _orderBad=(CUR>0&&panel.__maxStep&&CUR>panel.__maxStep+1);
+   if(CUR>0&&(!panel.__maxStep||CUR>panel.__maxStep))panel.__maxStep=CUR;
+   var L=[];
+   function push(t,e){L.push({t:String(t==null?'':t),e:!!e});}
+   push('STAGING - built '+fmtLM()+' - '+bno());
+   push('PATH  '+location.pathname+(location.hash||'')+(location.search||''));
+   push('TITLE  '+(document.title||'-'));
+   push('');
+   push('STEPS ('+TOTAL+' in this app, read from the app)  '+_stepsTxt);
+   if(_orderBad)push('ERROR: step '+CUR+' opened after step '+panel.__maxStep+' - a step was skipped',true);
+   push('');
+   push('REFRESH (one line per load, screens in order, load time)');
+   var _rl=rlist();for(var _i=0;_i<_rl.length;_i++)push(_rl[_i],/ERR |REJ |UNEXPECTED/.test(_rl[_i]));
+   push('  first paint '+(_tFirst||'-')+'   usable '+(_tUsable||'-'));
+   push('');
+   push('NOW  '+o.now);
+   push('');
+   push('FIRST PAINT (in order)');
+   var _fp=firstPaint.join('\n').split('\n');for(var _j=0;_j<_fp.length;_j++)push('  '+_fp[_j]);
+   push('');
+   push('MARKED  uid '+(_w.uid||'-')+(_w.email?'  '+_w.email:''));
+   push('');
+   push('STATE  signed '+(document.body.classList.contains('bzOk')?'in':'out')+' | step '+(_page||'-')+' | gate '+(document.documentElement.getAttribute('data-maint')==='0'?'open':'closed')+' | tier '+(function(){try{return localStorage.getItem('femo-tier-v1')||'none';}catch(e){return 'none';}}()));
+   push('');
+   push('DIAG');
+   push('  env '+((/PiBrowser|Pi Browser/i.test(navigator.userAgent))?'Pi Browser':'normal browser')+' | viewport '+innerWidth+'x'+innerHeight+' | dpr '+(window.devicePixelRatio||1)+' | '+(navigator.onLine?'online':'offline'));
+   push('  workers api '+(window.__bzApiBase||'https://botzaar-api.femotest1.workers.dev')+' | stage https://botzaar-api-stage.femotest1.workers.dev | errors https://botzaar-errors.femotest1.workers.dev');
+   push('  firestore last '+lastStatus('firestore.googleapis.com')+' | D1 last '+lastStatus('workers.dev/v1')+' | errors worker last '+lastStatus('botzaar-errors'));
+   push('');
+   push('EVENTS');
+   var _ev=(ev.join('\n')||'none yet').split('\n');for(var _k=0;_k<_ev.length;_k++)push('  '+_ev[_k],/ERR |REJ |error|fail|cannot|could not|refused|missing/i.test(_ev[_k]));
+   push('');
+   push('NETWORK (last '+NET.length+')');
+   if(!NET.length)push('  none yet');
+   for(var _n=Math.max(0,NET.length-10);_n<NET.length;_n++)push('  '+NET[_n].m,(NET[_n].st>=400||NET[_n].st===0));
+   push('');
+   push('Tap the ladybug to close.');
+   var LINES=L.map(function(x){return x.t;});
    var _txt=LINES.join('\n');
-   var _html=LINES.map(function(x){return esc(x);}).join('<br>');
+
+   var _html=L.map(function(x){return '<span style="color:'+(x.e?BADC:OKC)+'">'+esc(x.t)+'</span>';}).join('<br>');
    var _lbl=(panel.__copyUntil&&Date.now()<panel.__copyUntil)?'Copied':'COPY';
    panel.innerHTML='<div id="bzRepScroll" style="flex:1 1 auto;min-height:0;overflow:auto">'+_html+'</div>'
     +'<div style="flex:0 0 auto;display:flex;justify-content:flex-end;padding-top:6px"><button type="button" id="bzRepCopy" aria-label="Copy the log" style="padding:6px 10px;border-radius:8px;border:1px solid #2c3656;background:#141a29;color:#cfe0ff;font:600 11px/1 ui-monospace,monospace">'+_lbl+'</button></div>';
