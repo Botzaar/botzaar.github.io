@@ -5736,14 +5736,17 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  /* read the username from the account on the server: publicProfiles first, then the users document. */
  function fetchHandle(cb){
   try{
-   var u=null;try{u=FBref.auth.currentUser;}catch(e){}
-   if(!u){try{var bu=localStorage.getItem('bzu-uid');if(bu)u={uid:bu};}catch(e){}}
-   if(!u||!u.uid||!window.__bz||!window.__bz.fb)return cb('');
+   var uid='';
+   try{if(FBref&&FBref.auth&&FBref.auth.currentUser)uid=FBref.auth.currentUser.uid;}catch(e){}
+   if(!uid){try{uid=String(window.__bzAcctUid||(window.__bzAuthMeta&&window.__bzAuthMeta.u)||localStorage.getItem('bzu-uid')||'');}catch(e){}}
+   if(!uid||!window.__bz||!window.__bz.fb)return cb('');
    window.__bz.fb().then(function(FB){var F=FB.F;
-    return F.getDoc(F.doc(F.db,'publicProfiles',u.uid)).then(function(d){
+    try{if(!uid&&FB.auth&&FB.auth.currentUser)uid=FB.auth.currentUser.uid;}catch(e){}
+    if(!uid)return '';
+    return F.getDoc(F.doc(F.db,'publicProfiles',uid)).then(function(d){
      var h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';
      if(h)return h;
-     return F.getDoc(F.doc(F.db,'users',u.uid)).then(function(u2){
+     return F.getDoc(F.doc(F.db,'users',uid)).then(function(u2){
       var dd=(u2&&u2.exists&&u2.exists())?((u2.data()||{}).data||{}):{},raw=dd['femo-handle-v1'],v='';
       try{if(raw)v=String(JSON.parse(raw)||'').replace(/^@/,'').trim();}catch(e){}
       return v;
@@ -5756,7 +5759,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  function open(){
   close();
   var uname=myHandle();
-  if(!uname&&!window.__bzDelProbed){
+  if(!uname&&!window.__bzDelProbed&&!window.__bzDelProbedOnce){
    /* nothing local: ask the account before saying anything. A signed-in member must never be told to
       sign in again from here. */
    window.__bzDelProbed=1;
@@ -5768,7 +5771,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
     +'<button id="bzDelNo0" type="button" style="width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1px solid #2b3560;background:transparent;color:#dfe6f6;font:inherit;font-size:13.5px;font-weight:bold">Keep my account</button></div>';
    document.body.appendChild(w0);
    var no0=document.getElementById('bzDelNo0');if(no0)no0.onclick=function(){window.__bzDelProbed=0;close();};
-   fetchHandle(function(){window.__bzDelProbed=0;close();open();});
+   fetchHandle(function(){window.__bzDelProbedOnce=1;window.__bzDelProbed=0;close();open();});
    return;
   }
   var w=document.createElement('div');w.id='bzDelW';
