@@ -1835,7 +1835,7 @@ function bzSettle(fn) {
         '<p class="sub">Your AI agent sends only your bot&rsquo;s name, task text, state and progress. Nothing else.</p>' +
         '<div class="card"><label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.6;text-align:left">' +
         '<input id="bzConsChk" type="checkbox" style="margin-top:3px;width:20px;height:20px;flex:0 0 auto">' +
-        '<span>I allow my AI agent to send my bots&rsquo; task status to this office automatically. I own this account and asked for this connection. I trust Botzaar and allow it to receive this data.</span>' +
+        '<span style="text-transform:none;letter-spacing:normal">I allow my AI agent to send my bots&rsquo; task status to this office automatically. I own this account and asked for this connection. I trust Botzaar and allow it to receive this data.</span>' +
         '</label></div>' +
         '<button class="primary" id="bzConsNext" style="margin-top:12px" disabled>Next</button>' +
         '<div class="hint" id="bzConsHint">Tick the box to continue.</div>'
