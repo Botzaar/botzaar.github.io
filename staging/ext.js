@@ -1095,11 +1095,37 @@ function figHave(){/* v812: an existing but empty key is not a chosen avatar. On
 function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
  /* v1285: the two boss figures are drawn by bfPaint() in the app; on this sheet the source canvases had
     never been created, so the tiles copied nothing and stayed empty. Draw them first, then copy. */
- try{if((bB&&!bB.querySelector('canvas'))||(bG&&!bG.querySelector('canvas'))){try{if(window.bfPaint)window.bfPaint();}catch(e){}}}catch(e){}
+ try{
+  /* bfPaint is not global, so ask the buttons themselves - their own click handler paints both */
+  if(bB&&!bB.querySelector('canvas'))bB.click();
+  if(bG&&!bG.querySelector('canvas'))bG.click();
+ }catch(e){}
+ /* and if the atlas was not ready yet, keep trying for a few seconds until the tiles have pixels */
+ try{
+  if(!window.__bzFigTick){
+   var _tries=0;
+   window.__bzFigTick=setInterval(function(){
+    _tries++;
+    try{
+     var d1=$('xFb'),d2=$('xFg');
+     function px(cv){try{var d=cv.getContext('2d').getImageData(0,0,92,128).data,n=0;for(var i=3;i<d.length;i+=4){if(d[i])n++;}return n;}catch(e){return 0;}}
+     var n1=d1&&d1.querySelector('canvas')?px(d1.querySelector('canvas')):0;
+     var n2=d2&&d2.querySelector('canvas')?px(d2.querySelector('canvas')):0;
+     if(n1>50&&n2>50){clearInterval(window.__bzFigTick);window.__bzFigTick=null;return;}
+     var b1=$('bfB'),b2=$('bfG');
+     if(b1&&!b1.querySelector('canvas'))b1.click();
+     if(b2&&!b2.querySelector('canvas'))b2.click();
+     if(window.__bzPaintFOnce)window.__bzPaintFOnce();
+    }catch(e){}
+    if(_tries>20){clearInterval(window.__bzFigTick);window.__bzFigTick=null;}
+   },400);
+  }
+ }catch(e){}
  var cs=[[$('xFb'),bB],[$('xFg'),bG]];
  var ok=cs.every(function(p){var c=p[1]&&p[1].querySelector('canvas');return c;});
  if(!ok&&pr&&pp&&pp.style.display!=='flex'){pr.click();pp.style.display='none';}
- cs.forEach(function(p){var src=p[1]&&p[1].querySelector('canvas'),dst=p[0].querySelector('canvas');if(src&&dst){var x=dst.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,92,128);x.drawImage(src,0,0);}});
+ var _copy=function(){cs.forEach(function(p){var src=p[1]&&p[1].querySelector('canvas'),dst=p[0].querySelector('canvas');if(src&&dst){var x=dst.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,92,128);x.drawImage(src,0,0);}});};
+ _copy();window.__bzPaintFOnce=_copy;
  try{var d0=$('xFb').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,d1=$('xFg').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,n0=0,n1=0;for(var i=3;i<d0.length;i+=4){if(d0[i])n0++;if(d1[i])n1++;}if(n0>50&&n1<=50&&!window.atlasReady){var g0=$('xGate');if(g0&&g0.style.display==='block')setTimeout(paintF,500);}else if(n0>50){$('xFg').style.display=n1>50?'':'none';if(n1<=50&&pick==='girl')setPick('');}}catch(e){}}
 /* v851: the pinned Continue must never sit over a field or an avatar card. It stays pinned whenever it is
    clear of them, and drops back into the flow the moment it would cover one. Nothing runs while the sheet
