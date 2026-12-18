@@ -3078,6 +3078,15 @@ if(grid){
 })();
 
 
+/* STAGING v1300: the camera badge and the robot-colour button belong on the Edit profile page only,
+   never on the profile a member or a visitor sees. They are hidden here and shown only while the
+   profile is in editing mode. */
+(function(){try{
+ var st=document.createElement('style');st.id='bzEditOnlyIcons';
+ st.textContent='#xCamB,#xRobB{display:none!important}#pp.editing #xCamB,#pp.editing #xRobB{display:flex!important}';
+ document.head.appendChild(st);
+}catch(e){}})();
+
 /* STAGING v1299: the profile's MY PROJECTS box sat on "Loading your projects..." forever - the same
    failure as the office pill: a label waiting on a read that never answers. Once the read has failed,
    or a few seconds have passed with nothing arriving, it says the empty state and keeps the + button. */
