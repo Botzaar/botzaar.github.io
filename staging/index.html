@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="353" class="bzBoot">
+<html lang="en" dir="ltr" data-build="354" class="bzBoot">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -15,6 +15,8 @@ html.bzBoot #bzToast,html.bzBoot #bzSus,html.bzBoot #bzMaintKey,html.bzBoot #gKe
 html[data-mode="maintenance"] #bzLd{display:none!important}
 #bzLd{position:fixed;inset:0;z-index:2147483647;background:#0b0e17;display:flex;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4}
 html.bzBoot #bzLd{display:flex!important}
+/* v1276: while a signup step is owed the office is not merely covered, it is not displayed at all. */
+html.bzOnbGate #dash,html.bzOnbGate #xbar{display:none!important}
 /* the mark sits at the exact centre of the screen and never moves; only the line under it changes */
 #bzLd .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
 #bzLd .rb{width:60px;height:60px;position:relative}
@@ -3517,7 +3519,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v223"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v224"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3715,6 +3717,7 @@ XX='مقفول';
    var g0=document.getElementById('gate');if(g0&&g0.__bzForced){try{g0.style.removeProperty('display');}catch(e){}g0.__bzForced=0;}
    return;}
   var n=step();window.__bzOnbStep=n;
+  try{document.documentElement.classList.toggle('bzOnbGate',n>=2&&n<=6);}catch(e){}
   try{if(n<7&&n>1){/* v968: a step pointer is written only for a signed-in account. Signed out it was written as ':2',
   so a marker with no account behind it outlived sign-out and every delete. */
   if(cUser&&cUser.uid)localStorage.setItem('femo-onb-step-v1',cUser.uid+':'+String(n));else localStorage.removeItem('femo-onb-step-v1');}}catch(e){}
@@ -3722,6 +3725,7 @@ XX='مقفول';
   var d=document.getElementById('dash'),g=document.getElementById('gate');
   window.__bzGateHold=n>=2&&n<=5;
   if(n>=7){
+   try{document.documentElement.classList.remove('bzOnbGate');}catch(e){}
    if(d&&d.__bzHeld){d.style.display=d.__bzPrev||'';d.__bzHeld=0;}
    return;
   }
@@ -3977,8 +3981,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v223"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v223"></script>
+<script src="bz-signup.js?v=v224"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v224"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
