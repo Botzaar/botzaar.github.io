@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="279">
+<html lang="en" dir="ltr" data-build="280">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -3391,7 +3391,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v149"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v150"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3797,8 +3797,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v149"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v149"></script>
+<script src="bz-signup.js?v=v150"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v150"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4038,6 +4038,43 @@ actually recorded. My placeholder grip is gone: one control only. */
  try{window.addEventListener('error',function(e){rec({k:'err',m:(e.message||'error')+' @'+(e.lineno||0)});});}catch(e){}
  try{window.addEventListener('unhandledrejection',function(e){rec({k:'err',m:'REJ '+((e.reason&&e.reason.message)||e.reason||'rejection')});});}catch(e){}
  var _seen=0,_lastScr='';
+ /* v1213 STAGING: everything that can fail is recorded, whether or not the card is ever opened.
+    console.error and console.warn, uncaught errors and rejections, and every request with its method,
+    path, status and time. Nothing sensitive is written: no keys, no tokens, no cookies, no bodies. */
+ var NET=[]; /* last requests, in memory only */
+ try{
+   var _ce=console.error,_cw=console.warn;
+   console.error=function(){try{var a=[].slice.call(arguments).map(function(x){return String(x&&x.message||x);}).join(' ');rec({k:'err',m:'console.error: '+a.slice(0,300)});}catch(e){}return _ce.apply(console,arguments);};
+   console.warn=function(){try{var a=[].slice.call(arguments).map(function(x){return String(x&&x.message||x);}).join(' ');rec({k:'warn',m:'console.warn: '+a.slice(0,300)});}catch(e){}return _cw.apply(console,arguments);};
+ }catch(e){}
+ function netRec(method,url,status,ms){try{
+   var u=String(url||''),short=u.replace(/^https?:\/\/[^\/]+/,'');
+   if(u.indexOf('data:')===0||u.indexOf('blob:')===0)return;
+   var e={m:method+' '+short.slice(0,120)+' -> '+status+' '+ms+'ms',u:u,st:status,ms:ms};
+   NET.push(e);if(NET.length>12)NET.shift();
+   if(status>=400||status===0)rec({k:'err',m:'NET '+e.m});
+   else rec({k:'net',m:e.m});
+ }catch(e){}}
+ try{
+   var _f=window.fetch;
+   if(_f)window.fetch=function(){var t0=Date.now(),a=[].slice.call(arguments),u=(a[0]&&a[0].url)||a[0],o=a[1]||{};
+     return _f.apply(this,arguments).then(function(r){netRec(o.method||'GET',u,r.status,Date.now()-t0);return r;}).catch(function(e){netRec(o.method||'GET',u,0,Date.now()-t0);throw e;});};
+ }catch(e){}
+ try{
+   var _x=XMLHttpRequest.prototype.open,_s=XMLHttpRequest.prototype.send;
+   XMLHttpRequest.prototype.open=function(m,u){this.__m=m;this.__u=u;return _x.apply(this,arguments);};
+   XMLHttpRequest.prototype.send=function(){var t0=Date.now(),self=this;this.addEventListener('loadend',function(){netRec(self.__m||'GET',self.__u,self.status||0,Date.now()-t0);});return _s.apply(this,arguments);};
+ }catch(e){}
+ function lastStatus(host){try{for(var i=NET.length-1;i>=0;i--){if(NET[i].u.indexOf(host)>=0)return NET[i].st+' ('+NET[i].ms+'ms)';}}catch(e){}return 'none yet';}
+ function who(){try{var u=window.__bz&&window.__bz.user&&window.__bz.user();if(u&&u.uid)return {uid:u.uid,email:u.email||''};}catch(e){}
+   try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.uid)return {uid:o.uid,email:o.email||''};}}}catch(e){}
+   try{var hu=localStorage.getItem('bzu-uid');if(hu)return {uid:hu,email:''};}catch(e){}
+   return {uid:'',email:''};}
+ var NAV0=(window.performance&&performance.now)?performance.now():0,_tFirst='',_tUsable='';
+ function markFirst(){if(!_tFirst)_tFirst=Math.round((window.performance&&performance.now?performance.now():0)-NAV0)+'ms';}
+ function markUsable(){if(!_tUsable)_tUsable=Math.round((window.performance&&performance.now?performance.now():0)-NAV0)+'ms';}
+ try{document.addEventListener('DOMContentLoaded',markFirst);}catch(e){}
+
  function screenNow(){try{
    var vis=function(i){var e=document.getElementById(i);if(!e)return false;var c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'&&e.getBoundingClientRect().height>0;};
    if(document.body.classList.contains('bzStep5')||(window.__bzPage||0)===5)return 'step 5';
@@ -4137,44 +4174,51 @@ actually recorded. My placeholder grip is gone: one control only. */
    var evBad=/(error|fail|could not|cannot|refused|missing)/i.test(ev.join(' '));
    /* v1211 STAGING: the first line is the environment, the build time and the version, exactly as he
      asked, and the refresh record sits directly under it so a reload is the first thing he sees. */
-   var _rec=(rlist().length&&/ERR |REJ /.test(rlist().join(' ')))?BADC:OKC;
-   /* v1212 STAGING: the panel is built from a list of plain lines, so the copy button copies exactly what
-      is shown, in order. First line: environment, build time, version. Then the path, so it says where he
-      is. Then the refresh record, then the diagnostics. The copy button sits in the panel's own footer,
-      always visible without scrolling the log, and says Copied when it lands. */
-   var LINES=[];
+   /* v1214 STAGING: the panel carries everything needed to fix a problem from the pasted log alone.
+      Plain lines, in his order, so COPY copies exactly what is shown. Nothing sensitive is written:
+      no keys, no tokens, no passwords, no cookies. */
+   var LINES=[],_w=who(),_page=(window.__bzPage||0);
    LINES.push('STAGING - built '+fmtLM()+' - '+bno());
    LINES.push('PATH  '+location.pathname+(location.hash||'')+(location.search||''));
-   LINES.push('SERVED  '+location.href);
+   LINES.push('TITLE  '+(document.title||'-'));
    LINES.push('');
-   LINES.push('RECORDED ('+rlogLen()+' entries, survives refresh)');
+   LINES.push('REFRESH (one line per load, screens in order, load time)');
    var _rl=rlist();for(var _i=0;_i<_rl.length;_i++)LINES.push(_rl[_i]);
+   LINES.push('  first paint '+( _tFirst||'-')+'   usable '+(_tUsable||'-'));
    LINES.push('');
-   LINES.push('NOW');LINES.push(o.now);
+   LINES.push('NOW  '+o.now);
    LINES.push('');
-   LINES.push('MARKED');LINES.push(o.data);
+   LINES.push('FIRST PAINT (in order)');
+   var _fp=firstPaint.join('\n').split('\n');for(var _j=0;_j<_fp.length;_j++)LINES.push('  '+_fp[_j]);
    LINES.push('');
-   LINES.push('FIRST PAINT');
-   var _fp=firstPaint.join('\n').split('\n');for(var _j=0;_j<_fp.length;_j++)LINES.push(_fp[_j]);
+   LINES.push('MARKED  uid '+(_w.uid||'-')+(_w.email?'  '+_w.email:''));
    LINES.push('');
-   LINES.push('DIAG');LINES.push(info().diag||'-');
+   LINES.push('STATE  signed '+(document.body.classList.contains('bzOk')?'in':'out')+' | step '+(_page||'-')+' | gate '+(document.documentElement.getAttribute('data-maint')==='0'?'open':'closed')+' | tier '+(function(){try{return localStorage.getItem('femo-tier-v1')||'none';}catch(e){return 'none';}}()));
    LINES.push('');
-   LINES.push('STATE');LINES.push(o.report);
+   LINES.push('DIAG');
+   LINES.push('  env '+((/PiBrowser|Pi Browser/i.test(navigator.userAgent))?'Pi Browser':'normal browser')+' | viewport '+innerWidth+'x'+innerHeight+' | dpr '+(window.devicePixelRatio||1)+' | '+(navigator.onLine?'online':'offline'));
+   LINES.push('  workers api '+(window.__bzApiBase||'https://botzaar-api.femotest1.workers.dev')+' | stage https://botzaar-api-stage.femotest1.workers.dev | errors https://botzaar-errors.femotest1.workers.dev');
+   LINES.push('  firestore last '+lastStatus('firestore.googleapis.com')+' | D1 last '+lastStatus('workers.dev/v1')+' | errors worker last '+lastStatus('botzaar-errors'));
    LINES.push('');
    LINES.push('EVENTS');
-   var _ev=(ev.join('\n')||'none yet').split('\n');for(var _k=0;_k<_ev.length;_k++)LINES.push(_ev[_k]);
+   var _ev=(ev.join('\n')||'none yet').split('\n');for(var _k=0;_k<_ev.length;_k++)LINES.push('  '+_ev[_k]);
+   LINES.push('');
+   LINES.push('NETWORK (last '+NET.length+')');
+   if(!NET.length)LINES.push('  none yet');
+   for(var _n=Math.max(0,NET.length-10);_n<NET.length;_n++)LINES.push('  '+NET[_n].m);
    LINES.push('');
    LINES.push('Tap the ladybug to close.');
    var _txt=LINES.join('\n');
    var _html=LINES.map(function(x){return esc(x);}).join('<br>');
+   var _lbl=(panel.__copyUntil&&Date.now()<panel.__copyUntil)?'Copied':'COPY';
    panel.innerHTML='<div id="bzRepScroll" style="flex:1 1 auto;overflow:auto">'+_html+'</div>'
-    +'<div style="flex:0 0 auto;display:flex;justify-content:flex-end;padding-top:6px"><button type="button" id="bzRepCopy" aria-label="Copy the log" style="padding:6px 10px;border-radius:8px;border:1px solid #2c3656;background:#141a29;color:#cfe0ff;font:600 11px/1 ui-monospace,monospace">COPY</button></div>';
+    +'<div style="flex:0 0 auto;display:flex;justify-content:flex-end;padding-top:6px"><button type="button" id="bzRepCopy" aria-label="Copy the log" style="padding:6px 10px;border-radius:8px;border:1px solid #2c3656;background:#141a29;color:#cfe0ff;font:600 11px/1 ui-monospace,monospace">'+_lbl+'</button></div>';
    panel.__txt=_txt;
    var _cb=document.getElementById('bzRepCopy');
    if(_cb)_cb.onclick=function(e){try{e.preventDefault();e.stopPropagation();}catch(x){}
-     var done=function(){try{_cb.textContent='Copied';setTimeout(function(){try{_cb.textContent='COPY';}catch(x){}},1600);}catch(x){}};
-     var fb=function(){try{var ta=document.createElement('textarea');ta.value=_txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:-1000px;left:-1000px;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done();}catch(x){}};
-     try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(_txt).then(done).catch(fb);}else fb();}catch(x){fb();}};
+     var ok=function(){try{panel.__copyUntil=Date.now()+1800;}catch(x){}};
+     var fb=function(){try{var ta=document.createElement('textarea');ta.value=_txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:-1000px;left:-1000px;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);ok();}catch(x){}};
+     try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(_txt).then(ok).catch(fb);}else fb();}catch(x){fb();}};
   }
    panel.scrollTop=panel.__st||0;panel.__st=panel.scrollTop;
   }
