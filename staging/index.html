@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="326">
+<html lang="en" dir="ltr" data-build="327">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -3489,7 +3489,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v196"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v197"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3559,7 +3559,14 @@ XX='مقفول';
      window.__bzAcctOnbDone=1;window.__bzAcctNoHandle=0;try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){openApp();}}else{window.__bzAcctNoHandle=1;try{gateOff=false;gForce=true;gTouched=false;window.__gHideT=0;}catch(e){}try{gateState();}catch(e){}try{var _gg=document.getElementById("gate");if(_gg)_gg.style.setProperty("display","flex","important");var _s1b=document.getElementById("gS1");if(_s1b)_s1b.style.display="none";var _s2b=document.getElementById("gS2");if(_s2b)_s2b.style.display="block";var _ldb=document.getElementById("gLoad");if(_ldb)_ldb.style.display="none";}catch(e){}try{document.documentElement.removeAttribute('data-bzm');}catch(e){}}
     window.__bzAcctReadOk=1;window.__bzAcctReadFail=0;
     try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}
-   }).catch(function(){window.__bzAcctReadStarted=0;window.__bzAcctOnb=1;window.__bzAcctReadOk=0;window.__bzAcctNoHandle=0;window.__bzAcctReadFail=1;try{openApp();}catch(e){}try{bzReadNote();}catch(e){}try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}});
+   }).catch(function(){window.__bzAcctReadStarted=0;window.__bzAcctOnb=1;window.__bzAcctReadOk=0;window.__bzAcctNoHandle=0;window.__bzAcctReadFail=1;
+    /* v1263 STAGING: an unread account is not a finished signup. On a device that can prove this member
+       finished before (a local handle and the entered flag) the office opens as it always did; on a fresh
+       origin nothing can prove it, so the office stays shut and one line offers a retry instead of
+       dropping a member with no username into the office. */
+    var _proof=false;try{_proof=!!(handle()&&(ls('bz-onboard-done')||ls('femo-entered')));}catch(e){}
+    if(_proof){try{openApp();}catch(e){}}else{try{window.__bzAcctNeedRetry=1;gateOff=false;gForce=true;window.__gHideT=0;}catch(e){}try{gateState();}catch(e){}}
+    try{bzReadNote();}catch(e){}try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}});
    return true;
   }
   window.__bzAcctRun=run;
@@ -3617,7 +3624,12 @@ XX='مقفول';
  function young(){try{var m=window.__bzAuthMeta;if(!m||!m.c)return false;var t=Date.parse(m.c);return !!t&&(Date.now()-t)<1800000;}catch(e){return false;}}
  function enforce(){/* v880: nothing is decided before the account read answers. */
   if(!window.__bzAcctOnb)return false;
-  try{var n=step();if(n>=7||n===1)return false;if(flowFloor>=3||marks())return true;return young();}catch(e){return false;}}
+  try{var n=step();if(n>=7||n===1)return false;
+   /* v1263 STAGING: the account decides, not this device and not the account's age. When the read
+      answered and the account is missing a required step, the office stays shut - a record that exists
+      is not a finished signup. Age and local marks only decide when the account could not be read. */
+   if(window.__bzAcctReadOk===1&&window.__bzAcctOnbDone!==1)return true;
+   if(flowFloor>=3||marks())return true;return young();}catch(e){return false;}}
  window.__bzOnbBlock=function(){try{if(window.__bzAcctOnbDone)return false;return enforce()&&step()<7;}catch(e){return false;}};
  /* v883: a forced screen is only for a visitor with no account. Auth resolved and no user is the only
    thing that counts as a visitor; an unanswered read is not a visitor. */
@@ -3915,8 +3927,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v196"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v196"></script>
+<script src="bz-signup.js?v=v197"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v197"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
