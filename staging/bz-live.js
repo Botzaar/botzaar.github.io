@@ -11,6 +11,11 @@ import * as D from './bz-d1.js';
 
 let DB = null;
 let FDB = null;
+/* STAGING v353: D1ONLY was used on every write in this module but never declared anywhere, so every
+   write through the cutover client threw "D1ONLY is not defined" - the agent link, the inbox document
+   and everything else that writes. The switch is off unless a page sets window.__bzD1Only, which is
+   the behaviour the header of this file describes: writes go to Firestore and are mirrored to D1. */
+const D1ONLY = (() => { try { return window.__bzD1Only === true; } catch (e) { return false; } })();
 
 export function getFirestore(app) {
   FDB = F.getFirestore(app);
