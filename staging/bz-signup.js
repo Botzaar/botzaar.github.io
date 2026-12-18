@@ -205,6 +205,7 @@
       '<button class="gwhite" id="bzS2g">Sign in with Google</button>' +
       '<p class="err" id="bzS2err"' + (reason ? '' : ' style="display:none"') + '>' + (reason || '') + '</p>' +
       '</div>' +
+      (function(){try{if(sessionStorage.getItem('bz-gone-notice')==='1'){sessionStorage.removeItem('bz-gone-notice');return '<p class="sub" style="color:#ffb9c8">The account that was signed in here was removed. Sign up again below.</p>';}}catch(e){}return '';})() +
       '<p class="hint">New here? The same button creates your account. Your password stays with the sign-in service; Botzaar never sees it.</p>' +
       '<div class="links"><a id="bzS2priv">Privacy</a><a id="bzS2conn">How to connect</a></div>' +
       '</div>';
