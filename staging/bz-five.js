@@ -1717,7 +1717,7 @@ function bzSettle(fn) {
             var _s5 = document.createElement('div');
             _s5.id = 'bz5step5';
             _s5.style.cssText = 'font-size:11.5px;letter-spacing:.12em;color:#8fa0c8;text-align:center;margin:2px 0 6px';
-            _s5.textContent = 'STEP 5 OF 5';
+            _s5.textContent = (window.__bzStepLabel ? window.__bzStepLabel(6) : 'Step 6 of 6.').toUpperCase();
             _gt2.insertBefore(_s5, _gt2.firstChild ? _gt2.firstChild.nextSibling : null);
           }
           if (_gt2 && !document.getElementById('bz5note5')) {
