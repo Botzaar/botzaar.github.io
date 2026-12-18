@@ -1096,9 +1096,10 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
  /* v1285: the two boss figures are drawn by bfPaint() in the app; on this sheet the source canvases had
     never been created, so the tiles copied nothing and stayed empty. Draw them first, then copy. */
  try{
-  /* bfPaint is not global, so ask the buttons themselves - their own click handler paints both */
-  if(bB&&!bB.querySelector('canvas'))bB.click();
-  if(bG&&!bG.querySelector('canvas'))bG.click();
+  /* ask the app's own painter, never a click: a click also toggles which figure is picked */
+  if((bB&&!bB.querySelector('canvas'))||(bG&&!bG.querySelector('canvas'))){
+   if(window.__bzPaintBoss)window.__bzPaintBoss();
+  }
  }catch(e){}
  /* and if the atlas was not ready yet, keep trying for a few seconds until the tiles have pixels */
  try{
@@ -1113,8 +1114,7 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
      var n2=d2&&d2.querySelector('canvas')?px(d2.querySelector('canvas')):0;
      if(n1>50&&n2>50){clearInterval(window.__bzFigTick);window.__bzFigTick=null;return;}
      var b1=$('bfB'),b2=$('bfG');
-     if(b1&&!b1.querySelector('canvas'))b1.click();
-     if(b2&&!b2.querySelector('canvas'))b2.click();
+     if((b1&&!b1.querySelector('canvas'))||(b2&&!b2.querySelector('canvas'))){if(window.__bzPaintBoss)window.__bzPaintBoss();}
      if(window.__bzPaintFOnce)window.__bzPaintFOnce();
     }catch(e){}
     if(_tries>20){clearInterval(window.__bzFigTick);window.__bzFigTick=null;}
