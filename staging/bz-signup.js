@@ -315,11 +315,30 @@
           headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t },
           body: JSON.stringify({ ops: [{ op: 'get', path: 'publicProfiles/' + id }] }),
           signal: _ac ? _ac.signal : undefined
-        }).then(function (r) { if (_to) clearTimeout(_to); return r.json().catch(function () { return null; }); })
+        }).then(function (r) { if (_to) clearTimeout(_to); return r.json().catch(function () { return null; }); }).catch(function (e0) {
+          note('worker fetch failed ' + ((e0 && e0.message) || '') + ', firestore fallback');
+          try { if (window.bzLog) window.bzLog('account', 'worker fetch failed: ' + ((e0 && e0.name) || 'error')); } catch (e) {}
+          return null;
+        })
           .then(function (j) {
             var res = j && j.results && j.results[0];
             note('getProfile done+' + (Date.now() - T0) + 'ms exists=' + (res && res.exists ? 'yes' : 'no'));
-            if (!res) throw new Error('profile-unreadable');
+            if (!res) {
+              /* STAGING v359: the worker answers with access-control-allow-origin for
+                 https://botzaar.github.io only, so from the staging host every POST /v1/batch is blocked
+                 by CORS and comes back as status 0 in about 50-280ms. That is the read that kept failing
+                 on his phone. When the worker cannot answer, the same document is read through firestore,
+                 which works from this origin. */
+              note('worker read refused (cors or network), reading firestore');
+              try { if (window.bzLog) window.bzLog('account', 'worker read refused, firestore fallback'); } catch (e) {}
+              return fb().then(function (X) {
+                return X.F.getDoc(X.F.doc(X.db, 'publicProfiles', id));
+              }).then(function (d) {
+                note('firestore fallback answered');
+                if (!d || !d.exists || !d.exists()) return null;
+                return d.data() || null;
+              });
+            }
             if (!res.exists) return null;
             return res.data || null;
           });
