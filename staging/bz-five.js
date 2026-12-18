@@ -558,6 +558,28 @@ function bzSettle(fn) {
     if (GEN_FOR !== _uid) { GEN_FOR = ''; KEY = ''; }
     if (GEN_FOR === _uid && !KEY) { try { KEY = readKey(); } catch (e) {} }
     var have = !!KEY;
+    /* v1278: a key remembered on this phone is not proof that the account has one. His account had a
+       local key from an attempt whose server write had failed, so step 4 showed "Key generated" and
+       Next walked him past a key that did not exist. The stored key is checked against the account,
+       and until that check answers, Next does not advance. */
+    window.__bzKeyOk = false;
+    if (have) {
+      try {
+        if (window.__bz && window.__bz.fb) {
+          window.__bz.fb().then(function (FB) {
+            return FB.F.getDoc(FB.F.doc(FB.db, 'agents', KEY));
+          }).then(function (d) {
+            if (d && d.exists && d.exists()) { window.__bzKeyOk = true; }
+            else {
+              KEY = ''; GEN_FOR = '';
+              try { localStorage.removeItem('bz5-key-shown'); localStorage.removeItem('bz5-key-uid'); } catch (e) {}
+              try { if (window.bzLog) window.bzLog('key', 'stored key was not on the account, cleared'); } catch (e) {}
+              page4();
+            }
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    }
     show(
       logo() +
       '<button class="backhdr" id="bz5kback" aria-label="Back">&#8249;</button>' +
@@ -573,7 +595,7 @@ function bzSettle(fn) {
     );
     var gen = $('bz5gen'), cp = $('bz5copyk'), nx = $('bz5knext'), box = $('bz5key'), hint = $('bz5khint');
     function openUp(k) {
-      KEY = k; GEN_FOR = _uid;
+      KEY = k; GEN_FOR = _uid; window.__bzKeyOk = true;
       try { localStorage.setItem('bz5-key-shown', k); localStorage.setItem('bz5-key-uid', _uid); } catch (e) {}
       if (box) { box.textContent = k; box.classList.remove('empty'); }
       if (gen) { gen.textContent = 'Generate again'; gen.disabled = false; }
@@ -628,7 +650,19 @@ function bzSettle(fn) {
       cp.textContent = 'Copied';
       setTimeout(function () { cp.textContent = 'Copy API key'; }, 2000);
     };
-    if (nx) nx.onclick = function () { if (KEY) page5(); };
+    if (nx) nx.onclick = function () {
+      /* v1278: never past this page without a key the account really has */
+      if (!KEY) { if (hint) hint.textContent = 'Press Generate API key first.'; return; }
+      if (!window.__bzKeyOk) {
+        try {
+          window.__bz.fb().then(function (FB) { return FB.F.getDoc(FB.F.doc(FB.db, 'agents', KEY)); })
+            .then(function (d) { if (d && d.exists && d.exists()) { window.__bzKeyOk = true; page5(); } else if (hint) hint.textContent = 'That key is not on your account yet. Press Generate API key.'; })
+            .catch(function () { if (hint) hint.textContent = 'Could not check the key. Press Generate API key again.'; });
+        } catch (e) { if (hint) hint.textContent = 'Could not check the key. Press Generate API key again.'; }
+        return;
+      }
+      page5();
+    };
     var bk = $('bz5kback');
     if (bk) bk.onclick = function () { page3(); };
   }
