@@ -7396,3 +7396,30 @@ requestAnimationFrame(tick);
   };
  }catch(e){}
 })();
+
+/* STAGING v340: step 2 has to fit one phone screen with no scrolling (414x617 in his ladybug), and the
+   "Allow and connect" button is gone. The sheet is scaled down to the height it has, only as much as it
+   needs and never past 0.7, so the heading, both tool rows, the consent line and Next are all on screen
+   at once. It re-measures on every repaint of that step. */
+(function(){
+ function fit(){
+  try{
+   var s2=document.getElementById('gS2');
+   if(!s2)return;
+   if(getComputedStyle(s2).display==='none'){s2.style.removeProperty('zoom');return;}
+   s2.style.removeProperty('zoom');
+   var g=document.getElementById('gate');
+   var host=(g&&g.clientHeight>200)?g:document.documentElement;
+   var H=host.clientHeight||window.innerHeight||617;
+   var need=Math.max(host.scrollHeight||0,document.documentElement.scrollHeight||0);
+   if(need>H+1){
+    var k=Math.floor((H/need)*100)/100-0.01;
+    if(!(k>0))k=0.7;
+    k=Math.max(0.7,Math.min(1,k));
+    s2.style.setProperty('zoom',String(k));
+   }
+  }catch(e){}
+ }
+ window.__bzFit2=fit;
+ setInterval(function(){ if(!document.hidden)fit(); },700);
+})();
