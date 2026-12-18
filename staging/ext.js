@@ -1668,14 +1668,7 @@ ch.firstChild.onclick=function(e){
  }catch(x){}
  tick();window.scrollTo(0,0);
 };
-$('xAx').onclick=function(){if(cur.off)return;
- /* v1281: the consent is its own step (3 of six) now. Choosing the tool records the tool and opens the
-    consent page; the tick is asked for there. */
- chosen=true;choosing=false;
- try{localStorage.setItem(CHK,'1');localStorage.setItem('femo-assistant-set-uid',(window.__bzAuthMeta&&window.__bzAuthMeta.u)||'');}catch(x){}
- try{window.__bzConsentPage&&window.__bzConsentPage();}catch(x){}
- window.scrollTo(0,0);
-};
+$('xAx').onclick=function(){if(cur.off)return;var _cky=document.getElementById('gChk');if(!_cky||!_cky.checked)return;chosen=true;choosing=false;permDone=true;try{localStorage.setItem(CHK,'1');try{localStorage.setItem('femo-assistant-set-uid',(window.__bzAuthMeta&&window.__bzAuthMeta.u)||'');}catch(e){}localStorage.setItem(PERM,'1');}catch(x){}if(window.__bzOnbMove)window.__bzOnbMove(4);if(window.__bzOnbHold)window.__bzOnbHold();tick();var g=document.getElementById('gate');window.scrollTo(0,0);try{s2.scrollIntoView();}catch(x){}};
 var base='',orig=new WeakMap();
 function xf(t){if(cur.id==='instinct')return t;
  t=t.replace(/1\. Connect securely\. Create a secure link[^\n]*/,'1. Handle my key safely. First tell me plainly whether you can send web requests with a JSON body from this chat or setup. If you cannot, say so now and stop, and do not say it is on. If you can, tell me where I should enter my Botzaar API key safely (a secure form, or a secrets or environment setting). Please do not ask me to paste the key in this chat. The website is https://botzaar.github.io/.');
@@ -3049,38 +3042,4 @@ if(grid){
    }catch(e){return '';}
   };
  }catch(e){}
-})();
-
-
-/* STAGING v1282: the consent is its own page, step 3 of his six. The tools page keeps the choice only;
-   this page asks for the agreement, with its own Next that opens once the box is ticked. */
-(function(){
- window.__bzConsentPage=function(){
-  try{
-   var s2=document.getElementById('gS2');if(!s2)return;
-   ['xAs','xCh','xPl'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});
-   var h=document.getElementById('xAh');
-   if(h)h.innerHTML='<b style="color:#fff">Step 3 of 6.</b> Your consent.';
-   var c=document.getElementById('gCons');
-   if(!c)return;
-   c.style.display='block';
-   var chk=document.getElementById('gChk');
-   var nx=document.getElementById('bzConsNext');
-   if(!nx){
-    nx=document.createElement('button');nx.type='button';nx.id='bzConsNext';nx.textContent='Next';
-    nx.style.cssText='width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;font:inherit;font-size:14px;font-weight:800';
-    c.parentNode.insertBefore(nx,c.nextSibling);
-   }
-   function paint(){var ok=!!(chk&&chk.checked);if(!nx)return;nx.disabled=!ok;nx.style.opacity=ok?'1':'.5';nx.style.background=ok?'#5fd0c4':'#1b2238';nx.style.color=ok?'#111':'#6f7da3';}
-   if(chk)chk.onchange=paint;
-   paint();
-   nx.onclick=function(){
-    if(!(chk&&chk.checked))return;
-    try{localStorage.setItem('femo-consent','1');localStorage.setItem('femo-assistant-perm-v1','1');}catch(e){}
-    if(window.__bzOnbMove)window.__bzOnbMove(4);
-    if(window.__bzOnbHold)window.__bzOnbHold();
-    window.scrollTo(0,0);
-   };
-  }catch(e){}
- };
 })();

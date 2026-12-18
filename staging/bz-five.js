@@ -456,7 +456,7 @@ function bzSettle(fn) {
       var e = $(id); if (e) e.style.display = 'none';
     });
     var h = $('bzHdr');
-    if (h) h.innerHTML = '<b>Step 2 of 6.</b> Choose your AI assistant.';
+    if (h) h.innerHTML = '<b>Step 2 of 5.</b> Choose your AI assistant.';
     try { window.scrollTo(0, 0); if (s2) s2.scrollTop = 0; } catch (e) {}
   }
 
@@ -473,7 +473,7 @@ function bzSettle(fn) {
     show(
       logo() +
       '<button class="backhdr" id="bz5back" aria-label="Back">&#8249;</button>' +
-      '<h1>Step 4 of 6. Copy this message.</h1>' +
+      '<h1>Step 3 of 5. Copy this message.</h1>' +
       '<p class="sub">Send it to your AI agent, then press Next.</p>' +
       '<div class="card">' +
       '<div class="msgwrap" id="bz5msgw"><div class="msg" id="bz5msg">' + (msg ? esc(msg) : 'Reading the message…') + '</div></div>' +
@@ -491,7 +491,7 @@ function bzSettle(fn) {
       setTimeout(function () { cp.textContent = 'Copy message for my AI agent'; }, 2000);
     };
     var nx = $('bz5next');
-    if (nx) nx.onclick = function () { try { localStorage.setItem('femo-step4-v1','1'); localStorage.setItem('femo-msg-ack','1'); } catch (e) {} page4(); };
+    if (nx) nx.onclick = function () { page4(); };
     var bk = $('bz5back');
     if (bk) bk.onclick = function () { page2(); };
   }
@@ -583,7 +583,7 @@ function bzSettle(fn) {
     show(
       logo() +
       '<button class="backhdr" id="bz5kback" aria-label="Back">&#8249;</button>' +
-      '<h1>Step 5 of 6. Your key.</h1>' +
+      '<h1>Step 4 of 5. Your key.</h1>' +
       '<p class="sub">Generate your key, copy it into the secure link from your AI agent, then press Next.</p>' +
       '<div class="card">' +
       '<div class="key' + (have ? '' : ' empty') + '" id="bz5key">' + (have ? esc(KEY) : 'No key yet.') + '</div>' +
@@ -596,7 +596,6 @@ function bzSettle(fn) {
     var gen = $('bz5gen'), cp = $('bz5copyk'), nx = $('bz5knext'), box = $('bz5key'), hint = $('bz5khint');
     function openUp(k) {
       KEY = k; GEN_FOR = _uid; window.__bzKeyOk = true;
-      try { localStorage.setItem('femo-key-v1', '1'); } catch (e) {}
       try { localStorage.setItem('bz5-key-shown', k); localStorage.setItem('bz5-key-uid', _uid); } catch (e) {}
       if (box) { box.textContent = k; box.classList.remove('empty'); }
       if (gen) { gen.textContent = 'Generate again'; gen.disabled = false; }
@@ -1717,7 +1716,7 @@ function bzSettle(fn) {
             var _s5 = document.createElement('div');
             _s5.id = 'bz5step5';
             _s5.style.cssText = 'font-size:11.5px;letter-spacing:.12em;color:#8fa0c8;text-align:center;margin:2px 0 6px';
-            _s5.textContent = 'STEP 6 OF 6';
+            _s5.textContent = 'STEP 5 OF 5';
             _gt2.insertBefore(_s5, _gt2.firstChild ? _gt2.firstChild.nextSibling : null);
           }
           if (_gt2 && !document.getElementById('bz5note5')) {
