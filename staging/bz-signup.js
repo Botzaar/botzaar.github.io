@@ -202,7 +202,6 @@
       '<label for="bzS2p">Password</label><input id="bzS2p" type="password" autocomplete="current-password" placeholder="Your password">' +
       '<button class="primary" id="bzS2go">Sign in</button>' +
       '<button class="link" id="bzS2forgot">Forgot password?</button>' +
-      (function(){try{if(sessionStorage.getItem('bz-gone-notice')==='1'){sessionStorage.removeItem('bz-gone-notice');return '<p class="sub" style="color:#ffb9c8;margin:2px 0 8px">The account that was signed in here was removed. Sign up again with Google.</p>';}}catch(e){}return '';})() +
       '<button class="gwhite" id="bzS2g">Sign in with Google</button>' +
       '<p class="err" id="bzS2err"' + (reason ? '' : ' style="display:none"') + '>' + (reason || '') + '</p>' +
       '</div>' +

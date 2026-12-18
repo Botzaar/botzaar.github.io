@@ -5194,7 +5194,6 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
       Clear the stored session and the local state that belonged to it, then land once on the first
       signup page. One short line there says why. */
    try{sessionStorage.removeItem('bz-removed');}catch(e){}
-   try{sessionStorage.setItem('bz-gone-notice','1');}catch(e){}
    var KEEP={'femo-lang-v1':1};
    var DROP=['bzu-uid','bzu-email','bzu-handle','femo-handle-v1','femo-handle-st-v1','femo-profile-v1','femo-profile-extra','femo-photo-v1','femo-figchosen-v1','femo-listed-v1','femo-consent','femo-consent-uid','femo-assistant-set-v1','femo-assistant-set-uid','femo-assistant-perm-v1','femo-assistant-v1','femo-step4-v1','femo-onb-step-v1','femo-entered','bz-onboard-done','femo-tier-v1','femo-state-uid','bz-pi-link','femo-rev-seen'];
    try{for(var i=0;i<DROP.length;i++){try{localStorage.removeItem(DROP[i]);}catch(e){}}}catch(e){}
