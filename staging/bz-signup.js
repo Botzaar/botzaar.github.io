@@ -185,6 +185,10 @@
 
   function showSignIn(reason) {
     screen = 'signin'; note('showSignIn reason=' + (reason ? 'yes' : 'no'));
+    /* v1221 STAGING: the boot caption said "Opening your account and your office..." and stayed there
+       while the sign-in card was already on screen. On a phone that reads as a loading page that never
+       moves. The decision is made, so the caption goes. */
+    try { var _bm = document.getElementById('bzBootMsg'); if (_bm) { _bm.textContent = ''; _bm.style.display = 'none'; } } catch (e) {}
     /* a signed-out device has no step: drop any stored onboarding step so the gate cannot paint
        step 3 or 4 over the sign-in screen, and put the gate's own step state back to zero */
     try { localStorage.removeItem('femo-onb-step-v1'); localStorage.removeItem('femo-step4-v1'); } catch (e) {}
