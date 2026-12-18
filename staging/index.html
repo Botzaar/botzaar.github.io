@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="350" class="bzBoot">
+<html lang="en" dir="ltr" data-build="352" class="bzBoot">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -3226,7 +3226,15 @@ if(!cUser){try{window.__bzApiErr='You are still signing in. The key will be made
    link the agent. */
 var _mintStep='delete-previous-key';
 var _mintLog=function(step,code,msg){try{if(window.bzLog)window.bzLog('mint','step='+step+' code='+code+' msg='+String(msg||'').slice(0,120));}catch(x){}};
-apiDel().then(function(){_mintStep='create-inbox';return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()}).catch(function(e1){_mintLog('create-inbox-retry',(e1&&e1.code)||'error',(e1&&e1.message)||'');return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()});});}).then(function(){apiTok=window.__bzTok=t;apiNew=t;apiErr='';try{window.__bzApiErr='';}catch(x){}_mintStep='link-agents';return linkAgents(t);}).then(function(){apiPaint();apiListen();}).catch(function(e){var _c=(e&&e.code)||'error';apiErr='Could not create the key - failed at '+_mintStep+' ('+_c+').';try{window.__bzApiErr=apiErr;}catch(x){}_mintLog(_mintStep,_c,(e&&e.message)||'');apiNew=null;apiPaint();});}
+apiDel().then(function(){_mintStep='create-inbox';
+  /* v1274: the inbox document is a mailbox, not the key. When firestore refuses it (quota), the mint used
+     to stop here and he saw "failed at create-inbox" with no key at all. It is now best effort and the
+     key still gets made and linked. */
+  return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()}).catch(function(e1){_mintLog('create-inbox',(e1&&e1.code)||'error',(e1&&e1.message)||'');return null;});}).then(function(){apiTok=window.__bzTok=t;apiNew=t;apiErr='';try{window.__bzApiErr='';}catch(x){}_mintStep='link-agents';
+  /* the agent link is the key itself, so this one is retried: a quota answer is often momentary */
+  var _tries=0;
+  function link(){return linkAgents(t).catch(function(e){_tries++;if(_tries<3){_mintLog('link-agents-retry',(e&&e.code)||'error',(e&&e.message)||'');return new Promise(function(r){setTimeout(r,700*_tries);}).then(link);}throw e;});}
+  return link();}).then(function(){apiPaint();apiListen();}).catch(function(e){var _c=(e&&e.code)||'error';apiErr='Could not create the key - failed at '+_mintStep+' ('+_c+').';try{window.__bzApiErr=apiErr;}catch(x){}_mintLog(_mintStep,_c,(e&&e.message)||'');apiNew=null;apiPaint();});}
 document.getElementById('iaGen').onclick=function(){apiMint();};
 try{window.__bzApiMint=apiMint;}catch(e){}
 document.getElementById('iaRev').onclick=function(){if(!cUser||!apiTok)return;var _rk=apiTok;apiDel().then(function(){try{if(FB&&_rk)return FB.F.deleteDoc(FB.F.doc(FB.db,'agents',_rk));}catch(e){}return null;}).then(function(){apiTok=window.__bzTok=null;apiNew=null;apiErr='';apiPaint();apiListen();}).catch(function(e){apiErr='Could not revoke ('+(e&&e.code||'error')+')';apiPaint();});};
@@ -3509,7 +3517,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v220"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v222"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3969,8 +3977,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v220"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v220"></script>
+<script src="bz-signup.js?v=v222"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v222"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}

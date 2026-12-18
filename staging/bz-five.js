@@ -605,6 +605,14 @@ function bzSettle(fn) {
           gen.textContent = 'Generate again';
           return;
         }
+        /* v1275: silence is the defect. After about three seconds without a key, the reason the app
+           recorded is shown on the screen, not only a generic line, and the same line goes to the log. */
+        if (tries === 8) {
+          var _ae = '';
+          try { _ae = String(window.__bzApiErr || ''); } catch (e) {}
+          if (hint) hint.textContent = _ae || 'The key did not arrive yet. Press Generate again.';
+          try { if (window.bzLog) window.bzLog('key', 'no key after ' + tries + ' tries; reason=' + (_ae || 'none recorded')); } catch (e) {}
+        }
         if (tries > 45) {
           clearInterval(iv);
           gen.removeAttribute('data-busy');
