@@ -1174,6 +1174,7 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
      d.innerHTML='<div class="lock"><svg class="word" viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div>';
      xg.insertBefore(d,xg.firstChild);}
     var sv=d.querySelector('svg');
+    var lk=d.querySelector('.lock');if(lk){lk.style.setProperty('display','flex','important');lk.style.setProperty('visibility','visible','important');lk.style.setProperty('opacity','1','important');}
     if(sv){sv.style.setProperty('width','186px','important');sv.style.setProperty('height','38px','important');sv.style.setProperty('display','block','important');
      sv.style.setProperty('fill','#e8ecf4','important');
      var us=sv.querySelector('use');if(us)us.style.setProperty('fill','#e8ecf4','important');}
