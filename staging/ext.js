@@ -1734,6 +1734,10 @@ function lab(){if(!gSt2)return;var h=gSt2.innerHTML;
 var _stp=String(bzPageNo());var _bn=bzGenName();
 var _msg=cur.mcp?(T('Press ')+_bn+T('. The MCP link for')+' '+cur.n+' '+T('appears here next, ready to copy.')):(T('Copy this message and send it to your AI agent, then press Next.'));var _t='<b style="color:#fff">Step '+_stp+' of 5.</b> '+_msg;if(gSt2.innerHTML!==_t)gSt2.innerHTML=_t;return;}
  var n=h.replace('Then press Enter my office, or wait: the office opens by itself on the first event. Do not press the Replace button unless you want a new key: it stops the old one.',T('Then press Next.')).replace('Step 2 of 3','Step 3 of 5').replace('Step 3 of 3','Step 4 of 5').replace('Tick the box, copy this message','Copy this message').replace('press Enter my office','press Next');if(n!==h)gSt2.innerHTML=n;}
+/* v1258 STAGING: the step line is written on every step change, not only when something else happens to
+   rewrite the element. The two tick() functions in this file shadow each other, so the header writer was
+   never on a timer - which is how step 4 kept showing step 3's line. */
+setInterval(function(){try{lab();}catch(e){}},400);
 function fixGo(){var gGo=$('gGo'),gG=$('gGen');if(!gGo||!gG)return;var managed=window.__bzGateHold,n=window.__bzOnbStep;var on=s2.style.display!=='none'&&(managed?(n===4||n===5)&&!!window.__bzTok:gG.style.display!=='none');var nx5=$('xNx5');
  if(!on){if(nx5)nx5.style.display='none';return;}
  gGo.style.display='none';
