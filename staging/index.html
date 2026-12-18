@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="332">
+<html lang="en" dir="ltr" data-build="333">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -3489,7 +3489,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v202"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v203"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3537,19 +3537,19 @@ XX='مقفول';
       in the same empty string a real "no handle" does, which would send a member who has a username back
       to the steps. Track the failure and retry before deciding anything. */
    window.__bzAcctReadFailedRead=0;/* v907: an owner flag left on this device belongs to one account, not to the browser. A different account must not inherit the owner surface. */try{var _owuid=localStorage.getItem("femo-owner-uid")||"";if(uid!==_owuid){if(document.documentElement.getAttribute("data-owner")==="1")document.documentElement.removeAttribute("data-owner");}}catch(e){}
-   window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid)).then(function(d){
-      var h='';try{h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
-      if(h)return h;
-      /* v915: the username can live in the account document, not only in the public record. Check it
-         before deciding a member has none, so a member who already has a username is never asked. */
+   window.__bz.fb().then(function(FB){
+    return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid)).then(function(d){
+      var h0='';try{h0=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
+      if(h0)return h0;
+      /* v915: the username can live in the account document, not only in the public record. */
       return FB.F.getDoc(FB.F.doc(FB.db,'users',uid)).then(function(u2){
         try{var dd=(u2&&u2.exists&&u2.exists())?((u2.data()||{}).data||{}):{};var raw=dd['femo-handle-v1'];
           if(raw){var v=String(JSON.parse(raw)||'').replace(/^@/,'').trim();if(v)return v;}}catch(e){}
         return '';
       }).catch(function(){window.__bzAcctReadFailedRead=1;return '';});
     }).catch(function(){window.__bzAcctReadFailedRead=1;return '';});
-    });}).then(function(h){
-    var h='';try{h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
+   }).catch(function(){window.__bzAcctReadFailedRead=1;return '';}).then(function(h){
+    h=String(h||'').trim();
     /* v1262: publish the username this read got from the account, so screens that need it (Settings ->
        Delete account) read the account rather than whatever this phone happens to have cached. */
     try{window.__bzAcctHandle=h||'';}catch(e){}
@@ -3949,8 +3949,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v202"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v202"></script>
+<script src="bz-signup.js?v=v203"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v203"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
