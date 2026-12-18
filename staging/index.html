@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="330">
+<html lang="en" dir="ltr" data-build="332">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -3489,7 +3489,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v200"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v202"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3532,7 +3532,11 @@ XX='مقفول';
   function run(){
    var uid=window.__bzAuthUser&&window.__bzAuthMeta&&window.__bzAuthMeta.u||'';
    if(window.__bzAcctReadStarted)return true;if(!uid||!window.__bz||!window.__bz.fb)return false;window.__bzAcctReadStarted=1;
-   window.__bzAcctUid=uid;/* v907: an owner flag left on this device belongs to one account, not to the browser. A different account must not inherit the owner surface. */try{var _owuid=localStorage.getItem("femo-owner-uid")||"";if(uid!==_owuid){if(document.documentElement.getAttribute("data-owner")==="1")document.documentElement.removeAttribute("data-owner");}}catch(e){}
+   window.__bzAcctUid=uid;
+   /* v1266: a read that failed is not a member without a username. Firestore's quota answer used to land
+      in the same empty string a real "no handle" does, which would send a member who has a username back
+      to the steps. Track the failure and retry before deciding anything. */
+   window.__bzAcctReadFailedRead=0;/* v907: an owner flag left on this device belongs to one account, not to the browser. A different account must not inherit the owner surface. */try{var _owuid=localStorage.getItem("femo-owner-uid")||"";if(uid!==_owuid){if(document.documentElement.getAttribute("data-owner")==="1")document.documentElement.removeAttribute("data-owner");}}catch(e){}
    window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid)).then(function(d){
       var h='';try{h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
       if(h)return h;
@@ -3542,12 +3546,25 @@ XX='مقفول';
         try{var dd=(u2&&u2.exists&&u2.exists())?((u2.data()||{}).data||{}):{};var raw=dd['femo-handle-v1'];
           if(raw){var v=String(JSON.parse(raw)||'').replace(/^@/,'').trim();if(v)return v;}}catch(e){}
         return '';
-      }).catch(function(){return '';});
+      }).catch(function(){window.__bzAcctReadFailedRead=1;return '';});
+    }).catch(function(){window.__bzAcctReadFailedRead=1;return '';});
     });}).then(function(h){
     var h='';try{h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
     /* v1262: publish the username this read got from the account, so screens that need it (Settings ->
        Delete account) read the account rather than whatever this phone happens to have cached. */
     try{window.__bzAcctHandle=h||'';}catch(e){}
+    /* v1266: an empty answer that came from a failed read is unknown, not "no username". Retry twice, then
+       fall to the failure path instead of concluding that the account has no username. */
+    if(!h&&window.__bzAcctReadFailedRead===1){
+     var _rn=(window.__bzAcctRetryN||0)+1;window.__bzAcctRetryN=_rn;
+     if(_rn<=2){window.__bzAcctReadStarted=0;setTimeout(function(){try{run();}catch(e){}},1100*_rn);return;}
+     window.__bzAcctReadStarted=0;window.__bzAcctOnb=1;window.__bzAcctReadOk=0;window.__bzAcctNoHandle=0;window.__bzAcctReadFail=1;
+     var _pf=false;try{_pf=!!(handle()&&(ls('bz-onboard-done')||ls('femo-entered')));}catch(e){}
+     try{if(!_pf&&window.__bzSignup&&window.__bzSignup.screen&&window.__bzSignup.screen()==='done')_pf=true;}catch(e){}
+     if(_pf){try{openApp();}catch(e){}}else{try{gateOff=false;gForce=true;window.__gHideT=0;}catch(e){}try{gateState();}catch(e){}}
+     try{bzReadNote();}catch(e){}try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}
+     return;
+    }
     window.__bzAcctReadStarted=0;window.__bzAcctOnb=1;
     /* v930: an office is not carried across accounts. A brand new account signing in on a device that had
        just been in another office kept the "already entered" flag and landed in HQ with no username instead
@@ -3932,8 +3949,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v200"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v200"></script>
+<script src="bz-signup.js?v=v202"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v202"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
