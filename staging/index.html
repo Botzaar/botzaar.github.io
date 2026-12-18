@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="380" class="bzBoot">
+<html lang="en" dir="ltr" data-build="381" class="bzBoot">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -2418,7 +2418,14 @@ if(_KNOWN){
  if(window.__bzKeyGone){_pill='Office not connected. Set your key up again to bring your assistant back.';}
  else if(_LVDATA){_pill=on?(quiet?(lastT?bzU('QUIET_LAST','Quiet. Last update')+' '+agoTxt(lastT):bzU('QUIET_NONE','Quiet. No usable update time')):'API online'):(wt?'Waiting for Instinct':'API online');}
  else if(_NOKEY){_pill=everConn()?'API offline':'Office not connected';}
- else {_pill='Loading your office\u2026';}
+ /* v1217 STAGING: the office paints in about a second, but this pill kept saying "Loading your office..."
+    until live data arrived, which on a fresh account is never - so a finished office read as a broken one.
+    Once the office screen has been up for a moment with nothing else to report, the pill says it is ready. */
+ else {
+   try{if(!window.__bzDashT0)window.__bzDashT0=Date.now();}catch(e){}
+   var _upMs=0;try{_upMs=Date.now()-(window.__bzDashT0||Date.now());}catch(e){}
+   _pill=(_upMs>2500)?'Office ready':'Loading your office\u2026';
+ }
 }
 document.getElementById('dUpd').textContent=_pill;var dot=lv.querySelector('i');if(dot)dot.style.background=_CONN?(_PEND?'#5fd0c4':'#8fa0c8'):on?(quiet?'#8fa0c8':'#3ddc84'):(wt?((cUser&&apiChecked&&!apiTok)?'#ff4d4d':'#5fd0c4'):(everConn()?'#ff4d4d':'#8fa0c8'));
 SW('dgPlay',playing?'&#9632; Stop':'&#9654; Play');
@@ -3524,7 +3531,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v248"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v249"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3974,8 +3981,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v248"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v248"></script>
+<script src="bz-signup.js?v=v249"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v249"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
