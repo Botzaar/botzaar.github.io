@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="305">
+<html lang="en" dir="ltr" data-build="306">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -293,7 +293,10 @@ function install(){
   if(mode!=='delete')return W.apply(this,arguments);
   var self=this,args=arguments;
   return new Promise(function(res){
-   var done=false;function fin(x){if(done)return;done=true;try{window.__bzDelResult=x;}catch(e){}try{localStorage.setItem('bz-del-result',JSON.stringify(x||null));}catch(e){}try{window.__bzDeleting=0;}catch(e){}try{if(x&&x.ok){/* v967: whichever path deletes the account, the step pointer and the account-keyed keys go with it. */try{['femo-onb-step-v1','femo-step4-v1','femo-uid-v1','femo-state-uid','femo-handle-v1','femo-handle-st-v1','femo-handle-uid-v1','bzu-uid','bz-lastvis','bz-onboard-done'].forEach(function(k){localStorage.removeItem(k);});Object.keys(localStorage).forEach(function(k){if(/^bz-tok-/.test(k))localStorage.removeItem(k);});}catch(_e){}}}catch(_e){};try{if(x&&x.ok&&window.__bzDelFromGate){localStorage.clear();localStorage.setItem('bz-del-result',JSON.stringify(x||null));var _out=function(){try{location.reload();}catch(e){}};try{window.__bz.fb().then(function(X){var _p=null;try{_p=X.A.signOut(X.auth);}catch(e){}if(_p&&_p.then)_p.then(_out,_out);else _out();},_out);}catch(e){setTimeout(_out,600);}}}catch(e){}res(x);}
+   var done=false;function fin(x){if(done)return;done=true;try{window.__bzDelResult=x;}catch(e){}try{localStorage.setItem('bz-del-result',JSON.stringify(x||null));}catch(e){}try{window.__bzDeleting=0;}catch(e){}try{if(x&&x.ok){/* v967: whichever path deletes the account, the step pointer and the account-keyed keys go with it. */try{['femo-onb-step-v1','femo-step4-v1','femo-uid-v1','femo-state-uid','femo-handle-v1','femo-handle-st-v1','femo-handle-uid-v1','bzu-uid','bz-lastvis','bz-onboard-done',
+     /* v1244 STAGING: a deleted account leaves nothing behind that a new signup could inherit - the tool
+        choice, the consent, the half-written profile and the entered flag go with the step pointer. */
+     'femo-assistant-set-v1','femo-assistant-perm-v1','femo-assistant-v1','femo-consent','femo-consent-uid','femo-entered','femo-profile-v1','femo-bossfig'].forEach(function(k){localStorage.removeItem(k);});Object.keys(localStorage).forEach(function(k){if(/^bz-tok-/.test(k))localStorage.removeItem(k);});try{window.__bzAcctTool=undefined;window.__bzAcctConsent=undefined;}catch(_e2){}}catch(_e){}}}catch(_e){};try{if(x&&x.ok&&window.__bzDelFromGate){localStorage.clear();localStorage.setItem('bz-del-result',JSON.stringify(x||null));var _out=function(){try{location.reload();}catch(e){}};try{window.__bz.fb().then(function(X){var _p=null;try{_p=X.A.signOut(X.auth);}catch(e){}if(_p&&_p.then)_p.then(_out,_out);else _out();},_out);}catch(e){setTimeout(_out,600);}}}catch(e){}res(x);}
    window.__bz.fb().then(function(X){
     var cu=authOf(X);
     var hasPw=false;try{hasPw=!cu||(cu.providerData||[]).some(function(q){return q&&q.providerId==='password';});}catch(e){hasPw=!cu;}
@@ -3282,11 +3285,16 @@ function obRestart(){
    itself says there is no handle. */if(!(window.__bzAcctOnb&&window.__bzAcctNoHandle&&!window.__bzGateTouchedEver)){return;}try{["femo-onb-step-v1","femo-step4-v1","femo-assistant-set-v1","femo-assistant-perm-v1","femo-assistant-v1","femo-consent","femo-consent-uid","femo-entered","bz-onboard-done","femo-profile-v1"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}try{apiTok=window.__bzTok=null;apiNew=null;}catch(e){}try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}gForce=false;gP=0;return;}
   /* v740: a reload must not throw the member back to step 2. If they already chose an assistant or gave
      consent, keep both and land them on the key step. Only a member who has done nothing is reset. */
-  var _chosen=false,_cons=false;try{_chosen=localStorage.getItem('femo-assistant-set-v1')==='1';_cons=!!consentAt();}catch(e){}
+  /* v1243 STAGING: the step this account belongs on comes from the account's own record, never from
+     this device. A tool recorded on the account is the only thing that can put him past step 2; a
+     consent recorded on the account is the only thing that can put him past the message step. */
+  var _chosen=false,_cons=false;try{_chosen=!!window.__bzAcctTool;_cons=!!window.__bzAcctConsent;}catch(e){}
   if(_chosen||_cons){/* v782: a member who already has a username never resumes the flow. This is the line that re-opened step 5 (connect a client) on every refresh for a finished member, because the consent flag alone set gForce and jumped the cursor to the key step. */var _fin2=false;try{var _hh=localStorage.getItem('femo-handle-v1');var _oo=localStorage.getItem('bz-onboard-done')||'';_fin2=!!((_hh&&String(_hh).replace(/["@]/g,'').trim().length>2)||(cUser&&_oo===cUser.uid));}catch(e2){}if(_fin2){gForce=false;gP=0;return;}
   /* v1000: the new module owns the screen once it has decided. A stored step must not reopen the signup flow for a member it has already put in the office, nor for a device it has decided is signed out. */try{var _sc0=(window.__bzSignup&&window.__bzSignup.screen)?window.__bzSignup.screen():'';if(_sc0==='done'||_sc0==='signin'){gForce=false;gP=0;return;}}catch(eS){}
-   try{/* v938: the step belongs to one account. A number saved under a deleted account used to force step 4 for the next one, which is the 2 to 4 skip and an office with no identity. */var _raw=String(localStorage.getItem('femo-onb-step-v1')||'');var _sr=0;if(_raw.indexOf(':')>0){var _pp=_raw.split(':');if(cUser&&_pp[0]===cUser.uid)_sr=parseInt(_pp[1],10)||0;}if(_sr>=3){gForce=true;gP=3;return;}if(_sr===2){gForce=true;gP=0;return;}}catch(e3){}
-  if(_cons){gP=3;gForce=true;}return;}
+   /* v1243 STAGING: the stored step marker on this device is not read any more. The record decides:
+      tool on the account and no consent -> the message step, consent too -> the key step. Neither is a
+      skip: every page before it was really passed, because the account says so. */
+   gForce=true;gP=_cons?3:2;return;}
   try{localStorage.removeItem('femo-assistant-set-v1');localStorage.removeItem('femo-assistant-perm-v1');localStorage.removeItem('femo-consent');}catch(e){}
   gForce=false;gP=0;apiNew=null;
   try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}
@@ -3450,7 +3458,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v175"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v176"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3868,8 +3876,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v175"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v175"></script>
+<script src="bz-signup.js?v=v176"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v176"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}

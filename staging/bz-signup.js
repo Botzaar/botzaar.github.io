@@ -620,6 +620,15 @@
       }
       var fig = (pub && pub.fig) ? String(pub.fig) : jget(data['femo-bossfig']);
       var published = !!(pub && (pub.pub === 1 || pub.pub === '1' || pub.handle));
+      /* v1243 STAGING: publish what the account record says about the signup, so the step is decided from
+         the account and not from anything this device remembers. Unknown (a read that did not answer)
+         leaves both undefined, and an unknown account is walked from step 2, never past it. */
+      try {
+        var _tset = data['femo-assistant-set-v1'], _tval = data['femo-assistant-v1'], _tperm = data['femo-assistant-perm-v1'];
+        var _hasTool = (_tset === '1' || _tset === 1 || !!jget(_tval) || !!jget(_tperm));
+        window.__bzAcctTool = _hasTool;
+        window.__bzAcctConsent = !!jget(data['femo-consent']);
+      } catch (e) {}
       var complete = !!(handle && name && (fig === 'boy' || fig === 'girl') && published);
       /* incomplete is only ever a fact read from the account. If a read we needed did not answer,
          we do not know, and not knowing must never route a member into the signup. */
