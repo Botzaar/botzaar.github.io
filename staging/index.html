@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="288">
+<html lang="en" dir="ltr" data-build="289">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -3400,7 +3400,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v158"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v159"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3806,8 +3806,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v158"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v158"></script>
+<script src="bz-signup.js?v=v159"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v159"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4037,7 +4037,12 @@ actually recorded. My placeholder grip is gone: one control only. */
    for(var i=0;i<a.length;i++){var e=a[i];
      if(e.k==='refresh'){cur={head:'REFRESH '+e.b+'  '+e.t+'  '+(e.path||''),lines:[]};groups.push(cur);}
      else if(cur){cur.lines.push('    '+e.t+'  '+(e.k==='screen'?e.s:(e.k==='err'?'ERR ':'')+(e.m||'')));}}
-   var out=[];groups.slice(-4).reverse().forEach(function(g){out.push(g.head);g.lines.slice(0,12).forEach(function(l){out.push(l);});});
+   var out=[];groups.slice(-4).reverse().forEach(function(g){out.push(g.head);
+     var merged=[],lastL=null,n=0;
+     g.lines.forEach(function(l){var body=l.replace(/^\s+\d\d:\d\d:\d\d\s+/,'');
+       if(body===lastL){n++;return;} if(lastL!==null){merged.push(lastL+(n>1?('  (x'+(n+1)+')'):''));} lastL=body;n=1;});
+     if(lastL!==null)merged.push(lastL+(n>1?('  (x'+(n+1)+')'):''));
+     merged.slice(0,12).forEach(function(l){out.push('    '+l);});});
    return out;}catch(e){return [];}}
  function rlist(){return rview();}
  function rlogLen(){return rlog().length;}
@@ -4107,7 +4112,11 @@ actually recorded. My placeholder grip is gone: one control only. */
    if(vis('bzS2')||vis('gS1')||vis('gate'))return 'sign-in';
    return '';
  }catch(e){return '';}}
- function syncApp(){try{var a=JSON.parse(sessionStorage.getItem('femo-dbg')||'[]')||[];if(a.length<_seen)_seen=0;for(var i=_seen;i<a.length;i++)rec({k:'app',m:a[i]});_seen=a.length;
+ function syncApp(){try{var a=JSON.parse(sessionStorage.getItem('femo-dbg')||'[]')||[];if(a.length<_seen)_seen=0;for(var i=_seen;i<a.length;i++){
+     var _m=a[i]||'';
+     if(/^ev (visibilitychange|pagehide|pageshow|resize|beforeunload|popstate|hashchange)/.test(_m))continue;
+     rec({k:'app',m:_m});}
+   _seen=a.length;
    var sc=screenNow();if(sc&&sc!==_lastScr){_lastScr=sc;rec({k:'screen',s:sc});
      if(KNOWN_SCR.indexOf(sc)<0)rec({k:'err',m:'UNEXPECTED SCREEN '+sc+' at '+now()});}}catch(e){}}
  setInterval(syncApp,700);syncApp();
@@ -4257,7 +4266,8 @@ actually recorded. My placeholder grip is gone: one control only. */
    var LINES=L.map(function(x){return x.t;});
    var _txt=LINES.join('\n');
 
-   var _html=L.map(function(x){return '<span style="color:'+(x.e?BADC:OKC)+'">'+esc(x.t)+'</span>';}).join('<br>');
+   var YEL='#ffd479'; /* the version line, so it is the first thing the eye lands on */
+   var _html=L.map(function(x,i){return '<span style="color:'+(i===0?YEL:(x.e?BADC:OKC))+'">'+esc(x.t)+'</span>';}).join('<br>');
    /* v1218 STAGING: the copy control is an icon only - the two stacked sheets - and it never moves:
       the panel has a fixed height, so the footer sits in the same place whatever the log holds.
       A tap swaps the icon for the word Copied for a moment, then puts the icon back. */
