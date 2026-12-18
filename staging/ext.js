@@ -7449,3 +7449,27 @@ requestAnimationFrame(tick);
  function hide(){try{var g=document.getElementById('gGen');if(g){g.style.setProperty('display','none','important');g.setAttribute('aria-hidden','true');g.tabIndex=-1;}}catch(e){}}
  hide(); setInterval(function(){if(!document.hidden)hide();},600);
 })();
+
+/* STAGING v345: Next's fill follows the state its own handler reads. The gate's paint was leaving it
+   dark after a card was lit and the consent ticked, so the button now takes its colour from the same
+   two facts the handler checks - a lit card and a ticked consent - and turns on at that moment. */
+(function(){
+ function syncNext(){
+  try{
+   var n=document.getElementById('xAx');if(!n)return;
+   var card=document.querySelector('#xAs .on');
+   var g=document.getElementById('gChk');
+   var ok=!!card&&!!(g&&g.checked);
+   n.style.setProperty('background',ok?'#5fd0c4':'#1b2238','important');
+   n.style.setProperty('color',ok?'#111':'#6f7da3','important');
+   n.style.setProperty('border-color',ok?'#5fd0c4':'#2b3560','important');
+   n.style.setProperty('opacity',ok?'1':'.6','important');
+   if(ok&&n.disabled)n.disabled=false;
+  }catch(e){}
+ }
+ window.__bzSyncNext=syncNext;
+ document.addEventListener('click',function(){setTimeout(syncNext,30);},true);
+ document.addEventListener('pointerup',function(){setTimeout(syncNext,30);},true);
+ document.addEventListener('change',function(){setTimeout(syncNext,30);},true);
+ setInterval(function(){if(!document.hidden)syncNext();},400);
+})();
