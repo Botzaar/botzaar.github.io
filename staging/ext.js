@@ -1173,7 +1173,10 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
      d.innerHTML='<svg viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR" style="width:186px;height:38px;display:block"><use href="#bzLG"/></svg>';
      xg.insertBefore(d,xg.firstChild);}
     var sv=d.querySelector('svg');
-    if(sv){sv.style.setProperty('width','186px','important');sv.style.setProperty('height','38px','important');sv.style.setProperty('display','block','important');}
+    if(sv){sv.style.setProperty('width','186px','important');sv.style.setProperty('height','38px','important');sv.style.setProperty('display','block','important');
+     /* the sheet's own svg rule leaves the shape unfilled, so the wordmark measured 186x38 and drew nothing */
+     sv.style.setProperty('fill','#e8ecf4','important');
+     var us=sv.querySelector('use');if(us)us.style.setProperty('fill','#e8ecf4','important');}
     d.style.setProperty('display','flex','important');
     if(!xg.__bzWmWatch){xg.__bzWmWatch=1;new MutationObserver(function(){setTimeout(_wm,60);}).observe(xg,{childList:true});}
    }catch(e){}
