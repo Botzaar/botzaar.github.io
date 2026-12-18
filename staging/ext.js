@@ -886,7 +886,11 @@ function pubOn(){if(pubRec===true||pubRec===false)return pubRec;var v=rd(OK2,'')
 function loadPub(cb){var u=user();if(!u||!Z.fb){if(cb)cb(false);return;}Z.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){if(d&&d.exists&&d.exists()){var x=d.data()||{};if(x.pub===0||x.pub===1){pubRec=(x.pub===1);wr(OK2,pubRec?'1':'0');}}if(cb)cb(true);}).catch(function(){if(cb)cb(false);});}
 try{var CK=Z.clk();[HK,SK,OK2,FK,LK].forEach(function(k){if(CK.indexOf(k)<0)CK.push(k);});}catch(e){}
 var RES=['admin','boss','botzaar','root','support','instinct','system','official','moderator','null','undefined'];
-function handle(){/* v781: the mirror can store this key as a raw string while rd() only understands JSON, and that made a member with a real username look like a new one on every refresh. Read it both ways. */var v=rd(HK,'');if(!v){try{var raw=localStorage.getItem(HK);if(raw){v=String(raw).replace(/^"|"$/g,'');}}catch(e){}}return String(v==null?'':v).replace(/^@/,'').trim();}
+function handle(){/* v781: the mirror can store this key as a raw string while rd() only understands JSON, and that made a member with a real username look like a new one on every refresh. Read it both ways. */var v=rd(HK,'');if(!v){try{var raw=localStorage.getItem(HK);if(raw){v=String(raw).replace(/^"|"$/g,'');}}catch(e){}}var out=String(v==null?'':v).replace(/^@/,'').trim();
+ /* v1262: the username is on the account. A fresh origin has no local copy of it, and that alone made
+    this phone look like a member without a username. */
+ if(!out){try{out=String(window.__bzAcctHandle||'').replace(/^@/,'').trim();}catch(e){}}
+ return out;}
 function valid(h){if(!/^[a-z0-9_]{3,20}$/.test(h))return 'Use 3 to 20 letters, numbers or underscore (no spaces, no capitals).';if(RES.indexOf(h)>=0)return 'That name is reserved. Pick another.';return '';}
 function user(){try{return Z.user?Z.user():null;}catch(e){return null;}}
 function claim(h,cb){var u=user();if(!u||!Z.fb){cb('nouser');return;}
@@ -2941,7 +2945,7 @@ function emCur(){return EMS.on===null?(function(){try{return localStorage.getIte
 function emHash2(){var u=user(),e=u&&u.email;if(!e||!window.crypto||!crypto.subtle)return Promise.resolve('');return crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(e).toLowerCase().trim())).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
 function emPaintMsg(){var m=q('#xSetMsg');if(!m)return;if(EMS.busy){m.style.color='#c9d3ee';m.textContent='Saving...';return;}if(EMS.msg==='saved'){m.style.color='#7ee2a8';m.textContent='Saved. This is now your setting on the server.';return;}if(EMS.msg){m.style.color='#ff9c9c';m.textContent=EMS.msg;return;}m.textContent=''/* v752: a switch that is off and cannot be tapped has to say why. This one waits for the email to be saved,
     and until now it just sat there dead. */
- try{var _emB=q('#xEmB');if(_emB&&_emB.disabled){m.style.color='#8fa0c8';m.textContent='Email search needs your email saved on your profile first. Save your email above, then this switch works.';return;}}catch(e){}
+ try{var _emB=q('#xEmB');if(_emB&&_emB.disabled){m.style.color='#8fa0c8';m.textContent=!handle()?'Email search is tied to your username, and this account has no username yet. Choose your username first, then this switch works.':'Email search needs your email saved on your profile first. Save your email above, then this switch works.';return;}}catch(e){}
  m.textContent='';}
 function emRead(){var u=user();if(!u||!Z.fb)return;emHash2().then(function(hs){if(!hs)return;return Z.fb().then(function(FB){var F=FB.F;return F.getDoc(F.doc(FB.db,'emailLookup',hs));}).then(function(d){EMS.on=!!(d&&d.exists&&d.exists());try{localStorage.setItem(EMK,EMS.on?'1':'');}catch(e){}paint();});}).catch(function(){EMS.msg='Could not read this setting from the server.';paint();});}
 function emToggle(){var u=user(),h=handle();if(EMS.busy)return;
@@ -5723,12 +5727,50 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var h='';
   try{h=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e){}
   if(!h){try{h=String((window.__bzPiLast&&window.__bzPiLast.username)||'');}catch(e){}}
+  /* v1262 STAGING: the username belongs to the account, not to this phone. A fresh origin has no local
+     copy of it, which is exactly what dead-ended this dialog - the member was signed in and the account
+     had a username, but the phone had never seen it. */
+  if(!h){try{h=String(window.__bzAcctHandle||'');}catch(e){}}
   return String(h).replace(/^@/,'').trim();
+ }
+ /* read the username from the account on the server: publicProfiles first, then the users document. */
+ function fetchHandle(cb){
+  try{
+   var u=null;try{u=FBref.auth.currentUser;}catch(e){}
+   if(!u){try{var bu=localStorage.getItem('bzu-uid');if(bu)u={uid:bu};}catch(e){}}
+   if(!u||!u.uid||!window.__bz||!window.__bz.fb)return cb('');
+   window.__bz.fb().then(function(FB){var F=FB.F;
+    return F.getDoc(F.doc(F.db,'publicProfiles',u.uid)).then(function(d){
+     var h=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';
+     if(h)return h;
+     return F.getDoc(F.doc(F.db,'users',u.uid)).then(function(u2){
+      var dd=(u2&&u2.exists&&u2.exists())?((u2.data()||{}).data||{}):{},raw=dd['femo-handle-v1'],v='';
+      try{if(raw)v=String(JSON.parse(raw)||'').replace(/^@/,'').trim();}catch(e){}
+      return v;
+     }).catch(function(){return '';});
+    }).catch(function(){return '';});
+   }).then(function(h){try{window.__bzAcctHandle=h||'';}catch(e){}cb(h||'');},function(){cb('');});
+  }catch(e){cb('');}
  }
  function close(){var w=el('bzDelW');if(w&&w.parentNode)w.parentNode.removeChild(w);}
  function open(){
   close();
   var uname=myHandle();
+  if(!uname&&!window.__bzDelProbed){
+   /* nothing local: ask the account before saying anything. A signed-in member must never be told to
+      sign in again from here. */
+   window.__bzDelProbed=1;
+   var w0=document.createElement('div');w0.id='bzDelW';
+   w0.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(6,9,16,.86);display:flex;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif';
+   w0.innerHTML='<div style="width:100%;max-width:360px;background:#121828;border:1px solid #2b3560;border-radius:18px;padding:18px;color:#e8eefc">'
+    +'<div style="font-size:15px;font-weight:800;margin-bottom:8px">Reading your account…</div>'
+    +'<div style="font-size:12.5px;line-height:1.6;color:#c7d2ee">Checking the username on your account so you can confirm the delete.</div>'
+    +'<button id="bzDelNo0" type="button" style="width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1px solid #2b3560;background:transparent;color:#dfe6f6;font:inherit;font-size:13.5px;font-weight:bold">Keep my account</button></div>';
+   document.body.appendChild(w0);
+   var no0=document.getElementById('bzDelNo0');if(no0)no0.onclick=function(){window.__bzDelProbed=0;close();};
+   fetchHandle(function(){window.__bzDelProbed=0;close();open();});
+   return;
+  }
   var w=document.createElement('div');w.id='bzDelW';
   w.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(6,9,16,.86);display:flex;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif';
   var card=document.createElement('div');
@@ -5739,7 +5781,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    html+='<div style="font-size:12.5px;color:#c7d2ee;margin:14px 0 6px">Type your username <b dir="ltr">@'+uname.replace(/[<>&"]/g,'')+'</b> to confirm.</div>'
     +'<input id="bzDelUn" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Your username" style="width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">';
   }else{
-   html+='<div style="font-size:12.5px;color:#ff9a9a;margin:14px 0 6px">Your username could not be read on this phone, so there is nothing to confirm against. Sign in again and try from Settings.</div>';
+   /* v1262: the old line told a signed-in member to sign in again. The account on the server has no
+      username to type against, so the confirmation is the word DELETE instead. */
+   html+='<div style="font-size:12.5px;color:#c7d2ee;margin:14px 0 6px">Your account has no username saved on the server yet, so there is no name to type. Type <b dir="ltr">DELETE</b> to confirm.</div>'
+    +'<input id="bzDelUn" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="DELETE" style="width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">';
   }
   html+='<div id="bzDelM" style="font-size:12px;margin:10px 0 0;min-height:16px;color:#ff9a9a"></div>'
    +'<button id="bzDelGo" type="button" style="width:100%;margin-top:12px;padding:13px;border-radius:12px;border:1px solid #6b2b33;background:#2a1418;color:#ff9a9a;font:inherit;font-size:14px;font-weight:800'+(uname?'':';opacity:.5')+'">Delete my account</button>'
@@ -5748,7 +5793,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   el('bzDelNo').onclick=close;
   var go=el('bzDelGo'),msg=el('bzDelM'),inp=el('bzDelUn');
   function typed(){return String((inp&&inp.value)||'').replace(/^@/,'').trim().toLowerCase();}
-  function matches(){return !!uname&&typed()===uname.toLowerCase();}
+  function matches(){if(!uname)return typed()==='delete';return typed()===uname.toLowerCase();}
   /* v649: the rejection must never sit under a value that is now right, so any edit clears it. */
   function paintGo(){if(!go)return;go.style.opacity=matches()?'1':'.5';if(msg&&matches()){msg.textContent='';}}
   if(inp){inp.oninput=function(){if(msg)msg.textContent='';paintGo();};setTimeout(function(){try{inp.focus();}catch(e){}},150);}
@@ -5756,8 +5801,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   go.onclick=function(){
    if(busy)return;var u=null;try{u=FBref.auth.currentUser;}catch(e){}if(!u){try{var bu=localStorage.getItem('bzu-uid');if(bu)u={uid:bu};}catch(e){}}window.__bzDelDbg={uid:u?u.uid:null,uname:uname};
    if(!u){msg.textContent='Sign in first.';return;}
-   if(!uname){msg.textContent='Sign in again, then delete from Settings.';return;}
-   if(!matches()){msg.style.color='#ff9a9a';msg.textContent='That is not your username, so nothing was deleted. Type @'+uname+' exactly.';return;}
+   if(!matches()){msg.style.color='#ff9a9a';msg.textContent=uname?('That is not your username, so nothing was deleted. Type @'+uname+' exactly.'):'That is not the word DELETE, so nothing was deleted.';return;}
    go.disabled=true;msg.style.color='#c7d2ee';msg.textContent='Deleting...';busy=true;
    window.__bzWipe('delete').then(function(r){r=r||{};
     if(r.ok){
