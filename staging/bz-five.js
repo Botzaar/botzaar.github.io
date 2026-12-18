@@ -1862,6 +1862,11 @@ function bzSettle(fn) {
       };
     },
     start: function () {
+      /* v364: no caller can skip the consent page. Whatever path asks for the message page, it only
+         gets there once the consent is recorded; otherwise the consent page opens instead. */
+      var _c = false;
+      try { _c = localStorage.getItem('femo-consent') === '1' || localStorage.getItem('femo-assistant-perm-v1') === '1'; } catch (e) {}
+      if (!_c) { return window.__bzFive.begin(); }
       css();
       shortNames();
       bzSettle(shortNames);
