@@ -7432,3 +7432,11 @@ requestAnimationFrame(tick);
  window.__bzFit2=fit;
  setInterval(function(){ if(!document.hidden)fit(); },700);
 })();
+
+/* STAGING v343: "Allow and connect" stays in the document but never on screen. Taking the element out
+   broke the gate's own paint of Next (it reads that node), which is why Next stayed dark after the
+   consent tick. It is hidden with !important instead, and forced back to hidden on every repaint. */
+(function(){
+ function hide(){try{var g=document.getElementById('gGen');if(g){g.style.setProperty('display','none','important');g.setAttribute('aria-hidden','true');g.tabIndex=-1;}}catch(e){}}
+ hide(); setInterval(function(){if(!document.hidden)hide();},600);
+})();
