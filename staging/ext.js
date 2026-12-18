@@ -7309,3 +7309,86 @@ requestAnimationFrame(tick);
   if(s2&&window.MutationObserver)new MutationObserver(function(){try{if(complete())hideOnb();}catch(e){}}).observe(s2,{attributes:true,childList:true,subtree:true});
  }catch(e){}},1500);
 }catch(e){}})();
+
+/* STAGING v338: the tool cards on step 2, made to work for a real finger.
+   On his iPhone a tap on the Instinct card left it unselected, so Next never enabled. The card is a
+   button with an onclick, but the tap could land on its label, its logo or its "soon" tag, and a
+   repaint could take the selected class back off. This binds at the sheet, in the capture phase, on
+   pointerup and click, so any part of the card counts; it marks the card selected itself (border and
+   fill, in the card, not in a style that a later paint can drop); it records the choice where the app
+   reads it; and it tells the app a tool is chosen, which is what the gate asks before it will leave
+   step 2. Every tap is recorded for the ladybug. */
+(function(){
+ try{
+  var AK='femo-assistant-v1',CHK='femo-assistant-set-v1';
+  window.__bzTapLog=window.__bzTapLog||[];
+  function log(e){try{window.__bzTapLog.push(e);if(window.__bzTapLog.length>12)window.__bzTapLog.shift();}catch(x){}}
+  function cardOf(t){try{while(t&&t!==document.body){if(t.id&&/^xAs_/.test(t.id))return t;t=t.parentNode;}}catch(e){}return null;}
+  function off(c){try{return c&&(c.classList.contains('off')||/soon/i.test((c.querySelector('i')||{}).textContent||''));}catch(e){return false;}}
+  function mark(c,on){
+   try{
+    c.classList.toggle('on',!!on);
+    if(on){
+     c.style.setProperty('border','2px solid #5fd0c4','important');
+     c.style.setProperty('background','rgba(95,208,196,.16)','important');
+     c.style.setProperty('box-shadow','0 0 0 2px rgba(95,208,196,.35)','important');
+    }else{
+     c.style.removeProperty('border');c.style.removeProperty('background');c.style.removeProperty('box-shadow');
+    }
+   }catch(e){}
+  }
+  function selected(){try{var a=document.querySelectorAll('#xAs .on');for(var i=0;i<a.length;i++){if(/^xAs_/.test(a[i].id))return a[i];}}catch(e){}return null;}
+  function pick(c){
+   if(!c)return false;
+   if(off(c))return false;
+   var id=String(c.id).replace(/^xAs_/,'');
+   try{localStorage.setItem(AK,id);localStorage.setItem(CHK,'1');}catch(e){}
+   window.__bzAcctTool=true;
+   var all=document.querySelectorAll('#xAs [id^="xAs_"]');
+   for(var i=0;i<all.length;i++)mark(all[i],all[i]===c);
+   try{if(window.__bzPickPaint)window.__bzPickPaint();}catch(e){}
+   return true;
+  }
+  function covered(t){try{var r=t.getBoundingClientRect();var cx=Math.round(r.left+r.width/2),cy=Math.round(r.top+r.height/2);
+   var at=document.elementFromPoint(cx,cy);
+   if(!at||at===t||t.contains(at)||at.contains(t))return null;
+   return at.id||at.className||at.tagName;
+  }catch(e){return null;}}
+  function onTap(ev2){
+   try{
+    var t=ev2.target,c=cardOf(t);
+    if(!c)return;
+    var cv=covered(c);if(cv)log({kind:'cover',by:String(cv).slice(0,24)});
+    var ok=pick(c);
+    log({kind:'card',id:c.id,ok:ok});
+   }catch(e){}
+  }
+  document.addEventListener('pointerup',onTap,true);
+  document.addEventListener('click',onTap,true);
+  /* the repaint can drop the class; the choice in storage is the truth and is put back */
+  setInterval(function(){
+   try{
+    if(!document.getElementById('xAs'))return;
+    var want='';try{want=localStorage.getItem(AK)||'';}catch(e){}
+    if(!want)return;
+    var c=document.getElementById('xAs_'+want);if(!c)return;
+    if(!c.classList.contains('on'))mark(c,true);
+    window.__bzAcctTool=true;
+   }catch(e){}
+  },800);
+  /* why Next is disabled, in plain words, for the ladybug */
+  window.__bzNextWhy=function(){
+   try{
+    var n=document.getElementById('xAx');if(!n)return '';
+    var s=selected();
+    var g=document.getElementById('gChk');
+    var chk=!!(g&&g.checked);
+    var why='';
+    if(!s)why='no tool selected';
+    if(!chk)why=(why?why+' and ':'')+'consent not ticked';
+    if(!why&&n.disabled)why='nothing missing on screen, the button is still disabled by the app';
+    return why;
+   }catch(e){return '';}
+  };
+ }catch(e){}
+})();
