@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="361" class="bzBoot">
+<html lang="en" dir="ltr" data-build="364" class="bzBoot">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -3517,7 +3517,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v231"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v233"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3632,32 +3632,21 @@ XX='مقفول';
  }catch(e){}},3000);
  window.__bzOnbMove=function(n){if(!flowAccount())return;flowFloor=n;manual=n<=3?n:0;reviewKey=n===4&&!!window.__bzTok;};
  function step(){
+  /* v1281 STAGING: one place decides which step is owed, in his six-step order:
+     1 sign in, 2 tool, 3 consent, 4 message, 5 key, 6 username. Each answer is the first missing fact,
+     so no step can be skipped and none can be repeated. Local flags are the cache; the account read
+     fills them from the account document. */
   if(!flowAccount())return 1;
   if(window.__bzAcctOnbDone)return 7;
-  /* a username already chosen is proof that all six steps are behind this member: step six is the last
-     one, so nothing earlier may pull him back into the flow. This is the rule he stated tonight. */
-  if(handle()&&hst()==='claimed')return 7;
-  /* "entered the office" is not proof that the six steps are done: the app writes it as soon as the key
-     exists, which used to open the office with step 6 (username and avatar) never shown. Those flags only
-     count when the account could not be read, so a returning member is not locked out during an outage. */
-  try{var _m=window.__bzAuthMeta;if(_m&&_m.u&&window.__bzAcctReadFail===1&&(ls('bz-onboard-done')===_m.u||ls('femo-entered')===_m.u))return 7;}catch(e){}
-  /* v1246 STAGING: the account record decides at the point of return. An account with no tool recorded
-     on it is on step 2 and stays there until a tool is chosen, whatever raised flowFloor or manual in
-     this session - the signup handoff, a stale render, or a ratchet in the gate. Only a tool on the
-     account can put him past step 2. An unread record costs one extra page, never a skipped one. */
-  if(!window.__bzAcctTool)return 2;
-  if(manual)return manual;
-  /* Keep confirmed choices for this sign-in even if a background read briefly replaces local flags. */
-  /* v1225 STAGING: the chosen-tool flag was device-wide, so a brand-new account on a device that had
-     ever chosen a tool skipped step 2 entirely and landed on step 3. It now counts only for the account
-     that set it; a legacy flag with no owner counts only for a member who already has a username. */
-  if(flowFloor<3&&!_asetMine())return 2;
-  flowFloor=Math.max(flowFloor,3);
-  if(flowFloor<4&&ls('femo-assistant-perm-v1')!=='1')return 3;
-  flowFloor=Math.max(flowFloor,4);
-  if(flowFloor>=6)return 6;
-  if(!window.__bzTok||reviewKey)return 4;
-  if(flowFloor===5||ls('femo-step4-v1')!=='1')return 5;
+  function on(k){try{return ls(k)==='1';}catch(e){return false;}}
+  var _tool=!!window.__bzAcctTool||on('femo-assistant-set-v1');
+  if(!_tool)return 2;
+  var _consent=on('femo-consent')||on('femo-assistant-perm-v1');
+  if(!_consent)return 3;
+  var _msg=on('femo-step4-v1')||on('femo-msg-ack');
+  if(!_msg)return 4;
+  var _key=!!window.__bzTok||on('femo-key-v1');
+  if(!_key)return 5;
   if(!handle()||hst()!=='claimed')return 6;
   return 7;
  }
@@ -3978,8 +3967,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v231"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v231"></script>
+<script src="bz-signup.js?v=v233"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v233"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4486,7 +4475,8 @@ actually recorded. My placeholder grip is gone: one control only. */
       marker at all. The screen decides: sign-in is step 1, each sheet is its own step, the office is
       past the last one. */
    if(!CUR){try{var _sc0=screenNow();CUR=(_sc0==='sign-in')?1:(_sc0==='step 2')?2:(_sc0==='step 3')?3:(_sc0==='step 4')?4:(_sc0==='step 5')?5:(_sc0==='office')?(TOTAL||5):0;}catch(e){}}
-   var NAMES={1:'sign in',2:'tools',3:'message',4:'key',5:'name'};
+   /* v1282: his six, in his order */
+   var NAMES={1:'sign in',2:'tools',3:'consent',4:'message',5:'key',6:'name'};
    if(TOTAL){
      /* v1226 STAGING: done means painted. A step is marked done only if it was ever the current step
         on this page; if the app jumps past one, that step is marked SKIPPED and an error line follows. */

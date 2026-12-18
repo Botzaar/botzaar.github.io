@@ -1817,8 +1817,50 @@ function bzSettle(fn) {
     });
   } catch (e) {}
 
+  /* STAGING v364: one table of six names, used by every header and by the ladybug. */
+  var STEPS = ['sign in', 'tools', 'consent', 'message', 'key', 'name'];
+  window.__bzSteps = STEPS;
+  window.__bzStepLabel = function (n, tail) {
+    return 'Step ' + n + ' of ' + STEPS.length + '.' + (tail ? ' ' + tail : '');
+  };
+
   window.__bzFive = {
     /* page 2 has just been answered: the app has the tool and the consent it needs */
+    /* the consent is its own page: the tools page hands over here, and this page's Next starts the rest */
+    begin: function () {
+      css();
+      PAGE = 'C';
+      try { window.__bzPage = 3; window.__bzOnbStep = 3; } catch (e) {}
+      var g = $('gate'); if (g) g.style.setProperty('display', 'none', 'important');
+      var x = $('xGate'); if (x) x.style.display = 'none';
+      show(
+        '<h1>' + window.__bzStepLabel(3, 'Your consent.') + '</h1>' +
+        '<p class="sub">Your AI agent sends only your bot&rsquo;s name, task text, state and progress. Nothing else.</p>' +
+        '<div class="card" id="bzConsCard">' +
+        '<label id="bzConsRow" style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.6;text-align:left">' +
+        '<input id="bzConsChk" type="checkbox" style="margin-top:3px;width:20px;height:20px;flex:0 0 auto">' +
+        '<span>I allow my AI agent to send my bots&rsquo; task status to this office automatically. I own this account and asked for this connection. I trust Botzaar and allow it to receive this data.</span>' +
+        '</label></div>' +
+        '<button class="primary" id="bzConsNext" style="margin-top:12px" disabled>Next</button>' +
+        '<div class="hint" id="bzConsHint">Tick the box to continue.</div>'
+      );
+      var chk = $('bzConsChk'), nx = $('bzConsNext'), hint = $('bzConsHint');
+      function paint() {
+        var ok = !!(chk && chk.checked);
+        if (nx) nx.disabled = !ok;
+        if (hint) hint.textContent = ok ? '' : 'Tick the box to continue.';
+      }
+      if (chk) chk.onchange = paint;
+      paint();
+      if (nx) nx.onclick = function () {
+        if (!(chk && chk.checked)) return;
+        try {
+          localStorage.setItem('femo-consent', '1');
+          localStorage.setItem('femo-assistant-perm-v1', '1');
+        } catch (e) {}
+        window.__bzFive.start();
+      };
+    },
     start: function () {
       css();
       shortNames();
