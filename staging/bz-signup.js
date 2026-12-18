@@ -410,6 +410,13 @@
       settled = true;
       decidingFor = '';
       decided = true;
+      if (appIncomplete()) {
+        note('read deadline hit, app says a step is owed: gate');
+        try { if (window.bzLog) window.bzLog('boot', 'read deadline: app says a step is owed, gate'); } catch (e) {}
+        toGate();
+        quietRetry(uid, 0);
+        return;
+      }
       note('read deadline hit, opening the office on the session');
       try { if (window.bzLog) window.bzLog('boot', 'read deadline: office opened on the firebase session'); } catch (e) {}
       status('Opening your office…');
@@ -452,18 +459,28 @@
         draft.fig = state.fig || '';
         handoff();
       }).catch(function () {
-        /* STAGING v5: a failed read is not a signed-out member. The session is the authority, so the
-           office opens with what we have and the read keeps trying quietly behind it. */
-        note('read failed twice, opening the office on the session');
-        try { if (window.bzLog) window.bzLog('boot', 'read failed twice: office opened on the firebase session'); } catch (e) {}
+        /* STAGING v328: a failed read is not a signed-out member, and it is not proof of a finished
+           signup either. The app's own account read decides: when it says a step is owed the member
+           goes to the gate, and only an account it has finished opens the office. */
         if (settled) return;
         settled = true;
         clearTimeout(deadline);
         decided = true;
         decidingFor = '';
-        try { if (draft && draft.handle) stampLocal(draft.handle, draft.name, draft.fig); } catch (e) {}
-        enterOffice();
-        quietRetry(uid, 0);
+        return waitApp(3500).then(function () {
+          if (appIncomplete()) {
+            note('read failed, app says a step is owed: gate');
+            try { if (window.bzLog) window.bzLog('boot', 'read failed twice: app says a step is owed, gate'); } catch (e) {}
+            toGate();
+            quietRetry(uid, 0);
+            return;
+          }
+          note('read failed twice, opening the office on the session');
+          try { if (window.bzLog) window.bzLog('boot', 'read failed twice: office opened on the firebase session'); } catch (e) {}
+          try { if (draft && draft.handle) stampLocal(draft.handle, draft.name, draft.fig); } catch (e) {}
+          enterOffice();
+          quietRetry(uid, 0);
+        });
       });
     });
   }
@@ -524,7 +541,9 @@
           try { if (window.bzLog) window.bzLog('boot', 'quiet retry filled the account'); } catch (e) {}
           return;
         }
-        if (state.known === false || (!state.handle && !state.name)) { quietRetry(id, n + 1); return; }
+        /* a resolved read that says incomplete is a fact, not silence: an account that exists with
+           nothing on it must still go to the gate instead of being retried forever behind the office */
+        if (state.known === false) { quietRetry(id, n + 1); return; }
         try { draft.handle = state.handle || ''; draft.name = state.name || ''; draft.fig = state.fig || ''; } catch (e) {}
         try { if (window.bzLog) window.bzLog('boot', 'quiet retry says unfinished: handing to the gate'); } catch (e) {}
         handoff();
@@ -598,6 +617,34 @@
       if (uid) localStorage.setItem('femo-entered', uid);
     } catch (e) {}
   }
+  /* STAGING v328: a record that exists is not a finished signup. The app's own account read is the
+     one that knows what the account holds; this module may only open the office when that read agrees
+     the signup is finished. When it says a step is still owed, the gate is the truth and this module
+     stops asserting the office. */
+  function appReadOk() { return window.__bzAcctReadOk === 1; }
+  function appIncomplete() { return appReadOk() && window.__bzAcctOnbDone !== 1; }
+  function waitApp(ms) {
+    return new Promise(function (res) {
+      var t0 = Date.now();
+      (function p() {
+        if (appReadOk() || Date.now() - t0 > ms) return res(appReadOk());
+        setTimeout(p, 120);
+      })();
+    });
+  }
+  function toGate() {
+    screen = 'gate';
+    try { document.documentElement.removeAttribute('data-bzs2'); } catch (e) {}
+    try { if (root && root.parentNode) { root.parentNode.removeChild(root); } root = null; } catch (e) {}
+    try { var st = document.getElementById('bzS2css'); if (st && st.parentNode) st.parentNode.removeChild(st); } catch (e) {}
+    try {
+      window.gateOff = false; window.gForce = true;
+      var g = document.getElementById('gate');
+      if (g) { g.style.setProperty('display', 'flex', 'important'); g.style.visibility = 'visible'; g.__bzForced = 1; }
+      if (typeof window.gateState === 'function') window.gateState();
+      if (window.__bzOnbHold) window.__bzOnbHold();
+    } catch (e) {}
+  }
   function enterOffice() {
     try { window.__bzFlowBusy = 0; } catch (e) {}
     screen = 'done';
@@ -609,6 +656,7 @@
        keeps asserting the office it decided on for a few seconds after entry */
     function settle() {
       if (screen !== 'done') return;
+      if (appIncomplete()) { toGate(); return; }
       try { document.body.classList.remove('bzOut'); document.body.classList.add('bzAuth', 'bzOk'); } catch (e) {}
       try { if (window.__bzOpenApp) window.__bzOpenApp(); } catch (e) {}
       try {
@@ -623,14 +671,16 @@
       /* hiding the step screens has failed on his device twice, so for a complete account the
          step nodes are taken out of the document instead. A node that does not exist cannot paint,
          whatever else is racing to show it. The gate shell stays so nothing that expects it throws. */
-      try {
+      /* the step nodes are only taken out for an account the app agrees is finished: removing them
+         while a step is owed left the gate with nothing to paint */
+      if (appReadOk() && window.__bzAcctOnbDone === 1) try {
         ['gS1', 'gS2', 'gS3', 'gS4', 'gS5', 'bz5'].forEach(function (id) {
           var n = el(id);
           if (n && n.parentNode) n.parentNode.removeChild(n);
         });
         document.body.classList.remove('bz5on');
       } catch (e) {}
-      try { var gt = el('gate'); if (gt) gt.style.setProperty('display', 'none', 'important'); } catch (e) {}
+      try { var gt = el('gate'); if (gt && appReadOk() && window.__bzAcctOnbDone === 1) gt.style.setProperty('display', 'none', 'important'); } catch (e) {}
     }
     settle();
     [250, 700, 1400, 2600, 4200, 6500].forEach(function (ms) { setTimeout(settle, ms); });
@@ -648,6 +698,8 @@
       if (window.MutationObserver && !window.__bzOfficeWatch) {
         window.__bzOfficeWatch = new MutationObserver(function () {
           if (screen !== 'done') return;
+          if (appIncomplete()) { toGate(); return; }
+          if (!(appReadOk() && window.__bzAcctOnbDone === 1)) return;
           ['gS1', 'gS2', 'gS3', 'gS4', 'gS5', 'bz5'].forEach(function (id) {
             var n = el(id);
             if (n && n.parentNode) { try { n.parentNode.removeChild(n); document.body.classList.remove('bz5on'); } catch (e) {} }
