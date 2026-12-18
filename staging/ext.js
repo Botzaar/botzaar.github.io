@@ -1112,7 +1112,11 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
      function px(cv){try{var d=cv.getContext('2d').getImageData(0,0,92,128).data,n=0;for(var i=3;i<d.length;i+=4){if(d[i])n++;}return n;}catch(e){return 0;}}
      var n1=d1&&d1.querySelector('canvas')?px(d1.querySelector('canvas')):0;
      var n2=d2&&d2.querySelector('canvas')?px(d2.querySelector('canvas')):0;
-     if(n1>50&&n2>50){clearInterval(window.__bzFigTick);window.__bzFigTick=null;return;}
+     /* v1297: this upkeep used to stop as soon as the figures had pixels, which left the label glyph and
+        the wordmark unkept. It now runs for as long as the sheet is open and stops when it closes. */
+     var _xgS=document.getElementById('xGate');
+     if(!_xgS||getComputedStyle(_xgS).display==='none'){clearInterval(window.__bzFigTick);window.__bzFigTick=null;return;}
+     if(window.__bzWordmark)window.__bzWordmark();
      var b1=$('bfB'),b2=$('bfG');
      if((b1&&!b1.querySelector('canvas'))||(b2&&!b2.querySelector('canvas'))){if(window.__bzPaintBoss)window.__bzPaintBoss();}
      /* v1289: the Enter office button carries a character the font has no glyph for, which paints as a
@@ -1145,7 +1149,7 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
      }catch(e){}
      if(window.__bzPaintFOnce)window.__bzPaintFOnce();
     }catch(e){}
-    if(_tries>20){clearInterval(window.__bzFigTick);window.__bzFigTick=null;}
+    if(_tries>300){clearInterval(window.__bzFigTick);window.__bzFigTick=null;}
    },400);
   }
  }catch(e){}
