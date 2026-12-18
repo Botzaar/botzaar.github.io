@@ -1115,6 +1115,21 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
      if(n1>50&&n2>50){clearInterval(window.__bzFigTick);window.__bzFigTick=null;return;}
      var b1=$('bfB'),b2=$('bfG');
      if((b1&&!b1.querySelector('canvas'))||(b2&&!b2.querySelector('canvas'))){if(window.__bzPaintBoss)window.__bzPaintBoss();}
+     /* the app hides the second tile once a figure is chosen; keep both on this sheet, and keep it that
+        way even if it hides it again after we look */
+     try{
+      var fg=document.getElementById('xFg');
+      if(fg&&!fg.__bzWatch){
+       fg.__bzWatch=1;
+       new MutationObserver(function(){
+        try{
+         var xg=document.getElementById('xGate');
+         if(xg&&getComputedStyle(xg).display!=='none'&&getComputedStyle(fg).display==='none')fg.style.setProperty('display','block','important');
+        }catch(e){}
+       }).observe(fg,{attributes:true,attributeFilter:['style','class']});
+      }
+      if(fg&&getComputedStyle(fg).display==='none'){var _xg2=document.getElementById('xGate');if(_xg2&&getComputedStyle(_xg2).display!=='none')fg.style.setProperty('display','block','important');}
+     }catch(e){}
      if(window.__bzPaintFOnce)window.__bzPaintFOnce();
     }catch(e){}
     if(_tries>20){clearInterval(window.__bzFigTick);window.__bzFigTick=null;}
