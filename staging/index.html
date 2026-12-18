@@ -3194,6 +3194,10 @@ if(sd){var fp=dn.filter(function(e){return String(e.bot).toLowerCase()!=='setup'
 function consentAt(){try{var v=localStorage.getItem('femo-consent')||'';if(!v)return '';var k=localStorage.getItem('femo-consent-uid')||'';var u=(cUser&&cUser.uid)||'';return (k&&u&&k===u)?v:'';}catch(e){return '';}}
 /* v746: consent belongs to the account that ticked it. The device wipe can swallow a write while it runs,
    so both keys are re-asserted once shortly after, and only for the signed-in account. */
+/* v1283 STAGING: consent has exactly one writer (consentSet) and one reader (consentAt). The consent
+   page calls this; nothing else may. */
+window.__bzConsentAt=function(){return consentAt();};
+window.__bzConsentSet=function(){return consentSet();};
 function consentSet(){try{if(!cUser||!cUser.uid)return;var u=cUser.uid,t=new Date().toISOString();
   var w=function(){try{if(!cUser||cUser.uid!==u)return;localStorage.setItem('femo-consent',t);localStorage.setItem('femo-consent-uid',u);}catch(e){}};
   w();setTimeout(function(){try{if(!localStorage.getItem('femo-consent')||localStorage.getItem('femo-consent-uid')!==u)w();}catch(e){}},500);}catch(e){}}
@@ -3632,32 +3636,21 @@ XX='مقفول';
  }catch(e){}},3000);
  window.__bzOnbMove=function(n){if(!flowAccount())return;flowFloor=n;manual=n<=3?n:0;reviewKey=n===4&&!!window.__bzTok;};
  function step(){
+  /* v1283 STAGING: one place decides which step is owed, in his six-step order:
+     1 sign in, 2 tool, 3 consent, 4 message, 5 key, 6 username. Each answer is the first missing fact,
+     so no step can be skipped and none can be repeated. The consent is read from its single source,
+     consentAt(), and nothing else may write it. */
   if(!flowAccount())return 1;
   if(window.__bzAcctOnbDone)return 7;
-  /* a username already chosen is proof that all six steps are behind this member: step six is the last
-     one, so nothing earlier may pull him back into the flow. This is the rule he stated tonight. */
-  if(handle()&&hst()==='claimed')return 7;
-  /* "entered the office" is not proof that the six steps are done: the app writes it as soon as the key
-     exists, which used to open the office with step 6 (username and avatar) never shown. Those flags only
-     count when the account could not be read, so a returning member is not locked out during an outage. */
-  try{var _m=window.__bzAuthMeta;if(_m&&_m.u&&window.__bzAcctReadFail===1&&(ls('bz-onboard-done')===_m.u||ls('femo-entered')===_m.u))return 7;}catch(e){}
-  /* v1246 STAGING: the account record decides at the point of return. An account with no tool recorded
-     on it is on step 2 and stays there until a tool is chosen, whatever raised flowFloor or manual in
-     this session - the signup handoff, a stale render, or a ratchet in the gate. Only a tool on the
-     account can put him past step 2. An unread record costs one extra page, never a skipped one. */
-  if(!window.__bzAcctTool)return 2;
-  if(manual)return manual;
-  /* Keep confirmed choices for this sign-in even if a background read briefly replaces local flags. */
-  /* v1225 STAGING: the chosen-tool flag was device-wide, so a brand-new account on a device that had
-     ever chosen a tool skipped step 2 entirely and landed on step 3. It now counts only for the account
-     that set it; a legacy flag with no owner counts only for a member who already has a username. */
-  if(flowFloor<3&&!_asetMine())return 2;
-  flowFloor=Math.max(flowFloor,3);
-  if(flowFloor<4&&ls('femo-assistant-perm-v1')!=='1')return 3;
-  flowFloor=Math.max(flowFloor,4);
-  if(flowFloor>=6)return 6;
-  if(!window.__bzTok||reviewKey)return 4;
-  if(flowFloor===5||ls('femo-step4-v1')!=='1')return 5;
+  function on(k){try{return ls(k)==='1';}catch(e){return false;}}
+  var _tool=!!window.__bzAcctTool||on('femo-assistant-set-v1');
+  if(!_tool)return 2;
+  var _consent=false;try{_consent=!!(window.__bzConsentAt&&window.__bzConsentAt());}catch(e){}
+  if(!_consent)return 3;
+  var _msg=on('femo-step4-v1')||on('femo-msg-ack');
+  if(!_msg)return 4;
+  var _key=!!window.__bzTok||on('femo-key-v1');
+  if(!_key)return 5;
   if(!handle()||hst()!=='claimed')return 6;
   return 7;
  }

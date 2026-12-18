@@ -529,7 +529,9 @@
             var prev = ax.onclick;
             ax.onclick = function () {
               try { if (prev) prev.apply(this, arguments); } catch (e) {}
-              try { if (window.__bzFive) window.__bzFive.start(); } catch (e) {}
+              /* v1284: the flow's single owner is bz-five; this wrapper opens the consent page, never the
+                 message page, so the consent cannot be skipped from here. */
+              try { if (window.__bzFive) window.__bzFive.begin(); } catch (e) {}
             };
             ax.__bz5 = 1;
           }

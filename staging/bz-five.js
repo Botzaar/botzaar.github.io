@@ -456,7 +456,7 @@ function bzSettle(fn) {
       var e = $(id); if (e) e.style.display = 'none';
     });
     var h = $('bzHdr');
-    if (h) h.innerHTML = '<b>Step 2 of 5.</b> Choose your AI assistant.';
+    if (h) h.innerHTML = '<b>' + window.__bzStepLabel(2, 'Choose your AI assistant.') + '</b>';
     try { window.scrollTo(0, 0); if (s2) s2.scrollTop = 0; } catch (e) {}
   }
 
@@ -473,7 +473,7 @@ function bzSettle(fn) {
     show(
       logo() +
       '<button class="backhdr" id="bz5back" aria-label="Back">&#8249;</button>' +
-      '<h1>Step 3 of 5. Copy this message.</h1>' +
+      '<h1>' + window.__bzStepLabel(4, 'Copy this message.') + '</h1>' +
       '<p class="sub">Send it to your AI agent, then press Next.</p>' +
       '<div class="card">' +
       '<div class="msgwrap" id="bz5msgw"><div class="msg" id="bz5msg">' + (msg ? esc(msg) : 'Reading the message…') + '</div></div>' +
@@ -491,7 +491,7 @@ function bzSettle(fn) {
       setTimeout(function () { cp.textContent = 'Copy message for my AI agent'; }, 2000);
     };
     var nx = $('bz5next');
-    if (nx) nx.onclick = function () { page4(); };
+    if (nx) nx.onclick = function () { try { localStorage.setItem('femo-step4-v1','1'); localStorage.setItem('femo-msg-ack','1'); } catch (e) {} page4(); };
     var bk = $('bz5back');
     if (bk) bk.onclick = function () { page2(); };
   }
@@ -583,7 +583,7 @@ function bzSettle(fn) {
     show(
       logo() +
       '<button class="backhdr" id="bz5kback" aria-label="Back">&#8249;</button>' +
-      '<h1>Step 4 of 5. Your key.</h1>' +
+      '<h1>' + window.__bzStepLabel(5, 'Your key.') + '</h1>' +
       '<p class="sub">Generate your key, copy it into the secure link from your AI agent, then press Next.</p>' +
       '<div class="card">' +
       '<div class="key' + (have ? '' : ' empty') + '" id="bz5key">' + (have ? esc(KEY) : 'No key yet.') + '</div>' +
@@ -596,6 +596,7 @@ function bzSettle(fn) {
     var gen = $('bz5gen'), cp = $('bz5copyk'), nx = $('bz5knext'), box = $('bz5key'), hint = $('bz5khint');
     function openUp(k) {
       KEY = k; GEN_FOR = _uid; window.__bzKeyOk = true;
+      try { localStorage.setItem('femo-key-v1','1'); } catch (e) {}
       try { localStorage.setItem('bz5-key-shown', k); localStorage.setItem('bz5-key-uid', _uid); } catch (e) {}
       if (box) { box.textContent = k; box.classList.remove('empty'); }
       if (gen) { gen.textContent = 'Generate again'; gen.disabled = false; }
@@ -1817,9 +1818,44 @@ function bzSettle(fn) {
     });
   } catch (e) {}
 
+  /* STAGING v1284: one table of six names, used by every header in this file. */
+  var STEPS = ['sign in', 'tools', 'consent', 'message', 'key', 'name'];
+  window.__bzSteps = STEPS;
+  window.__bzStepLabel = function (n, tail) { return 'Step ' + n + ' of ' + STEPS.length + '.' + (tail ? ' ' + tail : ''); };
+
   window.__bzFive = {
+    begin: function () {
+      css();
+      PAGE = 'C';
+      try { window.__bzPage = 3; window.__bzOnbStep = 3; } catch (e) {}
+      var g = $('gate'); if (g) g.style.setProperty('display', 'none', 'important');
+      var x = $('xGate'); if (x) x.style.display = 'none';
+      show(
+        '<h1>' + window.__bzStepLabel(3, 'Your consent.') + '</h1>' +
+        '<p class="sub">Your AI agent sends only your bot&rsquo;s name, task text, state and progress. Nothing else.</p>' +
+        '<div class="card"><label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.6;text-align:left">' +
+        '<input id="bzConsChk" type="checkbox" style="margin-top:3px;width:20px;height:20px;flex:0 0 auto">' +
+        '<span>I allow my AI agent to send my bots&rsquo; task status to this office automatically. I own this account and asked for this connection. I trust Botzaar and allow it to receive this data.</span>' +
+        '</label></div>' +
+        '<button class="primary" id="bzConsNext" style="margin-top:12px" disabled>Next</button>' +
+        '<div class="hint" id="bzConsHint">Tick the box to continue.</div>'
+      );
+      var chk = $('bzConsChk'), nx = $('bzConsNext'), hint = $('bzConsHint');
+      function paint() { var ok = !!(chk && chk.checked); if (nx) nx.disabled = !ok; if (hint) hint.textContent = ok ? '' : 'Tick the box to continue.'; }
+      if (chk) chk.onchange = paint;
+      paint();
+      if (nx) nx.onclick = function () {
+        if (!(chk && chk.checked)) return;
+        /* the only writer of consent in the whole app */
+        try { if (window.__bzConsentSet) window.__bzConsentSet(); } catch (e) {}
+        window.__bzFive.start();
+      };
+    },
     /* page 2 has just been answered: the app has the tool and the consent it needs */
     start: function () {
+      /* no caller can skip the consent page: consent is read from its one source */
+      var _c = false; try { _c = !!(window.__bzConsentAt && window.__bzConsentAt()); } catch (e) {}
+      if (!_c) { return window.__bzFive.begin(); }
       css();
       shortNames();
       bzSettle(shortNames);
