@@ -7543,6 +7543,13 @@ requestAnimationFrame(tick);
    var f='';try{f=String(localStorage.getItem('femo-bossfig')||'');}catch(e){}
    return !!(h&&/^[a-z0-9_]{3,20}$/.test(h)&&(f==='boy'||f==='girl'));
  }catch(e){return false;}};}catch(e){}
+ /* while the six-step overlay is on screen it owns the page: the app's own gate must not paint over it */
+ try{setInterval(function(){try{
+   var b=document.getElementById('bz5'),g=document.getElementById('gate');
+   if(!b||!g)return;
+   var on=b.getBoundingClientRect().height>60&&getComputedStyle(b).display!=='none';
+   if(on&&getComputedStyle(g).display!=='none')g.style.setProperty('display','none','important');
+ }catch(e){}},400);}catch(e){}
  /* the boot gate must come down once the office has painted */
  try{setInterval(function(){try{
    var g=document.getElementById('gate'),d=document.getElementById('dash');
