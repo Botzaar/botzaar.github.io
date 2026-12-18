@@ -3053,6 +3053,20 @@ if(grid){
   st.textContent='#xCamB,#xRobB{display:none!important}#pp.editing #xCamB,#pp.editing #xRobB{display:flex!important}';
   document.head.appendChild(st);
  }catch(e){}
+ /* the boot gate is the splash at z-index 100000. Once the office has painted, it must not stay on top:
+    it was covering the profile and the settings sheet while the DOM said both were displayed. */
+ try{
+  setInterval(function(){
+   try{
+    var g=document.getElementById('gate'),d=document.getElementById('dash');
+    if(!g||!d)return;
+    if(window.__bzOnbStep<7)return;
+    var dashOn=getComputedStyle(d).display!=='none'&&d.getBoundingClientRect().height>40;
+    var done=false;try{var u=localStorage.getItem('bzu-uid')||'';done=!!u&&localStorage.getItem('bz-onboard-done')===u;}catch(e){}
+    if((dashOn||done)&&getComputedStyle(g).display!=='none'){g.style.setProperty('display','none','important');}
+   }catch(e){}
+  },500);
+ }catch(e){}
  try{
   setInterval(function(){
    try{
