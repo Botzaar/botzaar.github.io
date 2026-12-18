@@ -1163,6 +1163,43 @@ function onbDone6(){try{
  var _hu8='',_me8='';try{_hu8=String(localStorage.getItem('femo-handle-uid-v1')||'');_me8=String(localStorage.getItem('bzu-uid')||'');}catch(e){}
  if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed'&&_hu8&&_me8&&_hu8===_me8)return true;
 }catch(e){}return false;}
+ /* STAGING v334: Edit Profile carries a username field, but only for an account that has none. It is a
+    repair path for a member who reached the office without a username, not a second way to redo the
+    signup: the moment the account has a username the block removes itself. */
+ (function(){
+  var tries=0;
+  function mount(){
+   var ed=document.getElementById('xEdit');
+   if(!ed){ if(++tries>40)return; setTimeout(mount,500); return; }
+   if(document.getElementById('bzFixU'))return;
+   var d=document.createElement('div'); d.id='bzFixU';
+   d.style.cssText='margin:10px 0 0;padding:10px 12px;border:1px solid #2b3560;border-radius:12px;background:#0e1424';
+   d.innerHTML='<div style="font-size:12px;color:#c9d3ee;line-height:1.5;margin-bottom:8px">Your account has no username yet. Choose one to finish your signup.</div>'
+    +'<input id="bzFixUIn" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="username" style="width:100%;padding:11px;border-radius:10px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">'
+    +'<button id="bzFixUGo" type="button" style="width:100%;margin-top:8px;padding:11px;border-radius:10px;border:1px solid #2b5c47;background:#12241c;color:#7ee2a8;font:inherit;font-size:13.5px;font-weight:800">Save username</button>'
+    +'<div id="bzFixUM" style="font-size:12px;margin-top:6px;color:#ff9a9a"></div>';
+   ed.appendChild(d);
+   function paint(){ try{ d.style.display = handle() ? 'none' : 'block'; }catch(e){} }
+   paint(); setInterval(paint,1500);
+   document.getElementById('bzFixUGo').onclick=function(){
+    var m=document.getElementById('bzFixUM'), b=this, i=document.getElementById('bzFixUIn');
+    var h=String(i&&i.value||'').replace(/^@/,'').trim().toLowerCase();
+    var e=valid(h); if(e){ m.style.color='#ff9a9a'; m.textContent=e; return; }
+    b.disabled=true; m.style.color='#c9d3ee'; m.textContent='Saving...';
+    claim(h,function(r){
+     b.disabled=false;
+     if(r==='taken'){ m.style.color='#ff9a9a'; m.textContent='That username is taken. Try another.'; return; }
+     if(r!=='ok'){ m.style.color='#ff9a9a'; m.textContent=claimWhy(r); return; }
+     wr(HK,h); wr(SK,'claimed');
+     try{ localStorage.setItem('femo-handle-uid-v1',String((user()||{}).uid||'')); }catch(e2){}
+     try{ if(window.__bzPublish)window.__bzPublish(); }catch(e3){}
+     m.style.color='#7ee2a8'; m.textContent='Saved. Your username is @'+h+'.';
+     paint();
+    });
+   };
+  }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',function(){ setTimeout(mount,600); }); } else { setTimeout(mount,600); }
+ })();
 window.__bzHealSt=function(){try{var raw=String(localStorage.getItem('femo-handle-st-v1')||'').replace(/^"|"$/g,'');if(raw==='step6'&&!window.__bzForceStep6){try{localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}catch(e){}return 'claimed';}return raw;}catch(e){return '';}};
 window.__bzHandleArrived=function(){try{if(!handle())return;window.__bzHealSt();var _gu=$('xGu');var _su=document.getElementById('xSetUser');if(_su)_su.style.display='none';if(_gu)_gu.style.display='none';var _gg=document.getElementById('xGate')||g;if(_gg&&_gg.style.display==='block'&&!window.__bzForceStep6){if(figHave()){_gg.style.display='none';}else{var _gh=$('xGh');if(_gh)_gh.textContent='Choose your avatar';}}}catch(e){}};
 function gateTick(){/* v829: a handle that is already here wins over a stale step6 flag and over an open username block, so a member who has one never sees the username pill again. */try{if(handle()){window.__bzHealSt();var _gu0=$('xGu');if(_gu0)_gu0.style.display='none';}}catch(e){}
