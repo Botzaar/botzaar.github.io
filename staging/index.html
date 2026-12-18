@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="291">
+<html lang="en" dir="ltr" data-build="292">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -3400,7 +3400,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v161"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v162"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3494,7 +3494,10 @@ XX='مقفول';
   try{var _m=window.__bzAuthMeta;if(_m&&_m.u&&window.__bzAcctReadFail===1&&(ls('bz-onboard-done')===_m.u||ls('femo-entered')===_m.u))return 7;}catch(e){}
   if(manual)return manual;
   /* Keep confirmed choices for this sign-in even if a background read briefly replaces local flags. */
-  if(flowFloor<3&&ls('femo-assistant-set-v1')!=='1')return 2;
+  /* v1225 STAGING: the chosen-tool flag was device-wide, so a brand-new account on a device that had
+     ever chosen a tool skipped step 2 entirely and landed on step 3. It now counts only for the account
+     that set it; a legacy flag with no owner counts only for a member who already has a username. */
+  if(flowFloor<3&&!_asetMine())return 2;
   flowFloor=Math.max(flowFloor,3);
   if(flowFloor<4&&ls('femo-assistant-perm-v1')!=='1')return 3;
   flowFloor=Math.max(flowFloor,4);
@@ -3504,6 +3507,13 @@ XX='مقفول';
   if(!handle()||hst()!=='claimed')return 6;
   return 7;
  }
+ function _asetMine(){try{
+  if(ls('femo-assistant-set-v1')!=='1')return false;
+  var m=ls('femo-assistant-set-uid')||'';
+  var u=(window.__bzAuthMeta&&window.__bzAuthMeta.u)||'';
+  if(m)return !u||m===u;
+  return !!(handle()&&hst()==='claimed');
+ }catch(e){return false;}}
  function marks(){try{return !!(ls('femo-assistant-set-v1')||ls('femo-assistant-perm-v1')||ls('femo-step4-v1')||ls('femo-onb-step-v1')||ls('femo-consent')||ls('femo-handle-st-v1'));}catch(e){return false;}}
  function young(){try{var m=window.__bzAuthMeta;if(!m||!m.c)return false;var t=Date.parse(m.c);return !!t&&(Date.now()-t)<1800000;}catch(e){return false;}}
  function enforce(){/* v880: nothing is decided before the account read answers. */
@@ -3806,8 +3816,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v161"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v161"></script>
+<script src="bz-signup.js?v=v162"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v162"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4246,11 +4256,20 @@ actually recorded. My placeholder grip is gone: one control only. */
    if(!CUR){CUR=(_page>=3&&_page<=5)?_page:0;}
    var NAMES={1:'sign in',2:'tools',3:'message',4:'key',5:'name'};
    if(TOTAL){
-     var _parts=[];
+     /* v1226 STAGING: done means painted. A step is marked done only if it was ever the current step
+        on this page; if the app jumps past one, that step is marked SKIPPED and an error line follows. */
+     if(!panel.__seen)panel.__seen={};
+     if(CUR)panel.__seen[CUR]=1;
+     var _parts=[],_skipped=[];
      for(var _s=1;_s<=TOTAL;_s++){
-       var mark=(_s<CUR)?'done':(_s===CUR?'<':'.');
+       var mark;
+       if(_s===CUR)mark='<';
+       else if(panel.__seen[_s])mark='done';
+       else if(_s<CUR){mark='SKIPPED';_skipped.push(_s);}
+       else mark='.';
        _parts.push(_s+' '+(NAMES[_s]||('step '+_s))+' '+mark);
      }
+     panel.__skipped=_skipped;
      _stepsTxt=_parts.join('  ');
    }else{_stepsTxt='step not recognised yet (page '+(_page||'-')+')';}
    var _orderBad=(CUR>0&&panel.__maxStep&&CUR>panel.__maxStep+1);
@@ -4263,6 +4282,7 @@ actually recorded. My placeholder grip is gone: one control only. */
    push('');
    push('STEPS ('+TOTAL+' in this app, read from the app)  '+_stepsTxt);
    if(_orderBad)push('ERROR: step '+CUR+' opened after step '+panel.__maxStep+' - a step was skipped',true);
+   if(panel.__skipped&&panel.__skipped.length)push('ERROR: step(s) '+panel.__skipped.join(', ')+' marked done but never painted on this page',true);
    push('');
    push('REFRESH (one line per load, screens in order, load time)');
    var _rl=rlist();for(var _i=0;_i<_rl.length;_i++)push(_rl[_i],/ERR |REJ |UNEXPECTED/.test(_rl[_i]));
