@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="382" class="bzBoot">
+<html lang="en" dir="ltr" data-build="383" class="bzBoot">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -3531,7 +3531,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v250"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v251"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3652,6 +3652,10 @@ XX='مقفول';
      consentAt(), and nothing else may write it. */
   if(!flowAccount())return 1;
   if(window.__bzAcctOnbDone)return 7;
+  /* v1292 STAGING: finishing step 6 writes the app's own completion record (bz-onboard-done). step() did
+     not read it, so it kept answering 6 and the gate reopened the username sheet with nothing left to ask -
+     an empty page under the wordmark, which is the blank screen he hit. The record now ends onboarding. */
+  try{var _du0=localStorage.getItem('bzu-uid')||'';if(_du0&&localStorage.getItem('bz-onboard-done')===_du0){window.__bzAcctOnbDone=1;return 7;}}catch(e){}
   function on(k){try{return ls(k)==='1';}catch(e){return false;}}
   var _tool=!!window.__bzAcctTool||on('femo-assistant-set-v1');
   if(!_tool)return 2;
@@ -3734,6 +3738,12 @@ XX='مقفول';
   if(d&&!d.__bzHeld){d.__bzPrev=d.style.display||'';d.__bzHeld=1;}
   if(d&&d.style.display!=='none')d.style.display='none';
   if(n===6){
+   /* v1293 STAGING: nothing left to ask means the office is what is owed. Reopening the sheet in that
+      state paints an empty page under the wordmark. */
+   try{if(window.__bzStep6Done&&window.__bzStep6Done()){if(g&&g.__bzForced){g.style.removeProperty('display');g.__bzForced=0;}
+    try{var _xgD=document.getElementById('xGate');if(_xgD)_xgD.style.setProperty('display','none','important');}catch(e){}
+    if(d){d.classList.remove('bzWait');d.style.setProperty('display','flex','important');d.style.setProperty('visibility','visible','important');}
+    window.__bzOnbStep=7;window.__bzAcctOnbDone=1;return;} }catch(e){}
    /* the username sheet is its own layer at z-index 300 and the gate is at 100000, so an open gate hides
       the very sheet it is asking for. At the last step the sheet is the step: close the gate, open it. */
    if(g&&g.__bzForced){try{g.style.removeProperty('display');}catch(e){}g.__bzForced=0;}
@@ -3981,8 +3991,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v250"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v250"></script>
+<script src="bz-signup.js?v=v251"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v251"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4534,6 +4544,20 @@ actually recorded. My placeholder grip is gone: one control only. */
    push('TITLE  '+(document.title||'-'));
    push('');
    push('STEPS ('+TOTAL+' in this app, read from the app)  '+_stepsTxt);
+   /* v1295 STAGING: an unnamed step is an error, not a status. If the app cannot say which of the six
+      steps is on screen, the member is looking at a page nothing built, and the log says so in red. */
+   if(!TOTAL)push('ERROR: the app cannot name the step on this screen (page '+(_page||'-')+', no step count in the page) - nothing was painted for it',true);
+   /* and an open gate with nothing in it is the same failure seen from the screen side */
+   try{
+     var _gx2=document.getElementById('xGate'),_gg2=document.getElementById('gate');
+     var _gOpen=(_gx2&&getComputedStyle(_gx2).display!=='none')?'xGate':((_gg2&&getComputedStyle(_gg2).display!=='none')?'gate':'');
+     if(_gOpen){
+       var _el=(_gOpen==='xGate')?_gx2:_gg2;
+       var _vis=String(_el.innerText||'').replace(/\s+/g,' ').trim();
+       var _fields=_el.querySelectorAll('input,button,canvas,select,textarea').length;
+       if(_vis.length<24&&_fields<2)push('ERROR: the '+_gOpen+' screen is open but empty ('+_vis.length+' characters, '+_fields+' controls) - the step did not paint',true);
+     }
+   }catch(x){}
    if(_orderBad)push('ERROR: step '+CUR+' opened after step '+panel.__maxStep+' - a step was skipped',true);
    /* v1241 STAGING: the error is built from the same list that produced the SKIPPED marks, so the line
       and the error can never disagree. It names the page, and it follows the app's language: ids, status

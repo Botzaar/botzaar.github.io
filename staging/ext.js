@@ -1816,6 +1816,11 @@ if(_du2&&localStorage.getItem('bz-onboard-done')===_du2){
    fallback, so a member on step 5 could fill everything, tap Enter office and nothing happened at all.
    Publish the attacher so the handover can call it after it renders the sheet. */
 try{if(typeof window!=='undefined'&&typeof gate5==='function')window.__bzGate5=gate5;}catch(e){}
+/* v1294: what "step 6 is finished" means, in one place: a username and a figure are both stored, so
+   there is nothing left for the sheet to ask. */
+try{window.__bzStep6Done=function(){try{var h='';try{h=String(localStorage.getItem('femo-handle-v1')||'').replace(/^"|"$/g,'');}catch(e){}
+ var f='';try{f=String(localStorage.getItem('femo-bossfig')||'');}catch(e){}
+ return !!(h&&/^[a-z0-9_]{3,20}$/.test(h)&&(f==='boy'||f==='girl'));}catch(e){return false;}};}catch(e){}
 function g5ready(){try{var u=(G('xGi')&&G('xGi').value||'').trim(),n=(G('xGnm')&&G('xGnm').value||'').trim();var av=!!window.__bzAv;['xFb','xFg'].forEach(function(i){var e=G(i);if(e&&/sel|on|pick|act/i.test(String(e.className||'')))av=true;});return {ok:/^[a-z0-9_]{3,20}$/.test(u)&&n.length>0&&av,u:u,n:n,av:av};}catch(e){return {ok:false,u:'',n:'',av:false};}}
 function g5need(r){var need=[];if(!/^[a-z0-9_]{3,20}$/.test(r.u))need.push('a username (3-20 letters, numbers or _)');if(!r.n.length)need.push('a display name');if(!r.av)need.push('an avatar');return need;}
 function gate5(){try{var gb=G('xGb');if(!gb)return;
