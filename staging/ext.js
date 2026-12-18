@@ -2953,3 +2953,82 @@ if(grid){
   document.head.appendChild(st);
  }catch(e){}
 })();
+
+/* STAGING v348: the tool-card tap module, restored. It went missing from ext.js in the v347 edit, which
+   is why the ladybug said "no taps recorded yet" and Next painted dark on 347. Bound at the sheet in the
+   capture phase for pointerup, click and touchend; the card is resolved from the point under the finger,
+   because on his iPhone the event's target is the gate. */
+(function(){
+ try{
+  var AK='femo-assistant-v1',CHK='femo-assistant-set-v1';
+  window.__bzTapLog=window.__bzTapLog||[];
+  function log(e){try{window.__bzTapLog.push(e);if(window.__bzTapLog.length>12)window.__bzTapLog.shift();}catch(x){}}
+  function cardOf(t){try{while(t&&t!==document.body){if(t.id&&/^xAs_/.test(t.id))return t;t=t.parentNode;}}catch(e){}return null;}
+  function off(c){try{return c&&(c.classList.contains('off')||/soon/i.test((c.querySelector('i')||{}).textContent||''));}catch(e){return false;}}
+  function mark(c,on){
+   try{
+    c.classList.toggle('on',!!on);
+    if(on){
+     c.style.setProperty('background','rgba(95,208,196,.22)','important');
+     c.style.setProperty('border-color','rgba(95,208,196,.45)','important');
+     c.style.setProperty('box-shadow','0 6px 22px rgba(95,208,196,.28), inset 0 0 24px rgba(95,208,196,.18)','important');
+     c.style.setProperty('border-radius','14px','important');
+    }else{
+     c.style.removeProperty('background');c.style.removeProperty('border-color');
+     c.style.removeProperty('box-shadow');c.style.removeProperty('border-radius');
+    }
+   }catch(e){}
+  }
+  function at(x,y){try{var l=document.elementsFromPoint(x,y)||[];for(var i=0;i<l.length;i++){var c=cardOf(l[i]);if(c)return c;}}catch(e){}return null;}
+  function pick(c){
+   if(!c||off(c))return false;
+   var id=String(c.id).replace(/^xAs_/,'');
+   try{localStorage.setItem(AK,id);localStorage.setItem(CHK,'1');}catch(e){}
+   window.__bzAcctTool=true;
+   var all=document.querySelectorAll('#xAs [id^="xAs_"]');
+   for(var i=0;i<all.length;i++)mark(all[i],all[i]===c);
+   try{if(window.__bzPickPaint)window.__bzPickPaint();}catch(e){}
+   try{if(window.__bzSyncNext)window.__bzSyncNext();}catch(e){}
+   return true;
+  }
+  function covered(t){try{var r=t.getBoundingClientRect();var cx=Math.round(r.left+r.width/2),cy=Math.round(r.top+r.height/2);
+   var a=document.elementFromPoint(cx,cy);
+   if(!a||a===t||t.contains(a)||a.contains(t))return null;
+   return a.id||a.className||a.tagName;
+  }catch(e){return null;}}
+  function onTap(ev2){
+   try{
+    var t=ev2.target||{},c=cardOf(t),where=t.id||t.className||t.tagName||'-';
+    if(!c&&(ev2.clientX||ev2.clientY))c=at(ev2.clientX,ev2.clientY);
+    if(!c&&ev2.changedTouches&&ev2.changedTouches[0]){var _t=ev2.changedTouches[0];c=at(_t.clientX,_t.clientY);}
+    log({kind:'at',by:String(where).slice(0,28),hit:c?c.id:'none'});
+    if(!c)return;
+    var cv=covered(c);if(cv)log({kind:'cover',by:String(cv).slice(0,24)});
+    log({kind:'card',id:c.id,ok:pick(c)});
+   }catch(e){}
+  }
+  document.addEventListener('pointerup',onTap,true);
+  document.addEventListener('click',onTap,true);
+  document.addEventListener('touchend',onTap,true);
+  setInterval(function(){
+   try{
+    if(!document.getElementById('xAs'))return;
+    var want='';try{want=localStorage.getItem(AK)||'';}catch(e){}
+    if(!want)return;
+    var c=document.getElementById('xAs_'+want);if(!c)return;
+    if(!c.classList.contains('on'))mark(c,true);
+    window.__bzAcctTool=true;
+   }catch(e){}
+  },800);
+  window.__bzNextWhy=function(){
+   try{
+    var n=document.getElementById('xAx');if(!n)return '';
+    var s=document.querySelector('#xAs .on'),g=document.getElementById('gChk'),chk=!!(g&&g.checked),why='';
+    if(!s)why='no tool selected';
+    if(!chk)why=(why?why+' and ':'')+'consent not ticked';
+    if(!why&&n.disabled)why='nothing missing on screen, the button is still disabled by the app';
+    return why;
+   }catch(e){return '';}
+  };
+ }catch(e){}
+})();
