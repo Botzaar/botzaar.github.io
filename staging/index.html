@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="296">
+<html lang="en" dir="ltr" data-build="297">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -3400,7 +3400,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v166"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v167"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3508,11 +3508,13 @@ XX='مقفول';
   return 7;
  }
  function _asetMine(){try{
+  /* v1229 STAGING: only a recorded choice for this account counts. A device flag with no owner used to
+     pass on the strength of a claimed username, which sent an account that never chose a tool straight
+     to step 3. No exception now. */
   if(ls('femo-assistant-set-v1')!=='1')return false;
   var m=ls('femo-assistant-set-uid')||'';
   var u=(window.__bzAuthMeta&&window.__bzAuthMeta.u)||'';
-  if(m)return !u||m===u;
-  return !!(handle()&&hst()==='claimed');
+  return !!m&&!!u&&m===u;
  }catch(e){return false;}}
  function marks(){try{return !!(ls('femo-assistant-set-v1')||ls('femo-assistant-perm-v1')||ls('femo-step4-v1')||ls('femo-onb-step-v1')||ls('femo-consent')||ls('femo-handle-st-v1'));}catch(e){return false;}}
  function young(){try{var m=window.__bzAuthMeta;if(!m||!m.c)return false;var t=Date.parse(m.c);return !!t&&(Date.now()-t)<1800000;}catch(e){return false;}}
@@ -3816,8 +3818,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v166"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v166"></script>
+<script src="bz-signup.js?v=v167"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v167"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
@@ -4046,7 +4048,9 @@ actually recorded. My placeholder grip is gone: one control only. */
  function rview(){try{var a=rlog(),groups=[],cur=null;
    for(var i=0;i<a.length;i++){var e=a[i];
      if(e.k==='refresh'){cur={head:'REFRESH '+e.b+'  '+e.t+'  '+(e.path||''),lines:[]};groups.push(cur);}
-     else if(cur){cur.lines.push('    '+e.t+'  '+(e.k==='screen'?e.s:(e.k==='err'?'ERR ':'')+(e.m||'')));}}
+     else if(cur){var _txt=(e.k==='screen'?e.s:(e.k==='err'?'ERR ':'')+(e.m||''));
+       if(/^(\d\d:\d\d\s+)?ev (visibilitychange|pagehide|pageshow|resize|beforeunload|popstate|hashchange)/.test(_txt))continue;
+       cur.lines.push('    '+e.t+'  '+_txt);}}
    var out=[],_gs=groups.slice(-6).reverse();
    _gs.forEach(function(g,_gi){out.push(g.head);
      if(_gi>0){ /* v1223: older loads are one line each - no archive of browser events */
@@ -4151,7 +4155,8 @@ actually recorded. My placeholder grip is gone: one control only. */
  }catch(e){return '';}}
  function syncApp(){try{var a=JSON.parse(sessionStorage.getItem('femo-dbg')||'[]')||[];if(a.length<_seen)_seen=0;for(var i=_seen;i<a.length;i++){
      var _m=a[i]||'';
-     if(/^ev (visibilitychange|pagehide|pageshow|resize|beforeunload|popstate|hashchange)/.test(_m))continue;
+     var _bare=_m.replace(/^\d\d:\d\d\s+/,'');
+     if(/^ev (visibilitychange|pagehide|pageshow|resize|beforeunload|popstate|hashchange)/.test(_bare))continue;
      rec({k:'app',m:_m});}
    _seen=a.length;
    var sc=screenNow();if(sc&&sc!==_lastScr){_lastScr=sc;rec({k:'screen',s:sc});
