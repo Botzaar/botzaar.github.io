@@ -7409,13 +7409,21 @@ requestAnimationFrame(tick);
    if(getComputedStyle(s2).display==='none'){s2.style.removeProperty('zoom');return;}
    s2.style.removeProperty('zoom');
    var g=document.getElementById('gate');
+   /* the gate carries a 120px bottom pad and 24px sides for the office bar; on this step it is what
+      pushes the sheet past the screen, so the step gets its own tighter padding. */
+   if(g){
+    g.style.setProperty('padding-bottom','54px','important');
+    g.style.setProperty('padding-top','6px','important');
+    g.style.setProperty('padding-left','14px','important');
+    g.style.setProperty('padding-right','14px','important');
+   }
    var host=(g&&g.clientHeight>200)?g:document.documentElement;
    var H=host.clientHeight||window.innerHeight||617;
    var need=Math.max(host.scrollHeight||0,document.documentElement.scrollHeight||0);
    if(need>H+1){
     var k=Math.floor((H/need)*100)/100-0.01;
     if(!(k>0))k=0.7;
-    k=Math.max(0.7,Math.min(1,k));
+    k=Math.max(0.62,Math.min(1,k));
     s2.style.setProperty('zoom',String(k));
    }
   }catch(e){}
