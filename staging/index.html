@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="283">
+<html lang="en" dir="ltr" data-build="284">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -2730,6 +2730,15 @@ function cloudApply(d,legacy){var ch=false;CLK.forEach(function(k){if(typeof d[k
 function cloudSync(){if(!FB||!cUser||cBusy)return;cBusy=true;acSet('Syncing...');
 var ref=FB.F.doc(FB.db,'users',cUser.uid);
 FB.F.getDoc(ref).then(function(snap){
+/* v1216 STAGING: a users document that is not an object is a stub, not an account. D1 held the literal
+   string "@big:15" for a real member, and applying that would blank the office - the same failure we
+   saw at 01:05. A stub is treated as absent: it is never applied, and the profile comes from
+   publicProfiles, which on D1 is complete. */
+try{var _raw=snap&&snap.exists()?snap.data():null;
+  if(_raw&&typeof _raw.data!=='object'){
+    try{if(window.bzLog)window.bzLog('account','users document is a stub, ignored: '+String(JSON.stringify(_raw)).slice(0,80));}catch(x){}
+    cBusy=false;acPaint();return;
+  }}catch(x){}
 try{if(snap.exists()&&snap.data().updated)localStorage.setItem('femo-rev-seen',String(snap.data().updated));}catch(e){}
 if(snap.exists()&&snap.data().data){var dd=snap.data().data,lg=snap.data().gen!==2,ch=false,chh='';try{chh=String(JSON.parse(dd['femo-handle-v1']||'""')||'').toLowerCase();}catch(e){}
 return (lg||!chh?Promise.resolve(false):window.__bzHOwn(cUser,chh)).then(function(okh){if(okh!==true)lg=true;ch=cloudApply(dd,lg);if(chh&&okh===false){try{FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).catch(function(){});window.__bzScrub(cUser);}catch(e){}}cBusy=false;acPaint();try{cloudPush();}catch(e){}
@@ -3391,7 +3400,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v153"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v154"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3797,8 +3806,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v153"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v153"></script>
+<script src="bz-signup.js?v=v154"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v154"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
