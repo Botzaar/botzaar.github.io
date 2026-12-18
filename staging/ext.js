@@ -1115,6 +1115,19 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
      if(n1>50&&n2>50){clearInterval(window.__bzFigTick);window.__bzFigTick=null;return;}
      var b1=$('bfB'),b2=$('bfG');
      if((b1&&!b1.querySelector('canvas'))||(b2&&!b2.querySelector('canvas'))){if(window.__bzPaintBoss)window.__bzPaintBoss();}
+     /* v1289: the Enter office button carries a character the font has no glyph for, which paints as a
+        box on his phone. The character is dropped, not the label. */
+     try{
+      var gb2=document.getElementById('xGb');
+      if(gb2){
+       for(var _n2=0;_n2<gb2.childNodes.length;_n2++){
+        var _t2=gb2.childNodes[_n2];
+        if(_t2&&_t2.nodeType===3&&/[^\x20-\x7E\n\t]/.test(_t2.nodeValue||'')){
+         _t2.nodeValue=String(_t2.nodeValue).replace(/[^\x20-\x7E\n\t]/g,'').replace(/\s+$/,' ');
+        }
+       }
+      }
+     }catch(e){}
      /* the app hides the second tile once a figure is chosen; keep both on this sheet, and keep it that
         way even if it hides it again after we look */
      try{
