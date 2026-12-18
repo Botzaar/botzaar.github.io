@@ -1115,6 +1115,27 @@ function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
      if(n1>50&&n2>50){clearInterval(window.__bzFigTick);window.__bzFigTick=null;return;}
      var b1=$('bfB'),b2=$('bfG');
      if((b1&&!b1.querySelector('canvas'))||(b2&&!b2.querySelector('canvas'))){if(window.__bzPaintBoss)window.__bzPaintBoss();}
+     /* v1290: the wordmark. Every step carries it, but on this sheet the svg measured 0x0 - the rule that
+        sizes it does not reach it - so step 6 opened with no logo at all. It is placed and sized here. */
+     try{
+      var _xg3=document.getElementById('xGate');
+      if(_xg3&&getComputedStyle(_xg3).display!=='none'){
+       var _lg=_xg3.querySelector('#bz5logo');
+       if(!_lg){
+        var _d2=document.createElement('div');_d2.id='bz5logo';
+        _d2.innerHTML='<div class="lock"><svg class="word" viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div>';
+        _xg3.insertBefore(_d2,_xg3.firstChild);
+        _lg=_d2;
+       }
+       _lg.style.setProperty('display','flex','important');
+       _lg.style.setProperty('justify-content','center','important');
+       _lg.style.setProperty('margin','0 0 12px','important');
+       var _sv=_lg.querySelector('svg');
+       if(_sv){var _r=_sv.getBoundingClientRect();
+        if(_r.height<10){_sv.style.setProperty('width','186px','important');_sv.style.setProperty('height','38px','important');_sv.style.setProperty('display','block','important');}
+       }
+      }
+     }catch(e){}
      /* v1289: the Enter office button carries a character the font has no glyph for, which paints as a
         box on his phone. The character is dropped, not the label. */
      try{
@@ -1712,6 +1733,24 @@ var pl=document.createElement('div');pl.id='xPl';pl.style.display='none';pl.inne
 /* v1273: he wants the consent straight under the tools grid, so it is placed there rather than after
    the Change-assistant link and the Allow-the-connection line. */
 if(gCons)s2.insertBefore(gCons,bx.nextSibling);if(gCons)s2.insertBefore(pl,gCons);
+/* v1291: he gave the order for this page and it must hold: heading, API KEY row, MCP TOOLS grid,
+   the consent block with its tick, and Next as the last thing on the page. The app's own Next (#xAx)
+   was sitting above the consent block, so it is moved to the end and kept there while the page is up. */
+try{
+ if(gCons&&$('xAx')&&s2&&s2.appendChild){s2.appendChild($('xAx'));}
+ if(!window.__bzNextLast){
+  window.__bzNextLast=setInterval(function(){
+   try{
+    var s2b=document.getElementById('gS2'),ax2=document.getElementById('xAx');
+    if(!s2b||!ax2)return;
+    if(getComputedStyle(s2b).display==='none')return;
+    var last=null,ch=s2b.children;
+    for(var i=ch.length-1;i>=0;i--){var e=ch[i];if(e.getBoundingClientRect().height>1){last=e;break;}}
+    if(last&&last!==ax2&&ax2.getBoundingClientRect().height>1)s2b.appendChild(ax2);
+   }catch(e){}
+  },500);
+ }
+}catch(e){}
 var pn=document.createElement('button');pn.type='button';pn.id='xPn';pn.textContent='Next';
 if(gCons)s2.insertBefore(pn,gCons.nextSibling);
 function pnState(){if(consentOk()&&gChk)gChk.checked=true;var ok=!!(gChk&&gChk.checked)||!!consentOk();pn.disabled=!ok;pn.style.opacity=ok?'1':'.45';pn.style.background=ok?'#5fd0c4':'#1b2238';pn.style.color=ok?'#111':'#6f7da3';}

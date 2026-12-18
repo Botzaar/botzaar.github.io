@@ -990,7 +990,7 @@ function bzSettle(fn) {
       if (!h) {
         h = document.createElement('div');
         h.id = 'bzPickHint';
-        h.textContent = 'Choose a tool and tick the consent above to continue.';
+        h.textContent = 'Choose a tool, then tick the consent below to continue.';
         if (ax.parentNode) ax.parentNode.insertBefore(h, ax.nextSibling);
       }
       h.style.display = 'block';
@@ -1062,7 +1062,7 @@ function bzSettle(fn) {
         hint.style.cssText = 'font-size:12px;line-height:1.4;color:#8fa0c8;text-align:center;margin:8px 0 0';
         if (t.parentNode) t.parentNode.insertBefore(hint, t.nextSibling);
       }
-      hint.textContent = 'Choose a tool and tick the consent above to continue.';
+      hint.textContent = 'Choose a tool, then tick the consent below to continue.';
     }, true);
   } catch (e) {}
 
@@ -1831,6 +1831,7 @@ function bzSettle(fn) {
       var g = $('gate'); if (g) g.style.setProperty('display', 'none', 'important');
       var x = $('xGate'); if (x) x.style.display = 'none';
       show(
+        logo() +
         '<h1>' + window.__bzStepLabel(3, 'Your consent.') + '</h1>' +
         '<p class="sub">Your AI agent sends only your bot&rsquo;s name, task text, state and progress. Nothing else.</p>' +
         '<div class="card"><label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.6;text-align:left">' +
