@@ -529,9 +529,7 @@
             var prev = ax.onclick;
             ax.onclick = function () {
               try { if (prev) prev.apply(this, arguments); } catch (e) {}
-              /* v364: the flow's single owner is bz-five. The tools page hands to the consent page,
-                 which hands to the rest - so the consent cannot be skipped by this wrapper. */
-              try { if (window.__bzFive) window.__bzFive.begin(); } catch (e) {}
+              try { if (window.__bzFive) window.__bzFive.start(); } catch (e) {}
             };
             ax.__bz5 = 1;
           }
