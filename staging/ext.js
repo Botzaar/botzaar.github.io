@@ -2937,6 +2937,15 @@ if(grid){
   }catch(e){}
  }
  window.__bzSyncNext=syncNext;
+ /* the app paints this button from its own stale state on a fast interval, and an inline !important
+    from it beats ours whenever it writes last. Watch the button and put our colour back immediately. */
+ try{
+  var mo=new MutationObserver(function(){try{syncNext();}catch(e){}});
+  var attach=setInterval(function(){
+   var n=document.getElementById('xAx');
+   if(n){try{mo.observe(n,{attributes:true,attributeFilter:['style','disabled','class']});}catch(e){}clearInterval(attach);}
+  },500);
+ }catch(e){}
  document.addEventListener('click',function(){setTimeout(syncNext,30);},true);
  document.addEventListener('pointerup',function(){setTimeout(syncNext,30);},true);
  document.addEventListener('change',function(){setTimeout(syncNext,30);},true);
