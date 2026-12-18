@@ -5196,10 +5196,26 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
     var host=document.getElementById('gate')||document.body;
     if(!host)return;
     var n=document.getElementById('bzGone');
-    if(!n){n=document.createElement('div');n.id='bzGone';
-     n.style.cssText='margin:12px auto 0;max-width:340px;padding:10px 12px;border-radius:12px;border:1px solid #4a2033;background:#1b1220;color:#ffb9c8;font-size:12px;line-height:1.5;text-align:center';
-     host.insertBefore(n,host.firstChild);}
-    n.textContent='This Botzaar account was removed. Sign up again to continue, with your email or with your Pi account.';
+    if(!n){
+     /* v1227 STAGING: the removed-account notice was a dead end - a line of text, a logo and a back arrow.
+        It is a real screen now: it says which account was removed, and it carries the way forward. */
+     var who='';
+     try{who=localStorage.getItem('bzu-email')||'';}catch(e){}
+     if(!who){try{var h=localStorage.getItem('femo-handle-v1')||'';if(h&&h!=='null')who='@'+String(h).replace(/^@/,'');}catch(e){}}
+     if(!who){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){var o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&o.email){who=o.email;break;}}}}catch(e){}}
+     var pi='';try{pi=localStorage.getItem('bz-pi-link')||'';}catch(e){}
+     n=document.createElement('div');n.id='bzGone';
+     n.style.cssText='margin:12px auto 0;max-width:340px;padding:18px 16px 16px;border-radius:14px;border:1px solid #4a2033;background:#1b1220;color:#ffd7e2;text-align:center';
+     n.innerHTML='<div style="font-size:15px;font-weight:700;line-height:1.35;color:#fff">This Botzaar account was removed</div>'
+      +'<div style="font-size:12.5px;line-height:1.5;margin-top:8px;color:#ffb9c8">'+(who?('The account <b style="color:#fff">'+String(who).replace(/[<>&]/g,'')+'</b> was removed on this device.'):'An account was removed on this device.')+' Sign up again to continue.</div>'
+      +'<button type="button" id="bzGoneAgain" style="width:100%;margin-top:14px;padding:13px;border-radius:12px;border:0;background:#2ee6c8;color:#08131a;font:inherit;font-size:14px;font-weight:700">Sign up again</button>'
+      +'<button type="button" id="bzGonePi" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid #3a4468;background:transparent;color:#cfd8ea;font:inherit;font-size:13px;font-weight:600'+(pi?'':' ;display:none')+'">Continue with Pi</button>';
+     host.insertBefore(n,host.firstChild);
+     try{document.getElementById('bzGoneAgain').onclick=function(){try{sessionStorage.removeItem('bz-removed');localStorage.removeItem('bz-removed');}catch(e){}
+       var u=new URL(location.href);u.searchParams.delete('removed');location.replace(u.toString());};}catch(e){}
+     try{document.getElementById('bzGonePi').onclick=function(){try{sessionStorage.removeItem('bz-removed');localStorage.removeItem('bz-removed');}catch(e){}
+       var u=new URL(location.href);u.searchParams.delete('removed');u.searchParams.set('pi','1');location.replace(u.toString());};}catch(e){}
+    }
    },250);
   }catch(e){}
  })();
