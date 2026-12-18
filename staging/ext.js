@@ -3012,6 +3012,15 @@ if(grid){
 })();
 
 
+/* STAGING v1288: the username sheet must offer both figures. The app hides the second tile once a boss
+   is chosen; a rule in the sheet beats a plain inline hide, and the inline important set below covers
+   the rest. */
+(function(){try{
+ var st=document.createElement('style');st.id='bzBothFigs';
+ st.textContent='#xGate #xFb,#xGate #xFg{display:block!important}';
+ document.head.appendChild(st);
+}catch(e){}})();
+
 /* STAGING v347: the little labels above the tool rows ("API KEY", "MCP TOOLS") were sitting over the
    cards and taking their taps - the ladybug named one as the covering element. A label is not a control. */
 (function(){
