@@ -7358,9 +7358,17 @@ requestAnimationFrame(tick);
    if(!at||at===t||t.contains(at)||at.contains(t))return null;
    return at.id||at.className||at.tagName;
   }catch(e){return null;}}
+  function at(x,y){try{var l=document.elementsFromPoint(x,y)||[];for(var i=0;i<l.length;i++){var c=cardOf(l[i]);if(c)return c;}}catch(e){}return null;}
   function onTap(ev2){
    try{
-    var t=ev2.target,c=cardOf(t);
+    var t=ev2.target||{},c=cardOf(t);
+    var where=t.id||t.className||t.tagName||'-';
+    /* v1271: on his iPhone the touch arrives with the gate as its target, not the card - the sheet is
+       scaled, so the painted card and the element that receives the touch disagree. The point under the
+       finger decides, not the target the event names. */
+    if(!c&&(ev2.clientX||ev2.clientY))c=at(ev2.clientX,ev2.clientY);
+    if(!c&&ev2.changedTouches&&ev2.changedTouches[0]){var _t=ev2.changedTouches[0];c=at(_t.clientX,_t.clientY);}
+    log({kind:'at',by:String(where).slice(0,28),hit:c?c.id:'none'});
     if(!c)return;
     var cv=covered(c);if(cv)log({kind:'cover',by:String(cv).slice(0,24)});
     var ok=pick(c);
@@ -7369,6 +7377,7 @@ requestAnimationFrame(tick);
   }
   document.addEventListener('pointerup',onTap,true);
   document.addEventListener('click',onTap,true);
+  document.addEventListener('touchend',onTap,true);
   /* the repaint can drop the class; the choice in storage is the truth and is put back */
   setInterval(function(){
    try{
