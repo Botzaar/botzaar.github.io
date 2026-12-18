@@ -680,7 +680,9 @@
         });
         document.body.classList.remove('bz5on');
       } catch (e) {}
-      try { var gt = el('gate'); if (gt && appReadOk() && window.__bzAcctOnbDone === 1) gt.style.setProperty('display', 'none', 'important'); } catch (e) {}
+      /* the gate is only kept up when the app has positive evidence that a step is owed; a read that
+         did not answer leaves this module's own decision standing */
+      try { var gt = el('gate'); if (gt && !appIncomplete()) gt.style.setProperty('display', 'none', 'important'); } catch (e) {}
     }
     settle();
     [250, 700, 1400, 2600, 4200, 6500].forEach(function (ms) { setTimeout(settle, ms); });
