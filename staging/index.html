@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="320">
+<html lang="en" dir="ltr" data-build="321">
 <head><script>window.__bzD1Api='https://botzaar-api-stage.femotest1.workers.dev';</script><link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://botzaar-api.femotest1.workers.dev" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preload" as="script" href="https://accounts.google.com/gsi/client"><style id="bzStageBootCss">
 html.bzBoot{background:#0b0e17}
 html.bzBoot,html.bzBoot body{overflow:hidden}
@@ -835,8 +835,10 @@ html body #xGate #xGb .bzRob{position:absolute!important;left:13px!important;top
  window.__bzLdFill=function(v){try{if(v===p)return;p=v;var f=fEl();if(f)f.style.clipPath='inset('+(100-v)+'% 0 0 0)';}catch(e){}};
  window.__bzLdMsg=function(t){try{if(t===mtxt)return;mtxt=t;var m=mEl();if(m)m.textContent=t;}catch(e){}};
  window.__bzLdUp=function(){try{return !!(el&&el.style.display!=='none');}catch(e){return false;}};
- window.__bzLdOff=function(why){try{if(!el)return;window.__bzLdFill(100);el.style.display='none';if(window.bzLog)window.bzLog('boot','loading page down: '+(why||'ready')+' at '+Math.round(performance.now())+'ms');}catch(e){}};
- window.__bzLdOn=function(){try{if(!el)return;el.style.display='flex';window.__bzLdAt=Date.now();stall=0;window.__bzLdMsg('');start();}catch(e){}};
+ window.__bzLdOff=function(why){try{if(!el)return;window.__bzLdFill(100);el.style.display='none';window.__bzLdDone=1;if(window.bzLog)window.bzLog('boot','loading page down: '+(why||'ready')+' at '+Math.round(performance.now())+'ms');}catch(e){}};
+ /* v1259 STAGING: one loading page per load. Once it has gone down for a real screen it never comes back on
+    the same load - a second paint after the sign-in card was up is the flash he filmed. */
+ window.__bzLdOn=function(){try{if(!el||window.__bzLdDone)return;el.style.display='flex';window.__bzLdAt=Date.now();stall=0;window.__bzLdMsg('');start();}catch(e){}};
  function vis(id){var d=document.getElementById(id);if(!d)return false;try{var cs=getComputedStyle(d);if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity||'1')<0.02)return false;var r=d.getBoundingClientRect();return r.height>2&&r.width>2;}catch(e){return false;}}
  function auth(){try{return !!(window.authRes||(document.body&&document.body.classList.contains('bzAuth')));}catch(e){return false;}}
  function acct(){try{return !!(window.__bzAcctReadOk||window.__bzAcctReadFail||window.__bzAcctOnb);}catch(e){return false;}}
@@ -3371,6 +3373,9 @@ var kf=document.getElementById('gKF');if(!kf){kf=document.createElement('div');k
 if(gG.parentNode&&(gC.compareDocumentPosition(gG)&2)){gG.parentNode.insertBefore(gC,gG);}
 if(kf.nextSibling!==gCK)kf.parentNode.insertBefore(gCK,kf.nextSibling);
 var gGo=document.getElementById('gGo');if(gGo)gGo.style.display='none';
+/* v1259 STAGING: the record decides the painted page too, not only the step value. An account with no tool
+   recorded on it cannot be painted past the tools step, whatever gP or a token from an earlier session says. */
+if(!window.__bzAcctTool){gP=2;}
 var cpf0=document.getElementById('cpFb');if(cpf0&&gP===3)cpf0.remove();var _noChoice=false;try{_noChoice=localStorage.getItem('femo-assistant-set-v1')!=='1';}catch(e){}var _onb=window.__bzOnbStepNow&&window.__bzOnbStepNow();var step=(window.__bzOnbBlock&&window.__bzOnbBlock()&&_onb>=4&&_onb<=5)||(gP===3||(gP!==2&&apiTok&&!_noChoice))?3:1;var gBk=document.getElementById('gBack');if(!gBk){gBk=document.createElement('button');gBk.id='gBack';gBk.textContent='Back to the message';gBk.style.cssText='width:100%;margin-top:14px;padding:11px;border-radius:12px;border:1px solid #3a4468;background:transparent;color:#aeb9d6;font:inherit;font-size:13px';gBk.onclick=function(){gP=2;gateState();};var gGo0=document.getElementById('gGo');gGo0.parentNode.insertBefore(gBk,gGo0.nextSibling);}var gNx=document.getElementById('gNext');if(!gNx){gNx=document.createElement('button');gNx.id='gNext';gNx.style.cssText=gG.style.cssText;gNx.style.cssText='width:100%;margin-top:30px;padding:13px;border-radius:12px;border:1px solid #5da9ff;background:#1f3358;color:#fff;font:inherit;font-size:14px;font-weight:bold';gNx.textContent='Next: go to my API key';gNx.onclick=function(){/* v683: accepting on this step is what records consent, so the card closes at once. */try{if(!consentAt()&&document.getElementById('gChk').checked){consentSet();}}catch(e){}gP=3;gateState();try{document.getElementById('gate').scrollTop=0;}catch(e){}};gC.parentNode.insertBefore(gNx,gC.nextSibling);}if(gC.nextSibling!==gNx)gC.parentNode.insertBefore(gNx,gC.nextSibling);if(gCK.nextSibling!==gGo)gCK.parentNode.insertBefore(gGo,gCK.nextSibling);
 k.style.display='block';k.style.whiteSpace='pre-wrap';k.style.textAlign='left';k.style.fontSize='11px';k.style.maxHeight='none';k.style.width='100%';k.textContent=assistMsg();
 var _tkT=tkGet();var _isM=(_tkT&&_tkT!=='Instinct');
@@ -3483,7 +3488,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v190"></script><script src="pi.js?v=pi3341c9d2"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=v191"></script><script src="pi.js?v=pi3341c9d2"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -3906,8 +3911,8 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=v190"></script>
-<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v190"></script>
+<script src="bz-signup.js?v=v191"></script>
+<script src="bz-gsi.js?v=v136"></script><script src="bz-five.js?v=v191"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 window.__bzOpenApp=function(){
  try{document.body.classList.add('bzAuth','bzOk');document.body.classList.remove('bzOut');}catch(e){}
