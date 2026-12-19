@@ -47,6 +47,8 @@
       var e = document.getElementById('bzS2st');
       if (e) { e.textContent = txt || ''; e.style.display = txt ? 'block' : 'none'; }
     } catch (e2) {}
+    /* v1416: when the approved loading page is the screen, its line is the one that speaks */
+    try { if (window.__bzLdUp && window.__bzLdUp() && window.__bzLdMsg && txt) window.__bzLdMsg(txt); } catch (e3) {}
   }
   var busy = false;
   var manual = false;
@@ -148,43 +150,27 @@
     /* while the decision is in flight nothing may paint a signup step: close the gate until we
        know whether this account is complete. handoff() re-opens it for an incomplete account. */
     try { var _g0 = document.getElementById('gate'); if (_g0) _g0.style.setProperty('display', 'none', 'important'); } catch (e) {}
-    /* one loading screen, the one he designed: the robot, the Botzaar wordmark, the robot
-       filling. This module used to draw a bare line of text instead, which is the plain loader
-       he kept seeing. Take the robot and its fill layer from the gate so there is one artwork. */
-    var _rb = '', _rf = '';
+    /* v1416: this module no longer draws a loading screen of its own. It used to build a second robot
+       screen (class bzLd, its own wordmark and two text lines) next to the app's approved one. That was the
+       duplicate he reported. The approved page (#bzLd) is raised here and this module writes into its line. */
     try {
-      var _gRb = document.getElementById('gRb'), _gRbF = document.getElementById('gRbF');
-      if (_gRb) {
-        _rf = _gRbF ? _gRbF.outerHTML
-          .replace('id="gRbF"', 'id="bzS2rbF"')
-          .replace('clip-path:inset(92% 0 0 0)', 'animation:bzS2fill 1.1s linear forwards') : '';
-        _rf = '<style>@keyframes bzS2fill{from{clip-path:inset(92% 0 0 0)}to{clip-path:inset(0 0 0 0)}}</style>' + _rf;
-        _rb = '<div style="width:60px;margin:0 auto 10px;position:relative">' + _gRb.innerHTML + _rf + '</div>';
-      }
+      window.__bzLdDone = 0;
+      if (window.__bzLdOn) window.__bzLdOn();
+      var _le = document.getElementById('bzLd');
+      if (_le) { _le.__bzShownByRule = 1; _le.style.setProperty('display', 'flex', 'important'); }
+      if (window.__bzLdMsg) window.__bzLdMsg(msg || 'Opening your office…');
     } catch (e) {}
-    if (!document.getElementById('bzLdCss')) {
-      try {
-        var _ls = document.createElement('style');
-        _ls.id = 'bzLdCss';
-        _ls.textContent = '.bzLd{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:0 28px}' +
-          '.bzLd .lock{margin:0!important}' +
-          '.bzLd .lock .word{width:148px;height:30px;opacity:.92}' +
-          '.bzLd .bzLdrb{width:76px;height:76px;position:relative;display:block}' +
-          '.bzLd .bzLdrb img{width:76px!important;height:auto;display:block}' +
-          '.bzLd .bzLdrb #bzS2rbF{width:76px!important;height:auto!important;position:absolute;left:0;top:0}' +
-          '.bzLd .bzLdmsg{margin:0;font-size:13px;line-height:1.5;color:#8fa0c8;text-align:center;letter-spacing:.01em}' +'.bzLd .bzLdst{margin:-8px 0 0;font-size:11.5px;line-height:1.45;color:#6f7f9f;text-align:center;max-width:290px;min-height:16px}';
-        document.head.appendChild(_ls);
-      } catch (e) {}
-    }
-    var _rbWrapped = _rb ? _rb.replace('<div style="width:60px;margin:0 auto 10px;position:relative">', '<div class="bzLdrb">') : '';
-    shell().innerHTML = '<div class="bzLd">' + _rbWrapped + logo() +
-      '<p class="bzLdmsg" id="bzS2m">' + (msg || 'Opening your office…') + '</p>' +
-      '<p class="bzLdst" id="bzS2st"></p></div>';
-    status(window.__bzLastStatus || '');
   }
+
 
   function showSignIn(reason) {
     screen = 'signin'; note('showSignIn reason=' + (reason ? 'yes' : 'no'));
+    /* v1221 STAGING: the boot caption said "Opening your account and your office..." and stayed there
+       while the sign-in card was already on screen. On a phone that reads as a loading page that never
+       moves. The decision is made, so the caption goes. */
+    try { var _bm = document.getElementById('bzBootMsg'); if (_bm) { _bm.textContent = ''; _bm.style.display = 'none'; } } catch (e) {}
+    /* v1233 STAGING: the parse-time splash comes off only when a real screen has painted. */
+    try { if (window.__bzSplashOff) window.__bzSplashOff(); } catch (e) {}
     /* a signed-out device has no step: drop any stored onboarding step so the gate cannot paint
        step 3 or 4 over the sign-in screen, and put the gate's own step state back to zero */
     try { localStorage.removeItem('femo-onb-step-v1'); localStorage.removeItem('femo-step4-v1'); } catch (e) {}
@@ -264,55 +250,6 @@
     e.textContent = text;
   }
 
-  function showSignUp() {
-    screen = 'signup'; note('showSignUp step=' + step);
-    var body = '';
-    if (step === 1) {
-      body = '<p class="steps">Step 1 of 3</p>' +
-        '<label for="bzS2h">Pick your @username</label>' +
-        '<input id="bzS2h" placeholder="@femo" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(draft.handle) + '">' +
-        '<p class="hint" id="bzS2hc">2 to 20 characters: letters, numbers, dot, dash, underscore.</p>' +
-        '<button class="primary" id="bzS2next">Claim this username</button>';
-    } else if (step === 2) {
-      body = '<p class="steps">Step 2 of 3</p>' +
-        '<label for="bzS2n">Your name in the office</label>' +
-        '<input id="bzS2n" placeholder="Ahmed" value="' + esc(draft.name) + '">' +
-        '<button class="primary" id="bzS2next">Continue</button>' +
-        '<button class="back" id="bzS2back">Back</button>';
-    } else {
-      body = '<p class="steps">Step 3 of 3</p>' +
-        '<label>Pick your boss</label>' +
-        '<div class="figs">' +
-        '<button id="bzS2boy" aria-label="Boss: him" aria-pressed="' + (draft.fig === 'boy') + '">🧑‍💼<span>Him</span></button>' +
-        '<button id="bzS2girl" aria-label="Boss: her" aria-pressed="' + (draft.fig === 'girl') + '">👩‍💼<span>Her</span></button>' +
-        '</div>' +
-        '<button class="primary" id="bzS2next" data-dim="' + (draft.fig ? '0' : '1') + '">Enter my office</button>' +
-        '<button class="back" id="bzS2back">Back</button>';
-    }
-    shell().innerHTML = '<div class="wrap top">' + logo() +
-      '<h1>Set up your office</h1><p class="sub">Three things and you are in.</p>' +
-      '<div class="card">' + body + '<p class="err" id="bzS2err" style="display:none"></p></div></div>';
-    var n = el('bzS2next');
-    if (n) n.onclick = nextStep;
-    var bk = el('bzS2back');
-    if (bk) bk.onclick = function () { if (busy) return; step = step - 1; err(''); showSignUp(); };
-    var h = el('bzS2h');
-    if (h) h.onkeydown = function (e) { if (e.key === 'Enter') nextStep(); };
-    var nm = el('bzS2n');
-    if (nm) nm.onkeydown = function (e) { if (e.key === 'Enter') nextStep(); };
-    (function () {
-      var f = el('bzS2h') || el('bzS2n');
-      var b = el('bzS2next');
-      if (!f || !b) return;
-      function sync() { b.setAttribute('data-dim', String(f.value || '').trim() ? '0' : '1'); }
-      f.addEventListener('input', sync); sync();
-    })();
-    if (step === 3) {
-      el('bzS2boy').onclick = function () { draft.fig = 'boy'; showSignUp(); };
-      el('bzS2girl').onclick = function () { draft.fig = 'girl'; showSignUp(); };
-    }
-  }
-
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
   /* ---------- firebase helpers ---------- */
@@ -353,16 +290,35 @@
         /* a hard ceiling on the batch call: past 4500ms it is aborted and the fallback read runs */
         var _ac = null, _to = null;
         try { _ac = new AbortController(); _to = setTimeout(function () { try { _ac.abort(); } catch (e) {} }, 4500); } catch (e) {}
-        return fetch(((window.__bzD1Api)||'https://botzaar-api.femotest1.workers.dev')+'/v1/batch', {
+        return fetch(((window.__bzD1Api)||'https://botzaar-api-stage.femotest1.workers.dev')+'/v1/batch', {
           method: 'POST',
           headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t },
           body: JSON.stringify({ ops: [{ op: 'get', path: 'publicProfiles/' + id }] }),
           signal: _ac ? _ac.signal : undefined
-        }).then(function (r) { if (_to) clearTimeout(_to); return r.json().catch(function () { return null; }); })
+        }).then(function (r) { if (_to) clearTimeout(_to); return r.json().catch(function () { return null; }); }).catch(function (e0) {
+          note('worker fetch failed ' + ((e0 && e0.message) || '') + ', firestore fallback');
+          try { if (window.bzLog) window.bzLog('account', 'worker fetch failed: ' + ((e0 && e0.name) || 'error')); } catch (e) {}
+          return null;
+        })
           .then(function (j) {
             var res = j && j.results && j.results[0];
             note('getProfile done+' + (Date.now() - T0) + 'ms exists=' + (res && res.exists ? 'yes' : 'no'));
-            if (!res) throw new Error('profile-unreadable');
+            if (!res) {
+              /* STAGING v359: the worker answers with access-control-allow-origin for
+                 https://botzaar.github.io only, so from the staging host every POST /v1/batch is blocked
+                 by CORS and comes back as status 0 in about 50-280ms. That is the read that kept failing
+                 on his phone. When the worker cannot answer, the same document is read through firestore,
+                 which works from this origin. */
+              note('worker read refused (cors or network), reading firestore');
+              try { if (window.bzLog) window.bzLog('account', 'worker read refused, firestore fallback'); } catch (e) {}
+              return fb().then(function (X) {
+                return X.F.getDoc(X.F.doc(X.db, 'publicProfiles', id));
+              }).then(function (d) {
+                note('firestore fallback answered');
+                if (!d || !d.exists || !d.exists()) return null;
+                return d.data() || null;
+              });
+            }
             if (!res.exists) return null;
             return res.data || null;
           });
@@ -381,7 +337,7 @@
       var cu = X.auth && X.auth.currentUser;
       if (!cu) throw new Error('no-session');
       return Promise.resolve(cu.getIdToken()).then(function (t) {
-        return fetch(((window.__bzD1Api)||'https://botzaar-api.femotest1.workers.dev')+'/v1/batch', {
+        return fetch(((window.__bzD1Api)||'https://botzaar-api-stage.femotest1.workers.dev')+'/v1/batch', {
           method: 'POST',
           headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t },
           body: JSON.stringify({ ops: [{ op: 'set', path: 'publicProfiles/' + uid, data: data }] })
@@ -441,7 +397,7 @@
     if (uid && uid === decidingFor) { note('decide skipped, same uid already in flight'); return; }
     decidingFor = uid;
     if (!uid) { decided = true; flightEnd('no session'); if (manual) { manual = false; showSignIn(REASON); } else { showSignIn(''); } return; }
-    status('Sign-in store: ' + (window.__bzPersist || 'not set yet') + ' · checking your sign-in…');
+    note('sign-in store: ' + (window.__bzPersist || 'not set yet'));
     try { if (window.bzLog) window.bzLog('boot', 'persist=' + (window.__bzPersist || '?') + ' hash=' + (location.hash ? 'y' : 'n') + ' q=' + (location.search ? 'y' : 'n')); } catch (e) {}
     showLoad('Opening your office…');
     var settled = false;
@@ -453,13 +409,50 @@
       settled = true;
       decidingFor = '';
       decided = true;
+      if (appIncomplete()) {
+        note('read deadline hit, app says a step is owed: gate');
+        try { if (window.bzLog) window.bzLog('boot', 'read deadline: app says a step is owed, gate'); } catch (e) {}
+        toGate();
+        quietRetry(uid, 0);
+        return;
+      }
+      /* v1439: an account opens only its own data. If the saved record is stamped with a different uid than the
+         one signed in now, the office is not painted from that copy - the member waits for the read instead.
+         Unknown (no stamp) or missing uid is treated the same way: fail closed. */
+      try{
+        var _su3=String(localStorage.getItem('bz-onboard-done')||localStorage.getItem('femo-uid-v1')||'');
+        if(!uid||!_su3||_su3!==String(uid)){
+          note('read deadline hit, but the saved record is not this account: not opening the office');
+          try { if (window.bzLog) window.bzLog('boot', 'deadline: saved record does not match the signed-in account, office not opened'); } catch (e) {}
+          status('Opening your office\u2026');
+          quietRetry(uid, 0);
+          return;
+        }
+      }catch(e){}
       note('read deadline hit, opening the office on the session');
       try { if (window.bzLog) window.bzLog('boot', 'read deadline: office opened on the firebase session'); } catch (e) {}
       status('Opening your office…');
       try { if (draft && draft.handle) stampLocal(draft.handle, draft.name, draft.fig); } catch (e) {}
+      /* 645: a failed read is not a finished member. If the account rule does not allow the office, stay on the gate. */
+      if (window.__bzMayOpenOffice && !window.__bzMayOpenOffice()) { try { if (window.bzLog) window.bzLog('boot', 'read deadline: account not finished, staying on the gate'); } catch (e) {} toGate(); quietRetry(uid, 0); return; }
       enterOffice();
       quietRetry(uid, 0);
-    }, DEADLINE);
+    /* v1435: a device that already knows this member does not wait fifteen seconds for a read. His phone sat on
+       the loading page for 13-15s because the office was only opened at this deadline; the read continues behind
+       the office and fills whatever it finds. A device that does not know the member keeps the long deadline,
+       because there the read is what decides whether this is sign-in or an office. */
+    }, (function(){try{
+        var _h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');
+        var _n=((JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{}).name||'');
+        /* v1436: the short wait belongs to this member only. The saved record must be stamped with the same uid
+           that is signed in right now, so a device that last held another account, or a signed-out phone, keeps
+           the long deadline and never shows one member's cached account under another's session. */
+        var _su='';try{_su=String(localStorage.getItem('bz-onboard-done')||localStorage.getItem('femo-uid-v1')||'');}catch(e){}
+        var _same=!!(_su&&uid&&_su===String(uid));
+        var _known=_same&&!!((_h&&String(_h).length>2)||String(_n).trim());
+        if(_known)note('deadline shortened: this device knows the member');
+        return _known?1800:DEADLINE;
+       }catch(e){return DEADLINE;}})());
 
     var _slow = slowMs();
     if (_slow) note('slow=' + _slow + ' before the profile read');
@@ -495,18 +488,30 @@
         draft.fig = state.fig || '';
         handoff();
       }).catch(function () {
-        /* STAGING v5: a failed read is not a signed-out member. The session is the authority, so the
-           office opens with what we have and the read keeps trying quietly behind it. */
-        note('read failed twice, opening the office on the session');
-        try { if (window.bzLog) window.bzLog('boot', 'read failed twice: office opened on the firebase session'); } catch (e) {}
+        /* STAGING v328: a failed read is not a signed-out member, and it is not proof of a finished
+           signup either. The app's own account read decides: when it says a step is owed the member
+           goes to the gate, and only an account it has finished opens the office. */
         if (settled) return;
         settled = true;
         clearTimeout(deadline);
         decided = true;
         decidingFor = '';
-        try { if (draft && draft.handle) stampLocal(draft.handle, draft.name, draft.fig); } catch (e) {}
-        enterOffice();
-        quietRetry(uid, 0);
+        return waitApp(3500).then(function () {
+          if (appIncomplete()) {
+            note('read failed, app says a step is owed: gate');
+            try { if (window.bzLog) window.bzLog('boot', 'read failed twice: app says a step is owed, gate'); } catch (e) {}
+            toGate();
+            quietRetry(uid, 0);
+            return;
+          }
+          note('read failed twice, opening the office on the session');
+          try { if (window.bzLog) window.bzLog('boot', 'read failed twice: office opened on the firebase session'); } catch (e) {}
+          try { if (draft && draft.handle) stampLocal(draft.handle, draft.name, draft.fig); } catch (e) {}
+          /* 645: same rule on the twice-failed path. */
+          if (window.__bzMayOpenOffice && !window.__bzMayOpenOffice()) { try { if (window.bzLog) window.bzLog('boot', 'read failed twice: account not finished, staying on the gate'); } catch (e) {} toGate(); quietRetry(uid, 0); return; }
+          enterOffice();
+          quietRetry(uid, 0);
+        });
       });
     });
   }
@@ -531,15 +536,6 @@
          continue in bz-five.js on page 1's system instead of the gate's old step markup */
       setTimeout(function () {
         try {
-          var ax = document.getElementById('xAx');
-          if (ax && !ax.__bz5) {
-            var prev = ax.onclick;
-            ax.onclick = function () {
-              try { if (prev) prev.apply(this, arguments); } catch (e) {}
-              try { if (window.__bzFive) window.__bzFive.start(); } catch (e) {}
-            };
-            ax.__bz5 = 1;
-          }
           var ge = document.getElementById('ge');
           if (!ge) {
             ge = document.createElement('div');
@@ -567,7 +563,9 @@
           try { if (window.bzLog) window.bzLog('boot', 'quiet retry filled the account'); } catch (e) {}
           return;
         }
-        if (state.known === false || (!state.handle && !state.name)) { quietRetry(id, n + 1); return; }
+        /* a resolved read that says incomplete is a fact, not silence: an account that exists with
+           nothing on it must still go to the gate instead of being retried forever behind the office */
+        if (state.known === false) { quietRetry(id, n + 1); return; }
         try { draft.handle = state.handle || ''; draft.name = state.name || ''; draft.fig = state.fig || ''; } catch (e) {}
         try { if (window.bzLog) window.bzLog('boot', 'quiet retry says unfinished: handing to the gate'); } catch (e) {}
         handoff();
@@ -614,6 +612,15 @@
       }
       var fig = (pub && pub.fig) ? String(pub.fig) : jget(data['femo-bossfig']);
       var published = !!(pub && (pub.pub === 1 || pub.pub === '1' || pub.handle));
+      /* v1243 STAGING: publish what the account record says about the signup, so the step is decided from
+         the account and not from anything this device remembers. Unknown (a read that did not answer)
+         leaves both undefined, and an unknown account is walked from step 2, never past it. */
+      try {
+        var _tset = data['femo-assistant-set-v1'], _tval = data['femo-assistant-v1'], _tperm = data['femo-assistant-perm-v1'];
+        var _hasTool = (_tset === '1' || _tset === 1 || !!jget(_tval) || !!jget(_tperm));
+        window.__bzAcctTool = _hasTool;
+        window.__bzAcctConsent = !!jget(data['femo-consent']);
+      } catch (e) {}
       var complete = !!(handle && name && (fig === 'boy' || fig === 'girl') && published);
       /* incomplete is only ever a fact read from the account. If a read we needed did not answer,
          we do not know, and not knowing must never route a member into the signup. */
@@ -626,10 +633,45 @@
     try {
       localStorage.setItem('femo-handle-v1', JSON.stringify(handle || ''));
       localStorage.setItem('femo-handle-st-v1', JSON.stringify('claimed'));
+      /* 657: a claim is stamped with the account that made it. */
+      if (uid) localStorage.setItem('femo-handle-uid-v1', uid);
       localStorage.setItem('femo-profile-v1', JSON.stringify({ name: name || '', col: '#f5c60f' }));
       localStorage.setItem('femo-bossfig', fig || 'boy');
       if (uid) { localStorage.setItem('femo-uid-v1', uid); localStorage.setItem('femo-state-uid', uid); }
       if (uid) localStorage.setItem('femo-entered', uid);
+    } catch (e) {}
+  }
+  /* STAGING v328: a record that exists is not a finished signup. The app's own account read is the
+     one that knows what the account holds; this module may only open the office when that read agrees
+     the signup is finished. When it says a step is still owed, the gate is the truth and this module
+     stops asserting the office. */
+  function appReadOk() { return window.__bzAcctReadOk === 1; }
+  /* 654: the account rule decides, not the read's stale onbDone flag. After Enter office the read that set onbDone ran before the member
+     finished, so it still said a step was owed - and this function then told settle() to take the gate back, which is what painted the
+     consent block over the office on iPhone. A member whose done marker matches is not incomplete. */
+  function appIncomplete() { try { if (window.__bzMayOpenOffice && window.__bzMayOpenOffice()) return false; } catch (e) {} return appReadOk() && window.__bzAcctOnbDone !== 1; }
+  function waitApp(ms) {
+    return new Promise(function (res) {
+      var t0 = Date.now();
+      (function p() {
+        if (appReadOk() || Date.now() - t0 > ms) return res(appReadOk());
+        setTimeout(p, 120);
+      })();
+    });
+  }
+  function toGate() {
+    /* 654: a finished member is never sent back to the gate by this module. */
+    try { if (window.__bzMayOpenOffice && window.__bzMayOpenOffice()) return; } catch (e) {}
+    screen = 'gate';
+    try { document.documentElement.removeAttribute('data-bzs2'); } catch (e) {}
+    try { if (root && root.parentNode) { root.parentNode.removeChild(root); } root = null; } catch (e) {}
+    try { var st = document.getElementById('bzS2css'); if (st && st.parentNode) st.parentNode.removeChild(st); } catch (e) {}
+    try {
+      window.gateOff = false; window.gForce = true;
+      var g = document.getElementById('gate');
+      if (g) { g.style.setProperty('display', 'flex', 'important'); g.style.visibility = 'visible'; g.__bzForced = 1; }
+      if (typeof window.gateState === 'function') window.gateState();
+      if (window.__bzOnbHold) window.__bzOnbHold();
     } catch (e) {}
   }
   function enterOffice() {
@@ -643,6 +685,7 @@
        keeps asserting the office it decided on for a few seconds after entry */
     function settle() {
       if (screen !== 'done') return;
+      if (appIncomplete()) { toGate(); return; }
       try { document.body.classList.remove('bzOut'); document.body.classList.add('bzAuth', 'bzOk'); } catch (e) {}
       try { if (window.__bzOpenApp) window.__bzOpenApp(); } catch (e) {}
       try {
@@ -657,14 +700,19 @@
       /* hiding the step screens has failed on his device twice, so for a complete account the
          step nodes are taken out of the document instead. A node that does not exist cannot paint,
          whatever else is racing to show it. The gate shell stays so nothing that expects it throws. */
-      try {
+      /* the step nodes are only taken out for an account the app agrees is finished: removing them
+         while a step is owed left the gate with nothing to paint */
+      /* 654: take the step nodes out for a member the account rule calls finished, whatever the read's onbDone flag still says. */
+      if ((appReadOk() && window.__bzAcctOnbDone === 1) || (window.__bzMayOpenOffice && window.__bzMayOpenOffice())) try {
         ['gS1', 'gS2', 'gS3', 'gS4', 'gS5', 'bz5'].forEach(function (id) {
           var n = el(id);
           if (n && n.parentNode) n.parentNode.removeChild(n);
         });
         document.body.classList.remove('bz5on');
       } catch (e) {}
-      try { var gt = el('gate'); if (gt) gt.style.setProperty('display', 'none', 'important'); } catch (e) {}
+      /* the gate is only kept up when the app has positive evidence that a step is owed; a read that
+         did not answer leaves this module's own decision standing */
+      try { var gt = el('gate'); if (gt && !appIncomplete()) gt.style.setProperty('display', 'none', 'important'); } catch (e) {}
     }
     settle();
     [250, 700, 1400, 2600, 4200, 6500].forEach(function (ms) { setTimeout(settle, ms); });
@@ -682,6 +730,8 @@
       if (window.MutationObserver && !window.__bzOfficeWatch) {
         window.__bzOfficeWatch = new MutationObserver(function () {
           if (screen !== 'done') return;
+          if (appIncomplete()) { toGate(); return; }
+          if (!(appReadOk() && window.__bzAcctOnbDone === 1)) return;
           ['gS1', 'gS2', 'gS3', 'gS4', 'gS5', 'bz5'].forEach(function (id) {
             var n = el(id);
             if (n && n.parentNode) { try { n.parentNode.removeChild(n); document.body.classList.remove('bz5on'); } catch (e) {} }
@@ -728,6 +778,28 @@
         throw e;
       });
     }).then(function (cred) {
+      /* v1002 STAGING: a brand-new account could end up with the SDK holding no current user, and then
+         nothing that needs the session works: the key mint refuses at its first check, the account read
+         fails, and the member sits on the key step with no key. The credentials are in hand right here,
+         so when the session is missing, sign in once with them before the flow advances. On a normal
+         sign-in this changes nothing. */
+      return fb().then(function (X) {
+        var tries = 0;
+        var check = function () {
+          try { if (X.auth && X.auth.currentUser) return Promise.resolve(cred); } catch (e) {}
+          if (tries >= 8) return Promise.resolve(cred);
+          tries++;
+          note('session missing after signup, signing in again');
+          return X.A.signInWithEmailAndPassword(X.auth, email, pass).then(function (c2) { return c2 || cred; }, function () { return cred; });
+        };
+        /* the session can be dropped a moment after the create, not only at the instant it answers, so the
+           check runs now and again over the next few seconds instead of once */
+        var first = check();
+        var iv = setInterval(function () { check(); }, 1200);
+        setTimeout(function () { clearInterval(iv); }, 30000);
+        return first;
+      });
+    }).then(function (cred) {
       busy = false;
       freshSignIn();
       decided = false;
@@ -754,6 +826,17 @@
         if (res && res.user) { freshSignIn(); decided = false; decide(res.user, true); }
       });
     }).catch(function (e) {
+      /* v1261 STAGING: a popup that the phone blocked, or that this browser cannot open at all, is not a
+         failed sign-in - it is a different way of doing the same one. Fall back to a full-page redirect,
+         which no popup blocker can stop. The flow is Firebase's own in both cases, so the request still
+         goes through the authDomain and no origin has to be added to the OAuth client. */
+      var c0 = (e && (e.code || e.message)) || '';
+      if (/popup-blocked|cancelled-popup-request|popup-closed-by-user|operation-not-supported-in-this-environment/i.test(c0)) {
+        try {
+          var pr = new X.A.GoogleAuthProvider();
+          if (X.A.signInWithRedirect) { X.A.signInWithRedirect(X.auth, pr); return; }
+        } catch (e2) {}
+      }
       busy = false;
       var g = el('bzS2g'); if (g) g.textContent = 'Sign in with Google';
       err(friendly(e));
@@ -764,7 +847,8 @@
   function friendly(e) {
     var c = (e && (e.code || e.message)) || '';
     var code = c.replace(/^Firebase: /, '');
-    if (/unauthorized-domain/.test(c)) return 'Google sign-in is not allowed from this web address. This is the test copy, so use email and password here; Google works on botzaar.github.io.';
+    if (/unauthorized-domain/.test(c)) return 'Google sign-in is not allowed from this web address yet. Use email and password here, or try again in a few minutes.';
+    if (/popup-blocked|popup-closed/.test(c)) return 'Your browser blocked the Google window. Allow pop-ups for this page, then try again.';
     if (/operation-not-allowed/.test(c)) return 'This way of signing in is switched off for Botzaar right now.';
     if (/email-already-in-use/.test(c)) return 'That email already has a Botzaar account, but that password is not right for it. Check the password, or use Sign in with Google.';
     if (/wrong-password/.test(c)) return 'That password is not right for this email.';
@@ -784,87 +868,6 @@
   }
 
   /* ---------- signup steps ---------- */
-  function nextStep() {
-    if (busy) return;
-    if (step === 1) return claimHandle();
-    if (step === 2) return saveName();
-    return finish();
-  }
-
-  function claimHandle() {
-    var h = (el('bzS2h').value || '').trim().replace(/^@/, '').toLowerCase();
-    if (!/^[a-z0-9][a-z0-9._-]{1,19}$/.test(h)) { err('2 to 20 characters: letters, numbers, dot, dash, underscore.'); return; }
-    busy = true; err('');
-    el('bzS2next').textContent = 'Checking…';
-    var settled = false;
-    setTimeout(function () {
-      if (settled) return;
-      settled = true; busy = false;
-      var b = el('bzS2next'); if (b) b.textContent = 'Claim this username';
-      err('Could not check that username just now. Try again.');
-    }, 10000);
-    getDoc('handles', h).then(function (row) {
-      if (settled) return; settled = true;
-      if (row) {
-        busy = false;
-        el('bzS2next').textContent = 'Claim this username';
-        err('@' + h + ' is taken. Pick another one.');
-        return;
-      }
-      draft.handle = h;
-      busy = false;
-      step = 2;
-      showSignUp();
-    }).catch(function () {
-      busy = false;
-      el('bzS2next').textContent = 'Claim this username';
-      err(REASON);
-    });
-  }
-
-  function saveName() {
-    var n = (el('bzS2n').value || '').trim();
-    if (n.length < 2) { err('Type the name you want in the office.'); return; }
-    draft.name = n.slice(0, 24);
-    step = 3;
-    showSignUp();
-  }
-
-  function finish() {
-    if (!draft.fig) { err('Pick your boss first.'); return; }
-    busy = true; err('');
-    el('bzS2next').textContent = 'Opening your office…';
-    var ts = now();
-    var col = '#f5c60f';
-    /* order matters: the profile write is only allowed once the handle row points at this uid. */
-    setDoc('handles', draft.handle, { uid: uid, created: ts })
-      .then(function () {
-        return putProfile({
-          handle: draft.handle, uid: uid, fig: draft.fig, name: draft.name,
-          pub: 1, pc: 0, fcnt: 0, wcnt: 0, cntTs: ts
-        });
-      })
-      .then(function () {
-        return setDoc('users', uid, {
-          'femo-handle-v1': JSON.stringify(draft.handle),
-          'femo-handle-st-v1': JSON.stringify('claimed'),
-          'femo-profile-v1': JSON.stringify({ name: draft.name, col: col }),
-          'femo-bossfig': draft.fig
-        }, true);
-      })
-      .then(function () {
-        busy = false;
-        stampLocal(draft.handle, draft.name, draft.fig);
-        enterOffice();
-      })
-      .catch(function (e) {
-        busy = false;
-        note('finish fail: ' + ((e && e.code) || '') + ' ' + ((e && e.message) || ''));
-        var b = el('bzS2next'); if (b) b.textContent = 'Enter my office';
-        err('That did not save. Try again.');
-      });
-  }
-
   /* ---------- boot ---------- */
   function boot() {
     if (!window.__bz || !window.__bz.fb) { setTimeout(boot, 120); return; }
@@ -952,12 +955,12 @@
 
   window.__bzSignup = { status: status, decide: function (u) { decided = false; decide(u); }, screen: function () { return screen; }, state: function () { return { screen: screen, decided: decided, uid: uid, step: step, log: LOG.slice() }; }, deadline: DEADLINE };
   /* The gate: while the site's blueprint sheet is up, the app paints nothing at all. The sheet is
-     the holding page for the whole site; only the owner door opens it. A site-state read that never
+     the holding page for the whole site, and only the admin switch writing the site open lifts it -
+     no query flag, session flag or stored key on the device can. A site-state read that never
      answers leaves the sheet up, so a failed read can never paint a sign-in card on top of it. */
   function gateOpen() {
     var h = document.documentElement;
     try {
-      if (h.getAttribute('data-owner') === '1') return true;
       if (h.hasAttribute('data-staging-open')) return true;
       if (h.getAttribute('data-maint') === '0') return true;
     } catch (e) { return true; }
