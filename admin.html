@@ -835,7 +835,7 @@ th{font-size:10px;letter-spacing:.06em}
       var cursor=null,total=0,last=null,rounds=0;
       for(var round=0;round<40;round++){
         var payload={uid:uid}; if(cursor) payload.cursor=cursor;
-        var r=await fetch('https://botzaar-api.femotest1.workers.dev/account/delete',{method:'POST',headers:{authorization:'Bearer '+tok,'content-type':'application/json'},body:JSON.stringify(payload)});
+        var r=await fetch('https://botzaar-api-stage.femotest1.workers.dev/account/delete',{method:'POST',headers:{authorization:'Bearer '+tok,'content-type':'application/json'},body:JSON.stringify(payload)});
         var jj=await r.json(); last=jj; rounds++;
         var add=Number((jj.deleted&&jj.deleted.firestore)||0);
         try{Object.keys((jj.deleted&&jj.deleted.d1)||{}).forEach(function(k){add+=Number(jj.deleted.d1[k]||0);});}catch(e){}

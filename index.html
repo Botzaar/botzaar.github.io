@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="en" dir="ltr" data-build="425" class="bzBoot">
 <head>
+<script>/* 707 STAGING: the error handler is installed before anything else in the page runs. It used to sit at
+   the top of ext.js, and a SyntaxError raised during boot fires before ext.js has loaded, so the one error
+   worth naming was never named. This block is first on purpose. Message, file, line, column. */
+try{window.onerror=function(m,f,l,c,e){try{console.log('[bz-err]',String(m),String(f||'?'),l||0,c||0,(e&&e.stack?String(e.stack).split('\n').slice(0,2).join(' | '):''));}catch(x){}return false;};}catch(e){}</script>
 <script>/* v1422 STAGING: one debug gate. Nothing diagnostic renders, and nothing diagnostic is exposed on
    window, unless the URL carries ?bzdbg=1 (or #bzdbg). A member's load gets the product and no test furniture;
    a walk that needs the panel adds the flag. */
@@ -332,6 +336,13 @@ html.bzBoot #bzLd{display:flex!important}
     if(!lockAt)return;
     lockAt=0;if(why==='office ready'){finished=1;try{sessionStorage.removeItem('bzBootStart');}catch(e){}}
     try{h.className=h.className.replace(/\s*bzBoot\b/g,'').trim();}catch(e){}
+    /* 687 ruler: the moment the loader actually leaves the screen, recorded where the panel already reads
+       (localStorage bzRepLog, the same list rec() appends to). Instrumentation only: nothing waits on it,
+       nothing changes because of it. Without it the removal can only be argued, because it now happens
+       before an outside observer can attach. */
+    try{var _R=JSON.parse(localStorage.getItem('bzRepLog')||'[]');
+      _R.push({k:'boot',m:'screen down: '+why+' at '+Math.round(performance.now())+'ms | frame '+(TM.frame||-1)+' auth '+(TM.auth||-1)+' key '+(TM.key||-1)+' live '+(TM.live||-1)+' office '+(TM.office||-1),t:new Date().toLocaleTimeString('en-GB')});
+      localStorage.setItem('bzRepLog',JSON.stringify(_R.slice(-160)));}catch(eR){}
     log('screen down: '+why);
     if(iv){clearInterval(iv);iv=null;}
   }
@@ -362,6 +373,9 @@ html.bzBoot #bzLd{display:flex!important}
   function signupSignIn(){try{return !!window.__bzSigning;}catch(e){return false;}}
   /* v587: the device already knows whether this member finished onboarding. */
   function localOnb(){try{return !!(localStorage.getItem('bz-onboard-done')||localStorage.getItem('femo-handle-v1'));}catch(e){return false;}}
+  /* 686: this device already holds his record, so the office can be painted as his own frame before any
+     read answers. That is the whole of the frame-first rule: the frame is local, the data is not. */
+  function localRec(){try{if(localStorage.getItem('femo-uid-v1')||localStorage.getItem('femo-handle-v1')||localStorage.getItem('femo-profile-v1'))return true;}catch(e){}return false;}
   function liveOk(){try{return !!(window.LIVE&&window.LIVE.ok);}catch(e){return false;}}
   function poll(){
     if(iv)return;
@@ -400,6 +414,15 @@ html.bzBoot #bzLd{display:flex!important}
       if(!tapx){
         if(authAnswered()&&signedOut()&&!signedIn()){unlock('signed out');return;}
         if(!wasStored&&authAnswered()&&(onb()||localOnb())){unlock('onboarding');return;}
+      }
+      /* 686 frame-first: the office is already painted from the record this device holds, so the screen
+         comes down on it at once instead of waiting for the account read, the live connection and the
+         auth answer to agree. Nothing is lost by it: a late signed-out answer still raises the screen
+         through the branches above, and the counters and the feed fill in behind the frame. */
+      if(!tapx&&localRec()&&vis('dash')&&readyName()&&!document.body.classList.contains('bz5on')){
+        if(iv){clearInterval(iv);iv=null;}
+        mark('frame');
+        unlock('frame ready');return;
       }
       if(signedIn()&&vis('dash')&&!document.body.classList.contains('bz5on')){
         if(iv){clearInterval(iv);iv=null;}
@@ -606,13 +629,11 @@ window.__bzDelProgress=function(n,label){try{var st=document.getElementById('inf
      'femo-assistant-set-v1','femo-assistant-perm-v1','femo-assistant-v1','femo-consent','femo-consent-uid','femo-entered','femo-profile-v1','femo-bossfig'].forEach(function(k){localStorage.removeItem(k);});Object.keys(localStorage).forEach(function(k){if(/^bz-tok-/.test(k))localStorage.removeItem(k);});try{window.__bzAcctTool=undefined;window.__bzAcctConsent=undefined;}catch(_e2){}}catch(_e){}}}catch(_e){};try{if(x&&x.ok&&window.__bzDelFromGate){localStorage.clear();localStorage.setItem('bz-del-result',JSON.stringify(x||null));var _out=function(){try{location.reload();}catch(e){}};try{window.__bz.fb().then(function(X){var _p=null;try{_p=X.A.signOut(X.auth);}catch(e){}if(_p&&_p.then)_p.then(_out,_out);else _out();},_out);}catch(e){setTimeout(_out,600);}}}catch(e){}res(x);}
    window.__bz.fb().then(function(X){
     var cu=authOf(X);
-    var hasPw=false;try{hasPw=!cu||(cu.providerData||[]).some(function(q){return q&&q.providerId==='password';});}catch(e){hasPw=!cu;}
-    if(!hasPw){W.apply(self,args).then(fin,fin);return;}
-    askPw(X,function(ok){
-     if(ok!==true){fin({ok:false,failed:['cancelled'],blocked:[],count:0,cancelled:true});return;}
-     W.apply(self,args).then(fin,function(e){fin({ok:false,failed:[String((e&&e.code)||e)],blocked:[],count:0});});
+    /* v681: the password step is off Delete account, on the member's own instruction. Typing the username
+       exactly is the whole confirmation. Nothing else about the delete changes: the same wipe, the same
+       promise list, the same exact-match rule, the same button. */
+    W.apply(self,args).then(fin,function(e){fin({ok:false,failed:[String((e&&e.code)||e)],blocked:[],count:0});});
      setTimeout(function(){if(done)return;probeGone(X,function(gone){if(done)return;if(!gone)return;try{window.__bzDelPending=1;var _pm=document.getElementById('bzReM')||document.getElementById('bzGtM');if(_pm){_pm.style.color='#c7d2ee';_pm.textContent='Your account is closed and your data is still being removed. Keep the app open for a moment.';}}catch(e){}});},12000);
-    });
    },function(){W.apply(self,args).then(fin,fin);});
   });
  };
@@ -713,7 +734,7 @@ html[data-bznative="1"] #gate #gSp{flex:0 0 calc(38.2vh - 89px)!important}
   if(window.__bzErrCap)return;window.__bzErrCap=1;
   var LOG="https://botzaar-errors.femotest1.workers.dev/log";
   var sent=0;
-  function build(){try{var s=document.getElementById("bzStampS");var t=s&&(s.textContent||"").trim();if(t&&t.length<=16)return t;}catch(e){}return "unknown";}
+  function build(){try{if(window.__bzBuildNum)return String(window.__bzBuildNum);}catch(e){}try{var s=document.getElementById("bzStampS");var t=s&&(s.textContent||"").trim();if(t&&t.length<=16)return t;}catch(e){}return "unknown";}
   function where(){try{var el=document.querySelector(".sec.on,.page.on,[data-bz-step]");return el?(el.id||el.getAttribute("data-bz-step")||""):"";}catch(e){return "";}}
   function mask(v){return String(v==null?"":v).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,"[email]").replace(/[A-Za-z0-9_-]{40,}/g,"[key]");}
   function send(kind,msg,stack){
@@ -730,7 +751,7 @@ html[data-bznative="1"] #gate #gSp{flex:0 0 calc(38.2vh - 89px)!important}
 }catch(e){}})();</script><script id="bzLog">/* v1: report a failure that was caught in code to the same sink as uncaught ones */
 window.bzLog=function(kind,message,extra){try{
   if((window.__bzLogN=(window.__bzLogN||0)+1)>20)return;
-  var stamp=function(){try{var s=document.getElementById('bzStampS');var t=s&&(s.textContent||'').trim();return t&&t.length<=16?t:'unknown';}catch(e){return 'unknown';}};
+  var stamp=function(){try{if(window.__bzBuildNum)return String(window.__bzBuildNum);}catch(e){}try{var s=document.getElementById('bzStampS');var t=s&&(s.textContent||'').trim();return t&&t.length<=16?t:'unknown';}catch(e){return 'unknown';}};
   var step=function(){try{var el=document.querySelector('.sec.on,.page.on,[data-bz-step]');return el?(el.id||el.getAttribute('data-bz-step')||''):'';}catch(e){return '';}};
   var p={kind:String(kind||'caught').slice(0,40),build:stamp(),
     page:(location.pathname+location.hash).slice(0,120),step:step(),
@@ -1462,7 +1483,7 @@ f();new MutationObserver(f).observe(l,{attributes:true,attributeFilter:["style"]
 <div id="start"><div class="box"><h2>How do you want to start?</h2><button class="def" id="stDef">Default office</button><button id="stOwn">Build your own office</button><a href="../" id="stMain" style="display:none;margin-top:10px;font-size:12px;color:#8fa0c8">Open the main office</a></div></div>
 <div id="rp" style="display:none;position:fixed;inset:0;z-index:130;background:#0b0e17;overflow:auto;padding:14px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4"><div style="max-width:480px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px" id="rpT">Report</b><button id="rpX" style="background:#232c44;color:#fff;border:0;border-radius:8px;padding:8px 14px">Close</button></div><div style="font-size:11px;color:#8fa0c8;margin:6px 0 12px" id="rpNote"></div><div id="rpL"></div></div></div>
 <div id="pp"><div class="box"><h2 class="pg">Profile</h2><div class="av" id="ppAv" style="display:none"></div><div id="ppCard" style="display:flex;align-items:center;gap:14px;background:#131a2c;border:1px solid #232c44;border-radius:14px;padding:12px;margin-bottom:10px"><canvas id="ppFace" width="96" height="96" style="width:84px;height:84px;flex:none"></canvas><div style="min-width:0"><div id="ppNick" style="font-size:18px;font-weight:bold;color:#fff;overflow:hidden;text-overflow:ellipsis">Boss</div><div id="ppSub" style="font-size:12px;color:#8fa0c8;margin-top:3px"></div><div id="ppAbout" style="font-size:12px;color:#c9d3ee;margin-top:6px"></div><div id="ppAcct" style="font-size:11px;color:#5d6a8c;margin-top:6px;overflow:hidden;text-overflow:ellipsis">Not signed in</div></div></div><input id="ppName" maxlength="20" placeholder="Nickname" autocomplete="off"><input id="ppAge" type="number" inputmode="numeric" min="1" max="99" placeholder="Age" autocomplete="off" style="margin-top:8px"><input id="ppBio" maxlength="80" placeholder="About me (short info)" autocomplete="off" style="margin-top:8px"><div class="cs" id="ppCs"></div><div class="bf"><span>Boss figure</span><button id="bfB"></button><button id="bfG"></button></div><button class="ok" id="ppOk">Save</button><div class="sec"><h3>PROJECTS <em>DEMO DATA</em></h3><div id="ppProj"></div><div class="st" style="font-size:11px;color:#8fa0c8;margin-top:6px">Placeholder list for now. It will fill from the projects your agent builds.</div></div><div class="sec"><h3>SETTINGS</h3></div><div class="sec"><h3>HOME MAP</h3><div class="hm"><button id="hmD">Default office</button><button id="hmM">My edited office</button></div><div class="st" style="margin-top:8px;font-size:11px;color:#8fa0c8">Home shows the same office you edit. Choose Default office to show the original instead (your edits stay saved).</div></div><div class="sec" style="display:none"></div><div class="sec"><h3>INSTINCT API <em style="background:#2ee6c822;color:#2ee6c8;border-color:#2ee6c866">FREE</em></h3><div class="acct"><div class="st" id="iaSt">Sign in first to create a connection key.</div><div id="iaRecv" style="display:none;margin-top:8px;font-size:12px;color:#c7d2ee;background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:9px;line-height:1.5"></div><div id="iaKey" style="display:none;word-break:break-all;background:#0b0e17;border:1px solid #5fd0c4;border-radius:8px;padding:8px;font-size:11px;color:#5fd0c4;margin:8px 0"></div><div id="iaCons" style="text-align:left;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;margin:8px 0;font-size:11px;color:#c9d3ee;line-height:1.45">Your Instinct will send this to your Botzaar office when it starts a task, finishes it, or waits for your approval: <b>bot name, task text, state (working, waiting, sleeping), progress, done, time</b>. Nothing else. Do not put private details in task text.<label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;color:#fff;font-size:12px"><input type="checkbox" id="iaChk" aria-label="I allow my AI agent to send my bots' task status to this office automatically" style="margin-top:2px;flex:none;width:18px;height:18px"><span>I allow my AI agent to send my bots' task status to this office automatically. I own this account and asked for this connection. I trust Botzaar (botzaar.github.io) and allow it to receive this data.</span></label></div><div id="iaConsOk" style="display:none;font-size:11px;color:#8fa0c8;margin:6px 0"></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button id="iaGen" disabled>Generate key</button><button id="iaCopy" style="display:none">Copy message for my AI agent</button><button id="iaRev" class="so" style="display:none">Revoke</button></div></div></div><div class="sec"><h3>ACCOUNT <em style="background:#2ee6c822;color:#2ee6c8;border-color:#2ee6c866">FREE</em></h3><div class="acct"><div class="st" id="acSt">Not signed in. New here? Google creates your account automatically the first time you sign in.</div><button id="acBtn">Sign in / Sign up with Google</button></div></div><div id="ver" style="text-align:center;color:#5d6a8c;font-size:10px;margin:14px 0 4px">Botzaar</div><pre id="verdbg" style="text-align:center;color:#5d6a8c;font-size:9px;margin:0 0 8px;white-space:pre-wrap"></pre>
-<div id="bldno" style="text-align:center;color:#5fd0c4;font-size:10px;padding:4px 0">Build 773</div><div class="sec" style="display:none"><h3>ACHIEVEMENTS <em>DEMO DATA</em></h3><div class="ach"><div class="ac"><b>First office</b>Built your first office</div><div class="ac"><b>Full team</b>12 employees at work</div><div class="ac"><b>Night owl</b>Bots ran a full night shift</div><div class="ac lk"><b>100 tasks</b>Locked: finish 100 tasks</div><div class="ac lk"><b>Zero backlog</b>Locked: clear every approval in a day</div><div class="ac lk"><b>Streak 7</b>Locked: 7 days in a row</div></div></div>
+<div id="bldno" style="text-align:center;color:#5fd0c4;font-size:10px;padding:4px 0"></div><div class="sec" style="display:none"><h3>ACHIEVEMENTS <em>DEMO DATA</em></h3><div class="ach"><div class="ac"><b>First office</b>Built your first office</div><div class="ac"><b>Full team</b>12 employees at work</div><div class="ac"><b>Night owl</b>Bots ran a full night shift</div><div class="ac lk"><b>100 tasks</b>Locked: finish 100 tasks</div><div class="ac lk"><b>Zero backlog</b>Locked: clear every approval in a day</div><div class="ac lk"><b>Streak 7</b>Locked: 7 days in a row</div></div></div>
 <div class="sec"><h3>PROJECTS DONE BY YOUR BOTS <em>DEMO DATA</em></h3><div class="pj"><a href="https://example.com/demo/reel" target="_blank" rel="noopener">Weekly reel edit and publish</a><small>Done by Leo and Mia, demo link</small></div><div class="pj"><a href="https://example.com/demo/numbers" target="_blank" rel="noopener">Daily numbers report</a><small>Done by Finn, demo link</small></div><div class="pj"><a href="https://example.com/demo/inbox" target="_blank" rel="noopener">Inbox triage and replies</a><small>Done by Emma, demo link</small></div><div class="pj"><a href="https://example.com/demo/sound" target="_blank" rel="noopener">Sample sound update</a><small>Done by a bot, demo link</small></div><div class="pj"><a href="https://example.com/demo/characters" target="_blank" rel="noopener">New character sheet</a><small>Done by Ruby, demo link</small></div><div class="em" style="color:#8fa0c8;font-size:10px;margin-top:8px">Sample items and demo links (they go to a placeholder page). Real achievements and projects will come from your bots once it is connected.</div></div>
 <div style="text-align:center;color:#5d6a8c;font-size:10px;padding:18px 0 4px">&copy; Botzaar 2026 &nbsp;&middot;&nbsp; <a href="#" id="lkPriv" style="color:#8fa0c8;text-decoration:underline">Privacy</a> &nbsp;&middot;&nbsp; <a href="#" id="lkConn" style="color:#8fa0c8;text-decoration:underline">How to connect</a></div></div><div id="ppBar">Profile</div><button id="ppBack">&larr; Back</button></div>
 <script>
@@ -2756,15 +2777,15 @@ function everConn(){try{return localStorage.getItem('bz-ever-conn')==='1';}catch
 var dashOn=false,dashT=0,dashMapT=0,SJ=null,SJload=false;var dashS0='',dashN=0;
 function dEsc(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
 function dashMap(){}
-var EMPN={},EMPO=[],empEdit=false,empDrag=false;try{EMPN=JSON.parse(localStorage.getItem('femo-empn-v1')||'{}')||{};EMPO=JSON.parse(localStorage.getItem('femo-empo-v1')||'[]')||[];}catch(e){}
+var EMPN={},EMPO=[],empEdit=false,empDrag=false;/* 719: the staff list is a set of at most twelve names. It is normalised on the way in, so a stored value that grew through the old merge bug cannot be read back into memory and written out again. */function empoNorm(a){var out=[],seen={};if(!Array.isArray(a))return out;for(var i=0;i<a.length;i++){var n=String(a[i]==null?'':a[i]).trim();if(!n||seen[n])continue;if(out.length>=12)break;seen[n]=1;out.push(n);}return out;}window.__bzEmpoNorm=empoNorm;try{EMPN=JSON.parse(localStorage.getItem('femo-empn-v1')||'{}')||{};EMPO=empoNorm(JSON.parse(localStorage.getItem('femo-empo-v1')||'[]')||[]);try{var _es=JSON.stringify(EMPO);if(localStorage.getItem('femo-empo-v1')!==_es)localStorage.setItem('femo-empo-v1',_es);}catch(e2){}}catch(e){}
 function empSave(){try{
   /* v764: the roster is every employee standing in the office, not only the renamed ones,
      so an employee nobody renamed is never mistaken for an unused slot. */
   try{var _ro=[];objs.forEach(function(o){if(String(o.id).indexOf('a_')===0&&o.id!=='a_femo')_ro.push(String(o.id).slice(2));});
     var _rk={};_ro.forEach(function(n){_rk[n]=1;});
-    EMPO=EMPO.filter(function(n){return _rk[n];}).concat(_ro.filter(function(n){return EMPO.indexOf(n)<0;}));
+    EMPO=empoNorm(EMPO.filter(function(n){return _rk[n];}).concat(_ro.filter(function(n){return EMPO.indexOf(n)<0;})));
   }catch(e){}
-  /* v765: at boot this ran before the account copy arrived and blanked the saved names. Keep the stored map until the first sync. */var _old=null;try{_old=localStorage.getItem('femo-empn-v1');}catch(e){}if(!(window.__bzSyncDone!==true&&Object.keys(EMPN).length===0&&_old&&_old!=='{}')){localStorage.setItem('femo-empn-v1',JSON.stringify(EMPN));}localStorage.setItem('femo-empo-v1',JSON.stringify(EMPO));}catch(e){}try{persistQuiet();}catch(e){}}
+  /* v765: at boot this ran before the account copy arrived and blanked the saved names. Keep the stored map until the first sync. */var _old=null;try{_old=localStorage.getItem('femo-empn-v1');}catch(e){}if(!(window.__bzSyncDone!==true&&Object.keys(EMPN).length===0&&_old&&_old!=='{}')){localStorage.setItem('femo-empn-v1',JSON.stringify(EMPN));}localStorage.setItem('femo-empo-v1',JSON.stringify(empoNorm(EMPO)));}catch(e){}try{persistQuiet();}catch(e){}}
 window.__bzSetBossName=function(n){n=String(n||'').replace(/[<>&"]/g,'').trim().slice(0,20);if(!n)return;EMPN.femo=n;empSave();try{dashRender();}catch(e){}};
 function dispN(nm){var v=EMPN[nm];if(v)return v;if(nm==='hazel')return 'API';if(nm==='femo'){var pn='';try{pn=String(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name||'').trim();}catch(e){}if(!pn){try{pn=String(localStorage.getItem('bz-nick')||'').trim();}catch(e){}}/* v767: a member with a handle was drawn as You until the profile arrived, then flipped to his name, which reads as the screen refreshing. Use the handle straight away. */if(!pn){try{/* v783: this label used to show the raw stored value, quotes included, and never used the member's own name. */var _nm='';try{var _pr=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}');_nm=(_pr&&(_pr.name||_pr.nm||_pr.botzaarName))||'';}catch(e2){}if(_nm){pn=String(_nm).trim();}else{var _h=localStorage.getItem('femo-handle-v1')||'';try{_h=JSON.parse(_h);}catch(e3){_h=String(_h).replace(/^"|"$/g,'');}pn=String(_h||'').replace(/^@/,'').trim();if(pn)pn=pn.charAt(0).toUpperCase()+pn.slice(1);}}catch(e){}}return pn||'You';}return nm.charAt(0).toUpperCase()+nm.slice(1);}
 function clnT(t){t=String(t==null?'':t);var m=t.match(/^\s*([^:\n]{1,20})\s*:\s*/);if(!m)return t;var p=m[1].trim().toLowerCase();for(var i=1;i<arguments.length;i++){var k=String(arguments[i]||'').toLowerCase(),d='';try{d=String(dispN(arguments[i])||'').toLowerCase();}catch(x){}if(k&&(p===k||p===d))return t.slice(m[0].length);}return t;}
@@ -3290,7 +3311,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=b7b29652')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=2c6a59cf6d')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 try{(function(){var orig=FB.F.onSnapshot;if(typeof orig!=='function')return;window.__bzSnapCalls=[];
@@ -4054,16 +4075,24 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 
 </script>
 <script>(function(){
+ /* 712: the build number is set once, here, before anything else in this block runs, and published on
+    window so the error reporter can stamp a row with it at parse time. It used to live inside go(), which
+    waits for DOMContentLoaded, so every row the reporter sent before that said build "unknown". */
+ var cur='728';
+ try{window.__bzBuildNum=cur;}catch(e){}
  function go(){
   try{
    /* v1298 STAGING: this number is what members read as the build. It was hardcoded at 816 while the
       page was serving v389, so the footer disagreed with the app. It is read from the page's own
       build stamp now. */
-   var cur='679';
+   /* 708: this is the only place the build number is set. The label is derived from it, #bldno carries no
+      text of its own, and build.json's build must equal it - the preflight refuses a release where they
+      disagree. The update check below reads the same line, so the page cannot be one number and reload
+      looking for another. */
    /* data-build on <html> is rewritten by the app's own build stamping with an ext.js hash, so the
       version the member reads comes from the page's own version stamp (#bzVer, "v391"). */
    try{var _vt=document.getElementById('bzVer');var _v=(_vt&&_vt.textContent||'').trim();if(/^v\d+$/.test(_v))cur=_v.slice(1);else{var _bd=document.documentElement.getAttribute('data-build')||'';if(/^\d+$/.test(_bd))cur=_bd;}}catch(e){}
-   try{window.__bzBuild=cur;}catch(e){}
+   try{window.__bzBuild=cur;window.__bzBuildNum=cur;}catch(e){}
    function bzShowBuild(){var e=document.getElementById('bldno');if(e)e.textContent='Build '+cur;}
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bzShowBuild);else bzShowBuild();
    /* v949: the build check never navigates while a sign-in or an onboarding step is in flight, keeps the
@@ -4121,7 +4150,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=1a8a7b9aea"></script><script src="pi.js?v=f058e36e39"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=5f2d00ea9a"></script><script src="pi.js?v=f058e36e39"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -4822,9 +4851,12 @@ XX='مقفول';
 (function(){try{
   var LOG="https://botzaar-errors.femotest1.workers.dev/log";
   var last="boot-start",lastAt=Date.now(),sent={},stalled=0,settled=0;
-  function build(){try{var s=document.getElementById("bzStampS");var t=s&&(s.textContent||"").trim();return (t&&t.length<=16)?t:"unknown";}catch(e){return "unknown";}}
+  function build(){try{if(window.__bzBuildNum)return String(window.__bzBuildNum);}catch(e){}try{var s=document.getElementById("bzStampS");var t=s&&(s.textContent||"").trim();return (t&&t.length<=16)?t:"unknown";}catch(e){return "unknown";}}
   function post(kind,name){try{var p={kind:kind,build:build(),page:(location.pathname+location.hash).slice(0,120),step:(document.documentElement.getAttribute("data-onb")||""),message:String(name).slice(0,200),stack:"",origin:location.origin};var body=JSON.stringify(p);if(navigator.sendBeacon){navigator.sendBeacon(LOG,new Blob([body],{type:"text/plain"}));return;}fetch(LOG,{method:"POST",headers:{"Content-Type":"text/plain"},body:body,keepalive:true})["catch"](function(){});}catch(e){}}
-  function m(name){if(sent[name])return;sent[name]=1;last=name;lastAt=Date.now();post("milestone",name);}
+  /* 712: milestones are tracked here so the stall row still knows where it stopped, but they are no longer
+     sent. Six routine rows per boot on a phone connection bought nothing: the stall row and the longtask
+     rows are what made a freeze legible. Errors, rejections, longtasks and boot-deadline still go out. */
+  function m(name){if(sent[name])return;sent[name]=1;last=name;lastAt=Date.now();}
   m("boot-start");
   var t=setInterval(function(){try{
     if(document.body.classList.contains("bzAuth"))m("auth-answered");
@@ -4839,7 +4871,7 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=daa2fec8b1"></script>
+<script src="bz-signup.js?v=699cde0e53"></script>
 <script src="bz-gsi.js?v=473b21154c"></script><script src="bz-five.js?v=730f6fec74"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 /* -----------------------------------------------------------------------------------------------------------
@@ -5060,7 +5092,7 @@ this page, written by the same build-stamp script, so the label asks for that an
 Fixed to the corner with pointer-events off: it cannot move or reflow anything. */
 (function(){try{
 function num(v){v=String(v==null?'':v);return /^\d+$/.test(v)?v:'';}
-function put(n){try{n=num(n);if(n){window.__bzBuild=n;try{var _bld=document.getElementById('bldno');if(_bld)_bld.textContent='Build '+n;}catch(eB){}}if(!n||document.getElementById('bzVer'))return;
+function put(n){try{n=num(n);if(n){window.__bzBuild=n;try{bzShowBuild();}catch(eB){}}if(!n||document.getElementById('bzVer'))return;
 var d=document.createElement('div');d.id='bzVer';d.textContent='v'+n;
 d.style.cssText='position:fixed;right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483020;font:600 10px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.06em;color:rgba(143,160,200,.55);pointer-events:none;-webkit-user-select:none;user-select:none;margin:0;padding:0;background:none;border:0';
 document.body.appendChild(d);}catch(e){}}

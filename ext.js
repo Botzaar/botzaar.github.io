@@ -1,4 +1,63 @@
+/* 704: catch what the console reports as a bare SyntaxError with no file and no line. This runs before
+   anything else in ext.js, so a script that fails to parse later still leaves its origin behind. */
+try{window.onerror=function(m,f,l,c,e){try{console.log('[bz-err]',String(m),String(f||'?'),l||0,c||0,(e&&e.stack?String(e.stack).split('\n').slice(0,2).join(' | '):''));}catch(x){}return false;};}catch(e){}
+/* Boot timing marks: no behaviour, no network. Marks the boot, the moment the first D1 request leaves,
+   and the load event, and logs every long task with its start and duration, so a gap between boot and the
+   first data call can be attributed to the main thread rather than guessed at. */
+(function(){try{
+  var P=window.performance; if(!P||typeof P.mark!=='function')return;
+  P.mark('bz-boot');
+  try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){try{console.log('[bz-long]',Math.round(e.startTime),Math.round(e.duration));}catch(x){}});}).observe({entryTypes:['longtask']});}catch(e){}
+  try{var _f=window.fetch;window.fetch=function(u,o){try{var s=String(u&&u.url||u);if(s.indexOf('/v1/batch')>=0&&!window.__bzFirstD1){window.__bzFirstD1=1;P.mark('bz-first-d1');console.log('[bz-first-d1]',Math.round(P.now()));}}catch(e){}return _f.apply(this,arguments);};}catch(e){}
+  try{window.addEventListener('load',function(){try{P.mark('bz-load');console.log('[bz-load]',Math.round(P.now()));}catch(e){}});}catch(e){}
+}catch(e){}})();
 function rcOK(v){return typeof v==='number'||(typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v));}
+/* 714: one call for a list of profiles. The member lists asked for one publicProfiles document per row -
+   fourteen rows meant fourteen gets in one batch, and the worker spent six to seven seconds on it. The
+   worker's many-get op takes up to fifty ids and answers in the order asked, with a per-id error so a
+   refused document is not confused with a missing one. The per-row path stays as the fallback, and the
+   results are cached for fifteen seconds so a list that paints twice does not ask twice. */
+(function(){try{
+  var W=window;if(W.__bzPpManyOn)return;W.__bzPpManyOn=1;
+  var C={},AT={},TTL=15000,P={};
+  function snap(uid,data,exists){return {id:uid,exists:function(){return !!exists;},data:function(){return exists?(data||{}):null;}};}
+  function fresh(u){var c=C[u];return c&&(Date.now()-(AT[u]||0))<TTL;}
+  /* 720: the row loop paints the moment the list renders, so a row's read used to start before the batch
+     that was already on its way had come back, miss the cache, and go out as its own request. The batch
+     now registers its promise per uid, and a row that asks for that uid waits for the batch instead of
+     starting a second read. The fifteen second result cache is unchanged. */
+  function track(u,p){P[u]=p;p.then(function(){if(P[u]===p)delete P[u];},function(){if(P[u]===p)delete P[u];});return p;}
+  W.__bzPpGet=function(uid,FB){
+    uid=String(uid||'');if(!uid)return Promise.resolve(snap(uid,null,false));
+    if(P[uid])return P[uid];
+    if(fresh(uid))return Promise.resolve(C[uid]);
+    return track(uid,Promise.resolve(FB||(W.__bz&&W.__bz.fb?W.__bz.fb():null)).then(function(F){
+      if(!F||!F.F)return snap(uid,null,false);
+      return F.F.getDoc(F.F.doc(F.F.db,'publicProfiles',uid)).then(function(d){
+        var s=snap(uid,(d&&d.data)?d.data():null,!!(d&&d.exists&&d.exists()));C[uid]=s;AT[uid]=Date.now();return s;
+      }).catch(function(){return snap(uid,null,false);});
+    }));
+  };
+  W.__bzPpPrefetch=function(ids){
+    ids=(ids||[]).map(String).filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i;});
+    var need=ids.filter(function(u){return !fresh(u)&&!P[u];});
+    if(!need.length)return Promise.resolve(0);
+    var D=W.__bzD1;
+    if(!D||typeof D.mget!=='function')return Promise.resolve(0);
+    var slice=need.slice(0,50);
+    var bp=D.mget('publicProfiles',slice).then(function(r){
+      var docs=(r&&r.docs)||[],n=0;
+      slice.forEach(function(u,i){
+        var d=docs[i];if(!d||d.error)return;
+        C[u]=snap(u,d.data||null,!!d.exists);AT[u]=Date.now();n++;
+      });
+      return n;
+    }).catch(function(){return 0;});
+    slice.forEach(function(u){track(u,bp.then(function(){return C[u]||snap(u,null,false);}));});
+    return bp;
+  };
+  W.__bzPpDrop=function(){C={};AT={};P={};};
+}catch(e){}})();
 /* v858: the static data.json layer is gone. It never had a producer, so every boot asked for
    a file that does not exist and fell through to Firestore: one wasted request and a 404 on
    every load. Deleted outright rather than left to look like a working path.
@@ -641,7 +700,13 @@ function fbq2(fn){return Z.fb().then(function(FB){return fn(FB.F,FB.db);});}
    server allows: a member may write their own like and nobody else's, and may never change a
    comment's author or timestamps. */
 var D1P=null;
-function d1c(fn){if(!D1P)D1P=import('/bz-d1.js');return D1P.then(function(D){return new Promise(function(res,rej){var n=0;function go(){var p;try{p=Promise.resolve(fn(D));}catch(e){return rej(e);}p.then(res,function(e){var c=e&&e.code;if((c==='unauthenticated'||c==='unavailable'||c==='deadline-exceeded')&&n<2){n++;setTimeout(go,400*n);}else rej(e);});}go();});});}
+/* 717: the module is imported and published the moment this file runs, not on the first d1c() call.
+   The member lists ask window.__bzD1 whether the many-get exists before they use it, and with the
+   publish inside d1c() that answer was "undefined" at paint time, so the prefetch silently took the
+   per-row path. One import, one specifier, published as soon as it resolves. */
+function d1Import(){if(!D1P){try{D1P=import('./bz-d1.js?v=e83e6e37ea');}catch(e){D1P=Promise.reject(e);}try{D1P.then(function(D){try{window.__bzD1=window.__bzD1||D;}catch(e){}}).catch(function(){});}catch(eP){}}return D1P;}
+try{d1Import();}catch(e0){}
+function d1c(fn){return d1Import().then(function(D){return new Promise(function(res,rej){var n=0;function go(){var p;try{p=Promise.resolve(fn(D));}catch(e){return rej(e);}p.then(res,function(e){var c=e&&e.code;if((c==='unauthenticated'||c==='unavailable'||c==='deadline-exceeded')&&n<2){n++;setTimeout(go,400*n);}else rej(e);});}go();});});}
 function d1CmList(pid,n){return d1c(function(D){return D.getDocs(D.query(D.collection(null,'publicProjects',pid,'comments'),D.orderBy('ts','desc'),D.limit(n||30)));});}
 function d1CmCount(pid){return d1c(function(D){return D.countDocs('publicProjects/'+pid+'/comments',[]);});}
 function d1CmMine(pid,uid,n){return d1c(function(D){return D.getDocs(D.query(D.collection(null,'publicProjects',pid,'comments'),D.where('uid','==',uid),D.limit(n||3)));});}
@@ -990,7 +1055,7 @@ function photoOn(){return rd(PVK,'')!=='0'&&/^data:image\//.test(rd(PHK,''));}
 function sig(){var h=handle(),on=pubOn();var _nm='',_bi='';try{_nm=String(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name||'');}catch(e){}try{_bi=String(JSON.parse(localStorage.getItem('femo-profile-extra')||'{}').bio||'');}catch(e){}return h+(on?'1':'0')+'|'+_nm+'|'+_bi+'|'+(noFig?'':figNow()+(photoOn()?'p'+rd(PHK,'').length:'n'))+(rd('femo-robocol-v1','')||'');}
 function tiny(cb){if(noFig||!photoOn()){cb('');return;}var im=new Image();im.onload=function(){try{var c=document.createElement('canvas');c.width=c.height=112;var g=c.getContext('2d');var m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,m,m,0,0,112,112);var u=c.toDataURL('image/jpeg',0.7);if(u.length>40000)u=c.toDataURL('image/jpeg',0.5);if(u.length>40000){c.width=c.height=56;g=c.getContext('2d');g.drawImage(im,sx,sy,m,m,0,0,56,56);u=c.toDataURL('image/jpeg',0.6);}cb(u.indexOf('data:image/jpeg;base64,')===0?u:'');}catch(e){cb('');}};im.onerror=function(){cb('');};im.src=rd(PHK,'');}
 var OUTK='femo-hidden-v1';
-function publish(cb){var u=user(),h=handle();if(rd(OUTK,'')==='1'||!u||!h||!Z.fb||pubBusy){if(cb)cb(false);return;}var on=pubOn();pubBusy=true;lastPub=Date.now();
+function publish(cb){var u=user(),h=handle();if(rd(OUTK,'')==='1'||!u||!h||!Z.fb||pubBusy){if(cb)cb(false);return;}var on=pubOn();pubBusy=true;lastPub=Date.now();var _pbDone=false,_pbCb=cb;cb=function(ok){if(_pbDone)return;_pbDone=true;if(_pbCb)_pbCb(ok);};setTimeout(function(){if(!_pbDone&&pubBusy){pubBusy=false;_pbDone=true;try{if(_pbCb)_pbCb(false);}catch(e){}}},5000);
  /* v579: this device only publishes what it actually holds, and it merges. Before this, a session with
     empty local storage wrote name "", bio "", no photo and pc 0 over the account's public record. */
  var hasProf=hasKey('femo-profile-v1')||hasKey('femo-profile-extra')||hasKey('femo-photo-v1');
@@ -1411,6 +1476,11 @@ setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK
     }catch(e){}
    }catch(e){}
    if(!need()&&!_needData)return true;
+   /* v691-pp: one answer per uid per session. A member whose stored name or photo is missing asks again
+      on every tick, and the document answering cannot put a photo there if it has none, so the re-read
+      bought nothing: measured 8-9 reads of the same publicProfiles document per boot, ~800ms apart, up to
+      the 14-try cap. The first answer for this uid ends it; a fetch that fails still retries. */
+   try{if(window.__bzAuthProfDone&&String(window.__bzAuthProfDone)===String((user()||{}).uid))return true;}catch(eD0){}
    var u=user();if(!u||!u.uid)return false;/* v586: one attempt per uid per session for the public-profile read. On a member who has never published, this document does not exist, so every call 404s - measured at one every ~800ms for as long as the app is open, about 4,500 failed reads an hour, and it is what emptied his free quota. A miss is remembered here; a deliberate trigger (publish, opening the profile) clears it. */try{if(window.__bzPubMiss&&window.__bzPubMiss[String(u.uid)])return true;}catch(eP){}
    if(!Z.fb)return false;
    Z.fb().then(function(FB){
@@ -1419,7 +1489,7 @@ setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK
     cu.getIdToken().then(function(tk){
      var pid=(FB.db&&FB.db.app&&FB.db.app.options&&FB.db.app.options.projectId)||'';
      var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(pid)+'/databases/(default)/documents/publicProfiles/'+encodeURIComponent(u.uid)+'?mask.fieldPaths=name&mask.fieldPaths=photo&mask.fieldPaths=fcnt&mask.fieldPaths=wcnt&mask.fieldPaths=pc';
-     return fetch(url,{headers:{Authorization:'Bearer '+tk}}).then(function(r){if(!r.ok){try{(window.__bzPubMiss=window.__bzPubMiss||{})[String(u.uid)]=Date.now();}catch(eP2){}}return r.ok?r.json():null;}).then(function(j){
+     return fetch(url,{headers:{Authorization:'Bearer '+tk}}).then(function(r){try{window.__bzAuthProfDone=String(u.uid);}catch(eD){}if(!r.ok){try{(window.__bzPubMiss=window.__bzPubMiss||{})[String(u.uid)]=Date.now();}catch(eP2){}}return r.ok?r.json():null;}).then(function(j){
       var f=(j&&j.fields)||{},got=[];
       try{window.__bzProfCnt={fcnt:(f.fcnt&&f.fcnt.integerValue!=null)?Number(f.fcnt.integerValue):null,wcnt:(f.wcnt&&f.wcnt.integerValue!=null)?Number(f.wcnt.integerValue):null,pc:(f.pc&&f.pc.integerValue!=null)?Number(f.pc.integerValue):null};}catch(eC){}
       /* v1433: the profileCounts read is removed until its fields are proven. */
@@ -1565,17 +1635,22 @@ if(set){var sec=document.createElement('div');sec.className='sec';sec.id='xPub';
   pt.innerHTML=(u?'':'Sign in first. ')+'When this is on, members can find you by <b dir="ltr">'+esc(handle()||'username')+'</b>. When this is on they also see your nickname and short bio. Your email and age are never shared.';}
  var sec2=document.createElement('div');sec2.className='sec';sec2.id='xPubP';sec2.innerHTML='<h3>SHOW MY PHOTO IN SEARCH</h3><div class="st" id="xPhT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xPubB" class="xpb" style=""></button>';sec.parentNode.insertBefore(sec2,sec.nextSibling);var pb2=sec2.querySelector('button');pb2.id='xPhB';var pht=$('xPhT');
  function paintPh(){var hid=rd(PVK,'')==='0',has=/^data:image\//.test(rd(PHK,''));pb2.className=hid?'':'on';pb2.textContent=hid?'Photo hidden (tap to show)':'Photo shown (tap to hide)';pht.innerHTML='Members who search for you see your <b>profile photo</b>'+(has?'':' (you have not added one, so they see your boss avatar)')+'. Hide it to show only your boss avatar. It is saved as a small 112 pixel copy. Turning it off removes it from search within a few seconds.';}
- pb2.onclick=function(){if(!user()||!handle())return;wr(PVK,rd(PVK,'')==='0'?'':'0');paintPh();if(!pubBusy)publish();};setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen)paintPh();},2000);paintPh();
+ function setPhoto(hide){if(!user()||!handle())return false;wr(PVK,hide?'0':'');paintPh();if(!pubBusy)publish();return true;}
+ pb2.onclick=function(){setPhoto(rd(PVK,'')!=='0');};setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen)paintPh();},2000);paintPh();
  var sec3=document.createElement('div');sec3.className='sec';sec3.id='xPubD';sec3.innerHTML='<h3>DELETE MY PUBLIC DATA</h3><div class="st" id="xDelT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xDelB" style="width:100%;padding:12px;border-radius:12px;border:1px solid #6b2b35;background:#2a1218;color:#ffb3bd;font:inherit;font-size:14px;font-weight:bold;margin-top:10px"></button><div id="xDelM" style="font-size:12px;margin-top:8px"></div>';sec2.parentNode.insertBefore(sec3,sec2.nextSibling);
 var EK='femo-emailfind-v1';
  var sec4=document.createElement('div');sec4.className='sec';sec4.id='xEmF';sec4.innerHTML='<h3>FIND ME BY EMAIL</h3><div class="st" id="xEmT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xEmB" class="xpb"></button><div id="xEmM" style="font-size:12px;margin-top:8px;color:#c9d3ee"></div>';sec2.parentNode.insertBefore(sec4,sec2.nextSibling);
  var emT=$('xEmT'),emB=$('xEmB'),emM=$('xEmM');
+ try{window.__bzOwnHandle=handle;}catch(e){}
  function emHash(){var u=user(),e=u&&u.email;if(!e||!window.crypto||!crypto.subtle)return Promise.resolve('');return crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(e).toLowerCase().trim())).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
  function paintEm(){var on=rd(EK,'')==='1';emB.className='xpb'+(on?' on':'');emB.textContent=on?'Email search: ON (tap to turn off)':'Let people find me by my email';emT.innerHTML='Off by default. When on, a member who types your <b>full email exactly</b> finds you by @username. Your email is never shown to anyone, and nobody can browse or list emails. Turn it off any time.';emB.disabled=!user()||!handle();}
- emB.onclick=function(){var u=user(),h=handle();if(!u||!h||!Z.fb)return;var on=rd(EK,'')==='1';
-  if(!on&&!u.emailVerified&&!/\.invalid$/i.test(String(u.email||''))){emM.style.color='#ff9c9c';emM.textContent='Verify your email first.';return;}
+ function setEmail(want){var u=user(),h=handle();try{console.log('[bz-priv-em] setEmail '+JSON.stringify({want:want,u:!!u,h:String(h||''),fb:!!Z.fb,on:rd(EK,''),verified:!!(u&&u.emailVerified),email:String((u&&u.email)||'').replace(/^(.{3}).*@/,'$1…@')}));}catch(e){}if(!u||!h||!Z.fb){try{console.log('[bz-priv-em] stop: no user, handle or sdk');}catch(e){}return false;}var on=rd(EK,'')==='1';
+  if(want===on){try{console.log('[bz-priv-em] stop: already in that state');}catch(e){}return true;}
+  if(want&&!u.emailVerified&&!/\.invalid$/i.test(String(u.email||''))){try{console.log('[bz-priv-em] stop: email not verified');}catch(e){}emM.style.color='#ff9c9c';emM.textContent='Verify your email first.';return false;}
   emB.disabled=true;emM.style.color='#c9d3ee';emM.textContent='Saving...';
-  emHash().then(function(hs){if(!hs)throw new Error('x');return Z.fb().then(function(FB){var F=FB.F,db=FB.db,ref=F.doc(db,'emailLookup',hs);return on?F.deleteDoc(ref):F.setDoc(ref,{uid:u.uid,handle:h});});}).then(function(){wr(EK,on?'':'1');emM.style.color='#7ee2a8';emM.textContent=on?'Off. People can no longer find you by email.':'On. People who type your full email can find you.';paintEm();}).catch(function(){emB.disabled=false;emM.style.color='#ff9c9c';emM.textContent='Not saved. The server did not allow it yet (it needs the new Firestore rules).';});};
+  emHash().then(function(hs){if(!hs)throw new Error('x');return Z.fb().then(function(FB){var F=FB.F,db=FB.db,ref=F.doc(db,'emailLookup',hs);return want?F.setDoc(ref,{uid:u.uid,handle:h}):F.deleteDoc(ref);});}).then(function(){wr(EK,want?'1':'');emM.style.color='#7ee2a8';emM.textContent=want?'On. People who type your full email can find you.':'Off. People can no longer find you by email.';paintEm();}).catch(function(){emB.disabled=false;emM.style.color='#ff9c9c';emM.textContent='Not saved. The server did not allow it yet (it needs the new Firestore rules).';});
+  return true;}
+ emB.onclick=function(){setEmail(rd(EK,'')!=='1');};
  setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen&&emM.textContent.indexOf('Saving')<0)paintEm();},2000);paintEm();
   var dt=$('xDelT'),dbn=$('xDelB'),dm=$('xDelM');
  function paintDel(){var hid=rd(OUTK,'')==='1';dt.textContent=hid?'You are hidden from Members and your public data was removed. Tap below to appear again.':'Removes you from Members search and deletes your public profile, public projects, friend requests and your email lookup (if you turned it on) from the server. Your @username stays yours. Your account, your posts, your follows and the likes and comments you wrote on other projects stay until you delete them there or delete your account in Settings.';dbn.textContent=hid?'Show me in Members again':'Remove me from Members and delete my public data';}
@@ -1590,10 +1665,19 @@ window.__bzWipe('hide').then(function(r){r=r||{};
    paintDel();
   },function(){dbn.disabled=false;dm.style.color='#ff9c9c';dm.textContent='Could not reach the server. You are hidden on this phone and nothing new will be published. Try the delete again later.';paintDel();});});};
  setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen&&!dbn.disabled)paintDel();},2000);paintDel();
- pb.onclick=function(){var u=user();if(!u||!Z.fb||!handle())return;var on=pubOn();pb.disabled=true;var want=!on;wr(OK2,want?'1':'0');pubRec=want;
+ function setPub(want){var u=user();if(!u||!Z.fb||!handle())return false;var on=pubOn();pb.disabled=true;wr(OK2,want?'1':'0');pubRec=want;
   /* v705: write the choice straight to the account record, so it holds after a refresh and on another device. */
   try{Z.fb().then(function(FB){return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',u.uid),{pub:want?1:0},{merge:true});}).catch(function(){});}catch(e){}
-  publish(function(ok){pb.disabled=false;if(!ok){wr(OK2,on?'1':'0');pt.innerHTML='<span style="color:#ff8c8c">Not saved. The server does not allow it yet (it needs the Firestore rules). Nothing was published.</span>';return;}paintPub();});};
+  publish(function(ok){pb.disabled=false;if(!ok){wr(OK2,on?'1':'0');pt.innerHTML='<span style="color:#ff8c8c">Not saved. The server does not allow it yet (it needs the Firestore rules). Nothing was published.</span>';return;}paintPub();});
+  return true;}
+ pb.onclick=function(){setPub(!pubOn());};
+ /* 725: the switch decides from the value it will write, not from a copy the caller made. The card was
+    comparing the raw stored string ("1") against '1' and concluding the switch was already in the wanted
+    state, so the tap did nothing at all. */
+ function toggleEmail(){var on=false;try{on=rd(EK,'')==='1';}catch(e){}return setEmail(!on);}
+ function togglePhoto(){var hid=false;try{hid=rd(PVK,'')==='0';}catch(e){}return setPhoto(!hid);}
+ function emailOk(){try{var u=user();if(!u)return false;return !!(u.emailVerified||/\.invalid$/i.test(String(u.email||'')));}catch(e){return false;}}
+ try{window.__bzPriv={setPub:setPub,setPhoto:setPhoto,setEmail:setEmail,toggleEmail:toggleEmail,togglePhoto:togglePhoto,emailOk:emailOk,user:user,handle:handle};}catch(e){}
  setInterval(function(){if(set.style.display==='block'&&!window.__bzSetFrozen&&pt.textContent.indexOf('Not saved')<0)paintPub();},2000);paintPub();
  /* v817: the public record is read when Settings opens and after a save, not every five seconds. */
  try{loadPub(function(){try{paintPub();}catch(e){}});}catch(e){}
@@ -2428,9 +2512,10 @@ function hydNe(){if(!Z.fb)return;var rows=pane.querySelectorAll('.ne');if(!rows.
   function paint(row,p,hh){var lt=row.querySelector('.lt');if(!lt||!p)return;
    if(p.photo&&String(p.photo).indexOf('data:image/')===0){lt.innerHTML='<img alt="" src="'+p.photo+'" style="width:42px;height:42px;object-fit:cover;border-radius:50%;display:block">';}
    else if(p.robotColour&&window.__bzRobotImg){lt.innerHTML=window.__bzRobotImg(hh||'?',40,p.robotColour);}}
-  function prof(uid){_nec=_nec||{};if(!_nec[uid])_nec[uid]=F.getDoc(F.doc(FB.db,'publicProfiles',uid)).then(function(d){return (d&&d.exists&&d.exists())?(d.data()||{}):null;}).catch(function(){_nec[uid]=null;return null;});return _nec[uid];}
+  function prof(uid){_nec=_nec||{};if(!_nec[uid])_nec[uid]=window.__bzPpGet(uid,Promise.resolve(FB)).then(function(d){return (d&&d.exists&&d.exists())?(d.data()||{}):null;}).catch(function(){_nec[uid]=null;return null;});return _nec[uid];}
   [].forEach.call(rows,function(row){if(row._bzTap)return;row._bzTap=1;row.addEventListener('click',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('button'))return;var tu=row.getAttribute('data-u')||'',th=row.getAttribute('data-h')||'';if(tu&&window.__bzOpenPv){try{window.__bzOpenPv(tu,th);}catch(e){}}});});
-  [].forEach.call(rows,function(row){var uid=row.getAttribute('data-u')||'',hh=row.getAttribute('data-h')||'';
+  try{window.__bzPpPrefetch([].map.call(rows,function(r){return r.getAttribute('data-u')||'';}).filter(Boolean));}catch(eP){}/* 714: one call for the whole list */
+ [].forEach.call(rows,function(row){var uid=row.getAttribute('data-u')||'',hh=row.getAttribute('data-h')||'';
    if(uid){prof(uid).then(function(p){paint(row,p,hh);});return;}
    if(!hh)return;F.getDoc(F.doc(FB.db,'handles',String(hh).toLowerCase())).then(function(d){var x=(d&&d.exists&&d.exists())?(d.data()||{}):null;if(x&&x.uid){row.setAttribute('data-u',x.uid);prof(x.uid).then(function(p){paint(row,p,hh);});}}).catch(function(){});});
  }).catch(function(){});}
@@ -2640,7 +2725,10 @@ function open(uid,h,x){x=x||{};var u=me();
 _keepN(Cr,fi);_keepN(Cf2,fo);if(Cp0&&pc!=null)Cp0.textContent=String(Math.max(pc,(cur&&cur.pc)||0));}
  var my=null;try{my=window.__bz.user&&window.__bz.user();}catch(e){}
  if(my&&my.uid===uid&&window.__bzFolCnt){done(window.__bzFolCnt.followers,window.__bzFolCnt.following);return;}
- d1c(function(D){return D.getDoc(D.doc(null,'profileCounts',uid)).catch(function(){return null;});}).then(function(cd){var c=(cd&&cd.exists&&cd.exists())?(cd.data()||{}):{};if(typeof c.fcnt==='number'||typeof c.wcnt==='number'||(typeof c.pcnt==='number'&&c.pcnt>=0)){done((typeof c.fcnt==='number')?c.fcnt:null,(typeof c.wcnt==='number')?c.wcnt:null,(typeof c.pcnt==='number'&&c.pcnt>=0)?c.pcnt:null);return null;}return d1c(function(D){return D.getDoc(D.doc(null,'publicProfiles',uid));}).then(function(d){var p=(d&&d.exists&&d.exists())?(d.data()||{}):{};done((typeof p.fcnt==='number')?p.fcnt:null,(typeof p.wcnt==='number')?p.wcnt:null,(typeof p.pc==='number')?p.pc:null);});}).catch(function(){done(null,null,null);});})();if(pub){var _H1=$('xPvH');if(_H1)_H1.style.display='none';var _L1=$('xPvL');if(_L1)_L1.innerHTML='<div class="note" style="margin-top:2px">Public projects are visible to signed-in members. Sign in to see them.</div>';var _N1=_L1&&_L1.nextElementSibling;if(_N1&&_N1.className==='note')_N1.style.display='none';return;}var _pub=!prof||prof.pub===1||prof.pub===true||!('pub' in prof);if(x._unlocked)_pub=true;if(!_pub){if(uid!==u.uid){return fbq(function(F,db){return Promise.all([F.getDoc(F.doc(db,'follows',u.uid+'_'+uid)),F.getDoc(F.doc(db,'follows',uid+'_'+u.uid))]);}).then(function(rr){if(!cur||cur.uid!==uid)return;var fst=function(d){return (d&&d.exists&&d.exists())?String((d.data()||{}).status||''):'';};var fo=fst(rr[0]),fi=fst(rr[1]);var ok2=(fo==='accepted')||(fi==='accepted'&&(fo==='accepted'||fo==='pending'));x._unlocked=true;if(!ok2)x._private=true;open(uid,h,x);}).catch(function(){if(cur&&cur.uid===uid){x._unlocked=true;x._private=true;open(uid,h,x);}});}return;}return d1c(function(D){return D.getDocs(D.query(D.collection(null,'publicProjects'),D.where('uid','==',uid),D.limit(20)));}).then(function(sn){
+ /* 714: profileCounts is owner-only. Reading it for anyone else was a request that could only be refused,
+    once per profile view. The member's own profile keeps it. */
+ var _ownPc=(function(){try{var m=window.__bz.user&&window.__bz.user();return !!(m&&m.uid&&String(m.uid)===String(uid));}catch(e){return false;}})();
+ (_ownPc?d1c(function(D){return D.getDoc(D.doc(null,'profileCounts',uid)).catch(function(){return null;});}):Promise.resolve(null)).then(function(cd){var c=(cd&&cd.exists&&cd.exists())?(cd.data()||{}):{};if(typeof c.fcnt==='number'||typeof c.wcnt==='number'||(typeof c.pcnt==='number'&&c.pcnt>=0)){done((typeof c.fcnt==='number')?c.fcnt:null,(typeof c.wcnt==='number')?c.wcnt:null,(typeof c.pcnt==='number'&&c.pcnt>=0)?c.pcnt:null);return null;}return d1c(function(D){return D.getDoc(D.doc(null,'publicProfiles',uid));}).then(function(d){var p=(d&&d.exists&&d.exists())?(d.data()||{}):{};done((typeof p.fcnt==='number')?p.fcnt:null,(typeof p.wcnt==='number')?p.wcnt:null,(typeof p.pc==='number')?p.pc:null);});}).catch(function(){done(null,null,null);});})();if(pub){var _H1=$('xPvH');if(_H1)_H1.style.display='none';var _L1=$('xPvL');if(_L1)_L1.innerHTML='<div class="note" style="margin-top:2px">Public projects are visible to signed-in members. Sign in to see them.</div>';var _N1=_L1&&_L1.nextElementSibling;if(_N1&&_N1.className==='note')_N1.style.display='none';return;}var _pub=!prof||prof.pub===1||prof.pub===true||!('pub' in prof);if(x._unlocked)_pub=true;if(!_pub){if(uid!==u.uid){return fbq(function(F,db){return Promise.all([F.getDoc(F.doc(db,'follows',u.uid+'_'+uid)),F.getDoc(F.doc(db,'follows',uid+'_'+u.uid))]);}).then(function(rr){if(!cur||cur.uid!==uid)return;var fst=function(d){return (d&&d.exists&&d.exists())?String((d.data()||{}).status||''):'';};var fo=fst(rr[0]),fi=fst(rr[1]);var ok2=(fo==='accepted')||(fi==='accepted'&&(fo==='accepted'||fo==='pending'));x._unlocked=true;if(!ok2)x._private=true;open(uid,h,x);}).catch(function(){if(cur&&cur.uid===uid){x._unlocked=true;x._private=true;open(uid,h,x);}});}return;}return d1c(function(D){return D.getDocs(D.query(D.collection(null,'publicProjects'),D.where('uid','==',uid),D.limit(20)));}).then(function(sn){
   var a=rows(sn).sort(function(p,q){return (q.ts||0)-(p.ts||0);}),L=$('xPvL');var CP=$('xPcP');
  /* 627: this number used to be the length of a capped page, and the public rows can hold several copies of the
     same project, so it read 20 for a member with one. It is now the member's own project list on his own
@@ -2898,24 +2986,47 @@ window.__bzOpenPost=function(pid,kind){
  function attempt(n){var c=findCard();if(c){reveal(c);return;}if(n>0){setTimeout(function(){attempt(n-1);},400);return;}fetchAndShow();}
  attempt(6);
 };
-function paintRow(p){var u=me(),lb=row(p,'lk'),cb=row(p,'cm'),sb=row(p,'sh');if(!lb)return;var C=p._c||null;var lk=(C&&typeof C.lk==='number')?C.lk:(p._lk||[]).length,cm=(C&&typeof C.cm==='number')?C.cm:(p._cm||[]).length,sh=(C&&typeof C.sh==='number')?C.sh:(p._sh||[]).length;lb.querySelector('span').textContent=lk;cb.querySelector('span').textContent=cm;sb.querySelector('span').textContent=sh;lb.classList.toggle('on',!!(u&&((C&&typeof C.mineLk==='boolean')?C.mineLk:(p._lk||[]).some(function(x){return x.__id===u.uid;}))));sb.classList.toggle('on',!!(u&&((C&&typeof C.mineSh==='boolean')?C.mineSh:(p._sh||[]).some(function(x){return x.__id===u.uid;}))));}
+function paintRow(p){var u=me(),lb=row(p,'lk'),cb=row(p,'cm'),sb=row(p,'sh');if(!lb){p._cnt=0;return;}var C=p._c||null;var lk=(C&&typeof C.lk==='number')?C.lk:(typeof p.nLk==='number'?p.nLk:(p._lk||[]).length),cm=(C&&typeof C.cm==='number')?C.cm:(typeof p.nCm==='number'?p.nCm:(p._cm||[]).length),sh=(C&&typeof C.sh==='number')?C.sh:(typeof p.nSh==='number'?p.nSh:(p._sh||[]).length);lb.querySelector('span').textContent=lk;cb.querySelector('span').textContent=cm;sb.querySelector('span').textContent=sh;lb.classList.toggle('on',!!(u&&((C&&typeof C.mineLk==='boolean')?C.mineLk:(p._lk||[]).some(function(x){return x.__id===u.uid;}))));sb.classList.toggle('on',!!(u&&((C&&typeof C.mineSh==='boolean')?C.mineSh:(p._sh||[]).some(function(x){return x.__id===u.uid;}))));}
 /* v752: the three counts are asked for as counts, not as lists. Counting a collection bills one read per
    thousand documents instead of one per document, so a post with 200 likes used to cost 200 reads and now
    costs one. My own like and share are two single-document reads. If the counting call is not available the
    old three-list version still runs, so nothing goes blank. */
-function loadCounts(p){p._cnt=1;fbq(function(F,db){var id=p.__id,u=me();
- function n(path){try{if(typeof F.getCountFromServer!=='function')return Promise.resolve(null);return F.getCountFromServer(F.query(F.collection(db,'posts',id,path))).then(function(x){return x.data().count;}).catch(function(){return null;});}catch(e){return Promise.resolve(null);}}
- function mine(path){try{if(!u||!u.uid)return Promise.resolve(false);return F.getDoc(F.doc(db,'posts',id,path,u.uid)).then(function(d){return !!(d&&d.exists&&d.exists());}).catch(function(){return false;});}catch(e){return Promise.resolve(false);}}
- return Promise.all([n('likes'),n('comments'),n('shares'),mine('likes'),mine('shares')]);
-}).then(function(r){
- if(r[0]==null||r[1]==null||r[2]==null){legacyCounts(p);return;}
- p._c={lk:r[0],cm:r[1],sh:r[2],mineLk:!!r[3],mineSh:!!r[4]};paintRow(p);
-}).catch(function(){legacyCounts(p);});}
+/* v682: the counts loader was five round trips per card started for every card in view at once, so a
+   reload with twenty cards fired about a hundred requests and the last count painted twelve seconds later.
+   Now: at most three cards load at a time, the likes list answers both the count and the member's own
+   like in one read, shares only cost the extra document read when there is a share to check, and only
+   cards actually in the viewport are asked for. */
+var cntQ=[],cntRun=0,CNT_MAX=3;
+function cntNext(){while(cntRun<CNT_MAX&&cntQ.length){var p=cntQ.shift();cntRun++;(function(q){cntWork(q).then(function(){cntRun--;cntNext();},function(){cntRun--;cntNext();});})(p);}}
+function loadCounts(p){
+ /* 700: every post document the worker serves carries nCm, nLk and nSh, derived from the rows it
+    counts. Paint from them. The Firestore aggregation fallback is gone: it cannot drift, cannot
+    spend a read, and cannot disagree with the list. A card without the fields keeps the placeholder
+    until the server copy replaces it, and a click still paints optimistically through _c. */
+ if(!p)return;
+ p._cnt=1;
+ if(typeof p.nCm==='number'&&typeof p.nLk==='number'&&typeof p.nSh==='number'){cntQ.push(p);cntNext();return;}
+ paintRow(p);
+}
+function cntWork(p){
+ /* 700: the three counts arrive on the post document (nCm, nLk, nSh). No aggregation query and no
+    fallback path. The member's own like is the only extra read, and only when there is a like to
+    check, so the common card costs nothing. */
+ if(p&&typeof p.nCm==='number'&&typeof p.nLk==='number'&&typeof p.nSh==='number'){
+   p._c={lk:p.nLk,cm:p.nCm,sh:p.nSh,mineLk:false,mineSh:false};
+   paintRow(p);
+   var u0=me();
+   if(u0&&p.nLk>0){try{fbq(function(F,db){return F.getDoc(F.doc(db,'posts',p.__id,'likes',u0.uid));}).then(function(d){p._c.mineLk=!!(d&&d.exists&&d.exists());paintRow(p);}).catch(function(){});}catch(e){}}
+   return Promise.resolve();
+ }
+ paintRow(p);
+ return Promise.resolve();
+}
 function legacyCounts(p){fbq(function(F,db){var id=p.__id;return Promise.all([F.getDocs(F.query(F.collection(db,'posts',id,'likes'),F.limit(80))),F.getDocs(F.query(F.collection(db,'posts',id,'comments'),F.limit(80))),F.getDocs(F.query(F.collection(db,'posts',id,'shares'),F.limit(80)))]);}).then(function(r){p._lk=r2(r[0]);p._cm=r2(r[1]);p._sh=r2(r[2]);paintRow(p);}).catch(function(){});}
 var cntIO=null;
 function countsView(){var box=$('xTlF');if(!box)return;if(!('IntersectionObserver' in window)){FEED.slice(0,8).forEach(function(p){if(!p._cnt)loadCounts(p);});return;}
- if(!cntIO){cntIO=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;try{cntIO.unobserve(en.target);}catch(x){}var p=en.target._p;if(p&&!p._cnt)loadCounts(p);});},{root:null,rootMargin:'150px'});}
- [].forEach.call(document.querySelectorAll('#xTlF .tlP,#xTlSR .tlP'),function(c){if(c._p&&!c._p._cnt)cntIO.observe(c);});}
+ if(!cntIO){cntIO=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;try{cntIO.unobserve(en.target);}catch(x){}var p=en.target._p;if(p&&!p._cnt)loadCounts(p);});},{root:null,rootMargin:'0px'});}
+ [].forEach.call(document.querySelectorAll('#xTlF .tlP,#xTlSR .tlP'),function(c){if(!c._p)return;/* v681: a card built from a post whose counts are already loaded paints them now, instead of waiting for a loader that will never run again because _cnt is set. */if(c._p._c||c._p._lk)paintRow(c._p);if(!c._p._cnt)cntIO.observe(c);});}
 function showPost(np){tl.style.display='block';tl.scrollTop=0;FEED=[np].concat(FEED.filter(function(x){return x.__id!==np.__id;}));renderFeed();}
 function renderFeed(err){tl._rzT=Date.now();var box=$('xTlF');if(!box)return;
  try{var u0=me(),pl0=rd('femo-projects-v1',[]);if(u0&&Array.isArray(pl0)){var loc={};pl0.forEach(function(q){if(q)loc[String(q.id||q.name)]=q;});FEED=FEED.filter(function(p){return !(p.kind==='project'&&p.uid===u0.uid&&loc[String(p.pid)]&&!loc[String(p.pid)].pub);});FEED.forEach(function(p){if(p.kind==='project'&&p.uid===u0.uid&&loc[String(p.pid)]){var q=loc[String(p.pid)];if(q.name)p.title=q.name;if(typeof q.desc==='string')p.note=q.desc;p.rc=q.rc||'';if(q.link)p.link=q.link;p.photo=q.photo||'';}});}}catch(e){}
@@ -2940,8 +3051,8 @@ function loadFeed(){
     has delivered within the last minute, fetching the same posts again is 50 reads for nothing, so the fetch
     steps aside. With the listener off, the old path runs unchanged. */
  if(tlLiveState&&FEED.length&&tlLast&&(Date.now()-tlLast)<60000)return;
- fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'posts'),F.limit(10)));}).then(function(sn){var a=r2(sn);a.sort(function(x,y){return (y.ts||0)-(x.ts||0);});FEED=mergeFeed(a);renderFeed();feedCache(FEED);tlLast=Date.now();
-  setTimeout(function(){if(tlLiveState)return;if(tl.style.display!=='block')return;fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'posts'),F.limit(40)));}).then(function(s2){var b=r2(s2);b.sort(function(x,y){return (y.ts||0)-(x.ts||0);});if(b.length!==FEED.length||b.some(function(q,qi){return !FEED[qi]||FEED[qi].__id!==q.__id;})){FEED=mergeFeed(b,true);renderFeed();feedCache(FEED);}}).catch(function(){});},1500);
+ fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'posts'),F.orderBy('ts','desc'),F.limit(10)));}).then(function(sn){var a=r2(sn);a.sort(function(x,y){return (y.ts||0)-(x.ts||0);});try{window.__bzFeedAt=Date.now();}catch(eF){}FEED=mergeFeed(a);renderFeed();feedCache(FEED);tlLast=Date.now();
+  setTimeout(function(){if(tlLiveState)return;if(tl.style.display!=='block')return;fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'posts'),F.orderBy('ts','desc'),F.limit(40)));}).then(function(s2){var b=r2(s2);b.sort(function(x,y){return (y.ts||0)-(x.ts||0);});try{window.__bzFeedAt=Date.now();}catch(eF2){}if(b.length!==FEED.length||b.some(function(q,qi){return !FEED[qi]||FEED[qi].__id!==q.__id;})){FEED=mergeFeed(b,true);renderFeed();feedCache(FEED);}}).catch(function(){});},1500);
  }).catch(function(){if(FEED.length)return;renderFeed(true);});}
 function cmDraw(p,box){var u=me(),own=!!(u&&p.uid===u.uid),a=p._cm||[],cl=box.querySelector('.cl');
  var tops=a.filter(function(c){return !c.reply;}).sort(function(x,y){return (x.ts||0)-(y.ts||0);});
@@ -3228,7 +3339,7 @@ window.__tlCompose=openSheet;
 window.__tlOpen=openTl;
 var ta=$('xTlCT');ta.addEventListener('input',function(){$('xTlCN').textContent=ta.value.length+'/280';});ta.addEventListener('focus',function(){setTimeout(function(){try{ta.scrollIntoView({block:'center'});}catch(e){}},350);});
 $('xTlPX').onclick=function(){wr.style.display='none';};
-$('xTlCBP').onclick=function(){var u=me();if(!u)return;var in2=$('xTlCBIn'),t=(in2.value||'').trim();if(!t){wr.style.display='block';var t2=$('xTlCT');if(t2)t2.focus();return;}var h=rd('femo-handle-v1','');if(!h||rd('femo-handle-st-v1','')!=='claimed'){__bzToast('Pick your username first. Your post was not sent.');try{if(window.__bzOpenHandle)window.__bzOpenHandle();}catch(e){}return;}var b=$('xTlCBP');var id=u.uid+'_'+Date.now(),np={__id:id,uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now(),_cnt:1,_new:1};
+$('xTlCBP').onclick=function(){var u=me();if(!u)return;var in2=$('xTlCBIn'),t=(in2.value||'').trim();if(!t){wr.style.display='block';var t2=$('xTlCT');if(t2)t2.focus();return;}var h=rd('femo-handle-v1','');if(!h||rd('femo-handle-st-v1','')!=='claimed'){if(window.__bzHfix){window.__bzHfix=0;__bzToast('Pick your username first. Your post was not sent.');try{if(window.__bzOpenHandle)window.__bzOpenHandle();}catch(e){}return;}window.__bzHfix=1;try{fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'handles'),F.where('uid','==',u.uid),F.limit(1)));}).then(function(sn){var d=sn&&sn.docs&&sn.docs[0],hh=d?(d.id||''):'';window.__bzHfix=0;if(hh){try{wr('femo-handle-v1',hh);wr('femo-handle-st-v1','claimed');}catch(e){}try{document.getElementById('xTlCBP').click();}catch(e){}}else{__bzToast('Pick your username first. Your post was not sent.');try{if(window.__bzOpenHandle)window.__bzOpenHandle();}catch(e){}}}).catch(function(){window.__bzHfix=0;__bzToast('Could not check your username just now. Nothing was published.');});}catch(e){window.__bzHfix=0;}return;}var b=$('xTlCBP');var id=u.uid+'_'+Date.now(),np={__id:id,uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now(),_cnt:1,_new:1};
  in2.value='';b.disabled=true;b.textContent='Publishing';showPost(np);
  /* v752: the button used to sit on Publishing for ever when the write never answered, with the text already
     cleared out of the box. It now has a bounded wait with a real reason, and the text comes back if the write
@@ -3244,7 +3355,7 @@ $('xTlCBP').onclick=function(){var u=me();if(!u)return;var in2=$('xTlCBIn'),t=(i
 window.__bzAvRefresh=function(){var av=$('xTlCBAv');if(av){var h=rd('femo-handle-v1','')||'?';av.innerHTML=window.__bzId?window.__bzId.av(h,38):'';}if(FEED.length&&tl.style.display==='block')renderFeed();if(window.__bzId)window.__bzId.refresh();};
 window.__bzAvRefresh();
 try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}
-$('xTlPub').onclick=function(){var u=me();if(!u)return;var t=(ta.value||'').trim();if(!t)return;var h=rd('femo-handle-v1','');if(!h||rd('femo-handle-st-v1','')!=='claimed'){var pe=document.getElementById('xTlPE');if(pe)pe.textContent='Pick your username first. Nothing was published and your text is still here.';return;}var b=$('xTlPub');var id=u.uid+'_'+Date.now(),np={__id:id,uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now(),_cnt:1,_new:1};
+$('xTlPub').onclick=function(){var u=me();if(!u)return;var t=(ta.value||'').trim();if(!t)return;var h=rd('femo-handle-v1','');if(!h||rd('femo-handle-st-v1','')!=='claimed'){var pe=document.getElementById('xTlPE');if(window.__bzHfix){window.__bzHfix=0;if(pe)pe.textContent='Pick your username first. Nothing was published and your text is still here.';return;}window.__bzHfix=1;try{fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'handles'),F.where('uid','==',u.uid),F.limit(1)));}).then(function(sn){var d=sn&&sn.docs&&sn.docs[0],hh=d?(d.id||''):'';window.__bzHfix=0;if(hh){try{wr('femo-handle-v1',hh);wr('femo-handle-st-v1','claimed');}catch(e){}try{document.getElementById('xTlPub').click();}catch(e){}}else{if(pe)pe.textContent='Pick your username first. Nothing was published and your text is still here.';}}).catch(function(e){window.__bzHfix=0;if(pe)pe.textContent='Could not check your username just now. Nothing was published.';});}catch(e){window.__bzHfix=0;}return;}var b=$('xTlPub');var id=u.uid+'_'+Date.now(),np={__id:id,uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now(),_cnt:1,_new:1};
  ta.value='';$('xTlCN').textContent='0/280';b.disabled=false;wr.style.display='none';cp.style.display='none';showPost(np);
  fbq(function(F,db){return F.setDoc(F.doc(db,'posts',id),{uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now()});}).catch(function(){$('xTlPE').textContent='Not published. The server did not allow it.';FEED=FEED.filter(function(x){return x!==np;});renderFeed();});};
 function warmFeed(){try{if(FEED.length)return;var c=feedCached();if(!c.length)return;FEED=c;renderFeed();}catch(e){}}
@@ -3507,7 +3618,7 @@ function emPaintMsg(){var m=q('#xSetMsg');if(!m)return;if(EMS.busy){m.style.colo
  try{var _emB=q('#xEmB');if(_emB&&_emB.disabled){m.style.color='#8fa0c8';m.textContent=!handle()?'Email search is tied to your username, and this account has no username yet. Choose your username first, then this switch works.':'Email search needs your email saved on your profile first. Save your email above, then this switch works.';return;}}catch(e){}
  m.textContent='';}
 function emRead(){var u=user();if(!u||!Z.fb)return;emHash2().then(function(hs){if(!hs)return;return Z.fb().then(function(FB){var F=FB.F;return F.getDoc(F.doc(FB.db,'emailLookup',hs));}).then(function(d){EMS.on=!!(d&&d.exists&&d.exists());try{localStorage.setItem(EMK,EMS.on?'1':'');}catch(e){}paint();});}).catch(function(){EMS.msg='Could not read this setting from the server.';paint();});}
-function emToggle(){var u=user(),h=handle();if(EMS.busy)return;
+function emToggle(){var _P=window.__bzPriv||{};var u=_P.user?_P.user():null,h=_P.handle?_P.handle():'';if(EMS.busy)return;
  /* v752: every early return says why instead of doing nothing */
  if(!u||!h||!Z.fb){EMS.msg=!u?'Sign in first, then this switch works.':(!h?'Choose your username first: email search is tied to your username.':'Not connected yet. Try again in a moment.');emPaintMsg();return;}
  var want=!emCur();
@@ -3521,9 +3632,10 @@ function build(){
  var ia=q('#iaSt');var iaS=ia;while(iaS&&iaS.parentNode!==set)iaS=iaS.parentNode;
  N=document.createElement('div');N.id='xSetN';
  N.innerHTML='<div class="cap">PRIVACY</div><div class="card">'
- +'<div class="row"><span>Profile</span><div class="seg" id="xNickSeg"><button type="button" data-k="nick" data-v="0">Private</button><button type="button" data-k="nick" data-v="1">Public</button></div></div>'
- +'<div class="row"><span>Show my photo</span><button type="button" class="sw" data-k="ph" role="switch"></button></div>'
- +'<div class="row"><span>Find me by email</span><button type="button" class="sw" data-k="em" role="switch"></button></div></div>'
+ +'<div class="row"><span>Profile</span><div class="seg" id="xNickSeg"><button type="button" id="xPrivPriv" data-k="nick" data-v="0">Private</button><button type="button" id="xPrivPub" data-k="nick" data-v="1">Public</button></div></div>'
+ +'<div class="row"><span>Show my photo</span><button type="button" id="xPrivPh" class="sw" data-k="ph" role="switch"></button></div>'
+ +'<div class="row"><span>Find me by email</span><button type="button" id="xPrivEm" class="sw" data-k="em" role="switch"></button></div>'
+ +'<div id="xPrivMsg" style="font-size:12px;color:#8fa0c8;line-height:1.5;margin:2px 2px 10px"></div></div>'
  +'<div class="st" id="xProfNote" style="font-size:12px;color:#8fa0c8;line-height:1.5;margin:8px 2px 0"></div>'
  +'<div class="cap">OFFICE</div><div class="card"><div class="row"><span>Home map</span><div class="seg" id="xHmSeg"><button type="button" data-v="d">Default</button><button type="button" data-v="m">My office</button></div></div></div>'
  +'<div class="cap">LANGUAGE</div><div class="card"><div class="lg" id="xLgG"></div></div>'
@@ -3534,18 +3646,48 @@ function build(){
  try{var vp=window.visualViewport;var pin=function(){if(!sv)return;var off=vp?(window.innerHeight-(vp.height+vp.offsetTop)):0;if(off<0)off=0;sv.style.bottom=(72-off)+'px';};pin();if(vp){vp.addEventListener('resize',pin);vp.addEventListener('scroll',pin);}window.addEventListener('scroll',pin,{passive:true});}catch(e){}
  var cap=[].slice.call(N.querySelectorAll('.cap'));
  D=actual();paint();try{emRead();}catch(e){}
+ /* 723: a privacy control saves when it is tapped. Before this the segment only staged a choice that needed the
+   Save bar, and that bar's save called setPub/setPhoto/setEmail, which live in another block this one cannot
+   see - so the tap flipped the page and wrote nothing. The writers are published on window.__bzPriv by the
+   block that owns them, and every control writes through them directly. */
  N.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b||busy)return;var k=b.getAttribute('data-k');
-  if(k==='em'&&!b.disabled){emToggle();return;}if(k==='nick'&&b.hasAttribute('data-v')&&!b.disabled){D.nick=b.getAttribute('data-v')==='1';}else if(k&&!b.disabled){D[k]=!D[k];}else if(b.parentNode.id==='xHmSeg'){D.hm=b.getAttribute('data-v');}else if(b.hasAttribute('data-l')){D.lang=b.getAttribute('data-l');}else return;
+  var P=window.__bzPriv||{};
+  /* 726: diagnostic only. If this line does not print when the switch is tapped, the delegated binding is the
+     fault; if it prints, the early return below it is, and the values it compares are in the line. */
+  if(k==='em'){try{console.log('[bz-priv-em] tap '+JSON.stringify({disabled:!!b.disabled,busy:!!busy,hasToggle:!!P.toggleEmail,tag:b.tagName,cls:b.className}));}catch(e){}}
+  if(k==='em'){if(P.emailOk&&!P.emailOk()){try{var _m=document.getElementById('xPrivMsg');if(_m)_m.textContent='Email search needs a verified email address. Verify your email, then this switch turns on.';}catch(e){}paint();return;}}
+  if(k==='em'&&!b.disabled){if(P.toggleEmail){try{P.toggleEmail();}catch(e){}}paint();return;}
+  if(k==='ph'&&!b.disabled){if(P.togglePhoto){try{P.togglePhoto();}catch(e){}}paint();return;}
+  if(k==='nick'&&b.hasAttribute('data-v')&&!b.disabled){var wantN=b.getAttribute('data-v')==='1';if(P.setPub){try{P.setPub(wantN);}catch(e){}D.nick=wantN;}paint();return;}
+  if(b.parentNode&&b.parentNode.id==='xHmSeg'){D.hm=b.getAttribute('data-v');}else if(b.hasAttribute('data-l')){D.lang=b.getAttribute('data-l');}else return;
   $('xSetMsg').textContent='';paint();});
  sv.firstChild.onclick=save;
  [].forEach.call(set.querySelectorAll('#iaRecv'),function(x){x.style.display='none';});
  var qs=set.querySelectorAll('.qi');for(var i=0;i<qs.length;i++)qs[i].style.display='none';
 }
-function paint(){if(!N)return;var A=actual(),dis={nick:q('#xPubB').disabled,ph:q('#xPhB').disabled||!/\S/.test(''),em:q('#xEmB').disabled};
- [].forEach.call(N.querySelectorAll('.sw'),function(b){var k=b.getAttribute('data-k');b.classList.toggle('on',k==='em'?emCur():!!D[k]);b.setAttribute('aria-checked',(k==='em'?emCur():!!D[k])?'true':'false');b.disabled=(k==='nick'&&q('#xPubB').disabled)||(k==='ph'&&q('#xPhB').disabled&&false)||(k==='em'&&(EMS.busy||q('#xEmB').disabled));});emPaintMsg();
+/* 722: this block has no local user() or handle() - they live in the other IIFE - so 718's paint() threw
+   ReferenceError on its first statement and every control after it stayed as it was painted. The accessors
+   here go through window, which is the only thing both blocks share. */
+ function ownHandle(){
+  var h='',_raw='',_acct='';
+  try{if(window.__bzOwnHandle)h=String(window.__bzOwnHandle()||'');}catch(e){}
+  try{_raw=String(localStorage.getItem('femo-handle-v1')||'');}catch(e){}
+  try{_acct=String(window.__bzAcctHandle||'');}catch(e){}
+  if(!h){var c=_raw.replace(/^"|"$/g,'').replace(/^@/,'').trim();if(c)h=c;}
+  if(!h){var a=_acct.replace(/^@/,'').trim();if(a)h=a;}
+  try{if(h&&!window.__bzAcctHandle)window.__bzAcctHandle=h;}catch(e){}
+  if(!window.__bzHandleLogged){window.__bzHandleLogged=1;try{var _rd='';try{_rd=_raw?String(JSON.parse(_raw)):'(empty)';}catch(e1){_rd='(not json)';}console.log('[bz-handle] '+JSON.stringify({h:h,rd:_rd,raw:_raw,acct:_acct,st:(function(){try{return String(localStorage.getItem('femo-handle-st-v1')||'');}catch(e){return 'throw';}})(),keys:(function(){try{return Object.keys(localStorage).filter(function(k){return /^femo-handle|^femo-emp/.test(k);});}catch(e){return [];}})()}));}catch(e){}}
+  return h;
+ }
+ function meUser(){try{return (window.__bz&&window.__bz.user)?window.__bz.user():null;}catch(e){return null;}}
+function paint(){if(!N)return;var A=actual();var _can=!!meUser()&&!!ownHandle();
+ /* 727: a refusal the member cannot see is indistinguishable from a broken switch. The reason the email switch
+    cannot be used is shown in the card, on the paint, instead of being written into a hidden legacy element. */
+ try{var _pm=document.getElementById('xPrivMsg');if(_pm){var _ok=(window.__bzPriv&&window.__bzPriv.emailOk)?window.__bzPriv.emailOk():true;var _t=_can&&!_ok?'Email search needs a verified email address. Verify your email, then this switch turns on.':'';if(_pm.textContent!==_t)_pm.textContent=_t;}}catch(e){}
+ [].forEach.call(N.querySelectorAll('.sw'),function(b){var k=b.getAttribute('data-k');b.classList.toggle('on',k==='em'?emCur():!!D[k]);b.setAttribute('aria-checked',(k==='em'?emCur():!!D[k])?'true':'false');b.disabled=(k==='em')?(EMS.busy||!_can||!((window.__bzPriv||{}).emailOk?window.__bzPriv.emailOk():true)):false;});emPaintMsg();
  var pn=q('#xProfNote');if(pn){var tx=D.nick?'Public. Anyone signed in can see this.':'Private. Your name, bio and projects are hidden. Your avatar and counts stay visible.';if(pn.textContent!==tx)pn.textContent=tx;}
  [].forEach.call(N.querySelectorAll('#xHmSeg button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===D.hm);});
- [].forEach.call(N.querySelectorAll('#xNickSeg button'),function(b){b.classList.toggle('on',(b.getAttribute('data-v')==='1')===!!D.nick);b.disabled=!!q('#xPubB').disabled;});
+ [].forEach.call(N.querySelectorAll('#xNickSeg button'),function(b){b.classList.toggle('on',(b.getAttribute('data-v')==='1')===!!D.nick);b.disabled=!_can;});
  /* v674: the language row shows the language actually in use, and it takes the first slot. */
  var _live=D.lang;try{if(window.__bzLangCur)_live=window.__bzLangCur();}catch(e){}
  [].forEach.call(N.querySelectorAll('#xLgG button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===_live);});
@@ -3554,9 +3696,10 @@ function paint(){if(!N)return;var A=actual(),dis={nick:q('#xPubB').disabled,ph:q
 function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function flip(el,key,want){if(!el||el.disabled)return Promise.resolve(false);if(on(el)===want)return Promise.resolve(true);el.click();var n=0;return (function poll(){return wait(250).then(function(){n++;if(on(el)===want)return true;if(n>16)return false;return poll();});})();}
 function save(){if(busy)return;var A=actual(),fails=[];busy=true;paint();var p=Promise.resolve();
- if(D.nick!==A.nick)p=p.then(function(){return flip(q('#xPubB'),'nick',D.nick).then(function(ok){if(!ok)fails.push('nickname and bio');});});
- if(D.ph!==A.ph)p=p.then(function(){return flip(q('#xPhB'),'ph',D.ph).then(function(ok){if(!ok)fails.push('photo');});});
- if(D.em!==A.em)p=p.then(function(){return flip(q('#xEmB'),'em',D.em).then(function(ok){if(!ok)fails.push('email search');});});
+ var _P=window.__bzPriv||{};
+ if(D.nick!==A.nick)p=p.then(function(){if(!(_P.setPub&&_P.setPub(!!D.nick)))fails.push('nickname and bio');});
+ if(D.ph!==A.ph)p=p.then(function(){if(!(_P.setPhoto&&_P.setPhoto(!D.ph)))fails.push('photo');});
+ if(D.em!==A.em)p=p.then(function(){if(!(_P.setEmail&&_P.setEmail(!!D.em)))fails.push('email search');});
  if(D.hm!==A.hm)p=p.then(function(){var b=q(D.hm==='m'?'#hmM':'#hmD');if(b)b.click();return wait(300);});
  if(D.lang!==A.lang)p=p.then(function(){try{localStorage.setItem('femo-lang-v1',JSON.stringify(D.lang));}catch(e){}document.documentElement.setAttribute('lang',D.lang);document.documentElement.className=(document.documentElement.className||'').replace(/\blang-[a-z]{2}\b/g,'').trim()+(D.lang!=='en'?' lang-'+D.lang:'');var ap=function(){try{if(window.__bzApplyLang){window.__bzApplyLang(D.lang);return true;}}catch(e){}return false;};if(!ap()){try{var _s=document.createElement('script');_s.src='i18n.js?v=68';_s.onload=function(){ap();};document.head.appendChild(_s);}catch(e){}}try{var _p=function(){try{if(window.__bz&&__bz.push)__bz.push();}catch(e){}};if(window.requestAnimationFrame)requestAnimationFrame(function(){setTimeout(_p,0);});else setTimeout(_p,0);}catch(e){}});
  p.then(function(){busy=false;var m=$('xSetMsg');if(fails.length){D=actual();m.style.color='#ff9c9c';m.textContent='Not saved: '+fails.join(', ')+'. The server did not allow it.';}else{D=actual();m.textContent='';savedFlash=true;paint();setTimeout(function(){savedFlash=false;paint();},1500);}if(fails.length)paint();});}
@@ -4125,8 +4268,8 @@ window.__bzOpenFl=function(kind){
  var a=((kind==='following'?L.following:L.followers)||[]).slice().sort(function(p,q){return String(p.h||'').localeCompare(String(q.h||''));});
  fl.style.display='block';fl.scrollTop=0;
  fl.innerHTML='<button class="bk" data-a="back">Back</button><h2>'+(kind==='following'?'Following':'Followers')+'</h2>'+(a.length?a.map(function(x){return '<div class="rw" data-a="row" data-u="'+esc(x.uid)+'" data-h="'+esc(x.h)+'"><i class="av">'+(window.__bzRobotImg?window.__bzRobotImg(x.h||'?',34,''):esc(String(x.h||'?').charAt(0).toUpperCase()))+'</i><div><b dir="ltr">'+(window.__bzDN&&x.h?window.__bzDN(x.h):esc(x.h))+'</b><span class="nm2"></span></div>'+(kind==='followers'?'<button type="button" class="fbk" data-a="fbk" data-u="'+esc(x.uid)+'" data-h="'+esc(x.h)+'">'+LBL('Follow back')+'</button>':'')+'</div>';}).join(''):'<div class="nt">'+(kind==='following'?'Not following anyone yet.':'No followers yet.')+'</div>');
- if(a.length&&Z.fb)Z.fb().then(function(FB){var F=FB.F;a.slice(0,50).forEach(function(x){
-  F.getDoc(F.doc(FB.db,'publicProfiles',x.uid)).then(function(d){if(!d||!d.exists||!d.exists())return;var p=d.data()||{};var rw=fl.querySelector('.rw[data-u="'+String(x.uid).replace(/"/g,'')+'"]');if(!rw)return;
+ if(a.length&&Z.fb)Z.fb().then(function(FB){var F=FB.F;try{window.__bzPpPrefetch(a.slice(0,50).map(function(x){return String(x.uid||'');}));}catch(eP){}a.slice(0,50).forEach(function(x){
+  window.__bzPpGet(x.uid,Promise.resolve(FB)).then(function(d){if(!d||!d.exists||!d.exists())return;var p=d.data()||{};var rw=fl.querySelector('.rw[data-u="'+String(x.uid).replace(/"/g,'')+'"]');if(!rw)return;
    var av=rw.querySelector('.av');if(p.photo&&String(p.photo).indexOf('data:image/')===0){if(av)av.innerHTML='<img alt="" src="'+p.photo+'">';}else if(p.robotColour&&window.__bzRobotImg&&av){av.innerHTML=window.__bzRobotImg(x.h||'?',34,p.robotColour);}
    if(p.name){var nm=rw.querySelector('.nm2');if(nm)nm.textContent=p.name;}
   }).catch(function(){});});}).catch(function(){});
@@ -4163,7 +4306,7 @@ function paint(){
 }
 function writeLink(u,badge){ return br().then(function(FB){ var cu=FB.auth.currentUser;if(!cu)return false; var patch={piUid:String(u.uid||''),piUser:String(u.username||''),piAt:Date.now()}; try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),patch,{merge:true}).catch(function(){});}catch(e){}
  /* v624: the link also goes under the Pi id, so Continue with Pi finds this account instead of making a new one. */
- try{FB.F.setDoc(FB.F.doc(FB.db,'piLinks',String(patch.piUid)),{uid:String(cu.uid),handle:String((window.__bz&&window.__bz.handle&&window.__bz.handle())||''),piUid:String(patch.piUid),piUser:String(patch.piUser||''),ts:Date.now()},{merge:true}).catch(function(){});}catch(e){} return FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),patch,{merge:true}).then(function(){return true;}).catch(function(e){return false;}); }).catch(function(){return false;}); }
+ try{FB.F.setDoc(FB.F.doc(FB.db,'piLinks',String(patch.piUid)),{uid:String(cu.uid),handle:String((window.__bzOwnHandle?window.__bzOwnHandle():'')||''),piUid:String(patch.piUid),piUser:String(patch.piUser||''),ts:Date.now()},{merge:true}).catch(function(){});}catch(e){} return FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),patch,{merge:true}).then(function(){return true;}).catch(function(e){return false;}); }).catch(function(){return false;}); }
 window.__bzPiSave=function(u){try{return writeLink(u,true);}catch(e){return false;}};
 function linkPi(){
  M('Opening Pi...');
@@ -5789,7 +5932,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    var cu=FB.auth.currentUser;if(!cu)return;
    var patch={piUid:String(u.uid),piUser:String(u.username||''),piAt:Date.now(),piBadge:true};
    try{FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),patch,{merge:true}).catch(function(){});}catch(e){}
-   try{FB.F.setDoc(FB.F.doc(FB.db,'piLinks',String(patch.piUid)),{uid:String(cu.uid),handle:String((window.__bz&&window.__bz.handle&&window.__bz.handle())||''),piUid:String(patch.piUid),piUser:String(patch.piUser||''),ts:Date.now()},{merge:true}).catch(function(){});}catch(e8){}
+   try{FB.F.setDoc(FB.F.doc(FB.db,'piLinks',String(patch.piUid)),{uid:String(cu.uid),handle:String((window.__bzOwnHandle?window.__bzOwnHandle():'')||''),piUid:String(patch.piUid),piUser:String(patch.piUser||''),ts:Date.now()},{merge:true}).catch(function(){});}catch(e8){}
    try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piUid:patch.piUid,piUser:patch.piUser},{merge:true}).catch(function(){});}catch(e){}
    try{localStorage.setItem('bz-pi-link',JSON.stringify({uid:patch.piUid,username:patch.piUser}));}catch(e){}
   }).catch(function(){});
@@ -5969,6 +6112,12 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var A=parse(a),B=parse(b);
   if(A===undefined||B===undefined)return String(b);
   if(Array.isArray(A)&&Array.isArray(B)){
+   /* 719: an array of plain strings was merged by appending A to B with no dedupe, so every sync doubled it.
+      A member's staff list reached 13,464 entries of eleven names, then 600,000 characters of it were written
+      into the account document, cut mid-name, so the document held invalid JSON that every boot then read.
+      Plain values are a set here: B's order first, then anything of A that is not already in it. */
+   var _prim=A.every(function(x){return x===null||typeof x!=='object';})&&B.every(function(x){return x===null||typeof x!=='object';});
+   if(_prim){var _seen0={},_out0=[];B.concat(A).forEach(function(x){var k0=String(x);if(_seen0[k0])return;_seen0[k0]=1;_out0.push(x);});return JSON.stringify(_out0);}
    var byId={};A.forEach(function(x){if(x&&x.id!=null)byId[String(x.id)]=x;});
    var out=[],seen={};
    B.forEach(function(x){var id=x&&x.id!=null?String(x.id):null;if(id&&byId[id]){out.push(byId[id]);seen[id]=1;}else out.push(x);});
@@ -5982,8 +6131,13 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  }
  function push(k){
   var v=ls(k);if(blank(v))return;
+  var _s=String(v);
+  /* 719: the staff list is normalised before it is stored, and nothing is stored truncated. The 600,000
+     character slice is what wrote a half-written name into a member's document. */
+  if(k==='femo-empo-v1'){var _a=parse(_s);if(Array.isArray(_a)){var _sn={},_o=[];for(var _i=0;_i<_a.length&&_o.length<12;_i++){var _n=String(_a[_i]==null?'':_a[_i]).trim();if(!_n||_sn[_n])continue;_sn[_n]=1;_o.push(_n);}_s=JSON.stringify(_o);}else{return;}}
+  if(_s.length>600000){try{console.log('[bz-acct-skip] '+k+' is '+_s.length+' characters, not stored');}catch(e){}return;}
   window.__bz.fb().then(function(FB){var F=FB.F;var cu=FB.auth&&FB.auth.currentUser;var u=cu&&cu.uid?String(cu.uid):(uid||'');
-   if(!u)return;var patch={};patch[k]=String(v).slice(0,600000);
+   if(!u)return;var patch={};patch[k]=_s;
    return F.setDoc(F.doc(FB.db,'users',u),{acct:patch},{merge:true});}).catch(function(){});
  }
  function sched(k){if(tm[k])clearTimeout(tm[k]);tm[k]=setTimeout(function(){tm[k]=0;push(k);},1200);}
@@ -6024,7 +6178,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   window.__bz.fb().then(function(FB){var F=FB.F;var cu=FB.auth&&FB.auth.currentUser;var u2=cu&&cu.uid?String(cu.uid):u;
    /* v808: the cached copy of the member document used to be read back as if it were current, so a
       device that had never seen the projects list stayed empty. Ask the server first. */
-   return F.getDoc(F.doc(FB.db,'users',u2),{source:'server'}).then(function(d){try{window.__bzAcctState.cached=0;}catch(e){}return d;},function(e){
+   return window.__bzOwnDoc().then(function(d){try{window.__bzAcctState.cached=0;}catch(e){}return d;},function(e){
     /* v809: a read that fell back to the cache is not the account's answer, so it is flagged and the
        profile says it could not reach the server instead of claiming the member has no projects. */
     try{window.__bzAcctState.cached=1;}catch(x){}
@@ -6379,7 +6533,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
       off, and the line says so plainly. A half-wiped account was what left his app unable to read itself. */
    try{if(inp){inp.disabled=true;inp.style.opacity='.5';}}catch(e){}
    try{var _no=document.getElementById('bzDelNo');if(_no){_no.disabled=true;_no.style.opacity='.45';_no.onclick=function(){};}}catch(e){}
-   msg.style.color='#ffd166';msg.textContent='Confirm your password to continue. Once it starts it cannot be stopped.';
+   msg.style.color='#ffd166';msg.textContent='Deleting now. Once it starts it cannot be stopped.';
    try{localStorage.setItem('bz-wipe-pending',JSON.stringify({uid:(u&&u.uid)||'',at:Date.now()}));}catch(e){}
    window.__bzWipe('delete').then(function(r){r=r||{};
     try{if(r.ok)localStorage.removeItem('bz-wipe-pending');}catch(e){}
@@ -7112,7 +7266,7 @@ window.__bzLater=function(bot,task,ts){
   clearInterval(iv);
   /* v797: read this document from the server, not from the on device cache, or a snooze written on another
      device is missed and a row the member already put off comes back. */
-  window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid),{source:'server'}).catch(function(){return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid));});})
+  window.__bz.fb().then(function(FB){return window.__bzOwnDoc();})
   .then(function(d){
    var x=(d&&d.exists&&d.exists())?(d.data()||{}):{},sn=x.snooze||{};
    window.__bzSnooze=sn;var now=Date.now();
@@ -7139,7 +7293,7 @@ window.__bzSnoozeLoad=function(force){
   if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
   window.__bzSnoozeLoaded=1;
   window.__bz.fb().then(function(FB){
-   return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid),{source:'server'}).catch(function(){return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid));});
+   return window.__bzOwnDoc();
   }).then(function(d){
    var x=(d&&d.exists&&d.exists())?(d.data()||{}):{},sn=x.snooze||{},now=Date.now();
    window.__bzSnooze=sn;
@@ -7466,48 +7620,69 @@ requestAnimationFrame(tick);
   if(dest&&getComputedStyle(gate).display!=='none')gate.style.setProperty('display','none','important');
 },400);})();
 
+/* 712: one owner for the member's own document during a boot. Three places asked for the server copy
+   with {source:'server'}, which bypasses both the document cache and the own-document memo, so the account
+   document was read two to three times per boot. Everyone now asks window.__bzOwnDoc(), which shares one
+   request for four seconds and is dropped the moment anything writes users/<uid>, so a write is never
+   hidden behind a cached read. */
+(function(){try{
+  var W=window;if(W.__bzOwnDocOn)return;W.__bzOwnDocOn=1;W.__bzOwnDocN=0;
+  var TTL=4000,P=null,AT=0,UID='';
+  function me(){try{return (W.__bz&&W.__bz.user&&W.__bz.user())||null;}catch(e){return null;}}
+  function drop(){P=null;AT=0;}
+  function wrap(FB){try{
+    var F=FB&&FB.F;if(!F||F.__bzOwnWrapped)return;
+    var sd=F.setDoc,ud=F.updateDoc,dd=F.deleteDoc;
+    function clear(ref){try{var p=(ref&&ref.path)||'';if(p.indexOf('users/')===0)drop();}catch(e){}}
+    if(sd)F.setDoc=function(ref){clear(ref);return sd.apply(F,arguments);};
+    if(ud)F.updateDoc=function(ref){clear(ref);return ud.apply(F,arguments);};
+    if(dd)F.deleteDoc=function(ref){clear(ref);return dd.apply(F,arguments);};
+    F.__bzOwnWrapped=1;
+  }catch(e){}}
+  W.__bzOwnDoc=function(){
+    var u=me();if(!u||!u.uid)return Promise.resolve(null);
+    var now=Date.now();
+    if(P&&UID===u.uid&&(now-AT)<TTL)return P;
+    UID=u.uid;AT=now;
+    try{W.__bzOwnDocN=(W.__bzOwnDocN||0)+1;}catch(eN){}
+    P=Promise.resolve(W.__bz.fb()).then(function(FB){
+      wrap(FB);
+      return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid),{source:'server'}).catch(function(){
+        return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid));
+      });
+    }).catch(function(e){P=null;throw e;});
+    return P;
+  };
+  W.__bzOwnDocDrop=drop;
+}catch(e){}})();
 /* STAGING: a member's follower and following numbers come from the relationship rows, not from a
    stored counter. The counts record is owner-only and is not written for members, so every other
    profile showed a dash. Members are allowed to list relationship rows, so the numbers are counted
    from them here, for whichever member's follow control was just painted. */
 (function(){try{
   var W=window;if(!W.__bzFw||W.__bzCntRowsOn)return;W.__bzCntRowsOn=1;
-  var orig=W.__bzFw.paint,cache={},myUid=null,asked630={};
+  var orig=W.__bzFw.paint,cache={},myUid=null;
   try{myUid=localStorage.getItem('femo-uid-v1')||localStorage.getItem('bzu-uid');}catch(e){}
   /* 630: on staging every read comes from D1, and D1 holds only the gauntlet's fixtures, so a real
      member's follow rows - which live in Firestore, some of them written before D1 was mirrored - count
      as zero here. When D1 answers zero for both of a member's follow numbers, ask Firestore the same two
      questions once for that member on this page load, and let real rows correct the zero. When D1 has
      rows, Firestore is not asked at all. */
-  function fbFol630(uid){
-    return Promise.resolve(window.__bz&&window.__bz.fb?window.__bz.fb():null).then(function(FB){
-      if(!FB||!FB.F||!FB.db)return null;
-      /* 631: FB.F is the D1 router (bz-live.js), so asking it asks D1 again and gets the same zero. The
-         Firestore question has to go to the modular SDK itself, over the same database instance. */
-      var db=FB.db;if(!db)return null;
-      return import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js').then(function(M){
-      if(!M||!M.getDocs||!M.query||!M.collection||!M.where)return null;
-      var c=M.collection(db,'follows');
-      return Promise.all([
-        M.getDocs(M.query(c,M.where('followee','==',uid),M.limit(100))),
-        M.getDocs(M.query(c,M.where('follower','==',uid),M.limit(100)))
-      ]).then(function(r){
-        function acc(s){var n=0;try{var a=(s&&s.docs)||[];for(var i=0;i<a.length;i++){var d2=a[i].data()||{};if(d2.status==='accepted')n++;}}catch(e){}return n;}
-        return {fi:acc(r[0]),fo:acc(r[1])};
-      });});
-    });
-  }
+  /* 703: fbFol630 removed - it read Firestore for follow rows that live in D1, so it could only return
+     empty and leave a wrong zero painted. */
   function counts(uid){
     var t=Date.now();if(cache[uid]&&t-cache[uid].at<8000)return;cache[uid]={at:t};
-    import('/bz-d1.js').then(function(D){
+    import('./bz-d1.js?v=e83e6e37ea').then(function(D){
+      /* 704: a refused count must not take the other numbers down with it. Each one settles alone. */
+      function cf(e){try{console.log('[bz-counts-failed]',uid,'count',(e&&(e.code||e.error))||'',(e&&e.message)||String(e));}catch(x){}return null;}
       return Promise.all([
-        D.countDocs('follows',[D.where('followee','==',uid),D.where('status','==','accepted')]),
-        D.countDocs('follows',[D.where('follower','==',uid),D.where('status','==','accepted')]),
+        D.countDocs('follows',[D.where('followee','==',uid),D.where('status','==','accepted')]).catch(cf),
+        D.countDocs('follows',[D.where('follower','==',uid),D.where('status','==','accepted')]).catch(cf),
         /* v?: the project number came only from the project query, so a cold profile showed a dash
            until that query came back. The same rows are counted here, in the same round trip. */
-        D.countDocs('publicProjects',[D.where('uid','==',uid)])
+        D.countDocs('publicProjects',[D.where('uid','==',uid)]).catch(cf)
       ]).then(function(r){
-        var fi=r[0]||0,fo=r[1]||0,pc=(r[2]==null?null:r[2]);
+        var fi=(typeof r[0]==='number'?r[0]:null),fo=(typeof r[1]==='number'?r[1]:null),pc=(r[2]==null?null:r[2]);/* 703: a failed count is null, not 0 - never turn a refusal into a confident zero */
         /* 625: this used to return here for the member's own uid, so his own profile was the one profile the
            live count never filled and it fell back to a stored counter that can be zero. His own numbers now
            come from the same server count as everyone else's. The home screen's two counters are still not
@@ -7518,28 +7693,25 @@ requestAnimationFrame(tick);
         function paint630(fi2,fo2){
           try{
             var rp=document.getElementById('xPcR'),fp=document.getElementById('xPcF'),pp=document.getElementById('xPcP');
-            if(rp)rp.textContent=String(fi2);
-            if(fp)fp.textContent=String(fo2);
+            /* 703: only a number we actually received is painted. A null count leaves the dash and is logged
+               with the trace bz-d1 keeps, so a failed call cannot be mistaken for a member with no follows. */
+            if(rp)rp.textContent=(typeof fi2==='number')?String(fi2):'-';
+            if(fp)fp.textContent=(typeof fo2==='number')?String(fo2):'-';
             if(pp&&pc!=null)pp.textContent=String(pc);
+            if(typeof fi2!=='number'||typeof fo2!=='number'){try{console.log('[bz-count-fail]',uid,JSON.stringify(window.__bzCountFailLast||null));}catch(e){}}
             /* 629: the count from the rows always wins. The old guard only filled a dash, so a wrong zero painted by
                the loader could never be corrected on that page load. */
             if(uid===myUid){var hr=document.getElementById('xCr'),hf=document.getElementById('xCf');
-             if(hr)hr.textContent=String(fi2);
-             if(hf)hf.textContent=String(fo2);}
+             if(hr)hr.textContent=(typeof fi2==='number')?String(fi2):'-';
+             if(hf)hf.textContent=(typeof fo2==='number')?String(fo2):'-';}
           }catch(e){}
         }
         paint630(fi,fo);
-        /* 630: D1 answered zero for both numbers. Ask Firestore once for this member, and let rows correct the zero. */
-        if(fi===0&&fo===0&&!asked630[uid]){
-          asked630[uid]=1;
-          fbFol630(uid).then(function(x){if(x&&(x.fi>0||x.fo>0)){
-            paint630(x.fi,x.fo);
-            /* the loader's own answer is what lbl() repaints from, so the corrected numbers go there too */
-            try{if(uid===myUid)window.__bzFolCnt={followers:x.fi,following:x.fo,cached:0};}catch(e){}
-          }}).catch(function(){});
-        }
+        /* 703: the Firestore fallback is gone. The follow rows live in D1, so reading Firestore could only
+           answer empty and leave a wrong zero on screen. A failed count now retries once through D1 instead. */
+        if(fi===null||fo===null){setTimeout(function(){try{delete cache[uid];counts(uid);}catch(e){}},2500);}
       });
-    }).catch(function(){});
+    }).catch(function(e){try{console.log('[bz-counts-failed]',uid,'chain',(e&&(e.code||e.error))||'',(e&&e.message)||String(e));}catch(x){}});
   }
   W.__bzFw.paint=function(uid,h){try{orig.apply(this,arguments);}catch(e){}try{if(uid)counts(uid);}catch(e){}};
   W.__bzCounts=counts;/* 625: so the home screen can ask for the live count when the follow loader has not answered. */

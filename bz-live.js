@@ -7,10 +7,15 @@
 // a D1 reference cannot be handed to the Firestore SDK.
 
 import * as F from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-import * as D from './bz-d1.js';
+import * as D from './bz-d1.js?v=e83e6e37ea';
 
 let DB = null;
 let FDB = null;
+/* STAGING v353: D1ONLY was used on every write in this module but never declared anywhere, so every
+   write through the cutover client threw "D1ONLY is not defined" - the agent link, the inbox document
+   and everything else that writes. The switch is off unless a page sets window.__bzD1Only, which is
+   the behaviour the header of this file describes: writes go to Firestore and are mirrored to D1. */
+const D1ONLY = (() => { try { return window.__bzD1Only === true; } catch (e) { return false; } })();
 
 export function getFirestore(app) {
   FDB = F.getFirestore(app);
@@ -65,6 +70,18 @@ async function readD(name, dCall, fCall) {
     return await dCall();
   } catch (e) {
     note('read-fallback ' + name, e);
+    /* STAGING: Firestore is not a fallback here. It is refused and slow on staging, and falling back to it
+       is what turned a read that arrived a moment early into a 30-second stall and then a refusal on
+       screen. Ask D1 once more instead, and let the caller see the error if it still fails. */
+    if (STAGING) {
+      try {
+        await new Promise(function (r9) { setTimeout(r9, 350); });
+        return await dCall();
+      } catch (e2) {
+        note('read-retry-failed ' + name, e2);
+        throw e2;
+      }
+    }
     return await fCall();
   }
 }
@@ -75,6 +92,7 @@ export function getDoc(ref) {
   return readD('get ' + pathOf(ref), async () => {
     const got = await D.getDoc(innerOf(ref));
     if (!got || typeof got.exists !== 'function' || got.exists()) return got;
+    if (STAGING) return got;
     const fb = await F.getDoc(altOf(ref));
     if (fb && typeof fb.exists === 'function' && fb.exists()) note('read-fallback miss ' + pathOf(ref), { code: 'not-in-d1' });
     return fb;
@@ -83,6 +101,15 @@ export function getDoc(ref) {
 
 export function getDocFromServer(ref) {
   return readD('get ' + pathOf(ref), () => (D.getDocFromServer ? D.getDocFromServer(innerOf(ref)) : D.getDoc(innerOf(ref))), () => F.getDocFromServer(altOf(ref)));
+}
+
+/* v681 STAGING: the app asks for its counts with getCountFromServer, and this module never exported it,
+   so every count fell back to listing up to 80 documents per card. The count is routed to Firestore, which
+   is where the post documents it counts are written first; a caller that cannot count still gets the old
+   list path, because ext.js checks for the function before using it. */
+export function getCountFromServer(q) {
+  if (typeof F.getCountFromServer !== 'function') return Promise.reject(new Error('no-count-support'));
+  return F.getCountFromServer(altOf(q));
 }
 
 export function getDocs(q) {
@@ -108,6 +135,7 @@ export function getDocs(q) {
     const got = tagAll(await D.getDocs(innerOf(q)));
     const n = (got && typeof got.size === 'number') ? got.size : 0;
     if (n > 0) return got;
+    if (STAGING) return got;
     let fb = null;
     try { fb = tagAll(await F.getDocs(altOf(q))); }
     catch (e) { note('fallback-failed ' + pathOf(q), e); return got; }
@@ -120,7 +148,8 @@ export function getDocs(q) {
    is what took the site down in December, so a stall may fall back a small fixed number of times per
    session with a long floor between attempts, and after that the office stays usable with the counters
    late. Every fallback is counted and written to the log, because a fallback means D1 stalled. */
-const FB_MAX = 2, FB_FLOOR_MS = 120000;
+const STAGING = (typeof window !== 'undefined') && /stage/i.test(window.__bzD1Api || '');
+const FB_MAX = STAGING ? 0 : 2, FB_FLOOR_MS = 120000;
 function fbAllowed() {
   const n = window.__bzFbFallbacks || 0, last = window.__bzFbLast || 0;
   if (n >= FB_MAX) return false;
@@ -140,6 +169,16 @@ function fbTake(why, path) {
 }
 export function onSnapshot(ref, cb, err) {
   const path = pathOf(ref);
+  /* D1ONLY: no subscription is opened at all. The caller gets one snapshot from D1 and a no-op
+     unsubscribe, so nothing can hold a Firestore listener open while the switch is on. */
+  if (D1ONLY) {
+    try { window.__bzNoSub = (window.__bzNoSub || 0) + 1; window.__bzNoSubLast = path; } catch (x) {}
+    let stop = false;
+    Promise.resolve().then(() => D.getDoc(innerOf(ref))).then((sn) => {
+      if (!stop && typeof cb === 'function') cb(sn);
+    }).catch((e) => { note('listen-off ' + path, e); if (typeof err === 'function') err(e); });
+    return function () { stop = true; };
+  }
   try {
     return D.onSnapshot(innerOf(ref), cb, (e) => {
       note('listen ' + path, e);
@@ -174,25 +213,86 @@ function mirror(name, fn) {
   } catch (e) { mirrorFail(name, e); }
 }
 
+/* STAGING: relationship rows, handle claims and the account record are written straight to D1.
+   Firestore refuses a follow row (its rules only allow a pending row) and the staging project's
+   Firestore copy is not the store the app reads back from, so a follow written to Firestore first
+   never reached D1 at all - the button said "Not sent" and nothing was stored. The same is true of
+   a handle claim: the row the follow rule checks for was never created. And the same is true of the
+   account record: users/{uid} was written Firestore first, so the row was still missing when the next
+   screen read it back and the app said "Could not read your account just now". */
+const D1_NATIVE = /^(follows|handles|users|posts)\//;
+/* S4 cutover: posts, comments, likes and shares are written to D1 first, and every such write is
+   still mirrored into Firestore for the length of the cutover window, so a member on a cached old
+   client keeps working and a revert to a Firestore-reading build loses nothing. Turning the window
+   off is deleting posts from this pattern. */
+const D1_MIRROR = /^posts\//;
+/* v1425 STAGING: handles/ is D1-native, and the publicProjects rule decides whether the caller owns the
+   name by reading handles/<handle> IN FIRESTORE. A handle claimed only in D1 left that document missing,
+   and every project save was denied with "Missing or insufficient permissions". The rule is right; the
+   document is what was missing. Every handles/ write now goes to D1 as before AND to Firestore, and a
+   rename deletes the old document from both. One write per handle per session: the follow flows re-write
+   the member's own handle row on every friend action, and those repeats are skipped here. */
+const isHandle = (p) => /^handles\//.test(String(p || ''));
+const handleSeen = new Set();
+function handleMirror(path, data, opts) {
+  try {
+    if (opts && opts.merge && handleSeen.has(path)) return Promise.resolve();
+    handleSeen.add(path);
+    return F.setDoc(fDocFromPath(path), data, opts || {}).catch((e) => {
+      handleSeen.delete(path);
+      note('handle mirror ' + path, e);
+      if (window.bzLog) window.bzLog('mirror', 'Firestore handle mirror refused: ' + path + ' (' + ((e && e.code) || e) + ')');
+    });
+  } catch (e) {
+    note('handle mirror ' + path, e);
+    return Promise.resolve();
+  }
+}
+function handleMirrorDelete(path) {
+  try { return F.deleteDoc(fDocFromPath(path)).catch(() => {}); } catch (e) { return Promise.resolve(); }
+}
+const d1Native = (p) => D1_NATIVE.test(String(p || ''));
 export async function setDoc(ref, data, opts) {
+  if (D1ONLY || d1Native(pathOf(ref))) {
+    const p = pathOf(ref);
+    const r = await D.setDoc(D.doc(DB, ...p.split('/')), data, opts);
+    if (isHandle(p)) await handleMirror(p, data, opts);
+    if (D1_MIRROR.test(p)) mirror('set ' + p, () => F.setDoc(fDocFromPath(p), data, opts || {}));
+    return r;
+  }
   const r = await F.setDoc(altOf(ref), data, opts);
   mirror('set ' + pathOf(ref), () => D.setDoc(D.doc(DB, ...pathOf(ref).split('/')), data, opts));
   return r;
 }
 
 export async function updateDoc(ref, data) {
+  if (D1ONLY || d1Native(pathOf(ref))) {
+    const p = pathOf(ref);
+    const r = await D.updateDoc(D.doc(DB, ...p.split('/')), data);
+    if (isHandle(p)) await handleMirror(p, data, { merge: true });
+    if (D1_MIRROR.test(p)) mirror('update ' + p, () => F.updateDoc(fDocFromPath(p), data));
+    return r;
+  }
   const r = await F.updateDoc(altOf(ref), data);
   mirror('update ' + pathOf(ref), () => D.updateDoc(D.doc(DB, ...pathOf(ref).split('/')), data));
   return r;
 }
 
 export async function deleteDoc(ref) {
+  if (D1ONLY || d1Native(pathOf(ref))) {
+    const p = pathOf(ref);
+    const r = await D.deleteDoc(D.doc(DB, ...p.split('/')));
+    if (D1_MIRROR.test(p)) mirror('delete ' + p, () => F.deleteDoc(fDocFromPath(p)));
+    if (isHandle(p)) { handleSeen.delete(p); await handleMirrorDelete(p); }
+    return r;
+  }
   const r = await F.deleteDoc(altOf(ref));
   mirror('delete ' + pathOf(ref), () => D.deleteDoc(D.doc(DB, ...pathOf(ref).split('/'))));
   return r;
 }
 
 export async function addDoc(col, data) {
+  if (D1ONLY) return D.addDoc(D.collection(DB, ...pathOf(col).split('/').filter(Boolean)), data);
   const ref = await F.addDoc(altOf(col), data);
   mirror('add ' + ref.path, () => D.setDoc(D.doc(DB, ...ref.path.split('/')), data));
   return ref;

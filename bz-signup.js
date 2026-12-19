@@ -139,6 +139,14 @@
   }
 
   /* ---------- screens ---------- */
+  /* v682: the honest screen for a read that is merely slow while the session is alive. It never says
+     "sign in again"; it says the account is still being read, and the quiet retry behind it finishes the job. */
+  function stillLoading() {
+    try { showLoad('Still reading your account…'); } catch (e) {}
+    try { status('Still reading your account. This can take a moment on a slow connection.'); } catch (e) {}
+    try { if (window.bzLog) window.bzLog('boot', 'still-loading shown'); } catch (e) {}
+  }
+
   function showLoad(msg) {
     screen = 'load'; note('showLoad');
     /* one row per load, whatever happens next: without it a boot that never answers leaves no
@@ -400,6 +408,26 @@
     note('sign-in store: ' + (window.__bzPersist || 'not set yet'));
     try { if (window.bzLog) window.bzLog('boot', 'persist=' + (window.__bzPersist || '?') + ' hash=' + (location.hash ? 'y' : 'n') + ' q=' + (location.search ? 'y' : 'n')); } catch (e) {}
     showLoad('Opening your office…');
+    /* v683: cached-first boot. If this device already holds a finished record stamped with this same uid,
+       the office opens now from what we have and the account read confirms behind it, instead of the member
+       watching a loader while one document read takes seconds. A record stamped with a different account is
+       still refused, exactly as before. */
+    if (cachedReady(uid)) {
+      note('cached record for this account: opening the office now');
+      try { if (window.bzLog) window.bzLog('boot', 'cached-first: office opened from the saved record'); } catch (e) {}
+      decided = true;
+      decidingFor = '';
+      status('Opening your office…');
+      enterOffice();
+      /* the read still runs and re-stamps what it confirms. It can never pull a member back to a gate. */
+      readProfile(uid).then(function (state) {
+        if (state && state.complete) {
+          try { stampLocal(state.handle, state.name, state.fig); } catch (e) {}
+          try { if (window.bzLog) window.bzLog('boot', 'cached-first: account read confirmed the record'); } catch (e) {}
+        }
+      }).catch(function () {});
+      return;
+    }
     var settled = false;
     /* STAGING v5: Firebase already proved he is signed in, because there is a uid here. A read that
        never answers opens the office with what we have and keeps reading behind it; it can never
@@ -410,6 +438,18 @@
       decidingFor = '';
       decided = true;
       if (appIncomplete()) {
+        /* v682: a slow read is not a signed-out member. While the session is still there the screen says
+           what is true - still reading - and the quiet retry keeps going. The gate is only for a session
+           that has actually gone, so a member is never asked to sign in again because a read was slow. */
+        var _sess = false;
+        try { _sess = !!(window.__bzHasSession ? window.__bzHasSession() : uid); } catch (e) { _sess = !!uid; }
+        if (_sess) {
+          note('read deadline hit, session alive: still loading, not the gate');
+          try { if (window.bzLog) window.bzLog('boot', 'read deadline: session alive, still-loading screen'); } catch (e) {}
+          stillLoading();
+          quietRetry(uid, 0);
+          return;
+        }
         note('read deadline hit, app says a step is owed: gate');
         try { if (window.bzLog) window.bzLog('boot', 'read deadline: app says a step is owed, gate'); } catch (e) {}
         toGate();
@@ -453,6 +493,31 @@
         if(_known)note('deadline shortened: this device knows the member');
         return _known?1800:DEADLINE;
        }catch(e){return DEADLINE;}})());
+
+    /* v684: the account read is split. The public profile carries everything the office needs to open -
+       handle, name, figure and the published flag - and it is one document read. The account record behind
+       it carries the signup flags. The office opens on the public profile and the rest lands behind it, so a
+       member is not held on a loader for a record the office does not need in order to open. A member whose
+       public profile is not complete still takes the full read below, exactly as before. */
+    var fastOpened = false;
+    getProfile(uid).then(function (pub) {
+      if (fastOpened || settled || !pub) return;
+      var _h = pub.handle ? String(pub.handle) : '';
+      var _n = pub.name ? String(pub.name) : '';
+      var _f = pub.fig ? String(pub.fig) : '';
+      var _p = !!(pub.pub === 1 || pub.pub === '1' || pub.handle);
+      if (!(_h && _n && (_f === 'boy' || _f === 'girl') && _p)) return;
+      fastOpened = true; settled = true; decided = true; decidingFor = '';
+      clearTimeout(deadline);
+      note('public profile complete: office opens, account record follows');
+      try { if (window.bzLog) window.bzLog('boot', 'split read: office opened on the public profile'); } catch (e) {}
+      try { stampLocal(_h, _n, _f); } catch (e) {}
+      status('Opening your office…');
+      enterOffice();
+      readProfile(uid).then(function (state) {
+        if (state && state.complete) { try { stampLocal(state.handle, state.name, state.fig); } catch (e) {} }
+      }).catch(function () {});
+    }).catch(function () {});
 
     var _slow = slowMs();
     if (_slow) note('slow=' + _slow + ' before the profile read');
@@ -498,6 +563,16 @@
         decidingFor = '';
         return waitApp(3500).then(function () {
           if (appIncomplete()) {
+            /* v682: same rule as the deadline - a session that is still there is never shown the sign-in card. */
+            var _sess2 = false;
+            try { _sess2 = !!(window.__bzHasSession ? window.__bzHasSession() : uid); } catch (e) { _sess2 = !!uid; }
+            if (_sess2) {
+              note('read failed twice, session alive: still loading, not the gate');
+              try { if (window.bzLog) window.bzLog('boot', 'read failed twice: session alive, still-loading screen'); } catch (e) {}
+              stillLoading();
+              quietRetry(uid, 0);
+              return;
+            }
             note('read failed, app says a step is owed: gate');
             try { if (window.bzLog) window.bzLog('boot', 'read failed twice: app says a step is owed, gate'); } catch (e) {}
             toGate();
@@ -627,6 +702,18 @@
       if (!complete && (profileUnknown || usersFailed)) throw new Error('read-failed');
       return { complete: complete, handle: handle, name: name, fig: fig };
     });
+  }
+
+  /* v683: is there a finished record on this device that belongs to this very account? The uid stamp is
+     what makes it safe: a record from another account is never used. */
+  function cachedReady(id) {
+    try {
+      var su = String(localStorage.getItem('bz-onboard-done') || localStorage.getItem('femo-uid-v1') || '');
+      if (!su || !id || su !== String(id)) return false;
+      var h = '';
+      try { h = String(JSON.parse(localStorage.getItem('femo-handle-v1') || '""') || ''); } catch (e) { h = ''; }
+      return !!(h && h.length > 2);
+    } catch (e) { return false; }
   }
 
   function stampLocal(handle, name, fig) {
