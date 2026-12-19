@@ -5,6 +5,16 @@
    the top of ext.js, and a SyntaxError raised during boot fires before ext.js has loaded, so the one error
    worth naming was never named. This block is first on purpose. Message, file, line, column. */
 try{window.onerror=function(m,f,l,c,e){try{console.log('[bz-err]',String(m),String(f||'?'),l||0,c||0,(e&&e.stack?String(e.stack).split('\n').slice(0,2).join(' | '):''));}catch(x){}return false;};}catch(e){}</script>
+<script>/* build 760 STAGING ONLY: one rule for "this account is gone", in one place, and it needs
+   positive evidence. Absence of a record is not evidence of deletion - an account that never finished
+   onboarding has no users document and no publicProfiles document, and used to be signed out on sight
+   once it was ten minutes old. The only positive evidence this device holds is a handle that was
+   claimed by THIS uid (femo-handle-uid-v1), which the server then answered as gone. */
+/* 759 STAGING: the line that explains a removal is no longer injected here. It is rendered by the
+   sign-in card itself (bz-signup.js, showSignIn -> goneLine()), so the card's rebuild cannot drop it.
+   This block keeps the verdict and the exit; the exit still sets bz-gone-line before it lands. */
+window.__bzGoneVerdict=function(uid){try{if(!uid)return false;var owner=String(localStorage.getItem('femo-handle-uid-v1')||'');return owner!==''&&owner===String(uid);}catch(e){return false;}};
+window.__bzGoneExit=function(){var done=false;var land=function(){if(done)return;done=true;try{var DROP=['bzu-uid','bzu-email','bzu-handle','femo-handle-v1','femo-handle-uid-v1','femo-handle-st-v1','femo-profile-v1','femo-profile-extra','femo-photo-v1','femo-figchosen-v1','femo-listed-v1','femo-consent','femo-consent-uid','femo-assistant-set-v1','femo-assistant-set-uid','femo-assistant-perm-v1','femo-assistant-v1','femo-step4-v1','femo-onb-step-v1','femo-entered','bz-onboard-done','femo-tier-v1','femo-state-uid','bz-pi-link','femo-rev-seen'];for(var i=0;i<DROP.length;i++){try{localStorage.removeItem(DROP[i]);}catch(e){}}var ks=[];for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(k&&k.indexOf('firebase:authUser:')===0)ks.push(k);}for(var q=0;q<ks.length;q++){try{localStorage.removeItem(ks[q]);}catch(e){}}try{sessionStorage.removeItem('bz-removed');}catch(e){}var _bzG=function(){try{sessionStorage.setItem('bz-gone-line','1');}catch(e){}};_bzG();/* 760 STAGING: the sign-out's own teardown clears sessionStorage after this point, which is why the one-shot line kept vanishing between the exit and the card that lands next. The flag is written again as the last thing this document does, so the landing card renders it. */try{window.addEventListener('pagehide',_bzG);window.addEventListener('beforeunload',_bzG);}catch(e){}}catch(e){}try{window.__bzGoneDone=1;}catch(e){}try{location.replace(location.pathname);}catch(e){}};try{window.__bz.fb().then(function(X){var p=null;try{if(X&&X.auth&&X.auth.signOut)p=X.auth.signOut();}catch(e1){}if(p&&p.then){p.then(land,land);}},function(){});}catch(e2){}};</script>
 <script>/* v1422 STAGING: one debug gate. Nothing diagnostic renders, and nothing diagnostic is exposed on
    window, unless the URL carries ?bzdbg=1 (or #bzdbg). A member's load gets the product and no test furniture;
    a walk that needs the panel adds the flag. */
@@ -4078,7 +4088,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  /* 712: the build number is set once, here, before anything else in this block runs, and published on
     window so the error reporter can stamp a row with it at parse time. It used to live inside go(), which
     waits for DOMContentLoaded, so every row the reporter sent before that said build "unknown". */
- var cur='729';
+ var cur='760';
  try{window.__bzBuildNum=cur;}catch(e){}
  function go(){
   try{
@@ -4150,7 +4160,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=5f2d00ea9a"></script><script src="pi.js?v=f058e36e39"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=a758c0de"></script><script src="pi.js?v=f058e36e39"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -4308,11 +4318,11 @@ XX='مقفول';
      /* v1376: a brand-new account has no document yet, and that is not a deleted account. The rule only
         applies to an account that is not freshly created. */
      var _young=false;try{var _c=(window.__bzAuthMeta&&window.__bzAuthMeta.c)||'';var _t=Date.parse(_c);if(_t)_young=(Date.now()-_t)<600000;}catch(e){}
-     if(window.__bzAcctDocMissing===1&&_hadLocal&&!_young){
+     if(window.__bzAcctDocMissing===1&&window.__bzAcctReadFailedRead!==1&&_hadLocal&&window.__bzGoneVerdict&&window.__bzGoneVerdict(uid)){
       var L=JSON.parse(localStorage.getItem('bzRepLog')||'[]');
       L.push({k:'err',m:'the account document does not exist for '+uid+' - signing out to the sign-in page',t:new Date().toLocaleTimeString('en-GB')});
       localStorage.setItem('bzRepLog',JSON.stringify(L.slice(-160)));
-      try{if(window.__bzOutThenReload)window.__bzOutThenReload(1500);}catch(e){}
+      try{window.__bzGoneExit();}catch(e){}
      }
     }catch(e){}
     /* v1266: an empty answer that came from a failed read is unknown, not "no username". Retry twice, then
@@ -4871,7 +4881,7 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=699cde0e53"></script>
+<script src="bz-signup.js?v=89407d98ab"></script>
 <script src="bz-gsi.js?v=473b21154c"></script><script src="bz-five.js?v=730f6fec74"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 /* -----------------------------------------------------------------------------------------------------------

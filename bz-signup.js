@@ -11,6 +11,17 @@
 
   var DEADLINE = 15000;
   var REASON = 'We could not read your account just now. Sign in again to try once more.';
+  /* 759 STAGING: the removed-account line is part of the sign-in card's own render, not something
+     injected into the DOM after the card paints. The card rebuilds itself on every showSignIn(), and
+     an injected node did not survive that rebuild. The flag below is written once by the sign-out
+     path (__bzGoneExit) before the page lands here, and is consumed on the first render. */
+  var GONE = false;
+  try { if (sessionStorage.getItem('bz-gone-line') === '1') GONE = true; } catch (e) {}
+  function goneLine() {
+    if (!GONE) return '';
+    return '<p id="bzGoneLine" style="margin:0 0 14px;font:600 13px/1.4 Inter,system-ui,sans-serif;color:#ffd166;text-align:center">' +
+      'This account was removed. It is signed out now. Sign in with another account, or create a new one.</p>';
+  }
 
   var root = null;       // our overlay
   var screen = '';       // 'load' | 'signin' | 'signup' | 'done'
@@ -187,6 +198,7 @@
     shell().innerHTML = '<div class="wrap top">' + logo() +
       '<h1>Your bot office</h1>' +
       '<p class="sub">Sign in to open your office.</p>' +
+      goneLine() +
       '<div class="card">' +
       '<label for="bzS2e">Email</label><input id="bzS2e" type="email" autocomplete="username" inputmode="email" placeholder="name@example.com">' +
       '<label for="bzS2p">Password</label><input id="bzS2p" type="password" autocomplete="current-password" placeholder="Your password">' +
@@ -204,6 +216,9 @@
     el('bzS2priv').onclick = function () { sheet('Privacy', PRIV); };
     el('bzS2conn').onclick = function () { sheet('How to connect', CONN); };
     el('bzS2p').onkeydown = function (e) { if (e.key === 'Enter') emailSignIn(); };
+    /* one-shot: the line is rendered for this document only. A later sign-in card in this same
+       document keeps it (GONE stays true), and the next document starts clean. */
+    if (GONE) { try { sessionStorage.removeItem('bz-gone-line'); } catch (e) {} }
   }
 
   /* the app's own statements, nothing added: these are the words the old gate and the

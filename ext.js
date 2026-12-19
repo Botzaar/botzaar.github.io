@@ -5881,7 +5881,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(done)return;
   var u=null;try{u=Z.user&&Z.user();}catch(e){}
   if(!u)return;
-  if(age(u)<10*60*1000)return;
+  /* build 758 STAGING ONLY: the age window is gone. A signed-in account with no records is not a
+     deleted account unless this device holds a handle that was claimed by this uid. One rule,
+     shared with the account read in index.html (window.__bzGoneVerdict). */
+   if(!(window.__bzGoneVerdict&&window.__bzGoneVerdict(u.uid)))return;
   done=true;
   Z.fb().then(function(FB){
    return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(d){
@@ -5890,7 +5893,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
        have no profile and were being signed out as "removed" ten minutes in. Both records must be gone. */
     return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid)).then(function(ud){
      if(ud&&ud.exists&&ud.exists()){done=false;return;}
-     try{sessionStorage.setItem('bz-removed','1');}catch(e){}
+     if(window.__bzGoneExit){window.__bzGoneExit();return;}
+      if(window.__bzGoneExit){window.__bzGoneExit();return;}
+      try{sessionStorage.setItem('bz-removed','1');}catch(e){}
      return FB.auth.signOut().then(function(){
       try{location.replace(location.pathname+'?removed=1');}catch(e){}
      });
