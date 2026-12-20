@@ -1,6 +1,40 @@
 <!doctype html>
 <html lang="en" dir="ltr" data-build="425" class="bzBoot">
 <head>
+<script id="bzBootCovInit">/* 795: the boot screen is on the page from the first frame, before the app's own markup is parsed.
+   The app's loader was taken down while the office was still unpainted, and the content area was bare page
+   background with only the tab bar on show - the same defect as the profile tap, at boot. This layer covers
+   the whole screen (tab bar included) and comes down on the frame the office has its panels. */
+(function(){try{
+ if(!localStorage.getItem('femo-uid-v1'))return;
+ if(document.getElementById('bzPpNow'))return;
+ var CSS='#bzPpNow{position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147483000;background:#0b0e17;overflow:hidden;'+
+  'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4;-webkit-user-select:none;user-select:none}'+
+  '#bzPpNow .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:280px;max-width:76vw}'+
+  '#bzPpNow .rb{width:60px;height:60px;position:relative}#bzPpNow .rb img{position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated;display:block}'+
+  '#bzPpNow .rbB{opacity:.22}#bzPpNow .wm{margin:14px 0 0;line-height:0}#bzPpNow .wm svg{height:26px;width:auto;display:block}'+
+  '#bzPpNow .ms{position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:1.35;font-size:10.5px;letter-spacing:.01em;'+
+  'color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 24px}'+'#bzPpNow .dts{display:inline-block;white-space:nowrap}'+'#bzPpNow .dts i{display:inline-block;width:.38em;text-align:center;font-style:normal;opacity:0;will-change:opacity;animation:bzD1 1.5s linear infinite}'+'#bzPpNow .dts i:nth-child(2){animation-name:bzD2}'+'#bzPpNow .dts i:nth-child(3){animation-name:bzD3}'+'@keyframes bzD1{0%,100%{opacity:1}}'+
+       '@keyframes bzD2{0%,33.32%{opacity:0}33.33%,100%{opacity:1}}'+
+       '@keyframes bzD3{0%,66.65%{opacity:0}66.66%,100%{opacity:1}}';
+ var s=document.createElement('style');s.id='bzPpBootCSS';s.textContent=CSS;(document.head||document.documentElement).appendChild(s);
+ /* the mark is fixed markup carried by this script: the app's own robot (inline PNG) and the BOTZAAR wordmark
+    (inline logo paths). Nothing is read from localStorage or the network, so the first frame of a first visit
+    has the same mark as every later one - a first visit with nothing cached used to fall back to a bare label
+    inside a zero-width box and rendered as a clipped "L...". */
+ var h="<div class=\"mark\"><div class=\"rb\"><img class=\"rbB\" alt=\"\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==\"><img class=\"rbF\" alt=\"\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==\"></div><div class=\"wm\"><svg viewBox=\"0 0 6235 1280\" role=\"img\" aria-label=\"BOTZAAR\"><g fill=\"#fff\"><path transform=\"translate(0 1030) scale(1 -1)\" d=\"M125 0V625H625V500H750V125H625V0ZM375 375H495V500H375ZM375 125H495V250H375Z\"/><path transform=\"translate(935 1030) scale(1 -1)\" d=\"M250 0V125H125V500H250V625H625V500H750V125H625V0ZM375 130H500V495H375Z\"/><path transform=\"translate(1870 1030) scale(1 -1)\" d=\"M250 0V500H125V625H625V500H500V0Z\"/></g><g fill=\"#5fd0c4\"><path transform=\"translate(2680 1030) scale(1 -1)\" d=\"M125 0V250H250V375H375V500H125V625H625V375H500V250H375V125H625V0Z\"/><path transform=\"translate(3490 1030) scale(1 -1)\" d=\"M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z\"/><path transform=\"translate(4425 1030) scale(1 -1)\" d=\"M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z\"/><path transform=\"translate(5360 1030) scale(1 -1)\" d=\"M125 0V625H625V500H750V375H625V125H750V0H500V125H375V0ZM375 375H500V500H375Z\"/></g></svg></div><div class=\"ms\"><span class=\"mt\"></span><span class=\"dts\"><i>.</i><i>.</i><i>.</i></span></div></div>";
+ var d=document.createElement('div');d.id='bzPpNow';d.className='on';d.innerHTML=h;
+ var f=d.querySelector('.rbF');if(f){f.style.clipPath='inset(100% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}   /* the robot starts empty and fills from the bottom */
+ var mt=d.querySelector('.ms .mt');if(mt)mt.textContent='Loading your account';
+ (document.body||document.documentElement).appendChild(d);
+ window.__bzBootCovT=Math.round(performance.now());
+ var L0=document.getElementById('bzLd');window.__bzBootLd0=L0?getComputedStyle(L0).display:'missing';
+}catch(e){}})();</script>
+
+
+
+
+
 <script>/* 707 STAGING: the error handler is installed before anything else in the page runs. It used to sit at
    the top of ext.js, and a SyntaxError raised during boot fires before ext.js has loaded, so the one error
    worth naming was never named. This block is first on purpose. Message, file, line, column. */
@@ -6531,47 +6565,366 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
   }
   setInterval(wrap,300);setTimeout(wrap,0);
 }catch(e){}})();</script>
-<script id="bzProfileBlack763">/* 763/775: the Profile tab never shows an empty page. The profile data arrives over the worker (a
-   /v1/batch call the app itself measures at a median of ~0.6s), and until it lands #pp was a shell with
-   nothing in it - the black screen he sent. On the tap, if the profile is on screen with no content, a
-   skeleton built from what this device already knows (name, handle) is painted over it with the line
-   "Opening your profile...", and it is removed the moment the real profile has content, or at 3s. The
-   profile itself is not changed. */
-(function(){try{
- var armed=0;
- function ppEl(){return document.getElementById('pp');}
- function content(){try{var p=ppEl();return p?((p.innerText||'').replace(/\s+/g,' ').trim().length):0;}catch(e){return 0;}}
- function skel(){
+<script id="bzProfileFirstPaint776">/* 795: one loading screen over the whole screen - boot included - until the page is really there.
+   Why this exists: on a phone the reads behind a tab take 0.6-3s, and at boot the app's own loader came down
+   while the office was still unpainted. In both cases the content area was the bare #0b0e17 page background
+   with only the tab bar on show - the black screen he recorded. The v954 profile hold hid #pp
+   (visibility:hidden) for that whole window and the cover it raises cannot show at all, because #bzLd carries
+   an inline `display:none !important` no stylesheet rule can beat.
+   This paints the app's own loading screen (the robot mark and wordmark the boot uses, captured from #bzLd)
+   on the first frame at boot, and synchronously on pointerdown for a tab, before any network work starts.
+   It covers the tab bar too. A fast switch never sees it: the mark only appears if the page is still not there
+   after GRACE. It is removed the frame the page has its real content, in one step, with nothing in between.
+   795 also drops the boot prebuild of the profile (it moved the profile's reads into every boot): the header
+   comes from what this device already holds, and the profile's own counters are fetched once, in the
+   background, about a second after the office is usable - so a tap usually finds them already there. */
+(function(){
+ if(window.__bzPpFirst)return; window.__bzPpFirst=1;
+ var LDKEY='bz-pp-ld-v1', AVKEY='bz-pp-av-v3';
+ var GRACE=150, CEIL=12000;
+ function U(){try{return localStorage.getItem('femo-uid-v1')||'';}catch(e){return '';}}
+ function AV(){try{var v=JSON.parse(localStorage.getItem(AVKEY)||'{}');if(!v||v.u!==U()||!v.img)return null;return {img:String(v.img)};}catch(e){return null;}}
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function grabLd(){
+  /* the boot loader leaves the DOM once the office is up, so keep its own markup while it is still there */
+  try{var ld=document.getElementById('bzLd');if(!ld)return;var h=ld.innerHTML||'';if(h.length<200||h.indexOf('class="mark"')<0)return;localStorage.setItem(LDKEY,h);}catch(e){}
+ }
+ function css(){
+  if(document.getElementById('bzPpFirstCSS'))return;
+  var s=document.createElement('style');s.id='bzPpFirstCSS';
+  s.textContent=
+   '#bzPpNow{position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147483000;background:#0b0e17;overflow:hidden;'+
+   'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4;'+
+   '-webkit-user-select:none;user-select:none}'+
+   '#bzPpNow .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:280px;max-width:76vw;opacity:0;transition:opacity .12s linear}'+
+   '#bzPpNow.on .mark{opacity:1}'+
+   '#bzPpNow .rb{width:60px;height:60px;position:relative}'+
+   '#bzPpNow .rb img{position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated;display:block}'+
+   '#bzPpNow .rbB{opacity:.22}'+
+   '#bzPpNow .rbF{clip-path:inset(100% 0 0 0);-webkit-clip-path:inset(100% 0 0 0)}'+
+   '#bzPpNow .wm{margin:14px 0 0;line-height:0}'+
+   '#bzPpNow .wm svg{height:26px;width:auto;display:block}'+
+   '#bzPpNow .ms{position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:1.35;'+
+   'font-size:10.5px;letter-spacing:.01em;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 24px}'+
+   '#bzPpNow .dts{display:inline-block;white-space:nowrap}'+
+   '#bzPpNow .dts i{display:inline-block;width:.38em;text-align:center;font-style:normal;opacity:0;will-change:opacity;animation:bzD1 1.5s linear infinite}'+
+   '#bzPpNow .dts i:nth-child(2){animation-name:bzD2}'+
+   '#bzPpNow .dts i:nth-child(3){animation-name:bzD3}'+
+   '@keyframes bzD1{0%,100%{opacity:1}}'+
+       '@keyframes bzD2{0%,33.32%{opacity:0}33.33%,100%{opacity:1}}'+
+       '@keyframes bzD3{0%,66.65%{opacity:0}66.66%,100%{opacity:1}}'+
+   /* the hold's own hiding rules must not reach this layer */
+   'html.bzProfLoad body>div#bzPpNow#bzPpNow{visibility:visible!important;display:block!important}'+
+   'html.bzProfWait body>div#bzPpNow#bzPpNow{visibility:visible!important;display:block!important}'+
+   '';
+  (document.head||document.documentElement).appendChild(s);
+ }
+ function markHTML(){
+  /* the same fixed mark the boot layer carries: the app's robot and wordmark, inline, never from localStorage
+     or the network - a first visit used to build a bare label in a zero-width box and clip it to "L...". */
+  return MARK;
+ }
+
+ var MARK="<div class=\"mark\"><div class=\"rb\"><img class=\"rbB\" alt=\"\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==\"><img class=\"rbF\" alt=\"\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==\"></div><div class=\"wm\"><svg viewBox=\"0 0 6235 1280\" role=\"img\" aria-label=\"BOTZAAR\"><g fill=\"#fff\"><path transform=\"translate(0 1030) scale(1 -1)\" d=\"M125 0V625H625V500H750V125H625V0ZM375 375H495V500H375ZM375 125H495V250H375Z\"/><path transform=\"translate(935 1030) scale(1 -1)\" d=\"M250 0V125H125V500H250V625H625V500H750V125H625V0ZM375 130H500V495H375Z\"/><path transform=\"translate(1870 1030) scale(1 -1)\" d=\"M250 0V500H125V625H625V500H500V0Z\"/></g><g fill=\"#5fd0c4\"><path transform=\"translate(2680 1030) scale(1 -1)\" d=\"M125 0V250H250V375H375V500H125V625H625V375H500V250H375V125H625V0Z\"/><path transform=\"translate(3490 1030) scale(1 -1)\" d=\"M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z\"/><path transform=\"translate(4425 1030) scale(1 -1)\" d=\"M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z\"/><path transform=\"translate(5360 1030) scale(1 -1)\" d=\"M125 0V625H625V500H750V375H625V125H750V0H500V125H375V0ZM375 375H500V500H375Z\"/></g></svg></div><div class=\"ms\"><span class=\"mt\"></span><span class=\"dts\"><i>.</i><i>.</i><i>.</i></span></div></div>";
+ var SAY={pr:'Opening your profile\u2026',hq:'Opening your office\u2026',tl:'Opening the timeline\u2026',mem:'Opening Find\u2026',bl:'Opening alerts\u2026'};
+ var cur='',iv=0,t0=0,shown=0,gone=0,line='',errLine='';
+ /* the second line is the phase the wait is actually in: the page is up, its data is still coming */
+ var LOAD={pr:'Loading your account\u2026',hq:'Loading your office\u2026',tl:'Loading the timeline\u2026',mem:'Loading your account\u2026',bl:'Loading your alerts\u2026'};
+ /* the report line under the mark. It only ever says something that is true: the page being opened, the
+    app's own loader line when the app writes one, a real failure, or that it is still waiting. */
+ /* the label text and the three dots are separate nodes: the dots run their own CSS loop, so the screen
+    keeps moving even when a step stalls and nothing about the wait is progressing. The label itself stays
+    honest - it is only ever the step that is actually running. */
+ function stripDots(v){return String(v==null?'':v).replace(/[\u2026.\s]+$/,'');}
+ function setLine(d,v){
+  if(!d)return;var ms=d.querySelector('.ms');if(!ms)return;
+  var mt=ms.querySelector('.mt');
+  if(!mt){ms.innerHTML='<span class="mt"></span><span class="dts"><i>.</i><i>.</i><i>.</i></span>';mt=ms.querySelector('.mt');}
+  var t=stripDots(v);if(mt.textContent!==t)mt.textContent=t;
+ }
+ function say(t,pct){
+  if(t!==null&&t!==undefined&&t!==''){line=String(t);errLine='';}
+  var d=document.getElementById('bzPpNow');if(!d)return;
+  setLine(d,errLine||line);
+  if(pct!==undefined&&pct!==null){var f=d.querySelector('.rbF');if(f)f.style.clipPath='inset('+(100-Math.max(0,Math.min(100,Number(pct)||0)))+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}
+ }
+ function hookLd(){
   try{
-   var pp=ppEl();if(!pp||document.getElementById('bzPpSkel'))return;
-   var nm='';try{nm=String((JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{}).name||'');}catch(e){}
-   var hd='';try{hd=String(localStorage.getItem('femo-handle-v1')||'');}catch(e){}
-   var d=document.createElement('div');d.id='bzPpSkel';
-   d.style.cssText='position:absolute;left:0;right:0;top:0;bottom:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0b0f1a;z-index:3;color:#8fa0c8;font:600 13px/1.5 Inter,system-ui,-apple-system,sans-serif';
-   d.innerHTML='<div style="width:64px;height:64px;border-radius:50%;border:2px dashed #3a4468;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#5fd0c4">'+(nm?nm.charAt(0).toUpperCase():'')+'</div>'+
-    '<div style="font:800 18px/1.2 Inter,system-ui,sans-serif;color:#e8ecf4">'+(nm||'')+'</div>'+
-    (hd?'<div style="font-size:12px;color:#8fa0c8">@'+hd+'</div>':'')+
-    '<div style="font-size:12px;color:#8fa0c8;margin-top:6px">Opening your profile&hellip;</div>';
-   pp.appendChild(d);
+   if(!window.__bzLdHooked){
+    var f=window.__bzLdFill,m=window.__bzLdMsg;
+    if(typeof f==='function'||typeof m==='function'){
+     window.__bzLdHooked=1;
+     /* during boot the fill follows the real milestones only; the app's own loader numbers are not shown */
+     if(typeof f==='function')window.__bzLdFill=function(v){try{if(!window.__bzPpBoot&&!(PHASE===2&&/office/i.test(String(v||''))))say(null,v);}catch(e){}return f.apply(this,arguments);};
+     /* during the profile step the app's loader keeps repeating its office line; that step is finished, so it is not shown again */
+     if(typeof m==='function')window.__bzLdMsg=function(t){try{if(!(PHASE===2&&/office/i.test(String(t||''))))say(t);}catch(e){}return m.apply(this,arguments);};
+    }
+   }
   }catch(e){}
  }
- function drop(){try{var d=document.getElementById('bzPpSkel');if(d&&d.parentNode)d.parentNode.removeChild(d);}catch(e){}}
- document.addEventListener('pointerdown',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('#xbar button[data-t="pr"]'):null;if(!b)return;
-  if(armed)return;armed=1;
-  setTimeout(function(){
+ function paint(tab){
+  var d=document.getElementById('bzPpNow');
+  if(!d){d=document.createElement('div');d.id='bzPpNow';document.body.appendChild(d);}
+  d.innerHTML=markHTML();
+  var rt=d.querySelector('.rt');if(rt&&rt.parentNode)rt.parentNode.removeChild(rt);
+  var ms=d.querySelector('.ms');
+  if(!ms){ms=document.createElement('div');ms.className='ms';d.appendChild(ms);}
+  line=SAY[tab]||'Opening';errLine='';
+  setLine(d,line);
+  var f=d.querySelector('.rbF');if(f){f.style.clipPath='inset(0 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}
+  d.classList.remove('on');
+  return 1;
+ }
+ function show(){var d=document.getElementById('bzPpNow');if(d&&!shown){shown=1;d.classList.add('on');}}
+ function drop(){
+  var d=document.getElementById('bzPpNow');
+  if(d&&d.parentNode)d.parentNode.removeChild(d);
+  cur='';shown=0;gone=0;
+  if(iv){clearInterval(iv);iv=0;}
+  try{cover();}catch(e){}
+ }
+ function paneId(tab){
+  return tab==='pr'?'pp':tab==='hq'?'dash':tab==='tl'?'xTl':tab==='mem'?'xTlSP':tab==='bl'?'xBp':'';
+ }
+ function ready(tab){
+  try{
+   if(tab==='pr'){
+    var pp=document.getElementById('pp');if(!pp)return 0;
+    var c=getComputedStyle(pp);if(c.display==='none'||c.visibility==='hidden')return 0;
+    var nm=document.getElementById('xNm');if(!nm||!String(nm.textContent||'').trim())return 0;
+    /* the app's own profile hold waits for the follower counters before it lets the panel show; a tap on a
+       profile whose counters are still dashes is exactly the case that used to go black, so it counts as not ready */
+    var a=document.getElementById('xCr'),b=document.getElementById('xCf');
+    var tx=function(e){return e?String(e.textContent||'').trim():'';};
+    return (tx(a)&&tx(a)!=='-'&&tx(b)&&tx(b)!=='-')?1:0;
+   }
+   var id=paneId(tab);if(!id)return 1;
+   var n=document.getElementById(id);
+   if(!n){var alt=document.getElementById('mem');if(tab==='mem'&&alt)n=alt;else return 1;}
+   var cs=getComputedStyle(n);
+   if(cs.display==='none'||cs.visibility==='hidden')return 0;
+   if(n.classList.contains('bzWait'))return 0;
+   var t=(n.innerText||'').replace(/\s+/g,' ').trim();
+   return t.length>50?1:0;
+  }catch(e){return 1;}
+ }
+ function tick(){
+  if(!cur){drop();return;}
+  if(ready(cur)){drop();return;}
+  try{
+   /* a slow load says it is still waiting, in the app's own words; it never invents a step */
+   var age=Date.now()-t0;
+   if(!errLine&&age>8000&&line.indexOf('Still waiting')<0)say('Still waiting for your account\u2026');
+   else if(!errLine&&age>600&&LOAD[cur]&&line===SAY[cur])say(LOAD[cur]);
+  }catch(e){}
+  try{
+   var id=paneId(cur),n=id?document.getElementById(id):null;
+   if(n&&getComputedStyle(n).display==='none'){gone++;if(gone>3){drop();return;}}else{gone=0;}
+  }catch(e){}
+  if(t0&&Date.now()-t0>CEIL){drop();return;}
+ }
+ function start(tab){
+  if(!tab)return;
+  if(iv&&tab===cur)return;
+  if(ready(tab))return;      /* the page is already there: a fast switch sees no loader at all */
+  if(iv)drop();
+  cur=tab;t0=Date.now();shown=0;gone=0;
+  css();paint(tab);hookLd();
+  if(tab==='pr'){try{if(window.__bzPpRestoreCnt)window.__bzPpRestoreCnt();}catch(e){}}   /* he is on the profile: the app's own counter heal may run again */
+  setTimeout(function(){if(cur===tab&&document.getElementById('bzPpNow'))show();},GRACE);
+  iv=setInterval(tick,60);
+ }
+ function tabOf(el){
+  if(!el||!el.closest)return '';
+  var b=el.closest('#xbar button[data-t]');
+  if(b)return b.getAttribute('data-t')||'';
+  if(el.closest('#prof,#dProf,[data-t="prof"]'))return 'pr';
+  return '';
+ }
+ var lastDown=0;
+ function onDown(e){
+  lastDown=Date.now();
+  if(window.__bzPpBoot)return;
+  var t=tabOf(e.target);
+  if(t){start(t);return;}
+  var b=e.target&&e.target.closest?e.target.closest('#xbar button,.nav button'):null;
+  if(b&&document.getElementById('bzPpNow'))drop();
+ }
+ document.addEventListener('pointerdown',onDown,true);
+ /* a real tap always has a pointerdown, and that is the one that decides: the click that follows a finger
+    (or a synthetic open) must not start a second load on a page the app has just closed. */
+ document.addEventListener('click',function(e){var t=tabOf(e.target);if(t&&Date.now()-lastDown>800)start(t);},true);
+ /* a page can also open without a tap (the app restores the tab it was on): same screen, same rule. */
+ function watch(){
+  try{
+   var pp=document.getElementById('pp');if(!pp)return;
+   new MutationObserver(function(){
+    try{
+     if(document.getElementById('bzPpNow'))return;
+     var c=getComputedStyle(pp);
+     if(c.display!=='none'&&c.visibility!=='hidden'&&pp.getBoundingClientRect().height>0&&!ready('pr'))start('pr');
+    }catch(x){}
+   }).observe(pp,{attributes:true,attributeFilter:['style','class']});
+  }catch(e){}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+ /* second line of defence: if the hold ever raises its own cover, make that cover real instead of an empty layer.
+    #bzLd is hidden by an inline `display:none !important`, which the hold's stylesheet rule cannot override. */
+ function cover(){
+  /* only ever SHOWS the app's own loader when the hold wants a cover and mine is not up. It must never hide it:
+     this used to set display:none on every class change, which took the app's boot loader down while the office
+     was still unpainted - the dark frame with only the tab bar. */
+  try{
+   var ld=document.getElementById('bzLd');if(!ld)return;
+   if(!document.documentElement.classList.contains('bzProfLoad'))return;
+   if(document.getElementById('bzPpNow'))return;
+   ld.style.setProperty('display','flex','important');
+  }catch(x){}
+ }
+ try{new MutationObserver(cover).observe(document.documentElement,{attributes:true,attributeFilter:['class']});}catch(e){}
+ /* BOOT: the layer the page created before this script parsed is the boot screen. It stays until the office
+    has its panels AND the app's own loader is down - so there is no frame in between where the bar sits over
+    an empty office. Then it comes down in one step and the office is what is underneath. */
+ function panePainted(id){
+  try{
+   var d=document.getElementById(id);if(!d)return 0;
+   var c=getComputedStyle(d);if(c.display==='none'||c.visibility==='hidden')return 0;
+   if(d.classList.contains('bzWait'))return 0;
+   return (d.innerText||'').replace(/\s+/g,' ').trim().length>50?1:0;
+  }catch(e){return 0;}
+ }
+ /* the app decides which pane it lands on (HQ normally, the profile if that is where the session was), so the
+    screen comes down when THAT pane is painted - not only when it is the office. */
+ function landingReady(){
+  try{
+   var ld=document.getElementById('bzLd');
+   if(ld){var lc=getComputedStyle(ld);if(lc.display!=='none'&&lc.visibility!=='hidden')return 0;}
+   var ids=['dash','pp','xTl','xBp','mem'];
+   for(var i=0;i<ids.length;i++)if(panePainted(ids[i]))return 1;
+   return 0;
+  }catch(e){return 0;}
+ }
+ /* the app's own boot loader can stay in the DOM long after the office is painted (it waits on its own
+    background work). Once the office and the profile are both there, it is just a second loading screen under
+    this one, so it comes down with it - never earlier. */
+ function hideAppLoader(){
+  try{var ld=document.getElementById('bzLd');if(ld)ld.style.setProperty('display','none','important');}catch(e){}
+ }
+ /* The profile is loaded WITH the office, inside the same screen - he does not want it to start loading when
+    he taps the profile item. These are the profile's own reads (its record, its two follow queries, its counters)
+    run once, under the cover, through the app's own open path; then the app is put back on HQ and only then does
+    the screen come down. A tap later is instant and costs nothing. */
+ var pfDone=0;
+ function tapTab(t){
+  try{var b=document.querySelector('#xbar button[data-t="'+t+'"]');if(!b)return 0;
+   b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}));
+   b.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:0}));return 1;}catch(e){return 0;}
+ }
+ function buildProfile(cb){
+  if(pfDone){cb&&cb();return;} pfDone=1;
+  var t0=Date.now(),tries=0;
+  try{var prev=window.__bzCntOff;window.__bzCntOff=1;
+   window.__bzPpRestoreCnt=function(){try{window.__bzCntOff=prev||false;}catch(e){}window.__bzPpRestoreCnt=null;};}catch(e){}
+  function done(){
+   try{window.__bzPpBuildMs=Date.now()-t0;}catch(e){}
+   tapTab('hq');setTimeout(function(){cb&&cb();},120);
+  }
+  if(ready('pr')){done();return;}
+  tapTab('pr');
+  (function step(){
+   var ok=0,ppOpen=0;
+   try{ok=ready('pr');var pp=document.getElementById('pp');ppOpen=!!(pp&&getComputedStyle(pp).display!=='none');}catch(e){}
+   if(ok||Date.now()-t0>9000){done();return;}
+   /* the app ignores a tab tap until its own boot is finished: if the panel never opened, ask again */
+   if(!ppOpen&&Date.now()-t0>400&&tries<4){tries++;tapTab('pr');}
+   setTimeout(step,80);
+  })();
+ }
+ /* The robot fills from the bottom up as the boot actually advances. It is driven by the real milestones -
+    the account's data on the page, the office painted, the app's own ready signal, the profile open, the profile
+    finished - and it can never run past the next one, so it cannot show full while something is still loading.
+    It reaches full only when both pages are ready, on the frame the screen comes down. */
+ var PROG={pct:0,target:10},PHASE=1;
+ function progApply(){
+  var d=document.getElementById('bzPpNow');if(!d)return;
+  var f=d.querySelector('.rbF');if(!f)return;
+  f.style.clipPath='inset('+(100-Math.round(PROG.pct*10)/10)+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;
+ }
+ function progTarget(v){if(v>PROG.target){PROG.target=v;}}
+ function progTick(){
+  if(PROG.pct<PROG.target){
+   var gap=PROG.target-PROG.pct;
+   var step=(PROG.target>=100)?1.6:Math.max(0.25,gap*0.12);
+   PROG.pct=Math.min(PROG.target,PROG.pct+step);
+   progApply();
+  }
+ }
+ var bootCov=document.getElementById('bzPpNow');
+ if(bootCov){
+  window.__bzPpBoot=1;cur='';line='Loading your account\u2026';
+  var bt0=Date.now(),piv=setInterval(progTick,50),biv=setInterval(function(){
    try{
-    var pp=ppEl();
-    if(!pp||getComputedStyle(pp).display!=='flex'){armed=0;return;}
-    if(content()>40){armed=0;return;}
-    skel();
-    var n=0,iv=setInterval(function(){
-     n++;
-     if(content()>40||n>37){clearInterval(iv);drop();armed=0;}
-    },80);
-   }catch(e){armed=0;}
-  },0);
- },true);
-}catch(e){}})();</script>
+    if(!document.getElementById('bzPpNow')){clearInterval(biv);return;}
+    var age=Date.now()-bt0;
+    try{
+     if(PHASE===1){
+      /* step 1: the office. The fill finishes this step before the profile's own reads are allowed to start. */
+      if(panePainted('dash')||panePainted('pp'))progTarget(25);
+      /* the app decides which pane it lands on, so the step is done when THAT pane is painted */
+      var lr1=0;try{lr1=landingReady();}catch(e){}
+      if(lr1)progTarget(40);
+      var ld0=document.getElementById('bzLd');
+      var ldDown=!ld0||getComputedStyle(ld0).display==='none';
+      if(ldDown&&lr1)progTarget(50);
+     }else{
+      /* step 2: the profile, only after the office is finished. Each step is a real signal off the page, so the
+         fill holds where it is if the profile stalls instead of running to the top on its own. */
+      var pp0=document.getElementById('pp');
+      if(pp0&&getComputedStyle(pp0).display!=='none')progTarget(65);
+      if(panePainted('pp'))progTarget(76);
+      var nm0=document.getElementById('xNm');
+      if(nm0&&String(nm0.textContent||'').trim())progTarget(84);
+      var c0=document.getElementById('xCr'),c1=document.getElementById('xCf');
+      var t0v=c0?String(c0.textContent||'').trim():'',t1v=c1?String(c1.textContent||'').trim():'';
+      if(t0v&&t0v!=='-'&&t1v&&t1v!=='-')progTarget(92);
+      if(ready('pr'))progTarget(96);
+     }
+    }catch(e){}
+    /* the profile's reads may not start until the office is ready AND the fill has visibly finished the office step */
+    var lr=0;try{lr=landingReady();}catch(e){}
+    if((!lr||PROG.pct<49.5)&&age<8000){
+     var onProf=0;try{var pe=document.getElementById('pp');onProf=!!(pe&&getComputedStyle(pe).display!=='none');}catch(e){}
+     if(!lr){
+      if(onProf&&line.indexOf('Opening your profile')<0)say('Opening your profile\u2026');
+      else if(!onProf&&age>600&&line.indexOf('Loading your office')<0)say('Loading your office\u2026');
+     }else if(line.indexOf('Opening your office')<0)say('Opening your office\u2026');
+     return;
+    }
+    clearInterval(biv);PHASE=2;var gateMs=Date.now()-bt0;
+    /* the office is painted; now the profile, under the same screen, then back to HQ, then the screen comes down */
+    say('Loading your profile\u2026');
+    buildProfile(function(){
+     var t1=Date.now(),landT=0;
+     (function land(){
+      var ok=0;try{ok=panePainted('dash');}catch(e){}
+      /* he lands on HQ: if the app restored him onto the profile, put it back and wait for the office to paint */
+      if(!ok&&Date.now()-t1>350&&landT<5){landT++;tapTab('hq');}
+      progTarget(100);
+      if((ok&&PROG.pct>=99.5)||Date.now()-t1>3000){
+       try{localStorage.setItem('bz-boot-trace',JSON.stringify({init:window.__bzBootCovT||0,gate:gateMs,drop:Math.round(performance.now()),ms:Date.now()-bt0,pfMs:window.__bzPpBuildMs||0,pf:pfDone}));}catch(e){}
+       try{clearInterval(piv);}catch(e){}
+       window.__bzPpBoot=0;hideAppLoader();drop();return;
+      }
+      say('Opening your office\u2026');
+      setTimeout(land,50);
+     })();
+    });
+   }catch(e){}
+  },50);
+ }
+ grabLd();hookLd();
+ setTimeout(grabLd,400);setTimeout(grabLd,1500);setTimeout(grabLd,4000);
+ setTimeout(hookLd,600);setTimeout(hookLd,2000);
+})();</script>
 </body>
 </html>
