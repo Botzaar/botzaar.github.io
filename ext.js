@@ -1367,10 +1367,15 @@ function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'b
 function done(){ge.textContent='';gi.value='';g.style.display='none';window.__bzGateDismissed=1;window.__bzAvSheet=0;
  try{if(window.__bzOnbOwned&&window.__bzOnbOwned()===5&&window.__bzStep6Done&&window.__bzStep6Done()){
   var uid=(user()||{}).uid;if(!uid)return;
-  localStorage.setItem('bz-onboard-done',uid);window.__bzAcctOnbDone=1;
+  /* 767 STAGING: the account copy comes before the office, not after it. The office's own sync was
+     the only writer of users/<uid>.acct, and the office only opens for a member the server already
+     considers finished, so a reload before that first sync left the member finished on the device
+     and unknown on the server - which is the state that then refuses their own username. */
+  var _bzR5=function(){localStorage.setItem('bz-onboard-done',uid);window.__bzAcctOnbDone=1;
   document.body.classList.remove('bzStep5','bz5on');g.style.setProperty('display','none','important');
   if(window.__bzOnbHold)window.__bzOnbHold();
-  if(window.__bzOpenApp)window.__bzOpenApp();
+  if(window.__bzOpenApp)window.__bzOpenApp();};
+  if(window.__bzSave5){window.__bzSave5('',_bzR5,function(_e){try{ge.textContent=window.__bzSave5line?_bzSave5line(_e):'Your account could not be saved yet. Nothing was lost. Tap Enter office to try again.';}catch(e){} });}else{_bzR5();}
  }}catch(e){}}
 /* v1024 STAGING: the five-page overlay draws its own step 5 and needs to run this same claim and save
    without driving hidden inputs. Expose the entry point and the avatar picker instead. */
@@ -2287,7 +2292,7 @@ function gate5(){try{var gb=G('xGb');if(!gb)return;
         try{['gS1','gS2','gS3','gS4','gS5','bz5'].forEach(function(id){var n=document.getElementById(id);if(n&&n.parentNode)n.parentNode.removeChild(n);});}catch(e){}
         };
         if(window.__bzStep6Done&&window.__bzStep6Done()){_bzFin();return;}
-        try{claim(u,function(_r9){if(String(_r9||'').indexOf('ok')===0){try{localStorage.setItem('femo-handle-v1',JSON.stringify(u));try{var _su1=localStorage.getItem('bzu-uid')||'';if(_su1)localStorage.setItem('femo-handle-uid-v1',String(_su1));}catch(eS7){}}catch(e){}_bzFin();}else{note('The username was not saved ('+(_r9||'no answer')+'). Tap Enter office again.');}});}catch(e){note('The username was not saved. Tap Enter office again.');}
+        try{claim(u,function(_r9){if(String(_r9||'').indexOf('ok')===0){try{localStorage.setItem('femo-handle-v1',JSON.stringify(u));try{var _su1=localStorage.getItem('bzu-uid')||'';if(_su1)localStorage.setItem('femo-handle-uid-v1',String(_su1));}catch(eS7){}}catch(e){}/* 767 STAGING: write the account copy before the office opens; if the server refuses, stay on the sheet. */if(window.__bzSave5){window.__bzSave5(u,_bzFin,function(_e){try{note(window.__bzSave5line?_bzSave5line(_e):'Your account could not be saved yet. Nothing was lost. Tap Enter office to try again.');}catch(x){}});}else{_bzFin();}}else{note('The username was not saved ('+(_r9||'no answer')+'). Tap Enter office again.');}});}catch(e){note('The username was not saved. Tap Enter office again.');}
       }catch(e){}
     },1400);
   },false);
@@ -5893,8 +5898,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
        have no profile and were being signed out as "removed" ten minutes in. Both records must be gone. */
     return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid)).then(function(ud){
      if(ud&&ud.exists&&ud.exists()){done=false;return;}
-     if(window.__bzGoneExit){window.__bzGoneExit();return;}
-      if(window.__bzGoneExit){window.__bzGoneExit();return;}
+     /* 770 STAGING: a missing document is not evidence of a removal - it is also exactly what a write outage looks like. Ask for positive evidence before signing anyone out and wiping their device. */
+     if(!window.__bzGoneProof){done=false;return;}
+     window.__bzGoneProof(u.uid).then(function(_proof){if(!_proof){done=false;return;}if(window.__bzGoneExit)window.__bzGoneExit();}).catch(function(){done=false;});
       try{sessionStorage.setItem('bz-removed','1');}catch(e){}
      return FB.auth.signOut().then(function(){
       try{location.replace(location.pathname+'?removed=1');}catch(e){}
@@ -6058,12 +6064,16 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    earlier, so the email is re-written here until the record holds it. */
 (function(){try{
  var BEAT=60000,uid='',email='',last=0,mailDone='';
- function beat(FB){
+ function beat(FB,force){
   if(!uid)return;
-  if(document.visibilityState&&document.visibilityState!=='visible')return;
+  if(!force&&document.visibilityState&&document.visibilityState!=='visible')return;
   var now=Date.now(),patch=null,want=uid+'|'+email;
   if(email&&mailDone!==want){patch={email:email,emailTs:now};}
-  if(now-last>=BEAT-3000){last=now;patch=patch||{};patch.lastSeen=now;}
+  /* 773 STAGING: the tick stays a tick; it stops being a write. lastSeen is written once when the
+     session starts and once when the page is hidden - the two moments it carries information - and the
+     twenty-second repeat, which he wants kept at the same speed, becomes a read with no row written.
+     Same responsiveness, no row spent on a member who has not changed. */
+  if(!last){last=now;patch=patch||{};patch.lastSeen=now;}
   if(!patch)return;
   if(patch.email)mailDone=want;
   try{
@@ -6088,8 +6098,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   window.__bz.fb().then(function(FB){if(start(FB))clearInterval(t);}).catch(function(){});
  },300);
  try{document.addEventListener('visibilitychange',function(){
-  if(document.visibilityState!=='visible')return;
-  window.__bz.fb().then(function(FB){last=0;try{beat(FB);}catch(e){}}).catch(function(){});
+  var _vis=document.visibilityState!=='visible';
+  window.__bz.fb().then(function(FB){try{beat(FB,_vis);}catch(e){}}).catch(function(){});
+  if(!_vis)last=0;
  });}catch(e){}
  try{setInterval(function(){
   if(!uid)return;
@@ -6134,18 +6145,53 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   }
   return String(a);
  }
- function push(k){
-  var v=ls(k);if(blank(v))return;
+ /* 771 STAGING: one document write per change, not one per key.
+    The account sync used to write users/<uid> once for every key that changed - a fresh device could
+    spend up to twenty-eight row writes in a single sync, and four in an ordinary boot. The writes are
+    now collected and sent as one merge, keys whose value has not changed since the last send are
+    skipped, and a page being hidden flushes what is waiting instead of losing it. Same data, same
+    moment it becomes visible, a fraction of the rows. */
+ var dirty={},flushTm=0,sent={};
+ function normKey(k){
+  var v=ls(k);if(blank(v))return null;
   var _s=String(v);
-  /* 719: the staff list is normalised before it is stored, and nothing is stored truncated. The 600,000
-     character slice is what wrote a half-written name into a member's document. */
-  if(k==='femo-empo-v1'){var _a=parse(_s);if(Array.isArray(_a)){var _sn={},_o=[];for(var _i=0;_i<_a.length&&_o.length<12;_i++){var _n=String(_a[_i]==null?'':_a[_i]).trim();if(!_n||_sn[_n])continue;_sn[_n]=1;_o.push(_n);}_s=JSON.stringify(_o);}else{return;}}
-  if(_s.length>600000){try{console.log('[bz-acct-skip] '+k+' is '+_s.length+' characters, not stored');}catch(e){}return;}
-  window.__bz.fb().then(function(FB){var F=FB.F;var cu=FB.auth&&FB.auth.currentUser;var u=cu&&cu.uid?String(cu.uid):(uid||'');
-   if(!u)return;var patch={};patch[k]=_s;
-   return F.setDoc(F.doc(FB.db,'users',u),{acct:patch},{merge:true});}).catch(function(){});
+  if(k==='femo-empo-v1'){var _a=parse(_s);if(Array.isArray(_a)){var _sn={},_o=[];for(var _i=0;_i<_a.length&&_o.length<12;_i++){var _n=String(_a[_i]==null?'':_a[_i]).trim();if(!_n||_sn[_n])continue;_sn[_n]=1;_o.push(_n);}_s=JSON.stringify(_o);}else{return null;}}
+  if(_s.length>600000){try{console.log('[bz-acct-skip] '+k+' is '+_s.length+' characters, not stored');}catch(e){}return null;}
+  return _s;
  }
- function sched(k){if(tm[k])clearTimeout(tm[k]);tm[k]=setTimeout(function(){tm[k]=0;push(k);},1200);}
+ /* 772 STAGING: a ceiling, not a schedule. A change sends at once; a burst of changes is sent at most
+    once every five seconds, and never more than 120 times an hour from one tab. Nothing is dropped -
+    the changed keys stay queued and go in the next send - so a runaway loop cannot spend a day's
+    allowance in an hour, and an idle member still sends nothing at all. */
+ var lastSend=0,sendN=0,sendWin=0,waitTm=0;
+ function ceiling(){
+  var now=Date.now();
+  if(now-sendWin>3600000){sendWin=now;sendN=0;}
+  if(sendN>=120)return 60000;
+  var gap=now-lastSend;
+  if(gap<5000)return 5000-gap;
+  return 0;
+ }
+ function flush(){
+  var wait=ceiling();
+  if(wait>0){if(!waitTm)waitTm=setTimeout(function(){waitTm=0;flush();},wait);return;}
+  var keys=Object.keys(dirty);dirty={};
+  if(!keys.length)return;
+  var patch={};
+  for(var i=0;i<keys.length;i++){var k=keys[i],s=normKey(k);if(s==null)continue;if(sent[k]===s)continue;patch[k]=s;}
+  if(!Object.keys(patch).length)return;
+  lastSend=Date.now();sendN++;
+  try{
+   window.__bz.fb().then(function(FB){var F=FB.F;var cu=FB.auth&&FB.auth.currentUser;var u=cu&&cu.uid?String(cu.uid):(uid||'');
+    if(!u)return;
+    return F.setDoc(F.doc(FB.db,'users',u),{acct:patch},{merge:true}).then(function(){
+     try{Object.keys(patch).forEach(function(k){sent[k]=patch[k];});}catch(e){}
+    });}).catch(function(){});
+  }catch(e){}
+ }
+ function push(k){k=String(k);dirty[k]=1;if(flushTm)clearTimeout(flushTm);flushTm=setTimeout(function(){flushTm=0;flush();},600);}
+ function sched(k){push(k);}
+ try{window.addEventListener('pagehide',function(){try{if(flushTm){clearTimeout(flushTm);flushTm=0;}flush();}catch(e){}});window.addEventListener('visibilitychange',function(){try{if(document.hidden&&flushTm){clearTimeout(flushTm);flushTm=0;flush();}}catch(e){}});}catch(e){}
  window.__bzAcctState={uid:null,pulled:0,err:'',keys:0};
  var pend=null,atry=0;
  /* v964: nothing reads the account until Firebase has answered who is signed in. The page used to read

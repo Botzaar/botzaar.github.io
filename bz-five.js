@@ -1558,7 +1558,14 @@ function bzSettle(fn) {
                 window.__bz.fb().then(function (FB) {
                   return FB.F.getDoc(FB.F.doc(FB.db, 'handles', v.toLowerCase()));
                 }).then(function (d) {
-                  if (d && d.exists && d.exists()) bzSay('@' + v + ' is taken. Pick another one.', true);
+                  if (!(d && d.exists && d.exists())) return;
+                  /* 766 STAGING: a handles row that belongs to THIS member is their own claim, not somebody
+                     else's. ext.js's claim() has always treated it that way; this check did not. */
+                  var owner = '', me = '';
+                  try { owner = String((d.data() || {}).uid || ''); } catch (e) {}
+                  try { me = String((window.__bz && window.__bz.user && window.__bz.user() || {}).uid || ''); } catch (e) {}
+                  if (owner && me && owner === me) return;
+                  bzSay('@' + v + ' is taken. Pick another one.', true);
                 }).catch(function () {});
               } catch (e) {}
             }, 350);
@@ -1573,7 +1580,13 @@ function bzSettle(fn) {
               window.__bz.fb().then(function (FB) {
                 var F = FB.F, ref = F.doc(FB.db, 'handles', v.toLowerCase());
                 return F.getDoc(ref).then(function (d) {
-                  if (d && d.exists && d.exists()) { bzSay('@' + v + ' is taken. Pick another one.', true); return false; }
+                  /* 766 STAGING: same rule here - this is the check the sheet actually runs. */
+                  if (d && d.exists && d.exists()) {
+                    var _o = '', _m = '';
+                    try { _o = String((d.data() || {}).uid || ''); } catch (e) {}
+                    try { _m = String((window.__bz && window.__bz.user && window.__bz.user() || {}).uid || ''); } catch (e) {}
+                    if (!(_o && _m && _o === _m)) { bzSay('@' + v + ' is taken. Pick another one.', true); return false; }
+                  }
                   var uid = ''; try { uid = (FB.auth && FB.auth.currentUser && FB.auth.currentUser.uid) || ''; } catch (e) {}
                   if (!uid) { bzSay('Sign in again to claim your name.', true); return false; }
                   return F.setDoc(ref, { uid: uid, created: Date.now() }).then(function () { bzSay('@' + v + ' is yours.', false); return true; });
@@ -2182,3 +2195,126 @@ function bzSettle(fn) {
 })();
 
 
+
+
+/* 767 STAGING: the account copy at finish time.
+   The step-5 finish wrote the username to the device only, and the office's own sync wrote the
+   account copy later. The office only opens for a member the server already considers finished,
+   so a reload in that window left the member finished on the device and unfinished on the server,
+   and the availability check then refused their own username. This writes users/<uid> with the
+   handle before the office is revealed. When the server refuses, the member stays on the sheet
+   with one plain line and can tap again - no navigation, no wipe, nothing lost. */
+(function () {
+  function rd(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function deviceHandle() {
+    var h = '';
+    try { h = JSON.parse(rd('femo-handle-v1') || '""'); } catch (e) { h = rd('femo-handle-v1'); }
+    return String(h || '').replace(/^@/, '').trim();
+  }
+  window.__bzSave5line = function (err) {
+    var m = String((err && (err.message || err)) || '');
+    if (/row write limit|daily row/i.test(m)) return 'Your account could not be saved yet: the server is at its daily limit. Nothing was lost. Tap Enter office to try again.';
+    return 'Your account could not be saved yet. Nothing was lost. Tap Enter office to try again.';
+  };
+  function line(msg) {
+    try {
+      var e = document.getElementById('xGe');
+      if (!e) { e = document.createElement('p'); e.id = 'xGe'; var g = document.getElementById('xGate'); if (g) g.appendChild(e); }
+      if (e) { e.textContent = msg; e.style.display = 'block'; }
+    } catch (x) {}
+  }
+  function showLine(msg) {
+    line(msg);
+    try {
+      var e = document.getElementById('xGe');
+      var vis = e && e.getBoundingClientRect().height > 0;
+      if (!vis) {
+        var d = document.getElementById('bzSaveLine');
+        if (!d) {
+          d = document.createElement('div');
+          d.id = 'bzSaveLine';
+          d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:88px;z-index:2147483000;background:#1b2230;color:#fff;font:500 14px/1.35 system-ui,-apple-system,sans-serif;padding:12px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.45);text-align:center';
+          document.body.appendChild(d);
+        }
+        d.textContent = msg;
+      }
+    } catch (x) {}
+  }
+  /* 769 STAGING: a refusal must leave the member somewhere they can act. The overlay tears its
+     step 5 down before the office is revealed, so a blocked reveal used to leave an empty screen
+     under a line that said "Tap Enter office" - a retry with no button. Put the step-5 sheet back,
+     with the username they chose, so the tap the line asks for exists. */
+  function restoreSheet(h) {
+    try {
+      document.body.classList.add('bzStep5');
+      document.body.classList.remove('bzOut');
+      var g = document.getElementById('xGate');
+      if (g) { g.style.setProperty('display', 'flex', 'important'); g.style.setProperty('visibility', 'visible', 'important'); }
+      var gi = document.getElementById('xGi');
+      if (gi && !gi.value && h) { gi.value = h; try { gi.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
+    } catch (e) {}
+  }
+  function clearLine() {
+    try { var d = document.getElementById('bzSaveLine'); if (d && d.parentNode) d.parentNode.removeChild(d); } catch (x) {}
+    try { var e = document.getElementById('xGe'); if (e) e.textContent = ''; } catch (x) {}
+  }
+  window.__bzSave5 = function (handle, next, fail) {
+    var h = String(handle || '').replace(/^@/, '').trim() || deviceHandle();
+    var uid0 = rd('bzu-uid');
+    if (!h) { try { if (fail) fail('no username on this device'); } catch (e) {} return; }
+    var ok = function () { clearLine(); try { localStorage.removeItem('bz-claim-pending'); } catch (e) {} try { if (next) next(); } catch (e) {} };
+    var bad = function (err) {
+      var m = String((err && (err.message || err)) || '');
+      try { console.log('[bz-acct-save] ' + ((err && err.code) || '') + ' ' + m); } catch (e) {}
+      restoreSheet(h);
+      try{localStorage.setItem('bz-claim-pending','1');}catch(e){}
+      showLine(window.__bzSave5line(err));
+      try { if (fail) fail(err); } catch (e) {}
+    };
+    try {
+      window.__bz.fb().then(function (FB) {
+        var cu = FB.auth && FB.auth.currentUser;
+        var u = (cu && cu.uid) ? String(cu.uid) : uid0;
+        if (!u) { bad('not signed in'); return; }
+        var patch = { 'femo-handle-v1': JSON.stringify(h), 'femo-handle-st-v1': JSON.stringify('claimed') };
+        var write = function () {
+          FB.F.setDoc(FB.F.doc(FB.db, 'users', u), { acct: patch }, { merge: true }).then(function () {
+            try { FB.F.setDoc(FB.F.doc(FB.db, 'users', u), { data: patch }, { merge: true }).catch(function () {}); } catch (e) {}
+            try { FB.F.setDoc(FB.F.doc(FB.db, 'publicProfiles', u), { handle: h }, { merge: true }).catch(function () {}); } catch (e) {}
+            ok();
+          }).catch(function (e) { bad(e); });
+        };
+        FB.F.getDoc(FB.F.doc(FB.db, 'users', u)).then(function (d) {
+          var have = '';
+          try {
+            if (d && d.exists()) {
+              var a = d.data() || {};
+              var v = a.acct && a.acct['femo-handle-v1'];
+              if (v) { try { have = String(JSON.parse(v) || ''); } catch (e2) { have = String(v); } have = have.replace(/^@/, '').trim(); }
+            }
+          } catch (e3) {}
+          if (have) { ok(); return; }
+          write();
+        }).catch(function () { write(); });
+      }).catch(function (e) { bad(e); });
+    } catch (e) { bad(e); }
+  };
+  (function () {
+    var tries = 0;
+    function wrap() {
+      if (window.__bzRevealWrapped) return true;
+      var orig = window.__bzOpenApp;
+      if (typeof orig !== 'function') return false;
+      window.__bzRevealWrapped = 1;
+      window.__bzOpenApp = function () {
+        var self = this, args = arguments;
+        if (window.__bzRevealOk) { return orig.apply(self, args); }
+        window.__bzSave5('', function () { window.__bzRevealOk = 1; orig.apply(self, args); }, function () {});
+      };
+      return true;
+    }
+    if (!wrap()) {
+      var t = setInterval(function () { tries++; if (wrap() || tries > 300) clearInterval(t); }, 200);
+    }
+  })();
+})();

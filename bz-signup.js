@@ -83,6 +83,10 @@
     st.id = 'bzS2css';
     st.textContent = [
       'html[data-bzs2="1"] #gate,html[data-bzs2="1"] #gLoad,html[data-bzs2="1"] #bzMaint{display:none!important}',
+      /* 761: the app's old sign-in page (the gate's Step 1 of 5) is not a surface any more. While the card
+         is on screen it cannot paint, whatever attribute the rest of the app clears. */
+      'html[data-bzs2="1"] #gate #gS1,html[data-bzs2="1"] #gate #gS2{display:none!important}',
+      'body:has(#bzS2) #gate{display:none!important}',
       /* the app prints its own boot counters here; a member must never see them */
       'html[data-bzs2="1"] .bzDiag{display:none!important}',
       'html[data-bzs2="1"] body{visibility:visible!important}',
@@ -100,7 +104,7 @@
       '#bzS2 .back{display:block;width:100%;background:transparent;border:0;color:#8fa0c8;font-size:12.5px;padding:10px 0 0;text-align:center}',
       '#bzS2 label{display:block;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:#7f8db0;margin:0 0 6px}',
       '#bzS2 input{width:100%;box-sizing:border-box;background:#0c1120;border:1px solid #223050;color:#e8ecf4;',
-      'border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;margin:0 0 10px}',
+      'border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;margin:0 0 10px}',
       '#bzS2 input:focus{outline:2px solid #2ee6c8;outline-offset:1px}',
       /* the show-password eye is the app's own button, anchored to the field; it must not inherit
          the full-width button rule, or it covers the whole field and its icon lands in the middle */
@@ -138,6 +142,30 @@
     root.id = 'bzS2';
     document.documentElement.setAttribute('data-bzs2', '1');
     (document.body || document.documentElement).appendChild(root);
+    /* 761: while this card is on screen, the old gate and its Step 1 can never paint over it. Whatever
+       shows them - a timer, an auth answer, a repaint - is undone in the same frame, before the browser
+       draws. The card itself is not rebuilt and nothing else is touched. */
+    try {
+      if (!window.__bzOldGate761) {
+        window.__bzOldGate761 = 1;
+        var _hideOld = function () {
+          try {
+            if (!document.getElementById('bzS2')) return;
+            ['gate', 'gS1', 'gS2'].forEach(function (id) {
+              var n = document.getElementById(id);
+              if (!n) return;
+              if (getComputedStyle(n).display !== 'none') n.style.setProperty('display', 'none', 'important');
+            });
+          } catch (e) {}
+        };
+        var _mo = new MutationObserver(_hideOld);
+        ['gate', 'gS1', 'gS2'].forEach(function (id) {
+          var n = document.getElementById(id);
+          if (n) _mo.observe(n, { attributes: true, attributeFilter: ['style', 'class'] });
+        });
+        setInterval(_hideOld, 250);
+      }
+    } catch (e) {}
     return root;
   }
 
@@ -183,6 +211,12 @@
 
 
   function showSignIn(reason) {
+    /* 761: the card is never rebuilt under the member's cursor. A rebuild while he is typing is what
+       looked like a flash of the sign-in page on tapping the email field. */
+    try {
+      if (screen === 'signin' && root && document.activeElement && root.contains(document.activeElement) &&
+          /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName || '')) { note('showSignIn skipped: the card holds the cursor'); return; }
+    } catch (e) {}
     screen = 'signin'; note('showSignIn reason=' + (reason ? 'yes' : 'no'));
     /* v1221 STAGING: the boot caption said "Opening your account and your office..." and stayed there
        while the sign-in card was already on screen. On a phone that reads as a loading page that never
@@ -1048,7 +1082,9 @@
              sign-in screen is already up, used to leave the member outside for good. Watch for
              the session for ten seconds after showing sign-in and take it if it arrives. */
           lateWatch();
-        }, 1500);
+        /* 761: a device with no session record on it does not wait a second and a half for a restore
+           that cannot arrive. That wait was most of the loading he felt on the sign-in screen. */
+        }, seenBefore ? 1500 : 200);
       });
     }).catch(function () {
       if (!decided) { decided = true; showSignIn(REASON); }

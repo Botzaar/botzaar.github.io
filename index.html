@@ -13,6 +13,23 @@ try{window.onerror=function(m,f,l,c,e){try{console.log('[bz-err]',String(m),Stri
 /* 759 STAGING: the line that explains a removal is no longer injected here. It is rendered by the
    sign-in card itself (bz-signup.js, showSignIn -> goneLine()), so the card's rebuild cannot drop it.
    This block keeps the verdict and the exit; the exit still sets bz-gone-line before it lands. */
+/* 770 STAGING: absence is not proof. A member whose account document was never written looks
+   exactly like a member whose account was deleted, and during a write outage every new member looks
+   that way. The verdict now needs evidence the server holds when a removal happened: a removed account
+   does not keep its handle, so a handle row still owned by this uid means the account was never removed,
+   and a claim this device knows it failed to save means the account was never created at all. */
+window.__bzGoneProof=function(uid){return new Promise(function(res){try{
+  var h='';try{h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');}catch(e){h=localStorage.getItem('femo-handle-v1')||'';}
+  h=String(h||'').replace(/^@/,'').trim();
+  var pend='';try{pend=localStorage.getItem('bz-claim-pending')||'';}catch(e){}
+  if(pend||!h){res(false);return;}
+  window.__bz.fb().then(function(FB){
+    FB.F.getDoc(FB.F.doc(FB.db,'handles',h)).then(function(d){
+      var owner='';try{if(d&&d.exists&&d.exists()){var a=d.data()||{};owner=String(a.uid||'');}}catch(e){}
+      res(!(owner&&owner===String(uid)));
+    }).catch(function(){res(false);});
+  }).catch(function(){res(false);});
+}catch(e){res(false);}});};
 window.__bzGoneVerdict=function(uid){try{if(!uid)return false;var owner=String(localStorage.getItem('femo-handle-uid-v1')||'');return owner!==''&&owner===String(uid);}catch(e){return false;}};
 window.__bzGoneExit=function(){var done=false;var land=function(){if(done)return;done=true;try{var DROP=['bzu-uid','bzu-email','bzu-handle','femo-handle-v1','femo-handle-uid-v1','femo-handle-st-v1','femo-profile-v1','femo-profile-extra','femo-photo-v1','femo-figchosen-v1','femo-listed-v1','femo-consent','femo-consent-uid','femo-assistant-set-v1','femo-assistant-set-uid','femo-assistant-perm-v1','femo-assistant-v1','femo-step4-v1','femo-onb-step-v1','femo-entered','bz-onboard-done','femo-tier-v1','femo-state-uid','bz-pi-link','femo-rev-seen'];for(var i=0;i<DROP.length;i++){try{localStorage.removeItem(DROP[i]);}catch(e){}}var ks=[];for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(k&&k.indexOf('firebase:authUser:')===0)ks.push(k);}for(var q=0;q<ks.length;q++){try{localStorage.removeItem(ks[q]);}catch(e){}}try{sessionStorage.removeItem('bz-removed');}catch(e){}var _bzG=function(){try{sessionStorage.setItem('bz-gone-line','1');}catch(e){}};_bzG();/* 760 STAGING: the sign-out's own teardown clears sessionStorage after this point, which is why the one-shot line kept vanishing between the exit and the card that lands next. The flag is written again as the last thing this document does, so the landing card renders it. */try{window.addEventListener('pagehide',_bzG);window.addEventListener('beforeunload',_bzG);}catch(e){}}catch(e){}try{window.__bzGoneDone=1;}catch(e){}try{location.replace(location.pathname);}catch(e){}};try{window.__bz.fb().then(function(X){var p=null;try{if(X&&X.auth&&X.auth.signOut)p=X.auth.signOut();}catch(e1){}if(p&&p.then){p.then(land,land);}},function(){});}catch(e2){}};</script>
 <script>/* v1422 STAGING: one debug gate. Nothing diagnostic renders, and nothing diagnostic is exposed on
@@ -46,7 +63,19 @@ function vis(el){
 /* v1316: a box with height but hidden, or with no words in it, is not a painted screen. Every candidate is
    asked whether it is actually visible and actually says something. */
 function painted(){
- if(vis(document.getElementById('dash')))return 'office';
+ /* 763: the office counts as painted only when it is BUILT. The app marks #dash data-bzpainted at the end of
+    its own render (employees, counters, map), and the account read that fills those panels lands after the
+    first layout - which is the half-built HQ he glimpsed. Until that marker is there the loader stays up, so
+    a half-built office is never on screen. A member who is not on the app's native path, or a render that
+    never marks, is released by the read answering or by 2.5s of a laid-out office, so nobody is trapped. */
+ var _dsh=document.getElementById('dash');
+ if(vis(_dsh)){
+  try{
+   var _rdy=_dsh.getAttribute('data-bzpainted')==='1'||window.__bzAcctReadOk===1||window.__bzAcctOnbDone===1;
+   if(!_rdy){ if(!window.__bzDashSeenAt)window.__bzDashSeenAt=Date.now(); if(Date.now()-window.__bzDashSeenAt>2500)_rdy=true; }
+   if(_rdy)return 'office';
+  }catch(e){return 'office';}
+ }
  if(vis(document.getElementById('bzS2e'))||vis(document.getElementById('bzS2')))return 'signin';
  if(vis(document.getElementById('xGate')))return 'gate';
  /* v1413: a gate that is only waiting is not a painted screen. It counts as one only when it shows a real
@@ -758,18 +787,45 @@ html[data-bznative="1"] #gate #gSp{flex:0 0 calc(38.2vh - 89px)!important}
   }
   window.addEventListener("error",function(e){try{if(!e)return;var m=e.message;if(!m){var t=e.target;if(t&&(t.src||t.href)){m="resource failed: "+String(t.src||t.href);}else if(t&&t.tagName){m="resource failed: "+String(t.tagName).toLowerCase();}else{m="error";}}send("error",m,(e.error&&e.error.stack)||((e.filename||"")+":"+(e.lineno||0)));}catch(x){}},true);
   window.addEventListener("unhandledrejection",function(e){try{var r=e&&e.reason;send("rejection",(r&&r.message)||String(r||"rejection"),(r&&r.stack)||"");}catch(x){}});
-}catch(e){}})();</script><script id="bzLog">/* v1: report a failure that was caught in code to the same sink as uncaught ones */
+}catch(e){}})();</script><script id="bzLog">/* 776: one row per page load, not fourteen.
+   Every routine line the app writes about itself - boot milestones, the tool picker, live and mirror
+   notes, persistence rungs, redirect returns - is collected here and sent as ONE digest row when the
+   page has settled (or when it is being hidden), instead of one row per line. Failures still go out
+   at once, unbatched, so an error is never delayed behind a digest: error, rejection, caught, stall,
+   auth-redirect, auth-popup, sdk, mint. Nothing is lost: the digest carries the same lines, in order,
+   trimmed to fit the row. A page load costs 0 rows if it dies before settling, 1 normally, and one
+   more per real failure. */
 window.bzLog=function(kind,message,extra){try{
-  if((window.__bzLogN=(window.__bzLogN||0)+1)>20)return;
+  var K=String(kind||'caught').slice(0,40);
+  var IMMEDIATE={error:1,rejection:1,caught:1,stall:1,'auth-redirect':1,'auth-popup':1,sdk:1,mint:1};
   var stamp=function(){try{if(window.__bzBuildNum)return String(window.__bzBuildNum);}catch(e){}try{var s=document.getElementById('bzStampS');var t=s&&(s.textContent||'').trim();return t&&t.length<=16?t:'unknown';}catch(e){return 'unknown';}};
   var step=function(){try{var el=document.querySelector('.sec.on,.page.on,[data-bz-step]');return el?(el.id||el.getAttribute('data-bz-step')||''):'';}catch(e){return '';}};
-  var p={kind:String(kind||'caught').slice(0,40),build:stamp(),
-    page:(location.pathname+location.hash).slice(0,120),step:step(),
-    message:String(message==null?'':message).slice(0,500),
-    stack:String((extra&&extra.stack)||'').slice(0,3000),origin:location.origin};
-  var body=JSON.stringify(p),U='https://botzaar-errors.femotest1.workers.dev/log';
-  if(navigator.sendBeacon){navigator.sendBeacon(U,new Blob([body],{type:'text/plain'}));return;}
-  fetch(U,{method:'POST',headers:{'Content-Type':'text/plain'},body:body,keepalive:true}).catch(function(){});
+  function payload(msg,stack){return {kind:K,build:stamp(),page:(location.pathname+location.hash).slice(0,120),step:step(),message:String(msg==null?'':msg).slice(0,500),stack:String(stack||'').slice(0,3000),origin:location.origin};}
+  function send(p){try{var body=JSON.stringify(p),U='https://botzaar-errors.femotest1.workers.dev/log';
+    if(navigator.sendBeacon){navigator.sendBeacon(U,new Blob([body],{type:'text/plain'}));return;}
+    fetch(U,{method:'POST',headers:{'Content-Type':'text/plain'},body:body,keepalive:true})['catch'](function(){});}catch(e){}}
+  if(IMMEDIATE[K]){
+    if((window.__bzLogN=(window.__bzLogN||0)+1)>12)return;
+    send(payload(message,(extra&&extra.stack)||''));
+    return;
+  }
+  var B=window.__bzDigest||(window.__bzDigest=[]);
+  if(B.length<12)B.push(K+'='+String(message==null?'':message).replace(/\s+/g,' ').slice(0,70));
+  if(window.__bzDigestSent)return;
+  var flush=function(){try{
+    if(window.__bzDigestSent)return;
+    if(!B.length)return;
+    window.__bzDigestSent=1;
+    var p=payload('digest: '+B.join(' | '),'');
+    p.kind='boot';
+    send(p);
+  }catch(e){}};
+  if(!window.__bzDigestArmed){window.__bzDigestArmed=1;
+    try{window.addEventListener('load',function(){setTimeout(flush,8000);});}catch(e){}
+    try{window.addEventListener('pagehide',flush,true);}catch(e){}
+    try{document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush();});}catch(e){}
+    setTimeout(flush,30000);
+  }
 }catch(e){}};
 </script>
 <script>(function(){try{var h=localStorage.getItem('femo-handle-v1');if(h&&h.length>2&&h!=='null'){document.documentElement.setAttribute('data-bzm','1');if(!/[?&](?:pv|u|handle|preview)=/.test(location.search)&&!location.hash)document.documentElement.setAttribute('data-bznative','1');}}catch(e){}})();</script>
@@ -3380,7 +3436,7 @@ var lh='';try{lh=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')
 FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(sn){var rh=sn.exists()?String((sn.data()||{}).handle||'').toLowerCase():'';if(rh&&lh&&rh===lh){done(false);}else{stashTo('legacy');restoreFrom(u.uid);done(true);}}).catch(function(){stashTo('legacy');restoreFrom(u.uid);done(true);});}catch(e){cb(false);}}
 FB.A./* v913: __bzReload refuses after two automatic reloads in a tab. Returning on a refused reload
    left the member with no session and a loading screen that never finished. If the reload does
-   not happen, carry on with the account that just signed in. */onAuthStateChanged(FB.auth,function(u){try{window.__bzAuthReady=1;}catch(eR0){}if(!u){cUser=null;authRes=true;/* v820: auth has answered, so the boot loading state ends and the sign-in step may paint. */try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}try{sessionStorage.removeItem('bzWarm');}catch(e){}/* v819b: a signed-out visitor keeps the office hidden, so a refresh never flashes the HQ. */try{var _d0=document.getElementById('dash');if(_d0)_d0.classList.add('bzWait');var _b0=document.getElementById('xbar');if(_b0)_b0.classList.add('bzWait');}catch(e){}try{localStorage.setItem('femo-cloud','0');}catch(e){}try{bzWipeLocal();localStorage.removeItem('femo-state-uid');}catch(e){}try{document.documentElement.classList.remove('bzpLock');}catch(e){}acPaint();return;}
+   not happen, carry on with the account that just signed in. */onAuthStateChanged(FB.auth,function(u){try{window.__bzAuthReady=1;}catch(eR0){}if(!u){cUser=null;authRes=true;/* v820: auth has answered, so the boot loading state ends and the sign-in step may paint. */try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}try{sessionStorage.removeItem('bzWarm');}catch(e){}/* v819b: a signed-out visitor keeps the office hidden, so a refresh never flashes the HQ. */try{var _d0=document.getElementById('dash');if(_d0)_d0.classList.add('bzWait');var _b0=document.getElementById('xbar');if(_b0)_b0.classList.add('bzWait');}catch(e){}try{localStorage.setItem('femo-cloud','0');}catch(e){}try{/* 766 STAGING: a signed-out decision is not proof that this device holds nothing. If a sign-in record exists in either store, the restore has not settled - keep the device state instead of wiping it. */var _rec=false;try{for(var _ri=0;_ri<localStorage.length;_ri++){var _rk=localStorage.key(_ri);if(_rk&&_rk.indexOf('firebase:authUser')===0)_rec=true;}}catch(e){}try{if(!_rec&&window.__bzDev&&window.__bzDev.authIDB==='present')_rec=true;}catch(e){}if(!_rec){bzWipeLocal();localStorage.removeItem('femo-state-uid');}}catch(e){}try{document.documentElement.classList.remove('bzpLock');}catch(e){}acPaint();return;}
 ownGate(u,function(rl){if(rl&&window.__bzReload('owngate'))return;/* v952 STAGING: the key read needs nothing but the session, so it starts here, at the same instant as the handle check, instead of after it. Its answer is kept for apiLoad, which uses it rather than reading the same document again. The handle check keeps its veto: the account is still only set, and the office only painted, after it clears. */try{apiPrefetch(u);}catch(e){}sanitize(u,function(bad){if(bad&&window.__bzReload('sanitize'))return;try{bzOwnLocal(u.uid);}catch(e){}window.__bzProfDocLoaded=false;cUser=u;authRes=true;/* v820: a member who is already signed in goes loading -> HQ, never through the sign-in step.
    v931: but "office ready" is only claimed when this phone already holds a username. Otherwise the account read
    decides, so a brand-new account gets the six steps instead of an office with no identity, and an existing
@@ -4088,7 +4144,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  /* 712: the build number is set once, here, before anything else in this block runs, and published on
     window so the error reporter can stamp a row with it at parse time. It used to live inside go(), which
     waits for DOMContentLoaded, so every row the reporter sent before that said build "unknown". */
- var cur='760';
+ var cur='776';
  try{window.__bzBuildNum=cur;}catch(e){}
  function go(){
   try{
@@ -4160,7 +4216,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=a758c0de"></script><script src="pi.js?v=f058e36e39"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=9382a27e4569a333"></script><script src="pi.js?v=f058e36e39"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -4879,10 +4935,54 @@ XX='مقفول';
     if(!stalled&&!settled&&Date.now()-lastAt>12000){stalled=1;post("stall","stalled at "+last);}
   }catch(e){}},1000);
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
-  try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++)post("longtask","blocked "+(es[i].duration|0)+"ms");});po.observe({entryTypes:["longtask"]});}}catch(e){}
+  /* 776: long tasks are folded into the one digest row per page load instead of one row each. */try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++){try{window.bzLog&&window.bzLog("longtask","blocked "+(es[i].duration|0)+"ms");}catch(e){}}});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=89407d98ab"></script>
-<script src="bz-gsi.js?v=473b21154c"></script><script src="bz-five.js?v=730f6fec74"></script>
+<script src="bz-signup.js?v=bc92c8d6f292a4b5"></script>
+<script id="bzTapGuard761">/* 761: a sheet left over from the five sign-up pages must not eat taps once the office is on screen.
+   He signed in, landed on HQ and the Profile tab refused until the page finished building: the step-5
+   sheet (#xGate) was still sitting over the bar. While the office is painted that leftover sheet takes no
+   taps, and if it is still up a moment later it is taken off the screen. Nothing else is touched. */
+(function(){try{
+ function officeUp(){try{var d=document.getElementById('dash');if(!d)return false;var r=d.getBoundingClientRect();if(r.height<60)return false;var cs=getComputedStyle(d);if(cs.display==='none'||cs.visibility==='hidden')return false;
+  var b=document.getElementById('xbar');if(!b)return false;var br=b.getBoundingClientRect();return getComputedStyle(b).display!=='none'&&br.height>20;}catch(e){return false;}}
+ function clear(){
+  if(!officeUp())return;
+  ['xGate','bz5'].forEach(function(id){var n=document.getElementById(id);if(!n)return;var cs=getComputedStyle(n);if(cs.display==='none')return;
+   n.style.setProperty('pointer-events','none','important');
+   if(!n.__bzT761){n.__bzT761=setTimeout(function(){try{if(officeUp()&&getComputedStyle(n).display!=='none'){n.style.setProperty('display','none','important');n.style.setProperty('pointer-events','none','important');}}catch(e){}},400);}
+  });
+ }
+ setInterval(clear,80);
+ /* the window he hit: the office is opening, the bar is already on screen, and the sheet from the five
+    pages is still lying over it - so the tap on Profile lands on the sheet and nothing happens. A tap in
+    the bar's own strip goes to the bar, whatever sheet is over it. Nothing else is redirected. */
+ function barHit(x,y){
+  try{
+   var b=document.getElementById('xbar');if(!b)return false;
+   if(getComputedStyle(b).display==='none')return false;
+   var r=b.getBoundingClientRect();if(r.height<20)return false;
+   return x>=r.left&&x<=r.right&&y>=r.top-4&&y<=r.bottom+4;
+  }catch(e){return false;}
+ }
+ function relay(ev){
+  try{
+   var t=ev.target;if(!t||!t.closest)return;
+   if(!t.closest('#xGate,#bz5'))return;
+   var x=ev.clientX,y=ev.clientY;if(!barHit(x,y))return;
+   var b=document.getElementById('xbar');if(!b)return;
+   var btn=null,bs=b.querySelectorAll('button');
+   for(var i=0;i<bs.length;i++){var r=bs[i].getBoundingClientRect();if(x>=r.left&&x<=r.right){btn=bs[i];break;}}
+   if(!btn)return;
+   ev.preventDefault();ev.stopPropagation();
+   try{btn.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0,clientX:x,clientY:y}));}catch(e){}
+   try{btn.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:0,clientX:x,clientY:y}));}catch(e){}
+  }catch(e){}
+ }
+ document.addEventListener('pointerdown',relay,true);
+ document.addEventListener('click',relay,true);
+}catch(e){}})();</script>
+
+<script src="bz-gsi.js?v=473b21154c"></script><script src="bz-five.js?v=2b7d5d3398dd8fa5"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 /* -----------------------------------------------------------------------------------------------------------
    19 December 2026 - THE OFFICE HAS NO SINGLE DOOR. Read this before adding a guard around the office.
@@ -6430,6 +6530,48 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
     }catch(e){}
   }
   setInterval(wrap,300);setTimeout(wrap,0);
+}catch(e){}})();</script>
+<script id="bzProfileBlack763">/* 763/775: the Profile tab never shows an empty page. The profile data arrives over the worker (a
+   /v1/batch call the app itself measures at a median of ~0.6s), and until it lands #pp was a shell with
+   nothing in it - the black screen he sent. On the tap, if the profile is on screen with no content, a
+   skeleton built from what this device already knows (name, handle) is painted over it with the line
+   "Opening your profile...", and it is removed the moment the real profile has content, or at 3s. The
+   profile itself is not changed. */
+(function(){try{
+ var armed=0;
+ function ppEl(){return document.getElementById('pp');}
+ function content(){try{var p=ppEl();return p?((p.innerText||'').replace(/\s+/g,' ').trim().length):0;}catch(e){return 0;}}
+ function skel(){
+  try{
+   var pp=ppEl();if(!pp||document.getElementById('bzPpSkel'))return;
+   var nm='';try{nm=String((JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{}).name||'');}catch(e){}
+   var hd='';try{hd=String(localStorage.getItem('femo-handle-v1')||'');}catch(e){}
+   var d=document.createElement('div');d.id='bzPpSkel';
+   d.style.cssText='position:absolute;left:0;right:0;top:0;bottom:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0b0f1a;z-index:3;color:#8fa0c8;font:600 13px/1.5 Inter,system-ui,-apple-system,sans-serif';
+   d.innerHTML='<div style="width:64px;height:64px;border-radius:50%;border:2px dashed #3a4468;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#5fd0c4">'+(nm?nm.charAt(0).toUpperCase():'')+'</div>'+
+    '<div style="font:800 18px/1.2 Inter,system-ui,sans-serif;color:#e8ecf4">'+(nm||'')+'</div>'+
+    (hd?'<div style="font-size:12px;color:#8fa0c8">@'+hd+'</div>':'')+
+    '<div style="font-size:12px;color:#8fa0c8;margin-top:6px">Opening your profile&hellip;</div>';
+   pp.appendChild(d);
+  }catch(e){}
+ }
+ function drop(){try{var d=document.getElementById('bzPpSkel');if(d&&d.parentNode)d.parentNode.removeChild(d);}catch(e){}}
+ document.addEventListener('pointerdown',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('#xbar button[data-t="pr"]'):null;if(!b)return;
+  if(armed)return;armed=1;
+  setTimeout(function(){
+   try{
+    var pp=ppEl();
+    if(!pp||getComputedStyle(pp).display!=='flex'){armed=0;return;}
+    if(content()>40){armed=0;return;}
+    skel();
+    var n=0,iv=setInterval(function(){
+     n++;
+     if(content()>40||n>37){clearInterval(iv);drop();armed=0;}
+    },80);
+   }catch(e){armed=0;}
+  },0);
+ },true);
 }catch(e){}})();</script>
 </body>
 </html>
