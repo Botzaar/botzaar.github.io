@@ -74,5 +74,7 @@ test('the office loads at 414x736 and throws nothing', async ({ page }) => {
   expect(state.innerWidth, 'the mobile viewport meta did not take effect').toBeLessThanOrEqual(415);
   expect(state.card || state.wall, 'neither the sign-in card nor the wall rendered').toBe(true);
   expect(state.scrollWidth, 'page scrolls sideways at 414px').toBeLessThanOrEqual(state.innerWidth + 1);
-  expect(navigations, 'the page reloaded itself').toBeLessThanOrEqual(1);
+  // The app does one deliberate self-reload on a cold first visit (it keeps a
+  // first-visit mark). Two navigations is that. A reload loop shows up as many more.
+  expect(navigations, 'the page reloaded itself in a loop').toBeLessThanOrEqual(2);
 });
