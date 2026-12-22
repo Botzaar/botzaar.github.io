@@ -1361,7 +1361,190 @@ body.bzInfoOpen #xbar{display:none!important}
 body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140px)!important}
 #info #infoDel{margin-bottom:24px!important}
 </style></head>
-<body class="view">
+<body class="view"><script id="bzStill1610">/* 1610 STAGING: the office's map is cleared and redrawn when he comes back to HQ, which leaves a blank
+   window. On the way out the canvas is copied into a still image laid exactly over it; on the way back the
+   still is already there, and it is removed the moment the live map is drawn again. */
+(function(){try{
+  var POLL=null,lastUp=null;
+  function cv(){return document.querySelector('#stage canvas');}
+  function st(){return document.getElementById('stage');}
+  function snap(){
+    try{
+      var c=cv(),s2=st(); if(!c||!s2||!c.toDataURL)return;
+      var url=c.toDataURL('image/png'); if(!url||url.length<2000)return;
+      var r=c.getBoundingClientRect(),sr=s2.getBoundingClientRect();
+      if(!r.width||!r.height)return;
+      var img=document.getElementById('bzStill');
+      if(!img){img=document.createElement('img');img.id='bzStill';img.alt='';}
+      img.src=url;
+      /* it lives in the body, not inside the office: the office is display:none for the frames of the switch,
+         and an image inside it would be hidden with it. */
+      /* 1618: the still is created hidden. Only the HQ tap shows it, so it can never appear on another page. */
+      img.style.cssText='position:fixed;left:'+Math.round(r.left)+'px;top:'+Math.round(r.top)+'px;width:'+Math.round(r.width)+'px;height:'+Math.round(r.height)+'px;z-index:2147483646;pointer-events:none;display:none';
+      if(img.parentNode!==document.body)document.body.appendChild(img);
+    }catch(e){}
+  }
+  function dropWhenDrawn(){
+    if(POLL)return;
+    var n=0;
+    POLL=setInterval(function(){
+      n++;
+      /* 1616: the still stays until the office underneath is really rebuilt - the map drawn again, the counters
+         real, the avatar loaded and the employees list filled - not just until the canvas has pixels. */
+      var ok=false;
+      try{
+        var c=cv(),u=c&&c.toDataURL('image/png');
+        var okCanvas=!!(u&&u.length>50000);
+        var cr=document.getElementById('cRun');
+        var okCount=!!cr&&/^\d/.test(String(cr.textContent||'').trim());
+        var din=document.getElementById('dIn');
+        var rows=din?din.children.length:0;
+        var im=document.querySelector('#dash img[src]');
+        var okAv=!im||(im.complete&&im.naturalWidth>0);
+        ok=okCanvas&&okCount&&rows>0&&okAv;
+      }catch(e){}
+      if(n<8)ok=false;
+      if(ok||n>60){clearInterval(POLL);POLL=null;var i=document.getElementById('bzStill');if(i&&i.parentNode)i.parentNode.removeChild(i);}
+    },50);
+  }
+  /* the snapshot has to be taken while the office is still on screen: the tap that leaves HQ is the last
+     moment the canvas has a size. */
+  try{document.addEventListener('pointerdown',function(e){try{var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-t'))){t=t.parentNode;}if(!t||t===document)return;
+    if(t.getAttribute('data-t')!=='hq'){
+      snap();
+      /* 1617: the still belongs to HQ only. The moment another tab is tapped it goes, so it can never paint
+         inside the profile, the timeline, the settings page or anywhere else. */
+      var si=document.getElementById('bzStill');if(si)si.style.setProperty('display','none','important');
+    }else{
+      var cov=document.getElementById('bzPpNow');if(cov)cov.style.setProperty('display','none','important');
+      var si2=document.getElementById('bzStill');
+      try{window.__bzStillLog=window.__bzStillLog||[];window.__bzStillLog.push('hq-tap '+!!si2+' '+Date.now()%100000);}catch(e){}
+      if(si2)si2.style.setProperty('display','block','important');
+    }
+  }catch(x){}},true);}catch(e){}
+  try{document.addEventListener('click',function(e){try{var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-t'))){t=t.parentNode;}if(!t||t===document)return;
+    if(t.getAttribute('data-t')!=='hq'){snap();var _s1=document.getElementById('bzStill');if(_s1)_s1.style.setProperty('display','none','important');}
+    else{var _s2=document.getElementById('bzStill');if(_s2)_s2.style.setProperty('display','block','important');var _c2=document.getElementById('bzPpNow');if(_c2)_c2.style.setProperty('display','none','important');}
+  }catch(x){}},true);}catch(e){}
+  setInterval(function(){try{
+    var d=document.getElementById('dash');
+    var up=!!d&&getComputedStyle(d).visibility!=='hidden'&&getComputedStyle(d).display!=='none';
+    if(lastUp===null){lastUp=up;return;}
+    if(lastUp&&!up){snap();}
+    if(!lastUp&&up){var _i=document.getElementById('bzStill');if(_i&&_i.getAttribute('src'))_i.style.setProperty('display','block','important');dropWhenDrawn();}
+    lastUp=up;
+  }catch(e){}},60);
+}catch(e){}})();</script><style id="bzHoldCss">#dash.bzHold{display:flex!important;visibility:visible!important}</style><script id="bzMem1623">/* 1623 STAGING: the map is covered on the way back to HQ, but the top of the page - the counters, the header
+   avatar and the EMPLOYEES list - is blank for about 250ms. Keep the last painted HQ state in memory and paint it
+   back in the same handler that shows the office, then let the fresh data replace it as it lands. */
+(function(){try{
+  var MEM=null,POLL=null,avOv=null;
+  function dh(){return document.getElementById('dash');}
+  function vis(){var x=dh();return !!x&&getComputedStyle(x).visibility!=='hidden'&&getComputedStyle(x).display!=='none';}
+  function avCanvas(){var b=document.getElementById('dProf');return b?b.querySelector('canvas'):null;}
+  function txt(id){var e=document.getElementById(id);return e?String(e.textContent||''):'';}
+  function blankCanvas(c){try{if(!c||!c.getContext)return true;var g=c.getContext('2d'),w=c.width,h=c.height;if(!w||!h)return true;
+    var s=g.getImageData(0,0,w,h).data,n=0;for(var i=3;i<s.length;i+=4){if(s[i]>8){n++;if(n>40)return false;}}return true;}catch(e){return false;}}
+  function remember(){try{
+    if(!vis())return;
+    var run=txt('cRun');if(!/^\d/.test(run))return;
+    var din=document.getElementById('dIn');if(!din||!din.children.length)return;
+    var av=avCanvas(),url=null;try{if(av&&!blankCanvas(av))url=av.toDataURL('image/png');}catch(e){}
+    var ch=document.getElementById('dChips');
+    try{document.body.classList.add('bzMem');}catch(e){}
+    MEM={cRun:run,cDone:txt('cDone'),cWait:txt('cWait'),nRun:txt('nRun'),nWait:txt('nWait'),nDone:txt('nDone'),
+         din:din.innerHTML,dinDisp:din.style.display,chips:ch?ch.innerHTML:'',av:url};
+  }catch(e){}}
+  function paint(){if(!MEM)return;try{
+    /* 1624: the office is display:none for the first ~130ms of the way back, which is the blank top of the page.
+       The office's own markup still holds the counters, the avatar and the list, so hold it shown. */
+    try{var _d=dh();if(_d)_d.classList.add('bzHold');}catch(e){}
+    /* 1627: the page-module cover is put back over the office on the way back to HQ, and it is what leaves the
+       top of the page dark under the map still. Take it down while the office is the page he asked for. */
+    try{var _cov=document.getElementById('bzPpNow');if(_cov)_cov.style.setProperty('display','none','important');}catch(e){}
+    var setT=function(id,v){var e=document.getElementById(id);if(e&&v&&!/^\d/.test(String(e.textContent||'').trim()))e.textContent=v;};
+    setT('cRun',MEM.cRun);setT('cDone',MEM.cDone);setT('cWait',MEM.cWait);
+    setT('nRun',MEM.nRun);setT('nWait',MEM.nWait);setT('nDone',MEM.nDone);
+    var din=document.getElementById('dIn');
+    if(din&&!din.children.length&&MEM.din){din.innerHTML=MEM.din;if(MEM.dinDisp!==undefined&&MEM.dinDisp!=='none')din.style.display=MEM.dinDisp;}
+    var ch=document.getElementById('dChips');
+    if(ch&&!ch.children.length&&MEM.chips)ch.innerHTML=MEM.chips;
+    var av=avCanvas();
+    if(av&&MEM.av&&blankCanvas(av)){
+      var r=av.getBoundingClientRect();
+      if(!avOv||!avOv.parentNode){avOv=document.createElement('img');avOv.id='bzAvStill';avOv.alt='';
+        avOv.style.cssText='position:fixed;pointer-events:none;z-index:2147483645;display:none';document.body.appendChild(avOv);}
+      if(avOv.getAttribute('src')!==MEM.av)avOv.src=MEM.av;
+      avOv.style.left=Math.round(r.left)+'px';avOv.style.top=Math.round(r.top)+'px';
+      avOv.style.width=Math.round(r.width)+'px';avOv.style.height=Math.round(r.height)+'px';
+      avOv.style.display='block';
+    }
+  }catch(e){}}
+  function stopAv(){if(avOv){if(avOv.parentNode)avOv.parentNode.removeChild(avOv);avOv=null;}}
+  function ready(){try{
+    if(!/^\d/.test(txt('cRun')))return false;
+    var din=document.getElementById('dIn');if(!din||!din.children.length)return false;
+    var av=avCanvas();if(av&&blankCanvas(av))return false;
+    return true;}catch(e){return false;}}
+  function guard(){if(POLL)return;var n=0;
+    POLL=setInterval(function(){n++;
+      try{var _d2=dh();if(_d2){var _sd=_d2.style.display;
+        if(_sd&&_sd!=='none'&&ready()){_d2.classList.remove('bzHold');clearInterval(POLL);POLL=null;stopAv();return;}}}catch(e){}
+      if(ready()&&n>8&&false){clearInterval(POLL);POLL=null;stopAv();return;}
+      paint();
+      if(n>90){clearInterval(POLL);POLL=null;stopAv();}},16);}
+  setInterval(remember,150);
+  document.addEventListener('pointerdown',function(e){try{
+    var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-t'))){t=t.parentNode;}
+    if(!t||t===document)return;
+    if(t.getAttribute('data-t')==='hq'){paint();guard();}else{stopAv();try{var _dh2=dh();if(_dh2)_dh2.classList.remove('bzHold');}catch(e){}}
+  }catch(x){}},true);
+  document.addEventListener('click',function(e){try{
+    var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-t'))){t=t.parentNode;}
+    if(!t||t===document)return;
+    if(t.getAttribute('data-t')==='hq'){paint();guard();}else{stopAv();try{var _dh2=dh();if(_dh2)_dh2.classList.remove('bzHold');}catch(e){}}
+  }catch(x){}},true);
+}catch(e){}})();</script><div id="bzLdOv" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483647;background:#0b0e17;display:flex!important;visibility:visible!important;pointer-events:none;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#e8ecf4">
+<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none">
+<div style="width:60px;height:60px;position:relative"><img alt="" style="position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated;opacity:.22" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="><img alt="" style="position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated;clip-path:inset(100% 0 0 0)" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="></div>
+<div style="margin-top:14px;line-height:0"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:block" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div>
+</div>
+<div id="bzLdOvMs" style="position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:18px;font-size:13px;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Checking your sign-in…</div>
+</div><script id="bzSeamless1590">/* 1590 STAGING: the overlay is in the document, first thing in body, so the first painted frame is the
+   app's own loader art. This only keeps it on top, keeps its line in step with the app's, and removes it
+   once the office is complete: real counters and a filled employees list. Six seconds is the hard stop. */
+(function(){try{
+  var t0=Date.now();
+  function counters(){var e=document.getElementById('cRun');var t=e?String(e.textContent||'').trim():'';return /^\d/.test(t);}
+  function roster(){var d=document.getElementById('dIn');return !!d&&d.children.length>0;}
+  var iv=setInterval(function(){try{
+    var o=document.getElementById('bzLdOv');
+    if(!o){clearInterval(iv);return;}
+    try{var m1=document.querySelector('#bzLd .ms'),m2=document.getElementById('bzLdOvMs');if(m1&&m2&&m2.textContent!==m1.textContent)m2.textContent=m1.textContent;}catch(e){}
+    var el=Date.now()-t0;
+    /* a visitor who is not signed in never gets an office: the card is the screen, so the overlay goes as
+       soon as the sign-in card is up, rather than sitting on it for six seconds. */
+    /* the overlay follows the app's own sign-in decision, not a guess: when the sign-in module says the visitor
+       is signed out and on the sign-in screen, this comes down in the same moment. */
+    var cardNow=false;
+    try{
+      var S=window.__bzSignup;
+      if(S&&typeof S.screen==='function'){cardNow=(S.screen()==='signin');}
+      else if(S&&S.state&&typeof S.state==='function'){var st=S.state();cardNow=!!(st&&st.decided&&String(st.screen||'')==='signin');}
+    }catch(e){}
+    /* it has to still say signed-out a moment later: the same answer during a sign-in is just the card that
+       has not been left yet, and coming down there is the flash he complained about. */
+    if(cardNow){if(!window.__bzCardAt)window.__bzCardAt=Date.now();}else{window.__bzCardAt=0;}
+    var appLd=false;
+    try{var _l=document.getElementById('bzLd');appLd=!!_l&&getComputedStyle(_l).display!=='none'&&_l.getBoundingClientRect().height>40;}catch(e){}
+    var cardOnly=!!(cardNow&&!appLd&&window.__bzCardAt&&(Date.now()-window.__bzCardAt)>700);
+    if((counters()&&roster())||cardOnly||el>6000){
+      try{o.parentNode.removeChild(o);}catch(e){}
+      clearInterval(iv);
+      try{window.__bzOvRel=Math.round(el);}catch(e){}
+    }
+  }catch(e){}},100);
+}catch(e){}})();</script>
 <!-- v1313: the first paint is the loader, before any other markup is parsed, so a blank frame cannot happen. -->
 <script>setInterval(function(){try{var e=document.getElementById('bzLd');if(e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>40){;}}catch(err){}},120);</script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="bzLG"><g fill="#fff"><path transform="translate(0 1030) scale(1 -1)" d="M125 0V625H625V500H750V125H625V0ZM375 375H495V500H375ZM375 125H495V250H375Z"/><path transform="translate(935 1030) scale(1 -1)" d="M250 0V125H125V500H250V625H625V500H750V125H625V0ZM375 130H500V495H375Z"/><path transform="translate(1870 1030) scale(1 -1)" d="M250 0V500H125V625H625V500H500V0Z"/></g><g fill="#5fd0c4"><path transform="translate(2680 1030) scale(1 -1)" d="M125 0V250H250V375H375V500H125V625H625V375H500V250H375V125H625V0Z"/><path transform="translate(3490 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(4425 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(5360 1030) scale(1 -1)" d="M125 0V625H625V500H750V375H625V125H750V0H500V125H375V0ZM375 375H500V500H375Z"/></g></g></defs></svg><div id="bzLd" role="status" aria-live="polite"><div class="mark"><div class="rb"><img class="rbB" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="><img class="rbF" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="></div><div class="wm"><svg viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div></div><div class="ms"></div><div class="rt"><button type="button" id="bzBootRetry"></button></div></div><script>/* v1417: the ladybug is on screen from the first paint, not from the end of the document. He asked
 for it to work in every state, and during a slow parse the loading page was up with no way to report it. This
@@ -3075,7 +3258,7 @@ function dashShow(){
   var _on=_pp&&getComputedStyle(_pp).display!=='none'&&_pp.getBoundingClientRect().height>50;
   if(_on&&!window.__bzUserDash){return;}
   window.__bzUserDash=0;}catch(e){}
- setTimeout(function(){try{dashRender();}catch(e){}},80);if(!homeDef){realMode=curMode;curMode='def';homeDef=true;undo.length=0;selObj=null;selRoom=null;menu=false;load();}dashOn=true;document.getElementById('dash').style.display='flex';var mw=document.querySelector('#dash .mw'),st=document.getElementById('stage');if(st.parentNode!==mw)mw.insertBefore(st,mw.firstChild);if(!playing)enterPlay();size();home();setTimeout(function(){size();home();},120);if(!SJload){SJload=true;try{fetch('../status.json?x='+Date.now()).then(function(r){return r.json();}).then(function(j){SJ=j;try{GATEMSG=(j&&j.gate&&typeof j.gate.message==='string')?String(j.gate.message):'';}catch(e){}if(dashOn)dashRender();}).catch(function(){});}catch(e){}}
+ setTimeout(function(){try{dashRender();}catch(e){}},80);if(!homeDef){realMode=curMode;curMode='def';homeDef=true;undo.length=0;selObj=null;selRoom=null;menu=false;load();}dashOn=true;var _ds=document.getElementById('dash');_ds.style.display='flex';_ds.style.visibility='';_ds.style.pointerEvents='';var mw=document.querySelector('#dash .mw'),st=document.getElementById('stage');if(st.parentNode!==mw)mw.insertBefore(st,mw.firstChild);if(!playing)enterPlay();size();home();setTimeout(function(){size();home();},120);if(!SJload){SJload=true;try{fetch('../status.json?x='+Date.now()).then(function(r){return r.json();}).then(function(j){SJ=j;try{GATEMSG=(j&&j.gate&&typeof j.gate.message==='string')?String(j.gate.message):'';}catch(e){}if(dashOn)dashRender();}).catch(function(){});}catch(e){}}
 /* v765: the HQ screen rebuilt itself every 1.5 s whether or not anything had changed, which reads as the page
    refreshing over and over on a phone. The timer now draws only when the data it draws has changed, with a
    30 s safety pass so a missed input can never leave a stale screen. */
@@ -3089,7 +3272,9 @@ s+='|'+objs.map(function(o){return o.id+':'+o.c+','+o.r;}).join(';');
 return s;}catch(e){return null;}}
 dashRender();dashS0=dashSig();dashN=0;clearInterval(dashT);dashT=setInterval(function(){if(window.__bzEmpEdit)return;dashN++;
 var s=dashSig();if(s===null||s!==dashS0||dashN>=20){dashN=0;dashS0=s;dashRender();}},1500);clearInterval(dashMapT);}
-function dashHide(){dashOn=false;window.__bzFocus='';document.getElementById('dash').style.display='none';var mn=document.getElementById('main'),st=document.getElementById('stage');if(st.parentNode!==mn)mn.appendChild(st);clearInterval(dashT);clearInterval(dashMapT);size();draw();}
+function dashHide(){dashOn=false;window.__bzFocus='';/* 1608: the office is not unmounted on the way out - it keeps its size and its canvas, so returning has nothing to rebuild. */var _dh=document.getElementById('dash');_dh.style.visibility='hidden';_dh.style.pointerEvents='none';
+ /* 1609: the stage is NOT moved back to #main on the way out. Moving a canvas in the DOM is what cleared it,
+    so the office came back blank until it was redrawn. It stays where it is, keeping the map it drew. */clearInterval(dashT);clearInterval(dashMapT);size();draw();}
 /* v348: the highlighted chip is the employee the strip is showing and the map is following,
    never a fixed one, so the row and the header can't disagree. */
 window.__bzFocusSync=function(nm){
@@ -3303,8 +3488,9 @@ if(0)document.getElementById('ppProj').innerHTML=P.map(function(p){return '<div 
 document.getElementById('dProf').onclick=function(){try{var b=document.querySelector('#xbar button[data-t="pr"]');if(!b)return;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}));b.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:0}));}catch(e){}};
 [].forEach.call(document.querySelectorAll('.nav button'),function(b){b.onclick=function(){var t=b.getAttribute('data-t'),pp=document.getElementById('pp');
 if(t==='prof'){document.getElementById('prof').onclick();return;}
-pp.style.display='none';
-if(t==='dash'){window.__bzUserDash=1;if(!dashOn)dashShow();}else{if(dashOn)dashHide();setView(true);}};});
+/* 1608: the office goes on screen first and the panel is hidden after it, never the other way round. */
+if(t==='dash'){window.__bzUserDash=1;var _d1=document.getElementById('dash');_d1.style.display='flex';_d1.style.visibility='';_d1.style.pointerEvents='';if(!dashOn)dashShow();pp.style.display='none';}
+else{pp.style.display='none';if(dashOn)dashHide();setView(true);}};});
 curMode='def';buildTools();load();size();home();setHint();document.body.classList.add('view');(function(){try{var _w=document.createElement('style');_w.id='bzWaitCss';_w.textContent='#dash.bzWait,#xbar.bzWait{visibility:hidden!important}';document.head.appendChild(_w);var _d=document.getElementById('dash');if(_d)_d.classList.add('bzWait');var _b=document.getElementById('xbar');if(_b)_b.classList.add('bzWait');}catch(e){}})();dashShow();
 window.__bz={fb:function(){return fbLoad();},user:function(){return cUser;},dash:function(){return dashOn;},show:function(){dashShow();},live:function(){return LIVE;},clk:function(){return CLK;},push:function(){cloudPush();},wrap:function(w){var o=liveFix;liveFix=function(){var r=o.apply(this,arguments);w();return r;};}};
 (function(){
@@ -6926,5 +7112,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
  setTimeout(grabLd,400);setTimeout(grabLd,1500);setTimeout(grabLd,4000);
  setTimeout(hookLd,600);setTimeout(hookLd,2000);
 })();</script>
+
+
 </body>
 </html>
