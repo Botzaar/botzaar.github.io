@@ -143,6 +143,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           N=$(python3 -c "import json;print(json.load(open('build.json'))['build'])")
           TAG="build-$N"
           if git ls-remote --tags origin "$TAG" | grep -q "$TAG"; then
