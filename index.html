@@ -1409,8 +1409,8 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
   }
   /* the snapshot has to be taken while the office is still on screen: the tap that leaves HQ is the last
      moment the canvas has a size. */
-  try{document.addEventListener('pointerdown',function(e){try{var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-t'))){t=t.parentNode;}if(!t||t===document)return;
-    if(t.getAttribute('data-t')!=='hq'){
+  try{document.addEventListener('pointerdown',function(e){try{var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-t'))){t=t.parentNode;}var _isHq=!!(t&&t!==document&&t.getAttribute('data-t')==='hq');
+    if(!_isHq){
       snap();
       /* 1617: the still belongs to HQ only. The moment another tab is tapped it goes, so it can never paint
          inside the profile, the timeline, the settings page or anywhere else. */
@@ -1422,13 +1422,23 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
       if(si2)si2.style.setProperty('display','block','important');
     }
   }catch(x){}},true);}catch(e){}
-  try{document.addEventListener('click',function(e){try{var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-t'))){t=t.parentNode;}if(!t||t===document)return;
-    if(t.getAttribute('data-t')!=='hq'){snap();var _s1=document.getElementById('bzStill');if(_s1)_s1.style.setProperty('display','none','important');}
+  try{document.addEventListener('click',function(e){try{var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-t'))){t=t.parentNode;}var _isHq=!!(t&&t!==document&&t.getAttribute('data-t')==='hq');
+    if(!_isHq){snap();var _s1=document.getElementById('bzStill');if(_s1)_s1.style.setProperty('display','none','important');}
     else{var _s2=document.getElementById('bzStill');if(_s2)_s2.style.setProperty('display','block','important');var _c2=document.getElementById('bzPpNow');if(_c2)_c2.style.setProperty('display','none','important');}
   }catch(x){}},true);}catch(e){}
   setInterval(function(){try{
     var d=document.getElementById('dash');
     var up=!!d&&getComputedStyle(d).visibility!=='hidden'&&getComputedStyle(d).display!=='none';
+    /* 1629: the still is HQ's alone. Any visible sign-in field, or an office that is gone with no tab bar to
+       come back to, removes the element outright - a sign-out must never leave it over the form. */
+    try{var _auth=false,_ins=document.querySelectorAll('input[type=email],input[type=password]');
+      for(var _k=0;_k<_ins.length;_k++){var _r2=_ins[_k].getBoundingClientRect(),_cs2=getComputedStyle(_ins[_k]);
+        if(_r2.width>4&&_r2.height>4&&_cs2.visibility!=='hidden'&&_cs2.display!=='none'){_auth=true;break;}}
+      var _tbE=document.querySelector('#xbar'),_tb=false;
+      if(_tbE){var _tr=_tbE.getBoundingClientRect(),_tcs=getComputedStyle(_tbE);
+        _tb=_tr.height>4&&_tcs.visibility!=='hidden'&&_tcs.display!=='none';}
+      if(_auth||(!up&&!_tb)){var _sx=document.getElementById('bzStill');if(_sx&&_sx.parentNode)_sx.parentNode.removeChild(_sx);}
+    }catch(e){}
     if(lastUp===null){lastUp=up;return;}
     if(lastUp&&!up){snap();}
     if(!lastUp&&up){var _i=document.getElementById('bzStill');if(_i&&_i.getAttribute('src'))_i.style.setProperty('display','block','important');dropWhenDrawn();}
