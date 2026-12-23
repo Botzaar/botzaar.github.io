@@ -6677,6 +6677,10 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
    'html.bzProfWait body>div#bzPpNow#bzPpNow{visibility:visible!important;display:block!important}'+
    /* 1653: the boot cover must never eat a tap and must never sit over the sign-up sheet. */
    '#bzPpNow{pointer-events:none!important}'+
+   /* 1660: while the sign-up sheet owns the screen it covers the whole screen and the app's sign-in gate
+      underneath is out of the way, so a tap can reach Enter office and cannot fall through to the tab bar. */
+   'body.bzStep5 #gate{display:none!important;pointer-events:none!important}'+
+   'body.bzStep5 #xGate{position:fixed!important;left:0;right:0;top:0;bottom:0;background:#0b0e17!important;overflow:auto!important;z-index:100002!important;pointer-events:auto!important}'+
    /* 1657: while the sign-up sheet owns the screen, the app's own sign-in gate underneath must not take the tap. */
    'body.bzStep5>div#bzPpNow#bzPpNow,html.bzProfLoad body.bzStep5>div#bzPpNow#bzPpNow,html.bzProfWait body.bzStep5>div#bzPpNow#bzPpNow{display:none!important;visibility:hidden!important;pointer-events:none!important}'+
    '';
