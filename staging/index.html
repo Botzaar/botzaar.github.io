@@ -3671,7 +3671,7 @@ function apiLoad(){if(!FB||!cUser)return;if(window.__bzApiLoadedFor===cUser.uid)
  if(k&&String(k).length>=40){apiTok=window.__bzTok=String(k);apiErr='';apiChecked=true;
   try{window.bzMarkRead&&window.bzMarkRead();}catch(e){}
   try{localStorage.setItem('bz-ever-conn','1');}catch(e){}
-  try{linkAgents(apiTok);}catch(e){}
+  try{if(!bzLinkKnown(apiTok))linkAgents(apiTok);}catch(e){}
   try{if(localStorage.getItem('femo-reconn')==='1')apiNew=apiTok;}catch(e){}
   try{apiPaint();}catch(e){}
   try{apiListen();}catch(e){}
@@ -4005,8 +4005,18 @@ function bzDelEvents(){var refs=(window.__bzEvRefs||[]).slice();if(!refs.length)
  var F=FB.F,n=0;return refs.reduce(function(p,r){return p.then(function(){return F.deleteDoc(r).then(function(){n++;}).catch(function(){return null;});});},Promise.resolve()).then(function(){return n;});}
 window.__bzDelEvents=bzDelEvents;
 function apiDel(){if(!apiTok)return Promise.resolve();return bzDelEvents().then(function(){return FB.F.deleteDoc(FB.F.doc(FB.db,'inbox',apiTok));});}
-function linkAgents(tok){try{if(!FB||!cUser||!tok)return Promise.resolve(false);var F=FB.F,ref=F.doc(FB.db,'agents',tok);
+function linkAgentsRaw(tok){try{if(!FB||!cUser||!tok)return Promise.resolve(false);var F=FB.F,ref=F.doc(FB.db,'agents',tok);
 return F.setDoc(ref,{uid:cUser.uid,ownerId:cUser.uid,label:'status reporter',created:Date.now(),revoked:false},{merge:true}).then(function(){return F.setDoc(F.doc(FB.db,'inbox',tok),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()},{merge:true});}).then(function(){return true;}).catch(function(e){return F.setDoc(ref,{uid:cUser.uid,label:'status reporter',created:Date.now(),revoked:false},{merge:true}).then(function(){return true;}).catch(function(e2){try{console.log('agents link failed',e2&&e2.code);}catch(x){}return false;});});}catch(e){return Promise.resolve(false);}}
+/* 1685: the agent and inbox documents were rewritten on every load. The marker below remembers that this
+   device already linked this key for this account, and is set only when the write succeeded. A device with
+   no marker still writes, and clearing it re-links. The mint path calls linkAgents directly, so a new key
+   is always written. */
+function bzLinkId(tok){try{return String(tok||'')+':'+String((cUser&&cUser.uid)||'');}catch(e){return String(tok||'')+':';}}
+function bzLinkMark(tok){try{if(tok)localStorage.setItem('bz-agent-linked-v1',bzLinkId(tok));}catch(e){}}
+function bzLinkKnown(tok){try{return !!tok&&localStorage.getItem('bz-agent-linked-v1')===bzLinkId(tok);}catch(e){return false;}}
+window.__bzLinkKnown=bzLinkKnown;
+window.__bzLinkClear=function(){try{localStorage.removeItem('bz-agent-linked-v1');}catch(e){}};
+function linkAgents(tok){return linkAgentsRaw(tok).then(function(ok){if(ok)bzLinkMark(tok);return ok;}).catch(function(){return false;});}
 /* v734: the mint is a function so it can run itself the moment the account is adopted. Pressing Generate
    during the sign-in handoff used to do nothing and the member had to press again. */
 function apiMint(){/* v730: never a silent no-op. If the account is not adopted yet,
