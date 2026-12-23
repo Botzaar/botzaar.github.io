@@ -223,7 +223,10 @@ function mirror(name, fn) {
 /* 1691: agents/ and inbox/ join the D1-native paths. They were the only two documents written on every
    page load, and they took the Firestore-first branch, so each load spent Firestore quota for nothing:
    the same two documents, same values, rewritten each time. They are read D1-first like the rest. */
-const D1_NATIVE = /^(follows|handles|users|posts|agents|inbox)\//;
+/* 1692: agents/ and inbox/ are matched as DOCUMENTS only. 1691 matched the prefix, so the subcollection
+   inbox/<key>/events - the path agents post their updates to - became D1-native too, and the office read
+   D1 for events that only exist in Firestore. The two documents are native; their events are not. */
+const D1_NATIVE = /^(?:(?:follows|handles|users|posts)\/|(?:agents|inbox)\/[^/]+$)/;
 /* S4 cutover: posts, comments, likes and shares are written to D1 first, and every such write is
    still mirrored into Firestore for the length of the cutover window, so a member on a cached old
    client keeps working and a revert to a Firestore-reading build loses nothing. Turning the window
