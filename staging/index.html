@@ -759,38 +759,15 @@ function install(){
    function _touch(){try{clearTimeout(_t);}catch(e){}_t=setTimeout(function(){_fail(_stage+' stopped answering');},20000);}
    _touch();
    try{window.__bzWipeTouch=_touch;}catch(e){}
-   var _res2=res;res=function(v){clearTimeout(_t);try{window.__bzWiping=0;}catch(e){}_res2(v);};
+   var _res2=res;res=function(v){clearTimeout(_t);_res2(v);};
    window.__bz.fb().then(function(X){
     var a=X&&X.auth,u=a&&a.currentUser;
     if(!u)return res({ok:false,failed:['not signed in'],blocked:[],count:0});
     _stage='the sign-in token';
-    u.getIdToken(true).then(async function(t){
-     /* 1714: the page must stop being signed in before the rows are removed. The app's own presence
-        heartbeat writes users/<uid> while the session is live, so a row deleted by the wipe was written
-        straight back and the next run found it again. The token is already in hand; the session ends here. */
-     /* 1715: the account itself has to go, not only its rows. The server's delete reported done while the
-        Firebase account still signed in with the same password, and its presence beat then wrote the users
-        row back on the next load. The signed-in client deletes its own account here, which is the only
-        actor that can do it for certain. */
-     /* 1716: the session stays alive while the rows are removed. Deleting the account first signed the
-        client out, the app reloaded, and the walk died half way. */
-
-     /* 1718: the sign-in account goes first, while this session's credential is still valid. Deleting it
-        after the rows left it failing with auth/user-token-expired, and the app's live presence beat then
-        wrote a bare users row back after the walk had finished. The app's own navigation is held still for
-        the length of the wipe so a sign-out cannot reload the page half way through. */
-     window.__bzWiping=1;
-     try{var _rl=location.reload;location.reload=function(){if(window.__bzWiping)return;return _rl.apply(location,arguments);};}catch(e){}
-     try{var _rp=location.replace;location.replace=function(x){if(window.__bzWiping)return;return _rp.call(location,x);};}catch(e){}
-     var _authFail=null;
-     try{ if(u&&u.delete){ await u.delete().catch(function(er){_authFail=String((er&&(er.code||er.message))||'not removed');}); } }catch(e){_authFail='not removed';}
+    u.getIdToken(true).then(function(t){
      _stage='the server';
      var api=(window.__bzD1Api||'https://botzaar-api-stage.femotest2.workers.dev')+'/account/delete';
-     /* 1717: the cursor is kept in sessionStorage, so a delete that was interrupted (app closed, page
-        reloaded, connection dropped) picks up where it stopped instead of starting the walk again. */
-     var _ck='bz-del-cur-'+String((u&&u.uid)||'');
      var total=0,calls=0,cur=null,lastStage=null,first=null;
-     try{var _sc=sessionStorage.getItem(_ck);if(_sc)cur=JSON.parse(_sc);}catch(e){}
      function show(p){
       try{window.__bzDelProgress=p;}catch(e){}
       try{
@@ -807,42 +784,60 @@ function install(){
      }
      function one(){
       calls++;
-      return fetch(api,{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify(Object.assign({}, cur?{cursor:cur}:{}, {stubUid:(function(){try{return String(localStorage.getItem('bzu-uid')||'');}catch(e){return '';}})()}))})
+      return fetch(api,{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:cur?JSON.stringify({cursor:cur}):'{}'})
        .then(function(r){return r.json();})
-       .then(async function(j){
+       .then(function(j){
         if(!j||typeof j!=='object')throw new Error('bad answer');
         var add=Number((j.deleted&&j.deleted.firestore)||0);
         try{Object.keys((j.deleted&&j.deleted.d1)||{}).forEach(function(k){add+=Number(j.deleted.d1[k]||0);});}catch(e){}
         total+=add;lastStage=j.stage||null;try{if(window.__bzWipeTouch)window.__bzWipeTouch();}catch(eT){}
         show({calls:calls,deleted:total,remaining:Number(j.remaining||0),done:!!j.done});
-        /* 1713: done is not the same as clean. The server names what is still there; the answer says so. */
-        if(j.done){
-         try{sessionStorage.removeItem(_ck);}catch(e){}
-         /* 1716: the account itself goes now, after the rows, so the reload it causes cannot interrupt the walk. */
-         var _fl=(j.failed||[]).slice();
-         if(_authFail)_fl.push('sign-in account: '+_authFail);
-         /* 1718: a users row written back by the app's presence beat after the walk is swept once more. */
-         if(!window.__bzSwept&&/users/.test(_fl.join(','))&&calls<40){
-          window.__bzSwept=1;
-          try{await new Promise(function(r){setTimeout(r,2500);});}catch(e){}
-          cur=null;
-          try{sessionStorage.removeItem(_ck);}catch(e){}
-          return one();
-         }
-         window.__bzWiping=0;
-         try{ if(a&&a.signOut){ a.signOut(FB.auth||a); } }catch(e){}
-         return {ok:!!j.ok&&!_fl.length,failed:_fl,count:total};
-        }
+        if(j.done)return {ok:true};
         if(j.error){var st=[];try{Object.keys(j.stage||{}).forEach(function(k){if(j.stage[k]!=='done')st.push(k+': '+j.stage[k]);});}catch(e){}
           return {ok:false,failed:st.length?st:[String(j.error)],count:total};}
         if(calls>=40)return {ok:false,failed:['the server kept asking for more work'],count:total};
         cur=j.cursor||null;
-        try{ if(cur)sessionStorage.setItem(_ck,JSON.stringify(cur)); else sessionStorage.removeItem(_ck); }catch(e){}
         return one();
        });
      }
-     one().then(function(r){res({ok:!!r.ok,failed:r.failed||[],blocked:[],count:total,partial:!r.ok&&total>0,stage:lastStage});},
-                 function(){res({ok:false,failed:['the server could not be reached'],blocked:[],count:total,partial:total>0});});
+     /* 1728: the walk removes the account rows and the sign-in, but the member's handles row has been
+        left behind, so their own username reads as taken the moment they sign up again. The handle is
+        resolved here and released with the member's own token while it is still valid, then read back;
+        the wipe only reports ok when the row is really gone. */
+     function _bzHandleNames(){
+      var out=[];
+      function add(v){try{var s2=String(v||'').replace(/^@/,'').trim().toLowerCase();if(/^[a-z0-9_]{3,20}$/.test(s2)&&out.indexOf(s2)<0)out.push(s2);}catch(e){}}
+      try{add(JSON.parse(localStorage.getItem('femo-handle-v1')||'""'));}catch(e){}
+      try{var _s=(window.__bzSignup&&window.__bzSignup.state)?window.__bzSignup.state():null;if(_s&&_s.handle)add(_s.handle);}catch(e){}
+      try{if(window.__bzHandle)add(window.__bzHandle);}catch(e){}
+      return out;
+     }
+     function _bzBatch(ops){
+      return fetch((window.__bzD1Api||'https://botzaar-api-stage.femotest2.workers.dev')+'/v1/batch',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({ops:ops})}).then(function(r){return r.json().catch(function(){return null;});},function(){return null;});
+     }
+     function _bzReleaseHandles(){
+      var names=_bzHandleNames(),left=[];
+      return _bzBatch([{op:'get',path:'publicProfiles/'+u.uid}]).then(function(j){
+       try{var p1=j&&j.results&&j.results[0];if(p1&&p1.exists&&p1.data&&p1.data.handle){var h=String(p1.data.handle).replace(/^@/,'').toLowerCase();if(/^[a-z0-9_]{3,20}$/.test(h)&&names.indexOf(h)<0)names.push(h);}}catch(e){}
+       var d=Promise.resolve();
+       names.forEach(function(h){d=d.then(function(){return _bzBatch([{op:'delete',path:'handles/'+h}]);});});
+       return d.then(function(){
+        var v=Promise.resolve();
+        names.forEach(function(h){v=v.then(function(){return _bzBatch([{op:'get',path:'handles/'+h}]).then(function(j2){
+         var r2=j2&&j2.results&&j2.results[0];
+         if(!r2||r2.exists!==false)left.push(h);
+        },function(){left.push(h);});});});
+        return v.then(function(){return {ok:left.length===0,names:names,left:left};});
+       },function(){return {ok:false,names:names,left:names};});
+      },function(){return {ok:false,names:names,left:names};});
+     }
+     _bzReleaseHandles().then(function(rel){
+      one().then(function(r){
+       var _ok=!!r.ok&&rel.ok!==false,_f=(r.failed||[]).slice();
+       if(rel.ok===false)_f.push('the username '+((rel.left&&rel.left.length)?('@'+rel.left.join(', @')):'could not be released'));
+       res({ok:_ok,failed:_f,blocked:[],count:total,partial:!_ok&&total>0,stage:lastStage,handleReleased:rel.ok!==false,handles:rel.names||[]});
+      },function(){res({ok:false,failed:['the server could not be reached'],blocked:[],count:total,partial:total>0,handleReleased:rel.ok!==false});});
+     });
     },function(){res({ok:false,failed:['not signed in'],blocked:[],count:0});});
    },function(){res({ok:false,failed:['not signed in'],blocked:[],count:0});});
   });
@@ -1378,157 +1373,7 @@ html body #xGate #xGb .bzRob{position:absolute!important;left:13px!important;top
 body.bzInfoOpen #xbar{display:none!important}
 body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140px)!important}
 #info #infoDel{margin-bottom:24px!important}
-</style><script id="bzEnterOffice1719">/* 1719: Enter office finishes, and a reload cannot trap the member.
-    Measured on 1718 with a real Google account: pressing Enter office raised the loader, the username claim
-    went through (200 ok:true), and then nothing - the gate stayed up and the dashboard never painted, for
-    more than twenty seconds, with no failing request and no error. The app's own fallback for exactly this
-    case never ran. Three things are fixed here, and nothing else is touched:
-    1. If the account already owns a handle (users/<uid>.acct['femo-handle-v1']), the wizard is finished on
-       the spot instead of asking for a name again - a reload at step 5 can no longer push a member into the
-       one-handle-per-uid failure.
-    2. A click on Enter office that leaves the gate up after 1.6s claims the typed name (only if the account
-       owns none yet) and then finishes the wizard the same way the app's own settle does.
-    3. The loader gets a deadline: if it is still up with no dashboard after 12s, it is taken down and the
-       member is told what was being waited for, instead of an office that never opens. */
-(function(){try{
- var API=(window.__bzD1Api||'https://botzaar-api-stage.femotest2.workers.dev');
- function uid(){try{return localStorage.getItem('bzu-uid')||'';}catch(e){return '';}}
- function G(id){return document.getElementById(id);}
- function vis(e){try{return !!e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>2;}catch(x){return false;}}
- /* 1720: the wizard's container is #gate in this build and #xGate in others; both are checked, because a
-    missing #xGate is what made 1719 do nothing at all. */
- function gateUp(){return vis(G('xGate'))||vis(G('gate'));}
- function wizardUp(){return gateUp()||vis(G('gS2'))||vis(G('bz5'));}
- function dashH(){var d=G('dash');if(!d)return 0;try{return d.getBoundingClientRect().height;}catch(e){return 0;}}
- /* 1722: #dash keeps its height while the gate covers it, so a height test alone called the office open
-    underneath the wizard and the finish path declined to run. The office counts as open only when the gate
-    is not covering it. */
- function officeUp(){
-  if(gateUp())return false;
-  if(dashH()<=40)return false;
-  /* 1726: measured on 1725 after the auto-reload: #dash 720 and no gate, but the body was empty and the
-     loader was still up - the office had not painted. The dashboard must carry words before it counts. */
-  try{var d=G('dash'); if(!d)return false; if(String(d.innerText||'').replace(/\s+/g,'').length<20)return false;}catch(e){return false;}
-  var ld=G('bzLd'); if(ld&&getComputedStyle(ld).display!=='none'&&String((document.body.innerText||'').replace(/\s+/g,'').length)<20)return false;
-  return true;
- }
- function tok(){try{var f=window.__bz&&window.__bz.fb?window.__bz.fb():null;return Promise.resolve(f).then(function(X){var u=X&&X.auth&&X.auth.currentUser;return u&&u.getIdToken?u.getIdToken():null;}).catch(function(){return null;});}catch(e){return Promise.resolve(null);}}
- function batch(ops){return tok().then(function(t){if(!t)return null;return fetch(API+'/v1/batch',{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify({ops:ops})}).then(function(r){return r.json();}).catch(function(){return null;});}).catch(function(){return null;});}
- function ownName(){try{return String(localStorage.getItem('femo-handle-v1')||'').replace(/"/g,'');}catch(e){return '';}}
- /* 1720: the claim writes handles/<name> but the account record keeps no handle, so a reload asks for a
-    username again and the second claim breaks handles.uid UNIQUE. The handle is recovered from the handles
-    table (the name this device claimed) and written back into the account record when it matches this uid. */
- function recHandle(){return owned().then(function(h){ if(h)return h; var n=ownName(); if(!n)return null;
-   return batch([{op:'get',path:'handles/'+n}]).then(function(j){ var d=j&&j.results&&j.results[0];
-     if(d&&d.exists&&d.data&&String(d.data.uid||'')===uid())return n; return null; }).catch(function(){return null;}); });}
- function owned(){var u=uid();if(!u)return Promise.resolve(null);return batch([{op:'get',path:'users/'+u}]).then(function(j){var d=j&&j.results&&j.results[0];if(!d||!d.exists)return null;var a=(d.data&&d.data.acct)||{};var h=a['femo-handle-v1'];if(!h)return null;try{h=JSON.parse(h);}catch(e){}return String(h||'').replace(/"/g,'')||null;}).catch(function(){return null;});}
- function say(t){try{var e=G('bz1719m');if(!e){e=document.createElement('div');e.id='bz1719m';e.style.cssText='position:fixed;left:12px;right:12px;bottom:16px;z-index:2147483647;background:#1b1116;border:1px solid #6b2b33;color:#ffb3b3;font:inherit;font-size:12.5px;line-height:1.5;padding:11px 13px;border-radius:12px';document.body.appendChild(e);}e.textContent=t;}catch(e){}}
- function finish(handle){
-  try{if(handle)localStorage.setItem('femo-handle-v1',JSON.stringify(handle));}catch(e){}
-  try{if(handle&&uid())batch([{op:'set',path:'users/'+uid(),data:{acct:{'femo-handle-v1':JSON.stringify(handle)}},merge:true}]);}catch(e){}
-  /* 1724: the app decides a member is set up by reading publicProfiles/<uid>, not users/<uid>. Measured on
-     1723 on a re-registered account: "getProfile done exists=no", then state {"complete":false}, then
-     "handoff to gate" - so the wizard was finished but the office never opened. The profile is written here
-     from the wizard's own answers, which is what the app's own save does. */
-  /* 1725: the profile is written by the app's own putProfile (bz-signup.js), with the same fields the app's
-     own signup path sends, so the schema is whatever the app writes and its own getProfile decides. If that
-     write fails the block says so and does not substitute a row of its own. */
-  try{
-    if(handle&&uid()){
-      var _nm='';try{_nm=String((G('xGnm')&&G('xGnm').value)||localStorage.getItem('femo-name-v1')||'').replace(/^"|"$/g,'');}catch(e){}
-      var _fig='';try{_fig=window.__bzAv?(window.__bzAv==='girl'?'girl':'boy'):'';}catch(e){}
-      if(window.__bzPutProfile){
-        Promise.resolve(window.__bzPutProfile({handle:handle,uid:uid(),fig:_fig,name:(_nm||handle),pub:1,pc:0,fcnt:0,wcnt:0,cntTs:Date.now()})).catch(function(e){say('Your profile could not be saved: '+String((e&&(e.message||e.code))||'no answer')+'.');});
-      } else { say('Your profile could not be saved: the app did not offer its save step on this page.'); }
-    }
-  }catch(e){}
-  try{if(uid())localStorage.setItem('bz-onboard-done',uid());}catch(e){}
-  try{document.body.classList.remove('bzStep5');}catch(e){}
-  try{var xs=G('bzXgCss');if(xs&&xs.parentNode)xs.parentNode.removeChild(xs);}catch(e){}
-  try{window.__bzOnbStep=7;}catch(e){}
-  try{document.body.classList.remove('bzOut');document.body.classList.add('bzAuth','bzOk');}catch(e){}
-  try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e){}
-  try{var d=G('dash');if(d){d.classList.remove('bzWait');d.style.setProperty('display','flex');d.style.setProperty('visibility','visible','important');}}catch(e){}
-  try{var xb=G('xbar');if(xb){xb.classList.remove('bzWait');xb.style.setProperty('visibility','visible','important');}}catch(e){}
-  try{['gS1','gS2','gS3','gS4','gS5','bz5'].forEach(function(id){var n=G(id);if(n&&n.parentNode)n.parentNode.removeChild(n);});}catch(e){}
-  try{['xGate','gate'].forEach(function(id){var g=G(id);if(g){g.style.display='none';g.setAttribute('aria-hidden','true');}});}catch(e){}
-  try{window.__bzGateDismissed=1;}catch(e){}
- }
- /* 1. a member who already owns a handle is never asked for one again */
- var tried=0;
- function settle(){ if(tried>2)return; tried++;
-  if(!uid())return;
-  if(officeUp())return;
-  if(!wizardUp())return;
-  recHandle().then(function(h){ if(!h)return; if(officeUp())return; finish(h); });
- }
- /* 2. Enter office that stalls is finished, not left hanging.
-    1721: the button is listened for at document level. Measured on 1720: the wizard re-renders and replaces
-    #xGb, and the replacement carries no click listener at all - a synthetic click on it reached nothing
-    (capture 0, bubble 0). A delegated listener on the document survives that replacement. */
- function onTap(ev){
-  var t=ev&&ev.target;
-  var gb=null;
-  try{gb=t&&t.closest?t.closest('#xGb'):null;}catch(e){}
-  if(!gb)return;
-  setTimeout(function(){
-   if(!gateUp())return;
-   var u=(G('xGi')&&G('xGi').value||'').trim();
-   var n=(G('xGnm')&&G('xGnm').value||'').trim();
-   if(!u){say('Enter office did not finish: there is no username on this page. Type one and press it again.');return;}
-   recHandle().then(function(h){
-     if(h){finish(h);return;}
-     batch([{op:'set',path:'handles/'+u,data:{uid:uid(),created:Date.now()},merge:false}]).then(function(j){
-       var r=j&&j.results&&j.results[0];
-       if(r&&r.ok){ if(n){try{if(window.__bzApplyName)window.__bzApplyName(n);}catch(e){}} try{localStorage.setItem('femo-handle-v1',JSON.stringify(u));}catch(e){} finish(u); return; }
-       var msg=(r&&r.message)||'';
-       if(/UNIQUE/i.test(msg)){
-         batch([{op:'get',path:'handles/'+u}]).then(function(j2){
-           var d2=j2&&j2.results&&j2.results[0];
-           if(d2&&d2.exists&&d2.data&&String(d2.data.uid||'')===uid()){ finish(u); return; }
-           say('That username is already tied to another account. Pick a different one.');
-         });
-         return;
-       }
-       say('Enter office could not finish: the server said '+(msg||'no answer')+'.');
-     });
-   });
-  },1600);
- }
- function arm(){
-  if(window.__bz1721)return;
-  window.__bz1721=1;
-  document.addEventListener('click',onTap,true);
- }
- /* 3. the loader has a deadline and names what it waited for */
- var t0=0;
- function watch(){
-  try{
-   var ld=G('bzLd');
-   var up=ld&&getComputedStyle(ld).display!=='none';
-   if(!up){t0=0;return;}
-   if(!t0)t0=Date.now();
-   if(Date.now()-t0<12000)return;
-   if(officeUp()){t0=0;return;}
-   /* 1723: the deadline does what the reload does. Measured on 1722: on a re-registered account the tap
-      reloaded the page and the boot stopped at the loader; a manual reload then opened the office, so the
-      handle was there and only the finishing step was missing. When the deadline finds the handle, it opens
-      the office itself instead of asking the member to reload. */
-   if(uid()){
-    recHandle().then(function(h){
-      if(h){ finish(h); return; }
-      say('Your office did not open. It was waiting for your account to finish loading. Press Enter office again, or reload the page.');
-    });
-   }
-  }catch(e){}
- }
- function boot(){ arm(); settle(); }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot); else boot();
- setInterval(function(){try{arm();}catch(e){}},1500);
- setInterval(watch,1000);
-}catch(e){}})();
-</script>
-</head>
+</style></head>
 <body class="view"><script id="bzStill1610">/* 1610 STAGING: the office's map is cleared and redrawn when he comes back to HQ, which leaves a blank
    window. On the way out the canvas is copied into a still image laid exactly over it; on the way back the
    still is already there, and it is removed the moment the live map is drawn again. */
@@ -4188,16 +4033,7 @@ window.__bzWipe=function(mode){
     });
     p=p.then(function(){
      if(!ctx.handle)return null;
-     /* 1711: the name goes even when its row was written under another uid. The row is this account's
-        own name when it carries this uid, or when this device claimed it on this account (femo-handle-uid-v1).
-        A row that cannot be tied to this account is left alone, so a name is never freed by a guess. */
-     return ownDoc('handles/'+ctx.handle).then(function(d){
-       if(!d)return null;
-       var ownUid='';try{ownUid=String(localStorage.getItem('femo-handle-uid-v1')||'');}catch(e){}
-       if(d.uid===uid||ownUid===uid||!d.uid)return del1('handles/'+ctx.handle,'handles');
-       try{window.__bzDelHandleLeft=String(ctx.handle||'');}catch(e){}
-       return null;
-     });
+     return ownDoc('handles/'+ctx.handle).then(function(d){if(d&&d.uid===uid)return del1('handles/'+ctx.handle,'handles');});
     });
     p=p.then(function(){return del1('users/'+uid,'users');});
     return p;
