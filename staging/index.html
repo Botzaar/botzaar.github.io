@@ -1645,7 +1645,10 @@ creates the button early; the panel script later adopts this same element and dr
     at the bottom, not wherever the last appearance left it. */
  var _wasUp=false;
  setInterval(function(){try{var up=window.__bzLdUp?window.__bzLdUp():false;if(up&&!_wasUp){_floor=0;p=-1;var f2=fEl();if(f2){f2.style.clipPath='inset(100% 0 0 0)';f2.style.webkitClipPath=f2.style.clipPath;}}_wasUp=up;}catch(e){}},60);
- window.__bzLdMsg=function(t){try{if(t===mtxt)return;mtxt=t;var m=mEl();if(m)m.textContent=t;}catch(e){}};
+ /* 1733: a new stage starts its fill at the bottom again. Measured on 1732: signing out resumed the fill at 88%
+    (already 12% full) because the loader had stayed up between stages, so the robot appeared part-filled and
+    then filled upward. Each new status line is a new wait, so the fill restarts from empty. */
+ window.__bzLdMsg=function(t){try{if(t===mtxt)return;mtxt=t;if(String(t||'').trim()){_floor=0;p=-1;var f3=fEl();if(f3){f3.style.clipPath='inset(100% 0 0 0)';f3.style.webkitClipPath=f3.style.clipPath;}}var m=mEl();if(m)m.textContent=t;}catch(e){}};
  window.__bzLdUp=function(){try{return !!(el&&el.style.display!=='none');}catch(e){return false;}};
  window.__bzLdOff=function(why){try{if(window.__bzLdWhy663)window.__bzLdWhy663('LdOff why='+String(why));if(!el)return;
   /* v1414: the loading page comes down onto a real screen, never onto an empty gate. The gate used to take it
