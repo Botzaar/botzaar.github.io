@@ -1,5 +1,33 @@
 <!doctype html>
 <html lang="en" dir="ltr" data-build="425" class="bzBoot">
+<script id="bzHandoffLd">/* 1695: one loader for the hand-off. Tapping "Enter office" used to close the sheet first and raise
+   the loading screen about 300ms later, so the member saw a black gap, and two different screens
+   (the boot one and the office cover) played one after the other. The boot screen is now raised in the
+   same tick as the tap, before the sheet closes, it says the office is loading, and it stays until the
+   office has painted. The office cover is kept off during that window so only one screen is seen. */
+(function(){try{
+ var AR=['بحمّل المكتب…','Loading the office…'];
+ function say(ld){try{var ar=document.documentElement.getAttribute('lang')==='ar';var m=ld.querySelector('.ms');if(m)m.textContent=AR[ar?0:1];}catch(e){}}
+ document.addEventListener('click',function(e){
+  try{
+   var t=e.target;if(!t||!t.closest)return;
+   if(!t.closest('#xGb'))return;
+   var ld=document.getElementById('bzLd');if(!ld)return;
+   ld.style.setProperty('display','flex','important');
+   say(ld);
+   try{var cov=document.getElementById('bzPpNow');if(cov)cov.style.setProperty('display','none','important');}catch(x){}
+   window.__bzHandoff=1;
+   var n=0,iv=setInterval(function(){n++;
+    try{
+     var d=document.querySelector('#dash');
+     if(d&&(d.innerText||'').length>100){clearInterval(iv);ld.style.removeProperty('display');window.__bzHandoff=0;return;}
+     var c2=document.getElementById('bzPpNow');if(c2&&getComputedStyle(c2).display!=='none')c2.style.setProperty('display','none','important');
+     if(n>250){clearInterval(iv);ld.style.removeProperty('display');window.__bzHandoff=0;}
+    }catch(x){}
+   },80);
+  }catch(x){}
+ },true);
+}catch(e){}})();</script>
 <script id="bzSignupAr">/* 1676: Arabic for the sign-up sheet, applied by exact match from the i18n dictionary.
    Text only - no layout, size or colour is touched. */
 (function(){try{
