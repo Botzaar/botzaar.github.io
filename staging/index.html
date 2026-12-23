@@ -7011,20 +7011,24 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
   };
 }catch(e){}})();</script>
 
-<!-- v1651: one loading page. It shows while a returning member's office is drawn, and again the moment the
-     last sign-up step hands over to the office, and it closes only when the office has actually drawn and the
-     profile tab exists - or after 12 seconds, so it can never leave a screen with nothing on it. It never covers
-     the sign-in or the sign-up steps. -->
-<style>@keyframes bzSpin{to{transform:rotate(360deg)}}#bzLoadG{position:fixed;inset:0;z-index:2147483000;background:#0b0f1a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .25s}#bzLoadG .bzS{width:34px;height:34px;border:3px solid #223050;border-top-color:#5fd0c4;border-radius:50%;animation:bzSpin .9s linear infinite}#bzLoadG .bzT{color:#8fa0c8;font:14px/1.5 -apple-system,Inter,sans-serif;text-align:center}#bzLoadG .bzT b{display:block;color:#e8ecf4;font-weight:600;margin-bottom:4px}</style>
-<script>(function(){var T0=0,timer=null,MAX=12000;
+<!-- v1652: one loading page, in the app's own language. It shows while a returning member's office is drawn and
+     again the moment the last sign-up step hands over to the office, and it closes as soon as the office has
+     actually painted (header, stats and the employees list) and the profile tab exists - or after 20 seconds, so
+     it can never leave a screen with nothing on it. It never covers the sign-in or the sign-up steps. -->
+<style>@keyframes bzSpin{to{transform:rotate(360deg)}}#bzLoadG{position:fixed;inset:0;z-index:2147483000;background:#0b0f1a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .25s}#bzLoadG .bzS{width:34px;height:34px;border:3px solid #223050;border-top-color:#5fd0c4;border-radius:50%;animation:bzSpin .9s linear infinite}#bzLoadG .bzT{color:#8fa0c8;font:14px/1.5 -apple-system,Inter,sans-serif;text-align:center;padding:0 24px}</style>
+<script>(function(){var T0=0,timer=null,MAX=20000,shown=false;
+var KEY='Preparing your office\u2026';
+function label(){var lang='en';try{var v=localStorage.getItem('femo-lang-v1');if(v){lang=(JSON.parse(v)||'en');}}catch(e){}
+  try{var K=window.__bzI18N;if(K&&K.D&&K.D[lang]&&K.D[lang][KEY])return K.D[lang][KEY];}catch(e){}
+  return KEY;}
 function el(){return document.getElementById('bzLoadG');}
 function authed(){try{for(var i=0;i<localStorage.length;i++){if(localStorage.key(i).indexOf('firebase:authUser')===0)return true;}}catch(e){}return false;}
-function ready(){try{var nav=document.querySelector('[aria-label="Profile"]')||document.querySelector('[aria-label="الملف الشخصي"]');var cv=document.querySelector('canvas');var d=document.getElementById('dash');return !!nav&&!!d&&getComputedStyle(d).display!=='none'&&d.getBoundingClientRect().height>200&&!!cv&&cv.height>100;}catch(e){return false;}}
-function show(){if(el())return;var d=document.createElement('div');d.id='bzLoadG';d.setAttribute('role','status');d.setAttribute('aria-live','polite');d.innerHTML='<div class="bzS"></div><div class="bzT"><b>Preparing your office…</b>جارٍ تجهيز مكتبك…</div>';document.body.appendChild(d);}
+function ready(){try{var nav=document.querySelector('[aria-label="Profile"]')||document.querySelector('[aria-label="\u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a"]');var d=document.getElementById('dash');if(!nav||!d)return false;if(getComputedStyle(d).display==='none')return false;if(d.getBoundingClientRect().height<200)return false;var t=(d.innerText||'').replace(/\s+/g,'');return t.length>30;}catch(e){return false;}}
+function show(){if(el()){var t=el().querySelector('.bzT');if(t)t.textContent=label();return;}var d=document.createElement('div');d.id='bzLoadG';d.setAttribute('role','status');d.setAttribute('aria-live','polite');d.innerHTML='<div class="bzS"></div><div class="bzT"></div>';d.querySelector('.bzT').textContent=label();document.body.appendChild(d);}
 function hide(){if(timer){clearInterval(timer);timer=null;}var e=el();if(!e)return;e.style.opacity='0';setTimeout(function(){try{e.remove();}catch(x){}},260);}
-function wait(){T0=Date.now();show();if(timer)clearInterval(timer);timer=setInterval(function(){if(ready()||Date.now()-T0>MAX)hide();},200);}
+function wait(){T0=Date.now();show();if(timer)clearInterval(timer);timer=setInterval(function(){if(ready()||Date.now()-T0>MAX)hide();},150);}
 if(authed())wait();
-var last=-1;setInterval(function(){try{var s=window.__bzOnbStep||0;if(s!==last){if(last!==-1&&s>=5)wait();last=s;}}catch(e){}},300);
+var last=-1;setInterval(function(){try{var s=window.__bzOnbStep||0;if(s!==last){if(last>=5&&s<5)wait();if(s>=1&&s<=5)hide();last=s;}}catch(e){}},250);
 })();</script>
 </body>
 </html>
