@@ -6573,7 +6573,13 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
     +'<button id="bzDelNo0" type="button" style="width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1px solid #2b3560;background:transparent;color:#dfe6f6;font:inherit;font-size:13.5px;font-weight:bold">Keep my account</button></div>';
    document.body.appendChild(w0);
    var no0=document.getElementById('bzDelNo0');if(no0)no0.onclick=function(){window.__bzDelProbed=0;close();};
-   fetchHandle(function(){window.__bzDelProbedOnce=1;window.__bzDelProbed=0;close();open();});
+   /* 1706: the delete must never hang on a failed read. If the account read does not answer within four
+      seconds the dialog opens anyway, and the confirmation is the word DELETE. A member who is signed in
+      can always delete their account. */
+   var _goOnce=0;
+   function _goDel(){ if(_goOnce)return; _goOnce=1; window.__bzDelProbedOnce=1; window.__bzDelProbed=0; try{close();}catch(e){} open(); }
+   setTimeout(_goDel, 4000);
+   fetchHandle(function(){ _goDel(); });
    return;
   }
   var w=document.createElement('div');w.id='bzDelW';
