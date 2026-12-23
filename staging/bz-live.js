@@ -220,7 +220,10 @@ function mirror(name, fn) {
    a handle claim: the row the follow rule checks for was never created. And the same is true of the
    account record: users/{uid} was written Firestore first, so the row was still missing when the next
    screen read it back and the app said "Could not read your account just now". */
-const D1_NATIVE = /^(follows|handles|users|posts)\//;
+/* 1691: agents/ and inbox/ join the D1-native paths. They were the only two documents written on every
+   page load, and they took the Firestore-first branch, so each load spent Firestore quota for nothing:
+   the same two documents, same values, rewritten each time. They are read D1-first like the rest. */
+const D1_NATIVE = /^(follows|handles|users|posts|agents|inbox)\//;
 /* S4 cutover: posts, comments, likes and shares are written to D1 first, and every such write is
    still mirrored into Firestore for the length of the cutover window, so a member on a cached old
    client keeps working and a revert to a Firestore-reading build loses nothing. Turning the window
