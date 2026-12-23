@@ -839,6 +839,10 @@ function bzSettle(fn) {
         gb6.__bzGoGuard = 1;
         gb6.addEventListener('click', function (ev) {
           if (!gb6.classList.contains('bzOff')) return;
+          /* 1658: once an avatar is picked this guard must get out of the way - it was swallowing the tap
+             that Enter office needs, so the sheet never closed. The app's own check still refuses an
+             unfinished form. */
+          if (window.__bzAv) { try { gb6.classList.remove('bzOff'); gb6.classList.remove('bz5off'); } catch (e) {} return; }
           ev.preventDefault(); ev.stopImmediatePropagation();
           /* STAGING: this used to write the sentence into #xGa, which is the container holding the two avatar
              cards - so the first tap on an off button deleted both cards and the step could never be finished
