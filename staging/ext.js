@@ -1364,7 +1364,10 @@ $('xFb').onclick=function(){setPick('boy');};$('xFg').onclick=function(){setPick
 /* v764: no "Later" escape - the office does not open until the username is claimed. */
 try{var _l6=document.getElementById('xLater6');if(_l6&&_l6.parentNode)_l6.parentNode.removeChild(_l6);}catch(e){}
 function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'bfG':'bfB')).click();$('ppOk').click();pp.style.display='none';}catch(e){try{localStorage.setItem('femo-bossfig',v);}catch(x){}}wr(FK,1);}
-function done(){ge.textContent='';gi.value='';g.style.display='none';window.__bzGateDismissed=1;window.__bzAvSheet=0;
+function done(){ge.textContent='';gi.value='';/* 1662: the five-page stylesheet pins #xGate to display:block!important while body has bzStep5, so an
+   inline display:none could not close the sheet. Drop the class first, then hide. */
+try{document.body.classList.remove('bzStep5');document.body.classList.remove('bz5on');}catch(e0){}
+g.style.display='none';window.__bzGateDismissed=1;window.__bzAvSheet=0;
  try{if(window.__bzOnbOwned&&window.__bzOnbOwned()===5&&window.__bzStep6Done&&window.__bzStep6Done()){
   var uid=(user()||{}).uid;if(!uid)return;
   /* 767 STAGING: the account copy comes before the office, not after it. The office's own sync was
