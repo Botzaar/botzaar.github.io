@@ -1644,13 +1644,7 @@ creates the button early; the panel script later adopts this same element and dr
     sign out. Each time it appears it starts empty again, so the first frame of every appearance is the robot
     at the bottom, not wherever the last appearance left it. */
  var _wasUp=false;
- var _wasOut=false;
- setInterval(function(){try{var up=window.__bzLdUp?window.__bzLdUp():false;
-  var isOut=!!(document.body&&document.body.classList&&document.body.classList.contains('bzOut'));
-  /* 1736: signing out is a new wait even though the loader never left the screen: the fill starts at the bottom
-     again on the frame the exit begins, so the member sees one fill from empty to the sign-in page. */
-  if((up&&!_wasUp)||(isOut&&!_wasOut)){_floor=0;p=-1;var f2=fEl();if(f2){f2.style.clipPath='inset(100% 0 0 0)';f2.style.webkitClipPath=f2.style.clipPath;}}
-  _wasUp=up;_wasOut=isOut;}catch(e){}},60);
+ setInterval(function(){try{var up=window.__bzLdUp?window.__bzLdUp():false;if(up&&!_wasUp){_floor=0;p=-1;var f2=fEl();if(f2){f2.style.clipPath='inset(100% 0 0 0)';f2.style.webkitClipPath=f2.style.clipPath;}}_wasUp=up;}catch(e){}},60);
  window.__bzLdMsg=function(t){try{if(t===mtxt)return;mtxt=t;var m=mEl();if(m)m.textContent=t;}catch(e){}};
  window.__bzLdUp=function(){try{return !!(el&&el.style.display!=='none');}catch(e){return false;}};
  window.__bzLdOff=function(why){try{if(window.__bzLdWhy663)window.__bzLdWhy663('LdOff why='+String(why));if(!el)return;
@@ -1705,16 +1699,8 @@ creates the button early; the panel script later adopts this same element and dr
    if(!c)return true;if(c.width>0&&c.getBoundingClientRect().height>10)return true;
    if(!window.__bzOffAt)window.__bzOffAt=Date.now();
    return Date.now()-window.__bzOffAt>1500;}catch(e){return true;}}
- function stageNow(){var s=screen();if(s==='office')return officeReady()?-1:2;if(s)return -1;
-  /* 1735: the exit is one wait, not three. While the member is signing out, and on the page that comes back
-     after it, the only stage is the sign-in page - no "Reading your account" or "Loading the office" on the
-     way out, because those are screens he is leaving. */
-  if(out())return 3;
-  if(!auth()){try{var _o=Number(localStorage.getItem('femo-out-at')||0);if(_o&&Date.now()-_o<25000)return 3;}catch(e){}return 0;}
-  if(!acct())return 1;return 2;}
+ function stageNow(){var s=screen();if(s==='office')return officeReady()?-1:2;if(s)return -1;if(!auth())return 0;if(out())return 3;if(!acct())return 1;return 2;}
  function line(){
-   /* 1735: signing out has one line from the tap to the sign-in page. Nothing else may borrow it. */
-   if(out()){stg=3;return STG[3];}
    /* v1325: the stage walk runs first, from the app's own flags, so a note can never hold the line on an
       earlier stage. A note only ever moves it forward, and a failure note wins over the walk. */
    var s2=stageNow();
