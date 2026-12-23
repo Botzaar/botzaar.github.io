@@ -16,7 +16,7 @@
    while(n=w.nextNode()){
     var raw=n.nodeValue||''; var t2=raw.trim(); var v=map[t2];
     if(!v){var s1=/^Signed in as\s+(.+)$/.exec(t2); if(s1){v='مسجّل الدخول باسم '+s1[1];}}
-    if(!v){var s2=/^(?:STEP|Step)\s*(\d)\s*OF\s*5\.?$/i.exec(t2); if(s2){v='الخطوة '+arDigit(+s2[1])+' من ٥.';}}
+    if(!v){var s2=/^(?:STEP|Step)\s*(\d)\s*OF\s*5\.?\s*(.*)$/i.exec(t2); if(s2){var tail=(s2[2]||'').trim(); var tv=map[tail]||''; v='الخطوة '+arDigit(+s2[1])+' من ٥.'+(tv?(' '+tv):(tail?' '+tail:''));}}
     if(v){n.nodeValue=raw.replace(t2,v);}
    }
    var ph=r.querySelectorAll('[placeholder]');
