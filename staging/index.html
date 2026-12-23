@@ -759,12 +759,12 @@ function install(){
    function _touch(){try{clearTimeout(_t);}catch(e){}_t=setTimeout(function(){_fail(_stage+' stopped answering');},20000);}
    _touch();
    try{window.__bzWipeTouch=_touch;}catch(e){}
-   var _res2=res;res=function(v){clearTimeout(_t);_res2(v);};
+   var _res2=res;res=function(v){clearTimeout(_t);try{window.__bzWiping=0;}catch(e){}_res2(v);};
    window.__bz.fb().then(function(X){
     var a=X&&X.auth,u=a&&a.currentUser;
     if(!u)return res({ok:false,failed:['not signed in'],blocked:[],count:0});
     _stage='the sign-in token';
-    u.getIdToken(true).then(function(t){
+    u.getIdToken(true).then(async function(t){
      /* 1714: the page must stop being signed in before the rows are removed. The app's own presence
         heartbeat writes users/<uid> while the session is live, so a row deleted by the wipe was written
         straight back and the next run found it again. The token is already in hand; the session ends here. */
@@ -775,6 +775,15 @@ function install(){
      /* 1716: the session stays alive while the rows are removed. Deleting the account first signed the
         client out, the app reloaded, and the walk died half way. */
 
+     /* 1718: the sign-in account goes first, while this session's credential is still valid. Deleting it
+        after the rows left it failing with auth/user-token-expired, and the app's live presence beat then
+        wrote a bare users row back after the walk had finished. The app's own navigation is held still for
+        the length of the wipe so a sign-out cannot reload the page half way through. */
+     window.__bzWiping=1;
+     try{var _rl=location.reload;location.reload=function(){if(window.__bzWiping)return;return _rl.apply(location,arguments);};}catch(e){}
+     try{var _rp=location.replace;location.replace=function(x){if(window.__bzWiping)return;return _rp.call(location,x);};}catch(e){}
+     var _authFail=null;
+     try{ if(u&&u.delete){ await u.delete().catch(function(er){_authFail=String((er&&(er.code||er.message))||'not removed');}); } }catch(e){_authFail='not removed';}
      _stage='the server';
      var api=(window.__bzD1Api||'https://botzaar-api-stage.femotest2.workers.dev')+'/account/delete';
      /* 1717: the cursor is kept in sessionStorage, so a delete that was interrupted (app closed, page
@@ -810,11 +819,18 @@ function install(){
         if(j.done){
          try{sessionStorage.removeItem(_ck);}catch(e){}
          /* 1716: the account itself goes now, after the rows, so the reload it causes cannot interrupt the walk. */
-         var _afail=null;
-         try{ if(u&&u.delete){ await u.delete().catch(function(er){_afail=String((er&&(er.code||er.message))||'sign-in account not removed');}); } }catch(e){_afail='sign-in account not removed';}
-         try{ if(a&&a.signOut){ a.signOut(FB.auth||a); } }catch(e){}
          var _fl=(j.failed||[]).slice();
-         if(_afail)_fl.push('sign-in account: '+_afail);
+         if(_authFail)_fl.push('sign-in account: '+_authFail);
+         /* 1718: a users row written back by the app's presence beat after the walk is swept once more. */
+         if(!window.__bzSwept&&/users/.test(_fl.join(','))&&calls<40){
+          window.__bzSwept=1;
+          try{await new Promise(function(r){setTimeout(r,2500);});}catch(e){}
+          cur=null;
+          try{sessionStorage.removeItem(_ck);}catch(e){}
+          return one();
+         }
+         window.__bzWiping=0;
+         try{ if(a&&a.signOut){ a.signOut(FB.auth||a); } }catch(e){}
          return {ok:!!j.ok&&!_fl.length,failed:_fl,count:total};
         }
         if(j.error){var st=[];try{Object.keys(j.stage||{}).forEach(function(k){if(j.stage[k]!=='done')st.push(k+': '+j.stage[k]);});}catch(e){}
