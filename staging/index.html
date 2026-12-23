@@ -1434,29 +1434,44 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
   if(!wizardUp())return;
   recHandle().then(function(h){ if(!h)return; if(dashH()>40)return; finish(h); });
  }
- /* 2. Enter office that stalls is finished, not left hanging */
+ /* 2. Enter office that stalls is finished, not left hanging.
+    1721: the button is listened for at document level. Measured on 1720: the wizard re-renders and replaces
+    #xGb, and the replacement carries no click listener at all - a synthetic click on it reached nothing
+    (capture 0, bubble 0). A delegated listener on the document survives that replacement. */
+ function onTap(ev){
+  var t=ev&&ev.target;
+  var gb=null;
+  try{gb=t&&t.closest?t.closest('#xGb'):null;}catch(e){}
+  if(!gb)return;
+  setTimeout(function(){
+   if(!gateUp())return;
+   if(dashH()>40)return;
+   var u=(G('xGi')&&G('xGi').value||'').trim();
+   var n=(G('xGnm')&&G('xGnm').value||'').trim();
+   if(!u){say('Enter office did not finish: there is no username on this page. Type one and press it again.');return;}
+   recHandle().then(function(h){
+     if(h){finish(h);return;}
+     batch([{op:'set',path:'handles/'+u,data:{uid:uid(),created:Date.now()},merge:false}]).then(function(j){
+       var r=j&&j.results&&j.results[0];
+       if(r&&r.ok){ if(n){try{if(window.__bzApplyName)window.__bzApplyName(n);}catch(e){}} try{localStorage.setItem('femo-handle-v1',JSON.stringify(u));}catch(e){} finish(u); return; }
+       var msg=(r&&r.message)||'';
+       if(/UNIQUE/i.test(msg)){
+         batch([{op:'get',path:'handles/'+u}]).then(function(j2){
+           var d2=j2&&j2.results&&j2.results[0];
+           if(d2&&d2.exists&&d2.data&&String(d2.data.uid||'')===uid()){ finish(u); return; }
+           say('That username is already tied to another account. Pick a different one.');
+         });
+         return;
+       }
+       say('Enter office could not finish: the server said '+(msg||'no answer')+'.');
+     });
+   });
+  },1600);
+ }
  function arm(){
-  var gb=G('xGb');
-  if(!gb||gb.__bz1719)return;
-  gb.__bz1719=1;
-  gb.addEventListener('click',function(){
-   setTimeout(function(){
-    if(!gateUp())return;
-    var u=(G('xGi')&&G('xGi').value||'').trim();
-    var n=(G('xGnm')&&G('xGnm').value||'').trim();
-    if(!u){say('Enter office did not finish: there is no username on this page. Type one and press it again.');return;}
-    owned().then(function(h){
-      if(h){finish(h);return;}
-      batch([{op:'set',path:'handles/'+u,data:{uid:uid(),created:Date.now()},merge:false}]).then(function(j){
-        var r=j&&j.results&&j.results[0];
-        if(r&&r.ok){ if(n){try{if(window.__bzApplyName)window.__bzApplyName(n);}catch(e){}} try{localStorage.setItem('femo-handle-v1',JSON.stringify(u));}catch(e){} finish(u); return; }
-        var msg=(r&&r.message)||'';
-        if(/UNIQUE/i.test(msg)){ owned().then(function(h2){ if(h2)finish(h2); else say('That username is already tied to another account. Pick a different one.'); }); return; }
-        say('Enter office could not finish: the server said '+(msg||'no answer')+'.');
-      });
-    });
-   },1600);
-  },false);
+  if(window.__bz1721)return;
+  window.__bz1721=1;
+  document.addEventListener('click',onTap,true);
  }
  /* 3. the loader has a deadline and names what it waited for */
  var t0=0;
