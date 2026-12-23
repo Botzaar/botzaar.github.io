@@ -1,0 +1,56 @@
+name: patch-stage3
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-stage3.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: key page accepts the app's own signed-in state
+        run: |
+          python3 - <<'PYEOF55'
+          import base64, hashlib, subprocess, sys
+          def d(x): return base64.b64decode(x).decode('utf-8')
+          P='staging/ext.js'
+          R='ext.js'
+          if not P.startswith('staging/') or P=='ext.js': sys.exit('wrong target path')
+          root=hashlib.sha256(open(R,'rb').read()).hexdigest()
+          print('production bundle sha256 at run time:', root)
+          if not root: sys.exit('no production bundle to compare against')
+          base='e17229cb1b8a2a1f76d7bf5324f889c08659658735a850df58d2a9d7567ebf4f'
+          got=hashlib.sha256(open(P,'rb').read()).hexdigest()
+          if got!=base: sys.exit('staging base sha mismatch '+got)
+          s=open(P,encoding='utf-8').read()
+          old=d('ZnVuY3Rpb24gYXV0aFVzZXIoKXt0cnl7aWYod2luZG93LkZCJiZ3aW5kb3cuRkIuYXV0aCYmd2luZG93LkZCLmF1dGguY3VycmVudFVzZXIpcmV0dXJuIHdpbmRvdy5GQi5hdXRoLmN1cnJlbnRVc2VyO31jYXRjaChlKXt9dHJ5e2Zvcih2YXIgaT0wO2k8bG9jYWxTdG9yYWdlLmxlbmd0aDtpKyspe3ZhciBrPWxvY2FsU3RvcmFnZS5rZXkoaSk7aWYoayYmay5pbmRleE9mKCdmaXJlYmFzZTphdXRoVXNlcjonKT09PTApe3ZhciBvPUpTT04ucGFyc2UobG9jYWxTdG9yYWdlLmdldEl0ZW0oayl8fCd7fScpO2lmKG8mJm8udWlkKXJldHVybiBvO319fWNhdGNoKGUpe31yZXR1cm4gbnVsbDt9')
+          new=d('ZnVuY3Rpb24gYXV0aFVzZXIoKXt0cnl7aWYod2luZG93LkZCJiZ3aW5kb3cuRkIuYXV0aCYmd2luZG93LkZCLmF1dGguY3VycmVudFVzZXIpcmV0dXJuIHdpbmRvdy5GQi5hdXRoLmN1cnJlbnRVc2VyO31jYXRjaChlKXt9dHJ5e3ZhciBidT1sb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnYnp1LXVpZCcpO2lmKGJ1KXJldHVybiB7dWlkOmJ1fTt9Y2F0Y2goZSl7fXRyeXtmb3IodmFyIGk9MDtpPGxvY2FsU3RvcmFnZS5sZW5ndGg7aSsrKXt2YXIgaz1sb2NhbFN0b3JhZ2Uua2V5KGkpO2lmKGsmJmsuaW5kZXhPZignZmlyZWJhc2U6YXV0aFVzZXI6Jyk9PT0wKXt2YXIgbz1KU09OLnBhcnNlKGxvY2FsU3RvcmFnZS5nZXRJdGVtKGspfHwne30nKTtpZihvJiZvLnVpZClyZXR1cm4gbzt9fX1jYXRjaChlKXt9cmV0dXJuIG51bGw7fQ==')
+          if s.count(old)!=1: sys.exit('authUser anchor count %d'%s.count(old))
+          s=s.replace(old,new,1)
+          open(P,'w',encoding='utf-8').write(s)
+          r=subprocess.run(['node','--check',P],capture_output=True,text=True)
+          if r.returncode: sys.exit('staging/ext.js syntax: '+r.stderr[:400])
+          newh=hashlib.sha1(open(P,'rb').read()).hexdigest()[:16]
+          print('new staging ext.js sha256', hashlib.sha256(open(P,'rb').read()).hexdigest())
+          print('new version', newh)
+          Q='staging/index.html'
+          q=open(Q,encoding='utf-8').read()
+          oldv='ext.js?v=66c92a4d29890c30'
+          if q.count(oldv)!=1: sys.exit('version anchor %d'%q.count(oldv))
+          q=q.replace(oldv,'ext.js?v='+newh,1)
+          open(Q,'w',encoding='utf-8').write(q)
+          if root!=hashlib.sha256(open(R,'rb').read()).hexdigest(): sys.exit('production bundle touched')
+          print('ok')
+          PYEOF55
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/ext.js staging/index.html
+          git commit -m "Staging: key page treats the app's signed-in uid as a live session"
+          git push

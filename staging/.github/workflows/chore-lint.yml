@@ -1,0 +1,38 @@
+name: chore-lint
+on: workflow_dispatch
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  branch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: eslint and prettier on their own branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git checkout -b chore/lint-format || git checkout chore/lint-format
+          python3 - <<'P16'
+          import base64, os
+          files={
+          'package.json': 'ewogICJuYW1lIjogImJvdHphYXItc2l0ZSIsCiAgInByaXZhdGUiOiB0cnVlLAogICJ2ZXJzaW9uIjogIjEuMC4wIiwKICAiZGVzY3JpcHRpb24iOiAiU3RhdGljIEJvdHphYXIgc2l0ZS4gTGludCBhbmQgZm9ybWF0IGNoZWNrcyBvbmx5OyBubyBidWlsZCBzdGVwLiIsCiAgInNjcmlwdHMiOiB7CiAgICAibGludCI6ICJlc2xpbnQgLiIsCiAgICAiZm9ybWF0IjogInByZXR0aWVyIC0td3JpdGUgLiIsCiAgICAiZm9ybWF0OmNoZWNrIjogInByZXR0aWVyIC0tY2hlY2sgLiIKICB9LAogICJkZXZEZXBlbmRlbmNpZXMiOiB7CiAgICAiZXNsaW50IjogIl45LjEzLjAiLAogICAgInByZXR0aWVyIjogIl4zLjMuMyIKICB9Cn0K',
+          'eslint.config.js': 'Ly8gRVNMaW50IGZsYXQgY29uZmlnLiBUaGUgc2VydmVkIGJ1bmRsZXMgKGV4dC5qcyBhbmQgc3RhZ2luZy9leHQuanMpIGFyZSBnZW5lcmF0ZWQKLy8gYW5kIGFyZSBpZ25vcmVkOyBldmVyeXRoaW5nIGhhbmQtd3JpdHRlbiBpcyBjaGVja2VkLgpleHBvcnQgZGVmYXVsdCBbCiAgewogICAgaWdub3JlczogWydleHQuanMnLCAnc3RhZ2luZy9leHQuanMnLCAnbm9kZV9tb2R1bGVzLyoqJ10sCiAgfSwKICB7CiAgICBmaWxlczogWycqKi8qLmpzJ10sCiAgICBsYW5ndWFnZU9wdGlvbnM6IHsKICAgICAgZWNtYVZlcnNpb246IDIwMjIsCiAgICAgIHNvdXJjZVR5cGU6ICdtb2R1bGUnLAogICAgICBnbG9iYWxzOiB7CiAgICAgICAgd2luZG93OiAncmVhZG9ubHknLAogICAgICAgIGRvY3VtZW50OiAncmVhZG9ubHknLAogICAgICAgIGxvY2FsU3RvcmFnZTogJ3JlYWRvbmx5JywKICAgICAgICBzZXNzaW9uU3RvcmFnZTogJ3JlYWRvbmx5JywKICAgICAgICBjb25zb2xlOiAncmVhZG9ubHknLAogICAgICAgIGZldGNoOiAncmVhZG9ubHknLAogICAgICAgIHNldFRpbWVvdXQ6ICdyZWFkb25seScsCiAgICAgICAgc2V0SW50ZXJ2YWw6ICdyZWFkb25seScsCiAgICAgICAgY2xlYXJJbnRlcnZhbDogJ3JlYWRvbmx5JywKICAgICAgICBjbGVhclRpbWVvdXQ6ICdyZWFkb25seScsCiAgICAgICAgbmF2aWdhdG9yOiAncmVhZG9ubHknLAogICAgICAgIGxvY2F0aW9uOiAncmVhZG9ubHknLAogICAgICAgIGFsZXJ0OiAncmVhZG9ubHknLAogICAgICB9LAogICAgfSwKICAgIHJ1bGVzOiB7CiAgICAgICduby11bmRlZic6ICdlcnJvcicsCiAgICAgICduby1yZWRlY2xhcmUnOiAnZXJyb3InLAogICAgICAnbm8tdW51c2VkLXZhcnMnOiAnd2FybicsCiAgICAgIGVxZXFlcTogJ3dhcm4nLAogICAgfSwKICB9LApdOwo=',
+          '.prettierrc.json': 'ewogICJzaW5nbGVRdW90ZSI6IHRydWUsCiAgInNlbWkiOiB0cnVlLAogICJwcmludFdpZHRoIjogMTAwLAogICJ0cmFpbGluZ0NvbW1hIjogImFsbCIKfQo=',
+          '.prettierignore': 'ZXh0LmpzCnN0YWdpbmcvZXh0LmpzCiouaHRtbApub2RlX21vZHVsZXMK',
+          '.eslintignore': 'ZXh0LmpzCnN0YWdpbmcvZXh0LmpzCm5vZGVfbW9kdWxlcwo=',
+          '.github/workflows/lint.yml': 'bmFtZTogbGludApvbjoKICBwdXNoOgogICAgYnJhbmNoZXM6IFsnKionXQogIHB1bGxfcmVxdWVzdDoKcGVybWlzc2lvbnM6CiAgY29udGVudHM6IHJlYWQKam9iczoKICBsaW50OgogICAgcnVucy1vbjogdWJ1bnR1LWxhdGVzdAogICAgc3RlcHM6CiAgICAgIC0gdXNlczogYWN0aW9ucy9jaGVja291dEB2NAogICAgICAtIHVzZXM6IGFjdGlvbnMvc2V0dXAtbm9kZUB2NAogICAgICAgIHdpdGg6CiAgICAgICAgICBub2RlLXZlcnNpb246ICcyMCcKICAgICAgLSBuYW1lOiBpbnN0YWxsCiAgICAgICAgcnVuOiBucG0gaW5zdGFsbCAtLW5vLWF1ZGl0IC0tbm8tZnVuZAogICAgICAtIG5hbWU6IGVzbGludAogICAgICAgIHJ1bjogbnB4IGVzbGludCAuCiAgICAgIC0gbmFtZTogcHJldHRpZXIKICAgICAgICBydW46IG5weCBwcmV0dGllciAtLWNoZWNrIC4K',
+          }
+          for path, data in files.items():
+              os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+              open(path,'w',encoding='utf-8').write(base64.b64decode(data).decode('utf-8'))
+              print('wrote', path)
+          P16
+          git add -A
+          git commit -m "chore: eslint and prettier with a check on every branch" || echo none
+          git push -u origin chore/lint-format
+          gh pr create --base main --head chore/lint-format --title "ESLint and Prettier" --body "Adds ESLint (flat config) and Prettier with a lint workflow that runs on every branch and pull request. The generated bundles ext.js and staging/ext.js are ignored." || echo pr-exists

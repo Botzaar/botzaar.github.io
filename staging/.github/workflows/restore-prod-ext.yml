@@ -1,0 +1,71 @@
+name: restore-prod-ext
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: assert we are editing the root bundle and nothing else
+        run: |
+          python3 - <<'PYEOF'
+          import hashlib, os, sys
+          root='ext.js'; stg='staging/ext.js'
+          for p in (root, stg):
+              if not os.path.isfile(p): sys.exit('missing file '+p)
+          print('editing path:', os.path.abspath(root))
+          if os.path.abspath(root).endswith(os.path.join('staging','ext.js')): sys.exit('wrong target: staging bundle')
+          cur=hashlib.sha256(open(root,'rb').read()).hexdigest()
+          bad='e763316f69670835d822ae46d635d51d29ed52163a73cabb9c2ccc668fecbfdb'
+          if cur!=bad: sys.exit('root ext.js base sha mismatch '+cur)
+          good='da6c646b4167605e8d3825c68f14452968da377b5a41d86654b53c6744b25885'
+          s=hashlib.sha256(open(stg,'rb').read()).hexdigest()
+          stgbefore=s
+          print('staging ext.js sha256 (must not change):', s)
+          open('/tmp/stgbefore','w').write(stgbefore)
+          open('/tmp/good','w').write(good)
+          PYEOF
+      - name: restore the pre-patch production bundle
+        run: |
+          git checkout acf5370d5750c97932d2046dee841de406d70ecc -- ext.js
+          python3 - <<'PYEOF'
+          import hashlib, sys
+          good=open('/tmp/good').read()
+          cur=hashlib.sha256(open('ext.js','rb').read()).hexdigest()
+          if cur!=good: sys.exit('restored sha256 mismatch '+cur)
+          before=open('/tmp/stgbefore').read()
+          stg=hashlib.sha256(open('staging/ext.js','rb').read()).hexdigest()
+          if stg!=before: sys.exit('staging bundle changed, aborting')
+          print('restored ext.js sha256', cur)
+          print('served version will be', hashlib.sha1(open('ext.js','rb').read()).hexdigest()[:16])
+          PYEOF
+          node --check ext.js && echo "node --check ok"
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add ext.js
+          git commit -m "restore production ext.js to its pre-patch bytes (da6c646b)"
+          git push
+      - name: verify the served bundle
+        run: |
+          python3 - <<'PYEOF'
+          import hashlib, time, urllib.request
+          want='940e36d9045ff648'
+          for i in range(30):
+              try:
+                  r=urllib.request.urlopen('https://botzaar.github.io/ext.js?cb='+str(i),timeout=20)
+                  b=r.read()
+                  got=hashlib.sha1(b).hexdigest()[:16]
+                  print(i,'served size',len(b),'sha1_16',got,'xbox',b.count(b'class="xbox"'))
+                  if got==want and b.count(b'class="xbox"')==0:
+                      print('SERVED OK'); break
+              except Exception as e:
+                  print(i,'err',e)
+              time.sleep(10)
+          else:
+              raise SystemExit('served file never matched '+want)
+          PYEOF

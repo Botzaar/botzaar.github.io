@@ -1,0 +1,37 @@
+name: patch-live-refs
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: v925 a document from a query can be deleted
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, subprocess, sys
+          p='bz-live.js'
+          if hashlib.sha256(open(p,'rb').read()).hexdigest() != '1b64ad5ae340b84131ac9bc43d14aaee3717fe1bb8f58933820f2238bac6cf3f':
+              sys.exit('unexpected base sha: ' + hashlib.sha256(open(p,'rb').read()).hexdigest())
+          s=open(p,encoding='utf-8').read()
+          old=base64.b64decode('ZXhwb3J0IGZ1bmN0aW9uIGdldERvY3MocSkgewogIHJldHVybiByZWFkRCgncXVlcnkgJyArIHBhdGhPZihxKSwgKCkgPT4gRC5nZXREb2NzKGlubmVyT2YocSkpLCAoKSA9PiBGLmdldERvY3MoYWx0T2YocSkpKTsKfQ==').decode()
+          new=base64.b64decode('ZXhwb3J0IGZ1bmN0aW9uIGdldERvY3MocSkgewogIC8vIHY5MjU6IHRoZSBkb2N1bWVudHMgYSBxdWVyeSByZXR1cm5zIGNhcnJpZWQgYSBiYXJlIHtpZCwgcGF0aH0gYXMgdGhlaXIgcmVmLCBzbyBhbnkgZGVsZXRlIG9yIHVwZGF0ZSBidWlsdAogIC8vIGZyb20gb25lIHdlbnQgdG8gRmlyZXN0b3JlIGFzIGFuIG9iamVjdCBpdCBkb2VzIG5vdCBhY2NlcHQgYW5kIHdhcyByZWZ1c2VkLiBUaGUgYWNjb3VudC1kZWxldGUgc3dlZXAgZGVsZXRlcwogIC8vIGV4YWN0bHkgdGhhdCB3YXksIHNvIGV2ZXJ5IGNvbGxlY3Rpb24gaXQgcmVhZCBiYWNrIHJlcG9ydGVkICJjb3VsZCBub3QgYmUgcmVtb3ZlZCIuIEVhY2ggcmVmIGlzIG5vdyB0aGUgc2FtZQogIC8vIEQxLWFuZC1GaXJlc3RvcmUgcGFpciBldmVyeSBvdGhlciByZWZlcmVuY2UgaW4gdGhpcyBmaWxlIGlzLCBzbyBpdCBjYW4gYmUgZGVsZXRlZCB0aHJvdWdoIGVpdGhlciBzaWRlLgogIHJldHVybiByZWFkRCgncXVlcnkgJyArIHBhdGhPZihxKSwgYXN5bmMgKCkgPT4gewogICAgY29uc3QgcyA9IGF3YWl0IEQuZ2V0RG9jcyhpbm5lck9mKHEpKTsKICAgIHRyeSB7CiAgICAgIGNvbnN0IGFyciA9IChzICYmIHMuZG9jcykgfHwgW107CiAgICAgIGZvciAoY29uc3QgZCBvZiBhcnIpIHsKICAgICAgICB0cnkgeyBpZiAoZCAmJiBkLnJlZiAmJiBkLnJlZi5wYXRoKSBkLnJlZiA9IHRhZyhkLnJlZiwgZkRvY0Zyb21QYXRoKGQucmVmLnBhdGgpKTsgfSBjYXRjaCAoZSkge30KICAgICAgfQogICAgfSBjYXRjaCAoZSkge30KICAgIHJldHVybiBzOwogIH0sICgpID0+IEYuZ2V0RG9jcyhhbHRPZihxKSkpOwp9').decode()
+          if s.count(old)!=1: sys.exit('anchor count %d' % s.count(old))
+          out=s.replace(old,new,1)
+          if out.count('v925: the documents a query returns')!=1: sys.exit('marker missing')
+          open(p,'w',encoding='utf-8').write(out)
+          r=subprocess.run(['node','--check',p],capture_output=True,text=True)
+          print('node --check ->', r.returncode, r.stderr.strip()[:200])
+          if r.returncode: sys.exit('does not parse')
+          print('new size', len(out.encode()), 'sha', hashlib.sha256(out.encode()).hexdigest()[:16])
+          PY
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add bz-live.js
+          git commit -m "v925: documents returned by a query carry a reference that can actually be deleted"
+          git push

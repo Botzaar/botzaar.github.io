@@ -1,0 +1,23 @@
+name: lint
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: ESLint on the app's own source
+        run: |
+          set -o pipefail
+          npx --yes eslint@9 screens state core 2>&1 | tee eslint.txt || { echo "## ESLint failed" >> "$GITHUB_STEP_SUMMARY"; sed -n 1,60p eslint.txt >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+      - name: Prettier check on the app's own source
+        run: |
+          set -o pipefail
+          npx --yes prettier@3 --check "screens/**/*.js" "state/**/*.js" "core/**/*.js" "*.mjs" ".prettierrc.json" 2>&1 | tee prettier.txt || { echo "## Prettier failed" >> "$GITHUB_STEP_SUMMARY"; sed -n 1,60p prettier.txt >> "$GITHUB_STEP_SUMMARY"; exit 1; }

@@ -1,0 +1,36 @@
+name: patch-fix17
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: key hidden on the message page
+        run: |
+          python3 - <<'P16'
+          import base64, hashlib, re, subprocess, sys
+          P='staging/ext.js'; I='staging/index.html'
+          cur=open(P,encoding='utf-8').read()
+          if 'bz-fix17' in cur: print('already'); sys.exit(0)
+          s=cur+base64.b64decode('Ci8qIGJ6LWZpeDE3OiB0aGUga2V5IHN0YXlzIG9uIHN0ZXAgNCBldmVuIHdoZW4gdGhlIGtleSBib3ggd3JhcHBlciBpcyBub3QgYnVpbHQgeWV0LiAqLwooZnVuY3Rpb24oKXt0cnl7CiBmdW5jdGlvbiBnKGkpe3JldHVybiBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChpKTt9CiBmdW5jdGlvbiBvbmNlKCl7CiAgdHJ5ewogICB2YXIgdz1nKCdiek1zZ1dyYXAnKTsKICAgaWYoIXcpcmV0dXJuOwogICB2YXIgb25Nc2c9Z2V0Q29tcHV0ZWRTdHlsZSh3KS5kaXNwbGF5IT09J25vbmUnOwogICB2YXIgd2FudD1vbk1zZz8nbm9uZSc6Jyc7CiAgIFsnYnpLZXlCb3gnLCdnS0YnLCdnS2V5J10uZm9yRWFjaChmdW5jdGlvbihpZCl7CiAgICB2YXIgZT1nKGlkKTsKICAgIGlmKCFlKXJldHVybjsKICAgIGlmKChlLnN0eWxlLmRpc3BsYXl8fCcnKSE9PXdhbnQpZS5zdHlsZS5kaXNwbGF5PXdhbnQ7CiAgIH0pOwogIH1jYXRjaChlKXt9CiB9CiBvbmNlKCk7dmFyIG49MCxpdj1zZXRJbnRlcnZhbChmdW5jdGlvbigpe24rKztvbmNlKCk7aWYobj42MDAwKWNsZWFySW50ZXJ2YWwoaXYpO30sMjAwKTsKIGRvY3VtZW50LmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJyxmdW5jdGlvbigpe3NldFRpbWVvdXQob25jZSw2MCk7fSx0cnVlKTsKIHdpbmRvdy5fX2J6Rml4MTc9b25jZTsKfWNhdGNoKGUpe319KSgpOwo=').decode('utf-8')
+          open(P,'w',encoding='utf-8').write(s)
+          r=subprocess.run(['node','--check',P],capture_output=True,text=True)
+          if r.returncode: print('SYNTAX',r.stderr[:300]); sys.exit('syntax')
+          ver=hashlib.sha1(open(P,'rb').read()).hexdigest()[:16]
+          print('staging ver',ver,hashlib.sha256(open(P,'rb').read()).hexdigest())
+          q=open(I,encoding='utf-8').read()
+          m=re.findall(r'ext\.js\?v=[a-z0-9]+', q)
+          if len(m)!=1: sys.exit('pin count')
+          open(I,'w',encoding='utf-8').write(q.replace(m[0],'ext.js?v='+ver,1))
+          P16
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/ext.js staging/index.html
+          git commit -m "staging: fix17 (key hidden on the message page)" || echo none
+          git push || echo none

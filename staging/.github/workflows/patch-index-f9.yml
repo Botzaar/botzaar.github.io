@@ -1,0 +1,75 @@
+name: patch-index-f9
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: the restart waits for the account record
+        run: |
+          python3 - <<'PY'
+          import glob, hashlib, os, re, subprocess, sys
+          p = 'index.html'
+          s = open(p, encoding='utf-8').read()
+          base = hashlib.sha256(s.encode()).hexdigest()
+          if base != '4d27c472b9fefb9adf9b51ecec7ab87fb4203af483006d2b39fe2e6f6528f1f0':
+              sys.exit('unexpected base sha %s' % base)
+          old = ('if(!window.__bzOnbFin){try{["femo-onb-step-v1","femo-step4-v1","femo-assistant-set-v1",'
+                 '"femo-assistant-perm-v1","femo-assistant-v1","femo-consent","femo-consent-uid","femo-entered",'
+                 '"bz-onboard-done","femo-profile-v1"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}'
+                 'try{apiTok=window.__bzTok=null;apiNew=null;}catch(e){}'
+                 'try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}'
+                 'gForce=false;gP=0;return;}')
+          if s.count(old) != 1:
+              sys.exit('anchor count %d' % s.count(old))
+          new = ('if(!window.__bzOnbFin){'
+                 '/* v914: local keys alone must never decide that a member has not finished onboarding. After a\n'
+                 '   device switch the local copy is gone until the account read answers, and deciding early is\n'
+                 '   what took a finished member office away. The restart runs only when the account record\n'
+                 '   itself says there is no handle. */'
+                 'if(!(window.__bzAcctOnb&&window.__bzAcctNoHandle)){window.__bzRestartDone=0;return;}'
+                 'try{["femo-onb-step-v1","femo-step4-v1","femo-assistant-set-v1","femo-assistant-perm-v1",'
+                 '"femo-assistant-v1","femo-consent","femo-consent-uid","femo-entered","bz-onboard-done",'
+                 '"femo-profile-v1"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}'
+                 'try{apiTok=window.__bzTok=null;apiNew=null;}catch(e){}'
+                 'try{if(window.__bzOnboardReset)window.__bzOnboardReset();}catch(e){}'
+                 'gForce=false;gP=0;return;}')
+          out = s.replace(old, new, 1)
+          for needle in ['v914: local keys alone must never decide',
+                         'if(!(window.__bzAcctOnb&&window.__bzAcctNoHandle)){window.__bzRestartDone=0;return;}']:
+              if out.count(needle) != 1:
+                  sys.exit('marker %r count %d' % (needle, out.count(needle)))
+          if not out.startswith('<!doctype html>\n<html'):
+              sys.exit('doctype not first')
+          for f in glob.glob('/tmp/blk*.js'):
+              os.remove(f)
+          for k, m in enumerate(re.finditer(r'<script\b([^>]*)>(.*?)</script>', out, re.S | re.I)):
+              if 'src=' in m.group(1).lower():
+                  continue
+              open('/tmp/blk%d.js' % k, 'w', encoding='utf-8').write(m.group(2))
+          blocks = sorted(glob.glob('/tmp/blk*.js'))
+          bad = []
+          for f in blocks:
+              r = subprocess.run(['node', '--check', f], capture_output=True, text=True)
+              if r.returncode != 0:
+                  bad.append((f, r.stderr.strip()[:300]))
+          if bad:
+              for f, e in bad:
+                  print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed, nothing written')
+          open(p, 'w', encoding='utf-8').write(out)
+          print('inline blocks checked:', len(blocks))
+          print('new size', len(out.encode()))
+          print('new sha', hashlib.sha256(out.encode()).hexdigest())
+          PY
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "v914: the onboarding restart waits for the account record"
+          git push

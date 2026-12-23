@@ -1,0 +1,56 @@
+name: patch-idwait2
+# Staging only: v2 of the identity wait. Same gate, plus the boss row is blanked instead of
+# showing You while the member's own name is still on its way.
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: replace identity wait block
+        run: |
+          python3 - <<'PID'
+          import re, sys
+          I = 'staging/index.html'
+          q = open(I, encoding='utf-8').read()
+          new = r'''          <style id="bzIdWaitCss">html[data-bzid="wait"] #xHead{visibility:hidden!important}</style>
+          <script id="bzIdWaitJs">/* bz-idwait v2: no placeholder identity. The profile header stays unpainted until the member's own name or handle is on the device, and the boss row in the employee list never shows You (it stays blank until the name arrives). */
+          (function(){try{
+          var H=document.documentElement;
+          function ls(k){try{var v=localStorage.getItem(k);if(!v)return '';try{v=JSON.parse(v);}catch(e){v=String(v).replace(/^"|"$/g,'');}return String(v==null?'':v).replace(/^@/,'').trim();}catch(e){return '';}}
+          function pn(){try{var p=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{};return String(p.name||p.nm||p.botzaarName||'').trim();}catch(e){return '';}}
+          function hd(){return ls('femo-handle-v1')||String(window.__bzHandleSrv||'').replace(/^@/,'').trim();}
+          function idn(){return pn()||hd();}
+          function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):'';}
+          if(!idn())H.setAttribute('data-bzid','wait');
+          var pend=false;
+          function fix(){try{
+          var n=cap(idn());
+          var r=document.querySelectorAll('#dIn .task[data-n="femo"] .who');
+          for(var i=0;i<r.length;i++){if(r[i].textContent==='You')r[i].textContent=n;}
+          var a=document.getElementById('xNm');if(a&&a.textContent==='Boss')a.textContent=n;
+          var b=document.getElementById('xLn');if(b&&b.textContent==='Boss')b.textContent='';
+          }catch(e){}}
+          function rel(){try{if(!idn())return;H.removeAttribute('data-bzid');fix();}catch(e){}}
+          function soon(){if(pend)return;pend=true;setTimeout(function(){pend=false;fix();rel();},30);}
+          function start(){try{fix();if(window.MutationObserver){var m=new MutationObserver(soon);m.observe(document.body,{childList:true,subtree:true,characterData:true});}var t=setInterval(function(){fix();rel();},200);setTimeout(function(){clearInterval(t);H.removeAttribute('data-bzid');},20000);}catch(e){}}
+          if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+          rel();
+          }catch(e){}})();
+          </script>'''
+          m = re.search(r'<style id="bzIdWaitCss">.*?</script>', q, re.S)
+          if not m:
+              sys.exit('no existing block')
+          q = q[:m.start()] + new + q[m.end():]
+          open(I, 'w', encoding='utf-8').write(q)
+          print('replaced; markers', q.count('bz-idwait'), 'len', len(q))
+          PID
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add staging/index.html
+          git diff --cached --quiet || git commit -m "staging: identity wait v2 (boss row blank, never You)"
+          git push
