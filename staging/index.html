@@ -3659,8 +3659,14 @@ if(apiNew){k.style.display='block';k.style.whiteSpace='pre-wrap';k.style.textAli
 else{k.style.display=c.style.display='none';st.textContent=apiErr||(apiTok?'Key ready (ending ...'+apiTok.slice(-4)+'). Your Instinct can push bot status. Revoke to cut it off at once.':'No key yet. Generate one to let your agent push real bot status.');}}
 var _omDone=false;
 function ownerMigrate(){if(_omDone||!FB||!cUser)return;_omDone=true;var me=cUser.uid;
+/* 1686: this ran on every load and wrote agents/<key> and inbox/<key> every time. The query answers
+   documents whose ownerId the rules do not hand back, so "ownerId !== me" was true forever and the
+   migration rewrote the same two documents on every page load. It now writes only on a real mismatch,
+   and once per device per account. */
+try{if(localStorage.getItem('bz-owner-migrated-v1')===me)return;}catch(e){}
+var _pend=2,_fin=function(){try{_pend--;if(_pend<=0)localStorage.setItem('bz-owner-migrated-v1',me);}catch(e){}};
 function fix(c){try{var q=FB.F.query(FB.F.collection(FB.db,c),FB.F.where('uid','==',me));
-FB.F.getDocs(q).then(function(sn){sn.forEach(function(d){var v=d.data()||{};if(v.ownerId!==me){try{FB.F.updateDoc(FB.F.doc(FB.db,c,d.id),{ownerId:me});}catch(e){}}});}).catch(function(e){});}catch(e){}}
+FB.F.getDocs(q).then(function(sn){sn.forEach(function(d){var v=d.data()||{};if(v.ownerId&&v.ownerId!==me){try{FB.F.updateDoc(FB.F.doc(FB.db,c,d.id),{ownerId:me});}catch(e){}}});}).catch(function(e){}).then(_fin,_fin);}catch(e){_fin();}}
 fix('agents');fix('inbox');}
 try{window.__bzApiLoad=apiLoad;}catch(e){}
 /* v952 STAGING: one read of the member's own account document, started at the auth answer so it overlaps the handle check. apiLoad takes the answer if it is there and only reads again when it is not. */function apiPrefetch(u){try{if(!FB||!u||!u.uid)return;if(window.__bzPrefetchUid===u.uid)return;window.__bzPrefetchUid=u.uid;FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid)).then(function(d){window.__bzPrefetched={uid:u.uid,doc:d};},function(){window.__bzPrefetched={uid:u.uid,doc:null};});}catch(e){}}
