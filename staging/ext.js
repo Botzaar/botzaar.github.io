@@ -1387,7 +1387,10 @@ try{var _cov=document.getElementById('bzPpNow');
   if(window.__bzOpenApp)window.__bzOpenApp();
    /* 1667: finishing sign-up must land on the office, not on whatever tab was last open. */
    setTimeout(function(){try{if(window.__bzStartTab)window.__bzStartTab(0);var _tb=document.querySelector('[data-t="hq"]');if(_tb){_tb.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0,pointerType:'touch'}));}}catch(_e7){}},250);
-   setTimeout(function(){try{if(window.__bzStartTab)window.__bzStartTab(0);}catch(_e8){}},1500);
+   setTimeout(function(){try{if(window.__bzStartTab)window.__bzStartTab(0);}catch(_e8){}
+    /* 1671: the office paints on boot only, so a member who lands here straight from sign-up saw an empty HQ until a reload. */
+    try{if(window.__bzOfficeReload)window.__bzOfficeReload();}catch(_e9){}},1500);
+   setTimeout(function(){try{if(window.__bzOfficeReload)window.__bzOfficeReload();}catch(_ea){}},3500);
    };
   /* 1654: the office is built from what this device already holds, first - the account save follows in the
      background and can no longer hold the office back (this is the 1635 order). */
