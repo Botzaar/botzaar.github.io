@@ -604,3 +604,24 @@ try{Object.keys({
 "Your key is below. Copy it, then press Next.": "مفتاحك في الأسفل. انسخه ثم اضغط التالي.",
 "Send it to your AI agent, then press Next.": "أرسلها إلى وكيلك الذكي، ثم اضغط التالي."
 }[k];});}catch(e){}
+
+/* Step 4 lines. */
+try{Object.keys({
+"Your key. Generate your key, copy it into the secure link from your AI agent, then press Next.": "مفتاحك. أنشئ مفتاحك وانسخه إلى الرابط الآمن من وكيلك الذكي، ثم اضغط التالي.",
+"Generate API key": "أنشئ مفتاح API",
+"No key yet.": "لا يوجد مفتاح بعد.",
+"Making your key. This page fills in when it is ready.": "جارٍ إنشاء مفتاحك. تمتلئ هذه الصفحة عندما يصبح جاهزًا.",
+"Your session ended. Sign in again to make your key.": "انتهت جلستك. سجّل الدخول من جديد لإنشاء مفتاحك.",
+"Key ready. Copy it, then press Next.": "المفتاح جاهز. انسخه ثم اضغط التالي.",
+"Your key is below. Copy it, then press Next.": "مفتاحك في الأسفل. انسخه ثم اضغط التالي.",
+"Copy key": "انسخ المفتاح"
+}).forEach(function(k){window.__bzSignupAr[k]={
+"Your key. Generate your key, copy it into the secure link from your AI agent, then press Next.": "مفتاحك. أنشئ مفتاحك وانسخه إلى الرابط الآمن من وكيلك الذكي، ثم اضغط التالي.",
+"Generate API key": "أنشئ مفتاح API",
+"No key yet.": "لا يوجد مفتاح بعد.",
+"Making your key. This page fills in when it is ready.": "جارٍ إنشاء مفتاحك. تمتلئ هذه الصفحة عندما يصبح جاهزًا.",
+"Your session ended. Sign in again to make your key.": "انتهت جلستك. سجّل الدخول من جديد لإنشاء مفتاحك.",
+"Key ready. Copy it, then press Next.": "المفتاح جاهز. انسخه ثم اضغط التالي.",
+"Your key is below. Copy it, then press Next.": "مفتاحك في الأسفل. انسخه ثم اضغط التالي.",
+"Copy key": "انسخ المفتاح"
+}[k];});}catch(e){}
