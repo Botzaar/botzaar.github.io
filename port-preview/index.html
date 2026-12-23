@@ -1601,7 +1601,7 @@ creates the button early; the panel script later adopts this same element and dr
  var el=document.getElementById('bzLd'),iv=null,stall=0,p=-1,mtxt='';
  function fEl(){return el?el.querySelector('.rbF'):null;}
  function mEl(){return el?el.querySelector('.ms'):null;}
- var __bzLdFloor=0;/* 1734: the fill only ever grows. It used to take whatever number a step reported, so a step that reported a big number first and a smaller one after pulled it back down. */window.__bzLdFill=function(v){try{var _v=Math.max(0,Math.min(100,Number(v)||0));if(_v<__bzLdFloor)_v=__bzLdFloor;__bzLdFloor=_v;if(_v===p)return;p=_v;var f=fEl();if(f){f.style.clipPath='inset('+(100-_v)+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}}catch(e){}};
+ var __bzLdFloor=0;/* 1734: within one appearance the fill only ever grows; each appearance starts from the bottom again. */window.__bzLdFill=function(v){try{var _n=Number(v);if(!isFinite(_n)){if(v===p)return;p=v;var f0=fEl();if(f0)f0.style.clipPath='inset('+(100-v)+'% 0 0 0)';return;}var _v=Math.max(0,Math.min(100,_n));if(_v<__bzLdFloor)_v=__bzLdFloor;__bzLdFloor=_v;if(_v===p)return;p=_v;var f=fEl();if(f){f.style.clipPath='inset('+(100-_v)+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}}catch(e){}};try{var _bzOn0=window.__bzLdOn,_bzOff0=window.__bzLdOff;if(_bzOn0)window.__bzLdOn=function(){__bzLdFloor=0;return _bzOn0.apply(this,arguments);};if(_bzOff0)window.__bzLdOff=function(){__bzLdFloor=0;return _bzOff0.apply(this,arguments);};}catch(e){}
  window.__bzLdMsg=function(t){try{if(t===mtxt)return;mtxt=t;var m=mEl();if(m)m.textContent=t;}catch(e){}};
  window.__bzLdUp=function(){try{return !!(el&&el.style.display!=='none');}catch(e){return false;}};
  window.__bzLdOff=function(why){try{if(window.__bzLdWhy663)window.__bzLdWhy663('LdOff why='+String(why));if(!el)return;
@@ -4151,7 +4151,9 @@ window.__bzGateReopen=function(){gateOff=false;gForce=true;gP=3;try{window.__gHi
    down while the sign-in service is still clearing this device's session, and the document after it
    can then never get an answer about who is signed in - the screen that sat on "Signing you in".
    It waits no longer than `max` ms, so a stalled sign-out cannot trap him either. */
-window.__bzOutThenReload=function(max){try{if(window.__bzForgetTab)window.__bzForgetTab();}catch(e){}try{localStorage.setItem('femo-out-at',String(Date.now()));}catch(e){}var lim=(typeof max==='number')?max:2500;var go=function(){try{location.reload();}catch(e){}};
+/* 1734: the exit leaves nothing behind on the device. Cache storage and the service worker that would replay an old copy are dropped. Only this origin is touched, the stored sign-in and the app state are not touched, and nothing waits on the work, so the exit is as fast as it was. */
+window.__bzClearSite=function(){ try{if(window.caches&&caches.keys){caches.keys().then(function(ks){(ks||[]).forEach(function(k){try{caches.delete(k);}catch(e){}});}).catch(function(){});}}catch(e){} try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){(rs||[]).forEach(function(r){try{r.unregister();}catch(e){}});}).catch(function(){});}}catch(e){}};
+window.__bzOutThenReload=function(max){try{if(window.__bzClearSite)window.__bzClearSite();}catch(e){}try{if(window.__bzForgetTab)window.__bzForgetTab();}catch(e){}try{localStorage.setItem('femo-out-at',String(Date.now()));}catch(e){}var lim=(typeof max==='number')?max:2500;var go=function(){try{location.reload();}catch(e){}};
  var X=null;try{X=(window.__bz&&window.__bz.fb)?window.__bz.fb():null;}catch(e){}
  if(!X||typeof X.then!=='function'){go();return;}
  var fin=false;var once=function(){if(fin)return;fin=true;go();};
