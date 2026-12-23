@@ -792,7 +792,8 @@ function install(){
         try{Object.keys((j.deleted&&j.deleted.d1)||{}).forEach(function(k){add+=Number(j.deleted.d1[k]||0);});}catch(e){}
         total+=add;lastStage=j.stage||null;try{if(window.__bzWipeTouch)window.__bzWipeTouch();}catch(eT){}
         show({calls:calls,deleted:total,remaining:Number(j.remaining||0),done:!!j.done});
-        if(j.done)return {ok:true};
+        /* 1713: done is not the same as clean. The server names what is still there; the answer says so. */
+        if(j.done)return {ok:!!j.ok&&!(j.failed&&j.failed.length),failed:(j.failed||[]),count:total};
         if(j.error){var st=[];try{Object.keys(j.stage||{}).forEach(function(k){if(j.stage[k]!=='done')st.push(k+': '+j.stage[k]);});}catch(e){}
           return {ok:false,failed:st.length?st:[String(j.error)],count:total};}
         if(calls>=40)return {ok:false,failed:['the server kept asking for more work'],count:total};
