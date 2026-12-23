@@ -20,7 +20,8 @@
     if(v){n.nodeValue=raw.replace(t2,v);}
    }
    var ph=r.querySelectorAll('[placeholder]');
-   for(var j=0;j<ph.length;j++){var pv=ph.getAttribute?ph[j].getAttribute('placeholder'):'';var mv=map['PH:'+pv];if(mv)ph[j].setAttribute('placeholder',mv);}
+   for(var j=0;j<ph.length;j++){var pv=ph[j].getAttribute('placeholder');var mv=map['PH:'+pv];if(mv)ph[j].setAttribute('placeholder',mv);}
+   var gb=r.querySelector('#xGb'); if(gb){var gv=(gb.textContent||'').trim(); if(map[gv])gb.textContent=map[gv];}
   }
  }catch(e){}}
  setInterval(loc,350); try{loc();}catch(e){}
