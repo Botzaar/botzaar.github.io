@@ -1366,7 +1366,7 @@ try{var _l6=document.getElementById('xLater6');if(_l6&&_l6.parentNode)_l6.parent
 function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'bfG':'bfB')).click();$('ppOk').click();pp.style.display='none';}catch(e){try{localStorage.setItem('femo-bossfig',v);}catch(x){}}wr(FK,1);}
 function done(){ge.textContent='';gi.value='';/* 1662: the five-page stylesheet pins #xGate to display:block!important while body has bzStep5, so an
    inline display:none could not close the sheet. Drop the class first, then hide. */
-try{document.body.classList.remove('bzStep5');document.body.classList.remove('bz5on');}catch(e0){}
+try{document.body.classList.remove('bzStep5');document.body.classList.remove('bz5on');document.body.classList.add('bzSheetDone');}catch(e0){}
 g.style.display='none';try{var _xg=document.getElementById('xGate');if(_xg)_xg.style.setProperty('display','none','important');}catch(_ex){}
 window.__bzGateDismissed=1;window.__bzAvSheet=0;
 /* 1663: the loading screen covers the hand-off and comes down when the office really has its content - never on a timer. */
