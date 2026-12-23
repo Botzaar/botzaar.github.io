@@ -19,6 +19,10 @@
    window.__bzHandoff=1;
    var n=0,iv=setInterval(function(){n++;
     try{
+     /* 1696: the boot stage machine kept rewriting the line while the hand-off loader was up, so the
+        member read "Loading the office", then "Checking your sign-in", then "Opening your office".
+        One screen, one line: the hand-off text is re-asserted on every tick. */
+     say(ld);
      var d=document.querySelector('#dash');
      if(d&&(d.innerText||'').length>100){clearInterval(iv);ld.style.removeProperty('display');window.__bzHandoff=0;return;}
      var c2=document.getElementById('bzPpNow');if(c2&&getComputedStyle(c2).display!=='none')c2.style.setProperty('display','none','important');
