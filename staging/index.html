@@ -1432,7 +1432,7 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
  }
  /* 1. a member who already owns a handle is never asked for one again */
  var tried=0;
- function settle(){ if(tried)return; tried=1;
+ function settle(){ if(tried>2)return; tried++;
   if(!uid())return;
   if(officeUp())return;
   if(!wizardUp())return;
@@ -1486,10 +1486,15 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
    if(!t0)t0=Date.now();
    if(Date.now()-t0<12000)return;
    if(officeUp()){t0=0;return;}
-   if(gateUp()&&uid()){ settle(); }
-   if(gateUp()){
-    var h=localStorage.getItem('femo-handle-v1')||'';
-    say('Your office did not open. It was waiting for your account to finish loading'+(h?(' for the name '+String(h).replace(/"/g,'')):'')+'. Press Enter office again, or reload the page.');
+   /* 1723: the deadline does what the reload does. Measured on 1722: on a re-registered account the tap
+      reloaded the page and the boot stopped at the loader; a manual reload then opened the office, so the
+      handle was there and only the finishing step was missing. When the deadline finds the handle, it opens
+      the office itself instead of asking the member to reload. */
+   if(uid()){
+    recHandle().then(function(h){
+      if(h){ finish(h); return; }
+      say('Your office did not open. It was waiting for your account to finish loading. Press Enter office again, or reload the page.');
+    });
    }
   }catch(e){}
  }
