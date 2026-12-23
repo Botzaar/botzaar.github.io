@@ -7,7 +7,7 @@
  function arDigit(c){return '٠١٢٣٤٥٦٧٨٩'.charAt(c)||c;}
  function loc(){try{
   if(lang()!=='ar')return; var map=window.__bzSignupAr; if(!map)return;
-  var roots=[document.getElementById('xGate'),document.getElementById('gate'),document.getElementById('gS2')].filter(Boolean);
+  var roots=[document.getElementById('xGate'),document.getElementById('gate'),document.getElementById('gS2'),document.getElementById('bz5')].filter(Boolean);
   for(var i=0;i<roots.length;i++){
    var r=roots[i];
    if(r.getAttribute('dir')!=='rtl')r.setAttribute('dir','rtl');
@@ -26,7 +26,7 @@
  }catch(e){}}
  setInterval(loc,350); try{loc();}catch(e){}
  /* 1678: the app rewrites these lines on its own tick, so re-apply on any change instead of racing it. */
- function watch(){try{var els=[document.getElementById('xGate'),document.getElementById('gate'),document.getElementById('gS2')].filter(Boolean);
+ function watch(){try{var els=[document.getElementById('xGate'),document.getElementById('gate'),document.getElementById('gS2'),document.getElementById('bz5')].filter(Boolean);
   for(var i=0;i<els.length;i++){if(els[i].__bzArWatch)continue;els[i].__bzArWatch=1;
    new MutationObserver(function(){try{loc();}catch(e){}}).observe(els[i],{childList:true,characterData:true,subtree:true});}
  }catch(e){}}
