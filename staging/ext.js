@@ -1375,7 +1375,10 @@ function done(){ge.textContent='';gi.value='';g.style.display='none';window.__bz
   document.body.classList.remove('bzStep5','bz5on');g.style.setProperty('display','none','important');
   if(window.__bzOnbHold)window.__bzOnbHold();
   if(window.__bzOpenApp)window.__bzOpenApp();};
-  if(window.__bzSave5){window.__bzSave5('',_bzR5,function(_e){try{ge.textContent=window.__bzSave5line?_bzSave5line(_e):'Your account could not be saved yet. Nothing was lost. Tap Enter office to try again.';}catch(e){} });}else{_bzR5();}
+  /* 1654: the office is built from what this device already holds, first - the account save follows in the
+     background and can no longer hold the office back (this is the 1635 order). */
+  try{_bzR5();}catch(_e0){}
+  try{if(window.__bzSave5){window.__bzSave5('',function(){},function(_e){try{window.__bzSave5Err=String(_e||'');}catch(_e2){}});}}catch(_e1){}
  }}catch(e){}}
 /* v1024 STAGING: the five-page overlay draws its own step 5 and needs to run this same claim and save
    without driving hidden inputs. Expose the entry point and the avatar picker instead. */
