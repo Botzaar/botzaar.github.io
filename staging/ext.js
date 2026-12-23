@@ -1395,7 +1395,10 @@ try{var _cov=document.getElementById('bzPpNow');
   /* 1654: the office is built from what this device already holds, first - the account save follows in the
      background and can no longer hold the office back (this is the 1635 order). */
   try{_bzR5();}catch(_e0){}
-  try{if(window.__bzSave5){window.__bzSave5('',function(){},function(_e){try{window.__bzSave5Err=String(_e||'');}catch(_e2){}});}}catch(_e1){}
+  try{if(window.__bzSave5){window.__bzSave5('',function(){_bzAfterOnb();},function(_e){try{window.__bzSave5Err=String(_e||'');}catch(_e2){}});}else{_bzAfterOnb();}}catch(_e1){}
+  /* 1672: the office paints on boot only, so one reload after the account is saved gives the member the
+     real loading screen and a finished office. Once per session, never a loop. */
+  function _bzAfterOnb(){try{if(sessionStorage.getItem('bzOnbReloaded'))return;sessionStorage.setItem('bzOnbReloaded','1');setTimeout(function(){try{location.reload();}catch(_er){}},600);}catch(_es){}}
  }}catch(e){}}
 /* v1024 STAGING: the five-page overlay draws its own step 5 and needs to run this same claim and save
    without driving hidden inputs. Expose the entry point and the avatar picker instead. */
