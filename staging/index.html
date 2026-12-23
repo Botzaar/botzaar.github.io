@@ -1699,8 +1699,16 @@ creates the button early; the panel script later adopts this same element and dr
    if(!c)return true;if(c.width>0&&c.getBoundingClientRect().height>10)return true;
    if(!window.__bzOffAt)window.__bzOffAt=Date.now();
    return Date.now()-window.__bzOffAt>1500;}catch(e){return true;}}
- function stageNow(){var s=screen();if(s==='office')return officeReady()?-1:2;if(s)return -1;if(!auth())return 0;if(out())return 3;if(!acct())return 1;return 2;}
+ function stageNow(){var s=screen();if(s==='office')return officeReady()?-1:2;if(s)return -1;
+  /* 1735: the exit is one wait, not three. While the member is signing out, and on the page that comes back
+     after it, the only stage is the sign-in page - no "Reading your account" or "Loading the office" on the
+     way out, because those are screens he is leaving. */
+  if(out())return 3;
+  if(!auth()){try{var _o=Number(localStorage.getItem('femo-out-at')||0);if(_o&&Date.now()-_o<25000)return 3;}catch(e){}return 0;}
+  if(!acct())return 1;return 2;}
  function line(){
+   /* 1735: signing out has one line from the tap to the sign-in page. Nothing else may borrow it. */
+   if(out()){stg=3;return STG[3];}
    /* v1325: the stage walk runs first, from the app's own flags, so a note can never hold the line on an
       earlier stage. A note only ever moves it forward, and a failure note wins over the walk. */
    var s2=stageNow();
