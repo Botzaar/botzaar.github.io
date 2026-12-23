@@ -1,0 +1,63 @@
+name: patch-index-h1
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: no step is painted before the account read answers
+        run: |
+          python3 - <<'PY'
+          import glob, hashlib, os, re, subprocess, sys
+          p = 'index.html'
+          s = open(p, encoding='utf-8').read()
+          base = hashlib.sha256(s.encode()).hexdigest()
+          if base != '92eadb8f212cee8975ef1ad59a37e6f01686ac5fd69b376ca799575ddb472220':
+              sys.exit('unexpected base sha %s' % base)
+          a1 = "function hold(){\n  var _n0=step();"
+          if s.count(a1) != 1:
+              sys.exit('anchor count %d' % s.count(a1))
+          n1 = ("function hold(){\n  var _n0=step();\n"
+                "  /* v923: step() reads the key state, and on a refresh that state arrives a moment after boot, so the\n"
+                "     first paint could show the API page and then settle elsewhere. Until the account read answers,\n"
+                "     no step is painted at all and the loading screen stays up. The read always sets __bzAcctOnb,\n"
+                "     on success and on failure, so this can never strand a member. */\n"
+                "  if(cUser&&!window.__bzAcctOnb){try{window.__bzOnbStep=0;}catch(e){}return;}")
+          out = s.replace(a1, n1, 1)
+          for needle in ['v923: step() reads the key state', 'if(cUser&&!window.__bzAcctOnb){try{window.__bzOnbStep=0;}catch(e){}return;}']:
+              if out.count(needle) != 1:
+                  sys.exit('marker %r count %d' % (needle, out.count(needle)))
+          if not out.startswith('<!doctype html>\n<html'):
+              sys.exit('doctype not first')
+          for f in glob.glob('/tmp/blk*.js'):
+              os.remove(f)
+          for k, m in enumerate(re.finditer(r'<script\b([^>]*)>(.*?)</script>', out, re.S | re.I)):
+              if 'src=' in m.group(1).lower():
+                  continue
+              open('/tmp/blk%d.js' % k, 'w', encoding='utf-8').write(m.group(2))
+          blocks = sorted(glob.glob('/tmp/blk*.js'))
+          bad = []
+          for f in blocks:
+              r = subprocess.run(['node', '--check', f], capture_output=True, text=True)
+              if r.returncode != 0:
+                  bad.append((f, r.stderr.strip()[:300]))
+          if bad:
+              for f, e in bad:
+                  print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed, nothing written')
+          open(p, 'w', encoding='utf-8').write(out)
+          print('inline blocks checked:', len(blocks))
+          print('new size', len(out.encode()))
+          print('new sha', hashlib.sha256(out.encode()).hexdigest())
+          PY
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "v923: a refresh never paints the API step before the account read answers"
+          git push

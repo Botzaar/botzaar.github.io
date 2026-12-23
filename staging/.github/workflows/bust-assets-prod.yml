@@ -1,0 +1,44 @@
+name: bust-assets-prod
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  bust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: the three bundle versions on the production page become their file hashes
+        run: |
+          python3 - <<'PYEOF19'
+          import hashlib, sys
+          # Approved change, nothing else: only the ?v= on ext.js, i18n.js and pi.js in index.html.
+          # Before: ext.js?v=35efe68cc3fce49d, i18n.js?v=85901ffe35, pi.js?v=60b3ef2a9b, while the files
+          # were 940e36d9045ff648, 85901ffe3537f467 and 6a9f5e4708ba6e69. A phone holding the old bundle
+          # kept running it, which is why his fixes never arrived.
+          p='index.html'
+          base='fb0bf80dc3e1ee53519a8d451995a92daa8f4ff533d4be60eb22f9b5f6bebd74'
+          got=hashlib.sha256(open(p,'rb').read()).hexdigest()
+          if got!=base: sys.exit('base sha mismatch '+got)
+          s=open(p,encoding='utf-8').read()
+          pairs=[('ext.js','35efe68cc3fce49d'),('i18n.js','85901ffe35'),('pi.js','60b3ef2a9b')]
+          for f,old in pairs:
+              new=hashlib.sha1(open(f,'rb').read()).hexdigest()[:16]
+              a=f+'?v='+old
+              if s.count(a)!=1: sys.exit('anchor count %d for %s'%(s.count(a),a))
+              s=s.replace(a,f+'?v='+new,1)
+              print(f,old,'->',new)
+          open(p,'w',encoding='utf-8').write(s)
+          for f,_ in pairs:
+              new=hashlib.sha1(open(f,'rb').read()).hexdigest()[:16]
+              if (f+'?v='+new) not in s: sys.exit('missing new version for '+f)
+          print('ok index.html')
+          PYEOF19
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "production: cache busting, the ?v= on the three bundles is the hash of each file"
+          git push

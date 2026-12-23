@@ -1,0 +1,50 @@
+name: staging-stamp-bottom
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: the build line is the last thing in Settings
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, glob, os, re, subprocess, sys
+          p='staging/index.html'
+          if hashlib.sha256(open(p,'rb').read()).hexdigest() != 'da1eabc64cd7079caffd5ea49644f902c6f1ca05624d2544b773066661e2d6f0': sys.exit('base sha mismatch')
+          s=open(p,encoding='utf-8').read()
+          old_line=base64.b64decode('CjxkaXYgY2xhc3M9InN0IiBpZD0iYnpCdWlsZCIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4O2NvbG9yOiM4ZmEwYzg7bWFyZ2luOjJweCAwIDEwcHg7dGV4dC1hbGlnbjpjZW50ZXI7bGV0dGVyLXNwYWNpbmc6LjAyZW0iPlN0YWdpbmcgYnVpbGQgPGIgaWQ9ImJ6QnVpbGRJZCI+NmI2MGQ2ZTc8L2I+ICZtaWRkb3Q7IDIwMjYtMTItMTQ8L2Rpdj4=').decode()
+          if s.count(old_line)!=1: sys.exit('old line count %d' % s.count(old_line))
+          s=s.replace(old_line,'',1)
+          old_foot=base64.b64decode('JmNvcHk7IEJvdHphYXIgMjAyNiAmbmJzcDsmbWlkZG90OyZuYnNwOyA8YSBocmVmPSIjIiBpZD0ibGtQcml2IiBzdHlsZT0iY29sb3I6IzhmYTBjODt0ZXh0LWRlY29yYXRpb246dW5kZXJsaW5lIj5Qcml2YWN5PC9hPiAmbmJzcDsmbWlkZG90OyZuYnNwOyA8YSBocmVmPSIjIiBpZD0ibGtDb25uIiBzdHlsZT0iY29sb3I6IzhmYTBjODt0ZXh0LWRlY29yYXRpb246dW5kZXJsaW5lIj5Ib3cgdG8gY29ubmVjdDwvYT48L2Rpdj4=').decode(); new_foot=base64.b64decode('JmNvcHk7IEJvdHphYXIgMjAyNiAmbmJzcDsmbWlkZG90OyZuYnNwOyA8YSBocmVmPSIjIiBpZD0ibGtQcml2IiBzdHlsZT0iY29sb3I6IzhmYTBjODt0ZXh0LWRlY29yYXRpb246dW5kZXJsaW5lIj5Qcml2YWN5PC9hPiAmbmJzcDsmbWlkZG90OyZuYnNwOyA8YSBocmVmPSIjIiBpZD0ibGtDb25uIiBzdHlsZT0iY29sb3I6IzhmYTBjODt0ZXh0LWRlY29yYXRpb246dW5kZXJsaW5lIj5Ib3cgdG8gY29ubmVjdDwvYT48L2Rpdj4KPGRpdiBpZD0iYnpTdGFtcCIgc3R5bGU9InRleHQtYWxpZ246Y2VudGVyO2NvbG9yOiM1ZDZhOGM7Zm9udC1zaXplOjEwcHg7cGFkZGluZzowIDAgMThweCI+Qm90emFhciAmbWlkZG90OyB2OTM0ICZtaWRkb3Q7IDxiIGlkPSJielN0YW1wUyI+X19CWkJVSUxEX188L2I+PC9kaXY+').decode()
+          if s.count(old_foot)!=1: sys.exit('footer count %d' % s.count(old_foot))
+          s=s.replace(old_foot,new_foot,1)
+          if s.count('id="bzStamp"')!=1 or s.count('id="bzBuild"')!=0: sys.exit('stamp placement wrong')
+          first=hashlib.sha256(s.encode()).hexdigest()[:8]
+          if s.count('__BZBUILD__')!=1: sys.exit('placeholder count %d' % s.count('__BZBUILD__'))
+          s=s.replace('__BZBUILD__',first,1)
+          open(p,'w',encoding='utf-8').write(s)
+          print('stamp', first, 'file', len(s.encode()))
+          for f in glob.glob('/tmp/blk*.js'): os.remove(f)
+          for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
+              if 'src=' in m.group(1).lower(): continue
+              open('/tmp/blk%d.js'%k,'w',encoding='utf-8').write(m.group(2))
+          blocks=sorted(glob.glob('/tmp/blk*.js')); bad=[]
+          for f in blocks:
+              rr=subprocess.run(['node','--check',f],capture_output=True,text=True)
+              if rr.returncode: bad.append((f,rr.stderr.strip()[:200]))
+          if bad:
+              for f,e in bad: print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed')
+          print('inline ok:', len(blocks))
+          PY
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/index.html
+          git commit -m "staging: the build line sits at the very bottom of Settings, version and build id only"
+          git push

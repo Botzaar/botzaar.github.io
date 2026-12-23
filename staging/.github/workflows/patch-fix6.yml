@@ -1,0 +1,62 @@
+name: patch-fix6
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: cap the wipe loop and make the wipe always return
+        run: |
+          python3 - <<'PYFIX6'
+          import base64, hashlib, re, subprocess, sys
+          def d(x): return base64.b64decode(x).decode('utf-8')
+          P='staging/index.html'; R='index.html'
+          root=hashlib.sha256(open(R,'rb').read()).hexdigest()
+          print('production index.html sha256 (read only):', root)
+          base='6180b5e97b477b23829e96f87e93281291be182b3169aaec85792d9896e7edc1'
+          got=hashlib.sha256(open(P,'rb').read()).hexdigest()
+          if got!=base: sys.exit('staging index base mismatch '+got)
+          s=open(P,encoding='utf-8').read()
+          pairs=[('ZnVuY3Rpb24gZHJhaW4oY29sLGZpZWxkLHZhbCxsYWJlbCxzb2Z0RmFpbCl7CiAgICB2YXIgbj0wOw==','ZnVuY3Rpb24gZHJhaW4oY29sLGZpZWxkLHZhbCxsYWJlbCxzb2Z0RmFpbCl7CiAgICB2YXIgbj0wLHJkcz0wOw==','drain rounds counter'),
+                 ('ZnVuY3Rpb24gcm91bmQoKXs=','ZnVuY3Rpb24gcm91bmQoKXtyZHMrKztpZihyZHM+OClyZXR1cm4gbjs=','drain round cap'),
+                 ('ZnVuY3Rpb24gZGVsKCl7dmFyIHN0PWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdpbmZvU3QnKTs=','KGZ1bmN0aW9uKCl7dHJ5e3ZhciBfdz13aW5kb3cuX19ieldpcGU7aWYoIV93fHxfdy5fX2J6VClyZXR1cm47d2luZG93Ll9fYnpXaXBlPWZ1bmN0aW9uKG1vZGUpe3ZhciBwPV93LmFwcGx5KHRoaXMsYXJndW1lbnRzKTtyZXR1cm4gbmV3IFByb21pc2UoZnVuY3Rpb24ocmVzKXt2YXIgZG9uZT1mYWxzZTtmdW5jdGlvbiBmaW4oeCl7aWYoZG9uZSlyZXR1cm47ZG9uZT10cnVlO3Jlcyh4KTt9dmFyIHQ9c2V0VGltZW91dChmdW5jdGlvbigpe2Zpbih7b2s6ZmFsc2UsZmFpbGVkOlsndGhlIHdpcGUgZGlkIG5vdCBmaW5pc2ggaW4gMjUgc2Vjb25kcyddLGJsb2NrZWQ6W10sY291bnQ6MH0pO30sMjUwMDApO3AudGhlbihmdW5jdGlvbihyKXtjbGVhclRpbWVvdXQodCk7ZmluKHIpO30sZnVuY3Rpb24oZSl7Y2xlYXJUaW1lb3V0KHQpO2Zpbih7b2s6ZmFsc2UsZmFpbGVkOltTdHJpbmcoKGUmJmUuY29kZSl8fGUpXSxibG9ja2VkOltdLGNvdW50OjB9KTt9KTt9KTt9O3dpbmRvdy5fX2J6V2lwZS5fX2J6VD0xO31jYXRjaChlKXt9fSkoKTsKZnVuY3Rpb24gZGVsKCl7dmFyIHN0PWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdpbmZvU3QnKTs=','wipe timeout wrapper')]
+          for old,new,tag in pairs:
+              o=d(old); n=d(new)
+              if s.count(o)!=1: sys.exit('anchor count %d for %s'%(s.count(o),tag))
+              s=s.replace(o,n,1); print('applied',tag)
+          open(P,'w',encoding='utf-8').write(s)
+          blocks=re.findall(r'<script(?![^>]*src=)[^>]*>(.*?)</script>', s, re.S)
+          for i,bl in enumerate(blocks):
+              fn='/tmp/blk%d.js'%i
+              open(fn,'w',encoding='utf-8').write(bl)
+              r=subprocess.run(['node','--check',fn],capture_output=True,text=True)
+              if r.returncode: sys.exit('block %d syntax: %s'%(i,r.stderr[:300]))
+          print('all',len(blocks),'inline blocks parse')
+          if root!=hashlib.sha256(open(R,'rb').read()).hexdigest(): sys.exit('production index touched')
+          print('new staging index sha256', hashlib.sha256(open(P,'rb').read()).hexdigest())
+          print('ok')
+          PYFIX6
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/index.html
+          git commit -m "staging: cap the wipe loop and make the wipe always return a result"
+          git push
+      - name: verify the served staging page
+        run: |
+          python3 - <<'PYVER'
+          import time, urllib.request
+          for i in range(30):
+              try:
+                  b=urllib.request.urlopen('https://botzaar.github.io/staging/index.html?cb='+str(i),timeout=20).read()
+                  print(i,'size',len(b),'wrap',b.count(b'__bzT'),'cap',b.count(b'rds>8'))
+                  if b.count(b'rds>8')==1 and b.count(b'__bzT')>=2: print('SERVED OK'); break
+              except Exception as e: print(i,'err',e)
+              time.sleep(10)
+          else: raise SystemExit('staging page never showed fix6')
+          PYVER

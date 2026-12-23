@@ -1,0 +1,68 @@
+name: patch-index-f8
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: carry on when an automatic reload is capped
+        run: |
+          python3 - <<'PY'
+          import glob, hashlib, os, re, subprocess, sys
+          p = 'index.html'
+          s = open(p, encoding='utf-8').read()
+          base = hashlib.sha256(s.encode()).hexdigest()
+          if base != '5318a19b1b1b560ccf36f9ca24b00918c7929d46b9e598a6389135ef9d61b5a8':
+              sys.exit('unexpected base sha %s' % base)
+          a1 = "if(rl){window.__bzReload('owngate');return;}"
+          a2 = "if(bad){window.__bzReload('sanitize');return;}"
+          if s.count(a1) != 1 or s.count(a2) != 1:
+              sys.exit('anchor counts %d %d' % (s.count(a1), s.count(a2)))
+          out = s.replace(a1, "if(rl&&window.__bzReload('owngate'))return;", 1)
+          out = out.replace(a2, "if(bad&&window.__bzReload('sanitize'))return;", 1)
+          note = ('/* v913: __bzReload refuses after two automatic reloads in a tab. Returning on a refused reload\n'
+                  '   left the member with no session and a loading screen that never finished. If the reload does\n'
+                  '   not happen, carry on with the account that just signed in. */')
+          a3 = 'onAuthStateChanged(FB.auth,function(u){'
+          if out.count(a3) != 1:
+              sys.exit('anchor3 count %d' % out.count(a3))
+          out = out.replace(a3, note + a3, 1)
+          for needle in ["if(rl&&window.__bzReload('owngate'))return;",
+                         "if(bad&&window.__bzReload('sanitize'))return;",
+                         'v913: __bzReload refuses']:
+              if out.count(needle) != 1:
+                  sys.exit('marker %r count %d' % (needle, out.count(needle)))
+          if not out.startswith('<!doctype html>\n<html'):
+              sys.exit('doctype not first')
+          for f in glob.glob('/tmp/blk*.js'):
+              os.remove(f)
+          for k, m in enumerate(re.finditer(r'<script\b([^>]*)>(.*?)</script>', out, re.S | re.I)):
+              if 'src=' in m.group(1).lower():
+                  continue
+              open('/tmp/blk%d.js' % k, 'w', encoding='utf-8').write(m.group(2))
+          blocks = sorted(glob.glob('/tmp/blk*.js'))
+          bad = []
+          for f in blocks:
+              r = subprocess.run(['node', '--check', f], capture_output=True, text=True)
+              if r.returncode != 0:
+                  bad.append((f, r.stderr.strip()[:300]))
+          if bad:
+              for f, e in bad:
+                  print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed, nothing written')
+          open(p, 'w', encoding='utf-8').write(out)
+          print('inline blocks checked:', len(blocks))
+          print('new size', len(out.encode()))
+          print('new sha', hashlib.sha256(out.encode()).hexdigest())
+          PY
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "v913: a refused automatic reload no longer strands the sign-in"
+          git push

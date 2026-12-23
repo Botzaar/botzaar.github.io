@@ -1,0 +1,90 @@
+name: patch-step-uid
+on:
+  workflow_dispatch:
+    inputs:
+      prod:
+        description: "also patch production (yes/no)"
+        required: false
+        default: "no"
+permissions:
+  contents: write
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: staging step key is scoped to the account
+        run: |
+          python3 - <<'PYEOF2'
+          import base64, hashlib, glob, os, re, subprocess, sys
+          p='staging/index.html'
+          if hashlib.sha256(open(p,'rb').read()).hexdigest() != '1268473767a71b2c449f7f1f6a69998b1c89814771154369a19752d349cb35b0': sys.exit('staging base sha mismatch')
+          s=open(p,encoding='utf-8').read()
+          wo=base64.b64decode('aWYobjw3JiZuPjEpbG9jYWxTdG9yYWdlLnNldEl0ZW0oJ2ZlbW8tb25iLXN0ZXAtdjEnLFN0cmluZyhuKSk7').decode(); wn=base64.b64decode('aWYobjw3JiZuPjEpbG9jYWxTdG9yYWdlLnNldEl0ZW0oJ2ZlbW8tb25iLXN0ZXAtdjEnLChjVXNlciYmY1VzZXIudWlkP2NVc2VyLnVpZDonJykrJzonK1N0cmluZyhuKSk7').decode()
+          ro=base64.b64decode('dHJ5e3ZhciBfc3I9cGFyc2VJbnQobG9jYWxTdG9yYWdlLmdldEl0ZW0oJ2ZlbW8tb25iLXN0ZXAtdjEnKXx8JzAnLDEwKTtpZihfc3I+PTMpe2dGb3JjZT10cnVlO2dQPTM7cmV0dXJuO31pZihfc3I9PT0yKXtnRm9yY2U9dHJ1ZTtnUD0wO3JldHVybjt9fWNhdGNoKGUzKXt9').decode(); rn=base64.b64decode('dHJ5ey8qIHY5Mzg6IHRoZSBzdGVwIGJlbG9uZ3MgdG8gb25lIGFjY291bnQuIEEgbnVtYmVyIHNhdmVkIHVuZGVyIGEgZGVsZXRlZCBhY2NvdW50IHVzZWQgdG8gZm9yY2Ugc3RlcCA0IGZvciB0aGUgbmV4dCBvbmUsIHdoaWNoIGlzIHRoZSAyIHRvIDQgc2tpcCBhbmQgYW4gb2ZmaWNlIHdpdGggbm8gaWRlbnRpdHkuICovdmFyIF9yYXc9U3RyaW5nKGxvY2FsU3RvcmFnZS5nZXRJdGVtKCdmZW1vLW9uYi1zdGVwLXYxJyl8fCcnKTt2YXIgX3NyPTA7aWYoX3Jhdy5pbmRleE9mKCc6Jyk+MCl7dmFyIF9wcD1fcmF3LnNwbGl0KCc6Jyk7aWYoY1VzZXImJl9wcFswXT09PWNVc2VyLnVpZClfc3I9cGFyc2VJbnQoX3BwWzFdLDEwKXx8MDt9aWYoX3NyPj0zKXtnRm9yY2U9dHJ1ZTtnUD0zO3JldHVybjt9aWYoX3NyPT09Mil7Z0ZvcmNlPXRydWU7Z1A9MDtyZXR1cm47fX1jYXRjaChlMyl7fQ==').decode()
+          if s.count(wo)!=1 or s.count(ro)!=1: sys.exit('anchor count wrong')
+          s=s.replace(wo,wn,1).replace(ro,rn,1)
+          if s.count("indexOf(':')>0")!=1: sys.exit('scope missing')
+          open(p,'w',encoding='utf-8').write(s)
+          for f in glob.glob('/tmp/blk*.js'): os.remove(f)
+          for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
+              if 'src=' in m.group(1).lower(): continue
+              open('/tmp/blk%d.js'%k,'w',encoding='utf-8').write(m.group(2))
+          bad=[]
+          for f in sorted(glob.glob('/tmp/blk*.js')):
+              rr=subprocess.run(['node','--check',f],capture_output=True,text=True)
+              if rr.returncode: bad.append((f,rr.stderr.strip()[:200]))
+          if bad:
+              for f,e in bad: print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed')
+          print('staging inline ok')
+          PYEOF2
+      - name: commit staging
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/index.html
+          git commit -m "staging: the onboarding step is scoped to the account that reached it"
+          git push
+  production:
+    if: github.event.inputs.prod == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: production step key is scoped to the account
+        run: |
+          python3 - <<'PYEOF3'
+          import base64, hashlib, glob, os, re, subprocess, sys
+          p='index.html'
+          if hashlib.sha256(open(p,'rb').read()).hexdigest() != '10e1d93176a6c404bedbc818a504a4cb33186b5e1706fd88e0b85689e8a55221': sys.exit('production base sha mismatch')
+          s=open(p,encoding='utf-8').read()
+          wo=base64.b64decode('aWYobjw3JiZuPjEpbG9jYWxTdG9yYWdlLnNldEl0ZW0oJ2ZlbW8tb25iLXN0ZXAtdjEnLFN0cmluZyhuKSk7').decode(); wn=base64.b64decode('aWYobjw3JiZuPjEpbG9jYWxTdG9yYWdlLnNldEl0ZW0oJ2ZlbW8tb25iLXN0ZXAtdjEnLChjVXNlciYmY1VzZXIudWlkP2NVc2VyLnVpZDonJykrJzonK1N0cmluZyhuKSk7').decode()
+          ro=base64.b64decode('dHJ5e3ZhciBfc3I9cGFyc2VJbnQobG9jYWxTdG9yYWdlLmdldEl0ZW0oJ2ZlbW8tb25iLXN0ZXAtdjEnKXx8JzAnLDEwKTtpZihfc3I+PTMpe2dGb3JjZT10cnVlO2dQPTM7cmV0dXJuO31pZihfc3I9PT0yKXtnRm9yY2U9dHJ1ZTtnUD0wO3JldHVybjt9fWNhdGNoKGUzKXt9').decode(); rn=base64.b64decode('dHJ5ey8qIHY5Mzg6IHRoZSBzdGVwIGJlbG9uZ3MgdG8gb25lIGFjY291bnQuIEEgbnVtYmVyIHNhdmVkIHVuZGVyIGEgZGVsZXRlZCBhY2NvdW50IHVzZWQgdG8gZm9yY2Ugc3RlcCA0IGZvciB0aGUgbmV4dCBvbmUsIHdoaWNoIGlzIHRoZSAyIHRvIDQgc2tpcCBhbmQgYW4gb2ZmaWNlIHdpdGggbm8gaWRlbnRpdHkuICovdmFyIF9yYXc9U3RyaW5nKGxvY2FsU3RvcmFnZS5nZXRJdGVtKCdmZW1vLW9uYi1zdGVwLXYxJyl8fCcnKTt2YXIgX3NyPTA7aWYoX3Jhdy5pbmRleE9mKCc6Jyk+MCl7dmFyIF9wcD1fcmF3LnNwbGl0KCc6Jyk7aWYoY1VzZXImJl9wcFswXT09PWNVc2VyLnVpZClfc3I9cGFyc2VJbnQoX3BwWzFdLDEwKXx8MDt9aWYoX3NyPj0zKXtnRm9yY2U9dHJ1ZTtnUD0zO3JldHVybjt9aWYoX3NyPT09Mil7Z0ZvcmNlPXRydWU7Z1A9MDtyZXR1cm47fX1jYXRjaChlMyl7fQ==').decode()
+          if s.count(wo)!=1 or s.count(ro)!=1: sys.exit('anchor count wrong')
+          s=s.replace(wo,wn,1).replace(ro,rn,1)
+          if s.count("indexOf(':')>0")!=1: sys.exit('scope missing')
+          open(p,'w',encoding='utf-8').write(s)
+          for f in glob.glob('/tmp/blk*.js'): os.remove(f)
+          for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
+              if 'src=' in m.group(1).lower(): continue
+              open('/tmp/blk%d.js'%k,'w',encoding='utf-8').write(m.group(2))
+          bad=[]
+          for f in sorted(glob.glob('/tmp/blk*.js')):
+              rr=subprocess.run(['node','--check',f],capture_output=True,text=True)
+              if rr.returncode: bad.append((f,rr.stderr.strip()[:200]))
+          if bad:
+              for f,e in bad: print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed')
+          print('production inline ok')
+          PYEOF3
+      - name: commit production
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "production: the onboarding step is scoped to the account that reached it"
+          git push

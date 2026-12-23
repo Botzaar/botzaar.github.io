@@ -1,0 +1,44 @@
+name: promote-fix13
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: promote fix13 to production
+        run: |
+          python3 - <<'P15'
+          import hashlib, re, subprocess, sys
+          S='staging/ext.js'; P='ext.js'; I='index.html'
+          src=open(S,encoding='utf-8').read()
+          print('staging has fix13:', 'bz-fix13' in src, 'len', len(src))
+          if 'bz-fix13' not in src: sys.exit('staging missing fix13')
+          old='https://botzaar.github.io/staging/connect.html'
+          print('link count', src.count(old))
+          if src.count(old)>1: sys.exit('too many staging links')
+          s=src.replace(old,'https://botzaar.github.io/connect.html',1) if src.count(old)==1 else src
+          if '/staging/' in s: sys.exit('staging path left')
+          open(P,'w',encoding='utf-8').write(s)
+          r=subprocess.run(['node','--check',P],capture_output=True,text=True)
+          if r.returncode:
+              print('SYNTAX', r.stderr[:300]); sys.exit('syntax')
+          h=hashlib.sha256(open(P,'rb').read()).hexdigest(); ver=hashlib.sha1(open(P,'rb').read()).hexdigest()[:16]
+          print('prod',h,ver)
+          q=open(I,encoding='utf-8').read()
+          m=re.findall(r'ext\.js\?v=[a-z0-9]+', q)
+          print('pins', m)
+          if len(m)!=1: sys.exit('pin count')
+          open(I,'w',encoding='utf-8').write(q.replace(m[0],'ext.js?v='+ver,1))
+          print('repinned')
+          P15
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add ext.js index.html
+          git commit -m "production: keep the step 2 consent visible on phones" || echo none
+          git push || echo none

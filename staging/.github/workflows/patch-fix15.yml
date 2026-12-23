@@ -1,0 +1,36 @@
+name: patch-fix15
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: step 2 paint, step 5 loop, key on step 4
+        run: |
+          python3 - <<'P16'
+          import base64, hashlib, re, subprocess, sys
+          P='staging/ext.js'; I='staging/index.html'
+          cur=open(P,encoding='utf-8').read()
+          if 'bz-fix15' in cur: print('already'); sys.exit(0)
+          s=cur+base64.b64decode('Ci8qIGJ6LWZpeDE1OiB0aGUgc3RlcCAyIGJ1dHRvbiBwYWludHMgdGhlIG1vbWVudCB0aGUgY29uc2VudCBpcyB0aWNrZWQsIHRoZSBzdGVwIDUgc2hlZXQgc3RvcHMKICAgcmVvcGVuaW5nIG9uY2Ugb25ib2FyZGluZyBpcyBkb25lLCBhbmQgdGhlIGtleSBvbmx5IHNob3dzIG9uIHN0ZXAgNC4gKi8KKGZ1bmN0aW9uKCl7dHJ5ewogZnVuY3Rpb24gZyhpKXtyZXR1cm4gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoaSk7fQogZnVuY3Rpb24gTChrKXt0cnl7cmV0dXJuIFN0cmluZyhsb2NhbFN0b3JhZ2UuZ2V0SXRlbShrKXx8JycpLnJlcGxhY2UoL14ifCIkL2csJycpO31jYXRjaChlKXtyZXR1cm4gJyc7fX0KIGZ1bmN0aW9uIGRvbmUoKXsKICB0cnl7CiAgIHZhciBoPUwoJ2ZlbW8taGFuZGxlLXYxJyksc3Q9TCgnZmVtby1oYW5kbGUtc3QtdjEnKSxodT1MKCdmZW1vLWhhbmRsZS11aWQtdjEnKSxtZT1MKCdienUtdWlkJyksb25iPUwoJ2J6LW9uYm9hcmQtZG9uZScpOwogICByZXR1cm4gISEoaCYmc3Q9PT0nY2xhaW1lZCcmJmh1JiZtZSYmaHU9PT1tZSYmb25iPT09bWUpOwogIH1jYXRjaChlKXtyZXR1cm4gZmFsc2U7fQogfQogZnVuY3Rpb24gc3R5bGUoKXsKICB0cnl7aWYoZygnYnpGaXgxNUNzcycpKXJldHVybjt2YXIgc3Q9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnc3R5bGUnKTtzdC5pZD0nYnpGaXgxNUNzcyc7CiAgIHN0LnRleHRDb250ZW50PSdib2R5LmJ6RG9uZSAjeEdhdGV7ZGlzcGxheTpub25lIWltcG9ydGFudH0nOwogICBkb2N1bWVudC5oZWFkLmFwcGVuZENoaWxkKHN0KTt9Y2F0Y2goZSl7fQogfQogZnVuY3Rpb24gcGFpbnRPblRpY2soKXsKICB0cnl7dmFyIGM9ZygnZ0NoaycpO2lmKCFjfHxjLl9fYnoxNSlyZXR1cm47Yy5fX2J6MTU9MTsKICAgYy5hZGRFdmVudExpc3RlbmVyKCdjaGFuZ2UnLGZ1bmN0aW9uKCl7CiAgICB0cnl7d2luZG93Ll9fYnpQaWNrUGFpbnQmJndpbmRvdy5fX2J6UGlja1BhaW50KCk7fWNhdGNoKGUpe30KICAgIHNldFRpbWVvdXQoZnVuY3Rpb24oKXt0cnl7d2luZG93Ll9fYnpQaWNrUGFpbnQmJndpbmRvdy5fX2J6UGlja1BhaW50KCk7CiAgICAgdmFyIGI9ZygneEF4Jyk7aWYoYiYmYy5jaGVja2VkKWIuc2Nyb2xsSW50b1ZpZXcoe2Jsb2NrOidjZW50ZXInfSk7fWNhdGNoKGUpe319LDE4MCk7CiAgIH0pOwogIH1jYXRjaChlKXt9CiB9CiBmdW5jdGlvbiBzaGVldCgpewogIHRyeXsKICAgdmFyIGQ9ZG9uZSgpOwogICBpZihkKXsKICAgIGlmKGRvY3VtZW50LmJvZHkuY2xhc3NMaXN0LmNvbnRhaW5zKCdielN0ZXA1JykpZG9jdW1lbnQuYm9keS5jbGFzc0xpc3QucmVtb3ZlKCdielN0ZXA1Jyk7CiAgICBpZighZG9jdW1lbnQuYm9keS5jbGFzc0xpc3QuY29udGFpbnMoJ2J6RG9uZScpKWRvY3VtZW50LmJvZHkuY2xhc3NMaXN0LmFkZCgnYnpEb25lJyk7CiAgIH1lbHNlIGlmKGRvY3VtZW50LmJvZHkuY2xhc3NMaXN0LmNvbnRhaW5zKCdiekRvbmUnKSlkb2N1bWVudC5ib2R5LmNsYXNzTGlzdC5yZW1vdmUoJ2J6RG9uZScpOwogIH1jYXRjaChlKXt9CiB9CiBmdW5jdGlvbiBrZXlPbmNlKCl7CiAgdHJ5ewogICB2YXIgdz1nKCdiek1zZ1dyYXAnKSxrZj1nKCdnS0YnKSxrPWcoJ2dLZXknKTsKICAgaWYoIWspcmV0dXJuOwogICB2YXIgb25Nc2c9ISEodyYmZ2V0Q29tcHV0ZWRTdHlsZSh3KS5kaXNwbGF5IT09J25vbmUnKTsKICAgdmFyIGZpbGxlZD0hIShrZiYmKGtmLmlubmVyVGV4dHx8JycpLnJlcGxhY2UoL1xzL2csJycpLmxlbmd0aD4xMCk7CiAgIHZhciBoaWRlPW9uTXNnfHxmaWxsZWQ7CiAgIHZhciB3YW50PWhpZGU/J25vbmUnOicnOwogICBpZigoay5zdHlsZS5kaXNwbGF5fHwnJykhPT13YW50KWsuc3R5bGUuZGlzcGxheT13YW50OwogICB2YXIgcGs9ay5wYXJlbnROb2RlOwogICBpZihwayYmcGsuaWQ9PT0nYnpLZXlCb3gnJiYoa2YmJihrZi5pbm5lclRleHR8fCcnKS5yZXBsYWNlKC9ccy9nLCcnKS5sZW5ndGg9PT0wKSl7CiAgICBway5zdHlsZS5kaXNwbGF5PWhpZGU/J25vbmUnOicnOwogICB9CiAgfWNhdGNoKGUpe30KIH0KIGZ1bmN0aW9uIHRpY2soKXtzdHlsZSgpO3BhaW50T25UaWNrKCk7c2hlZXQoKTtrZXlPbmNlKCk7fQogdGljaygpO3ZhciBuPTAsaXY9c2V0SW50ZXJ2YWwoZnVuY3Rpb24oKXtuKys7dGljaygpO2lmKG4+NjAwMCljbGVhckludGVydmFsKGl2KTt9LDIwMCk7CiBkb2N1bWVudC5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsZnVuY3Rpb24oKXtzZXRUaW1lb3V0KHRpY2ssNjApO30sdHJ1ZSk7CiB3aW5kb3cuX19iekZpeDE1PXRpY2s7Cn1jYXRjaChlKXt9fSkoKTsK').decode('utf-8')
+          open(P,'w',encoding='utf-8').write(s)
+          r=subprocess.run(['node','--check',P],capture_output=True,text=True)
+          if r.returncode: print('SYNTAX',r.stderr[:300]); sys.exit('syntax')
+          ver=hashlib.sha1(open(P,'rb').read()).hexdigest()[:16]
+          print('staging ver',ver,hashlib.sha256(open(P,'rb').read()).hexdigest())
+          q=open(I,encoding='utf-8').read()
+          m=re.findall(r'ext\.js\?v=[a-z0-9]+', q)
+          if len(m)!=1: sys.exit('pin count')
+          open(I,'w',encoding='utf-8').write(q.replace(m[0],'ext.js?v='+ver,1))
+          P16
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/ext.js staging/index.html
+          git commit -m "staging: fix15 (paint on tick, sheet stops, key on step 4)" || echo none
+          git push || echo none
