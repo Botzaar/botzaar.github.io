@@ -1418,6 +1418,22 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
  function finish(handle){
   try{if(handle)localStorage.setItem('femo-handle-v1',JSON.stringify(handle));}catch(e){}
   try{if(handle&&uid())batch([{op:'set',path:'users/'+uid(),data:{acct:{'femo-handle-v1':JSON.stringify(handle)}},merge:true}]);}catch(e){}
+  /* 1724: the app decides a member is set up by reading publicProfiles/<uid>, not users/<uid>. Measured on
+     1723 on a re-registered account: "getProfile done exists=no", then state {"complete":false}, then
+     "handoff to gate" - so the wizard was finished but the office never opened. The profile is written here
+     from the wizard's own answers, which is what the app's own save does. */
+  /* 1725: the profile is written by the app's own putProfile (bz-signup.js), with the same fields the app's
+     own signup path sends, so the schema is whatever the app writes and its own getProfile decides. If that
+     write fails the block says so and does not substitute a row of its own. */
+  try{
+    if(handle&&uid()){
+      var _nm='';try{_nm=String((G('xGnm')&&G('xGnm').value)||localStorage.getItem('femo-name-v1')||'').replace(/^"|"$/g,'');}catch(e){}
+      var _fig='';try{_fig=window.__bzAv?(window.__bzAv==='girl'?'girl':'boy'):'';}catch(e){}
+      if(window.__bzPutProfile){
+        Promise.resolve(window.__bzPutProfile({handle:handle,uid:uid(),fig:_fig,name:(_nm||handle),pub:1,pc:0,fcnt:0,wcnt:0,cntTs:Date.now()})).catch(function(e){say('Your profile could not be saved: '+String((e&&(e.message||e.code))||'no answer')+'.');});
+      } else { say('Your profile could not be saved: the app did not offer its save step on this page.'); }
+    }
+  }catch(e){}
   try{if(uid())localStorage.setItem('bz-onboard-done',uid());}catch(e){}
   try{document.body.classList.remove('bzStep5');}catch(e){}
   try{var xs=G('bzXgCss');if(xs&&xs.parentNode)xs.parentNode.removeChild(xs);}catch(e){}
