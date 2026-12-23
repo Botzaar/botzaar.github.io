@@ -768,6 +768,11 @@ function install(){
      /* 1714: the page must stop being signed in before the rows are removed. The app's own presence
         heartbeat writes users/<uid> while the session is live, so a row deleted by the wipe was written
         straight back and the next run found it again. The token is already in hand; the session ends here. */
+     /* 1715: the account itself has to go, not only its rows. The server's delete reported done while the
+        Firebase account still signed in with the same password, and its presence beat then wrote the users
+        row back on the next load. The signed-in client deletes its own account here, which is the only
+        actor that can do it for certain. */
+     try{ if(u&&u.delete){ u.delete().then(function(){},function(){}); } }catch(e){}
      try{ if(a&&a.signOut){ a.signOut(FB.auth||a); } }catch(e){}
      _stage='the server';
      var api=(window.__bzD1Api||'https://botzaar-api-stage.femotest2.workers.dev')+'/account/delete';
