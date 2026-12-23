@@ -4017,7 +4017,9 @@ return F.setDoc(ref,{uid:cUser.uid,ownerId:cUser.uid,label:'status reporter',cre
    device already linked this key for this account, and is set only when the write succeeded. A device with
    no marker still writes, and clearing it re-links. The mint path calls linkAgents directly, so a new key
    is always written. */
-function bzLinkId(tok){try{return String(tok||'')+':'+String((cUser&&cUser.uid)||'');}catch(e){return String(tok||'')+':';}}
+/* 1687: the marker is the key alone. The account was in the marker before, and at the moment the load
+   path asks, the account is not adopted yet, so the marker never matched and the write went out anyway. */
+function bzLinkId(tok){try{return String(tok||'');}catch(e){return '';}}
 function bzLinkMark(tok){try{if(tok)localStorage.setItem('bz-agent-linked-v1',bzLinkId(tok));}catch(e){}}
 function bzLinkKnown(tok){try{return !!tok&&localStorage.getItem('bz-agent-linked-v1')===bzLinkId(tok);}catch(e){return false;}}
 window.__bzLinkKnown=bzLinkKnown;
