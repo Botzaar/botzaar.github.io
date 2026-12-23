@@ -6806,7 +6806,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
   }catch(e){}
   if(t0&&Date.now()-t0>CEIL){drop();return;}
  }
- function start(tab){
+ function start(tab){try{window.__bzStartTab=start;}catch(e){}
   if(!tab)return;
   if(iv&&tab===cur)return;
   if(ready(tab))return;      /* the page is already there: a fast switch sees no loader at all */
