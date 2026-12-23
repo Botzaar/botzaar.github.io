@@ -1384,7 +1384,10 @@ try{var _cov=document.getElementById('bzPpNow');
   var _bzR5=function(){localStorage.setItem('bz-onboard-done',uid);window.__bzAcctOnbDone=1;
   document.body.classList.remove('bzStep5','bz5on');g.style.setProperty('display','none','important');
   if(window.__bzOnbHold)window.__bzOnbHold();
-  if(window.__bzOpenApp)window.__bzOpenApp();};
+  if(window.__bzOpenApp)window.__bzOpenApp();
+   /* 1667: finishing sign-up must land on the office, not on whatever tab was last open. */
+   setTimeout(function(){try{var _tb=document.querySelector('[data-t="dash"]');if(_tb)_tb.click();}catch(_e7){}},250);
+   };
   /* 1654: the office is built from what this device already holds, first - the account save follows in the
      background and can no longer hold the office back (this is the 1635 order). */
   try{_bzR5();}catch(_e0){}
