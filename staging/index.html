@@ -1629,7 +1629,11 @@ creates the button early; the panel script later adopts this same element and dr
  var el=document.getElementById('bzLd'),iv=null,stall=0,p=-1,mtxt='';
  function fEl(){return el?el.querySelector('.rbF'):null;}
  function mEl(){return el?el.querySelector('.ms'):null;}
- window.__bzLdFill=function(v){try{if(v===p)return;p=v;var f=fEl();if(f)f.style.clipPath='inset('+(100-v)+'% 0 0 0)';}catch(e){}};
+ /* 1730: the boot loader's fill starts empty at the bottom and only ever grows. It used to take whatever
+    number a step reported, so a step that reported a big number first and a smaller one after pulled the
+    fill back down - the robot looked full, then emptied and filled again. */
+ var _floor=0;
+ window.__bzLdFill=function(v){try{var _v=Math.max(0,Math.min(100,Number(v)||0));if(_v<_floor)_v=_floor;_floor=_v;if(_v===p)return;p=_v;var f=fEl();if(f){f.style.clipPath='inset('+(100-_v)+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}}catch(e){}};
  window.__bzLdMsg=function(t){try{if(t===mtxt)return;mtxt=t;var m=mEl();if(m)m.textContent=t;}catch(e){}};
  window.__bzLdUp=function(){try{return !!(el&&el.style.display!=='none');}catch(e){return false;}};
  window.__bzLdOff=function(why){try{if(window.__bzLdWhy663)window.__bzLdWhy663('LdOff why='+String(why));if(!el)return;
@@ -6887,7 +6891,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
 
  var MARK="<div class=\"mark\"><div class=\"rb\"><img class=\"rbB\" alt=\"\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==\"><img class=\"rbF\" alt=\"\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==\"></div><div class=\"wm\"><svg viewBox=\"0 0 6235 1280\" role=\"img\" aria-label=\"BOTZAAR\"><g fill=\"#fff\"><path transform=\"translate(0 1030) scale(1 -1)\" d=\"M125 0V625H625V500H750V125H625V0ZM375 375H495V500H375ZM375 125H495V250H375Z\"/><path transform=\"translate(935 1030) scale(1 -1)\" d=\"M250 0V125H125V500H250V625H625V500H750V125H625V0ZM375 130H500V495H375Z\"/><path transform=\"translate(1870 1030) scale(1 -1)\" d=\"M250 0V500H125V625H625V500H500V0Z\"/></g><g fill=\"#5fd0c4\"><path transform=\"translate(2680 1030) scale(1 -1)\" d=\"M125 0V250H250V375H375V500H125V625H625V375H500V250H375V125H625V0Z\"/><path transform=\"translate(3490 1030) scale(1 -1)\" d=\"M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z\"/><path transform=\"translate(4425 1030) scale(1 -1)\" d=\"M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z\"/><path transform=\"translate(5360 1030) scale(1 -1)\" d=\"M125 0V625H625V500H750V375H625V125H750V0H500V125H375V0ZM375 375H500V500H375Z\"/></g></svg></div><div class=\"ms\"><span class=\"mt\"></span><span class=\"dts\"><i>.</i><i>.</i><i>.</i></span></div></div>";
  var SAY={pr:'Opening your profile\u2026',hq:'Opening your office\u2026',tl:'Opening the timeline\u2026',mem:'Opening Find\u2026',bl:'Opening alerts\u2026'};
- var cur='',iv=0,t0=0,shown=0,gone=0,line='',errLine='';
+ var cur='',iv=0,t0=0,shown=0,gone=0,line='',errLine='',fillPct=0;
  /* the second line is the phase the wait is actually in: the page is up, its data is still coming */
  var LOAD={pr:'Loading your account\u2026',hq:'Loading your office\u2026',tl:'Loading the timeline\u2026',mem:'Loading your account\u2026',bl:'Loading your alerts\u2026'};
  /* the report line under the mark. It only ever says something that is true: the page being opened, the
@@ -6906,7 +6910,10 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
   if(t!==null&&t!==undefined&&t!==''){line=String(t);errLine='';}
   var d=document.getElementById('bzPpNow');if(!d)return;
   setLine(d,errLine||line);
-  if(pct!==undefined&&pct!==null){var f=d.querySelector('.rbF');if(f)f.style.clipPath='inset('+(100-Math.max(0,Math.min(100,Number(pct)||0)))+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}
+  /* 1730: the fill starts empty at the bottom on the first painted frame and only ever grows. It used to be
+     set from whatever number a step reported, so a step that reported 100 first and a smaller number after
+     pulled the fill back down - the screen looked full, then emptied and filled again. */
+  if(pct!==undefined&&pct!==null){var f=d.querySelector('.rbF');if(f){var _v=Math.max(0,Math.min(100,Number(pct)||0));if(_v<fillPct)_v=fillPct;fillPct=_v;f.style.clipPath='inset('+(100-_v)+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}}
  }
  function hookLd(){
   try{
@@ -6931,7 +6938,9 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
   if(!ms){ms=document.createElement('div');ms.className='ms';d.appendChild(ms);}
   line=SAY[tab]||'Opening';errLine='';
   setLine(d,line);
-  var f=d.querySelector('.rbF');if(f){f.style.clipPath='inset(0 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}
+  /* 1730: a show begins with the robot empty at the bottom, never full. */
+  fillPct=0;
+  var f=d.querySelector('.rbF');if(f){f.style.clipPath='inset(100% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}
   d.classList.remove('on');
   return 1;
  }
