@@ -167,8 +167,29 @@ function fbTake(why, path) {
   try { if (window.bzLog) window.bzLog('live', 'd1 stalled (' + (why || 'error') + '), firestore fallback ' + window.__bzFbFallbacks + '/' + FB_MAX); } catch (x) {}
   return true;
 }
+/* 1693: an agent posts its updates straight to Firestore at inbox/<key>/events - that is the documented
+   path in connect.html - and nothing copies them into D1. The office listened to D1 only and fell back to
+   Firestore only on an ERROR, so an update that lived in Firestore alone was never seen. The office now
+   listens to both for that one path and merges them by document id, so an event that exists in both shows
+   once (Firestore's copy wins, it is the one the agent wrote). */
+function mergeEventSnaps(a, b) {
+  const map = new Map();
+  const add = (sn) => { try { const list = (sn && sn.docs) || []; list.forEach((d) => { const id = (d && d.id) || (d && d.ref && d.ref.id); if (id) map.set(id, d); }); } catch (e) {} };
+  add(a); add(b);
+  const docs = Array.from(map.values());
+  return { docs: docs, size: docs.length, empty: docs.length === 0, metadata: { fromCache: false, hasPendingWrites: false },
+    forEach(fn) { docs.forEach((d) => fn(d)); }, docChanges() { return []; } };
+}
 export function onSnapshot(ref, cb, err) {
   const path = pathOf(ref);
+  if (/^inbox\/[^/]+\/events$/.test(path)) {
+    let d1 = null, fb = null, stopped = false;
+    const emit = () => { if (stopped) return; try { if (typeof cb === 'function') cb(mergeEventSnaps(d1, fb)); } catch (e) { try { if (err) err(e); } catch (x) {} } };
+    let u1 = function () {}, u2 = function () {};
+    try { u1 = D.onSnapshot(innerOf(ref), (s) => { d1 = s; emit(); }, (e) => { try { window.bzLog && window.bzLog('events', 'D1 listen ' + ((e && e.code) || e)); } catch (x) {} }); } catch (e) {}
+    try { u2 = F.onSnapshot(altOf(ref), (s) => { fb = s; emit(); }, (e) => { try { window.bzLog && window.bzLog('events', 'Firestore listen ' + ((e && e.code) || e)); } catch (x) {} }); } catch (e) {}
+    return function () { stopped = true; try { u1 && u1(); } catch (e) {} try { u2 && u2(); } catch (e) {} };
+  }
   /* D1ONLY: no subscription is opened at all. The caller gets one snapshot from D1 and a no-op
      unsubscribe, so nothing can hold a Firestore listener open while the switch is on. */
   if (D1ONLY) {
