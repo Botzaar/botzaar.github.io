@@ -515,7 +515,7 @@ html.bzBoot #bzLd{display:flex!important}
 (function(){
   var h=document.documentElement;
   var AR=false;try{AR=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
-  var L=AR?{tap:'بنسجّل دخولك…',read:'بقرأ حسابك…',build:'بحمّل المكتب…',out:'بنسجّل خروجك…',slow:'بياخد وقت أطول من اللازم.',retry:'حاول تاني'}:{tap:'Signing you in…',read:'Reading your account…',build:'Building your office…',out:'Signing you out…',slow:'This is taking longer than it should.',retry:'Try again'};
+  var L=AR?{tap:'بنسجّل دخولك…',read:'بقرأ حسابك…',build:'بحمّل المكتب…',out:'بنسجّل خروجك…',slow:'بياخد وقت أطول من اللازم.',retry:''}:{tap:'Signing you in…',read:'Reading your account…',build:'Building your office…',out:'Signing you out…',slow:'This is taking longer than it should.',retry:''};
   var tap=false,lockAt=0,iv=null,shown='',finished=0,wasIn=false,outAt=0;
   function log(m){try{if(window.bzLog)window.bzLog('boot',m);}catch(e){}}
   function stored(){try{return !!(localStorage.getItem('femo-owner-uid')||localStorage.getItem('femo-handle-v1'));}catch(e){return false;}}
@@ -638,7 +638,13 @@ html.bzBoot #bzLd{display:flex!important}
   /* where the seconds go, in one line in the log: relative to this document's start */
   var TM={};function mark(k){if(!TM[k])TM[k]=Math.round(performance.now());}
   var START=0;try{START=parseInt(sessionStorage.getItem('bzBootStart')||'0',10)||0;if(!START){START=Date.now();sessionStorage.setItem('bzBootStart',String(START));}}catch(e){START=Date.now();}
-  function failsafe(){try{var r=document.querySelector('#bzLd .rt');if(!r)return;r.style.display='block';var b=document.getElementById('bzBootRetry');if(b&&!b.__bzr){b.__bzr=1;b.textContent=L.retry;b.onclick=function(){try{sessionStorage.removeItem('bzBootStart');}catch(e){}location.reload();};}}catch(e){}}
+  function failsafe(){try{
+  /* 1732: the loading page never asks the member to tap. No "Try again" button, no "Try again" line. If the
+     boot is genuinely stuck it retries itself once, silently, and the loader stays exactly where it is. */
+  var r=document.querySelector('#bzLd .rt');if(r){r.style.display='none';}
+  var b=document.getElementById('bzBootRetry');if(b){try{b.textContent='';b.onclick=null;b.style.display='none';}catch(e){}}
+  if(!window.__bzSilentRetry){window.__bzSilentRetry=1;setTimeout(function(){try{var up=window.__bzLdUp?window.__bzLdUp():false;if(up){location.reload();}}catch(e){}},20000);}
+}catch(e){}}
   /* diagnostic: what was the page doing in the moment before it unloaded. Recorded in the session so
      the next document can log it, and nothing else. */
   var BUF=[];
@@ -5482,11 +5488,10 @@ if(Date.now()-since<8000)return;
 if(document.getElementById('bzLoadMsg'))return;
 var m=document.createElement('div');m.id='bzLoadMsg';
 m.style.cssText='position:fixed;left:21px;right:21px;top:50%;transform:translateY(-50%);z-index:99998;background:#0d1626;border:1px solid #223050;border-radius:13px;padding:21px;text-align:center;color:#cfd8ea;font-size:14px;line-height:1.45';
-m.innerHTML='<div>The service is under load right now. Nothing is wrong with your account.</div><div style="margin-top:13px;font-size:13px;color:#8fa0c8">Try again in a moment.</div>';
-var b=document.createElement('button');b.textContent='Try again';
-b.style.cssText='margin-top:21px;width:100%;height:34px;border-radius:13px;border:0;background:#2ee6c8;color:#000;font-weight:600;font-size:14px';
-b.onclick=function(){location.reload();};
-m.appendChild(b);document.body.appendChild(m);
+/* 1732: this panel used to hand the member a "Try again" button. The loader never asks for a tap: the line
+   says what is happening and the app keeps trying by itself. */
+m.innerHTML='<div>The service is under load right now. Nothing is wrong with your account.</div><div style="margin-top:13px;font-size:13px;color:#8fa0c8">Still trying on its own.</div>';
+document.body.appendChild(m);
 },1000);})();</script>
 <script>/* staging: the Sign in button matches his reference - full width, green, dark word */
 </script>
