@@ -842,7 +842,15 @@ function bzSettle(fn) {
           /* 1658: once an avatar is picked this guard must get out of the way - it was swallowing the tap
              that Enter office needs, so the sheet never closed. The app's own check still refuses an
              unfinished form. */
-          if (window.__bzAv) { try { gb6.classList.remove('bzOff'); gb6.classList.remove('bz5off'); } catch (e) {} return; }
+          /* 1661: if the form is complete, hand the tap to the app's own handler instead of swallowing it. */
+          var _picked = !!window.__bzAv;
+          if (!_picked) { try { _picked = !!(document.querySelector('#xGa button.on, #xFb.on, #xFg.on')); } catch (e) {} }
+          if (_picked) {
+            try { gb6.classList.remove('bzOff'); gb6.classList.remove('bz5off'); } catch (e) {}
+            try { if (typeof gb6.onclick === 'function') { gb6.onclick.call(gb6, ev); return; } } catch (e) {}
+            try { gb6.click(); } catch (e) {}
+            return;
+          }
           ev.preventDefault(); ev.stopImmediatePropagation();
           /* STAGING: this used to write the sentence into #xGa, which is the container holding the two avatar
              cards - so the first tap on an off button deleted both cards and the step could never be finished
