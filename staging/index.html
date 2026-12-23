@@ -49,6 +49,9 @@
     try{
      /* 1698: the line is the app's own, never ours. */
      if(painted()){clearInterval(iv);release();window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}return;}
+     /* 1703: the app writes display:none with !important inline, which beats the stylesheet hold, so the
+        watchdog re-applies the inline value itself until the office is really on screen. */
+     else{try{if(getComputedStyle(ld).display==='none')ld.style.setProperty('display','flex','important');}catch(x){}}
      var c2=document.getElementById('bzPpNow');if(c2&&getComputedStyle(c2).display!=='none')c2.style.setProperty('display','none','important');
      if(n>250){clearInterval(iv);if(painted()){release();window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}}}
     }catch(x){}
@@ -68,6 +71,7 @@
       try{
        say(ld);
        if(painted()){clearInterval(iv2);release();window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}return;}
+       else{try{if(getComputedStyle(ld).display==='none')ld.style.setProperty('display','flex','important');}catch(x){}}
        if(n2>250){clearInterval(iv2);if(painted()){release();window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}}}
       }catch(x){}
      },80);
