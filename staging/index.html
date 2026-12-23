@@ -1422,7 +1422,35 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
    return batch([{op:'get',path:'handles/'+n}]).then(function(j){ var d=j&&j.results&&j.results[0];
      if(d&&d.exists&&d.data&&String(d.data.uid||'')===uid())return n; return null; }).catch(function(){return null;}); });}
  function owned(){var u=uid();if(!u)return Promise.resolve(null);return batch([{op:'get',path:'users/'+u}]).then(function(j){var d=j&&j.results&&j.results[0];if(!d||!d.exists)return null;var a=(d.data&&d.data.acct)||{};var h=a['femo-handle-v1'];if(!h)return null;try{h=JSON.parse(h);}catch(e){}return String(h||'').replace(/"/g,'')||null;}).catch(function(){return null;});}
- function say(t){try{var e=G('bz1719m');if(!e){e=document.createElement('div');e.id='bz1719m';e.style.cssText='position:fixed;left:12px;right:12px;bottom:16px;z-index:2147483647;background:#1b1116;border:1px solid #6b2b33;color:#ffb3b3;font:inherit;font-size:12.5px;line-height:1.5;padding:11px 13px;border-radius:12px';document.body.appendChild(e);}e.textContent=t;}catch(e){}}
+ /* 1727: the message belongs to the loading attempt that raised it. Measured on his video: it stayed on
+    step 2 of 5 and on the profile long after that attempt ended. It is only ever drawn while the loader is
+    up and no wizard step is on screen, and it is taken away the moment either of those changes. */
+ function stepOnScreen(){try{return /(خطوة|STEP)\s*[0-9]+\s*(من|OF)\s*[0-9]+/i.test(document.body.innerText||'');}catch(e){return false;}}
+ function loaderUp(){var ld=G('bzLd');try{return !!ld&&getComputedStyle(ld).display!=='none'&&ld.getBoundingClientRect().height>2;}catch(e){return false;}}
+ function say(t){
+  try{
+   if(!loaderUp()||stepOnScreen())return;
+   var e=G('bz1719m');
+   if(!e){e=document.createElement('div');e.id='bz1719m';e.style.cssText='position:fixed;left:12px;right:12px;bottom:16px;z-index:2147483647;background:#1b1116;border:1px solid #6b2b33;color:#ffb3b3;font:inherit;font-size:12.5px;line-height:1.5;padding:11px 13px;border-radius:12px';document.body.appendChild(e);}
+   e.textContent=t;e.style.display='block';
+  }catch(e){}
+ }
+ /* the loader's own retry is only offered once the wait has genuinely run out, and never while the
+    loader is still fresh - a retry button on a working load reads as a failure. */
+ function tidyLoader(){
+  try{
+   var up=loaderUp();
+   if(!up){window.__bzLdSince=0;var m0=G('bz1719m');if(m0)m0.style.display='none';return;}
+   if(!window.__bzLdSince)window.__bzLdSince=Date.now();
+   var fresh=Date.now()-window.__bzLdSince<20000;
+   if(stepOnScreen()){var m1=G('bz1719m');if(m1)m1.style.display='none';}
+   if(fresh){
+    var r=document.querySelector('#bzLd .rt');if(r)r.style.display='none';
+    var b=G('bzBootRetry');if(b)b.style.display='none';
+   }
+  }catch(e){}
+ }
+ setInterval(tidyLoader,500);
  function finish(handle){
   try{if(handle)localStorage.setItem('femo-handle-v1',JSON.stringify(handle));}catch(e){}
   try{if(handle&&uid())batch([{op:'set',path:'users/'+uid(),data:{acct:{'femo-handle-v1':JSON.stringify(handle)}},merge:true}]);}catch(e){}
