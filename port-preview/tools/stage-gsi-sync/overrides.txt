@@ -1,0 +1,26 @@
+# Files stage-gsi is allowed to differ from production in.
+# One path per line, relative to the repository root, with the reason on the line above.
+# Anything stage-gsi carries that is neither identical to production nor listed here is drift,
+# and the sync refuses to run until it is either reverted or listed with a reason.
+
+# index.html — staging copy of the app shell: the boot screen block (v950), the staging marker,
+# and the staging path guard.
+stage-gsi/index.html
+
+# bz-gsi.js — production's file plus the lines that raise the boot screen on the Google tap,
+# before the credential is exchanged.
+stage-gsi/bz-gsi.js
+
+# bz-d1.js — production's file plus a deadline on the API request and on the token read, so a stalled
+# connection errors instead of hanging for ever.
+stage-gsi/bz-d1.js
+
+# bz-live.js — production's file plus a hard cap on the Firestore fallback (two per session, two
+# minutes apart, counted and logged) and an awaited D1 delete.
+stage-gsi/bz-live.js
+
+# bz-signup.js — staging carries a newer signup/decision module than production.
+stage-gsi/bz-signup.js
+
+# ext.js — staging carries a newer app engine than production (the boot and reload work).
+stage-gsi/ext.js
