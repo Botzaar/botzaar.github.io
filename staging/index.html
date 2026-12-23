@@ -1,24 +1,28 @@
 <!doctype html>
 <html lang="en" dir="ltr" data-build="425" class="bzBoot">
-<script id="bzSignupAr">/* 1673: Arabic for the sign-up sheet, applied by exact match from the i18n dictionary.
+<script id="bzSignupAr">/* 1676: Arabic for the sign-up sheet, applied by exact match from the i18n dictionary.
    Text only - no layout, size or colour is touched. */
 (function(){try{
  function lang(){try{var v=JSON.parse(localStorage.getItem('femo-lang-v1')||'null');if(v)return v;var m=/[?&]lang=([a-z]{2})/.exec(location.search);if(m)return m[1];return document.documentElement.lang||'en';}catch(e){return 'en';}}
+ function arDigit(c){return '٠١٢٣٤٥٦٧٨٩'.charAt(c)||c;}
  function loc(){try{
   if(lang()!=='ar')return; var map=window.__bzSignupAr; if(!map)return;
   var roots=[document.getElementById('xGate'),document.getElementById('gate')].filter(Boolean);
-  for(var i=0;i<roots.length;i++){var r=roots[i];
+  for(var i=0;i<roots.length;i++){
+   var r=roots[i];
    if(r.getAttribute('dir')!=='rtl')r.setAttribute('dir','rtl');
    var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return n.nodeValue&&n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
-   var n; while(n=w.nextNode()){var raw=n.nodeValue||''; var t2=raw.trim(); var v=map[t2];
-"
-     "    if(!v){var m1=/^Signed in as\s+(.+)$/.exec(t2); if(m1)v='مسجّل الدخول باسم '+m1[1];}
-"
-     "    if(!v){var m2=/^(?:STEP|Step)\s*(\d)\s*OF\s*5\.?$/i.exec(t2); if(m2){var d='٠١٢٣٤٥٦٧٨٩'[+m2[1]]||m2[1]; v='الخطوة '+d+' من ٥.';}}
-"
-     "    if(v){n.nodeValue=raw.replace(t2,v);}}
-   var ph=r.querySelectorAll('[placeholder]'); for(var j=0;j<ph.length;j++){var pv=ph[j].getAttribute('placeholder'); var mv=map['PH:'+pv]; if(mv)ph[j].setAttribute('placeholder',mv);}
-  }}catch(e){}}
+   var n;
+   while(n=w.nextNode()){
+    var raw=n.nodeValue||''; var t2=raw.trim(); var v=map[t2];
+    if(!v){var s1=/^Signed in as\s+(.+)$/.exec(t2); if(s1){v='مسجّل الدخول باسم '+s1[1];}}
+    if(!v){var s2=/^(?:STEP|Step)\s*(\d)\s*OF\s*5\.?$/i.exec(t2); if(s2){v='الخطوة '+arDigit(+s2[1])+' من ٥.';}}
+    if(v){n.nodeValue=raw.replace(t2,v);}
+   }
+   var ph=r.querySelectorAll('[placeholder]');
+   for(var j=0;j<ph.length;j++){var pv=ph.getAttribute?ph[j].getAttribute('placeholder'):'';var mv=map['PH:'+pv];if(mv)ph[j].setAttribute('placeholder',mv);}
+  }
+ }catch(e){}}
  setInterval(loc,350); try{loc();}catch(e){}
 }catch(e){}})();</script>
 <script id="bzStep5TapFix">/* 1666: several capture listeners run before the step-5 button's own handler and one of them
