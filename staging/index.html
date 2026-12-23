@@ -6677,9 +6677,6 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
    'html.bzProfWait body>div#bzPpNow#bzPpNow{visibility:visible!important;display:block!important}'+
    /* 1653: the boot cover must never eat a tap and must never sit over the sign-up sheet. */
    '#bzPpNow{pointer-events:none!important}'+
-   /* 1655: the sign-up sheet must sit above the app's own sign-in gate (z 100000), or every tap lands on the gate. */
-   '#xGate{z-index:100002!important}'+
-   'body.bzStep5 #xGate{display:block!important;z-index:100002!important}'+
    'body.bzStep5>div#bzPpNow#bzPpNow,html.bzProfLoad body.bzStep5>div#bzPpNow#bzPpNow,html.bzProfWait body.bzStep5>div#bzPpNow#bzPpNow{display:none!important;visibility:hidden!important;pointer-events:none!important}'+
    '';
   (document.head||document.documentElement).appendChild(s);
