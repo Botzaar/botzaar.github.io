@@ -7231,5 +7231,36 @@ function wait(){T0=Date.now();show();if(timer)clearInterval(timer);timer=setInte
 if(authed())wait();
 var last=-1;setInterval(function(){try{var s=window.__bzOnbStep||0;if(s!==last){if(last>=5&&s<5)wait();if(s>=1&&s<=5)hide();last=s;}}catch(e){}},250);
 })();</script>
+<script id="bzStep5Keep">
+/* 1729: step 5's sheet is only a sheet while body carries bzStep5. The rule that makes #xGate a full-screen
+   opaque sheet is `body.bzStep5 #xGate{position:fixed;inset:0;background:#0b0e17;z-index:100002}`. If the
+   class is missing when the sheet paints - after a refresh, after a re-render, after any code path that
+   shows the sheet without setting it - the sheet stays in the flow with no background, its rows collapse to
+   nothing, and the office canvas underneath shows in the gap. This puts the class back the moment the sheet
+   is on screen, and it is the only thing it does. */
+(function(){try{
+ function sheetUp(){
+  var g=document.getElementById('xGate');
+  if(!g)return false;
+  var cs=null;try{cs=window.getComputedStyle(g);}catch(e){return false;}
+  if(!cs)return false;
+  if(cs.display==='none'||cs.visibility==='hidden')return false;
+  return !!(g.offsetWidth||g.offsetHeight);
+ }
+ function keep(){
+  try{
+   if(!sheetUp())return;
+   if(!document.body.classList.contains('bzStep5'))document.body.classList.add('bzStep5');
+  }catch(e){}
+ }
+ function watch(){
+  keep();
+  try{new MutationObserver(keep).observe(document.body,{attributes:true,attributeFilter:['class']});}catch(e){}
+  try{var g=document.getElementById('xGate');if(g)new MutationObserver(keep).observe(g,{attributes:true,attributeFilter:['class','style']});}catch(e){}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch,false);else watch();
+ setInterval(keep,300);
+}catch(e){}})();
+</script>
 </body>
 </html>
