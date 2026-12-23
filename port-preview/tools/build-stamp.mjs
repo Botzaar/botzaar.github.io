@@ -1,0 +1,24 @@
+// One stamp for a staging build, written in one place so the page and build.json cannot drift.
+// Usage: node tools/build-stamp.mjs 267      (set both to 267)
+//        node tools/build-stamp.mjs --next   (take the highest of the two, add one)
+import fs from 'node:fs';
+const PAGE = 'staging/index.html';
+const JSONF = 'staging/build.json';
+const page = fs.readFileSync(PAGE, 'utf8');
+const m = page.match(/data-build="(\d+)"/);
+if (!m) { console.error('no data-build stamp found in ' + PAGE); process.exit(1); }
+let jb = 0;
+try { jb = parseInt(JSON.parse(fs.readFileSync(JSONF, 'utf8')).build, 10) || 0; } catch (e) {}
+const pageBuild = parseInt(m[1], 10);
+const arg = process.argv[2];
+let next;
+if (arg === '--next') next = Math.max(pageBuild, jb) + 1;
+else if (arg && /^\d+$/.test(arg)) next = parseInt(arg, 10);
+else { console.error('usage: node tools/build-stamp.mjs <number>|--next'); process.exit(1); }
+const out = page.replace(/data-build="\d+"/, 'data-build="' + next + '"');
+if (out !== page) fs.writeFileSync(PAGE, out);
+fs.writeFileSync(JSONF, JSON.stringify({ build: String(next) }) + '\n');
+const after = fs.readFileSync(PAGE, 'utf8').match(/data-build="(\d+)"/)[1];
+const afterJson = String(JSON.parse(fs.readFileSync(JSONF, 'utf8')).build);
+if (after !== afterJson) { console.error('stamp still disagrees: page ' + after + ' json ' + afterJson); process.exit(1); }
+console.log('build ' + next + ' written to ' + PAGE + ' and ' + JSONF + ' (was page ' + pageBuild + ', json ' + jb + ')');
