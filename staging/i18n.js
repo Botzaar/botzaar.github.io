@@ -638,3 +638,28 @@ try{Object.keys({
 "Generate your key first. Next turns on once the key exists.": "أنشئ مفتاحك أولًا. يتفعّل زر التالي بعد وجود المفتاح.",
 "Your key is ready. Press Next to copy it.": "مفتاحك جاهز. اضغط التالي لنسخه."
 }[k];});}catch(e){}
+
+/* v1683: a ?lang= choice sticks. Before this, the URL parameter reached the sign-up sheet only,
+   so a fresh device got Arabic steps 1-5 and an English sign-in screen and office. Saving it here
+   lets the app's own language engine apply it to the gate and the office too. */
+try{
+ var _lm=/[?&]lang=([a-z]{2})(?:&|$)/.exec(location.search);
+ var _ii=window.__bzI18N||{};
+ if(_lm&&_ii.D&&_ii.D[_lm[1]]){
+  var _sv=null;try{_sv=JSON.parse(localStorage.getItem('femo-lang-v1')||'null');}catch(e){}
+  if(_sv!==_lm[1]){try{localStorage.setItem('femo-lang-v1',JSON.stringify(_lm[1]));}catch(e){}}
+ }
+}catch(e){}
+
+/* v1683: the last English lines in the sheet, and the handle line the app writes at runtime. */
+try{
+ var _t={
+ "You can make your key now, or later from Settings.": "يمكنك إنشاء مفتاحك الآن، أو لاحقًا من الإعدادات.",
+ "Generating…": "جارٍ الإنشاء…",
+ "Generating...": "جارٍ الإنشاء..."
+ };
+ Object.keys(_t).forEach(function(k){window.__bzSignupAr[k]=_t[k];});
+ var _P=window.__bzI18N.P=window.__bzI18N.P||{};var _a=_P.ar=_P.ar||[];
+ _a.push(["^@([A-Za-z0-9_.\\-]+) is yours\\.$","@$1 هو اسمك الآن."]);
+ _a.push(["^You can make your key now, or later from Settings\\.$","يمكنك إنشاء مفتاحك الآن، أو لاحقًا من الإعدادات."]);
+}catch(e){}
