@@ -1644,7 +1644,13 @@ creates the button early; the panel script later adopts this same element and dr
     sign out. Each time it appears it starts empty again, so the first frame of every appearance is the robot
     at the bottom, not wherever the last appearance left it. */
  var _wasUp=false;
- setInterval(function(){try{var up=window.__bzLdUp?window.__bzLdUp():false;if(up&&!_wasUp){_floor=0;p=-1;var f2=fEl();if(f2){f2.style.clipPath='inset(100% 0 0 0)';f2.style.webkitClipPath=f2.style.clipPath;}}_wasUp=up;}catch(e){}},60);
+ var _wasOut=false;
+ setInterval(function(){try{var up=window.__bzLdUp?window.__bzLdUp():false;
+  var isOut=!!(document.body&&document.body.classList&&document.body.classList.contains('bzOut'));
+  /* 1736: signing out is a new wait even though the loader never left the screen: the fill starts at the bottom
+     again on the frame the exit begins, so the member sees one fill from empty to the sign-in page. */
+  if((up&&!_wasUp)||(isOut&&!_wasOut)){_floor=0;p=-1;var f2=fEl();if(f2){f2.style.clipPath='inset(100% 0 0 0)';f2.style.webkitClipPath=f2.style.clipPath;}}
+  _wasUp=up;_wasOut=isOut;}catch(e){}},60);
  window.__bzLdMsg=function(t){try{if(t===mtxt)return;mtxt=t;var m=mEl();if(m)m.textContent=t;}catch(e){}};
  window.__bzLdUp=function(){try{return !!(el&&el.style.display!=='none');}catch(e){return false;}};
  window.__bzLdOff=function(why){try{if(window.__bzLdWhy663)window.__bzLdWhy663('LdOff why='+String(why));if(!el)return;
