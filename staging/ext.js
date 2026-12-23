@@ -6581,7 +6581,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
     if(_goOnce)return;
     /* 1707: if the dialog is already open, the late answer must not close and rebuild it - that wiped
        what the member had just typed and told them their own username was wrong. */
-    if(document.getElementById('bzDelW'))return;
+    /* 1710: only the real dialog counts. The placeholder says "Reading your account...", has no Delete
+       button, and used to make this guard return for ever - the member waited on that line and the account
+       was never deleted. If what is open is the placeholder, close it and build the real dialog. */
+    if(document.getElementById('bzDelGo'))return;
     _goOnce=1; window.__bzDelProbedOnce=1; window.__bzDelProbed=0; try{close();}catch(e){} open();
    }
    setTimeout(_goDel, 4000);
