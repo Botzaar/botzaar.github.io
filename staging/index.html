@@ -15,6 +15,7 @@
    var t=e.target;if(!t||!t.closest)return;
    if(!t.closest('#xGb'))return;
    var ld=document.getElementById('bzLd');if(!ld)return;
+   try{if(window.__bzLdOn&&!window.__bzLdDone)window.__bzLdOn();}catch(x){}
    ld.style.setProperty('display','flex','important');
    say(ld);
    try{var cov=document.getElementById('bzPpNow');if(cov)cov.style.setProperty('display','none','important');}catch(x){}
@@ -37,6 +38,7 @@
    var go=function(){
     try{
      var ld=document.getElementById('bzLd');if(!ld)return;
+     try{if(window.__bzLdOn&&!window.__bzLdDone)window.__bzLdOn();}catch(x){}
      ld.style.setProperty('display','flex','important');say(ld);
      var n2=0,iv2=setInterval(function(){n2++;
       try{
