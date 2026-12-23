@@ -1378,7 +1378,97 @@ html body #xGate #xGb .bzRob{position:absolute!important;left:13px!important;top
 body.bzInfoOpen #xbar{display:none!important}
 body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140px)!important}
 #info #infoDel{margin-bottom:24px!important}
-</style></head>
+</style><script id="bzEnterOffice1719">/* 1719: Enter office finishes, and a reload cannot trap the member.
+    Measured on 1718 with a real Google account: pressing Enter office raised the loader, the username claim
+    went through (200 ok:true), and then nothing - the gate stayed up and the dashboard never painted, for
+    more than twenty seconds, with no failing request and no error. The app's own fallback for exactly this
+    case never ran. Three things are fixed here, and nothing else is touched:
+    1. If the account already owns a handle (users/<uid>.acct['femo-handle-v1']), the wizard is finished on
+       the spot instead of asking for a name again - a reload at step 5 can no longer push a member into the
+       one-handle-per-uid failure.
+    2. A click on Enter office that leaves the gate up after 1.6s claims the typed name (only if the account
+       owns none yet) and then finishes the wizard the same way the app's own settle does.
+    3. The loader gets a deadline: if it is still up with no dashboard after 12s, it is taken down and the
+       member is told what was being waited for, instead of an office that never opens. */
+(function(){try{
+ var API=(window.__bzD1Api||'https://botzaar-api-stage.femotest2.workers.dev');
+ function uid(){try{return localStorage.getItem('bzu-uid')||'';}catch(e){return '';}}
+ function G(id){return document.getElementById(id);}
+ function gateUp(){var g=G('xGate');if(!g)return false;try{return getComputedStyle(g).display!=='none'&&g.getBoundingClientRect().height>2;}catch(e){return false;}}
+ function dashH(){var d=G('dash');if(!d)return 0;try{return d.getBoundingClientRect().height;}catch(e){return 0;}}
+ function tok(){try{var f=window.__bz&&window.__bz.fb?window.__bz.fb():null;return Promise.resolve(f).then(function(X){var u=X&&X.auth&&X.auth.currentUser;return u&&u.getIdToken?u.getIdToken():null;}).catch(function(){return null;});}catch(e){return Promise.resolve(null);}}
+ function batch(ops){return tok().then(function(t){if(!t)return null;return fetch(API+'/v1/batch',{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify({ops:ops})}).then(function(r){return r.json();}).catch(function(){return null;});}).catch(function(){return null;});}
+ function owned(){var u=uid();if(!u)return Promise.resolve(null);return batch([{op:'get',path:'users/'+u}]).then(function(j){var d=j&&j.results&&j.results[0];if(!d||!d.exists)return null;var a=(d.data&&d.data.acct)||{};var h=a['femo-handle-v1'];if(!h)return null;try{h=JSON.parse(h);}catch(e){}return String(h||'').replace(/"/g,'')||null;}).catch(function(){return null;});}
+ function say(t){try{var e=G('bz1719m');if(!e){e=document.createElement('div');e.id='bz1719m';e.style.cssText='position:fixed;left:12px;right:12px;bottom:16px;z-index:2147483647;background:#1b1116;border:1px solid #6b2b33;color:#ffb3b3;font:inherit;font-size:12.5px;line-height:1.5;padding:11px 13px;border-radius:12px';document.body.appendChild(e);}e.textContent=t;}catch(e){}}
+ function finish(handle){
+  try{if(handle)localStorage.setItem('femo-handle-v1',JSON.stringify(handle));}catch(e){}
+  try{if(uid())localStorage.setItem('bz-onboard-done',uid());}catch(e){}
+  try{document.body.classList.remove('bzStep5');}catch(e){}
+  try{var xs=G('bzXgCss');if(xs&&xs.parentNode)xs.parentNode.removeChild(xs);}catch(e){}
+  try{window.__bzOnbStep=7;}catch(e){}
+  try{document.body.classList.remove('bzOut');document.body.classList.add('bzAuth','bzOk');}catch(e){}
+  try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e){}
+  try{var d=G('dash');if(d){d.classList.remove('bzWait');d.style.setProperty('display','flex');d.style.setProperty('visibility','visible','important');}}catch(e){}
+  try{var xb=G('xbar');if(xb){xb.classList.remove('bzWait');xb.style.setProperty('visibility','visible','important');}}catch(e){}
+  try{['gS1','gS2','gS3','gS4','gS5','bz5'].forEach(function(id){var n=G(id);if(n&&n.parentNode)n.parentNode.removeChild(n);});}catch(e){}
+  try{var g=G('xGate');if(g){g.style.display='none';g.setAttribute('aria-hidden','true');}}catch(e){}
+  try{window.__bzGateDismissed=1;}catch(e){}
+ }
+ /* 1. a member who already owns a handle is never asked for one again */
+ var tried=0;
+ function settle(){ if(tried)return; tried=1;
+  if(!uid())return;
+  if(!gateUp())return;
+  owned().then(function(h){ if(!h)return; if(!gateUp())return; finish(h); });
+ }
+ /* 2. Enter office that stalls is finished, not left hanging */
+ function arm(){
+  var gb=G('xGb');
+  if(!gb||gb.__bz1719)return;
+  gb.__bz1719=1;
+  gb.addEventListener('click',function(){
+   setTimeout(function(){
+    if(!gateUp())return;
+    var u=(G('xGi')&&G('xGi').value||'').trim();
+    var n=(G('xGnm')&&G('xGnm').value||'').trim();
+    if(!u){say('Enter office did not finish: there is no username on this page. Type one and press it again.');return;}
+    owned().then(function(h){
+      if(h){finish(h);return;}
+      batch([{op:'set',path:'handles/'+u,data:{uid:uid(),created:Date.now()},merge:false}]).then(function(j){
+        var r=j&&j.results&&j.results[0];
+        if(r&&r.ok){ if(n){try{if(window.__bzApplyName)window.__bzApplyName(n);}catch(e){}} finish(u); return; }
+        var msg=(r&&r.message)||'';
+        if(/UNIQUE/i.test(msg)){ owned().then(function(h2){ if(h2)finish(h2); else say('That username is already tied to another account. Pick a different one.'); }); return; }
+        say('Enter office could not finish: the server said '+(msg||'no answer')+'.');
+      });
+    });
+   },1600);
+  },false);
+ }
+ /* 3. the loader has a deadline and names what it waited for */
+ var t0=0;
+ function watch(){
+  try{
+   var ld=G('bzLd');
+   var up=ld&&getComputedStyle(ld).display!=='none';
+   if(!up){t0=0;return;}
+   if(!t0)t0=Date.now();
+   if(Date.now()-t0<12000)return;
+   if(dashH()>40){t0=0;return;}
+   if(gateUp()&&uid()){ settle(); }
+   if(gateUp()){
+    var h=localStorage.getItem('femo-handle-v1')||'';
+    say('Your office did not open. It was waiting for your account to finish loading'+(h?(' for the name '+String(h).replace(/"/g,'')):'')+'. Press Enter office again, or reload the page.');
+   }
+  }catch(e){}
+ }
+ function boot(){ arm(); settle(); }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot); else boot();
+ setInterval(function(){try{arm();}catch(e){}},1500);
+ setInterval(watch,1000);
+}catch(e){}})();
+</script>
+</head>
 <body class="view"><script id="bzStill1610">/* 1610 STAGING: the office's map is cleared and redrawn when he comes back to HQ, which leaves a blank
    window. On the way out the canvas is copied into a still image laid exactly over it; on the way back the
    still is already there, and it is removed the moment the live map is drawn again. */
