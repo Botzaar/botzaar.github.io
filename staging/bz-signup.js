@@ -389,7 +389,6 @@
       return new Promise(function (res) { setTimeout(res, 800); }).then(function () { return putProfileOnce(data); });
     });
   }
-  try{window.__bzPutProfile=putProfile;}catch(e){}
   function putProfileOnce(data) {
     return fb().then(function (X) {
       var cu = X.auth && X.auth.currentUser;
