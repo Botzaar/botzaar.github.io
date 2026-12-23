@@ -1403,7 +1403,15 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
  /* 1722: #dash keeps its height while the gate covers it, so a height test alone called the office open
     underneath the wizard and the finish path declined to run. The office counts as open only when the gate
     is not covering it. */
- function officeUp(){ return !gateUp() && dashH()>40; }
+ function officeUp(){
+  if(gateUp())return false;
+  if(dashH()<=40)return false;
+  /* 1726: measured on 1725 after the auto-reload: #dash 720 and no gate, but the body was empty and the
+     loader was still up - the office had not painted. The dashboard must carry words before it counts. */
+  try{var d=G('dash'); if(!d)return false; if(String(d.innerText||'').replace(/\s+/g,'').length<20)return false;}catch(e){return false;}
+  var ld=G('bzLd'); if(ld&&getComputedStyle(ld).display!=='none'&&String((document.body.innerText||'').replace(/\s+/g,'').length)<20)return false;
+  return true;
+ }
  function tok(){try{var f=window.__bz&&window.__bz.fb?window.__bz.fb():null;return Promise.resolve(f).then(function(X){var u=X&&X.auth&&X.auth.currentUser;return u&&u.getIdToken?u.getIdToken():null;}).catch(function(){return null;});}catch(e){return Promise.resolve(null);}}
  function batch(ops){return tok().then(function(t){if(!t)return null;return fetch(API+'/v1/batch',{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify({ops:ops})}).then(function(r){return r.json();}).catch(function(){return null;});}).catch(function(){return null;});}
  function ownName(){try{return String(localStorage.getItem('femo-handle-v1')||'').replace(/"/g,'');}catch(e){return '';}}
