@@ -772,8 +772,9 @@ function install(){
         Firebase account still signed in with the same password, and its presence beat then wrote the users
         row back on the next load. The signed-in client deletes its own account here, which is the only
         actor that can do it for certain. */
-     try{ if(u&&u.delete){ u.delete().then(function(){},function(){}); } }catch(e){}
-     try{ if(a&&a.signOut){ a.signOut(FB.auth||a); } }catch(e){}
+     /* 1716: the session stays alive while the rows are removed. Deleting the account first signed the
+        client out, the app reloaded, and the walk died half way. */
+
      _stage='the server';
      var api=(window.__bzD1Api||'https://botzaar-api-stage.femotest2.workers.dev')+'/account/delete';
      var total=0,calls=0,cur=null,lastStage=null,first=null;
@@ -802,7 +803,12 @@ function install(){
         total+=add;lastStage=j.stage||null;try{if(window.__bzWipeTouch)window.__bzWipeTouch();}catch(eT){}
         show({calls:calls,deleted:total,remaining:Number(j.remaining||0),done:!!j.done});
         /* 1713: done is not the same as clean. The server names what is still there; the answer says so. */
-        if(j.done)return {ok:!!j.ok&&!(j.failed&&j.failed.length),failed:(j.failed||[]),count:total};
+        if(j.done){
+         /* 1716: the account itself goes now, after the rows, so the reload it causes cannot interrupt the walk. */
+         try{ if(u&&u.delete){ await u.delete().catch(function(){}); } }catch(e){}
+         try{ if(a&&a.signOut){ a.signOut(FB.auth||a); } }catch(e){}
+         return {ok:!!j.ok&&!(j.failed&&j.failed.length),failed:(j.failed||[]),count:total};
+        }
         if(j.error){var st=[];try{Object.keys(j.stage||{}).forEach(function(k){if(j.stage[k]!=='done')st.push(k+': '+j.stage[k]);});}catch(e){}
           return {ok:false,failed:st.length?st:[String(j.error)],count:total};}
         if(calls>=40)return {ok:false,failed:['the server kept asking for more work'],count:total};
