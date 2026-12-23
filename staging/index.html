@@ -8,7 +8,7 @@
 (function(){try{
  if(!localStorage.getItem('femo-uid-v1'))return;
  if(document.getElementById('bzPpNow'))return;
- var CSS='#bzPpNow{position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147483000;background:#0b0e17;overflow:hidden;'+
+ var CSS='#bzPpNow{position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147483000;background:#0b0e17;overflow:hidden;pointer-events:none;'+
   'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4;-webkit-user-select:none;user-select:none}'+
   '#bzPpNow .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:280px;max-width:76vw}'+
   '#bzPpNow .rb{width:60px;height:60px;position:relative}#bzPpNow .rb img{position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated;display:block}'+
@@ -6675,6 +6675,9 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
    /* the hold's own hiding rules must not reach this layer */
    'html.bzProfLoad body>div#bzPpNow#bzPpNow{visibility:visible!important;display:block!important}'+
    'html.bzProfWait body>div#bzPpNow#bzPpNow{visibility:visible!important;display:block!important}'+
+   /* 1653: the boot cover must never eat a tap and must never sit over the sign-up sheet. */
+   '#bzPpNow{pointer-events:none!important}'+
+   'body.bzStep5>div#bzPpNow#bzPpNow,html.bzProfLoad body.bzStep5>div#bzPpNow#bzPpNow,html.bzProfWait body.bzStep5>div#bzPpNow#bzPpNow{display:none!important;visibility:hidden!important;pointer-events:none!important}'+
    '';
   (document.head||document.documentElement).appendChild(s);
  }
@@ -6734,7 +6737,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
   d.classList.remove('on');
   return 1;
  }
- function show(){var d=document.getElementById('bzPpNow');if(d&&!shown){shown=1;d.classList.add('on');}}
+ function show(){try{if(document.body.classList.contains('bzStep5'))return;}catch(e){}var d=document.getElementById('bzPpNow');if(d&&!shown){shown=1;d.classList.add('on');}}
  function drop(){
   var d=document.getElementById('bzPpNow');
   if(d&&d.parentNode)d.parentNode.removeChild(d);
