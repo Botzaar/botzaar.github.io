@@ -1037,8 +1037,12 @@ function claim(h,cb){
  if(!Z.fb){cb('nouser');return;}
  Z.fb().then(function(FB){try{if(!u)u=(FB&&FB.auth&&FB.auth.currentUser)||null;}catch(e){}if(!u){cb('nouser');return;}
   var F=FB.F,ref=F.doc(FB.db,'handles',h);
-  F.getDoc(ref).then(function(sn){/* STAGING 572: a handles row that already belongs to this uid is this member's own claim. Writing it again is refused by the rules (create only), which is how a member was told his own username was not his. Take the existing row as the claim and move on. */if(sn.exists()&&sn.data()&&sn.data().uid===u.uid){cb('ok');return;}if(sn.exists()&&sn.data().uid!==u.uid){cb('taken');return;}
-   F.setDoc(ref,{uid:u.uid,created:Date.now()}).then(function(){cb('ok');}).catch(function(e){cb('err:set:'+String(e&&(e.code||e.message)||'unknown').replace(/^firestore\//,'').slice(0,60));});
+  /* 1711: the handle row is written with the account's own uid - the one this app treats as the owner
+     (bzu-uid) - not whatever the auth object happens to say at that moment. A row written under another
+     uid is what left a name held by an account that no longer existed. */
+  var _own=u.uid;try{var _bu=String(localStorage.getItem('bzu-uid')||'');if(/^[A-Za-z0-9]{15,}$/.test(_bu))_own=_bu;}catch(e){}
+  F.getDoc(ref).then(function(sn){/* STAGING 572: a handles row that already belongs to this uid is this member's own claim. Writing it again is refused by the rules (create only), which is how a member was told his own username was not his. Take the existing row as the claim and move on. */if(sn.exists()&&sn.data()&&sn.data().uid===_own){cb('ok');return;}if(sn.exists()&&sn.data().uid!==u.uid){cb('taken');return;}
+   F.setDoc(ref,{uid:_own,created:Date.now()}).then(function(){cb('ok');}).catch(function(e){cb('err:set:'+String(e&&(e.code||e.message)||'unknown').replace(/^firestore\//,'').slice(0,60));});
   }).catch(function(e){cb('err:get:'+String(e&&(e.code||e.message)||'unknown').replace(/^firestore\//,'').slice(0,60));});}).catch(function(e){cb('err:init:'+String(e&&(e.code||e.message)||'unknown').slice(0,60));});}
 /* v754: say the real reason a username did not save, in plain words, with the server code kept in brackets. */
 function claimWhy(r){var p=String(r||'').split(':'),c=p.slice(2).join(':')||'unknown',w=p[1]||'';

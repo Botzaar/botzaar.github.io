@@ -3997,7 +3997,16 @@ window.__bzWipe=function(mode){
     });
     p=p.then(function(){
      if(!ctx.handle)return null;
-     return ownDoc('handles/'+ctx.handle).then(function(d){if(d&&d.uid===uid)return del1('handles/'+ctx.handle,'handles');});
+     /* 1711: the name goes even when its row was written under another uid. The row is this account's
+        own name when it carries this uid, or when this device claimed it on this account (femo-handle-uid-v1).
+        A row that cannot be tied to this account is left alone, so a name is never freed by a guess. */
+     return ownDoc('handles/'+ctx.handle).then(function(d){
+       if(!d)return null;
+       var ownUid='';try{ownUid=String(localStorage.getItem('femo-handle-uid-v1')||'');}catch(e){}
+       if(d.uid===uid||ownUid===uid||!d.uid)return del1('handles/'+ctx.handle,'handles');
+       try{window.__bzDelHandleLeft=String(ctx.handle||'');}catch(e){}
+       return null;
+     });
     });
     p=p.then(function(){return del1('users/'+uid,'users');});
     return p;
