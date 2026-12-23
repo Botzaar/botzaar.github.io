@@ -784,7 +784,7 @@ function install(){
      }
      function one(){
       calls++;
-      return fetch(api,{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:cur?JSON.stringify({cursor:cur}):'{}'})
+      return fetch(api,{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify(Object.assign({}, cur?{cursor:cur}:{}, {stubUid:(function(){try{return String(localStorage.getItem('bzu-uid')||'');}catch(e){return '';}})()}))})
        .then(function(r){return r.json();})
        .then(function(j){
         if(!j||typeof j!=='object')throw new Error('bad answer');
