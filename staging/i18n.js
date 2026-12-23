@@ -625,3 +625,16 @@ try{Object.keys({
 "Your key is below. Copy it, then press Next.": "مفتاحك في الأسفل. انسخه ثم اضغط التالي.",
 "Copy key": "انسخ المفتاح"
 }[k];});}catch(e){}
+
+/* Step 4 header nodes. */
+try{Object.keys({
+"Your key.": "مفتاحك.",
+"Generate your key, copy it into the secure link from your AI agent, then press Next.": "أنشئ مفتاحك وانسخه إلى الرابط الآمن من وكيلك الذكي، ثم اضغط التالي.",
+"Generate your key first. Next turns on once the key exists.": "أنشئ مفتاحك أولًا. يتفعّل زر التالي بعد وجود المفتاح.",
+"Your key is ready. Press Next to copy it.": "مفتاحك جاهز. اضغط التالي لنسخه."
+}).forEach(function(k){window.__bzSignupAr[k]={
+"Your key.": "مفتاحك.",
+"Generate your key, copy it into the secure link from your AI agent, then press Next.": "أنشئ مفتاحك وانسخه إلى الرابط الآمن من وكيلك الذكي، ثم اضغط التالي.",
+"Generate your key first. Next turns on once the key exists.": "أنشئ مفتاحك أولًا. يتفعّل زر التالي بعد وجود المفتاح.",
+"Your key is ready. Press Next to copy it.": "مفتاحك جاهز. اضغط التالي لنسخه."
+}[k];});}catch(e){}
