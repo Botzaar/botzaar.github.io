@@ -765,6 +765,10 @@ function install(){
     if(!u)return res({ok:false,failed:['not signed in'],blocked:[],count:0});
     _stage='the sign-in token';
     u.getIdToken(true).then(function(t){
+     /* 1714: the page must stop being signed in before the rows are removed. The app's own presence
+        heartbeat writes users/<uid> while the session is live, so a row deleted by the wipe was written
+        straight back and the next run found it again. The token is already in hand; the session ends here. */
+     try{ if(a&&a.signOut){ a.signOut(FB.auth||a); } }catch(e){}
      _stage='the server';
      var api=(window.__bzD1Api||'https://botzaar-api-stage.femotest2.workers.dev')+'/account/delete';
      var total=0,calls=0,cur=null,lastStage=null,first=null;
