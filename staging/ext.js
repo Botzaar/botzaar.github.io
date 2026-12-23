@@ -6577,7 +6577,13 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
       seconds the dialog opens anyway, and the confirmation is the word DELETE. A member who is signed in
       can always delete their account. */
    var _goOnce=0;
-   function _goDel(){ if(_goOnce)return; _goOnce=1; window.__bzDelProbedOnce=1; window.__bzDelProbed=0; try{close();}catch(e){} open(); }
+   function _goDel(){
+    if(_goOnce)return;
+    /* 1707: if the dialog is already open, the late answer must not close and rebuild it - that wiped
+       what the member had just typed and told them their own username was wrong. */
+    if(document.getElementById('bzDelW'))return;
+    _goOnce=1; window.__bzDelProbedOnce=1; window.__bzDelProbed=0; try{close();}catch(e){} open();
+   }
    setTimeout(_goDel, 4000);
    fetchHandle(function(){ _goDel(); });
    return;
