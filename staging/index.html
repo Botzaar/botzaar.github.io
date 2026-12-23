@@ -30,28 +30,7 @@
    document.head.appendChild(st);return st;
   }catch(e){return null;}
  }
- function seed(ld){
-  /* 1704: the line is never empty. These are the app's own words for this stage, English and Arabic,
-     taken from its own boot loader - nothing written by us. */
-  try{
-   var m=ld.querySelector('.ms');if(!m)return;
-   if((m.textContent||'').trim())return;
-   var ar=false;try{ar=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
-   m.textContent=ar?'\u0628\u0641\u062a\u062d \u062d\u0633\u0627\u0628\u0643 \u0648\u0628\u062c\u0647\u0632 \u0627\u0644\u0645\u0643\u062a\u0628\u2026':'Opening your office\u2026';
-  }catch(e){}
- }
- function release(){
-  try{var st=document.getElementById('bzHold');if(st)st.parentNode.removeChild(st);var ld=document.getElementById('bzLd');if(ld)ld.style.setProperty('display','none','important');}catch(e){}
-  /* 1704: after the office is on screen, nothing may put the loader back up. Three seconds of guard. */
-  try{
-   var t0=Date.now();
-   var g=setInterval(function(){
-    var ld=document.getElementById('bzLd');
-    if(ld&&getComputedStyle(ld).display!=='none')ld.style.setProperty('display','none','important');
-    if(Date.now()-t0>3000)clearInterval(g);
-   },30);
-  }catch(e){}
- }
+ function release(){try{var st=document.getElementById('bzHold');if(st)st.parentNode.removeChild(st);var ld=document.getElementById('bzLd');if(ld)ld.style.setProperty('display','none','important');}catch(e){}}
 
 
  document.addEventListener('click',function(e){
@@ -60,7 +39,6 @@
    if(!t.closest('#xGb'))return;
    var ld=document.getElementById('bzLd');if(!ld)return;
    hold();
-   seed(ld);
    try{if(window.__bzLdOn&&!window.__bzLdDone)window.__bzLdOn();}catch(x){}
    ld.style.setProperty('display','flex','important');
    say(ld);
@@ -70,11 +48,10 @@
    var n=0,iv=setInterval(function(){n++;
     try{
      /* 1698: the line is the app's own, never ours. */
-     if(painted()){clearInterval(iv);window.__bzHandoffDone=1;release();window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}return;}
-     seed(ld);
+     if(painted()){clearInterval(iv);release();window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}return;}
      /* 1703: the app writes display:none with !important inline, which beats the stylesheet hold, so the
         watchdog re-applies the inline value itself until the office is really on screen. */
-     try{if(getComputedStyle(ld).display==='none')ld.style.setProperty('display','flex','important');}catch(x){}
+     else{try{if(getComputedStyle(ld).display==='none')ld.style.setProperty('display','flex','important');}catch(x){}}
      var c2=document.getElementById('bzPpNow');if(c2&&getComputedStyle(c2).display!=='none')c2.style.setProperty('display','none','important');
      if(n>250){clearInterval(iv);if(painted()){release();window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}}}
     }catch(x){}
@@ -88,15 +65,13 @@
     try{
      var ld=document.getElementById('bzLd');if(!ld)return;
      hold();
-     seed(ld);
      try{if(window.__bzLdOn&&!window.__bzLdDone)window.__bzLdOn();}catch(x){}
      ld.style.setProperty('display','flex','important');say(ld);
      var n2=0,iv2=setInterval(function(){n2++;
       try{
        say(ld);
-       if(painted()){clearInterval(iv2);window.__bzHandoffDone=1;release();window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}return;}
-       seed(ld);
-       try{if(getComputedStyle(ld).display==='none')ld.style.setProperty('display','flex','important');}catch(x){}
+       if(painted()){clearInterval(iv2);release();window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}return;}
+       else{try{if(getComputedStyle(ld).display==='none')ld.style.setProperty('display','flex','important');}catch(x){}}
        if(n2>250){clearInterval(iv2);if(painted()){release();window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}}}
       }catch(x){}
      },80);
