@@ -3,7 +3,7 @@
 <script id="bzSignupAr">/* 1673: Arabic for the sign-up sheet, applied by exact match from the i18n dictionary.
    Text only - no layout, size or colour is touched. */
 (function(){try{
- function lang(){try{return JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"');}catch(e){return 'en';}}
+ function lang(){try{var v=JSON.parse(localStorage.getItem('femo-lang-v1')||'null');if(v)return v;var m=/[?&]lang=([a-z]{2})/.exec(location.search);if(m)return m[1];return document.documentElement.lang||'en';}catch(e){return 'en';}}
  function loc(){try{
   if(lang()!=='ar')return; var map=window.__bzSignupAr; if(!map)return;
   var roots=[document.getElementById('xGate'),document.getElementById('gate')].filter(Boolean);
