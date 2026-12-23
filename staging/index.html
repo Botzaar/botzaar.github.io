@@ -777,7 +777,11 @@ function install(){
 
      _stage='the server';
      var api=(window.__bzD1Api||'https://botzaar-api-stage.femotest2.workers.dev')+'/account/delete';
+     /* 1717: the cursor is kept in sessionStorage, so a delete that was interrupted (app closed, page
+        reloaded, connection dropped) picks up where it stopped instead of starting the walk again. */
+     var _ck='bz-del-cur-'+String((u&&u.uid)||'');
      var total=0,calls=0,cur=null,lastStage=null,first=null;
+     try{var _sc=sessionStorage.getItem(_ck);if(_sc)cur=JSON.parse(_sc);}catch(e){}
      function show(p){
       try{window.__bzDelProgress=p;}catch(e){}
       try{
@@ -796,7 +800,7 @@ function install(){
       calls++;
       return fetch(api,{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify(Object.assign({}, cur?{cursor:cur}:{}, {stubUid:(function(){try{return String(localStorage.getItem('bzu-uid')||'');}catch(e){return '';}})()}))})
        .then(function(r){return r.json();})
-       .then(function(j){
+       .then(async function(j){
         if(!j||typeof j!=='object')throw new Error('bad answer');
         var add=Number((j.deleted&&j.deleted.firestore)||0);
         try{Object.keys((j.deleted&&j.deleted.d1)||{}).forEach(function(k){add+=Number(j.deleted.d1[k]||0);});}catch(e){}
@@ -804,15 +808,20 @@ function install(){
         show({calls:calls,deleted:total,remaining:Number(j.remaining||0),done:!!j.done});
         /* 1713: done is not the same as clean. The server names what is still there; the answer says so. */
         if(j.done){
+         try{sessionStorage.removeItem(_ck);}catch(e){}
          /* 1716: the account itself goes now, after the rows, so the reload it causes cannot interrupt the walk. */
-         try{ if(u&&u.delete){ await u.delete().catch(function(){}); } }catch(e){}
+         var _afail=null;
+         try{ if(u&&u.delete){ await u.delete().catch(function(er){_afail=String((er&&(er.code||er.message))||'sign-in account not removed');}); } }catch(e){_afail='sign-in account not removed';}
          try{ if(a&&a.signOut){ a.signOut(FB.auth||a); } }catch(e){}
-         return {ok:!!j.ok&&!(j.failed&&j.failed.length),failed:(j.failed||[]),count:total};
+         var _fl=(j.failed||[]).slice();
+         if(_afail)_fl.push('sign-in account: '+_afail);
+         return {ok:!!j.ok&&!_fl.length,failed:_fl,count:total};
         }
         if(j.error){var st=[];try{Object.keys(j.stage||{}).forEach(function(k){if(j.stage[k]!=='done')st.push(k+': '+j.stage[k]);});}catch(e){}
           return {ok:false,failed:st.length?st:[String(j.error)],count:total};}
         if(calls>=40)return {ok:false,failed:['the server kept asking for more work'],count:total};
         cur=j.cursor||null;
+        try{ if(cur)sessionStorage.setItem(_ck,JSON.stringify(cur)); else sessionStorage.removeItem(_ck); }catch(e){}
         return one();
        });
      }
