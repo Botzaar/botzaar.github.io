@@ -1,5 +1,24 @@
 <!doctype html>
 <html lang="en" dir="ltr" data-build="425" class="bzBoot">
+<script id="bzWhoWrites">/* 1689 STAGING DEBUG - temporary. Logs who writes agents/ and inbox/ so the writer can be named,
+   then this block is removed. It changes no behaviour: every wrapper calls through. */
+(function(){try{
+ window.__bzWrHits=[];
+ function rec(kind,path){try{var st=(new Error()).stack||'';window.__bzWrHits.push(kind+' '+path+' || '+st.split('\n').slice(1,6).join(' << '));
+  try{console.log('[bz-who] '+kind+' '+path+'\n'+st.split('\n').slice(1,6).join('\n'));}catch(e){}}catch(e){}}
+ function wrapF(F,tag){try{if(!F||F.__bzWhoWrapped)return;var sd=F.setDoc,ud=F.updateDoc,ad=F.addDoc,dc=F.doc;
+  if(sd)F.setDoc=function(ref){try{var p=(ref&&ref.path)||'';if(/^(agents|inbox)\//.test(p))rec(tag+'.setDoc',p.split('/')[0]);}catch(e){}return sd.apply(F,arguments);};
+  if(ud)F.updateDoc=function(ref){try{var p=(ref&&ref.path)||'';if(/^(agents|inbox)\//.test(p))rec(tag+'.updateDoc',p.split('/')[0]);}catch(e){}return ud.apply(F,arguments);};
+  if(ad)F.addDoc=function(ref){try{var p=(ref&&ref.path)||'';if(/^(agents|inbox)/.test(p))rec(tag+'.addDoc',p);}catch(e){}return ad.apply(F,arguments);};
+  if(dc)F.doc=function(){try{var r=dc.apply(F,arguments);var p=(r&&r.path)||'';if(/^(agents|inbox)\//.test(p))rec(tag+'.doc',p.split('/')[0]);return r;}catch(e){return dc.apply(F,arguments);}};
+  F.__bzWhoWrapped=1;}catch(e){}}
+ var _fb=null;
+ try{Object.defineProperty(window,'FB',{configurable:true,get:function(){return _fb;},set:function(v){_fb=v;try{if(v&&v.F)wrapF(v.F,'FB');}catch(e){}}});}catch(e){}
+ var n=0,t=setInterval(function(){n++;
+  try{if(_fb&&_fb.F)wrapF(_fb.F,'FB');}catch(e){}
+  try{if(window.__bz&&window.__bz.fb&&!window.__bz.fb.__bzWho){var o=window.__bz.fb;var f=function(){return o.apply(this,arguments).then(function(FB){try{if(FB&&FB.F)wrapF(FB.F,'bzfb');}catch(e){}return FB;});};f.__bzWho=1;window.__bz.fb=f;}}catch(e){}
+  if(n>400)clearInterval(t);},50);
+}catch(e){}})();</script>
 <script id="bzSignupAr">/* 1676: Arabic for the sign-up sheet, applied by exact match from the i18n dictionary.
    Text only - no layout, size or colour is touched. */
 (function(){try{
