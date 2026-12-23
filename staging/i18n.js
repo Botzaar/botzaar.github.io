@@ -581,3 +581,26 @@ window.__bzSignupAr = {
 "PH:Email or username": "البريد الإلكتروني أو اسم المستخدم",
 "PH:Password": "كلمة المرور"
 };
+
+/* Step 3-4 header lines and the copy buttons. */
+try{Object.keys({
+"Copy text to Instinct chat": "انسخ النص إلى Instinct",
+"Copy message for my AI agent": "انسخ الرسالة إلى وكيلي الذكي",
+"Copy this message and send it to your AI agent, then press Next.": "انسخ هذه الرسالة وأرسلها إلى وكيلك الذكي، ثم اضغط التالي.",
+"Copy this message.": "انسخ هذه الرسالة.",
+"Step 3 of 5.": "الخطوة ٣ من ٥.",
+"Step 4 of 5.": "الخطوة ٤ من ٥.",
+" Your key is below. Copy it, then press Next.": " مفتاحك في الأسفل. انسخه ثم اضغط التالي.",
+"Your key is below. Copy it, then press Next.": "مفتاحك في الأسفل. انسخه ثم اضغط التالي.",
+"Send it to your AI agent, then press Next.": "أرسلها إلى وكيلك الذكي، ثم اضغط التالي."
+}).forEach(function(k){window.__bzSignupAr[k]={
+"Copy text to Instinct chat": "انسخ النص إلى Instinct",
+"Copy message for my AI agent": "انسخ الرسالة إلى وكيلي الذكي",
+"Copy this message and send it to your AI agent, then press Next.": "انسخ هذه الرسالة وأرسلها إلى وكيلك الذكي، ثم اضغط التالي.",
+"Copy this message.": "انسخ هذه الرسالة.",
+"Step 3 of 5.": "الخطوة ٣ من ٥.",
+"Step 4 of 5.": "الخطوة ٤ من ٥.",
+" Your key is below. Copy it, then press Next.": " مفتاحك في الأسفل. انسخه ثم اضغط التالي.",
+"Your key is below. Copy it, then press Next.": "مفتاحك في الأسفل. انسخه ثم اضغط التالي.",
+"Send it to your AI agent, then press Next.": "أرسلها إلى وكيلك الذكي، ثم اضغط التالي."
+}[k];});}catch(e){}
