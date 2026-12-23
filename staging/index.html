@@ -1,5 +1,20 @@
 <!doctype html>
 <html lang="en" dir="ltr" data-build="425" class="bzBoot">
+<script id="bzStep5TapFix">/* 1666: several capture listeners run before the step-5 button's own handler and one of them
+   stops the click. This one is registered first, so when the form is complete it hands the tap straight
+   to the app's handler and stops the rest. It does nothing on steps 1-4. */
+(function(){try{
+ document.addEventListener('click',function(e){try{
+  var t=e.target; if(!t||!t.closest) return;
+  var b=t.closest('#xGb'); if(!b) return;
+  var body=document.body; if(!body||!body.classList.contains('bzStep5')) return;
+  var av=!!window.__bzAv||!!document.querySelector('#xGa button.on,#xFb.on,#xFg.on'); if(!av) return;
+  var gi=document.getElementById('xGi'); if(!gi||!String(gi.value||'').trim()) return;
+  var h=b.onclick; if(typeof h!=='function'||b.__bzTapBusy) return;
+  b.__bzTapBusy=1; e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+  try{h.call(b,e);}finally{setTimeout(function(){b.__bzTapBusy=0;},400);}
+ }catch(x){}},true);
+}catch(e){}})();</script>
 <head><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://firestore.googleapis.com wss://firestore.googleapis.com https://botzaar-api-stage.femotest2.workers.dev https://botzaar-errors.femotest1.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://www.googleapis.com https://firebaseappcheck.googleapis.com https://fonts.gstatic.com;">
 <script id="bzBootCovInit">/* 795: the boot screen is on the page from the first frame, before the app's own markup is parsed.
    The app's loader was taken down while the office was still unpainted, and the content area was bare page
