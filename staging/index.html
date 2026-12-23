@@ -43,6 +43,7 @@
     try{
      /* 1698: the line is the app's own, never ours. */
      if(painted()){clearInterval(iv);ld.style.removeProperty('display');window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}return;}
+     else if(getComputedStyle(ld).display==='none'){ld.style.setProperty('display','flex','important');}
      var c2=document.getElementById('bzPpNow');if(c2&&getComputedStyle(c2).display!=='none')c2.style.setProperty('display','none','important');
      if(n>250){clearInterval(iv);var _d=document.querySelector('#dash');var _r=_d?_d.getBoundingClientRect():null;if(_d&&_r&&_r.height>40&&(_d.innerText||'').length>100){ld.style.removeProperty('display');}window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}}
     }catch(x){}
@@ -61,6 +62,7 @@
       try{
        say(ld);
        if(painted()){clearInterval(iv2);ld.style.removeProperty('display');window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}return;}
+       else if(getComputedStyle(ld).display==='none'){ld.style.setProperty('display','flex','important');}
        if(n2>250){clearInterval(iv2);var _d2=document.querySelector('#dash');var _r2=_d2?_d2.getBoundingClientRect():null;if(_d2&&_r2&&_r2.height>40&&(_d2.innerText||'').length>100){ld.style.removeProperty('display');}window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}}
       }catch(x){}
      },80);
