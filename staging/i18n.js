@@ -656,6 +656,8 @@ try{
  var _t={
  "You can make your key now, or later from Settings.": "يمكنك إنشاء مفتاحك الآن، أو لاحقًا من الإعدادات.",
  "Generating…": "جارٍ الإنشاء…",
+ "Key generated": "المفتاح جاهز",
+ "Generate again": "أنشئ مفتاحًا آخر",
  "Generating...": "جارٍ الإنشاء..."
  };
  Object.keys(_t).forEach(function(k){window.__bzSignupAr[k]=_t[k];});
