@@ -1634,6 +1634,11 @@ creates the button early; the panel script later adopts this same element and dr
     fill back down - the robot looked full, then emptied and filled again. */
  var _floor=0;
  window.__bzLdFill=function(v){try{var _v=Math.max(0,Math.min(100,Number(v)||0));if(_v<_floor)_v=_floor;_floor=_v;if(_v===p)return;p=_v;var f=fEl();if(f){f.style.clipPath='inset('+(100-_v)+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}}catch(e){}};
+ /* 1731: the loader can come up more than once in one page load - at boot, at sign-in, after Enter office, at
+    sign out. Each time it appears it starts empty again, so the first frame of every appearance is the robot
+    at the bottom, not wherever the last appearance left it. */
+ var _wasUp=false;
+ setInterval(function(){try{var up=window.__bzLdUp?window.__bzLdUp():false;if(up&&!_wasUp){_floor=0;p=-1;var f2=fEl();if(f2){f2.style.clipPath='inset(100% 0 0 0)';f2.style.webkitClipPath=f2.style.clipPath;}}_wasUp=up;}catch(e){}},60);
  window.__bzLdMsg=function(t){try{if(t===mtxt)return;mtxt=t;var m=mEl();if(m)m.textContent=t;}catch(e){}};
  window.__bzLdUp=function(){try{return !!(el&&el.style.display!=='none');}catch(e){return false;}};
  window.__bzLdOff=function(why){try{if(window.__bzLdWhy663)window.__bzLdWhy663('LdOff why='+String(why));if(!el)return;
