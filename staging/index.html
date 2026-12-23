@@ -11,28 +11,34 @@
     status line, written by the app's own stage machine. We only fix WHEN it is up. */
  function say(ld){}
  function painted(){
-  /* 1700: "the office is ready" means the office is DRAWN, not that some text exists. The map canvas
-     (#dMap) is sampled on a grid: a blank canvas is one flat colour, a drawn office is several. */
+  /* 1702: the office is ready when it is on screen with its content: a real height, words, and the
+     employee rows built. (The map canvas is not a usable signal - it reads blank even when the office
+     is fully drawn.) */
   try{
    var d=document.querySelector('#dash');if(!d)return false;
-   var r=d.getBoundingClientRect();if(!(r.height>40&&r.width>40))return false;
-   if((d.innerText||'').length<100)return false;
-   var cv=document.getElementById('dMap');if(!cv||!cv.width||!cv.height)return false;
-   var g=cv.getContext('2d');if(!g)return false;
-   var cols={},n=0;
-   for(var i=1;i<=4;i++)for(var j=1;j<=4;j++){
-    var px=g.getImageData(Math.floor(cv.width*i/5),Math.floor(cv.height*j/5),1,1).data;
-    var k=px[0]+','+px[1]+','+px[2]+','+px[3];if(px[3]>10){cols[k]=1;n++;}
-   }
-   return n>=8&&Object.keys(cols).length>=4;
+   var r=d.getBoundingClientRect();if(!(r.height>200&&r.width>200))return false;
+   if((d.innerText||'').trim().length<100)return false;
+   return document.querySelectorAll('#dIn .task').length>=2;
   }catch(e){return false;}
  }
+ function hold(){
+  /* !important beats the inline display the app's own rule writes, so one style owns the loader. */
+  try{
+   var st=document.getElementById('bzHold');if(st)return st;
+   st=document.createElement('style');st.id='bzHold';
+   st.textContent='#bzLd{display:flex!important}#bzPpNow{display:none!important}';
+   document.head.appendChild(st);return st;
+  }catch(e){return null;}
+ }
+ function release(){try{var st=document.getElementById('bzHold');if(st)st.parentNode.removeChild(st);var ld=document.getElementById('bzLd');if(ld)ld.style.setProperty('display','none','important');}catch(e){}}
+
 
  document.addEventListener('click',function(e){
   try{
    var t=e.target;if(!t||!t.closest)return;
    if(!t.closest('#xGb'))return;
    var ld=document.getElementById('bzLd');if(!ld)return;
+   hold();
    try{if(window.__bzLdOn&&!window.__bzLdDone)window.__bzLdOn();}catch(x){}
    ld.style.setProperty('display','flex','important');
    say(ld);
@@ -42,10 +48,9 @@
    var n=0,iv=setInterval(function(){n++;
     try{
      /* 1698: the line is the app's own, never ours. */
-     if(painted()){clearInterval(iv);ld.style.removeProperty('display');window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}return;}
-     else if(getComputedStyle(ld).display==='none'){ld.style.setProperty('display','flex','important');}
+     if(painted()){clearInterval(iv);release();window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}return;}
      var c2=document.getElementById('bzPpNow');if(c2&&getComputedStyle(c2).display!=='none')c2.style.setProperty('display','none','important');
-     if(n>250){clearInterval(iv);var _d=document.querySelector('#dash');var _r=_d?_d.getBoundingClientRect():null;if(_d&&_r&&_r.height>40&&(_d.innerText||'').length>100){ld.style.removeProperty('display');}window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}}
+     if(n>250){clearInterval(iv);if(painted()){release();window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}}}
     }catch(x){}
    },80);
   }catch(x){}
@@ -56,14 +61,14 @@
    var go=function(){
     try{
      var ld=document.getElementById('bzLd');if(!ld)return;
+     hold();
      try{if(window.__bzLdOn&&!window.__bzLdDone)window.__bzLdOn();}catch(x){}
      ld.style.setProperty('display','flex','important');say(ld);
      var n2=0,iv2=setInterval(function(){n2++;
       try{
        say(ld);
-       if(painted()){clearInterval(iv2);ld.style.removeProperty('display');window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}return;}
-       else if(getComputedStyle(ld).display==='none'){ld.style.setProperty('display','flex','important');}
-       if(n2>250){clearInterval(iv2);var _d2=document.querySelector('#dash');var _r2=_d2?_d2.getBoundingClientRect():null;if(_d2&&_r2&&_r2.height>40&&(_d2.innerText||'').length>100){ld.style.removeProperty('display');}window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}}
+       if(painted()){clearInterval(iv2);release();window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}return;}
+       if(n2>250){clearInterval(iv2);if(painted()){release();window.__bzHandoff=0;try{sessionStorage.removeItem('bzHandoff');}catch(x){}}}
       }catch(x){}
      },80);
     }catch(x){}
