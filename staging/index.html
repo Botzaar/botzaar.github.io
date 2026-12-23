@@ -1400,6 +1400,10 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
  function gateUp(){return vis(G('xGate'))||vis(G('gate'));}
  function wizardUp(){return gateUp()||vis(G('gS2'))||vis(G('bz5'));}
  function dashH(){var d=G('dash');if(!d)return 0;try{return d.getBoundingClientRect().height;}catch(e){return 0;}}
+ /* 1722: #dash keeps its height while the gate covers it, so a height test alone called the office open
+    underneath the wizard and the finish path declined to run. The office counts as open only when the gate
+    is not covering it. */
+ function officeUp(){ return !gateUp() && dashH()>40; }
  function tok(){try{var f=window.__bz&&window.__bz.fb?window.__bz.fb():null;return Promise.resolve(f).then(function(X){var u=X&&X.auth&&X.auth.currentUser;return u&&u.getIdToken?u.getIdToken():null;}).catch(function(){return null;});}catch(e){return Promise.resolve(null);}}
  function batch(ops){return tok().then(function(t){if(!t)return null;return fetch(API+'/v1/batch',{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify({ops:ops})}).then(function(r){return r.json();}).catch(function(){return null;});}).catch(function(){return null;});}
  function ownName(){try{return String(localStorage.getItem('femo-handle-v1')||'').replace(/"/g,'');}catch(e){return '';}}
@@ -1430,9 +1434,9 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
  var tried=0;
  function settle(){ if(tried)return; tried=1;
   if(!uid())return;
-  if(dashH()>40)return;
+  if(officeUp())return;
   if(!wizardUp())return;
-  recHandle().then(function(h){ if(!h)return; if(dashH()>40)return; finish(h); });
+  recHandle().then(function(h){ if(!h)return; if(officeUp())return; finish(h); });
  }
  /* 2. Enter office that stalls is finished, not left hanging.
     1721: the button is listened for at document level. Measured on 1720: the wizard re-renders and replaces
@@ -1445,7 +1449,6 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
   if(!gb)return;
   setTimeout(function(){
    if(!gateUp())return;
-   if(dashH()>40)return;
    var u=(G('xGi')&&G('xGi').value||'').trim();
    var n=(G('xGnm')&&G('xGnm').value||'').trim();
    if(!u){say('Enter office did not finish: there is no username on this page. Type one and press it again.');return;}
@@ -1482,7 +1485,7 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
    if(!up){t0=0;return;}
    if(!t0)t0=Date.now();
    if(Date.now()-t0<12000)return;
-   if(dashH()>40){t0=0;return;}
+   if(officeUp()){t0=0;return;}
    if(gateUp()&&uid()){ settle(); }
    if(gateUp()){
     var h=localStorage.getItem('femo-handle-v1')||'';
