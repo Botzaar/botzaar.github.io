@@ -1364,7 +1364,17 @@ $('xFb').onclick=function(){setPick('boy');};$('xFg').onclick=function(){setPick
 /* v764: no "Later" escape - the office does not open until the username is claimed. */
 try{var _l6=document.getElementById('xLater6');if(_l6&&_l6.parentNode)_l6.parentNode.removeChild(_l6);}catch(e){}
 function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'bfG':'bfB')).click();$('ppOk').click();pp.style.display='none';}catch(e){try{localStorage.setItem('femo-bossfig',v);}catch(x){}}wr(FK,1);}
-function done(){ge.textContent='';gi.value='';g.style.display='none';window.__bzGateDismissed=1;window.__bzAvSheet=0;
+function done(){ge.textContent='';gi.value='';/* 1662: the five-page stylesheet pins #xGate to display:block!important while body has bzStep5, so an
+   inline display:none could not close the sheet. Drop the class first, then hide. */
+try{document.body.classList.remove('bzStep5');document.body.classList.remove('bz5on');}catch(e0){}
+g.style.display='none';try{var _xg=document.getElementById('xGate');if(_xg)_xg.style.setProperty('display','none','important');}catch(_ex){}
+window.__bzGateDismissed=1;window.__bzAvSheet=0;
+/* 1663: the loading screen covers the hand-off and comes down when the office really has its content - never on a timer. */
+try{var _cov=document.getElementById('bzPpNow');
+ if(_cov){_cov.style.setProperty('display','block','important');_cov.style.setProperty('visibility','visible','important');
+  var _t0=Date.now(),_iv=setInterval(function(){try{var _d=document.getElementById('dash');var _ok=_d&&((_d.innerText||'').trim().length>80);
+   if(_ok||Date.now()-_t0>15000){clearInterval(_iv);_cov.style.setProperty('display','none','important');}}catch(_e3){clearInterval(_iv);}},200);}
+}catch(_e2){}
  try{if(window.__bzOnbOwned&&window.__bzOnbOwned()===5&&window.__bzStep6Done&&window.__bzStep6Done()){
   var uid=(user()||{}).uid;if(!uid)return;
   /* 767 STAGING: the account copy comes before the office, not after it. The office's own sync was
