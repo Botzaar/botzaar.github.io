@@ -1953,8 +1953,35 @@
     var so = q('[data-signout]');
     if (so) so.addEventListener('click', function () { APP.signOut(); after(); });
 
+    /* 1792: the tap answers at once. The button says "Signing in..." and dims until the app leaves
+       step 1, so a two-second wait never reads as a dead button. Nothing here touches the auth path. */
+    function busy(btn, label) {
+      if (!btn) return;
+      try {
+        if (btn.getAttribute('data-bz-busy') === '1') return;
+        btn.setAttribute('data-bz-busy', '1');
+        btn.setAttribute('data-bz-label', btn.textContent);
+        btn.textContent = label;
+        btn.style.opacity = '.62';
+        btn.style.pointerEvents = 'none';
+        var t0 = Date.now();
+        var iv = setInterval(function () {
+          var done = false;
+          try { done = appStep() >= 2 || signedIn(); } catch (e) {}
+          if (done || Date.now() - t0 > 45000) {
+            clearInterval(iv);
+            try {
+              btn.textContent = btn.getAttribute('data-bz-label') || btn.textContent;
+              btn.style.opacity = '';
+              btn.style.pointerEvents = '';
+              btn.removeAttribute('data-bz-busy');
+            } catch (e) {}
+          }
+        }, 120);
+      } catch (e) {}
+    }
     var gb = q('[data-gbtn]');
-    if (gb) gb.addEventListener('click', function () { APP.signIn(); });
+    if (gb) gb.addEventListener('click', function () { busy(gb, 'Signing in...'); APP.signIn(); });
 
     /* Step 1 has both doors: Google first and primary, and a quiet email sign-in underneath for a
        member whose account is an email one. The link sits under the Google button and the form
@@ -1991,6 +2018,7 @@
           hint.style.display = 'block';
           return;
         }
+        busy(go, 'Signing in...');
         APP.signInEmail(em, pw);
         /* The email door signs in; it does not create. If nothing happens, say so instead of
            leaving the member pressing a button that answers nothing. */
