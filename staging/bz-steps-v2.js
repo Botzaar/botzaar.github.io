@@ -4397,7 +4397,7 @@
         var chk = document.getElementById('gChk');
         return !(picked && chk && chk.checked);
       }
-      if (st === 3) return !/bz3copied/.test(document.body.className || '');
+      if (st === 3) return false;
       if (st === 4) {
         var kb = document.getElementById('bz5key');
         var kt = kb ? String(kb.textContent || '') : '';
@@ -4509,7 +4509,7 @@
      that read is wired it never says a name is free - it says it cannot check, and the foot stays
      shut, because a guessed "available" is worse than an honest "I cannot tell". */
   var NAME_CHECK = '';
-  var FX_AV = { name: '', state: 'idle', seq: 0, at: 0 };
+  var FX_AV = { name: '', state: 'idle', seq: 0, at: 0, freeFor: '', takenFor: '' };
   var FX_PICK = '';
   function fxAvailSet(state, text, host) {
     FX_AV.state = state;
@@ -4527,17 +4527,39 @@
     var verdict = (host && host.querySelector('#bzNameErr')) || el('bzNameErr');
     if (!box) return;
     if (!v) { fxAvailSet('idle', '', host); FX_AV.name = ''; return; }
-    if (!/^[A-Za-z]{3,20}$/.test(v)) { fxAvailSet('invalid', '', host); FX_AV.name = v; return; }
-    if (v !== FX_AV.name) { FX_AV.name = v; FX_AV.state = 'checking'; FX_AV.at = Date.now(); }
+    if (!/^[A-Za-z]{3,20}$/.test(v)) {
+      var why = /[^A-Za-z]/.test(v) ? 'A username can only contain letters.' :
+        (v.length < 3 ? 'A username needs at least 3 letters.' : 'A username can have 20 letters at most.');
+      fxAvailSet('invalid', why, host);
+      FX_AV.name = v;
+      return;
+    }
+    /* Once the app has named this exact username free or taken, that answer stands while the name
+       is unchanged: a verdict that flickers back to "checking" would shut the foot on a name that
+       was already accepted. */
+    if (FX_AV.freeFor === v) { fxAvailSet('free', 'That username is free.', host); return; }
+    if (FX_AV.takenFor === v) { fxAvailSet('taken', 'That username is taken. Try another.', host); return; }
+    if (v !== FX_AV.name) { FX_AV.name = v; FX_AV.state = 'checking'; FX_AV.at = Date.now(); FX_AV.nudged = 0; }
     /* The app runs this check itself and writes its verdict under the field: "… is yours." or
        "… is taken." The layer reads that verdict and never invents one; only a verdict that names
        this exact username may unlock the foot, and no verdict at all leaves it shut. */
     var t = verdict ? String(verdict.textContent || '').replace(/\s+/g, ' ').trim() : '';
     var mine = t.indexOf('@' + v) >= 0;
-    if (mine && /is yours/i.test(t)) fxAvailSet('free', 'That username is free.', host);
-    else if (mine && /taken/i.test(t)) fxAvailSet('taken', 'That username is taken. Try another.', host);
-    else if (Date.now() - (FX_AV.at || 0) > 6000) fxAvailSet('error', 'We cannot check that username right now. Try again in a moment.', host);
-    else fxAvailSet('checking', 'Checking whether that username is free\u2026', host);
+    if (mine && /is yours/i.test(t)) { FX_AV.freeFor = v; FX_AV.takenFor = ''; fxAvailSet('free', 'That username is free.', host); }
+    else if (mine && /taken/i.test(t)) { FX_AV.takenFor = v; FX_AV.freeFor = ''; fxAvailSet('taken', 'That username is taken. Try another.', host); }
+    else {
+      /* No verdict yet for this exact name: ask the app again for it, without touching any other
+         field, rather than waiting on something else to trigger its check. */
+      var waited = Date.now() - (FX_AV.at || 0);
+      if (u && waited > 600 && !FX_AV.nudged) {
+        FX_AV.nudged = 1;
+        try { u.dispatchEvent(new Event('input', { bubbles: true })); } catch (eI) {}
+        try { u.dispatchEvent(new Event('change', { bubbles: true })); } catch (eC) {}
+        try { if (window.__bzWarmClaim661) window.__bzWarmClaim661(); } catch (eW) {}
+      }
+      if (waited > 9000) fxAvailSet('error', 'We cannot check that username right now. Try again in a moment.', host);
+      else fxAvailSet('checking', 'Checking whether that username is free\u2026', host);
+    }
   }
   function fxAvail(host) { try { fxAvailCheck(host); } catch (e) {} }
 
@@ -4918,17 +4940,47 @@
     } catch (e) {}
   }
 
+  /* The app's own onboarding pages are hidden from the layer's first frame, not from the frame
+     after it: the moment the app paints its own step 2 there is no gap in which the old page can
+     show through. The layer's own page is what the member sees; the app's copy stays behind it. */
+  function fxPreHide() {
+    try {
+      if (document.getElementById('bzFxPre')) return;
+      var st = document.createElement('style');
+      st.id = 'bzFxPre';
+      /* Opacity, never visibility: the layer reads the app's own DOM to know which step it is on,
+         and a hidden element would read as absent. */
+      st.textContent = '#xGate,#xSet,#gS1,#gS2,#bzS2,#bz5,#xAs,#gCons{opacity:0!important;' +
+        'pointer-events:none!important}' +
+        /* anything the layer carries into its own page is shown there: the hide above is only
+           about the app's copies, which stay behind the layer's page. */
+        '#bzFxPn #xGate,#bzFxPn #xSet,#bzFxPn #gS1,#bzFxPn #gS2,#bzFxPn #bzS2,#bzFxPn #bz5,#bzFxPn #xAs,#bzFxPn #gCons' +
+        '{opacity:1!important;pointer-events:auto!important}';
+      (document.head || document.documentElement).appendChild(st);
+    } catch (e) {}
+  }
+
   function fxStart() {
     if (window.__bzFxOn) return;
     window.__bzFxOn = 1;
+    fxPreHide();
     document.addEventListener('pointerup', function (ev) {
       var t = ev.target;
       while (t && t !== document.body && !/^(BUTTON|A)$/.test(t.tagName)) t = t.parentElement;
       fxWatch(t);
     }, true);
     setInterval(fxTick, 180);
+    /* A step change is acted on at once rather than up to a tick later: the observer runs the same
+       pass the app's own paint triggers, so the layer is never behind the app by a frame. */
+    try {
+      var mo = new MutationObserver(function () { if (!FX_BUSY) { FX_BUSY = 1; try { fxTick(); } finally { FX_BUSY = 0; } } });
+      mo.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
+      var host = document.getElementById('app') || document.body;
+      if (host && host !== document.body) mo.observe(host, { attributes: true, childList: true, subtree: false });
+    } catch (eM) {}
     fxTick();
   }
+  var FX_BUSY = 0;
 
   if (document.body) fxStart(); else setTimeout(fxStart, 60);
 
