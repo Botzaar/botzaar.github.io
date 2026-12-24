@@ -347,7 +347,7 @@
         /* a hard ceiling on the batch call: past 4500ms it is aborted and the fallback read runs */
         var _ac = null, _to = null;
         try { _ac = new AbortController(); _to = setTimeout(function () { try { _ac.abort(); } catch (e) {} }, 4500); } catch (e) {}
-        return fetch(((window.__bzD1Api)||'https://botzaar-api-stage.femotest1.workers.dev')+'/v1/batch', {
+        return fetch(((window.__bzD1Api)||'https://botzaar-api-stage.femotest2.workers.dev')+'/v1/batch', {
           method: 'POST',
           headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t },
           body: JSON.stringify({ ops: [{ op: 'get', path: 'publicProfiles/' + id }] }),
@@ -394,7 +394,7 @@
       var cu = X.auth && X.auth.currentUser;
       if (!cu) throw new Error('no-session');
       return Promise.resolve(cu.getIdToken()).then(function (t) {
-        return fetch(((window.__bzD1Api)||'https://botzaar-api-stage.femotest1.workers.dev')+'/v1/batch', {
+        return fetch(((window.__bzD1Api)||'https://botzaar-api-stage.femotest2.workers.dev')+'/v1/batch', {
           method: 'POST',
           headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t },
           body: JSON.stringify({ ops: [{ op: 'set', path: 'publicProfiles/' + uid, data: data }] })
