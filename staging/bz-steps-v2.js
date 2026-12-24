@@ -3658,8 +3658,6 @@
         '</div>' +
       '</div>' +
       '<div style="position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible">' +
-        (wm ? '<div style="position:absolute;left:-24px;bottom:6px;width:240px;opacity:.06">' +
-          wm.replace('<svg ', '<svg style="display:block;width:100%;height:auto" ') + '</div>' : '') +
         '<img id="bzFxRob1" alt="" style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:29.6%;height:auto;' +
           '-webkit-mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%);' +
           'mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%)">' +
@@ -3909,9 +3907,7 @@
         '<h1>' + pg.title + '</h1><p class="sub">' + pg.sub + '</p>' + pg.body +
       '</div>' +
       '<div id="bzFxFoot"><div class="row"><div id="fxBack"></div><div id="fxNext"></div></div><div id="fxSkip"></div></div>' +
-      '<div class="band">' + (wm ? '<div style="position:absolute;left:-24px;bottom:6px;width:240px;opacity:.06">' +
-        wm.replace('<svg ', '<svg style="display:block;width:100%;height:auto" ') + '</div>' : '') +
-        (rob ? '<img alt="" src="' + rob + '">' : '') + '</div>';
+      '<div class="band">' + (rob ? '<img alt="" src="' + rob + '">' : '') + '</div>';
     document.body.appendChild(box);
     var so = box.querySelector('#bzFxSignOut');
     if (so) so.addEventListener('click', function () {
