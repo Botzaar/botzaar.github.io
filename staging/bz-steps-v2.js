@@ -3787,6 +3787,7 @@
         '<i style="width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;' +
         'border-top:4px solid #5fd0c4;display:inline-block"></i></button>' +
       '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:88px;bottom:' + S1B + ';overflow-y:auto;overflow-x:hidden">' +
+        '<div id="bzFxS1Inner" style="width:100%">' +
         '<div id="bzFxLangPanel" style="display:none;width:200px;margin:0 0 0 auto;background:#0c1120;border:1px solid #223050;' +
           'border-radius:12px;padding:6px;box-shadow:0 14px 30px rgba(0,0,0,.55)"></div>' +
         '<h1 style="font:800 16px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 3px;color:#e8ecf4">' + fxT('Sign in to open your office.') + '</h1>' +
@@ -3811,7 +3812,7 @@
           '<span style="color:#7f8db0">&middot;</span>' +
           '<a href="/connect.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">' + fxT('How to connect') + '</a>' +
         '</div>' +
-      '</div>' +
+      '</div></div>' +
       '<div class="bzBand" style="position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible">' +
         (wm ? '<span style="position:absolute;left:-24px;bottom:6px;width:240px;height:49.3px;opacity:.06;display:block">' +
           wm.replace('<svg ', '<svg style="width:100%;height:100%;display:block" ') + '</span>' : '') +
@@ -3880,6 +3881,42 @@
     var both = !!(e && String(e.value || '').trim()) && !!(p && String(p.value || ''));
     if (both) { if (b.hasAttribute('disabled')) b.removeAttribute('disabled'); fxs(b, F1_GO); }
     else { if (!b.hasAttribute('disabled')) b.setAttribute('disabled', ''); fxs(b, F1_GOD); }
+  }
+
+
+  /* Step 1 is the same page as the rest and has to fit the same phones: its top and its foot band
+     follow the visible height, and if the copy is still taller than the room it is compressed as
+     one block, so the links at the bottom are never cut. */
+  function fxS1Fit(box) {
+    if (!box) return;
+    var H = box.clientHeight || window.innerHeight || 736;
+    var k = fxClamp(H / 736, 0.52, 1.2);
+    var top = Math.round(88 * k);
+    var bot = Math.round(150 * fxClamp(H / 736, 0.5, 1.06));
+    var b = box.querySelector('#bzFxS1Body');
+    if (b) {
+      b.style.setProperty('top', top + 'px', 'important');
+      b.style.setProperty('bottom', bot + 'px', 'important');
+    }
+    /* The small print is one line on a 414 page; on a narrower phone it wraps instead of running
+       off the edge, and the fit below absorbs the extra line. */
+    var note = box.querySelector('#bzFxS1 .note');
+    if (note) note.style.setProperty('white-space', (box.clientWidth < 402 ? 'normal' : 'nowrap'), 'important');
+    var inner = box.querySelector('#bzFxS1Inner');
+    if (inner) inner.style.removeProperty('zoom');
+    if (b && inner && b.scrollHeight > b.clientHeight + 1) {
+      var z = 1;
+      for (var i = 0; i < 3; i++) {
+        if (b.scrollHeight <= b.clientHeight + 1) break;
+        z = Math.max(0.62, Math.round(z * (b.clientHeight / Math.max(1, b.scrollHeight)) * 100) / 100);
+        inner.style.setProperty('zoom', String(z), 'important');
+      }
+    }
+    var figGap = Math.max(10, Math.round(bot * 0.21));
+    var figH = Math.round(Math.min(115, bot + 25 - figGap));
+    var figW = figH >= 115 ? 122 : Math.round(figH * (122.5 / 115));
+    box.style.setProperty('--bzFig', figW + 'px');
+    box.style.setProperty('--bzFigH', Math.round(figW * (115 / 122.5)) + 'px');
   }
 
   function fxS1On() {
@@ -3953,6 +3990,7 @@
     var rob = document.getElementById('bzFxRob1');
     if (rob) { var src = fxRobotSrc(); if (src && rob.getAttribute('src') !== src) rob.setAttribute('src', src); }
     if (!FX1.box) FX1.box = box;
+    try { fxS1Fit(box); } catch (eF) {}
   }
 
   function fxS1Off() {
