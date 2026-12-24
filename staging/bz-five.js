@@ -708,7 +708,14 @@ function bzSettle(fn) {
       } catch (e) { say('Could not check the key. Press Generate API key again.'); }
     };
     var bk = $('bz5kback');
-    if (bk) bk.onclick = function () { page3(); };
+    /* v1424 STAGING: this back moved the flow and never repainted. page3() asks the app to paint step 3, and
+       the app refuses a paint of an earlier step unless it is told the paint is a BACK - that is the mark its
+       own history path sets before it paints (window.__bzBackTo). Without it the guard read this as a late
+       paint of an old step and dropped it, so the member stayed on the step-4 sheet. */
+    if (bk) bk.onclick = function () {
+      try { window.__bzBackTo = 3; } catch (e) {}
+      try { page3(); } finally { try { window.__bzBackTo = null; } catch (e2) {} }
+    };
   }
 
   function waitKey() {
@@ -1002,7 +1009,12 @@ function bzSettle(fn) {
         }
       });
       var gk = document.getElementById('xGk');
-      if (gk) gk.onclick = function () { try { document.body.classList.remove('bzStep5'); } catch (e) {} page4(); };
+      if (gk) gk.onclick = function () {
+        try { document.body.classList.remove('bzStep5'); } catch (e) {}
+        /* v1424 STAGING: same as step 4's back - the paint of step 4 is a BACK, and the app drops it otherwise. */
+        try { window.__bzBackTo = 4; } catch (e) {}
+        try { page4(); } finally { try { window.__bzBackTo = null; } catch (e2) {} }
+      };
     } catch (e) {}
   }
 
@@ -1062,6 +1074,12 @@ function bzSettle(fn) {
           if(h){h.textContent='You can come back when you have an assistant to connect.';h.style.setProperty('display','block','important');}
           var privacy=document.querySelector('#lkConn');
           if(privacy&&typeof privacy.onclick==='function')privacy.click();
+          /* v1424 STAGING: his rule is that this line takes a member who has no assistant straight to step 5,
+             the username. It used to end here, on the step it started from. Step 5 is three steps past the
+             step-2 panel, and the app refuses a paint more than one step ahead of what the member has reached,
+             so the reached mark is set to the step he is being taken to before the paint is asked for. */
+          try { window.__bzReached666 = 5; } catch (e) {}
+          try { if (typeof page5 === 'function') page5(); } catch (e) {}
         };
         if(pick&&pick.parentNode===s2)s2.insertBefore(el,pick);else xAs.appendChild(el);
       }
