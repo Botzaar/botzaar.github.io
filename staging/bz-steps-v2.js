@@ -3613,25 +3613,22 @@
      a pixel so a lid pair shuts the eye. Both eyes shut together on one 2s loop; the right eye shuts
      once on its own about 0.6s after the page appears, which reads as a wink. */
   var ROB_CSS =
+    '.bzBand:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(to top,#0b0f1a 10%,rgba(11,15,26,.04) 100%)}' +
     '@keyframes bzFxLid{0%,92.5%{transform:scaleY(0)}94%{transform:scaleY(1)}99.5%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
     '@keyframes bzFxWinkLid{0%{transform:scaleY(0)}45%{transform:scaleY(1)}55%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
-    '.bzFxRob{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:92px;height:90px;overflow:hidden;' +
-      '-webkit-mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%);' +
-      'mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%)}' +
+    '.bzFxRob{position:absolute;left:50%;bottom:6.5px;transform:translateX(-50%);width:73.5px;height:86.9px;overflow:hidden;' +
+      '-webkit-mask-image:linear-gradient(to bottom,#000 78%,rgba(0,0,0,0) 100%);' +
+      'mask-image:linear-gradient(to bottom,#000 78%,rgba(0,0,0,0) 100%)}' +
     '.bzFxRob img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:100%;width:auto;display:block;margin:0;max-width:none}' +
-    '.bzFxEye{position:absolute;width:16.33%;height:16.67%;top:37.25%;overflow:visible}' +
+    '.bzFxEye{position:absolute;width:16.33%;height:16.33%;top:41.84%;overflow:visible}' +
     '.bzFxEyeL{left:25.46%}' +
     '.bzFxEyeR{left:58.16%}' +
     '.bzFxLid{position:absolute;left:-1px;right:-1px;height:60%;background:#090e1b;transform:scaleY(0);animation:bzFxLid 2s linear infinite}' +
     '.bzFxLid.up{top:-1px;transform-origin:top}' +
     '.bzFxLid.dn{bottom:-1px;transform-origin:bottom}' +
     '.bzFxEyeR.bzFxWink .bzFxLid{animation:bzFxWinkLid .34s ease-in-out 1 both}' +
-    /* the File's earlier figure, 146 wide, used by steps 1, 3, 4 and 5 */
-    '.bzFxRob.big{width:99px;height:119px}' +
-    '.bzFxRob.big img{width:100%;height:100%;filter:brightness(.56)}' +
-    '.bzFxRob.big .bzFxEye{width:20%;height:16.67%;top:37.25%}' +
-    '.bzFxRob.big .bzFxEyeL{left:20%}' +
-    '.bzFxRob.big .bzFxEyeR{left:60%}' +
+    /* One figure on all five steps, the File's own: 92 by 90 in the band, dimmed. */
+    '.bzFxRob.big{width:73.5px;height:86.9px}' +
     '@media (prefers-reduced-motion:reduce){.bzFxLid{animation:none;transform:scaleY(0)}}';
 
   /* The File's figure, exactly: a 92 by 90 box 4px above the bottom edge, the picture bottom-aligned
@@ -3808,16 +3805,16 @@
             '<div id="bzFxErrSlot"></div>' +
           '</div>' +
         '</div>' +
-        '<p class="note" style="font:400 11px/1.5 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0">' + fxT('One account per office. Signing in again later brings you back to this one.') + '</p>' +
+        '<p class="note" style="font:400 10.4px/1.5 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0;white-space:nowrap">' + fxT('One account per office. Signing in again later brings you back to this one.') + '</p>' +
         '<div class="links" style="display:flex;gap:9px;align-items:center;font:400 11px Inter,system-ui,sans-serif;color:#7f8db0;margin:16px 0 0">' +
           '<a href="/privacy.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">' + fxT('Privacy') + '</a>' +
           '<span style="color:#7f8db0">&middot;</span>' +
           '<a href="/connect.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">' + fxT('How to connect') + '</a>' +
         '</div>' +
       '</div>' +
-      '<div style="position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible">' +
-        (wm ? '<span style="position:absolute;left:18px;bottom:44px;width:190px;opacity:.045;display:block">' +
-          wm.replace('<svg ', '<svg style="width:100%;height:auto;display:block" ') + '</span>' : '') +
+      '<div class="bzBand" style="position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible">' +
+        (wm ? '<span style="position:absolute;left:-24px;bottom:6px;width:240px;height:49.3px;opacity:.06;display:block">' +
+          wm.replace('<svg ', '<svg style="width:100%;height:100%;display:block" ') + '</span>' : '') +
         fxRob(1, 'bzFxRob1', '') +
       '</div>';
     document.body.appendChild(box);
@@ -4013,12 +4010,16 @@
     '#bzFxPn .sendnote{font-size:9.5px;line-height:1.32;color:#cfd8ea;margin:10px 0 4px}' +
     '#bzFxPn #gCons label{display:flex!important;gap:7px!important;align-items:flex-start!important;font-size:9.3px!important;' +
       'line-height:1.32!important;color:#fff!important;cursor:pointer!important;margin:0!important;background:none!important;border:0!important;padding:0!important}' +
-    '#bzFxPn #gChk{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:1px 0 0;border-radius:4px;' +
+    '#bzFxPn #gChk{-webkit-appearance:none;appearance:none;width:15px!important;height:15px!important;flex:0 0 15px!important;margin:1px 0 0;border-radius:4px;' +
       'background:#0c1120;border:1px solid #223050;position:relative}' +
     '#bzFxPn #gChk:checked{background:#5fd0c4;border-color:#5fd0c4}' +
     '#bzFxPn #gChk:checked:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #06231f;border-width:0 2px 2px 0;transform:rotate(42deg)}' +
     '#bzFxPn #xAsI,#bzFxPn #xAsM{width:100%!important;max-width:100%!important;margin:0!important}' +
-    '#bzFxPn #bz5msgw{width:100%!important;max-width:100%!important;height:157px!important;max-height:157px!important;overflow-y:auto!important}' +
+    '#bzFxPn #bz5msgw{width:100%!important;max-width:100%!important;height:157px!important;max-height:157px!important;' +
+      'overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important;' +
+      '-webkit-overflow-scrolling:touch!important}' +
+    '#bzFxPn #bz5msgw::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}' +
+    '#bzFxPn #bz5msg{overflow-y:visible!important;scrollbar-width:none!important}' +
     '#bzFxPn #bz5msg{height:157px!important;max-height:157px!important}' +
     '#bzFxPn #bz5copy{height:38px!important;width:100%!important;border-radius:12px!important;background:#5fd0c4!important;' +
       'border:1px solid #5fd0c4!important;color:#04120f!important;font-size:13px!important;font-weight:700!important}' +
@@ -4036,6 +4037,7 @@
       'border:1px solid #2a3550!important;color:#8fa0c8!important;font-size:0!important;line-height:1!important;display:flex!important;' +
       'align-items:center!important;justify-content:center!important;padding:0!important}' +
     '#bzFxPn #fxBack>button:before{content:"\\2039";font-size:17px;line-height:1;color:#8fa0c8}' +
+    '#bzFxPn #fxBack>button>*{display:none!important}' +
     '#bzFxPn #fxNext>button{width:264px!important;max-width:264px!important;height:36px!important;border-radius:12px!important;' +
       'background:#5fd0c4!important;border:1px solid #86f2e4!important;color:#04120f!important;font-size:13px!important;font-weight:700!important;' +
       'box-shadow:0 6px 18px rgba(95,208,196,.30),inset 0 1px 0 rgba(255,255,255,.30)!important;margin:0!important;padding:0!important}' +
@@ -4044,7 +4046,32 @@
     '#bzFxPn #fxSkip>button{background:none!important;border:0!important;color:#7f8db0!important;font-size:11px!important;' +
       'text-decoration:underline!important;padding:4px 0!important;height:auto!important;width:auto!important;max-width:none!important}' +
     '#bzFxPn .band{position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible}' +
-    '#bzFxPn .band .bzFxRob{width:29.6%}';
+    '#bzFxPn .band:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(to top,#0b0f1a 10%,rgba(11,15,26,.04) 100%)}' +
+    '#bzFxPn .band .bzFxRob{width:122.5px}' +
+    /* step 2 is drawn a shade tighter than the rest, as the File draws it */
+    '#bzFxPn[data-step="2"] h1{font-size:15px}' +
+    '#bzFxPn[data-step="2"] .sub{margin:0 0 9px}' +
+    '#bzFxPn #xAsI button,#bzFxPn #xAsM button{height:44px!important;min-height:44px!important;max-height:44px!important}' +
+    '#bzFxPn #xAsI,#bzFxPn #xAsM{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}' +
+    '#bzFxPn #bz5key{height:39px!important;min-height:39px!important}' +
+    '#bzFxPn #xAs_instinct{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important}' +
+    '#bzFxPn #xAs_instinct>*{order:0!important}' +
+    '#bzFxPn #xAs_instinct .xl{order:-1!important}' +
+    '#bzFxPn #xAs_instinct i{order:9!important;margin-left:2px!important}' +
+    '#bzFxPn #xAsM button{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important}' +
+    '#bzFxPn #xAsM button>*{order:0!important}' +
+    '#bzFxPn #xAsM button>span:first-child{order:-1!important}' +
+    '#bzFxPn #xAsM button>i{order:9!important;margin-left:2px!important}' +
+    '#bzFxPn #xAsI button,#bzFxPn #xAsM button{opacity:1!important}' +
+    '#bzFxPn #xAsI button>span:first-child,#bzFxPn #xAsM button>span:first-child{width:29.5px!important;height:29.5px!important;' +
+      'min-width:29.5px!important;max-width:29.5px!important;flex:0 0 29.5px!important}' +
+    '#bzFxPn #xAsI button>span:nth-child(2),#bzFxPn #xAsM button>span:nth-child(2){font-size:9.6px!important;' +
+      'color:#727e9a!important;font-weight:400!important}' +
+    '#bzFxPn #xAsI button>i,#bzFxPn #xAsM button>i{color:#586482!important}' +
+    '#bzFxPn #bz5khint{display:none!important}' +
+    '#bzFxPn #fxNext>button *{color:inherit!important;-webkit-text-fill-color:inherit!important;background:none!important;box-shadow:none!important;' +
+      'font-size:inherit!important;font-weight:inherit!important}' +
+    '#bzFxPn #fxBack>button *{color:inherit!important;background:none!important}';
 
   /* A press the layer forwards is a real pointer sequence on the app's own control, because the
      app listens for the pointer, not for a click. */
@@ -4067,6 +4094,22 @@
       var cs = getComputedStyle(n), r = n.getBoundingClientRect();
       return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 1 && r.height > 1;
     } catch (e) { return false; }
+  }
+
+  /* The Instinct tile's mark: the app sometimes draws nothing there, so the File's own mark is
+     used when the app's is missing. Nothing else in the tile is touched. */
+  var FX_INSTINCT_MARK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAA0CAIAAABKGoy8AAAFVklEQVR42u1ZX1CUVRQ/997FBXSxZfmzLAJrLMRowwOykUiBiNg2xfqilFlJM47gUzQjTA/VZE7POak9WaAJC/qWsNBkLimpYII4ARGBpbLs8uEGjcDu9+f2cPMbRmvM724sD52nb/a7s/d3zzn3/H7nfIhSCsvVMCxjW9bgdOH6IzU9EELLyHOUUlmW0X0DAFmWwwIOhetCBIPBmZkZQojJZAIARVEwxmE4t2ZTFEWWZUEQamvfzn16faIp3pKSXLSp0O12M3dSPuMFRyndXFLMzmlOSoyNXsGeDx/+hB+fdnBs45YW14qoqLXW9MaGBkEQ+vv6Pjt21JqRHhOtn/T51AMsNTi269ayUoKxx+NZ/Kq+rg4AWlwuSqkoipq30J6ziqIAQGrqmuhofVHRc4tfXblyGSE0NzcXsQshSRKl9OvOTgB44/XdIyMjvwcCo6M/76+pJhitjIkeGLjOmXZhuBCtrS1pqRYAWG1Yhe8X4Pq6A/wXgrfOUUoRQvPz867m5r7+a8NDw4ToKisr91RVKYqiluWIFWFZlgkhANDdfdFoNK5btx7CyImcxpLvg/ffA4CMtDXT09OiKPJXYN6cU7Oqy+MxrjbErYrFCDU3nVIUhSGOPEN4vd70Nakm42qLOQkAyraUhoW7uOocSwlFUd6tr5vwevV6PaW0tcV167dfOzs6MMZh0CYcAZUopV1dHgBwVrz0Tm0tAPh8vs6Oji2lm0VR5I8s5jgVAMD09N3kpMSPDn0cb4o3rFyJECrfts3hcDQ1nSKE8DqP55LOz8/XVO/znP+WUnrs6JEn12aw3xcWFhzbyvv7+zmTD/PUtjNnTmdmZhaXbKaU5uTkWDOsAIAx1uv1Bw8dOnmikfHvksp0SikhpO/atfa2tj1VbzEmMJkS/H5/IBBACEmSlJ9vt9lsDQ1fYIw1KwCsja+CC8GdO3dMer1MlAPAE0ZjMLjg8/mY8yRJqq7Zf/nSpba2s3/MzrLg/ufgWI63traM/jKW/4ydVRMASElJMRgMN8fHVdfKslxWttXv898NBCYmJhB6bKp8bHCsbcm35ycmJuTlbWC8TikFBAvBkNvdrq4khGwtL7dYUmRZMpvNWrpGzcRwc3x8ampK1bpHj3wKANaMdEEQONW5alqaahagDKtV9ZAsy81NTTpCJDEUCoUebra1CSeNHT9CiF1S9VkURaDyyxXOuLi4B1ZGoOPHGKs5Pj4+hgne9dpuh+PF+roDwWDwL1kRWT3HasSF77rMyQnu9nZJkpITEz4/fpyz7wqDKlGt3e1OTjLn5eURQnZUVvb09oRnosOv5yYnJ3OeyjrR2Mh+/L67256/gd9tYfOczZb1gsPB4G4sLMzNzf3h6lW1t43MCIyl/NDgYEFBgclkUmvbK6/uGhn5iS2JGDiG5uLFC1arlTEHIQQhVFBQkJWdDQAI4YiB0+l0CCGdTle6pUxlNlmWDQbD8PDw0OCgBj4NG7hQKDQtCGlp6RaLhakVNdxRuqienh7OtNMuNgGg7exXxcXPj42NLQbBuny73e5yNUuSxDPf5PJcb2/vj4NDt2/feoA5KKVZ2dmSLN24McDILQLgbt+5gxCWJOnhi4IQclZs95w/v3jQvqTgYmNiCEFOp/NhWQAADofj3DfnGFBt+DSCY/vNzs4Ubny2wrmdSd8HIptpswnC1JcnT2CMtUVWOzhWSvbu3ceq3d/OPYtLSt7cUzUwcJ0QogUfD6v6/f579+790wJFUQRBKNq06eDBD9Vh1JIOD/+Nzc3NxcbGLvXw8JESfHFljuTnpUe2usv0k6Zm5/3/MVir/Qlf4kVCBCNWPAAAAABJRU5ErkJggg==';
+  function fxInstinctMark() {
+    var tile = document.getElementById('xAsI');
+    if (!tile) return;
+    var mark = tile.querySelector('#xAs_instinct') || tile.querySelector('.mk');
+    if (!mark) return;
+    var img = mark.querySelector('img');
+    if (img && img.getAttribute('src') && img.complete && img.naturalWidth > 0) return;
+    if (img) { if (img.getAttribute('src') !== FX_INSTINCT_MARK) img.setAttribute('src', FX_INSTINCT_MARK); }
+    else {
+      mark.innerHTML = '<img alt="" src="' + FX_INSTINCT_MARK + '" style="width:100%;height:100%;display:block;object-fit:contain">';
+    }
   }
 
   function fxPnOwn(node, slot) {
@@ -4121,14 +4164,17 @@
         (wm ? '<span style="display:inline-block;height:15px;width:73px;opacity:.92;margin-bottom:5px">' +
           wm.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
       '</div>' +
-      '<div id="bzFxSignOut" style="position:absolute;right:18px;top:83px;font-size:9px;letter-spacing:.14em;font-weight:700;color:#8fa0c8;cursor:pointer">SIGN OUT</div>' +
+      '<div id="bzFxSignOut" style="position:absolute;right:18px;top:83px;font-size:8.5px;letter-spacing:.14em;font-weight:700;color:#7f8db0;cursor:pointer">SIGN OUT</div>' +
       '<div style="position:absolute;left:18px;right:18px;top:64px;display:flex;gap:5px">' + bars + '</div>' +
-      '<div id="bzFxBody" style="position:absolute!important;left:18px!important;right:18px!important;width:auto!important;top:96px!important;bottom:' +
+      '<div id="bzFxBody" style="position:absolute!important;left:18px!important;right:18px!important;width:auto!important;top:88px!important;bottom:' +
         (st === 2 ? '194px' : '237px') + '!important;overflow-y:auto;overflow-x:hidden">' +
         '<h1>' + fxT(pg.title) + '</h1><p class="sub">' + fxT(pg.sub) + '</p>' + pg.body +
       '</div>' +
-      '<div id="bzFxFoot"><div class="row"><div id="fxBack"></div><div id="fxNext"></div></div><div id="fxSkip"></div></div>' +
-      '<div class="band">' + (rob ? fxRob(st === 2 ? 0 : 1, '', rob) : '') + '</div>';
+      '<div id="bzFxFoot"><div id="fxSkip"></div><div class="row"><div id="fxBack"></div><div id="fxNext"></div></div></div>' +
+      '<div class="band">' +
+        (rob ? (wm ? '<span style="position:absolute;left:-24px;bottom:6px;width:240px;height:49.3px;opacity:.06;display:block">' +
+          wm.replace('<svg ', '<svg style="width:100%;height:100%;display:block" ') + '</span>' : '') + fxRob(1, '', rob) : '') +
+      '</div>';
     document.body.appendChild(box);
     if (FX_L !== 'en') {
       Array.prototype.forEach.call(box.querySelectorAll('.lbl'), function (l) {
@@ -4158,11 +4204,12 @@
   var P1_NEXT = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
     'width:264px!important;max-width:264px!important;height:36px!important;border-radius:12px!important;background:#5fd0c4!important;' +
     'border:1px solid #86f2e4!important;color:#04120f!important;font-size:13px!important;font-weight:700!important;margin:0!important;' +
-    'padding:0!important;box-shadow:0 6px 18px rgba(95,208,196,.30),inset 0 1px 0 rgba(255,255,255,.30)!important';
+    'padding:0!important;box-shadow:0 6px 18px rgba(95,208,196,.30),inset 0 1px 0 rgba(255,255,255,.30)!important;' +
+    '-webkit-text-fill-color:#04120f!important';
   var P1_NEXTD = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
     'width:264px!important;max-width:264px!important;height:36px!important;border-radius:12px!important;background:#0f1626!important;' +
     'border:1px solid #222d45!important;color:#5a6788!important;font-size:13px!important;font-weight:600!important;margin:0!important;' +
-    'padding:0!important;box-shadow:none!important;opacity:1!important';
+    'padding:0!important;box-shadow:none!important;opacity:1!important;-webkit-text-fill-color:#5a6788!important';
   var P1_BACK = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
     'width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;border-radius:11px!important;' +
     'background:#151d30!important;border:1px solid #2a3550!important;color:#8fa0c8!important;font-size:0!important;' +
@@ -4178,10 +4225,10 @@
     'width:100%!important;max-width:100%!important;height:38px!important;border-radius:12px!important;background:#5fd0c4!important;' +
     'border:1px solid #5fd0c4!important;color:#04120f!important;font-size:13px!important;font-weight:700!important;margin:0!important;' +
     'padding:0!important;box-shadow:none!important';
-  var P1_GHOST = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
-    'width:100%!important;max-width:100%!important;height:38px!important;border-radius:12px!important;background:#0c1120!important;' +
-    'border:1px solid #223050!important;color:#cfd8ea!important;font-size:12.5px!important;font-weight:600!important;margin:0!important;' +
-    'padding:0!important;box-shadow:none!important';
+  var P1_GHOST = 'box-sizing:border-box!important;display:block!important;width:100%!important;max-width:100%!important;height:auto!important;' +
+    'min-height:0!important;border-radius:0!important;background:none!important;border:0!important;color:#e8ecf4!important;' +
+    'font-size:12.5px!important;font-weight:600!important;margin:0!important;padding:6px 0!important;box-shadow:none!important;' +
+    'text-align:center!important';
   var P1_TEAL36 = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
     'width:100%!important;max-width:100%!important;height:36px!important;border-radius:12px!important;background:#5fd0c4!important;' +
     'border:1px solid #5fd0c4!important;color:#04120f!important;font-size:13px!important;font-weight:600!important;margin:0!important;' +
@@ -4189,14 +4236,82 @@
   var P1_HINT = 'font-size:9.5px!important;line-height:1.35!important;color:#6f7c9e!important;text-transform:none!important;' +
     'letter-spacing:0!important;margin:0!important;font-weight:400!important;text-align:left!important';
   var P1_FIG = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
-    'width:100%!important;max-width:100%!important;height:74px!important;border-radius:12px!important;background:#0c1120!important;' +
+    'width:100%!important;max-width:100%!important;height:84px!important;border-radius:12px!important;background:#0c1120!important;' +
     'border:1px solid #223050!important;margin:0!important;padding:0!important;overflow:hidden!important';
 
+  /* A step's Next stays shut until the File's own condition is met: on step 2 a tool chosen and
+     the consent tick set, on step 3 the message copied. */
+  function fxPnGate(st) {
+    try {
+      if (st === 2) {
+        var picked = !!document.querySelector('#xAsI button.on, #xAsI .on, #xAsI [aria-pressed="true"]');
+        var chk = document.getElementById('gChk');
+        return !(picked && chk && chk.checked);
+      }
+      if (st === 3) return !/bz3copied/.test(document.body.className || '');
+      if (st === 4) {
+        var kb = document.getElementById('bz5key');
+        var kt = kb ? String(kb.textContent || '') : '';
+        return !kt.trim() || /no key yet/i.test(kt);
+      }
+      if (st === 5) {
+        var u = document.getElementById('xGi'), nm = document.getElementById('xGnm'), t5 = document.getElementById('xGb');
+        if (!u || !nm) return true;
+        if (!String(u.value || '').trim() || !String(nm.value || '').trim()) return true;
+        if (!t5) return true;
+        if (t5.disabled || t5.getAttribute('aria-disabled') === 'true') return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  var P1_STAT = 'font-size:6.2px!important;font-weight:400!important;text-transform:uppercase!important;' +
+    'letter-spacing:.12em!important;color:#6f7c9e!important;font-style:normal!important;line-height:1!important';
+  var P1_NEED = 'font-size:10px!important;font-weight:400!important;line-height:1.35!important;color:#ffb86b!important;' +
+    'letter-spacing:0!important;text-transform:none!important;margin:0!important;text-align:left!important';
+
   function fxPnStyle(st, box) {
+    /* The File's status words beside each tool: small, upper case, quiet. */
+    try {
+      var tw = box.querySelectorAll('#xAsI *, #xAsM *');
+      for (var ti = 0; ti < tw.length; ti++) {
+        var tn = tw[ti];
+        if (tn.children.length) continue;
+        if (/^(beta|soon)$/i.test((tn.textContent || '').trim())) fxPin(tn, P1_STAT);
+      }
+    } catch (eW) {}
+    /* The tiles carry the File's own icon size, name size and colours; the app rewrites its inline
+       styles on every pass, so they are pinned here on every pass too. */
+    if (st === 2) {
+      try {
+        var tiles = box.querySelectorAll('#xAsI button, #xAsM button');
+        for (var bi = 0; bi < tiles.length; bi++) {
+          var tb2 = tiles[bi], stw = tb2.querySelector('i');
+          if (stw && tb2.lastElementChild !== stw) tb2.appendChild(stw);
+          var ic = tb2.children[0];
+          if (ic) fxPin(ic, 'box-sizing:border-box!important;width:29.5px!important;height:29.5px!important;min-width:29.5px!important;' +
+            'max-width:29.5px!important;flex:0 0 29.5px!important;border-radius:0!important;background:none!important');
+          var nm2 = tb2.children[1];
+          if (nm2) fxPin(nm2, 'font-size:9.6px!important;color:#727e9a!important;font-weight:400!important;letter-spacing:0!important');
+          if (stw) fxPin(stw, 'font-size:6.2px!important;font-weight:400!important;text-transform:uppercase!important;' +
+            'letter-spacing:.12em!important;color:#586482!important;font-style:normal!important;line-height:1!important');
+        }
+      } catch (eT) {}
+    }
+    /* The app's own scroll cue is not in the File. */
+    if (st === 3) {
+      try {
+        var all = box.querySelectorAll('#bzFxBody *, #bzFxFoot *');
+        for (var ai = 0; ai < all.length; ai++) {
+          var an = all[ai];
+          if (!an.children.length && /more below/i.test(an.textContent || '')) an.style.setProperty('display', 'none', 'important');
+        }
+      } catch (eM) {}
+    }
     var bb0 = document.querySelector('#fxBack > button');
     if (bb0) fxPin(bb0, P1_BACK);
     var nb0 = document.querySelector('#fxNext > button');
-    if (nb0) fxPin(nb0, nb0.disabled ? P1_NEXTD : P1_NEXT);
+    if (nb0) fxPin(nb0, (fxPnGate(st) || nb0.disabled) ? P1_NEXTD : P1_NEXT);
     var sb0 = document.querySelector('#fxSkip > button');
     if (sb0) fxPin(sb0, P1_SKIP);
     var lab = document.querySelector('#gCons label');
@@ -4212,10 +4327,17 @@
     if (gn2) fxPin(gn2, P1_TEAL36);
     var ck = el('bz5copyk');
     if (ck) fxPin(ck, P1_GHOST);
-    ['bz5khint', 'bz5uHint', 'bzNameHint', 'xGe', 'xGn', 'xGah', 'bzNameErr'].forEach(function (id) {
+    ['bz5khint', 'bz5uHint', 'bzNameHint', 'xGe', 'xGah', 'bzNameErr'].forEach(function (id) {
       var e = el(id);
       if (e) fxPin(e, P1_HINT);
     });
+    /* The need line on step 5 is the File's amber one. */
+    var need = el('xGn');
+    if (need) {
+      fxPin(need, P1_NEED);
+      var want = fxT('Still needed: a username (3-20 letters, numbers or _), a display name, an avatar.');
+      if ((need.textContent || '').trim() !== want) need.textContent = want;
+    }
     var f1 = el('xFb'), f2 = el('xFg');
     if (f1) fxPin(f1, P1_FIG);
     if (f2) fxPin(f2, P1_FIG);
@@ -4234,6 +4356,7 @@
       fxp(e, 'opacity', '0');
       fxp(e, 'pointer-events', 'none');
     });
+    try { fxInstinctMark(); } catch (eIm) {}
     for (var sid in pg.slots) {
       if (!Object.prototype.hasOwnProperty.call(pg.slots, sid)) continue;
       var slot = box.querySelector('#' + sid);
@@ -4270,18 +4393,20 @@
     if (fs && fxShown(realB) && fs.firstChild !== realB) { while (fs.firstChild) fs.removeChild(fs.firstChild); fs.appendChild(realB); }
     if (fn && fxShown(realN0) && fn.firstChild !== realN0) { while (fn.firstChild) fn.removeChild(fn.firstChild); fn.appendChild(realN0); }
     if (fk && realK && fxShown(realK) && fk.firstChild !== realK) { while (fk.firstChild) fk.removeChild(fk.firstChild); fk.appendChild(realK); }
-    if (fs && !fs.firstChild) {
+    if (fs && !fs.querySelector('button')) {
       var bb = document.createElement('button');
       bb.type = 'button'; bb.setAttribute('aria-label', 'Back'); bb.innerHTML = '&#8249;';
       bb.addEventListener('click', function () { fxPress(el(pg.back)); });
       fs.appendChild(bb);
     }
-    if (fn && !fn.firstChild) {
+    if (fn && !fn.querySelector('button')) {
       var nb = document.createElement('button');
       nb.type = 'button';
+      nb.setAttribute('data-bz', 'mine');
       nb.textContent = fxT(pg.nextLabel || (st === 5 ? 'Enter office' : 'Next'));
       nb.addEventListener('click', function () {
         var t = el(pg.next);
+        if (fxPnGate(st)) return;
         if (t && !t.disabled) { fxPress(t); fxWatch(t); }
 
       });
@@ -4298,7 +4423,10 @@
     }
     /* The foot mirrors the app's own button: shut while the app's is shut. */
     var realN = el(pg.next), mine = fn && fn.firstChild;
-    if (mine) { var dis = !realN || !!realN.disabled; if (dis !== mine.disabled) mine.disabled = dis; }
+    if (mine && mine.getAttribute && mine.getAttribute('data-bz') === 'mine') {
+      var dis = fxPnGate(st) || !realN || !!realN.disabled;
+      if (dis !== mine.disabled) mine.disabled = dis;
+    }
     /* The app runs its own stopgap over every element on some steps, which turns boxes
        relative and stretches them; the page's own geometry is re-asserted every tick so it
        cannot be pulled off the page. */
@@ -4306,13 +4434,13 @@
       'width:auto!important;height:auto!important;z-index:2147483001!important;background:#0b0f1a!important;overflow:hidden!important');
     var bd = box.querySelector('#bzFxBody');
     if (bd) fxPin(bd, 'position:absolute!important;left:18px!important;right:18px!important;' +
-      'width:calc(100% - 36px)!important;max-width:calc(100% - 36px)!important;top:96px!important;' +
+      'width:calc(100% - 36px)!important;max-width:calc(100% - 36px)!important;top:88px!important;' +
       'bottom:' + (st === 2 ? '194px' : '237px') + '!important;overflow-y:auto;overflow-x:hidden');
     var ft = box.querySelector('#bzFxFoot');
     if (ft) fxPin(ft, 'position:absolute!important;left:18px!important;right:18px!important;' +
       'width:calc(100% - 36px)!important;max-width:calc(100% - 36px)!important;' +
-      'bottom:' + (st === 2 ? '120px' : '165px') + '!important;display:flex!important;flex-direction:column!important;' +
-      'align-items:center!important;gap:8px!important;z-index:4');
+      'bottom:165px!important;display:flex!important;flex-direction:column!important;' +
+      'align-items:center!important;gap:' + (st === 2 ? '33px' : '8px') + '!important;z-index:4');
     fxPnStyle(st, box);
   }
 
@@ -4328,9 +4456,27 @@
     FXP.box = null; FXP.step = 0;
   }
 
+  /* The five pages fit the viewport: neither the document nor the app's page under the layer is
+     allowed to scroll while one of them is the page. */
+  function fxNoScroll(on) {
+    try {
+      var h = document.documentElement, b = document.body;
+      if (on) {
+        h.style.setProperty('overflow', 'hidden', 'important');
+        b.style.setProperty('overflow', 'hidden', 'important');
+        h.style.setProperty('height', '100%', 'important');
+        b.style.setProperty('height', '100%', 'important');
+      } else {
+        h.style.removeProperty('overflow'); b.style.removeProperty('overflow');
+        h.style.removeProperty('height'); b.style.removeProperty('height');
+      }
+    } catch (e) {}
+  }
+
   function fxTick() {
     try {
       var st = fxStep();
+      fxNoScroll(st >= 1 && st <= 5);
       if (st !== 1 && FX1.press) fxSignDone();
       var c = document.getElementById('bzFxChrome');
       if (st === 1) {
