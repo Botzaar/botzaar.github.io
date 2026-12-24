@@ -72,6 +72,23 @@ test('the office loads at 414x736 and throws nothing', async ({ page }) => {
   expect(response && response.status(), 'the page itself did not load').toBeLessThan(400);
   expect(page.viewportSize(), 'not the 414x736 mobile viewport').toEqual({ width: 414, height: 736 });
   expect(state.innerWidth, 'the mobile viewport meta did not take effect').toBeLessThanOrEqual(415);
+
+  // Every local module version must equal the build number. pin-assets.mjs writes them
+  // from build.json; if a build ships without re-pinning, a device can keep running an
+  // old bundle, so this fails the gate rather than leaving it to be noticed.
+  {
+    const fs = await import('node:fs');
+    const build = JSON.parse(fs.readFileSync('build.json', 'utf8')).build;
+    const pinned = await page.evaluate(() =>
+      [...document.querySelectorAll('script[src],link[href]')]
+        .map((el) => el.getAttribute('src') || el.getAttribute('href') || '')
+        .filter((u) => /\?v=/.test(u))
+        .map((u) => u.split('?v=')[1]),
+    );
+    const wrong = pinned.filter((v) => v !== String(build));
+    expect(pinned.length, 'the page carries no versioned module urls').toBeGreaterThan(0);
+    expect(wrong, 'module versions do not match build ' + build + ': ' + [...new Set(wrong)].join(',')).toEqual([]);
+  }
   expect(state.card || state.wall, 'neither the sign-in card nor the wall rendered').toBe(true);
   expect(state.scrollWidth, 'page scrolls sideways at 414px').toBeLessThanOrEqual(state.innerWidth + 1);
   // The app does one deliberate self-reload on a cold first visit (it keeps a
