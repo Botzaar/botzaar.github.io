@@ -2032,8 +2032,11 @@ function bzSettle(fn) {
         var _mk9 = String(localStorage.getItem('femo-onb-step-v1') || '');
         if (_mk9.indexOf(':') > 0) {
           var _p9 = _mk9.split(':');
-          var _u9 = (window.__bzAuthMeta && window.__bzAuthMeta.u) || '';
-          if (!_u9 || _p9[0] === _u9) { var _n9 = parseInt(_p9[1], 10) || 0; if (_n9 >= 3 && _n9 <= 5) _rs3 = _n9; }
+          /* v1434 STAGING: the pointer was accepted when the account was not known yet, so a fresh sign-up on a
+             device that had been through step 4 resumed at step 4 - steps 2 and 3 never showed. The pointer is
+             only trusted for the account it names. */
+          var _u9 = (window.__bzAuthMeta && window.__bzAuthMeta.u) || window.__bzAcctUid || '';
+          if (_u9 && _p9[0] === _u9) { var _n9 = parseInt(_p9[1], 10) || 0; if (_n9 >= 3 && _n9 <= 5) _rs3 = _n9; }
         }
       } catch (e) {}
       if (_rs3 >= 5) { try { page5(); } catch (e) { page3(); } }
