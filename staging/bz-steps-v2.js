@@ -3426,8 +3426,8 @@
       if (st === 5) {
         var u = el('xGi'), n = el('xGnm');
         var uv = u ? String(u.value || '').trim() : '';
-        if (!uv) return 'A username, 3 to 20 letters, numbers or _.';
-        if (!/^[a-z0-9_]{3,20}$/.test(uv)) return 'A username, 3 to 20 letters, numbers or _.';
+        if (!uv) return 'A username, 3 to 20 letters.';
+        if (!/^[A-Za-z]{3,20}$/.test(uv)) return 'A username, 3 to 20 letters.';
         if (n && !String(n.value || '').trim()) return 'Add your Botzaar name to continue.';
         return '';
       }
@@ -3616,7 +3616,7 @@
     '.bzBand:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(to top,#0b0f1a 10%,rgba(11,15,26,.04) 100%)}' +
     '@keyframes bzFxLid{0%,92.5%{transform:scaleY(0)}94%{transform:scaleY(1)}99.5%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
     '@keyframes bzFxWinkLid{0%{transform:scaleY(0)}45%{transform:scaleY(1)}55%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
-    '.bzFxRob{position:absolute;left:50%;bottom:-25px;transform:translateX(-50%);width:var(--bzFig,120px);height:var(--bzFigH,115px);overflow:hidden;' +
+    '.bzFxRob{position:absolute;left:50%;bottom:var(--bzFigB,-25px);transform:translateX(-50%);width:var(--bzFig,120px);height:var(--bzFigH,115px);overflow:hidden;' +
       '-webkit-mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%);' +
       'mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%)}' +
     '.bzFxRob img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:100%;width:auto;display:block;margin:0;max-width:none}' +
@@ -3887,6 +3887,75 @@
   /* Step 1 is the same page as the rest and has to fit the same phones: its top and its foot band
      follow the visible height, and if the copy is still taller than the room it is compressed as
      one block, so the links at the bottom are never cut. */
+
+  /* One blink for the whole app: every lid is put on the same wall clock, so the figure blinks on
+     the same beat and in the same phase on all five pages instead of starting its own cycle when
+     its page was drawn. */
+  function fxBlinkSync(box) {
+    if (!box) return;
+    var clk = (window.performance && performance.now) ? performance.now() : Date.now();
+    var target = clk % 2000;
+    var lids = box.querySelectorAll('.bzFxLid');
+    for (var i = 0; i < lids.length; i++) {
+      var l = lids[i];
+      if (!l.__bzSync) {
+        l.__bzSync = 1;
+        l.style.setProperty('animation-delay', '-' + Math.round(target) + 'ms', 'important');
+        continue;
+      }
+      var anim = null;
+      try { anim = l.getAnimations ? l.getAnimations()[0] : null; } catch (eA) {}
+      if (!anim || anim.currentTime == null) continue;
+      /* The figure is drawn, then moved into its page, and that restarts the animation. The phase
+         is therefore re-locked on every pass against one shared clock, so all five pages blink on
+         the same beat in the same phase however their figures were rebuilt. */
+      var cur = ((anim.currentTime % 2000) + 2000) % 2000;
+      var adj = (target - cur + 2000) % 2000;
+      if (adj > 1000) adj -= 2000;
+      if (Math.abs(adj) > 40) {
+        /* Put the running animation itself on the shared clock: its own time becomes the wall
+           clock's phase, so every page blinks together and stays together. */
+        try { anim.currentTime = Math.round(target); } catch (eT) {
+          var d = parseFloat(l.style.animationDelay || '0');
+          l.style.setProperty('animation-delay', Math.round(d - adj) + 'ms', 'important');
+        }
+      }
+    }
+  }
+
+
+
+
+  /* The build the page really loaded: the query on the layer's own script tag, read from the DOM.
+     Nothing is remembered or guessed - if the tag is not there, nothing is printed. */
+  function fxBuildLabel() {
+    try {
+      var tags = document.querySelectorAll('script[src]');
+      for (var i = 0; i < tags.length; i++) {
+        var src = String(tags[i].getAttribute('src') || '');
+        if (!/bz-steps-v2\.js/.test(src)) continue;
+        var m = src.match(/[?&]v=([^&]+)/);
+        if (m && m[1]) return decodeURIComponent(m[1]).slice(0, 24);
+      }
+    } catch (e) {}
+    return '';
+  }
+  function fxBuildTag(box) {
+    if (!box) return;
+    var v = fxBuildLabel();
+    var tag = box.querySelector('#bzFxVer');
+    if (!v) { if (tag) tag.parentNode.removeChild(tag); return; }
+    if (!tag) {
+      tag = document.createElement('div');
+      tag.id = 'bzFxVer';
+      tag.setAttribute('style', 'position:absolute;left:18px;bottom:3px;z-index:6;pointer-events:none;' +
+        'font:400 8px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;color:#3d4a66');
+      box.appendChild(tag);
+    }
+    var txt = 'build ' + v;
+    if (tag.textContent !== txt) tag.textContent = txt;
+  }
+
   function fxS1Fit(box) {
     if (!box) return;
     var H = box.clientHeight || window.innerHeight || 736;
@@ -3912,11 +3981,21 @@
         inner.style.setProperty('zoom', String(z), 'important');
       }
     }
-    var figGap = Math.max(10, Math.round(bot * 0.21));
-    var figH = Math.round(Math.min(115, bot + 25 - figGap));
-    var figW = figH >= 115 ? 122 : Math.round(figH * (122.5 / 115));
+    /* The figure is the same figure on every page: the same size, the same distance past the
+       bottom edge and the same blink, computed from the same numbers as pages 2 to 5. */
+    var footB = Math.round(124 * fxClamp(H / 736, 0.46, 1.06));
+    var figH = Math.round(Math.max(40, footB - 6));
+    var figW = Math.round(figH * (122.5 / 115));
     box.style.setProperty('--bzFig', figW + 'px');
     box.style.setProperty('--bzFigH', Math.round(figW * (115 / 122.5)) + 'px');
+    var rob = box.querySelector('.bzFxRob');
+    if (rob) {
+      rob.style.setProperty('bottom', '2px', 'important');
+      rob.style.setProperty('height', Math.round(figW * (115 / 122.5)) + 'px', 'important');
+      rob.style.setProperty('width', figW + 'px', 'important');
+    }
+    fxBlinkSync(box);
+    fxBuildTag(box);
   }
 
   function fxS1On() {
@@ -4028,7 +4107,7 @@
       slots: { p4g: ['#bz5gen'], p4k: ['#bz5key'], p4c: ['#bz5copyk'], p4h: ['#bz5khint'] },
       next: 'bz5knext', back: 'bz5kback', nextLabel: 'Next' },
     5: { title: 'Name your office.', sub: 'Pick your username, the name people see, and your boss.',
-      body: '<div class="lbl">Username</div><div id="p5u"></div><div id="p5uh" style="margin-top:5px"></div>' +
+      body: '<div class="lbl">Username</div><div id="p5u"></div><div id="p5uh" style="margin-top:5px"></div><div id="p5av"></div>' +
             '<div class="lbl" style="margin-top:11px">Botzaar name</div><div id="p5n"></div>' +
             '<div id="p5nh" style="margin-top:5px"></div><div id="p5e"></div>' +
             '<div class="lbl" style="margin-top:11px">Boss</div><div id="p5f"></div><div id="p5g" style="margin-top:5px"></div><div id="p5h" style="margin-top:6px"></div>',
@@ -4111,6 +4190,9 @@
     '#bzFxPn #xAsI button img,#bzFxPn #xAsM button img,#bzFxPn #xAsI button svg,#bzFxPn #xAsM button svg' +
       '{opacity:1!important}' +
     '#bzFxPn #bz5khint{display:none!important}' +
+    '#bzFxPn #bzNameErr{display:none!important}' +
+    '#bzFxPn button[data-bz-pick="on"]{border-color:#5fd0c4!important;box-shadow:inset 0 0 0 1px #5fd0c4!important;' +
+      'background:rgba(95,208,196,.08)!important}' +
     '#bzFxPn #fxNext>button *{color:inherit!important;-webkit-text-fill-color:inherit!important;background:none!important;box-shadow:none!important;' +
       'font-size:inherit!important;font-weight:inherit!important}' +
     '#bzFxPn #fxBack>button *{color:inherit!important;background:none!important}';
@@ -4324,7 +4406,11 @@
       if (st === 5) {
         var u = document.getElementById('xGi'), nm = document.getElementById('xGnm'), t5 = document.getElementById('xGb');
         if (!u || !nm) return true;
-        if (!String(u.value || '').trim() || !String(nm.value || '').trim()) return true;
+        var uv5 = String(u.value || '');
+        if (!/^[A-Za-z]{3,20}$/.test(uv5)) return true;
+        /* A name may only pass as free when the check itself said so. */
+        if (!(FX_AV.state === 'free' && FX_AV.name === uv5)) return true;
+        if (!String(nm.value || '').trim()) return true;
         if (!t5) return true;
         if (t5.disabled || t5.getAttribute('aria-disabled') === 'true') return true;
       }
@@ -4349,17 +4435,16 @@
     var W = box.clientWidth || window.innerWidth || 414;
     var k = fxClamp(H / 736, 0.52, 1.2);
     var top = Math.round(88 * k);
-    var footB = Math.round(114 * fxClamp(H / 736, 0.46, 1.06));
+    var footB = Math.round(124 * fxClamp(H / 736, 0.46, 1.06));
     var num = Math.round(44 * fxClamp(k, 0.62, 1));
     var headTop = Math.round(15 * fxClamp(k, 0.55, 1));
     var barsTop = Math.round(64 * fxClamp(k, 0.58, 1));
     var soTop = Math.round(83 * fxClamp(k, 0.58, 1));
-    /* The figure is part of the same compression: it may never reach up into the foot. Its bottom
-       sits 25px past the page edge, so its top is H + 25 - height, and the height is capped by the
-       room under the foot, with a margin that shrinks with the screen. */
-    var figGap = Math.max(10, Math.round(footB * 0.21));
-    var figH = Math.round(Math.min(115, Math.min(W * 0.31, footB + 25 - figGap)));
-    var figW = figH >= 115 ? 122 : Math.round(figH * (122.5 / 115));
+    /* One figure for every page, one size: the largest whole figure that fits the smallest screen
+       we support (375x553), where the band under the foot is 86px. It stands 2px above the bottom
+       edge with a 10px gap above it, so it is never cut and never touches the foot. */
+    var figH = Math.round(Math.max(40, footB - 6));
+    var figW = Math.round(figH * (122.5 / 115));
     var t = box.querySelector('#bzFxTop'), nm = box.querySelector('#bzFxNum'),
         br = box.querySelector('#bzFxBars'), so = box.querySelector('#bzFxSignOut');
     if (t) t.style.setProperty('top', headTop + 'px', 'important');
@@ -4387,13 +4472,15 @@
     if (inner && inner.style.zoom) inner.style.removeProperty('zoom');
     if (bd && (changed || bd.scrollHeight > bd.clientHeight + 1)) {
       for (var th = hi; th >= 22; th -= 2) {
-        fxVars(box, th, figW);
+        fxVars(box, th, figW, figH);
         tile = th;
         if (bd.scrollHeight <= bd.clientHeight + 1) break;
       }
     }
     FXL.tile = tile;
-    fxVars(box, tile, figW);
+    fxVars(box, tile, figW, figH);
+    fxBlinkSync(box);
+    fxBuildTag(box);
     /* If even the shortest tiles do not fit - a very short screen - the whole block is compressed
        as one, so the last row is always on screen instead of being cut off. */
     if (bd && inner) {
@@ -4410,12 +4497,49 @@
 
   /* The layer's own numbers live in the page's style attribute, so they are written through the
      same pin that owns it: nothing the app does can leave them half applied. */
-  function fxVars(box, tile, figW) {
+  function fxVars(box, tile, figW, figH) {
     fxPin(box, 'position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;' +
       'width:auto!important;height:auto!important;z-index:2147483001!important;background:#0b0f1a!important;overflow:hidden!important;' +
       '--bzTile:' + tile + 'px;--bzIcon:' + Math.max(13, tile - 15) + 'px;--bzFig:' + figW + 'px;' +
-      '--bzFigH:' + Math.round(figW * (115 / 122.5)) + 'px;--bzBand:' + Math.round(figW * 1.06 + 14) + 'px');
+      '--bzFigH:' + Math.round(figW * (115 / 122.5)) + 'px;--bzFigB:2px;--bzBand:' + ((figH || 90) + 14) + 'px');
   }
+
+
+  /* Live availability for the username. The check is a read of the app's own data source; until
+     that read is wired it never says a name is free - it says it cannot check, and the foot stays
+     shut, because a guessed "available" is worse than an honest "I cannot tell". */
+  var NAME_CHECK = '';
+  var FX_AV = { name: '', state: 'idle', seq: 0, at: 0 };
+  var FX_PICK = '';
+  function fxAvailSet(state, text, host) {
+    FX_AV.state = state;
+    var box = (host && host.querySelector('#p5av')) || el('p5av');
+    if (!box) return;
+    var col = state === 'free' ? '#5fd0c4' : (state === 'taken' || state === 'error') ? '#ffb86b' : '#7f8db0';
+    fxPin(box, 'margin:4px 0 0!important;padding:0!important;font:400 9.5px/1.35 Inter,system-ui,sans-serif!important;' +
+      'color:' + col + '!important;text-align:left!important;min-height:13px');
+    if ((box.textContent || '') !== text) box.textContent = text;
+  }
+  function fxAvailCheck(host) {
+    var u = (host && host.querySelector('#xGi')) || el('xGi');
+    var v = u ? String(u.value || '') : '';
+    var box = (host && host.querySelector('#p5av')) || el('p5av');
+    var verdict = (host && host.querySelector('#bzNameErr')) || el('bzNameErr');
+    if (!box) return;
+    if (!v) { fxAvailSet('idle', '', host); FX_AV.name = ''; return; }
+    if (!/^[A-Za-z]{3,20}$/.test(v)) { fxAvailSet('invalid', '', host); FX_AV.name = v; return; }
+    if (v !== FX_AV.name) { FX_AV.name = v; FX_AV.state = 'checking'; FX_AV.at = Date.now(); }
+    /* The app runs this check itself and writes its verdict under the field: "… is yours." or
+       "… is taken." The layer reads that verdict and never invents one; only a verdict that names
+       this exact username may unlock the foot, and no verdict at all leaves it shut. */
+    var t = verdict ? String(verdict.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    var mine = t.indexOf('@' + v) >= 0;
+    if (mine && /is yours/i.test(t)) fxAvailSet('free', 'That username is free.', host);
+    else if (mine && /taken/i.test(t)) fxAvailSet('taken', 'That username is taken. Try another.', host);
+    else if (Date.now() - (FX_AV.at || 0) > 6000) fxAvailSet('error', 'We cannot check that username right now. Try again in a moment.', host);
+    else fxAvailSet('checking', 'Checking whether that username is free\u2026', host);
+  }
+  function fxAvail(host) { try { fxAvailCheck(host); } catch (e) {} }
 
   function fxPnStyle(st, box) {
     /* The File's status words beside each tool: small, upper case, quiet. */
@@ -4455,6 +4579,107 @@
         }
       } catch (eT) {}
     }
+
+    if (st === 5) {
+      /* The username is letters only, 3 to 20. The field's own rule and the line under it are set
+         here, and the same rule is what the foot's gate reads. */
+      var u5i = box.querySelector('#xGi') || el('xGi');
+      if (u5i) {
+        if (u5i.getAttribute('pattern') !== '[A-Za-z]{3,20}') u5i.setAttribute('pattern', '[A-Za-z]{3,20}');
+        if (u5i.getAttribute('minlength') !== '3') u5i.setAttribute('minlength', '3');
+        if (u5i.getAttribute('maxlength') !== '20') u5i.setAttribute('maxlength', '20');
+        if (u5i.getAttribute('autocapitalize') !== 'none') u5i.setAttribute('autocapitalize', 'none');
+      }
+      var uh5 = box.querySelector('#bz5uHint') || el('bz5uHint');
+      if (uh5 && (uh5.textContent || '').trim() !== '3 to 20 letters only.') uh5.textContent = '3 to 20 letters only.';
+      fxAvail(box);
+      /* The boss figure that is chosen carries the green frame; the other one never does. */
+      /* The two figures are found inside their own slot: the app can hold a second copy of the
+         same id, and the tiles on screen are the ones in this page. */
+      /* The boss tiles are found by what they show, every pass, never by a saved reference: the
+         app rebuilds them and keeps a second copy of their ids, so the only reliable handle is
+         the figure each one draws. */
+      var figs5 = [];
+      Array.prototype.forEach.call(box.querySelectorAll('button'), function (n) {
+        var im = n.querySelector('img');
+        var t = ((n.textContent || '') + ' ' + (im ? im.alt : '')).toLowerCase();
+        if (/boy|girl/.test(t)) figs5.push(n);
+      });
+      var b5 = null, g5 = null;
+      figs5.forEach(function (n) {
+        var im = n.querySelector('img');
+        var t = ((n.textContent || '') + ' ' + (im ? im.alt : '')).toLowerCase();
+        if (!b5 && /boy/.test(t)) b5 = n;
+        else if (!g5 && /girl/.test(t)) g5 = n;
+      });
+      [['xFb', 'boy', b5], ['xFg', 'girl', g5]].forEach(function (row) {
+        var n = row[2];
+        if (!n || n.__bzPick) return;
+        n.__bzPick = 1;
+        n.addEventListener('click', function () { FX_PICK = row[1]; }, true);
+        n.addEventListener('pointerup', function () { FX_PICK = row[1]; }, true);
+      });
+      var pick = FX_PICK;
+      if (!pick) { try { pick = String(window.__bzAv || ''); } catch (eP) {} }
+      if (!pick) {
+        if (b5 && /(^|\s)(on|sel|chosen|active)(\s|$)/.test(String(b5.className || ''))) pick = 'boy';
+        else if (g5 && /(^|\s)(on|sel|chosen|active)(\s|$)/.test(String(g5.className || ''))) pick = 'girl';
+      }
+      if (pick) FX_PICK = pick;
+      /* "Pick one avatar" is only true while nothing is chosen: the moment a tile is marked it
+         stops asking for something he has already done. */
+      var ah5 = null;
+      Array.prototype.forEach.call(box.querySelectorAll('div,span,p'), function (n) {
+        if (!ah5 && !n.children.length && /pick one avatar/i.test(n.textContent || '')) ah5 = n;
+      });
+      if (!ah5) ah5 = box.querySelector('#xGah') || el('xGah');
+      if (ah5) {
+        fxPin(ah5, pick ? (P1_HINT + ';display:none!important') : P1_HINT);
+        /* The app writes its own inline !important styles on that line and wipes a pinned hide,
+           so while a boss is chosen it is taken out of the page altogether. */
+        if (pick && ah5.parentNode) { try { ah5.parentNode.removeChild(ah5); } catch (eAH) {} }
+      }
+      /* One tick, on the chosen tile's own corner, placed from the tile's real box. */
+      var badge5 = document.querySelector('.bz5chk');
+      var tile5 = pick === 'boy' ? b5 : (pick === 'girl' ? g5 : null);
+      if (!tile5) {
+        if (badge5 && badge5.parentNode) badge5.parentNode.removeChild(badge5);
+        var frOld = document.getElementById('bzPickFrame');
+        if (frOld) frOld.style.display = 'none';
+      }
+      else {
+        if (!badge5) {
+          badge5 = document.createElement('span');
+          badge5.className = 'bz5chk';
+          badge5.textContent = '\u2713';
+          badge5.setAttribute('style', 'position:fixed;width:14px;height:14px;border-radius:50%;z-index:9;' +
+            'background:#5fd0c4;color:#04120f;font:700 9px/14px Inter,system-ui,sans-serif;text-align:center;pointer-events:none');
+          (document.getElementById('bzFxPn') || document.body).appendChild(badge5);
+        }
+        var tr5 = tile5.getBoundingClientRect();
+        /* The app writes its own inline !important styles on these tiles, so a frame drawn by the
+           layer is the only mark that cannot be wiped: it is positioned from the tile's own box
+           on every pass, and it is the only one on the page. */
+        var fr5 = document.getElementById('bzPickFrame');
+        if (!fr5) {
+          fr5 = document.createElement('div');
+          fr5.id = 'bzPickFrame';
+          fr5.setAttribute('style', 'position:fixed;pointer-events:none;z-index:8;border:1px solid #5fd0c4;' +
+            'border-radius:12px;box-shadow:0 0 0 1px rgba(95,208,196,.35)');
+          (document.getElementById('bzFxPn') || document.body).appendChild(fr5);
+        }
+        if (tr5.width > 1) {
+          badge5.style.left = Math.round(tr5.right - 18) + 'px';
+          badge5.style.top = Math.round(tr5.top + 4) + 'px';
+          badge5.style.display = 'block';
+          fr5.style.left = Math.round(tr5.left) + 'px';
+          fr5.style.top = Math.round(tr5.top) + 'px';
+          fr5.style.width = Math.round(tr5.width) + 'px';
+          fr5.style.height = Math.round(tr5.height) + 'px';
+          fr5.style.display = 'block';
+        } else { badge5.style.display = 'none'; fr5.style.display = 'none'; }
+      }
+    }
     /* The app's own scroll cue is not in the File. */
     if (st === 3) {
       try {
@@ -4489,10 +4714,9 @@
     if (need) {
       /* The File's amber line belongs to a form that is not finished yet: it goes away the moment
          Enter office is live, and comes back if the form stops being valid. */
-      var done5 = st === 5 && !fxPnGate(5);
-      fxPin(need, done5 ? P1_NEED + ';display:none!important' : P1_NEED);
-      var want = fxT('Still needed: a username (3-20 letters, numbers or _), a display name, an avatar.');
-      if ((need.textContent || '').trim() !== want) need.textContent = want;
+      /* He does not want the sentence on screen at all: the field hints and the greyed Enter
+         office already say what is missing. The element is kept and hidden, never drawn. */
+      fxPin(need, P1_NEED + ';display:none!important');
     }
     var f1 = el('xFb'), f2 = el('xFg');
     if (f1) fxPin(f1, P1_FIG);
