@@ -3783,10 +3783,9 @@
         '<span>' + (FX_L === 'ar' ? '\u0627\u0644\u0644\u063a\u0629' : 'languages') + '</span>' +
         '<i style="width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;' +
         'border-top:4px solid #5fd0c4;display:inline-block"></i></button>' +
-      '<div id="bzFxLangPanel" style="position:absolute;right:18px;top:110px;width:200px;max-height:260px;overflow:auto;' +
-        'display:none;background:#0c1120;border:1px solid #223050;border-radius:12px;padding:6px;' +
-        'box-shadow:0 14px 30px rgba(0,0,0,.55);z-index:9"></div>' +
       '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:88px;bottom:' + S1B + ';overflow-y:auto;overflow-x:hidden">' +
+        '<div id="bzFxLangPanel" style="display:none;width:200px;margin:0 0 0 auto;background:#0c1120;border:1px solid #223050;' +
+          'border-radius:12px;padding:6px;box-shadow:0 14px 30px rgba(0,0,0,.55)"></div>' +
         '<h1 style="font:800 16px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 3px;color:#e8ecf4">' + fxT('Sign in to open your office.') + '</h1>' +
         '<p class="sub" style="font:400 11.5px/1.4 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0 0 2px">' + fxS1Sub() + '</p>' +
         '<div id="bzFxG2" style="margin:0"><div id="bzFxGSlot" style="margin:0"></div></div>' +
@@ -3848,9 +3847,10 @@
           /* The list is in the page's own flow: opening it moves the body down by its height so
              nothing is covered, and closing it puts the body back exactly where it was. */
           var b = document.getElementById('bzFxS1Body');
-          if (b) b.style.top = open ? (110 + row.offsetHeight) + 'px' : '88px';
-          row.style.right = (FX_L === 'ar') ? 'auto' : '18px';
-          row.style.left = (FX_L === 'ar') ? '18px' : 'auto';
+          if (b) { if (open) { b.scrollTop = 0; } else { b.scrollTop = 0; } }
+          if (b) b.style.scrollbarWidth = 'none';
+          if (b) { try { b.style.setProperty('scrollbar-width', 'none'); } catch (eS) {} }
+
         });
       }
       Array.prototype.forEach.call(row.querySelectorAll('[data-lang]'), function (it) {
