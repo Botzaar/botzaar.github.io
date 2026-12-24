@@ -821,7 +821,7 @@
 
   /* window.__bzStepMove(n) is the app's own step setter: {ok:true, step:n}. Believe its answer.
      bzFlow.move takes a trigger string, never a number, so the fallback passes one. */
-  function go(n) {
+  function go(n) { if (ROUTEA && appStep() >= 2) return;
     if (!authSettled()) { note('The app has not finished signing in yet.'); return false; }
     /* The app's flow machine adopts its state from the step it painted, and it can be left holding a
        stale one (it sat on 'name' while the page was on step 2). Re-adopt the painted step first, so
@@ -895,7 +895,7 @@
     return false;
   }
 
-  function move(n) {
+  function move(n) { if (ROUTEA && appStep() >= 2) return;
     try { if (window.bzFlow && typeof window.bzFlow.move === 'function') { window.bzFlow.move(n); return true; } } catch (e) {}
     var m = fn('__bzOnbMove');
     if (m) { try { m(n); return true; } catch (e) {} }
@@ -1405,7 +1405,7 @@
 
   /* Everything the member had already set, read from the app before the first paint, so a reload
      lands on the app's step with the form already filled. */
-  function seed() {
+  function seed() { if (ROUTEA && appStep() >= 2) return;
     S.tick = consentRecorded(); tickSeeded = true;
     var h = ((el('xGi') || {}).value || '').trim(); if (h) S.handle = h;
     var nm = ((el('xGnm') || {}).value || '').trim(); if (nm) S.name = nm;
@@ -1714,7 +1714,7 @@
     if (document.hidden) eyeStop(); else if (painted) eyeStart();
   });
 
-  function paint(n, dir) {
+  function paint(n, dir) { if (ROUTEA && appStep() >= 2) return;
     try { (window.__bzTrace = window.__bzTrace || []).push('paint ' + n); } catch (eT) {}
     /* Route A: steps 2 to 5 are the app's own gate. The layer never paints a page there, it gives
        the gate the screen and restyles it. Nothing asserts a step the app did not walk. */
@@ -1764,7 +1764,7 @@
     applyLang(true);
   }
 
-  function bind() {
+  function bind() { if (ROUTEA && appStep() >= 2) return;
     var q = function (sel) { return frame.querySelector(sel); };
     var all = function (sel) { return Array.prototype.slice.call(frame.querySelectorAll(sel)); };
 
@@ -2013,7 +2013,7 @@
   }
 
   /* the layer shows what the app holds, not what was tapped */
-  function mirror() {
+  function mirror() { if (ROUTEA && appStep() >= 2) return;
     if (!frame) return;
     var all = function (sel) { return Array.prototype.slice.call(frame.querySelectorAll(sel)); };
     var pick = toolPicked();
@@ -2052,7 +2052,7 @@
     }
   }
 
-  function refresh() {
+  function refresh() { if (ROUTEA && appStep() >= 2) return;
     if (!frame) return;
     /* The coming-soon note, its tool's name, and the two rows it takes away while it shows. */
     var noteEl = frame.querySelector('[data-soonnote]');
@@ -2097,7 +2097,7 @@
 
   /* Enter office can take a moment to open the office. Watch closely for a few seconds so the
      layer is gone the instant the office paints, not on the next slow tick. */
-  function fastWatch() {
+  function fastWatch() { if (ROUTEA && appStep() >= 2) return;
     var n = 0;
     var iv = setInterval(function () {
       n++;
@@ -2111,7 +2111,7 @@
      app's own gates in order - consent, copy, key - and stops the moment the app is where it
      should be. No gate is forced open; each step is pressed only when the app is sitting on it. */
   var skipWalk = null, backWalk = null;
-  function skipGo() {
+  function skipGo() { if (ROUTEA && appStep() >= 2) return;
     S.skip = true; S.owned = true;
     /* Straight to step 5: the member has no assistant, so steps 3 and 4 are not his to read. */
     paint(5, 'f');
@@ -2137,7 +2137,7 @@
     skipWalk = setInterval(one, 320);
     one();
   }
-  function backToTwo() {
+  function backToTwo() { if (ROUTEA && appStep() >= 2) return;
     if (backWalk) { clearInterval(backWalk); backWalk = null; }
     var tries = 0;
     function one() {
@@ -2156,7 +2156,7 @@
     one();
   }
 
-  function after() {
+  function after() { if (ROUTEA && appStep() >= 2) return;
     setTimeout(sync, 250);
     setTimeout(sync, 900);
     setTimeout(sync, 2200);
@@ -2384,7 +2384,7 @@
   /* The app reloads its own document whenever it decides it is stuck, so the page has to be able to
      come back where it was without waiting for auth to settle. This reads the draft straight and
      puts the member's page up. */
-  function resumeFromDraft() {
+  function resumeFromDraft() { if (ROUTEA && appStep() >= 2) return false;
     var d = readDraft();
     if (d.u && uid() && d.u !== uid()) return false;
     if (!(d.st >= 2 && d.st <= 5)) return false;
@@ -2850,7 +2850,7 @@
     /* Off until the app's own header is dealt with: the File's numeral belongs where the app's
        "Connect your AI agent" / "STEP n OF 5" lines sit, so it has to replace them rather than be
        laid over them. Drawn over the top it collides, and a collision is not an addition. */
-    var ON = true;
+    var ON = false;   /* the File chrome is drawn by fxChrome (route A) */
     if (!ON || !(st >= 2 && st <= 5)) {
       var old = el(CHROME); if (old && old.parentNode) old.parentNode.removeChild(old);
       var oldb = el('bzFileBand'); if (oldb && oldb.parentNode) oldb.parentNode.removeChild(oldb);
@@ -3130,5 +3130,323 @@
        loader down while the layer wants it down. It writes only when the value differs. */
     setInterval(function () { if (!loaderWant) { var e = el('bzLd'); if (e && e.style.getPropertyValue('display') !== 'none') loaderHide(); } }, 120);
   }
+  /* ============================ route A, the page the member sees ==============
+     Everything here draws on the app's own gate steps 2 to 5 and presses nothing:
+     the app's own buttons are the controls, so every tap in the flow is the member's
+     own finger. What the layer adds is the File's chrome, one line under a shut Next
+     that says what is missing, and a check that a press actually moved the app. When
+     a press moves nothing the layer says so instead of leaving it silent. */
+  var FX = { chrome: null, need: null, robot: null, src: '', step: 0, said: 0, saidAt: 0, watch: null };
+  var FX_NEXT = { 2: ['xAx'], 3: ['bz5next'], 4: ['bz5knext'], 5: ['xGb'] };
+
+
+  /* Is any of the app's own sheets showing a page? Used only to keep the app's sign-in on screen. */
+  function anySheetVisible() {
+    var ids = ['gate', 'bz5', 'xGate', 'bzS1', 'bzS2'];
+    for (var i = 0; i < ids.length; i++) {
+      var e = document.getElementById(ids[i]);
+      if (!e) continue;
+      var r = e.getBoundingClientRect();
+      if (r.width > 40 && r.height > 40) {
+        var cs = getComputedStyle(e);
+        if (cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05) return true;
+      }
+    }
+    return false;
+  }
+
+  function fxNode(tag, id, css, parent) {
+    var e = document.getElementById(id);
+    if (!e) {
+      e = document.createElement(tag);
+      e.id = id;
+      if (css) e.style.cssText = css;
+      (parent || document.body).appendChild(e);
+    }
+    return e;
+  }
+
+
+  /* The layer's own stylesheet is the page the layer draws; while the app's own steps are on
+     screen it is switched off, so not one of its rules can reach the app's markup. The app's
+     steps are styled by inline writes only (styleGate / styleStages), never by this sheet. */
+  function fxQuietCss(off) {
+    try {
+      var s1 = document.getElementById('bzStepsV2Css');
+      if (s1 && s1.tagName === 'STYLE') s1.disabled = !!off;
+      if (host) Array.prototype.forEach.call(host.querySelectorAll('style'), function (n) { n.disabled = !!off; });
+    } catch (e) {}
+  }
+
+  /* The layer's own overlay is never on screen once the app is on a gate step: a wait drawn
+     over a page the app has already reached is the layer talking over the member's page. */
+  function fxClearOverlay() {
+    try {
+      if (host && host.style.display !== 'none') host.style.display = 'none';
+      var l = el('bzLd');
+      if (l && !loaderErrShown) {
+        if (l.style.getPropertyValue('display') !== 'none') l.style.setProperty('display', 'none', 'important');
+        if (l.style.getPropertyValue('visibility') !== 'hidden') l.style.setProperty('visibility', 'hidden', 'important');
+      }
+    } catch (e) {}
+  }
+
+  /* The app's own heading lines on the step page, made invisible and closed, never removed:
+     the File's numeral belongs where they sit. The node stays in the document because the
+     app reads its own markup to know where it is. */
+  function fxHideAppHeader(st, sheet) {
+    try {
+      ['xAh', 'xGs', 'xWho', 'bz5logo'].forEach(function (id) {
+        var e = el(id);
+        if (e) { P(e, 'opacity', '0'); P(e, 'pointer-events', 'none'); }
+      });
+      /* The app's own step line ("Step 3 of 5. Copy this message.") and its subtitle sit at the
+         top of every gate page. The File's numeral belongs there instead, so they are made
+         invisible wherever they are, not only inside the sheet this step happens to use. */
+      var heads = document.querySelectorAll('h1,h2');
+      for (var h = 0; h < heads.length; h++) {
+        var hd = heads[h];
+        if (hd.closest && hd.closest('#bzFxChrome')) continue;
+        var ht = (hd.textContent || '').trim();
+        if (!/^step\s*\d\s*(of|de|\/)\s*5/i.test(ht)) continue;
+        P(hd, 'opacity', '0'); P(hd, 'pointer-events', 'none');
+        var nx = hd.nextElementSibling;
+        if (nx && !nx.children.length && (nx.textContent || '').trim()) { P(nx, 'opacity', '0'); P(nx, 'pointer-events', 'none'); }
+      }
+      /* The app's own wordmark above the heading: the File's wordmark is in the chrome. */
+      var logos = document.querySelectorAll('[id*="logo"],[class*="logo"],svg[aria-label="BOTZAAR"],img[alt*="Botzaar" i]');
+      for (var l = 0; l < logos.length; l++) {
+        var lg = logos[l];
+        if (lg.closest && lg.closest('#bzFxChrome')) continue;
+        var lr = lg.getBoundingClientRect();
+        if (lr.width > 30 && lr.top < 320 && lr.height > 6) { P(lg, 'opacity', '0'); P(lg, 'pointer-events', 'none'); }
+      }
+      if (!sheet) return;
+      var lines = sheet.querySelectorAll('h1,h2,h3,div,span,p,b');
+      for (var i = 0; i < lines.length; i++) {
+        var e2 = lines[i];
+        if (e2.children.length) continue;
+        var t = (e2.textContent || '').trim();
+        if (!t) continue;
+        if (/^step\s*\d\s*(of|de|\/)\s*5/i.test(t) || /^connect your ai agent$/i.test(t) ||
+            /^choose your username/i.test(t) || /^pick a username and/i.test(t) ||
+            /^which (assistant|tool)/i.test(t)) {
+          P(e2, 'opacity', '0'); P(e2, 'pointer-events', 'none');
+        }
+      }
+    } catch (eH) {}
+  }
+
+  /* The robot the app already carries in its own loader: the same asset, not a redrawn copy. */
+  function fxRobotSrc() {
+    if (FX.src) return FX.src;
+    try {
+      var cands = [];
+      if (host) cands.push(host.querySelector('img'));
+      var ld = el('bzLd'); if (ld) cands.push(ld.querySelector('img'));
+      for (var i = 0; i < cands.length; i++) {
+        var s = cands[i] && cands[i].getAttribute('src');
+        if (s && s.indexOf('data:image') === 0) { FX.src = s; return s; }
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  /* The File's header: the numeral, the five-step rule, the wordmark, SIGN OUT. Fixed to the
+     viewport and kept in the body, so no sheet the app draws can cover it. */
+  function fxChrome(st) {
+    var c = fxNode('div', 'bzFxChrome', 'position:fixed;left:0;right:0;top:0;height:0;pointer-events:none;z-index:2147483002');
+    if (c.getAttribute('data-step') === String(st)) return;
+    c.setAttribute('data-step', String(st));
+    var two = ('0' + st).slice(-2);
+    var bars = '';
+    for (var i = 1; i <= 5; i++) {
+      bars += '<i style="flex:1;height:3px;border-radius:2px;background:' + (i <= st ? '#5fd0c4' : '#1d2740') + '"></i>';
+    }
+    var wm = '';
+    try { wm = String(WORD || ''); } catch (eW) {}
+    c.innerHTML =
+      '<div style="position:absolute;left:18px;right:18px;top:15px;display:flex;align-items:flex-end;justify-content:space-between">' +
+        '<div style="display:flex;align-items:baseline;gap:7px">' +
+          '<span style="font-size:8.5px;letter-spacing:.18em;color:#7f8db0;font-weight:700">STEP</span>' +
+          '<b style="font-size:44px;line-height:.8;font-weight:800;letter-spacing:-.03em;color:#e8ecf4">' +
+            two[0] + '<i style="font-style:normal;color:#5fd0c4">' + two[1] + '</i></b>' +
+        '</div>' +
+        (wm ? '<span style="display:inline-block;height:15px;width:73px;opacity:.92;margin-bottom:5px">' +
+          wm.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
+      '</div>' +
+      '<div id="bzFxSignOut" style="position:absolute;right:18px;top:83px;font-size:9px;letter-spacing:.14em;font-weight:700;color:#8fa0c8;pointer-events:auto;cursor:pointer">SIGN OUT</div>' +
+      '<div style="position:absolute;left:18px;right:18px;top:64px;display:flex;gap:5px">' + bars + '</div>';
+    var so = document.getElementById('bzFxSignOut');
+    if (so) {
+      so.addEventListener('click', function () {
+        var b = null;
+        Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (n) {
+          if (!b && /^sign out$/i.test((n.textContent || '').trim())) b = n;
+        });
+        if (b) b.click();
+      });
+    }
+  }
+
+  /* The robot stands along the bottom edge, in the room under the content, and never over it. */
+  function fxBand(st, sheet) {
+    var src = fxRobotSrc();
+    if (!src || !sheet) { if (FX.robot) FX.robot.style.display = 'none'; return; }
+    var r = sheet.getBoundingClientRect();
+    if (r.height < 40) return;
+    var room = Math.round(window.innerHeight - r.bottom - 2);
+    if (room < 26) { if (FX.robot) FX.robot.style.display = 'none'; return; }
+    var h = Math.min(130, room + 14);
+    var rob = fxNode('img', 'bzFxRobot', 'position:fixed;left:50%;bottom:0;transform:translateX(-50%);pointer-events:none;z-index:2147482990;opacity:.95');
+    if (rob.getAttribute('src') !== src) rob.src = src;
+    rob.style.height = h + 'px';
+    rob.style.width = 'auto';
+    rob.style.display = 'block';
+    FX.robot = rob;
+  }
+
+  /* What the app is still waiting for on this step, in the app's own terms. */
+  function fxMissing(st) {
+    try {
+      if (st === 2) {
+        var tool = document.querySelector('#xAsI button.on,#xAsM button.on,#xAsI button[aria-pressed="true"],#xAsM button[aria-pressed="true"]');
+        if (!tool) return 'Pick the assistant you use to continue.';
+        var chk = el('gChk');
+        if (chk && !chk.checked) return 'Tick the box to continue.';
+        return '';
+      }
+      if (st === 3) {
+        if (document.body.className.indexOf('bz3copied') < 0) return 'Copy the message to continue.';
+        return '';
+      }
+      if (st === 4) {
+        var k = el('bz5copyk');
+        if (k && k.disabled) return 'Make a key to continue.';
+        return '';
+      }
+      if (st === 5) {
+        var u = el('xGi'), n = el('xGnm');
+        var uv = u ? String(u.value || '').trim() : '';
+        if (!uv) return 'A username, 3 to 20 letters, numbers or _.';
+        if (!/^[a-z0-9_]{3,20}$/.test(uv)) return 'A username, 3 to 20 letters, numbers or _.';
+        if (n && !String(n.value || '').trim()) return 'Add your Botzaar name to continue.';
+        return '';
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function fxNextBtn(st) {
+    var ids = FX_NEXT[st] || [];
+    for (var i = 0; i < ids.length; i++) {
+      var e = el(ids[i]);
+      if (e && e.getClientRects().length) return e;
+    }
+    return null;
+  }
+
+  /* One line, under the Next the app has shut, saying what it is waiting for. Nothing when the
+     app's own Next is open: a hint under a button that already works is noise. */
+  function fxNeed(st) {
+    var btn = fxNextBtn(st);
+    var msg = '';
+    if (btn && btn.disabled) msg = fxMissing(st);
+    var n = FX.need;
+    if (!msg) {
+      if (n) { n.style.display = 'none'; n.textContent = ''; }
+      return;
+    }
+    if (!n) {
+      n = fxNode('div', 'bzFxNeed', 'position:fixed;left:50%;transform:translateX(-50%);max-width:378px;padding:6px 10px;border-radius:9px;background:#151d30;border:1px solid #39435a;color:#e8ecf4;font:600 10.5px/1.35 Inter,system-ui,sans-serif;text-align:center;pointer-events:none;z-index:2147483003;display:none');
+      FX.need = n;
+    }
+    var r = btn.getBoundingClientRect();
+    n.style.top = Math.round(r.bottom + 9) + 'px';
+    n.style.display = 'block';
+    if (n.textContent !== msg) n.textContent = msg;
+  }
+
+  /* A press that moves nothing is said out loud, once, for 2.6s. This is the step machine:
+     the app's own step is the only thing that counts as progress. */
+  function fxSay(text) {
+    if (FX.said === text && Date.now() - FX.saidAt < 2600) return;
+    FX.said = text; FX.saidAt = Date.now();
+    var n = fxNode('div', 'bzFxSay', 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:378px;padding:9px 13px;border-radius:11px;background:#151d30;border:1px solid #39435a;color:#e8ecf4;font:600 11px/1.35 Inter,system-ui,sans-serif;text-align:center;pointer-events:none;z-index:2147483004;opacity:0;transition:opacity .16s ease');
+    n.textContent = text;
+    n.style.opacity = '1';
+    if (fxSay.t) clearTimeout(fxSay.t);
+    fxSay.t = setTimeout(function () { try { n.style.opacity = '0'; } catch (e) {} }, 2600);
+  }
+
+  function fxWatch(target) {
+    var st = appStep();
+    if (!(st >= 2 && st <= 5)) return;
+    var label = (target && target.textContent || '').trim();
+    var kind = '';
+    if (/^next$/i.test(label)) kind = 'step';
+    else if (/enter office/i.test(label)) kind = 'step';
+    else if (/copy/i.test(label)) kind = 'copy';
+    else if (/generate|make.*key/i.test(label)) kind = 'key';
+    if (!kind) return;
+    var before = st, body0 = document.body.className, copy0 = (document.body.className.indexOf('bz3copied') >= 0);
+    var key0 = (function () { var k = el('bz5copyk'); return k ? !k.disabled : false; })();
+    setTimeout(function () {
+      var after = appStep();
+      if (kind === 'step') {
+        if (after === before) fxSay('That press did not move the page. ' + (fxMissing(before) || 'The app is still on step ' + before + '.'));
+        return;
+      }
+      if (kind === 'copy') {
+        if (document.body.className.indexOf('bz3copied') < 0 && !copy0) fxSay('The message was not copied. Press Copy message, then Next.');
+        return;
+      }
+      if (kind === 'key') {
+        var k2 = el('bz5copyk'); var key1 = k2 ? !k2.disabled : false;
+        if (!key1 && !key0) fxSay('The key did not come back. Press Generate API key again.');
+      }
+    }, 1400);
+  }
+
+  function fxTick() {
+    try {
+      var st = appStep();
+      var c = document.getElementById('bzFxChrome');
+      if (!(st >= 2 && st <= 5)) {
+        /* Before the app's own sign-up: the layer stays out of the way and the app's own page is
+           the page. If the app has said it is signed out and nothing of its own is on screen, its
+           gate is put back up: a blank screen is the one thing worse than the app's own styling. */
+        /* Before the app's own sign-up the layer's own page is the page (step 1 of the File), so
+           the overlay is left exactly as the layer drew it. Nothing here touches it. */
+        if (c) c.parentNode.removeChild(c);
+        if (FX.need) { FX.need.style.display = 'none'; }
+        if (FX.robot) FX.robot.style.display = 'none';
+        return;
+      }
+      fxClearOverlay();
+      fxQuietCss(true);
+      if (st === 5) { if (FX.need) FX.need.style.display = 'none'; }
+      fxChrome(st);
+      var sheet = (st === 5) ? (el('xGate') || el('gate')) : (el('gS2') || el('gate'));
+      fxHideAppHeader(st, sheet);
+      fxBand(st, sheet);
+      fxNeed(st);
+    } catch (e) {}
+  }
+
+  function fxStart() {
+    if (window.__bzFxOn) return;
+    window.__bzFxOn = 1;
+    document.addEventListener('pointerup', function (ev) {
+      var t = ev.target;
+      while (t && t !== document.body && !/^(BUTTON|A)$/.test(t.tagName)) t = t.parentElement;
+      fxWatch(t);
+    }, true);
+    setInterval(fxTick, 180);
+    fxTick();
+  }
+
+  if (document.body) fxStart(); else setTimeout(fxStart, 60);
+
   boot();
 })();
