@@ -126,17 +126,30 @@
     '.dC .btn{height:36px;border-radius:12px;background:#5fd0c4;border:1px solid #5fd0c4;color:#04120f;font-size:13px;font-weight:600;line-height:34px;box-shadow:none}',
     '.dC .btn[disabled]{background:#151d30;border-color:#2a3550;color:#8fa0c8;opacity:.55;box-shadow:none}',
     /* step 2 arrangement 1 - ruled ledger, no tiles */
-    '.dC .led{display:grid;column-gap:16px}',
-    '.dC .led.two{grid-template-columns:1fr 1fr}',
-    '.dC .led .r{display:flex;align-items:center;gap:8px;width:100%;height:23px;padding:0;border-top:1px solid #223050;text-align:left;background:none}',
-    '.dC .led .r:last-child{border-bottom:1px solid #223050}',
-    '.dC .led .r .mk{width:15px;height:15px;flex:none;display:flex;align-items:center;justify-content:center}',
-    '.dC .led .r .mk svg,.dC .led .r .mk img{width:15px;height:15px;display:block}',
-    '.dC .led .r .nm{flex:1;font-size:10.5px;color:#cfd8ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.dC .led .r .st{font-size:6.2px;letter-spacing:.12em;text-transform:uppercase;color:#6f7c9e}',
-    '.dC .led .r.soon .nm{color:#93a1c2}',
-    '.dC .led .r.on{border-top-color:#5fd0c4}',
-    '.dC .led .r.on .nm,.dC .led .r.on .st{color:#5fd0c4}',
+    /* step 2 tool boxes, to the File's measurements: two equal columns 6px apart, at most 186px
+       wide and 46px tall, #0c1f20, 1px #223050, radius 12, 12px padding, a 30px logo on the left
+       with the name and its status on one line 9px after it. Chosen turns the border, the name and
+       the status teal and leaves the fill dark; pressed fills #111a2e; soon greys the name. */
+    '.dC .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:center}',
+    '.dC .tb{display:flex;align-items:center;width:100%;max-width:186px;height:46px;padding:0 12px;border-radius:12px;background:#0c1f20;border:1px solid #223050;text-align:left;color:#cfd8ea}',
+    '.dC .tb .mk{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;margin-right:9px}',
+    '.dC .tb .mk svg,.dC .tb .mk img{width:30px;height:30px;display:block;border-radius:6px}',
+    '.dC .tb .tx{display:flex;align-items:baseline;gap:6px;min-width:0}',
+    '.dC .tb .nm{font-size:10.5px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.dC .tb .st{font-size:6.2px;letter-spacing:.12em;text-transform:uppercase;color:#6f7c9e}',
+    '.dC .tb.on{border-color:#5fd0c4}',
+    '.dC .tb.on .nm,.dC .tb.on .st{color:#5fd0c4}',
+    '.dC .tb.soon .nm{color:#93a1c2}',
+    '.dC .tb.is-pressed{background:#111a2e}',
+    '@media (max-height:699px){.dC .tb{height:38px}.dC .tb .mk{width:26px;height:26px}.dC .tb .mk svg,.dC .tb .mk img{width:26px;height:26px}}',
+    '@media (max-height:639px){.dC .tb{height:34px}.dC .tb .mk{width:24px;height:24px}.dC .tb .mk svg,.dC .tb .mk img{width:24px;height:24px}}',
+    '@media (max-height:589px){.dC .tb{height:31px}.dC .tb .mk{width:22px;height:22px}.dC .tb .mk svg,.dC .tb .mk img{width:22px;height:22px}}',
+    /* The coming-soon note: 8px under the boxes. While it shows, the consent row and the skip
+       line are hidden and Next stays disabled, which is how a person learns the tool is not ready. */
+    '.dC .soonnote{margin-top:8px;background:#0c1f20;border:1px solid #223050;border-radius:10px;padding:7px 10px}',
+    '.dC .soonnote b{display:block;font-size:10px;font-weight:700;color:#e8ecf4;line-height:1.3}',
+    '.dC .soonnote span{display:block;font-size:9.3px;color:#8fa0c8;line-height:1.35;margin-top:2px}',
+    '.dC .soonnote[hidden]{display:none}',
     /* step 2 arrangement 2 - shelf of chips */
     '.dC .shelf{display:flex;flex-wrap:wrap;gap:6px}',
     '.dC .shelf .ch{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px 0 8px;border-radius:13px;background:#0c1120;border:1px solid #223050;color:#cfd8ea;font-size:10px;line-height:1}',
@@ -172,8 +185,7 @@
     '.dC .msgscroll::-webkit-scrollbar-thumb{background:#2a3550;border-radius:2px}',
     '.dC .tick{display:flex;gap:8px;align-items:flex-start;font-size:9.5px;line-height:1.32;color:#fff}',
     '.dC .tick input{width:16px;height:16px;flex:none;margin:1px 0 0;accent-color:#5fd0c4}',
-    '.dC.s2 .led .r{height:28px}',
-    '.dC.s2 .led .r .nm{font-size:10px}',
+    '.dC.s2 .tb .nm{font-size:10px}',
     '.dC.s2 .shelf .ch{height:30px;font-size:9.5px}',
     '.dC.s2 .sub{margin-bottom:6px}',
     '.dC.s2 .lbl{margin-bottom:3px!important}',
@@ -375,14 +387,14 @@
   function ledRow(id){
     for (var i=0;i<T.length;i++) if (T[i].id===id){
       var t=T[i], soon=t.chip==='soon'?' soon':'';
-      return '<button type="button" class="r'+soon+'" data-tile="'+t.id+'">'+
+      return '<button type="button" class="tb'+soon+'" data-tile="'+t.id+'">'+
         '<span class="mk '+t.cls+'">'+(MARKS['xAs_'+t.id]||'')+'</span>'+
-        '<span class="nm">'+t.name+'</span><span class="st">'+t.chip+'</span></button>';
+        '<span class="tx"><span class="nm">'+t.name+'</span><span class="st">'+t.chip+'</span></span></button>';
     }
     return '';
   }
   function ledList(ids){
-    return '<div class="led two">' + ids.map(ledRow).join('') + '</div>';
+    return '<div class="tools">' + ids.map(ledRow).join('') + '</div>';
   }
   function chChip(id){
     for (var i=0;i<T.length;i++) if (T[i].id===id){
@@ -399,7 +411,9 @@
 
   function toolsLedger(){
     return '<div class="lbl" style="margin:0 0 4px">API</div>' + ledList(['instinct','muse']) +
-      '<div class="lbl" style="margin:11px 0 4px">MCP tools</div>' + ledList(MCP);
+      '<div class="lbl" style="margin:11px 0 4px">MCP tools</div>' + ledList(MCP) +
+      '<div class="soonnote" data-soonnote hidden><b data-soonname></b>' +
+      '<span>Coming soon. Choose another tool to carry on.</span></div>';
   }
   function toolsShelf(){
     return '<div class="lbl" style="margin:0 0 6px">API</div>' + shelf(['instinct','muse']) +
@@ -1052,7 +1066,11 @@
              /* the robot's eyes in the band: a lid over each eye, drawn in the visor's own colour */
              /* The language control: one compact mark in the header's top right, 44x44 to the finger,
                 drawn small enough not to compete with the wordmark or the step numeral. */
-             '#bzStepsV2 .bz2langbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:44px;min-width:44px;padding:0 2px;margin:-12px -2px -12px 0;background:none;border:0;color:#cfd8ea;font:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;cursor:pointer}' +
+             /* Under the wordmark, centred on it, and out of the header's flow: the progress bars
+                below it do not move. */
+             '#bzStepsV2 .ph .top{position:relative}' +
+             '#bzStepsV2 .bz2langbtn{position:absolute;top:68px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;height:44px;min-width:44px;padding:0 2px;background:none;border:0;color:#cfd8ea;font:inherit;cursor:pointer;z-index:6}' +
+             '#bzStepsV2 .bz2langbtn.bz2away{opacity:0;pointer-events:none}' +
              '#bzStepsV2 .bz2langbtn .pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;border:1px solid #223050;background:#0c1120;white-space:nowrap}' +
              '#bzStepsV2 .bz2langbtn .lw{text-transform:none;letter-spacing:.02em;font-weight:600;font-size:11px}' +
              '#bzStepsV2 .bz2langbtn .lw:lang(ar),#bzStepsV2 .bz2ar .bz2langbtn .lw{font-family:Cairo,Inter,system-ui,sans-serif;letter-spacing:0;font-size:11.5px;font-weight:600}' +
@@ -1072,6 +1090,7 @@
              '#bzStepsV2 .bz2ar .body,#bzStepsV2 .bz2ar h1,#bzStepsV2 .bz2ar p,#bzStepsV2 .bz2ar .sub{text-align:right}' +
              '#bzStepsV2 .bz2fig{position:absolute;pointer-events:none;z-index:2;-webkit-mask-image:linear-gradient(to bottom,#000 0 70.9%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0 70.9%,transparent 100%)}' +
              '#bzStepsV2 .bz2eyes{position:absolute;pointer-events:none;z-index:2}' +
+             '#bzStepsV2 .bz2soon .consent,#bzStepsV2 .bz2soon .tick,#bzStepsV2 .bz2soon .skip{display:none!important}' +
              '#bzStepsV2 .bz2eyes .lid{position:absolute;background:#0b0f1a;transform:scaleY(0);transform-origin:top;animation:bz2blink 2s infinite}' +
              '#bzStepsV2 .bz2eyes .lid.b{transform-origin:bottom}' +
              '#bzStepsV2 .bz2eyes .lid.on{transform:scaleY(1);animation:none}' +
@@ -1287,7 +1306,7 @@
     S.langOpen = false;
     if (langBar) langBar.classList.remove('open');
     var b = frame && frame.querySelector('.bz2langbtn');
-    if (b) b.setAttribute('aria-expanded', 'false');
+    if (b) { b.setAttribute('aria-expanded', 'false'); b.classList.remove('bz2away'); }
   }
   function langBarBuild() {
     if (langBar) return langBar;
@@ -1355,10 +1374,21 @@
         e.preventDefault(); e.stopPropagation();
         gesture();
         var open = !langBar || !langBar.classList.contains('open');
-        if (open) { langBarFill(); langBar.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+        if (open) { langBarFill(); langBar.classList.add('open'); b.setAttribute('aria-expanded', 'true'); b.classList.add('bz2away'); }
         else langClose();
       });
       top.appendChild(b);
+      /* Centred on the wordmark itself, so it reads as hanging under the word. */
+      var wm = top.querySelector('.word');
+      var host2 = top.getBoundingClientRect();
+      var wb = (wm || top).getBoundingClientRect();
+      var cx = Math.round(wb.left - host2.left + wb.width / 2);
+      /* Never closer to the frame's edge than the 18px margin, whatever the word's width. */
+      var bw = b.getBoundingClientRect().width || 97;
+      var lo = 18 + bw / 2, hi = Math.round(host2.width) - 18 - bw / 2;
+      cx = Math.max(lo, Math.min(hi, cx));
+      b.style.left = cx + 'px';
+      b.style.transform = 'translateX(-50%)';
     }
     /* A tap anywhere else puts the bar away; the page underneath is not touched. */
     if (!langCtl.bound) {
@@ -1450,7 +1480,10 @@
       var b = frame.querySelector('.body');
       if (b) { b.classList.add(dir === 'b' ? 'bz2in-b' : 'bz2in-f'); }
     }
-    S.langOpen = false;   /* a step change puts the bar away */
+    if (S.step !== n) {   /* a step change puts the bar and any note away, a repaint does not */
+      S.langOpen = false;
+      S.soonNote = '';
+    }
     eyesMount();          /* every paint: the lids live with the band, which is rebuilt each step */
     langCtl();
     langSig = '';
@@ -1471,8 +1504,20 @@
     });
 
     all('[data-tile]').forEach(function (t) {
-      if (t.className.indexOf('soon') >= 0) { t.style.cursor = 'default'; return; }
+      if (t.className.indexOf('soon') >= 0) {
+        /* A soon tool does not select anything. It names itself in the note under the boxes, and
+           while that note shows the consent row and the skip line are away and Next stays shut. */
+        t.style.cursor = 'default';
+        t.addEventListener('click', function () {
+          gesture();
+          var id = t.getAttribute('data-tile');
+          S.soonNote = (S.soonNote === id) ? '' : id;
+          refresh(); after();
+        });
+        return;
+      }
       t.addEventListener('click', function () {
+        S.soonNote = '';
         all('[data-tile]').forEach(function (o) { o.classList.remove('on'); });
         t.classList.add('on');
         /* The app's own tool setter: it records the choice and moves no step at all. The app's
@@ -1692,13 +1737,32 @@
 
   function refresh() {
     if (!frame) return;
+    /* The coming-soon note, its tool's name, and the two rows it takes away while it shows. */
+    var noteEl = frame.querySelector('[data-soonnote]');
+    if (noteEl) {
+      var ph = frame.querySelector('.ph') || frame;
+      var nm = '';
+      if (S.soonNote) {
+        var tb = frame.querySelector('[data-tile="' + S.soonNote + '"] .nm');
+        nm = tb ? (tb.textContent || '') : '';
+      }
+      if (S.soonNote && nm) {
+        noteEl.removeAttribute('hidden');
+        var nmEl = noteEl.querySelector('[data-soonname]');
+        if (nmEl) nmEl.textContent = nm;
+        ph.classList.add('bz2soon');
+      } else {
+        noteEl.setAttribute('hidden', '');
+        ph.classList.remove('bz2soon');
+      }
+    }
     var ck = frame.querySelector('[data-copyk]');
     if (ck && /copy api key/i.test(ck.textContent || '')) {
       if (keyReady()) { ck.removeAttribute('disabled'); ck.style.opacity = ''; }
       else { ck.setAttribute('disabled', ''); ck.style.opacity = '.55'; }
     }
     var b = frame.querySelector('[data-nav="next"]');
-    if (b) { if (ready(S.step)) b.removeAttribute('disabled'); else b.setAttribute('disabled', ''); }
+    if (b) { if (ready(S.step) && !S.soonNote) b.removeAttribute('disabled'); else b.setAttribute('disabled', ''); }
     var nd = frame.querySelector('[data-need]');
     if (nd && S.step === 5) {
       var r = g5();
