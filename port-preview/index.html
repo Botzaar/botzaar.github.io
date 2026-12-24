@@ -1056,13 +1056,7 @@ window.__bzStoreOK={local:okL,session:okS};
      pi.js has the account state, so an expired member never sees the office for a moment. -->
 <script>(function(){try{var o=JSON.parse(localStorage.getItem('bz-trial-v1')||'null');if(o&&o.k&&Number(o.e||0)<Date.now()){document.documentElement.className+=' pi-pre';setTimeout(function(){try{document.documentElement.classList.remove('pi-pre');}catch(e){}},6000);}}catch(e){}})();</script>
 <style>.pi-pre body{visibility:hidden!important}</style>
-<script id="bzProbe">(function(){var L=window.__bzGateLog=[];var t0=Date.now();
-function rec(k,n,v){try{var st=new Error().stack.split(String.fromCharCode(10)).slice(1,4).join(' | ');L.push({t:Date.now()-t0,k:k,n:n,v:String(v).slice(0,12),s:st.slice(0,200)});}catch(e){}}
-var sa=Element.prototype.setAttribute,ra=Element.prototype.removeAttribute;
-Element.prototype.setAttribute=function(n,v){if(String(n).indexOf('data-maint')===0||String(n).indexOf('data-staging')===0)rec('set',n,v);return sa.apply(this,arguments);};
-Element.prototype.removeAttribute=function(n){if(String(n).indexOf('data-maint')===0)rec('rm',n,'');return ra.apply(this,arguments);};
-window.addEventListener('error',function(e){L.push({t:Date.now()-t0,k:'err',n:String(e.message).slice(0,100)});});
-})();</script><meta charset="utf-8">
+<meta charset="utf-8">
 <script>/* Resolve the owner's device and hold profile-dependent UI before anything paints. */
 try{var _h=document.documentElement;
 var _pv=/[?&]preview=1(&|$)/.test(location.search);
