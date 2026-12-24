@@ -37,8 +37,7 @@ function bzRobotBand() {
         /* v1435 STAGING: the band is reserved, so the last control of a step can always be scrolled clear of
            the figure. A taller state scrolls - the File's own note accepts that - but content never sits
            under the robot. */
-        '#gS2{padding-bottom:169px!important}' +
-        '#bz5 .wrap{padding-bottom:96px!important}';
+        '';
       document.head.appendChild(st);
     }
     var d = document.createElement('div');
@@ -62,7 +61,16 @@ function bzRobotBand() {
            the office's own panels. The band belongs to the sign-up sheets only. */
         var officeUp = false;
         try { officeUp = document.body.classList.contains('bzOk'); } catch (e) {}
-        if (b) b.className = (n >= 2 && n <= 5 && !officeUp) ? 'on' : '';
+        /* v1436 STAGING: the one rule that does not bend is that the figure never sits under content. Where the
+           step is taller than the screen the last control reaches into the band, so the robot steps out of the
+           way for that state instead of overlapping it. Parked at 40px until the layer lands and the band gets
+           its real size. */
+        var clash = false;
+        try {
+          var last = document.getElementById('bzSkip') || document.getElementById('xAx');
+          if (last) { var lr = last.getBoundingClientRect(); if (lr.height > 0 && lr.bottom > (window.innerHeight - 65)) clash = true; }
+        } catch (e) {}
+        if (b) b.className = (n >= 2 && n <= 5 && !officeUp && !clash) ? 'on' : '';
       } catch (e) {}
     };
     sync();
