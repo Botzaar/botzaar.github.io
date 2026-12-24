@@ -53,7 +53,11 @@ function bzRobotBand() {
       try {
         var n = window.__bzOnbStep || 0;
         var b = document.getElementById('bzRbBand');
-        if (b) b.className = (n >= 2 && n <= 5) ? 'on' : '';
+        /* v1433 STAGING: the step can still read 4 while the office is on screen, and the robot was painting over
+           the office's own panels. The band belongs to the sign-up sheets only. */
+        var officeUp = false;
+        try { officeUp = document.body.classList.contains('bzOk'); } catch (e) {}
+        if (b) b.className = (n >= 2 && n <= 5 && !officeUp) ? 'on' : '';
       } catch (e) {}
     };
     sync();
