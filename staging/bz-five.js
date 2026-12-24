@@ -6,6 +6,19 @@
 /* v1080 STAGING: no writer repeats for ever. The app repaints itself for a moment after load, so each
    writer runs a fixed few times over the first three seconds and then stops. A repeating interval was
    what made the page visibly shake: two of them kept overwriting the same inline styles, frame after frame. */
+/* v1428 STAGING: the flow's stored step is what a reload resumes from, and only the app's gate wrote it -
+   steps painted by this file (3, 4, 5) left the pointer empty, so a reload on step 4 or 5 came back to 3.
+   One place writes it now, for the account it belongs to, exactly as the gate writes it: "uid:step". */
+function bzMarkStep(n) {
+  try {
+    var uid = '';
+    try { uid = (window.__bzAuthMeta && window.__bzAuthMeta.u) || window.__bzAcctUid || ''; } catch (e) {}
+    if (!uid) { try { var raw = localStorage.getItem('bzu-uid') || ''; uid = raw; } catch (e) {} }
+    if (!uid) return;
+    if (n > 1 && n < 7) localStorage.setItem('femo-onb-step-v1', uid + ':' + String(n));
+  } catch (e) {}
+}
+
 function bzSettle(fn) {
   [0, 120, 300, 600, 1200, 2000, 3000].forEach(function (t) {
     setTimeout(function () { try { fn(); } catch (e) {} }, t);
@@ -447,6 +460,7 @@ function bzSettle(fn) {
   function page2() {
     clearStep5();
     PAGE = 2;
+    bzMarkStep(2);
     if(window.__bzOnbPaint)window.__bzOnbPaint(2);
     try { document.body.classList.remove('bz5on'); } catch (e) {}
     var r = $('bz5');
@@ -472,6 +486,7 @@ function bzSettle(fn) {
     clearStep5();
     if(window.__bzOnbPaint&&!window.__bzOnbPaint(3))return;
     PAGE = 3;
+    bzMarkStep(3);
     try { window.__bz5Stood = 0; } catch (e) {}
     try { document.body.classList.add('bz5on'); window.__bzFlowBusy = 1; } catch (e) {}
     var msg = '';
@@ -559,6 +574,7 @@ function bzSettle(fn) {
     clearStep5();
     if(window.__bzOnbPaint&&!window.__bzOnbPaint(4))return;
     PAGE = 4;
+    bzMarkStep(4);
     try { window.__bz5Stood = 0; } catch (e) {}
     /* v1020 STAGING: he asked for an explicit Generate API key button. The key used to appear by itself
        (the page quietly pressed the app's generate control), which is not what he wants: nothing exists
@@ -777,6 +793,7 @@ function bzSettle(fn) {
     } catch (e) {}
     if(window.__bzOnbPaint&&!window.__bzOnbPaint(5))return;
     PAGE = 5;
+    bzMarkStep(5);
     try{if(window.__bzWarmClaim661)window.__bzWarmClaim661();}catch(eW661){}
     document.body.classList.remove('bz5on');
     try { window.__bzPage = 5; } catch (e) {}
