@@ -572,7 +572,8 @@ function bzSettle(fn) {
       '<div class="msgwrap" id="bz5msgw"><div class="msg" id="bz5msg">' + (msg ? esc(msg) : 'Reading the message…') + '</div></div>' +
       '<button class="ghost" id="bz5copy">Copy message for my AI agent</button>' +
       '</div>' +
-      '<button class="primary" id="bz5next" style="margin-top:12px">Next</button>'
+      '<button class="primary" id="bz5next" style="margin-top:12px" disabled>Next</button>' +
+      '<div id="bz5hint3" style="text-align:center;font-size:10px;line-height:1.3;color:#7f8db0;margin:6px 0 0">Copy the message to continue.</div>'
     );
     fadeMsg();
     try { document.body.classList.remove('bz3copied'); } catch (e) {}
@@ -581,10 +582,19 @@ function bzSettle(fn) {
       copy(MSG || (($('bz5msg') || {}).innerText || ''));
       try { document.body.classList.add('bz3copied'); } catch (e) {}
       cp.textContent = 'Copied';
+      /* v1437 STAGING: the copy is required, his words: Next stays shut until the message is copied. */
+      try {
+        var n2 = $('bz5next'); if (n2) { n2.removeAttribute('disabled'); }
+        var h2 = $('bz5hint3'); if (h2) h2.style.display = 'none';
+      } catch (e2) {}
       setTimeout(function () { cp.textContent = 'Copy message for my AI agent'; }, 2000);
     };
     var nx = $('bz5next');
-    if (nx) nx.onclick = function () { try { localStorage.setItem('femo-step4-v1','1'); localStorage.setItem('femo-msg-ack','1'); } catch (e) {} page4(); };
+    if (nx) nx.onclick = function () {
+      /* v1437 STAGING: no copy, no Next. The button is disabled until the message has been copied, and the
+         guard holds even if something else enables it. */
+      if (nx.hasAttribute('disabled')) return;
+      try { localStorage.setItem('femo-step4-v1','1'); localStorage.setItem('femo-msg-ack','1'); } catch (e) {} page4(); };
     var bk = $('bz5back');
     if (bk) bk.onclick = function () { page2(); };
   }
