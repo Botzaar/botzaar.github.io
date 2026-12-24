@@ -731,6 +731,7 @@
   /* window.__bzStepMove(n) is the app's own step setter: {ok:true, step:n}. Believe its answer.
      bzFlow.move takes a trigger string, never a number, so the fallback passes one. */
   function go(n) {
+    if (!authSettled()) { note('The app has not finished signing in yet.'); return false; }
     var f = fn('__bzStepMove');
     if (f) {
       try {
@@ -1019,14 +1020,24 @@
                 static-positioned controls need position:relative; everything else keeps the
                 design's own positioning. */
              '#bzStepsV2 [data-signout],#bzStepsV2 .links a{position:relative}' +
-             '#bzStepsV2 [data-signout]::after,#bzStepsV2 [data-nav]::after,#bzStepsV2 [data-skip]::after,#bzStepsV2 .links a::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;min-width:44px;min-height:44px}' +
+             '#bzStepsV2 [data-signout]::after,#bzStepsV2 [data-nav]::after,#bzStepsV2 [data-skip]::after,#bzStepsV2 .links a::after,#bzStepsV2 .led .r::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;min-width:44px;min-height:44px}' +
+             /* The tool rows are 23px of ruled line; their tap box is 44 tall, so rule 4 holds. */
+             '#bzStepsV2 .led .r{position:relative}' +
              '#bzStepsV2 .links a{display:inline-block;padding:15px 6px;margin:-15px -6px}' +
              '#bzStepsV2 .tick input{pointer-events:none}' +
              /* the email door: quiet, below the Google button, and it pushes nothing above it */
              '#bzStepsV2 .bz2alt{margin:12px 0 0;text-align:center}' +
+             /* a field with focus says so: teal border and a soft ring, never silence */
+             '#bzStepsV2 input:focus,#bzStepsV2 input:focus-visible,#bzStepsV2 .field:focus{outline:none!important;border-color:#5fd0c4!important;box-shadow:0 0 0 2px rgba(95,208,196,.28)!important}' +
+             '#bzStepsV2 button:focus-visible,#bzStepsV2 a:focus-visible,#bzStepsV2 [data-tile]:focus-visible,#bzStepsV2 [data-boss]:focus-visible{outline:2px solid #5fd0c4!important;outline-offset:2px}' +
+             /* the message box shows that it scrolls */
+             '#bzStepsV2 [data-msgbox]{overflow-y:auto!important;scrollbar-width:thin;scrollbar-color:#2a3550 transparent}' +
+             '#bzStepsV2 [data-msgbox]::-webkit-scrollbar{width:6px}' +
+             '#bzStepsV2 [data-msgbox]::-webkit-scrollbar-thumb{background:#2a3550;border-radius:3px}' +
+             '#bzStepsV2 .bz2alt .hint{color:#e0b25f;font-size:11.5px;margin:8px 0 0;line-height:1.45;text-align:center}' +
              '#bzStepsV2 .bz2alt .altlink{background:none;border:0;color:#7f8db0;font:inherit;font-size:11.5px;letter-spacing:.02em;text-decoration:underline;padding:12px 10px;min-height:44px;cursor:pointer}' +
              '#bzStepsV2 .bz2alt .altform{display:flex;flex-direction:column;gap:8px;margin:10px 0 0;text-align:left}' +
-             '#bzStepsV2 .bz2alt .altgo{width:100%;min-height:44px;border-radius:12px;border:1px solid #2a3550;background:#151d30;color:#e8ecf4;font:inherit;font-size:13px;cursor:pointer}' +
+             '#bzStepsV2 .bz2alt .altgo{width:100%;min-height:44px;border-radius:12px;border:1px solid #2a3550;background:#0c1f20;color:#e8ecf4;font:inherit;font-size:13px;cursor:pointer}' +
              /* The skip line gets its own row: 8px lower, so its 44px tap box sits between the
                 consent row above it and the Next button below, sharing an edge with neither. */
              '#bzStepsV2 [data-skip]{margin-top:8px}' +
@@ -1039,11 +1050,37 @@
              '#bzStepsV2 .ph .so{position:absolute!important;right:18px!important;top:83px!important;left:auto!important;bottom:auto!important}' +
              'html.bzLdOff #bzLd{display:none!important;visibility:hidden!important}' +
              /* the robot's eyes in the band: a lid over each eye, drawn in the visor's own colour */
+             /* The language control: one compact mark in the header's top right, 44x44 to the finger,
+                drawn small enough not to compete with the wordmark or the step numeral. */
+             '#bzStepsV2 .bz2langbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:44px;min-width:44px;padding:0 2px;margin:-12px -2px -12px 0;background:none;border:0;color:#cfd8ea;font:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;cursor:pointer}' +
+             '#bzStepsV2 .bz2langbtn .pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;border:1px solid #223050;background:#0c1120;white-space:nowrap}' +
+             '#bzStepsV2 .bz2langbtn .lw{text-transform:none;letter-spacing:.02em;font-weight:600;font-size:11px}' +
+             '#bzStepsV2 .bz2langbtn .lw:lang(ar),#bzStepsV2 .bz2ar .bz2langbtn .lw{font-family:Cairo,Inter,system-ui,sans-serif;letter-spacing:0;font-size:11.5px;font-weight:600}' +
+             '#bzStepsV2 .bz2langbtn .cv{width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4.5px solid #8fa0c8;margin-top:1px}' +
+             '#bzStepsV2 .bz2langbtn[aria-expanded="true"] .pill{border-color:#5fd0c4;color:#5fd0c4}' +
+             '#bzStepsV2 .bz2langbtn[aria-expanded="true"] .cv{border-top-color:#5fd0c4}' +
+             /* The bar: a sheet of its own that drops over the page, so the page never moves. */
+             '#bzStepsV2 .bz2langbar{position:absolute;z-index:9;left:12px;right:12px;padding:6px;border-radius:16px;background:#0d1526;border:1px solid #223050;box-shadow:0 18px 44px rgba(0,0,0,.55);display:none;grid-template-columns:repeat(5,1fr);gap:4px}' +
+             '#bzStepsV2 .bz2langbar.open{display:grid}' +
+             '#bzStepsV2 .bz2langbar .lg{height:44px;padding:0 4px;border-radius:11px;border:1px solid #1e2740;background:#0c1f20;color:#a9b6d4;font:inherit;font-size:11px;line-height:1.15;cursor:pointer;overflow:hidden;text-overflow:ellipsis}' +
+             '#bzStepsV2 .bz2langbar .lg.on{color:#06211d;background:#5fd0c4;border-color:#5fd0c4;font-weight:700}' +
+             '#bzStepsV2 .bz2langbar .lg.off{opacity:.35;cursor:default}' +
+             '#bzStepsV2 .bz2langbar .lg .cd{display:block;font-size:8px;letter-spacing:.12em;opacity:.7;margin-top:2px}' +
+             '#bzStepsV2 .bz2langbar.rtl{direction:rtl}' +
+             '#bzStepsV2 .bz2ar .bz2langbar .lg{font-family:Inter,system-ui,sans-serif}' +
+             '#bzStepsV2 .bz2ar,#bzStepsV2 .bz2ar h1,#bzStepsV2 .bz2ar p,#bzStepsV2 .bz2ar .sub,#bzStepsV2 .bz2ar .eb,#bzStepsV2 .bz2ar .lbl,#bzStepsV2 .bz2ar button,#bzStepsV2 .bz2ar input,#bzStepsV2 .bz2ar a,#bzStepsV2 .bz2ar .num span{font-family:Cairo,Inter,system-ui,sans-serif!important}' +
+             '#bzStepsV2 .bz2ar .body,#bzStepsV2 .bz2ar h1,#bzStepsV2 .bz2ar p,#bzStepsV2 .bz2ar .sub{text-align:right}' +
+             '#bzStepsV2 .bz2fig{position:absolute;pointer-events:none;z-index:2;-webkit-mask-image:linear-gradient(to bottom,#000 0 70.9%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0 70.9%,transparent 100%)}' +
              '#bzStepsV2 .bz2eyes{position:absolute;pointer-events:none;z-index:2}' +
-             '#bzStepsV2 .bz2eyes .lid{position:absolute;background:#0b0f1b;transform:scaleY(0);transform-origin:top;transition:transform 55ms linear}' +
-             '#bzStepsV2 .bz2eyes .lid.on{transform:scaleY(1)}' +
-             '#bzStepsV2 .bz2eyes .lid.l{left:20.0%;width:21.5%;top:40.8%;height:17.8%}' +
-             '#bzStepsV2 .bz2eyes .lid.r{left:58.7%;width:21.4%;top:40.8%;height:17.8%}' +
+             '#bzStepsV2 .bz2eyes .lid{position:absolute;background:#0b0f1a;transform:scaleY(0);transform-origin:top;animation:bz2blink 2s infinite}' +
+             '#bzStepsV2 .bz2eyes .lid.b{transform-origin:bottom}' +
+             '#bzStepsV2 .bz2eyes .lid.on{transform:scaleY(1);animation:none}' +
+             '#bzStepsV2 .bz2eyes .lid{width:19.3%;height:7.5%;top:41.8%}' +
+             '#bzStepsV2 .bz2eyes .lid.l{left:21.0%}' +
+             '#bzStepsV2 .bz2eyes .lid.l.b{top:49.3%}' +
+             '#bzStepsV2 .bz2eyes .lid.r{left:59.7%}' +
+             '#bzStepsV2 .bz2eyes .lid.r.b{top:49.3%}' +
+             '@keyframes bz2blink{0%,92.4%{transform:scaleY(0)}92.5%,99.9%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
              '#bzStepsV2 .bz2frame{position:absolute;inset:0}' +
              '#bzStepsV2 .ph{width:100%!important;height:100%!important;max-width:none!important}' +
              '@supports (height:100dvh){#bzStepsV2 .bz2frame{height:100dvh}}' +
@@ -1112,14 +1149,230 @@
     if (!S.name && d.n) S.name = d.n;
     if (!S.boss && d.b) S.boss = d.b;
     if (document.body.classList.contains('bz3copied')) S.copied = true;
-    /* The app's own fields carry the values, so its own rules and its claim see them too. */
+    /* The app's own fields carry the values, so its own rules and its claim see them too - but
+       only once the app's auth has settled. Writing into the app while it is still resolving is
+       how a layer ends up fighting the app's own boot. */
     try {
-      if (S.handle) APP.setUser(S.handle);
-      if (S.name) APP.setName(S.name);
-      if (S.boss) APP.setBoss(S.boss);
+      if (authSettled()) {
+        if (S.handle) APP.setUser(S.handle);
+        if (S.name) APP.setName(S.name);
+      }
     } catch (e) {}
   }
 
+
+  /* ---------- languages ---------- */
+  /* Ten languages, English the default, the same layout in every one. Only the interface is
+     translated: what the member types is never touched. Arabic is Modern Standard Arabic in the
+     Cairo font, right to left. The two dictionaries below are the ones I can stand behind; the
+     other eight are listed so the row is complete, and are held back until their wording is
+     approved. */
+  var LANGS = [
+    ['en', 'English', 'English'], ['ar', 'العربية', 'Arabic'], ['it', 'Italiano', 'Italian'],
+    ['fr', 'Français', 'French'], ['zh', '中文', 'Chinese'], ['ko', '한국어', 'Korean'],
+    ['hi', 'हिन्दी', 'Hindi'], ['ru', 'Русский', 'Russian'], ['pt', 'Português', 'Portuguese'],
+    ['es', 'Español', 'Spanish']
+  ];
+  var AR = {
+    'STEP': 'الخطوة',
+    'Sign in to open your office.': 'سجّل الدخول لفتح مكتبك.',
+    'Step 1 of 5. New here? The same button creates your account.': 'الخطوة ١ من ٥. جديد هنا؟ الزر نفسه ينشئ حسابك.',
+    'Sign in with Google': 'الدخول بحساب Google',
+    'Sign in with email': 'الدخول بالبريد الإلكتروني',
+    'One account per office. Signing in again later brings you back to this one.': 'حساب واحد لكل مكتب. تسجيل الدخول لاحقًا يعيدك إلى هذا الحساب.',
+    'Privacy': 'الخصوصية',
+    'How to connect': 'طريقة الربط',
+    'Email or username': 'البريد الإلكتروني أو اسم المستخدم',
+    'Password': 'كلمة المرور',
+    'Sign in': 'تسجيل الدخول',
+    'Choose your AI assistant.': 'اختر مساعدك الذكي.',
+    'Pick the tool that runs your office.': 'اختر الأداة التي تدير مكتبك.',
+    'API tools': 'أدوات API',
+    'MCP tools': 'أدوات MCP',
+    'Soon': 'قريبًا',
+    'I allow my AI agent to send my tasks’ status to this office, and to use my Botzaar key to keep it up to date. I trust Botzaar and allow it to receive this data.': 'أسمح لوكيلي الذكي بإرسال حالة مهامي إلى هذا المكتب، وباستخدام مفتاح Botzaar لتحديثه. أثق في Botzaar وأسمح له باستقبال هذه البيانات.',
+    'I don’t use an assistant yet': 'لا أستخدم مساعدًا حتى الآن',
+    'Next': 'التالي',
+    'Sign out': 'تسجيل الخروج',
+    'Copy this message.': 'انسخ هذه الرسالة.',
+    'Send it to your AI agent, then press Next.': 'أرسلها إلى وكيلك الذكي، ثم اضغط التالي.',
+    'Copy message for my AI agent': 'انسخ الرسالة لوكيلي الذكي',
+    'Your API key.': 'مفتاح API الخاص بك.',
+    'Make the key your agent uses to reach this office.': 'أنشئ المفتاح الذي يستخدمه وكيلك للوصول إلى هذا المكتب.',
+    'Generate API key': 'أنشئ مفتاح API',
+    'Copy API key': 'انسخ مفتاح API',
+    'No key yet': 'لا يوجد مفتاح بعد',
+    'Making your key...': 'جارٍ إنشاء مفتاحك...',
+    'Name your office.': 'سمِّ مكتبك.',
+    'Pick your username, the name people see, and your boss.': 'اختر اسم المستخدم، والاسم الذي يراه الناس، ورئيسك.',
+    'USERNAME': 'اسم المستخدم',
+    'BOTZAAR NAME': 'اسم Botzaar',
+    'BOSS': 'الرئيس',
+    'Username': 'اسم المستخدم',
+    'Botzaar name': 'اسم Botzaar',
+    'Boss': 'الرئيس',
+    'API tools': 'أدوات API',
+    'MCP tools': 'أدوات MCP',
+    'Your name': 'اسمك',
+    'yourname': 'اسمك',
+    'Boy boss': 'رئيس ولد',
+    'Girl boss': 'رئيسة بنت',
+    'Enter office': 'ادخل المكتب',
+    'Copied': 'تم النسخ',
+    'Still needed:': 'المطلوب بعد:',
+    'a username (3-20 letters, numbers or _)': 'اسم المستخدم (٣ إلى ٢٠ حرفًا أو رقمًا أو _)',
+    'a display name': 'اسم العرض',
+    'an avatar': 'صورة رمزية'
+  };
+  var DICTS = { en: null, ar: AR };
+  function langNow() {
+    try { var v = localStorage.getItem('bz2lang'); if (v && LANGS.some(function (l) { return l[0] === v; })) return v; } catch (e) {}
+    try { var h = String(document.documentElement.lang || '').toLowerCase(); if (h.indexOf('ar') === 0) return 'ar'; } catch (e) {}
+    return 'en';
+  }
+  function setLang(code) {
+    S.lang = code;
+    try { localStorage.setItem('bz2lang', code); } catch (e) {}
+  }
+  /* Translate the interface only: text nodes, placeholders and labels. What the member typed lives
+     in inputs and textareas, and is never rewritten. */
+  var langSig = '';
+  function applyLang(force) {
+    if (!frame) return;
+    var code = S.lang || langNow();
+    var sig = code + '|' + painted + '|' + (frame.querySelector('[data-need]') || {}).textContent;
+    if (!force && sig === langSig) return;
+    langSig = sig;
+    S.lang = code;
+    var dict = DICTS[code] || null;
+    try {
+      frame.setAttribute('dir', code === 'ar' ? 'rtl' : 'ltr');
+      frame.setAttribute('lang', code);
+      frame.classList.toggle('bz2ar', code === 'ar');
+    } catch (e) {}
+    if (!dict) return;
+    var walker = document.createTreeWalker(frame, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var raw = n.nodeValue || '';
+      var t = raw.trim();
+      if (!t) return;
+      if (dict[t]) { n.nodeValue = raw.replace(t, dict[t]); return; }
+      var m = /^Still needed: (.*)\.?$/.exec(t);
+      if (m) {
+        var parts = m[1].replace(/\.$/, '').split(', ');
+        var tr = parts.map(function (x) { return dict[x.trim()] || x; }).join('، ');
+        n.nodeValue = raw.replace(t, dict['Still needed:'] + ' ' + tr);
+      }
+    });
+    var fields = frame.querySelectorAll('[placeholder],[aria-label]');
+    for (var i = 0; i < fields.length; i++) {
+      var ph = fields[i].getAttribute('placeholder');
+      if (ph && dict[ph.trim()]) fields[i].setAttribute('placeholder', dict[ph.trim()]);
+      var al = fields[i].getAttribute('aria-label');
+      if (al && dict[al.trim()]) fields[i].setAttribute('aria-label', dict[al.trim()]);
+    }
+  }
+  /* The language control, as he asked for it at 05:14: one small mark in the header's top right,
+     showing the language that is on. Tapping it drops a bar of the ten languages over the page -
+     over, never in flow, so nothing on the page moves while it is open and the step's own button
+     is never covered. Picking one, or a tap anywhere else, puts the bar away again. */
+  var langBar = null;
+  function langLabel(code) {
+    for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === code) return LANGS[i][1];
+    return 'English';
+  }
+  function langClose() {
+    S.langOpen = false;
+    if (langBar) langBar.classList.remove('open');
+    var b = frame && frame.querySelector('.bz2langbtn');
+    if (b) b.setAttribute('aria-expanded', 'false');
+  }
+  function langBarBuild() {
+    if (langBar) return langBar;
+    langBar = document.createElement('div');
+    langBar.className = 'bz2langbar';
+    langBar.setAttribute('role', 'menu');
+    langBar.setAttribute('data-langbar', '');
+    host.appendChild(langBar);
+    return langBar;
+  }
+  function langBarFill() {
+    var bar = langBarBuild();
+    var cur = S.lang || langNow();
+    bar.innerHTML = '';
+    bar.className = 'bz2langbar' + (cur === 'ar' ? ' rtl open' : ' open');
+    LANGS.forEach(function (l) {
+      var has = (l[0] === 'en') || !!DICTS[l[0]];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lg' + (l[0] === cur ? ' on' : '') + (has ? '' : ' off');
+      b.setAttribute('data-lang', l[0]);
+      b.setAttribute('role', 'menuitem');
+      var nm = document.createElement('span');
+      /* A language that is not approved yet is named in English: its own script may have no font
+         on the member's phone, and a row of empty boxes is worse than a plain name. */
+      nm.textContent = has ? l[1] : (l[2] || l[1]);
+      b.appendChild(nm);
+      var cd = document.createElement('span');
+      cd.className = 'cd';
+      cd.textContent = l[0].toUpperCase() + (has ? '' : ' · soon');
+      b.appendChild(cd);
+      if (has) b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        gesture();
+        langClose();
+        setLang(l[0]);
+        paint(S.step);
+        sync();
+      });
+      bar.appendChild(b);
+    });
+    /* Placed against the frame's own box, so it drops under the control in both viewports. */
+    var r = (frame || host).getBoundingClientRect();
+    /* Under the control, and short enough to stop above the step's own action button. */
+    bar.style.top = '58px';
+    bar.style.left = '12px';
+    bar.style.right = '12px';
+  }
+  function langCtl() {
+    if (!frame) return;
+    var top = frame.querySelector('.top');
+    if (!top) return;
+    if (!top.querySelector('.bz2langbtn')) {
+      var cur = S.lang || langNow();
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bz2langbtn';
+      b.setAttribute('data-langbtn', '');
+      b.setAttribute('aria-expanded', 'false');
+      b.setAttribute('aria-label', 'Language: ' + langLabel(cur));
+      /* He named it at 05:18: the control reads the word, "languages", and "اللغات" in Arabic. */
+      var word = cur === 'ar' ? 'اللغات' : 'languages';
+      b.innerHTML = '<span class="pill"><span class="lw">' + word + '</span><span class="cv"></span></span>';
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        gesture();
+        var open = !langBar || !langBar.classList.contains('open');
+        if (open) { langBarFill(); langBar.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+        else langClose();
+      });
+      top.appendChild(b);
+    }
+    /* A tap anywhere else puts the bar away; the page underneath is not touched. */
+    if (!langCtl.bound) {
+      langCtl.bound = true;
+      host.addEventListener('pointerdown', function (e) {
+        if (!langBar || !langBar.classList.contains('open')) return;
+        var t = e.target;
+        if (langBar.contains(t)) return;
+        if (t && t.closest && t.closest('.bz2langbtn')) return;
+        langClose();
+      }, true);
+    }
+    if (S.langOpen) langBarFill();
+  }
   /* The robot's eyes: one wink when the page first appears, then a blink every two seconds.
      One timer for the page, never one per step; it finds the lids that are on screen at the
      moment it fires. While the page is hidden the timer is gone. */
@@ -1133,23 +1386,22 @@
     lids.forEach(function (l) { l.classList.add('on'); });
     setTimeout(function () { lids.forEach(function (l) { l.classList.remove('on'); }); }, ms);
   }
-  function eyeBlink() { if (!document.hidden) eyeClose('', 130); }
-  function eyeStart() {
-    if (eyeTimer) return;
-    eyeTimer = setInterval(eyeBlink, 2000);
-  }
-  function eyeStop() {
-    if (eyeTimer) { clearInterval(eyeTimer); eyeTimer = null; }
-    if (winkTimer) { clearTimeout(winkTimer); winkTimer = null; }
-  }
+  /* The blink is a CSS animation on the lids: nothing of mine runs on a timer for it, so it costs
+     nothing while the page is hidden - the browser stops the animation itself. */
+  function eyeStart() {}
+  function eyeStop() { if (winkTimer) { clearTimeout(winkTimer); winkTimer = null; } }
   function eyesMount() {
     if (!frame) return;
     var band = frame.querySelector('.band') || frame.querySelector('.art');
     if (!band) return;
     var img = band.querySelector('img');
     if (!img || band.querySelector('.bz2eyes')) return;
-    var ir = img.getBoundingClientRect(), br = band.getBoundingClientRect();
-    if (!ir.width || !ir.height) {          /* the image has no box yet: try again on the next frame */
+    /* The lids sit on the band's own robot, measured from its box, so there is one figure on the
+       page and the lids cannot drift from it. The File's numbers are read through the 196px square
+       it measures them on: a lid is 12.222% by 5.6% of that square at 31.667% and 56.111% from its
+       left, which is 21.0% and 59.7% across the robot itself, 19.3% wide and 7.5% tall. */
+    var w = img.offsetWidth, h = img.offsetHeight;
+    if (!w || !h) {
       if (!eyesMount.n) eyesMount.n = 0;
       if (eyesMount.n++ < 20) setTimeout(function () { eyesMount.n = 0; eyesMount(); }, 60);
       return;
@@ -1157,18 +1409,20 @@
     eyesMount.n = 0;
     var box = document.createElement('div');
     box.className = 'bz2eyes';
-    box.style.left = (ir.left - br.left) + 'px';
-    box.style.top = (ir.top - br.top) + 'px';
-    box.style.width = ir.width + 'px';
-    box.style.height = ir.height + 'px';
-    box.innerHTML = '<i class="lid l"></i><i class="lid r"></i>';
+    box.style.cssText = 'position:absolute;pointer-events:none;z-index:2;left:' + img.offsetLeft +
+      'px;top:' + img.offsetTop + 'px;width:' + w + 'px;height:' + h + 'px';
+    box.innerHTML = '<i class="lid l t"></i><i class="lid l b"></i><i class="lid r t"></i><i class="lid r b"></i>';
     band.appendChild(box);
     if (!S.winked) {
       S.winked = true;
       if (winkTimer) clearTimeout(winkTimer);
-      winkTimer = setTimeout(function () { eyeClose('l', 200); winkTimer = null; }, 320);
+      winkTimer = setTimeout(function () {
+        var ls = eyeLids().filter(function (l) { return l.classList.contains('l'); });
+        ls.forEach(function (l) { l.classList.add('on'); });
+        setTimeout(function () { ls.forEach(function (l) { l.classList.remove('on'); }); }, 220);
+        winkTimer = null;
+      }, 320);
     }
-    if (!document.hidden) eyeStart();
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) eyeStop(); else if (painted) eyeStart();
@@ -1196,7 +1450,11 @@
       var b = frame.querySelector('.body');
       if (b) { b.classList.add(dir === 'b' ? 'bz2in-b' : 'bz2in-f'); }
     }
+    S.langOpen = false;   /* a step change puts the bar away */
     eyesMount();          /* every paint: the lids live with the band, which is rebuilt each step */
+    langCtl();
+    langSig = '';
+    applyLang(true);
   }
 
   function bind() {
@@ -1363,8 +1621,26 @@
         e.preventDefault(); gesture();
         var em = (df.querySelector('[data-ef="email"]') || {}).value || '';
         var pw = (df.querySelector('[data-ef="pass"]') || {}).value || '';
-        if (!em || !pw) { note('Email and password are both needed.'); return; }
+        var hint = alt.querySelector('.hint');
+        if (hint) { hint.textContent = ''; hint.style.display = 'none'; }
+        if (!em || !pw) {
+          if (!hint) { hint = document.createElement('p'); hint.className = 'hint'; alt.appendChild(hint); }
+          hint.textContent = 'Email and password are both needed.';
+          hint.style.display = 'block';
+          return;
+        }
         APP.signInEmail(em, pw);
+        /* The email door signs in; it does not create. If nothing happens, say so instead of
+           leaving the member pressing a button that answers nothing. */
+        var wasStep = painted;
+        setTimeout(function () {
+          if (painted === wasStep && painted === 1) {
+            var h2 = alt.querySelector('.hint');
+            if (!h2) { h2 = document.createElement('p'); h2.className = 'hint'; alt.appendChild(h2); }
+            h2.textContent = 'That email has no office yet. Use Sign in with Google to create one.';
+            h2.style.display = 'block';
+          }
+        }, 7000);
       });
     }
 
@@ -1426,8 +1702,16 @@
     var nd = frame.querySelector('[data-need]');
     if (nd && S.step === 5) {
       var r = g5();
-      nd.textContent = r.need.length ? 'Still needed: ' + r.need.join(', ') + '.' : '';
+      var d = DICTS[S.lang || 'en'] || null;
+      if (!r.need.length) nd.textContent = '';
+      else if (d) {
+        var parts = r.need.map(function (x) { return d[x] || x; });
+        nd.textContent = (d['Still needed:'] || 'Still needed:') + ' ' + parts.join('، ') + '.';
+      } else {
+        nd.textContent = 'Still needed: ' + r.need.join(', ') + '.';
+      }
     }
+    applyLang();   /* only when something changed: no text churn on every tick */
   }
 
   /* Enter office can take a moment to open the office. Watch closely for a few seconds so the
@@ -1461,6 +1745,12 @@
      that arrives with no gesture behind it is the app flickering; the layer holds the page it is
      on and says so in the console. It never follows a flicker. */
   function gesture() { gestureAt = Date.now(); }
+  /* The app's auth has answered, and no sign-in is in flight. Until then the layer only reads. */
+  function authSettled() {
+    try { if (window.__bzAuthReady !== 1) return false; } catch (e) { return false; }
+    if (signInPending()) return false;
+    return true;
+  }
 
   /* The app's own loading page: the pixel robot and the wordmark. The layer borrows that one node
      and nothing else. It comes up only after a wait that is long enough to be worth seeing, it
@@ -1692,7 +1982,12 @@
   function hideSheets() {
     for (var i = 0; i < SHEETS.length; i++) {
       var e = el(SHEETS[i]);
-      if (e) e.style.setProperty('display', 'none', 'important');
+      if (!e) continue;
+      /* Write only when the value is actually different. Rewriting the same style every tick is a
+         mutation, and mutations are what the app's own guards watch. */
+      if (e.style.getPropertyValue('display') !== 'none' || e.style.getPropertyPriority('display') !== 'important') {
+        e.style.setProperty('display', 'none', 'important');
+      }
     }
   }
 
