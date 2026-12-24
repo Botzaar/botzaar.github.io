@@ -3463,7 +3463,11 @@
   function fxSay(text) {
     if (FX.said === text && Date.now() - FX.saidAt < 2600) return;
     FX.said = text; FX.saidAt = Date.now();
-    var n = fxNode('div', 'bzFxSay', 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:378px;padding:9px 13px;border-radius:11px;background:#151d30;border:1px solid #39435a;color:#e8ecf4;font:600 11px/1.35 Inter,system-ui,sans-serif;text-align:center;pointer-events:none;z-index:2147483004;opacity:0;transition:opacity .16s ease');
+    var n = fxNode('div', 'bzFxSay', 'position:fixed;left:50%;transform:translateX(-50%);max-width:378px;padding:9px 13px;border-radius:11px;background:#151d30;border:1px solid #39435a;color:#e8ecf4;font:600 11px/1.35 Inter,system-ui,sans-serif;text-align:center;pointer-events:none;z-index:2147483004;opacity:0;transition:opacity .16s ease');
+    /* Under the Next the member pressed, never over the figure at the bottom of the page. */
+    var nb0 = document.querySelector('#fxNext > button');
+    n.style.top = Math.round((nb0 ? nb0.getBoundingClientRect().bottom : window.innerHeight - 220) + 34) + 'px';
+    n.style.bottom = 'auto';
     n.textContent = text;
     n.style.opacity = '1';
     if (fxSay.t) clearTimeout(fxSay.t);
@@ -3702,7 +3706,8 @@
     var box = fxS1Build();
     var s2 = document.getElementById('bzS2');
     if (s2) { fxp(s2, 'opacity', '0'); fxp(s2, 'pointer-events', 'none'); }
-    var g = document.getElementById('bzGsiWrap'), gb = document.getElementById('bzS2g');
+    var g = document.getElementById('bzGsiWrap');
+    var gb = g ? g.querySelector('button') : document.getElementById('bzGsiOwn');
     var e = document.getElementById('bzS2e'), p = document.getElementById('bzS2p'), b = document.getElementById('bzS2go');
     var er = document.getElementById('bzS2err');
     var elab = s2 ? s2.querySelector('label[for="bzS2e"]') : null;
@@ -3711,7 +3716,7 @@
     var q = function (id) { return box.querySelector('#' + id); };
     fxS1Own(g || gb, q('bzFxGSlot'));
     if (g) fxs(g, 'margin:0!important;width:100%!important;display:block!important');
-    if (gb) fxs(gb, F1_GB);
+    if (gb) fxPin(gb, F1_GB);
     fxS1Own(elab, q('bzFxELbl')); if (elab) fxs(elab, F1_LBL);
     fxS1Own(e, q('bzFxESlot')); if (e) fxs(e, F1_FIELD);
     fxS1Own(plab, q('bzFxPLbl')); if (plab) fxs(plab, F1_LBL);
@@ -3836,6 +3841,12 @@
 
   function fxPnOwn(node, slot) {
     if (!node || !slot) return;
+    try {
+      for (var k = slot.children.length - 1; k >= 0; k--) {
+        var kid = slot.children[k];
+        if (kid !== node && node.id && kid.id === node.id) slot.removeChild(kid);
+      }
+    } catch (eK) {}
     if (node.parentNode !== slot) {
       FXP.home.push({ n: node, p: node.parentNode, s: node.nextSibling });
       try { slot.appendChild(node); } catch (e) {}
@@ -3990,7 +4001,15 @@
       var list = pg.slots[sid];
       for (var i = 0; i < list.length; i++) {
         var node = null;
-        try { node = document.querySelector(list[i]); } catch (eS) {}
+        try {
+          var cands = document.querySelectorAll(list[i]), first = null;
+          for (var ci = 0; ci < cands.length; ci++) {
+            var ce = cands[ci], ccs = getComputedStyle(ce), cr = ce.getBoundingClientRect();
+            if (ccs.display !== 'none' && ccs.visibility !== 'hidden' && cr.width > 1) { node = ce; break; }
+            if (!first) first = ce;
+          }
+          if (!node) node = first;
+        } catch (eS) {}
         if (node) fxPnOwn(node, slot);
       }
     }
