@@ -3365,6 +3365,7 @@
           var code = it.getAttribute('data-lang');
           lgl.style.display = 'none';
           FX_L = code;
+          row.style.display = 'none';
           try { if (typeof window.__bzApplyLang === 'function') window.__bzApplyLang(code); } catch (eL) {}
           /* The page redraws in the language just picked, and the app's own controls follow it. */
           try { var b0 = document.getElementById('bzFxS1'); if (b0 && b0.parentNode) { fxS1Restore(); b0.parentNode.removeChild(b0); } } catch (eB) {}
@@ -3622,10 +3623,17 @@
         (wm ? '<span style="display:inline-block;height:15px;width:73px;opacity:.92;margin-bottom:5px">' +
           wm.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
       '</div>' +
-      '<div id="bzFxLangRow" style="position:absolute;left:18px;right:18px;top:60px;display:grid;' +
-        'grid-template-columns:repeat(5,1fr);gap:4px"></div>' +
-      '<div style="position:absolute;left:18px;right:18px;top:164px;display:flex;gap:5px">' + bars + '</div>' +
-      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:176px;bottom:150px;overflow:auto;overflow-x:hidden">' +
+      '<button type="button" id="bzFxLangTab" style="position:absolute;right:18px;top:56px;display:inline-flex;' +
+        'align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;border:1px solid #223050;' +
+        'background:#0c1120;color:#cfd8ea;font:600 11px Inter,system-ui,sans-serif;cursor:pointer">' +
+        (FX_L === 'ar' ? 'اللغة' : 'language') +
+        '<span style="width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;' +
+        'border-top:4.5px solid #8fa0c8;display:inline-block"></span></button>' +
+      '<div id="bzFxLangPanel" style="position:absolute;right:18px;top:104px;left:18px;display:none;' +
+        'grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;border-radius:14px;background:#0d1526;' +
+        'border:1px solid #223050;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:6"></div>' +
+      '<div style="position:absolute;left:18px;right:18px;top:96px;display:flex;gap:5px">' + bars + '</div>' +
+      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:108px;bottom:150px;overflow:auto;overflow-x:hidden">' +
         '<h1 style="font:800 16px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 3px;color:#e8ecf4">' + fxT('Sign in to open your office.') + '</h1>' +
         '<p style="font:400 11.5px/1.4 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0 0 13px">' + fxT('Step 1 of 5. New here? The same button creates your account.') + '</p>' +
         '<div id="bzFxGSlot"></div>' +
@@ -3660,7 +3668,7 @@
     });
     /* Every language the app carries, all ten on screen as one row under the header: five to a
        line, two lines, inside the page's margins at 414. */
-    var row = box.querySelector('#bzFxLangRow');
+    var row = box.querySelector('#bzFxLangPanel');
     if (row) {
       var have = fxLangCodes();
       /* All ten on screen, as he asked; the app's own list only decides the order of anything
@@ -3677,6 +3685,12 @@
           'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1">' + (FX_LANG_NAME[codes[q]] || codes[q]) + '</button>';
       }
       row.innerHTML = html;
+      var tab = box.querySelector('#bzFxLangTab');
+      if (tab) {
+        tab.addEventListener('click', function () {
+          row.style.display = (row.style.display === 'none' || !row.style.display) ? 'grid' : 'none';
+        });
+      }
       Array.prototype.forEach.call(row.querySelectorAll('[data-lang]'), function (it) {
         it.addEventListener('click', function () {
           var code = it.getAttribute('data-lang');
