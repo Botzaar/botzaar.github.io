@@ -1099,7 +1099,7 @@ function run(){
   }catch(e){}
  }).catch(function(){});
 }
-if(document.readyState==='complete'){setTimeout(run,900);}else{window.addEventListener('load',function(){setTimeout(run,900);});}
+setTimeout(run,900);setTimeout(run,2500);setTimeout(run,6000);if(document.readyState!=='complete'){window.addEventListener('load',function(){setTimeout(run,900);});}
 }catch(e){}})();</script>
 <meta charset="utf-8">
 <script>/* Resolve the owner's device and hold profile-dependent UI before anything paints. */
