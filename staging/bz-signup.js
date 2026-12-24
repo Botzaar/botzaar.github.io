@@ -226,19 +226,7 @@
     try { if (window.__bzSplashOff) window.__bzSplashOff(); } catch (e) {}
     /* a signed-out device has no step: drop any stored onboarding step so the gate cannot paint
        step 3 or 4 over the sign-in screen, and put the gate's own step state back to zero */
-    try {
-      /* 1771 STAGING: this ran on every boot, before the auth answer, and deleted the stored step of a
-         signed-in member. A reload on step 4 or 5 then landed on 2. Only a device we know is signed out
-         (auth answered with no account, or a deliberate exit) drops it. */
-      var _outKnown = (window.__bzAuthReady === 1 && !(window.__bzAcctUid || (window.__bzAuthMeta && window.__bzAuthMeta.u)))
-        || !!window.__bzGoneDone;
-      try { if (sessionStorage.getItem('bz-gone-line') === '1') _outKnown = true; } catch (eG) {}
-      /* 1777 STAGING: the same rule as the app's hold(). A pointer that names an account stays; only a legacy
-         pointer or a deliberate exit drops it. */
-      var _mkS = String(localStorage.getItem('femo-onb-step-v1') || '');
-      if (_outKnown && _mkS.indexOf(':') <= 0) { localStorage.removeItem('femo-onb-step-v1'); }
-      if (_outKnown) { localStorage.removeItem('femo-step4-v1'); }
-    } catch (e) {}
+    try { localStorage.removeItem('femo-onb-step-v1'); localStorage.removeItem('femo-step4-v1'); } catch (e) {}
     try { window.__bzOnbStep = 0; document.documentElement.setAttribute('data-onb', '0'); } catch (e) {}
     try { var _b5 = document.getElementById('bz5'); if (_b5) { _b5.remove(); document.body.classList.remove('bz5on'); } } catch (e) {}
     shell().innerHTML = '<div class="wrap top">' + logo() +
@@ -359,7 +347,7 @@
         /* a hard ceiling on the batch call: past 4500ms it is aborted and the fallback read runs */
         var _ac = null, _to = null;
         try { _ac = new AbortController(); _to = setTimeout(function () { try { _ac.abort(); } catch (e) {} }, 4500); } catch (e) {}
-        return fetch(((window.__bzD1Api)||'https://botzaar-api-stage.femotest2.workers.dev')+'/v1/batch', {
+        return fetch(((window.__bzD1Api)||'https://botzaar-api-stage.femotest1.workers.dev')+'/v1/batch', {
           method: 'POST',
           headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t },
           body: JSON.stringify({ ops: [{ op: 'get', path: 'publicProfiles/' + id }] }),
@@ -406,7 +394,7 @@
       var cu = X.auth && X.auth.currentUser;
       if (!cu) throw new Error('no-session');
       return Promise.resolve(cu.getIdToken()).then(function (t) {
-        return fetch(((window.__bzD1Api)||'https://botzaar-api-stage.femotest2.workers.dev')+'/v1/batch', {
+        return fetch(((window.__bzD1Api)||'https://botzaar-api-stage.femotest1.workers.dev')+'/v1/batch', {
           method: 'POST',
           headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t },
           body: JSON.stringify({ ops: [{ op: 'set', path: 'publicProfiles/' + uid, data: data }] })
