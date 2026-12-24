@@ -12,7 +12,14 @@ try { jb = parseInt(JSON.parse(fs.readFileSync(JSONF, 'utf8')).build, 10) || 0; 
 const pageBuild = parseInt(m[1], 10);
 const arg = process.argv[2];
 let next;
-if (arg === '--next') next = Math.max(pageBuild, jb) + 1;
+if (arg === '--next') {
+  // a number already used on production, or ever used at all, is not free:
+  // take the highest of the page, staging json, production json and the ledger
+  var prod = 0, ledger = [];
+  try { prod = parseInt(JSON.parse(fs.readFileSync('build.json', 'utf8')).build, 10) || 0; } catch (e) {}
+  try { ledger = fs.readFileSync('builds-used.txt', 'utf8').split(/\s+/).map(function (s) { return parseInt(s, 10); }).filter(function (n) { return Number.isFinite(n); }); } catch (e) {}
+  next = Math.max(pageBuild, jb, prod, 0, ...ledger) + 1;
+}
 else if (arg && /^\d+$/.test(arg)) next = parseInt(arg, 10);
 else { console.error('usage: node tools/build-stamp.mjs <number>|--next'); process.exit(1); }
 const out = page.replace(/data-build="\d+"/, 'data-build="' + next + '"');
