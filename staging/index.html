@@ -1056,6 +1056,36 @@ window.__bzStoreOK={local:okL,session:okS};
      pi.js has the account state, so an expired member never sees the office for a moment. -->
 <script>(function(){try{var o=JSON.parse(localStorage.getItem('bz-trial-v1')||'null');if(o&&o.k&&Number(o.e||0)<Date.now()){document.documentElement.className+=' pi-pre';setTimeout(function(){try{document.documentElement.classList.remove('pi-pre');}catch(e){}},6000);}}catch(e){}})();</script>
 <style>.pi-pre body{visibility:hidden!important}</style>
+<script id="bzBuildGuard">(function(){try{
+var K='bz-build-seen', G='bz-build-switched', V='bz-clean-visit';
+function wipe(then){
+ var p=Promise.resolve();
+ try{if(window.caches&&caches.keys){p=caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}).catch(function(){});}}catch(e){}
+ p.then(function(){
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister();}catch(e){}});}).catch(function(){});}}catch(e){}
+  try{then();}catch(e){}
+ });
+}
+function go(){try{location.reload();}catch(e){}}
+var signedIn=false; try{signedIn=!!localStorage.getItem('femo-uid-v1');}catch(e){}
+if(!signedIn){
+ var visited=null; try{visited=sessionStorage.getItem(V);}catch(e){}
+ if(!visited){ try{sessionStorage.setItem(V,'1');}catch(e){} wipe(go); return; }
+}
+fetch('build.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(b){
+ try{
+  var cur=b&&b.build!=null?String(b.build):''; if(!cur)return;
+  var seen=null; try{seen=localStorage.getItem(K);}catch(e){}
+  if(seen===cur)return;
+  try{localStorage.setItem(K,cur);}catch(e){}
+  if(!seen)return;
+  var done=null; try{done=sessionStorage.getItem(G);}catch(e){}
+  if(done===cur)return;
+  try{sessionStorage.setItem(G,cur);}catch(e){}
+  wipe(go);
+ }catch(e){}
+}).catch(function(){});
+}catch(e){}})();</script>
 <meta charset="utf-8">
 <script>/* Resolve the owner's device and hold profile-dependent UI before anything paints. */
 try{var _h=document.documentElement;
