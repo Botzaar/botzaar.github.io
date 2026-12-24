@@ -1,0 +1,75 @@
+name: patch-instinct-official
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: official Instinct mark and a consent card that waits for the pick
+        run: |
+          python3 - <<'PYEOF31'
+          import base64, hashlib, re, subprocess, sys
+          def d(x): return base64.b64decode(x).decode('utf-8')
+          P='staging/ext.js'
+          R='ext.js'
+          if not P.startswith('staging/'): sys.exit('wrong target path')
+          print('editing path:', P)
+          root=hashlib.sha256(open(R,'rb').read()).hexdigest()
+          if root!='da6c646b4167605e8d3825c68f14452968da377b5a41d86654b53c6744b25885':
+              sys.exit('production bundle changed, refusing to run: '+root)
+          base='de80250cc52e5f5e9d693b171c3921b14ba4221cee8d4b684d068701ab388df0'
+          got=hashlib.sha256(open(P,'rb').read()).hexdigest()
+          if got!=base: sys.exit('staging base sha mismatch '+got)
+          s=open(P,encoding='utf-8').read()
+          newicon='iVBORw0KGgoAAAANSUhEUgAAADQAAAA0CAIAAABKGoy8AAAFVklEQVR42u1ZX1CUVRQ/997FBXSxZfmzLAJrLMRowwOykUiBiNg2xfqilFlJM47gUzQjTA/VZE7POak9WaAJC/qWsNBkLimpYII4ARGBpbLs8uEGjcDu9+f2cPMbRmvM724sD52nb/a7s/d3zzn3/H7nfIhSCsvVMCxjW9bgdOH6IzU9EELLyHOUUlmW0X0DAFmWwwIOhetCBIPBmZkZQojJZAIARVEwxmE4t2ZTFEWWZUEQamvfzn16faIp3pKSXLSp0O12M3dSPuMFRyndXFLMzmlOSoyNXsGeDx/+hB+fdnBs45YW14qoqLXW9MaGBkEQ+vv6Pjt21JqRHhOtn/T51AMsNTi269ayUoKxx+NZ/Kq+rg4AWlwuSqkoipq30J6ziqIAQGrqmuhofVHRc4tfXblyGSE0NzcXsQshSRKl9OvOTgB44/XdIyMjvwcCo6M/76+pJhitjIkeGLjOmXZhuBCtrS1pqRYAWG1Yhe8X4Pq6A/wXgrfOUUoRQvPz867m5r7+a8NDw4ToKisr91RVKYqiluWIFWFZlgkhANDdfdFoNK5btx7CyImcxpLvg/ffA4CMtDXT09OiKPJXYN6cU7Oqy+MxrjbErYrFCDU3nVIUhSGOPEN4vd70Nakm42qLOQkAyraUhoW7uOocSwlFUd6tr5vwevV6PaW0tcV167dfOzs6MMZh0CYcAZUopV1dHgBwVrz0Tm0tAPh8vs6Oji2lm0VR5I8s5jgVAMD09N3kpMSPDn0cb4o3rFyJECrfts3hcDQ1nSKE8DqP55LOz8/XVO/znP+WUnrs6JEn12aw3xcWFhzbyvv7+zmTD/PUtjNnTmdmZhaXbKaU5uTkWDOsAIAx1uv1Bw8dOnmikfHvksp0SikhpO/atfa2tj1VbzEmMJkS/H5/IBBACEmSlJ9vt9lsDQ1fYIw1KwCsja+CC8GdO3dMer1MlAPAE0ZjMLjg8/mY8yRJqq7Zf/nSpba2s3/MzrLg/ufgWI63traM/jKW/4ydVRMASElJMRgMN8fHVdfKslxWttXv898NBCYmJhB6bKp8bHCsbcm35ycmJuTlbWC8TikFBAvBkNvdrq4khGwtL7dYUmRZMpvNWrpGzcRwc3x8ampK1bpHj3wKANaMdEEQONW5alqaahagDKtV9ZAsy81NTTpCJDEUCoUebra1CSeNHT9CiF1S9VkURaDyyxXOuLi4B1ZGoOPHGKs5Pj4+hgne9dpuh+PF+roDwWDwL1kRWT3HasSF77rMyQnu9nZJkpITEz4/fpyz7wqDKlGt3e1OTjLn5eURQnZUVvb09oRnosOv5yYnJ3OeyjrR2Mh+/L67256/gd9tYfOczZb1gsPB4G4sLMzNzf3h6lW1t43MCIyl/NDgYEFBgclkUmvbK6/uGhn5iS2JGDiG5uLFC1arlTEHIQQhVFBQkJWdDQAI4YiB0+l0CCGdTle6pUxlNlmWDQbD8PDw0OCgBj4NG7hQKDQtCGlp6RaLhakVNdxRuqienh7OtNMuNgGg7exXxcXPj42NLQbBuny73e5yNUuSxDPf5PJcb2/vj4NDt2/feoA5KKVZ2dmSLN24McDILQLgbt+5gxCWJOnhi4IQclZs95w/v3jQvqTgYmNiCEFOp/NhWQAADofj3DfnGFBt+DSCY/vNzs4Ubny2wrmdSd8HIptpswnC1JcnT2CMtUVWOzhWSvbu3ceq3d/OPYtLSt7cUzUwcJ0QogUfD6v6/f579+790wJFUQRBKNq06eDBD9Vh1JIOD/+Nzc3NxcbGLvXw8JESfHFljuTnpUe2usv0k6Zm5/3/MVir/Qlf4kVCBCNWPAAAAABJRU5ErkJggg=='
+          pat=re.compile(r'background:#fff"><img alt="" src="data:image/png;base64,[A-Za-z0-9+/=]+"')
+          if len(pat.findall(s))!=1: sys.exit('icon anchor count %d'%len(pat.findall(s)))
+          s=pat.sub('background:transparent"><img alt="" src="data:image/png;base64,'+newicon+'"', s, count=1)
+          for old,new,tag in [(d('I3hBcyAucm93IGJ1dHRvbiBpbWd7aGVpZ2h0OjIwcHghaW1wb3J0YW50O3dpZHRoOmF1dG8haW1wb3J0YW50O21heC13aWR0aDoyNnB4IWltcG9ydGFudDtvYmplY3QtZml0OmNvbnRhaW4haW1wb3J0YW50O2Rpc3BsYXk6YmxvY2s7bWFyZ2luOjAgYXV0b30='),d('I3hBcyAucm93IGJ1dHRvbiBpbWd7d2lkdGg6MjZweCFpbXBvcnRhbnQ7aGVpZ2h0OjI2cHghaW1wb3J0YW50O21heC13aWR0aDoyNnB4IWltcG9ydGFudDtvYmplY3QtZml0OmNvbnRhaW4haW1wb3J0YW50O2Rpc3BsYXk6YmxvY2s7bWFyZ2luOjAgYXV0bztib3JkZXItcmFkaXVzOjZweH0='),'img css'),(d('I3hBcyAjZ0NvbnN7ZGlzcGxheTpibG9jayFpbXBvcnRhbnQ7bWFyZ2luOjAgMCAxMHB4fQ=='),d('I3hBcyAjZ0NvbnN7bWFyZ2luOjAgMCAxMHB4fQ=='),'consent css'),(d('dmFyIG54PSQoJ3hBeCcpO3ZhciBfY2t4PWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdnQ2hrJyk7'),d('dmFyIF9nYz1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnZ0NvbnMnKTtpZihfZ2Mpe19nYy5zdHlsZS5kaXNwbGF5PShwaWNrZWQmJmN1ciYmY3VyLmlkPT09J2luc3RpbmN0Jyk/J2Jsb2NrJzonbm9uZSc7fXZhciBueD0kKCd4QXgnKTt2YXIgX2NreD1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnZ0NoaycpOw=='),'paint toggle'),
+              (d('aWYoYS5tY3B8fGEuc29vbil7YS5vZmY9dHJ1ZTthLnRhZz0nU29vbic7Yi5kaXNhYmxlZD10cnVlO2Iuc3R5bGUub3BhY2l0eT0nLjU1Jzt9'),d('aWYoYS5tY3B8fGEuc29vbil7YS5vZmY9dHJ1ZTthLnRhZz0nU29vbic7Yi5zdHlsZS5vcGFjaXR5PScuNTUnO30='),'soon clickable'),
+              (d('bi50ZXh0Q29udGVudD1waWNrZWQ/KGN1ci5tY3A/KFQoTk9URV9NQ1ApK2N1ci5uKycuJyk6Y3VyLm5vdGUpOicnOw=='),d('bi50ZXh0Q29udGVudD1waWNrZWQ/KGN1ci5vZmY/VCgnVW5hdmFpbGFibGUnKTooY3VyLm1jcD8oVChOT1RFX01DUCkrY3VyLm4rJy4nKTpjdXIubm90ZSkpOicnOw=='),'unavailable text'),
+              (d('bi5zdHlsZS5kaXNwbGF5PShwaWNrZWQmJmN1ci5ub3RlKT8nJzonbm9uZSc7'),d('bi5zdHlsZS5kaXNwbGF5PShwaWNrZWQmJihjdXIub2ZmfHxjdXIubm90ZSkpPycnOidub25lJzs='),'unavailable shown')]:
+              if s.count(old)!=1: sys.exit('anchor %s count %d'%(tag,s.count(old)))
+              s=s.replace(old,new,1)
+              print('applied',tag)
+          open(P,'w',encoding='utf-8').write(s)
+          r=subprocess.run(['node','--check',P],capture_output=True,text=True)
+          if r.returncode: sys.exit('syntax: '+r.stderr[:400])
+          newh=hashlib.sha1(open(P,'rb').read()).hexdigest()[:16]
+          print('new staging ext.js sha256', hashlib.sha256(open(P,'rb').read()).hexdigest())
+          print('new version', newh)
+          Q='staging/index.html'
+          q=open(Q,encoding='utf-8').read()
+          oldv='ext.js?v=56ee019a8eb0b407'
+          if q.count(oldv)!=1: sys.exit('version anchor %d'%q.count(oldv))
+          q=q.replace(oldv,'ext.js?v='+newh,1)
+          open(Q,'w',encoding='utf-8').write(q)
+          if root!=hashlib.sha256(open(R,'rb').read()).hexdigest(): sys.exit('production bundle touched')
+          print('ok')
+          PYEOF31
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/ext.js staging/index.html
+          git commit -m "staging: official Instinct icon, consent card after the pick, Unavailable for soon tools"
+          git push
+      - name: verify the served staging bundle
+        run: |
+          python3 - <<'PYEOF32'
+          import hashlib, time, urllib.request
+          want='104926e062300ea8'
+          for i in range(30):
+              try:
+                  b=urllib.request.urlopen('https://botzaar.github.io/staging/ext.js?cb='+str(i),timeout=20).read()
+                  got=hashlib.sha1(b).hexdigest()[:16]
+                  print(i,'size',len(b),'sha1_16',got)
+                  if got==want: print('SERVED OK'); break
+              except Exception as e: print(i,'err',e)
+              time.sleep(10)
+          else: raise SystemExit('never matched '+want)
+          PYEOF32

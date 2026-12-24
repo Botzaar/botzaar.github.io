@@ -1,0 +1,85 @@
+name: patch-index-f3
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: a fresh sign-in starts fresh
+        run: |
+          python3 - <<'PY'
+          import glob, hashlib, os, re, subprocess, sys
+          p = 'index.html'
+          s = open(p, encoding='utf-8').read()
+          base = hashlib.sha256(s.encode()).hexdigest()
+          if base != '12b1d71971fc8819f3660cabdd93197e67ee351017e106b78f0299abc838cbd0':
+              sys.exit('unexpected base sha %s' % base)
+
+          helper = (
+            '/* v908: a fresh sign-in starts fresh. Sign-out and an account change drop everything this app owns\n'
+            '   on the device: every localStorage key (the origin belongs to the app alone), every sessionStorage\n'
+            '   key, and on sign-out the app IndexedDB stores as well. No backups, no carry-over. */\n'
+            'function bzHardResetLocal(){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k)ks.push(k);}ks.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}try{sessionStorage.clear();}catch(e){}}\n'
+            'function bzHardResetAll(){bzHardResetLocal();\n'
+            ' var go=function(){try{location.replace(location.pathname+(location.hash||""));}catch(e){try{location.reload();}catch(e2){}}};\n'
+            ' try{if(window.indexedDB&&indexedDB.databases){indexedDB.databases().then(function(dbs){var n=(dbs||[]).length,done=0;if(!n){go();return;}\n'
+            '  dbs.forEach(function(d){try{var r=indexedDB.deleteDatabase(d.name);r.onsuccess=r.onerror=r.onblocked=function(){if(++done>=n)go();};}catch(e){if(++done>=n)go();}});\n'
+            '  setTimeout(go,1200);}).catch(go);}else{go();}}catch(e){go();}}\n')
+
+          a1 = 'function hasIdent(){'
+          if s.count(a1) != 1:
+              sys.exit('anchor1 count %d' % s.count(a1))
+          out = s.replace(a1, helper + a1, 1)
+
+          a2 = 'if(ow){stashTo(ow);restoreFrom(u.uid);done(true);return;}'
+          if out.count(a2) != 1:
+              sys.exit('anchor2 count %d' % out.count(a2))
+          out = out.replace(a2, 'if(ow){bzHardResetLocal();done(true);return;}', 1)
+
+          a3 = '.then(_so).catch(_so);return;'
+          if out.count(a3) != 1:
+              sys.exit('anchor3 count %d' % out.count(a3))
+          out = out.replace(a3, '.then(function(){bzHardResetAll();}).catch(_so);return;', 1)
+
+          for needle in ['function bzHardResetLocal(){', 'function bzHardResetAll(){',
+                         'if(ow){bzHardResetLocal();done(true);return;}',
+                         '.then(function(){bzHardResetAll();}).catch(_so);return;']:
+              if out.count(needle) != 1:
+                  sys.exit('marker %r count %d' % (needle, out.count(needle)))
+          if out.count('stashTo(ow);restoreFrom(u.uid);done(true)') != 0:
+              sys.exit('old account-change path still present')
+          if not out.startswith('<!doctype html>\n<html'):
+              sys.exit('doctype not first')
+
+          for f in glob.glob('/tmp/blk*.js'):
+              os.remove(f)
+          for k, m in enumerate(re.finditer(r'<script\b([^>]*)>(.*?)</script>', out, re.S | re.I)):
+              if 'src=' in m.group(1).lower():
+                  continue
+              open('/tmp/blk%d.js' % k, 'w', encoding='utf-8').write(m.group(2))
+          blocks = sorted(glob.glob('/tmp/blk*.js'))
+          bad = []
+          for f in blocks:
+              r = subprocess.run(['node', '--check', f], capture_output=True, text=True)
+              if r.returncode != 0:
+                  bad.append((f, r.stderr.strip()[:300]))
+          if bad:
+              for f, e in bad:
+                  print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed, nothing written')
+          open(p, 'w', encoding='utf-8').write(out)
+          print('inline blocks checked:', len(blocks))
+          print('new size', len(out.encode()))
+          print('new sha', hashlib.sha256(out.encode()).hexdigest())
+          PY
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "v908: sign-out and account change drop the previous account's local state"
+          git push

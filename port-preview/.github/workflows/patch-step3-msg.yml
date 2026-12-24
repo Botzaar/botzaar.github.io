@@ -1,0 +1,74 @@
+name: patch-step3-msg
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: small square tiles in the staging picker
+        run: |
+          python3 - <<'PYEOF22'
+          import base64, hashlib, subprocess, sys
+          def d(x): return base64.b64decode(x).decode('utf-8')
+          P='staging/ext.js'
+          R='ext.js'
+          if not P.startswith('staging/') or P=='ext.js': sys.exit('wrong target path')
+          print('editing path:', P)
+          root=hashlib.sha256(open(R,'rb').read()).hexdigest()
+          if root!='da6c646b4167605e8d3825c68f14452968da377b5a41d86654b53c6744b25885':
+              sys.exit('production bundle changed, refusing to run: '+root)
+          base='8063ef5155298c5267129d1152242a314a97d85c192af1f95311940793d9d3e5'
+          got=hashlib.sha256(open(P,'rb').read()).hexdigest()
+          if got!=base: sys.exit('staging base sha mismatch '+got)
+          s=open(P,encoding='utf-8').read()
+          pairs=[
+            ('c2V0SW50ZXJ2YWwoYnpUaWxlcyw0MDApO2J6VGlsZXMoKTt9KSgpOw==',
+             'c2V0SW50ZXJ2YWwoYnpUaWxlcyw0MDApO2J6VGlsZXMoKTt9KSgpOy8qIHN0ZXAgMzogdGhlIG1lc3NhZ2UgZmlyc3QsIHRoZSBrZXkgdW5kZXIgaXQsIGFuZCB0aGUga2V5IG1hZGUgaW4gdGhlIGJhY2tncm91bmQgd2hlbiB0aGUgc3RlcCBvcGVucyAqLyhmdW5jdGlvbigpe2Z1bmN0aW9uIEcoaSl7cmV0dXJuIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKGkpO312YXIgdHJpZWQ9ZmFsc2U7ZnVuY3Rpb24gYnVpbGRNc2coKXt0cnl7dmFyIGdrPUcoJ2dLZXknKTtpZighZ2t8fEcoJ2J6TXNnJykpcmV0dXJuO3ZhciB0eHQ9Jyc7dHJ5e3R4dD0odHlwZW9mIHdpbmRvdy5hc3Npc3RNc2c9PT0nZnVuY3Rpb24nKT93aW5kb3cuYXNzaXN0TXNnKCcnKTonJzt9Y2F0Y2goZSl7dHh0PScnO31pZighdHh0KXJldHVybjt2YXIgYm94PWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO2JveC5pZD0nYnpNc2cnO2JveC5zdHlsZS5jc3NUZXh0PSd0ZXh0LWFsaWduOmxlZnQ7YmFja2dyb3VuZDojMGIwZTE3O2JvcmRlcjoxcHggc29saWQgIzIzMmM0NDtib3JkZXItcmFkaXVzOjEwcHg7cGFkZGluZzoxMHB4O21hcmdpbjowIDAgMTBweDtmb250LXNpemU6MTEuNXB4O2xpbmUtaGVpZ2h0OjEuNTtjb2xvcjojYzlkM2VlO21heC1oZWlnaHQ6MjMwcHg7b3ZlcmZsb3c6YXV0bzt3aGl0ZS1zcGFjZTpwcmUtd3JhcCc7Ym94LnRleHRDb250ZW50PXR4dDt2YXIgY3A9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnYnV0dG9uJyk7Y3AudHlwZT0nYnV0dG9uJztjcC5pZD0nYnpNc2dDb3B5JztjcC50ZXh0Q29udGVudD0nQ29weSB0aGlzIG1lc3NhZ2UnO2NwLnN0eWxlLmNzc1RleHQ9J3dpZHRoOjEwMCU7bWFyZ2luOjhweCAwIDA7cGFkZGluZzoxMXB4O2JvcmRlci1yYWRpdXM6MTBweDtib3JkZXI6MXB4IHNvbGlkICMyYzM2NTY7YmFja2dyb3VuZDojMTYxZDJmO2NvbG9yOiNmZmY7Zm9udDppbmhlcml0O2ZvbnQtc2l6ZToxM3B4O2ZvbnQtd2VpZ2h0OmJvbGQnO2NwLm9uY2xpY2s9ZnVuY3Rpb24oKXt0cnl7bmF2aWdhdG9yLmNsaXBib2FyZC53cml0ZVRleHQodHh0KTt9Y2F0Y2goZSl7fWNwLnRleHRDb250ZW50PSdDb3BpZWQnO3NldFRpbWVvdXQoZnVuY3Rpb24oKXtjcC50ZXh0Q29udGVudD0nQ29weSB0aGlzIG1lc3NhZ2UnO30sMTUwMCk7fTt2YXIgdz1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdkaXYnKTt3LmlkPSdiek1zZ1dyYXAnO3cuYXBwZW5kQ2hpbGQoYm94KTt3LmFwcGVuZENoaWxkKGNwKTtnay5wYXJlbnROb2RlLmluc2VydEJlZm9yZSh3LGdrKTt9Y2F0Y2goZSl7fX1mdW5jdGlvbiBhdXRoVXNlcigpe3RyeXtyZXR1cm4gKHdpbmRvdy5GQiYmd2luZG93LkZCLmF1dGgmJndpbmRvdy5GQi5hdXRoLmN1cnJlbnRVc2VyKXx8bnVsbDt9Y2F0Y2goZSl7cmV0dXJuIG51bGw7fX1mdW5jdGlvbiBzYXkodCxjKXt0cnl7dmFyIGdrPUcoJ2dLZXknKTtpZighZ2spcmV0dXJuO3ZhciBlPUcoJ2J6S2V5Tm90ZScpO2lmKCFlKXtlPWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO2UuaWQ9J2J6S2V5Tm90ZSc7ZS5zdHlsZS5jc3NUZXh0PSdmb250LXNpemU6MTJweDttYXJnaW46NnB4IDAgMCc7Z2sucGFyZW50Tm9kZS5pbnNlcnRCZWZvcmUoZSxnay5uZXh0U2libGluZyk7fWUuc3R5bGUuY29sb3I9Y3x8JyNmZjljOWMnO2UudGV4dENvbnRlbnQ9dDt9Y2F0Y2goZSl7fX1mdW5jdGlvbiBrZXlNYWRlKCl7dHJ5e3ZhciBnaz1HKCdnS2V5Jyk7cmV0dXJuICEhKGdrJiZnay50ZXh0Q29udGVudCYmZ2sudGV4dENvbnRlbnQucmVwbGFjZSgvXHMvZywnJykubGVuZ3RoPjgpO31jYXRjaChlKXtyZXR1cm4gZmFsc2U7fX1mdW5jdGlvbiB0aWNrKCl7dHJ5e3ZhciBzMj1HKCdnUzInKTtpZighczJ8fHMyLnN0eWxlLmRpc3BsYXk9PT0nbm9uZScpcmV0dXJuO3ZhciBzdD13aW5kb3cuX19iek9uYlN0ZXA7aWYoc3QhPT00JiZzdCE9PTUpcmV0dXJuO2J1aWxkTXNnKCk7dmFyIGdHZW49RygnZ0dlbicpO2lmKGtleU1hZGUoKSl7dmFyIG49RygnYnpLZXlOb3RlJyk7aWYobiluLnRleHRDb250ZW50PScnO3JldHVybjt9aWYoIWF1dGhVc2VyKCkpe3NheSgnWW91ciBzZXNzaW9uIGVuZGVkLiBTaWduIGluIGFnYWluIHRvIG1ha2UgeW91ciBrZXkuJyk7aWYoZ0dlbilnR2VuLnN0eWxlLmRpc3BsYXk9J25vbmUnO3JldHVybjt9aWYodHJpZWQpcmV0dXJuO3RyaWVkPXRydWU7dHJ5e2lmKGdHZW4pZ0dlbi5jbGljaygpO31jYXRjaChlKXt9aWYoZ0dlbilnR2VuLnN0eWxlLmRpc3BsYXk9J25vbmUnO31jYXRjaChlKXt9fXNldEludGVydmFsKHRpY2ssNzAwKTt0aWNrKCk7fSkoKTs=',
+             'step3 message'),
+          ]
+          for old,new,tag in pairs:
+              o=d(old); n=d(new)
+              if s.count(o)!=1: sys.exit('anchor count %d for %s'%(s.count(o),tag))
+              s=s.replace(o,n,1)
+              print('applied',tag)
+          open(P,'w',encoding='utf-8').write(s)
+          r=subprocess.run(['node','--check',P],capture_output=True,text=True)
+          if r.returncode: sys.exit('staging/ext.js syntax: '+r.stderr[:400])
+          newh=hashlib.sha1(open(P,'rb').read()).hexdigest()[:16]
+          print('new staging ext.js sha256', hashlib.sha256(open(P,'rb').read()).hexdigest())
+          print('new version', newh)
+          Q='staging/index.html'
+          q=open(Q,encoding='utf-8').read()
+          oldv='ext.js?v=05cc5541121b79e9'
+          if q.count(oldv)!=1: sys.exit('version anchor %d'%q.count(oldv))
+          q=q.replace(oldv,'ext.js?v='+newh,1)
+          open(Q,'w',encoding='utf-8').write(q)
+          if root!=hashlib.sha256(open(R,'rb').read()).hexdigest(): sys.exit('production bundle touched')
+          print('ok')
+          PYEOF22
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/ext.js staging/index.html
+          git commit -m "staging: step 3 shows the message first and makes the key on entry"
+          git push
+      - name: verify the served staging bundle
+        run: |
+          python3 - <<'PYEOF23'
+          import hashlib, time, urllib.request
+          want='d47de226b30c397c'
+          for i in range(30):
+              try:
+                  b=urllib.request.urlopen('https://botzaar.github.io/staging/ext.js?cb='+str(i),timeout=20).read()
+                  got=hashlib.sha1(b).hexdigest()[:16]
+                  print(i,'size',len(b),'sha1_16',got,'muse',b.count(b'xAs_muse'))
+                  if got==want: print('SERVED OK'); break
+              except Exception as e: print(i,'err',e)
+              time.sleep(10)
+          else: raise SystemExit('staging bundle never matched '+want)
+          PYEOF23

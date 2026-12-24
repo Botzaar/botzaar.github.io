@@ -1,0 +1,32 @@
+name: fix-step2
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply
+        run: |
+          python3 - <<'PYX'
+          import hashlib, re
+          old = "var vis = s2 && getComputedStyle(s2).display !== 'none' && s2.getBoundingClientRect().height > 0;"
+          new = "var vis = s2 && getComputedStyle(s2).display !== 'none' && s2.getBoundingClientRect().height > 0 && !/\\b(xp|xq)\\b/.test(String(s2.className || ''));"
+          for p in ['staging/ext.js', 'core/loader.js']:
+              s = open(p, encoding='utf-8').read()
+              print(p, s.count(old))
+              open(p, 'w', encoding='utf-8').write(s.replace(old, new))
+          h = hashlib.sha1(open('staging/ext.js', 'rb').read()).hexdigest()[:16]
+          q = 'staging/index.html'
+          t = open(q, encoding='utf-8').read()
+          open(q, 'w', encoding='utf-8').write(re.sub(r'(ext\.js\?v=)[a-f0-9]+', lambda m: m.group(1) + h, t))
+          print('staging pin', h)
+          PYX
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "loader: do not jump to step 3 while the app is still on the tool-choice step"
+          git push

@@ -1,0 +1,73 @@
+name: patch-five-staging-bundle
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: the staging bundle gets the five-step picker
+        run: |
+          python3 - <<'PYEOF21'
+          import hashlib, glob, os, re, subprocess, sys
+          # Staging loads its own copy of the bundle at /staging/ext.js, not the root one. My first pass
+          # patched the root ext.js, which is production's file, and then the cache-bust pointed staging
+          # at the root file's hash while the browser still fetched /staging/ext.js. This applies the
+          # same picker changes to the staging copy and sets the version to that file's hash.
+          subs=[
+            ('Which AI assistant do you use?</div><div style="font-size:11px;letter-spacing:1px;color:#5fd0c4;margin:8px 0 6px;font-weight:bold">API KEY</div><div class="row" id="xAsI"></div><div style="font-size:11px;letter-spacing:1px;color:#5fd0c4;margin:12px 0 6px;font-weight:bold">MCP TOOLS</div><div class="row" id="xAsM" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div><div id="xAn"></div>',
+             'Which AI assistant do you use?</div><div id="xAn"></div><div class="xbox"><div class="xbt">API KEY</div><div class="row" id="xAsI"></div></div><div class="xbox"><div class="xbt">MCP TOOLS</div><div class="row" id="xAsM"></div></div>'),
+            ("var nx=$('xAx');nx.disabled=!picked||!!cur.off;nx.style.opacity=picked?'1':'.45';nx.style.background=(!picked||cur.off)?'#3a4468':'#5fd0c4';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=(!picked?T('Pick a tool'):(cur.off?'Coming soon. Pick Instinct':'Next'));",
+             "var nx=$('xAx');var _ckx=document.getElementById('gChk');var _ok=!!(picked&&!cur.off&&_ckx&&_ckx.checked);nx.disabled=!_ok;nx.style.opacity=_ok?'1':'.45';nx.style.background=_ok?'#5fd0c4':'#3a4468';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=(!picked?T('Pick a tool'):(cur.off?'Coming soon. Pick Instinct':(_ok?'Next':T('Tick the box to continue'))));"),
+            ("$('xAx').onclick=function(){if(cur.off)return;chosen=true;choosing=false;/* v622: step 3 always comes after step 2. A consent flag stored from an earlier session must not skip it. */permDone=false;try{localStorage.removeItem(PERM);}catch(x){}try{localStorage.setItem(CHK,'1');}catch(x){}if(window.__bzOnbMove)window.__bzOnbMove(3);",
+             "$('xAx').onclick=function(){if(cur.off)return;var _cky=document.getElementById('gChk');if(!_cky||!_cky.checked)return;chosen=true;choosing=false;permDone=true;try{localStorage.setItem(CHK,'1');localStorage.setItem(PERM,'1');}catch(x){}if(window.__bzOnbMove)window.__bzOnbMove(4);"),
+            ("function paint(){A.forEach(function(a){var _b=$('xAs_'+a.id);",
+             "try{window.__bzPickPaint=paint;}catch(e){}function paint(){A.forEach(function(a){var _b=$('xAs_'+a.id);"),
+          ]
+          steps=[('Step 1 of 6','Step 1 of 5'),('Step 2 of 6','Step 2 of 5'),('Step 3 of 6','Step 2 of 5'),
+                 ('Step 4 of 6','Step 3 of 5'),('Step 5 of 6','Step 4 of 5'),('Step 6 of 6','Step 5 of 5')]
+          css_add=("#xAs .xbox{width:100%;box-sizing:border-box;border:1px solid #232c44;background:#0d1220;border-radius:14px;padding:10px 10px 8px;margin:0 0 10px;text-align:left}"
+                   "#xAs .xbt{font-size:10px;letter-spacing:1.2px;color:#5fd0c4;font-weight:bold;margin:0 0 8px}"
+                   "#xAs .row{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;padding-bottom:2px}"
+                   "#xAs .row button{flex:0 0 auto;width:62px;min-width:62px;padding:7px 2px;font-size:9.5px;border-radius:11px;gap:3px}"
+                   "#xAs .row button .xl{width:26px;height:26px;border-radius:7px}"
+                   "#xAs #gCons{display:block!important;margin:0 0 10px}")
+          p='staging/ext.js'
+          base='ac880556ff06b1f7dfaaa7d158f0f3e83b9fe7cbf58b831286057ff54bbe6b95'
+          got=hashlib.sha256(open(p,'rb').read()).hexdigest()
+          if got!=base: sys.exit('base sha mismatch '+got)
+          s=open(p,encoding='utf-8').read()
+          for old,new in subs:
+              if s.count(old)!=1: sys.exit('anchor count %d for %r'%(s.count(old),old[:50]))
+              s=s.replace(old,new,1)
+          for old,new in steps:
+              if s.count(old)<1: sys.exit('missing label '+old)
+              s=s.replace(old,new)
+          css_anchor="#xAx{margin-top:21px!important}';"
+          if s.count(css_anchor)!=1: sys.exit('css anchor %d'%s.count(css_anchor))
+          s=s.replace(css_anchor,"#xAx{margin-top:21px!important}"+css_add+"';",1)
+          if s.count('__bzPickPaint')!=1: sys.exit('paint export missing')
+          open(p,'w',encoding='utf-8').write(s)
+          rr=subprocess.run(['node','--check',p],capture_output=True,text=True)
+          if rr.returncode: sys.exit('staging/ext.js syntax: '+rr.stderr[:400])
+          print('ok staging/ext.js')
+          # point the staging page at this file's own hash
+          q='staging/index.html'
+          s2=open(q,encoding='utf-8').read()
+          oldv='ext.js?v=27d6c4289d68f239'
+          if s2.count(oldv)!=1: sys.exit('version anchor %d'%s2.count(oldv))
+          newh=hashlib.sha1(open(p,'rb').read()).hexdigest()[:16]
+          s2=s2.replace(oldv,'ext.js?v='+newh,1)
+          open(q,'w',encoding='utf-8').write(s2)
+          print('ext.js?v ->',newh)
+          PYEOF21
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/ext.js staging/index.html
+          git commit -m "staging: five-step picker in the staging bundle, version from its own hash"
+          git push

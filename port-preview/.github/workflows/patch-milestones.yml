@@ -1,0 +1,44 @@
+name: patch-milestones
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: milestones, stall watchdog and longtask observer on staging
+        run: |
+          python3 - <<'PYEOF2'
+          import base64, hashlib, glob, os, re, subprocess, sys
+          p='staging/index.html'
+          if hashlib.sha256(open(p,'rb').read()).hexdigest() != '3a606e9f48244a3064007480c56a6133af237c2863c58e9a1f8d4eec9602e009': sys.exit('base sha mismatch')
+          s=open(p,encoding='utf-8').read()
+          if s.count('id="bzMile"')!=0: sys.exit('already present')
+          mile=base64.b64decode('PHNjcmlwdCBpZD0iYnpNaWxlIj4vKiB2OTQwOiBib290IG1pbGVzdG9uZXMsIGEgc3RhbGwgd2F0Y2hkb2cgYW5kIGEgbG9uZ3Rhc2sgb2JzZXJ2ZXIuIEEgaGFuZyBpcyBub3QgYW4gZXJyb3IsIHNvIG5vdGhpbmcgaW4gdGhlIGVycm9yIGNhcHR1cmUgY2FuIG5hbWUgaXQuIFRoZXNlIHJvd3MgbWFrZSBhIGZyZWV6ZSBsZWdpYmxlOiB0aGUgbGFzdCBtaWxlc3RvbmUgYmVmb3JlIGl0LCBhICJzdGFsbGVkIGF0IiByb3cgd2hlbiB0aGUgbmV4dCBvbmUgbmV2ZXIgY29tZXMsIGFuZCBhIGxvbmd0YXNrIHJvdyBwcm92aW5nIHRoZSB0aHJlYWQgd2FzIGJsb2NrZWQuIE5vIHBlcnNvbmFsIGRhdGEsIHNhbWUgbWFza2luZyBydWxlcyBhcyB0aGUgY2FwdHVyZS4gKi8KKGZ1bmN0aW9uKCl7dHJ5ewogIHZhciBMT0c9Imh0dHBzOi8vYm90emFhci1lcnJvcnMuZmVtb3Rlc3QxLndvcmtlcnMuZGV2L2xvZyI7CiAgdmFyIGxhc3Q9ImJvb3Qtc3RhcnQiLGxhc3RBdD1EYXRlLm5vdygpLHNlbnQ9e30sc3RhbGxlZD0wOwogIGZ1bmN0aW9uIGJ1aWxkKCl7dHJ5e3ZhciBzPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJielN0YW1wUyIpO3ZhciB0PXMmJihzLnRleHRDb250ZW50fHwiIikudHJpbSgpO3JldHVybiAodCYmdC5sZW5ndGg8PTE2KT90OiJ1bmtub3duIjt9Y2F0Y2goZSl7cmV0dXJuICJ1bmtub3duIjt9fQogIGZ1bmN0aW9uIHBvc3Qoa2luZCxuYW1lKXt0cnl7dmFyIHA9e2tpbmQ6a2luZCxidWlsZDpidWlsZCgpLHBhZ2U6KGxvY2F0aW9uLnBhdGhuYW1lK2xvY2F0aW9uLmhhc2gpLnNsaWNlKDAsMTIwKSxzdGVwOihkb2N1bWVudC5kb2N1bWVudEVsZW1lbnQuZ2V0QXR0cmlidXRlKCJkYXRhLW9uYiIpfHwiIiksbWVzc2FnZTpTdHJpbmcobmFtZSkuc2xpY2UoMCwyMDApLHN0YWNrOiIiLG9yaWdpbjpsb2NhdGlvbi5vcmlnaW59O3ZhciBib2R5PUpTT04uc3RyaW5naWZ5KHApO2lmKG5hdmlnYXRvci5zZW5kQmVhY29uKXtuYXZpZ2F0b3Iuc2VuZEJlYWNvbihMT0csbmV3IEJsb2IoW2JvZHldLHt0eXBlOiJ0ZXh0L3BsYWluIn0pKTtyZXR1cm47fWZldGNoKExPRyx7bWV0aG9kOiJQT1NUIixoZWFkZXJzOnsiQ29udGVudC1UeXBlIjoidGV4dC9wbGFpbiJ9LGJvZHk6Ym9keSxrZWVwYWxpdmU6dHJ1ZX0pWyJjYXRjaCJdKGZ1bmN0aW9uKCl7fSk7fWNhdGNoKGUpe319CiAgZnVuY3Rpb24gbShuYW1lKXtpZihzZW50W25hbWVdKXJldHVybjtzZW50W25hbWVdPTE7bGFzdD1uYW1lO2xhc3RBdD1EYXRlLm5vdygpO3Bvc3QoIm1pbGVzdG9uZSIsbmFtZSk7fQogIG0oImJvb3Qtc3RhcnQiKTsKICB2YXIgdD1zZXRJbnRlcnZhbChmdW5jdGlvbigpe3RyeXsKICAgIGlmKGRvY3VtZW50LmJvZHkuY2xhc3NMaXN0LmNvbnRhaW5zKCJiekF1dGgiKSltKCJhdXRoLWFuc3dlcmVkIik7CiAgICBpZih3aW5kb3cuX19iekFwaVN0YXRlPT09Im9rInx8d2luZG93Ll9fYnpBcGlTdGF0ZT09PSJlcnIiKW0oImFjY291bnQtcmVhZCIpOwogICAgdmFyIGc9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImdhdGUiKTt2YXIgZ2Q9Zz9nZXRDb21wdXRlZFN0eWxlKGcpLmRpc3BsYXk6IiI7CiAgICBpZihnZD09PSJub25lIiltKCJvZmZpY2UtcGFpbnRlZCIpOwogICAgaWYod2luZG93Ll9fYnpUb2spbSgiYXBpLWtleS1wcmVzZW50Iik7CiAgICB2YXIgb2I9ZG9jdW1lbnQuZG9jdW1lbnRFbGVtZW50LmdldEF0dHJpYnV0ZSgiZGF0YS1vbmIiKTsKICAgIGlmKG9iJiZvYiE9PSIwIiltKCJzdGVwLSIrb2IpOwogICAgaWYoIXN0YWxsZWQmJkRhdGUubm93KCktbGFzdEF0PjEyMDAwKXtzdGFsbGVkPTE7cG9zdCgic3RhbGwiLCJzdGFsbGVkIGF0ICIrbGFzdCk7fQogIH1jYXRjaChlKXt9fSwxMDAwKTsKICBzZXRUaW1lb3V0KGZ1bmN0aW9uKCl7dHJ5e2NsZWFySW50ZXJ2YWwodCk7fWNhdGNoKGUpe319LDEyMDAwMCk7CiAgdHJ5e2lmKHdpbmRvdy5QZXJmb3JtYW5jZU9ic2VydmVyKXt2YXIgcG89bmV3IFBlcmZvcm1hbmNlT2JzZXJ2ZXIoZnVuY3Rpb24obGlzdCl7dmFyIGVzPWxpc3QuZ2V0RW50cmllcygpO2Zvcih2YXIgaT0wO2k8ZXMubGVuZ3RoO2krKylwb3N0KCJsb25ndGFzayIsImJsb2NrZWQgIisoZXNbaV0uZHVyYXRpb258MCkrIm1zIik7fSk7cG8ub2JzZXJ2ZSh7ZW50cnlUeXBlczpbImxvbmd0YXNrIl19KTt9fWNhdGNoKGUpe30KfWNhdGNoKGUpe319KSgpOzwvc2NyaXB0Pgo=').decode()
+          if s.count('</body>')!=1: sys.exit('body count wrong')
+          s=s.replace('</body>',mile+'</body>',1)
+          if s.count('id="bzMile"')!=1: sys.exit('placement wrong')
+          open(p,'w',encoding='utf-8').write(s)
+          for f in glob.glob('/tmp/blk*.js'): os.remove(f)
+          for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
+              if 'src=' in m.group(1).lower(): continue
+              open('/tmp/blk%d.js'%k,'w',encoding='utf-8').write(m.group(2))
+          bad=[]
+          for f in sorted(glob.glob('/tmp/blk*.js')):
+              rr=subprocess.run(['node','--check',f],capture_output=True,text=True)
+              if rr.returncode: bad.append((f,rr.stderr.strip()[:200]))
+          if bad:
+              for f,e in bad: print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed')
+          print('inline ok')
+          PYEOF2
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/index.html
+          git commit -m "staging: boot milestones, stall watchdog and longtask rows so a freeze can be named"
+          git push

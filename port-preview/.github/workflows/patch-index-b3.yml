@@ -1,0 +1,72 @@
+name: patch-index-b3
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: use the published v903 file as the base
+        run: |
+          git checkout bfabb11 -- index.html
+          wc -c index.html
+          sha256sum index.html
+      - name: close the missing brace and gate on syntax
+        run: |
+          python3 - <<'PY'
+          import glob, hashlib, os, re, subprocess, sys
+          p = 'index.html'
+          s = open(p, encoding='utf-8').read()
+          base = hashlib.sha256(s.encode()).hexdigest()
+          if base != '03486732e8e1b4fc9832cc0d0b3bde52f8611995193b743ba9a19acd731b4d0e':
+              sys.exit('unexpected base sha %s' % base)
+          lines = s.split('\n')
+          hits = [i for i, ln in enumerate(lines) if '/* v903:' in ln]
+          if len(hits) != 1:
+              sys.exit('v903 marker count %d' % len(hits))
+          i = hits[0]
+          ln = lines[i]
+          if not ln.endswith('return;}'):
+              sys.exit('unexpected line end %r' % ln[-24:])
+          delta = ln.count('{') - ln.count('}')
+          if delta != 1:
+              sys.exit('brace delta %d' % delta)
+          lines[i] = ln + '}'
+          out = '\n'.join(lines)
+          if out.count('__bzOfficeReload') != 3:
+              sys.exit('office hook count %d' % out.count('__bzOfficeReload'))
+          if out.count('__bzProfileReload') != 3:
+              sys.exit('profile hook count %d' % out.count('__bzProfileReload'))
+          if not out.startswith('<!doctype html>\n<html'):
+              sys.exit('doctype not first')
+          for f in glob.glob('/tmp/blk*.js'):
+              os.remove(f)
+          for k, m in enumerate(re.finditer(r'<script\b([^>]*)>(.*?)</script>', out, re.S | re.I)):
+              if 'src=' in m.group(1).lower():
+                  continue
+              open('/tmp/blk%d.js' % k, 'w', encoding='utf-8').write(m.group(2))
+          blocks = sorted(glob.glob('/tmp/blk*.js'))
+          bad = []
+          for f in blocks:
+              r = subprocess.run(['node', '--check', f], capture_output=True, text=True)
+              if r.returncode != 0:
+                  bad.append((f, r.stderr.strip()[:300]))
+          if bad:
+              for f, e in bad:
+                  print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed, nothing written')
+          open(p, 'w', encoding='utf-8').write(out)
+          print('inline blocks checked:', len(blocks))
+          print('new size', len(out.encode()))
+          print('new sha', hashlib.sha256(out.encode()).hexdigest())
+          PY
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "v904: apply the account copy in place, with the missing brace closed"
+          git push

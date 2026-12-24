@@ -1,0 +1,43 @@
+name: patch-gate-read
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: v933 the office opens only after the account read answers
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, glob, os, re, subprocess, sys
+          p='index.html'
+          if hashlib.sha256(open(p,'rb').read()).hexdigest() != 'e546e6c17096a41e69433001b6fdc5522a16e1640541ef3e90e52f7e58bcd80d': sys.exit('base sha mismatch')
+          s=open(p,encoding='utf-8').read()
+          old=base64.b64decode('aWYoY1VzZXImJih3aW5kb3cuX19iekVudGVyZWRPZmZpY2V8fCghZ0ZvcmNlJiYhd2luZG93Ll9fYnpBY2N0Tm9IYW5kbGUmJndpbmRvdy5fX2J6QXZhdGFyU2hlZXQhPT0xJiYhKHdpbmRvdy5fX2J6T25iQmxvY2smJndpbmRvdy5fX2J6T25iQmxvY2soKSkpKSl7').decode(); new=base64.b64decode('aWYoY1VzZXImJndpbmRvdy5fX2J6QWNjdE9uYiYmKHdpbmRvdy5fX2J6RW50ZXJlZE9mZmljZXx8KCFnRm9yY2UmJiF3aW5kb3cuX19iekFjY3ROb0hhbmRsZSYmd2luZG93Ll9fYnpBdmF0YXJTaGVldCE9PTEmJiEod2luZG93Ll9fYnpPbmJCbG9jayYmd2luZG93Ll9fYnpPbmJCbG9jaygpKSkpKXs=').decode()
+          if s.count(old)!=1: sys.exit('anchor %d' % s.count(old))
+          s=s.replace(old,new,1)
+          if s.count('window.__bzAcctOnb&&(window.__bzEnteredOffice||')!=1: sys.exit('marker missing')
+          open(p,'w',encoding='utf-8').write(s)
+          for f in glob.glob('/tmp/blk*.js'): os.remove(f)
+          for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
+              if 'src=' in m.group(1).lower(): continue
+              open('/tmp/blk%d.js'%k,'w',encoding='utf-8').write(m.group(2))
+          blocks=sorted(glob.glob('/tmp/blk*.js')); bad=[]
+          for f in blocks:
+              rr=subprocess.run(['node','--check',f],capture_output=True,text=True)
+              if rr.returncode: bad.append((f,rr.stderr.strip()[:200]))
+          if bad:
+              for f,e in bad: print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed')
+          print('inline ok:', len(blocks), 'index', len(open('index.html','rb').read()), hashlib.sha256(open('index.html','rb').read()).hexdigest()[:16])
+          PY
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "v933: the office opens only once the account read has answered, so a new account gets the steps"
+          git push

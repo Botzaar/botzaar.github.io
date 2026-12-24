@@ -1,0 +1,37 @@
+name: revert-five-steps
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  revert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: put the two files back to the commit before the five-step change
+        run: |
+          python3 - <<'PYEOF15'
+          import hashlib, subprocess, sys
+          # The five-step change is incomplete: the consent card lives in the gate markup, and ext.js
+          # runs in <head> before that markup exists, so moving it into the picker silently did nothing.
+          # Step three is no longer reachable and the consent box is not visible anywhere, which leaves
+          # the picker's Next permanently disabled for a new member. Staging goes back to the known-good
+          # six-step flow until the redesign is built and tested as one piece.
+          pairs=[('staging/index.html','26815dbfdcaa8ada8edf8f1a0c30e33e1f0f7f14ba6145dba4f1c6fb8b0e5ea0'),
+                 ('ext.js','9620054f6616134021213e7089762f581478c5fd394623f1755bbe9e6f4773f8')]
+          for p,sha in pairs:
+              got=hashlib.sha256(open(p,'rb').read()).hexdigest()
+              if got!=sha: sys.exit('base sha mismatch '+p+' '+got)
+          rr=subprocess.run(['git','checkout','HEAD~1','--','ext.js','staging/index.html'],capture_output=True,text=True)
+          if rr.returncode: sys.exit('checkout failed: '+rr.stderr[:300])
+          for p,sha in pairs:
+              print(p, hashlib.sha256(open(p,'rb').read()).hexdigest())
+          PYEOF15
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add ext.js staging/index.html
+          git commit -m "revert five-step onboarding on staging until it is built and tested as one piece"
+          git push

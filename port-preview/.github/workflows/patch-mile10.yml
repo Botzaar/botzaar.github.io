@@ -1,0 +1,57 @@
+name: patch-hide-word-prod
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: hide the choose-your-username word, the steps are the only route now
+        run: |
+          python3 - <<'PYEOF8'
+          import hashlib, glob, os, re, subprocess, sys
+          # v944: the six steps are the only route to a username now, so the word above the avatar has
+          # nothing left to do. Its tap opened the shared sheet and the sheet closed again in under a
+          # tenth of a second, which is worse than no control. It is never allowed now, and it is hidden
+          # the moment it is created so it cannot flash. The shared sheet is untouched.
+          pairs=[('index.html','81997e2efc4d4d5bb5c5a485f4f111f654eefa5093a38ca1809553da19e7fb8d')]
+          subs=[
+            ('var allow=!!(window.__bzAcctOnb&&window.__bzAcctNoHandle);',
+             'var allow=false;/* v944: the six steps are the only route to a username now, so this control has nothing left to do. A tap opened the sheet and it closed again in under a tenth of a second, which is worse than no control. */'),
+            ("(function(){try{\n setInterval(function(){try{\n  var b=document.getElementById('xSetUser');if(!b)return;",
+             "(function(){try{\n try{var _mo=new MutationObserver(function(ms){try{for(var _i=0;_i<ms.length;_i++){var _an=ms[_i].addedNodes;for(var _j=0;_j<_an.length;_j++){var _n=_an[_j];if(_n&&_n.id==='xSetUser'){_n.style.setProperty('display','none','important');}}}}catch(e){}});_mo.observe(document.documentElement,{childList:true,subtree:true});}catch(e){}\n setInterval(function(){try{\n  var b=document.getElementById('xSetUser');if(!b)return;"),
+          ]
+          for p,sha in pairs:
+              got=hashlib.sha256(open(p,'rb').read()).hexdigest()
+              if got!=sha: sys.exit('base sha mismatch '+p+' '+got)
+              s=open(p,encoding='utf-8').read()
+              for old,new in subs:
+                  if s.count(old)!=1: sys.exit('anchor count %d for %r in %s'%(s.count(old),old[:40],p))
+                  s=s.replace(old,new,1)
+              if s.count('var allow=false;/* v944')!=1: sys.exit('allow rule missing '+p)
+              if s.count('_n.id===\'xSetUser\'')!=1: sys.exit('flash guard missing '+p)
+              if s.count('var allow=!!(window.__bzAcctOnb')!=0: sys.exit('old allow rule still there '+p)
+              open(p,'w',encoding='utf-8').write(s)
+              for f in glob.glob('/tmp/blk*.js'): os.remove(f)
+              for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
+                  if 'src=' in m.group(1).lower(): continue
+                  open('/tmp/blk%d.js'%k,'w',encoding='utf-8').write(m.group(2))
+              bad=[]
+              for f in sorted(glob.glob('/tmp/blk*.js')):
+                  rr=subprocess.run(['node','--check',f],capture_output=True,text=True)
+                  if rr.returncode: bad.append((f,rr.stderr.strip()[:160]))
+              if bad:
+                  for f,e in bad: print('SYNTAX FAIL', f, e)
+                  sys.exit('syntax gate failed '+p)
+              print('ok', p)
+          PYEOF8
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "onboarding: hide the choose-your-username word, the six steps are the only route"
+          git push

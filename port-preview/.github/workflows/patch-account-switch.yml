@@ -1,0 +1,33 @@
+name: patch-account-switch
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: v930 a new account starts at step one
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, subprocess, sys
+          p='index.html'
+          if hashlib.sha256(open(p,'rb').read()).hexdigest() != '079cf5b77f2815300a3c60085db1bafa7a206d96081caa9713797f9c1f24f301':
+              sys.exit('base sha mismatch')
+          s=open(p,encoding='utf-8').read()
+          old=base64.b64decode('ICAgIHdpbmRvdy5fX2J6QWNjdE9uYj0xOwo=').decode(); new=base64.b64decode('ICAgIHdpbmRvdy5fX2J6QWNjdE9uYj0xOwogICAgLyogdjkzMDogYW4gb2ZmaWNlIGlzIG5vdCBjYXJyaWVkIGFjcm9zcyBhY2NvdW50cy4gQSBicmFuZCBuZXcgYWNjb3VudCBzaWduaW5nIGluIG9uIGEgZGV2aWNlIHRoYXQgaGFkCiAgICAgICBqdXN0IGJlZW4gaW4gYW5vdGhlciBvZmZpY2Uga2VwdCB0aGUgImFscmVhZHkgZW50ZXJlZCIgZmxhZyBhbmQgbGFuZGVkIGluIEhRIHdpdGggbm8gdXNlcm5hbWUgaW5zdGVhZAogICAgICAgb2YgdGhlIHNpeCBzdGVwcy4gQSBjaGFuZ2Ugb2YgYWNjb3VudCBkcm9wcyB0aGF0IGZsYWcgYW5kIHRoZSB0YWIncyBzdGFsZSBlbnRyeS4gKi8KICAgIHRyeXsKICAgICB2YXIgX2x1PSh0eXBlb2YgdWlkIT09J3VuZGVmaW5lZCcmJnVpZCk/bG9jYWxTdG9yYWdlLmdldEl0ZW0oJ2ZlbW8tdWlkLXYxJyk6bnVsbDsKICAgICBpZih1aWQmJl9sdSE9PVN0cmluZyh1aWQpKXt3aW5kb3cuX19iekVudGVyZWRPZmZpY2U9ZmFsc2U7dHJ5e3Nlc3Npb25TdG9yYWdlLnJlbW92ZUl0ZW0oJ2J6LW9wZW4tdGFiOi8nKTt9Y2F0Y2goZTIpe319CiAgICAgaWYodWlkKWxvY2FsU3RvcmFnZS5zZXRJdGVtKCdmZW1vLXVpZC12MScsU3RyaW5nKHVpZCkpOwogICAgfWNhdGNoKGUxKXt9Cg==').decode()
+          if s.count(old)!=1: sys.exit('anchor %d' % s.count(old))
+          s=s.replace(old,new,1)
+          if s.count('v930: an office is not carried across accounts')!=1: sys.exit('marker missing')
+          open(p,'w',encoding='utf-8').write(s)
+          print('index', len(s.encode()), hashlib.sha256(s.encode()).hexdigest()[:16])
+          PY
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "v930: a different account signing in starts at step one instead of inheriting the office"
+          git push

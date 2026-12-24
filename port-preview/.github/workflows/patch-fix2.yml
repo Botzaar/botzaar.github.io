@@ -1,0 +1,71 @@
+name: patch-fix2
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: fix the restart rule, the stale step 5 screen, the cold-load card and the delete guard
+        run: |
+          python3 - <<'PYFIX2'
+          import base64, hashlib, subprocess, sys
+          def d(x): return base64.b64decode(x).decode('utf-8')
+          P='staging/ext.js'
+          R='ext.js'
+          if not P.startswith('staging/'): sys.exit('wrong target path')
+          root=hashlib.sha256(open(R,'rb').read()).hexdigest()
+          print('production ext.js sha256 (read only, must stay the same):', root)
+          base='379baa7c7908317612a58d15a36a8d6ed136284dc9201eccfbe357c1052d0926'
+          got=hashlib.sha256(open(P,'rb').read()).hexdigest()
+          if got!=base: sys.exit('staging base sha mismatch '+got)
+          s=open(P,encoding='utf-8').read()
+          pairs=[
+            ('ZnVuY3Rpb24gYnVpbGQoKXt0cnl7dmFyIGdrPUcoJ2dLZXknKTtpZighZ2t8fEcoJ2J6TXNnV3JhcCcpKXJldHVybjs=','ZnVuY3Rpb24gYnVpbGQoKXt0cnl7dmFyIGdrPUcoJ2dLZXknKXx8RygnZ1MyJyk7aWYoIWdrfHxHKCdiek1zZ1dyYXAnKSlyZXR1cm47','build host fallback'),
+            ('aWYoYnVzeSlyZXR1cm47dmFyIHU9bnVsbDt0cnl7dT1GQnJlZi5hdXRoLmN1cnJlbnRVc2VyO31jYXRjaChlKXt9','aWYoYnVzeSlyZXR1cm47dmFyIHU9bnVsbDt0cnl7dT1GQnJlZi5hdXRoLmN1cnJlbnRVc2VyO31jYXRjaChlKXt9aWYoIXUpe3RyeXt2YXIgYnU9bG9jYWxTdG9yYWdlLmdldEl0ZW0oJ2J6dS11aWQnKTtpZihidSl1PXt1aWQ6YnV9O31jYXRjaChlKXt9fXdpbmRvdy5fX2J6RGVsRGJnPXt1aWQ6dT91LnVpZDpudWxsLHVuYW1lOnVuYW1lfTs=','delete uid fallback'),
+            ('LyogYnotc3RhZ2UxIEVORCAqLw==','LyogYnotc3RhZ2UxIEVORCAqLwovKiBiei1maXgyOiBhIG1lbWJlciB3aG8gbGVhdmVzIG1pZC1zaWdudXAgc3RhcnRzIGFnYWluIGF0IHN0ZXAgMSwgYW5kIHRoZSBvZmZpY2UgY2xlYXJzIHRoZSBsYXN0IHN0ZXAgc2NyZWVuLiAqLwooZnVuY3Rpb24oKXt0cnl7CiB2YXIgU0s9J2J6LXNlc3MtdjInOwogdmFyIGZpcnN0PWZhbHNlOwogdHJ5e2ZpcnN0PSFzZXNzaW9uU3RvcmFnZS5nZXRJdGVtKFNLKTtzZXNzaW9uU3RvcmFnZS5zZXRJdGVtKFNLLCcxJyk7fWNhdGNoKGUpe30KIGZ1bmN0aW9uIHN0ZXAoKXt0cnl7cmV0dXJuIHdpbmRvdy5fX2J6T25iU3RlcHx8MDt9Y2F0Y2goZSl7cmV0dXJuIDA7fX0KIGZ1bmN0aW9uIGdhdGVFbWFpbCgpe3RyeXt2YXIgZT1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgneEFlJyk7cmV0dXJuICEhKGUmJmUub2Zmc2V0UGFyZW50IT09bnVsbCk7fWNhdGNoKGUpe3JldHVybiBmYWxzZTt9fQogZnVuY3Rpb24gY2xlYXI1KCl7dHJ5e2lmKGRvY3VtZW50LmJvZHkuY2xhc3NMaXN0LmNvbnRhaW5zKCdielN0ZXA1JykpZG9jdW1lbnQuYm9keS5jbGFzc0xpc3QucmVtb3ZlKCdielN0ZXA1Jyk7fWNhdGNoKGUpe319CiBmdW5jdGlvbiBoaWRlRmxvdygpe3RyeXt2YXIgdz1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYnpNc2dXcmFwJyk7aWYodyl3LnN0eWxlLmRpc3BsYXk9J25vbmUnO3ZhciBrPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdiektleUJveCcpO2lmKGspay5zdHlsZS5kaXNwbGF5PSdub25lJzt2YXIgazI9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2J6S2V5TmV4dCcpO2lmKGsyKWsyLnN0eWxlLmRpc3BsYXk9J25vbmUnO31jYXRjaChlKXt9fQogaWYoZmlyc3QpewogIHZhciB0cmllcz0wOwogIHZhciBpdj1zZXRJbnRlcnZhbChmdW5jdGlvbigpewogICB0cnl7CiAgICB0cmllcysrOwogICAgdmFyIHN0PXN0ZXAoKTsKICAgIGlmKHN0PjUpe2NsZWFySW50ZXJ2YWwoaXYpO3JldHVybjt9CiAgICBpZihzdD49MiYmc3Q8PTUpewogICAgIGNsZWFySW50ZXJ2YWwoaXYpOwogICAgIGhpZGVGbG93KCk7Y2xlYXI1KCk7CiAgICAgdmFyIG49MDsKICAgICB2YXIgYms9c2V0SW50ZXJ2YWwoZnVuY3Rpb24oKXsKICAgICAgdHJ5ewogICAgICAgaWYoZ2F0ZUVtYWlsKCkmJnN0ZXAoKTw9MSl7Y2xlYXJJbnRlcnZhbChiayk7cmV0dXJuO30KICAgICAgIHRyeXtsb2NhbFN0b3JhZ2Uuc2V0SXRlbSgnZmVtby1vbmItc3RlcC12MScsJzoxJyk7fWNhdGNoKGUpe30KICAgICAgIHRyeXtsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbSgnYnotb25ib2FyZC1kb25lJyk7fWNhdGNoKGUpe30KICAgICAgIHRyeXt3aW5kb3cuX19iek9uYlN0ZXA9MTt9Y2F0Y2goZSl7fQogICAgICAgaGlkZUZsb3coKTtjbGVhcjUoKTsKICAgICAgIHZhciBiPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd4QmsnKTsKICAgICAgIGlmKGImJmIub2Zmc2V0UGFyZW50IT09bnVsbCl7dHJ5e2IuY2xpY2soKTt9Y2F0Y2goZSl7fX0KICAgICAgIGlmKCsrbj4yMiljbGVhckludGVydmFsKGJrKTsKICAgICAgfWNhdGNoKGUpe2NsZWFySW50ZXJ2YWwoYmspO30KICAgICB9LDQ1MCk7CiAgICAgcmV0dXJuOwogICAgfQogICAgaWYodHJpZXM+MjQpY2xlYXJJbnRlcnZhbChpdik7CiAgIH1jYXRjaChlKXtjbGVhckludGVydmFsKGl2KTt9CiAgfSw0MDApOwogfQogc2V0SW50ZXJ2YWwoZnVuY3Rpb24oKXt0cnl7aWYoc3RlcCgpPjUpY2xlYXI1KCk7fWNhdGNoKGUpe319LDcwMCk7Cn1jYXRjaChlKXt9fSkoKTsKLyogYnotZml4MiBFTkQgKi8K','restart and step5 block'),
+          ]
+          for old,new,tag in pairs:
+              o=d(old); n=d(new)
+              if s.count(o)!=1: sys.exit('anchor count %d for %s'%(s.count(o),tag))
+              s=s.replace(o,n,1)
+              print('applied',tag)
+          open(P,'w',encoding='utf-8').write(s)
+          r=subprocess.run(['node','--check',P],capture_output=True,text=True)
+          if r.returncode: sys.exit('staging/ext.js syntax: '+r.stderr[:400])
+          newh=hashlib.sha1(open(P,'rb').read()).hexdigest()[:16]
+          print('new staging ext.js sha256', hashlib.sha256(open(P,'rb').read()).hexdigest())
+          print('new version', newh)
+          Q='staging/index.html'
+          q=open(Q,encoding='utf-8').read()
+          oldv='ext.js?v=d1b58175c60f2cb7'
+          if q.count(oldv)!=1: sys.exit('version anchor %d'%q.count(oldv))
+          q=q.replace(oldv,'ext.js?v='+newh,1)
+          open(Q,'w',encoding='utf-8').write(q)
+          if root!=hashlib.sha256(open(R,'rb').read()).hexdigest(): sys.exit('production bundle touched')
+          print('ok')
+          PYFIX2
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/ext.js staging/index.html
+          git commit -m "staging: restart an unfinished signup, clear step 5, cold-load card, delete guard"
+          git push
+      - name: verify the served staging bundle
+        run: |
+          python3 - <<'PYVER'
+          import hashlib, time, urllib.request
+          for i in range(30):
+              try:
+                  b=urllib.request.urlopen('https://botzaar.github.io/staging/ext.js?cb='+str(i),timeout=20).read()
+                  got=hashlib.sha1(b).hexdigest()[:16]
+                  print(i,'size',len(b),'sha1_16',got,'fix2',b.count(b'bz-fix2'),'hostfallback',b.count(b"G('gKey')||G('gS2')"))
+                  if b.count(b'bz-fix2')==2 and b.count(b"G('gKey')||G('gS2')")==1: print('SERVED OK'); break
+              except Exception as e: print(i,'err',e)
+              time.sleep(10)
+          else: raise SystemExit('staging bundle never showed the fix')
+          PYVER

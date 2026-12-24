@@ -1,0 +1,44 @@
+name: patch-caption-keep
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: the boot caption stays cleared once the app has resolved
+        run: |
+          python3 - <<'PYEOF2'
+          import base64, hashlib, glob, os, re, subprocess, sys
+          p='index.html'
+          if hashlib.sha256(open(p,'rb').read()).hexdigest() != '97494839f7ebae7be4b72359792cc6eb1165818a6143555ebc71c4df214f6dd0': sys.exit('base sha mismatch')
+          s=open(p,encoding='utf-8').read()
+          a1=base64.b64decode('aWYoYiliLnN0eWxlLnNldFByb3BlcnR5KCJkaXNwbGF5Iiwibm9uZSIsImltcG9ydGFudCIpOw==').decode(); n1=base64.b64decode('aWYoYiYmYi5zdHlsZS5kaXNwbGF5IT09Im5vbmUiKWIuc3R5bGUuc2V0UHJvcGVydHkoImRpc3BsYXkiLCJub25lIiwiaW1wb3J0YW50Iik7').decode()
+          a2=base64.b64decode('d2luZG93Ll9fYnpCb290R3VhcmQ9Y2hlY2s7').decode(); n2=base64.b64decode('d2luZG93Ll9fYnpCb290R3VhcmQ9Y2hlY2s7dHJ5e3ZhciBfY2FwPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJiekJvb3RNc2ciKTtpZihfY2FwJiZ3aW5kb3cuTXV0YXRpb25PYnNlcnZlcil7bmV3IE11dGF0aW9uT2JzZXJ2ZXIoZnVuY3Rpb24oKXt0cnl7aWYoZG9uZSgpKWhpZGVDYXAoKTt9Y2F0Y2goZSl7fX0pLm9ic2VydmUoX2NhcCx7YXR0cmlidXRlczp0cnVlLGF0dHJpYnV0ZUZpbHRlcjpbInN0eWxlIl0sY2hpbGRMaXN0OnRydWUsY2hhcmFjdGVyRGF0YTp0cnVlLHN1YnRyZWU6dHJ1ZX0pO319Y2F0Y2goZSl7fQ==').decode()
+          if s.count(a1)!=1 or s.count(a2)!=1: sys.exit('anchor count wrong')
+          s=s.replace(a1,n1,1).replace(a2,n2,1)
+          if s.count('_cap&&window.MutationObserver')!=1: sys.exit('observer missing')
+          open(p,'w',encoding='utf-8').write(s)
+          for f in glob.glob('/tmp/blk*.js'): os.remove(f)
+          for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
+              if 'src=' in m.group(1).lower(): continue
+              open('/tmp/blk%d.js'%k,'w',encoding='utf-8').write(m.group(2))
+          bad=[]
+          for f in sorted(glob.glob('/tmp/blk*.js')):
+              rr=subprocess.run(['node','--check',f],capture_output=True,text=True)
+              if rr.returncode: bad.append((f,rr.stderr.strip()[:200]))
+          if bad:
+              for f,e in bad: print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed')
+          print('inline ok')
+          PYEOF2
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "production: the boot caption stays cleared once the app resolves"
+          git push
