@@ -3584,7 +3584,7 @@
   var ROB_CSS =
     '@keyframes bzFxLid{0%,92.5%{transform:scaleY(0)}94%{transform:scaleY(1)}99.5%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
     '@keyframes bzFxWinkLid{0%{transform:scaleY(0)}45%{transform:scaleY(1)}55%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
-    '.bzFxRob{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);overflow:hidden;' +
+    '.bzFxRob{position:absolute;left:50%;bottom:0;transform:translateX(-50%);overflow:hidden;' +
       '-webkit-mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%);' +
       'mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%)}' +
     '.bzFxRob img{position:absolute;left:0;top:0;width:100%;height:auto;display:block;margin:0;max-width:none}' +
@@ -3737,7 +3737,7 @@
         '</div>' +
       '</div>' +
       '<div style="position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible">' +
-        fxRob(18.1, 'bzFxRob1', '') +
+        fxRob(24, 'bzFxRob1', '') +
       '</div>';
     document.body.appendChild(box);
     var door = box.querySelector('#bzFxDoor'), form = box.querySelector('#bzFxForm');
