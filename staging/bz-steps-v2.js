@@ -4017,6 +4017,20 @@
     fxPnOwn(el(pg.next), box.querySelector('#fxNext'));
     if (pg.skip) fxPnOwn(el(pg.skip), box.querySelector('#fxSkip'));
     else { var sk = box.querySelector('#fxSkip'); if (sk) sk.style.display = 'none'; }
+    /* The app runs its own stopgap over every element on some steps, which turns boxes
+       relative and stretches them; the page's own geometry is re-asserted every tick so it
+       cannot be pulled off the page. */
+    fxPin(box, 'position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;' +
+      'width:auto!important;height:auto!important;z-index:2147483001!important;background:#0b0f1a!important;overflow:hidden!important');
+    var bd = box.querySelector('#bzFxBody');
+    if (bd) fxPin(bd, 'position:absolute!important;left:18px!important;right:18px!important;' +
+      'width:calc(100% - 36px)!important;max-width:calc(100% - 36px)!important;top:96px!important;' +
+      'bottom:' + (st === 2 ? '194px' : '237px') + '!important;overflow-y:auto;overflow-x:hidden');
+    var ft = box.querySelector('#bzFxFoot');
+    if (ft) fxPin(ft, 'position:absolute!important;left:18px!important;right:18px!important;' +
+      'width:calc(100% - 36px)!important;max-width:calc(100% - 36px)!important;' +
+      'bottom:' + (st === 2 ? '120px' : '165px') + '!important;display:flex!important;flex-direction:column!important;' +
+      'align-items:center!important;gap:8px!important;z-index:4');
     fxPnStyle(st, box);
   }
 
