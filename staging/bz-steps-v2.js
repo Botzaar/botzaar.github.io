@@ -3577,6 +3577,87 @@
     'color:#111!important;border:1px solid #fff!important;font:700 15px Inter,system-ui,sans-serif!important;' +
     'margin:0!important;padding:0!important;box-shadow:none!important';
 
+  /* The robot with eyelids, exactly as the File draws them: the figure in a 92x90 box, the picture
+     at full box height and centred, two lids per eye in the page colour, each lid half the eye plus
+     a pixel so a lid pair shuts the eye. Both eyes shut together on one 2s loop; the right eye shuts
+     once on its own about 0.6s after the page appears, which reads as a wink. */
+  var ROB_CSS =
+    '@keyframes bzFxLid{0%,92.5%{transform:scaleY(0)}94%{transform:scaleY(1)}99.5%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
+    '@keyframes bzFxWinkLid{0%{transform:scaleY(0)}45%{transform:scaleY(1)}55%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
+    '.bzFxRob{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);overflow:hidden;' +
+      '-webkit-mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%);' +
+      'mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%)}' +
+    '.bzFxRob img{position:absolute;left:0;top:0;width:100%;height:auto;display:block;margin:0;max-width:none}' +
+    '.bzFxEye{position:absolute;width:20%;height:16.67%;top:37.25%;overflow:visible}' +
+    '.bzFxEyeL{left:20%}' +
+    '.bzFxEyeR{left:60%}' +
+    '.bzFxLid{position:absolute;left:-1px;right:-1px;height:calc(50% + 1px);background:#090e1b;' +
+      'transform:scaleY(0);animation:bzFxLid 2s linear infinite}' +
+    '.bzFxLid.up{top:-1px;transform-origin:top}' +
+    '.bzFxLid.dn{bottom:-1px;transform-origin:bottom}' +
+    '.bzFxEyeR.bzFxWink .bzFxLid{animation:bzFxWinkLid .34s ease-in-out 1 both}' +
+    '@media (prefers-reduced-motion:reduce){.bzFxLid{animation:none;transform:scaleY(0)}}';
+
+  /* w: the picture's width as a percentage of the page. The box is the picture's own box (170 by
+     204), so the lids, which are placed in percentages of that box, land on the eyes drawn in the
+     picture at any size. Measured on the app's own picture: each eye starts at 20% and 60% across,
+     at 37.25% down, and is 34 by 34 of its 170 by 204 pixels. */
+  function fxRob(w, id, src) {
+    return '<span class="bzFxRob" style="width:' + w + '%;aspect-ratio:170/204">' +
+      '<img' + (id ? ' id="' + id + '"' : '') + ' alt=""' + (src ? ' src="' + src + '"' : '') + '>' +
+      '<span class="bzFxEye bzFxEyeL"><i class="bzFxLid up"></i><i class="bzFxLid dn"></i></span>' +
+      '<span class="bzFxEye bzFxEyeR"><i class="bzFxLid up"></i><i class="bzFxLid dn"></i></span></span>';
+  }
+
+  /* One wink as the page appears, then both eyes on the 2s beat. The wink's own animation replaces
+     the loop on the right eye only; when it is taken off, the right eye's loop is put back at the
+     phase it would have been in, so from then on both eyes shut on the same beat. */
+  function fxWink(box) {
+    if (!box || box.__fxWink) return;
+    var eyeR = box.querySelector('.bzFxEyeR');
+    if (!eyeR) return;
+    box.__fxWink = 1;
+    var now = function () { return (window.performance && performance.now) ? performance.now() : Date.now(); };
+    var t0 = now();
+    setTimeout(function () { try { if (eyeR.parentNode) eyeR.classList.add('bzFxWink'); } catch (e1) {} }, 600);
+    setTimeout(function () {
+      try {
+        if (!eyeR.parentNode) return;
+        eyeR.classList.remove('bzFxWink');
+        var sync = function () {
+          if (!eyeR.parentNode) return;
+          var cur = null;
+          try {
+            var leftLid = box.querySelector('.bzFxEyeL .bzFxLid');
+            var aL = (leftLid && leftLid.getAnimations) ? leftLid.getAnimations()[0] : null;
+            if (aL && typeof aL.currentTime === 'number') cur = aL.currentTime;
+          } catch (e3) {}
+          var lids = eyeR.querySelectorAll('.bzFxLid');
+          if (cur !== null) {
+            /* The left eye's own loop is the clock: the right eye's lids are put at the same point
+               of it, so both eyes shut on the same beat from here on. */
+            Array.prototype.forEach.call(lids, function (l) {
+              try {
+                var a = (l.getAnimations) ? l.getAnimations()[0] : null;
+                if (a) a.currentTime = cur;
+              } catch (e4) {}
+            });
+            return;
+          }
+          var into = (now() - t0) % 2000;
+          Array.prototype.forEach.call(lids, function (l) {
+            l.style.animationDelay = '-' + (into / 1000).toFixed(3) + 's';
+          });
+        };
+        /* The wink class has to come off and the loop has to be back before the eyes can be put
+           on the same beat, so the sync waits a frame or two. */
+        if (window.requestAnimationFrame) {
+          requestAnimationFrame(function () { requestAnimationFrame(sync); });
+        } else { setTimeout(sync, 34); }
+      } catch (e2) {}
+    }, 950);
+  }
+
   function fxS1Own(node, slot) {
     if (!node || !slot) return;
     if (node.parentNode !== slot) {
@@ -3615,6 +3696,7 @@
       bars += '<i style="flex:1;height:3px;border-radius:2px;background:' + (i === 1 ? '#5fd0c4' : '#1d2740') + '"></i>';
     }
     box.innerHTML =
+      '<style>' + ROB_CSS + '</style>' +
       '<div style="position:absolute;left:0;right:0;top:15px;padding:0 18px;display:flex;align-items:flex-end;justify-content:space-between">' +
         '<div style="display:flex;align-items:baseline;gap:7px">' +
           '<span style="font:700 8.5px Inter,system-ui,sans-serif;letter-spacing:.18em;color:#7f8db0">STEP</span>' +
@@ -3623,45 +3705,39 @@
         (wm ? '<span style="display:inline-block;height:15px;width:73px;opacity:.92;margin-bottom:5px">' +
           wm.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
       '</div>' +
-      '<button type="button" id="bzFxLangTab" style="position:absolute;right:18px;top:88px;display:inline-flex;' +
-        'align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid #223050;' +
+      '<button type="button" id="bzFxLangTab" style="position:absolute;right:18px;top:87px;display:inline-flex;' +
+        'align-items:center;gap:6px;height:22px;padding:0 10px;border-radius:999px;border:1px solid #223050;' +
         'background:#0c1120;color:#cfd8ea;font:600 11px Inter,system-ui,sans-serif;cursor:pointer;z-index:8">' +
         (FX_L === 'ar' ? 'اللغة' : 'language') +
         '<span style="width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;' +
         'border-top:4.5px solid #8fa0c8;display:inline-block"></span></button>' +
-      '<div id="bzFxLangPanel" style="position:absolute;right:18px;top:118px;left:18px;display:none;' +
+      '<div id="bzFxLangPanel" style="position:absolute;right:18px;top:114px;left:18px;display:none;' +
         'grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;border-radius:14px;background:#0d1526;' +
         'border:1px solid #223050;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:9"></div>' +
-      '<div style="position:absolute;left:18px;right:18px;top:64px;display:flex;gap:5px">' + bars + '</div>' +
-      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:96px;bottom:165px;display:flex;flex-direction:column;justify-content:flex-start;gap:14px;overflow-y:auto;overflow-x:hidden">' +
-        '<div>' +
+      '<div style="position:absolute;left:18px;right:18px;top:62px;display:flex;gap:5px">' + bars + '</div>' +
+      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:88px;bottom:150px;overflow-y:auto;overflow-x:hidden">' +
         '<h1 style="font:800 16px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 3px;color:#e8ecf4">' + fxT('Sign in to open your office.') + '</h1>' +
-        '<p style="font:400 11.5px/1.4 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0 0 13px">' + fxT('Step 1 of 5. New here? The same button creates your account.') + '</p>' +
-        '</div>' +
-        '<div style="margin-top:auto"><div id="bzFxGSlot"></div>' +
-        '<div style="text-align:center;margin:2px 0 0">' +
+        '<p style="font:400 11.5px/1.4 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0 0 2px">' + fxT('Step 1 of 5. New here? The same button creates your account.') + '</p>' +
+        '<div id="bzFxGSlot" style="margin:0"></div>' +
+        '<div style="text-align:center;margin:4px 0 0">' +
           '<button type="button" id="bzFxDoor" style="background:none;border:0;color:#7f8db0;font:400 11.5px Inter,system-ui,sans-serif;' +
-            'letter-spacing:.02em;text-decoration:underline;padding:12px 10px;min-height:44px;cursor:pointer">' + fxT('Sign in with email') + '</button>' +
+            'letter-spacing:.02em;text-decoration:underline;padding:10px 10px;min-height:40px;cursor:pointer">' + fxT('Sign in with email') + '</button>' +
         '</div>' +
         '<div id="bzFxForm" style="display:none;flex-direction:column;gap:9px;margin:2px 0 0">' +
           '<div><div id="bzFxESlot"><div id="bzFxELbl"></div></div></div>' +
           '<div><div id="bzFxPSlot"><div id="bzFxPLbl"></div></div></div>' +
           '<div id="bzFxGoSlot"></div>' +
           '<div id="bzFxErrSlot"></div>' +
-        '</div></div>' +
-        '<div>' +
-        '<p style="font:400 11px/1.5 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0">' + fxT('One account per office. Signing in again later brings you back to this one.') + '</p>' +
-        '<div style="display:flex;gap:9px;align-items:center;font:400 11px Inter,system-ui,sans-serif;color:#7f8db0;margin:12px 0 0">' +
+        '</div>' +
+        '<p style="font:400 11px/1.5 Inter,system-ui,sans-serif;color:#8fa0c8;margin:14px 0 0">' + fxT('One account per office. Signing in again later brings you back to this one.') + '</p>' +
+        '<div style="display:flex;gap:9px;align-items:center;font:400 11px Inter,system-ui,sans-serif;color:#7f8db0;margin:16px 0 0">' +
           '<a href="/privacy.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">' + fxT('Privacy') + '</a>' +
           '<span style="color:#7f8db0">&middot;</span>' +
           '<a href="/connect.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">' + fxT('How to connect') + '</a>' +
         '</div>' +
-        '</div>' +
       '</div>' +
       '<div style="position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible">' +
-        '<img id="bzFxRob1" alt="" style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:24%;height:auto;' +
-          '-webkit-mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%);' +
-          'mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%)">' +
+        fxRob(18.1, 'bzFxRob1', '') +
       '</div>';
     document.body.appendChild(box);
     var door = box.querySelector('#bzFxDoor'), form = box.querySelector('#bzFxForm');
@@ -3708,6 +3784,7 @@
         });
       });
     }
+    fxWink(box);
     return box;
   }
 
@@ -3735,6 +3812,12 @@
     var q = function (id) { return box.querySelector('#' + id); };
     fxS1Own(g || gb, q('bzFxGSlot'));
     if (g) fxs(g, 'margin:0!important;width:100%!important;display:block!important');
+    /* The File draws that button 46px tall; the app's own button is carried in at that height. */
+    var gbt = q('bzFxGSlot') ? q('bzFxGSlot').querySelector('button') : null;
+    if (gbt) {
+      fxp(gbt, 'height', '46px'); fxp(gbt, 'min-height', '46px'); fxp(gbt, 'border-radius', '12px');
+      fxp(gbt, 'width', '100%'); fxp(gbt, 'box-sizing', 'border-box');
+    }
     /* He asked for the app's own dark Google button back on step 1: the File's layout, the app's button. */
     fxS1Own(elab, q('bzFxELbl')); if (elab) fxs(elab, F1_LBL);
     fxS1Own(e, q('bzFxESlot')); if (e) fxs(e, F1_FIELD);
@@ -3840,7 +3923,7 @@
     '#bzFxPn #bzFxFoot{position:absolute;left:18px;right:18px;bottom:165px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:4}' +
     '#bzFxPn[data-step="2"] #bzFxFoot{bottom:120px!important}' +
     '#bzFxPn[data-step="2"] #bzFxBody{bottom:194px!important}' +
-    '#bzFxPn[data-step="2"] .band img{width:20%}' +
+    '#bzFxPn[data-step="2"] .bzFxRob{width:20%!important}' +
     '#bzFxPn #bzFxFoot .row{display:flex;gap:10px;align-items:center;justify-content:center;width:100%}' +
     '#bzFxPn #fxBack>button{width:36px!important;height:36px!important;border-radius:11px!important;background:#151d30!important;' +
       'border:1px solid #2a3550!important;color:#8fa0c8!important;font-size:0!important;line-height:1!important;display:flex!important;' +
@@ -3854,8 +3937,7 @@
     '#bzFxPn #fxSkip>button{background:none!important;border:0!important;color:#7f8db0!important;font-size:11px!important;' +
       'text-decoration:underline!important;padding:4px 0!important;height:auto!important;width:auto!important;max-width:none!important}' +
     '#bzFxPn .band{position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible}' +
-    '#bzFxPn .band img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:29.6%;height:auto;' +
-      '-webkit-mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%)}';
+    '#bzFxPn .band .bzFxRob{width:29.6%}';
 
   /* A press the layer forwards is a real pointer sequence on the app's own control, because the
      app listens for the pointer, not for a click. */
@@ -3908,7 +3990,7 @@
     if (!pg) return null;
     FX_L = fxLang();
     if (box && box.getAttribute('data-step') === String(st) && box.getAttribute('data-lang') === FX_L) return box;
-    if (box) { box.parentNode.removeChild(box); FXP.box = null; }
+    if (box) { fxPnRestore(); box.parentNode.removeChild(box); FXP.box = null; }
     box = document.createElement('div');
     box.id = 'bzFxPn';
     box.setAttribute('data-step', String(st));
@@ -3921,7 +4003,7 @@
     try { wm = String((window.BZ && window.BZ.WORD) || ''); } catch (eW) {}
     var rob = fxRobotSrc();
     box.innerHTML =
-      '<style>' + PN_CSS + '</style>' +
+      '<style>' + PN_CSS + ROB_CSS + '</style>' +
       '<div style="position:absolute;left:18px;right:18px;top:15px;display:flex;align-items:flex-end;justify-content:space-between">' +
         '<div style="display:flex;align-items:baseline;gap:7px">' +
           '<span style="font-size:8.5px;letter-spacing:.18em;color:#7f8db0;font-weight:700">STEP</span>' +
@@ -3938,7 +4020,7 @@
         '<h1>' + fxT(pg.title) + '</h1><p class="sub">' + fxT(pg.sub) + '</p>' + pg.body +
       '</div>' +
       '<div id="bzFxFoot"><div class="row"><div id="fxBack"></div><div id="fxNext"></div></div><div id="fxSkip"></div></div>' +
-      '<div class="band">' + (rob ? '<img alt="" src="' + rob + '">' : '') + '</div>';
+      '<div class="band">' + (rob ? fxRob(29.6, '', rob) : '') + '</div>';
     document.body.appendChild(box);
     if (FX_L !== 'en') {
       Array.prototype.forEach.call(box.querySelectorAll('.lbl'), function (l) {
@@ -3956,6 +4038,7 @@
       if (b) b.click();
     });
     FXP.box = box;
+    fxWink(box);
     return box;
   }
 
@@ -4154,7 +4237,11 @@
         return;
       }
       fxS1Off();
-      fxPnOff();
+      /* The page for steps 2 to 5 stays up while the member is on that step: it is only taken
+         down when the step changes. Rebuilding it every tick would restart the robot's own
+         animation before it could ever run. */
+      var pbx = document.getElementById('bzFxPn');
+      if (!(st >= 2 && st <= 5 && pbx && pbx.getAttribute('data-step') === String(st))) fxPnOff();
       if (!(st >= 2 && st <= 5)) {
         /* Before the app's own sign-up: the layer stays out of the way and the app's own page is
            the page. If the app has said it is signed out and nothing of its own is on screen, its
