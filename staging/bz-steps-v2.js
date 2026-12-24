@@ -16,7 +16,7 @@
 (function (root) {
   var WORD = '<svg class="word" viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR"><g fill="#fff"><path transform="translate(0 1030) scale(1 -1)" d="M125 0V625H625V500H750V125H625V0ZM375 375H495V500H375ZM375 125H495V250H375Z"/><path transform="translate(935 1030) scale(1 -1)" d="M250 0V125H125V500H250V625H625V500H750V125H625V0ZM375 130H500V495H375Z"/><path transform="translate(1870 1030) scale(1 -1)" d="M250 0V500H125V625H625V500H500V0Z"/></g><g fill="#5fd0c4"><path transform="translate(2680 1030) scale(1 -1)" d="M125 0V250H250V375H375V500H125V625H625V375H500V250H375V125H625V0Z"/><path transform="translate(3490 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(4425 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(5360 1030) scale(1 -1)" d="M125 0V625H625V500H750V375H625V125H750V0H500V125H375V0ZM375 375H500V500H375Z"/></g></svg>';
   var MARKS = {"xAs_chatgpt":"<svg viewBox=\"0 0 24 24\" fill=\"#10A37F\" aria-hidden=\"true\"><path d=\"M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z\"></path></svg>","xAs_claude_code":"<svg viewBox=\"0 0 24 24\" fill=\"#D97757\" aria-hidden=\"true\"><path d=\"m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z\"></path></svg>","xAs_codex":"<svg viewBox=\"0 0 24 24\" fill=\"#10A37F\" aria-hidden=\"true\"><path d=\"M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729z\"></path></svg>","xAs_cursor":"<svg viewBox=\"0 0 24 24\" fill=\"#000000\" aria-hidden=\"true\"><path d=\"M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23\"></path></svg>","xAs_gemini_cli":"<svg viewBox=\"0 0 24 24\" fill=\"#8E75B2\" aria-hidden=\"true\"><path d=\"M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81\"></path></svg>","xAs_instinct":"<img alt=\"\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAA0CAIAAABKGoy8AAAFVklEQVR42u1ZX1CUVRQ/997FBXSxZfmzLAJrLMRowwOykUiBiNg2xfqilFlJM47gUzQjTA/VZE7POak9WaAJC/qWsNBkLimpYII4ARGBpbLs8uEGjcDu9+f2cPMbRmvM724sD52nb/a7s/d3zzn3/H7nfIhSCsvVMCxjW9bgdOH6IzU9EELLyHOUUlmW0X0DAFmWwwIOhetCBIPBmZkZQojJZAIARVEwxmE4t2ZTFEWWZUEQamvfzn16faIp3pKSXLSp0O12M3dSPuMFRyndXFLMzmlOSoyNXsGeDx/+hB+fdnBs45YW14qoqLXW9MaGBkEQ+vv6Pjt21JqRHhOtn/T51AMsNTi269ayUoKxx+NZ/Kq+rg4AWlwuSqkoipq30J6ziqIAQGrqmuhofVHRc4tfXblyGSE0NzcXsQshSRKl9OvOTgB44/XdIyMjvwcCo6M/76+pJhitjIkeGLjOmXZhuBCtrS1pqRYAWG1Yhe8X4Pq6A/wXgrfOUUoRQvPz867m5r7+a8NDw4ToKisr91RVKYqiluWIFWFZlgkhANDdfdFoNK5btx7CyImcxpLvg/ffA4CMtDXT09OiKPJXYN6cU7Oqy+MxrjbErYrFCDU3nVIUhSGOPEN4vd70Nakm42qLOQkAyraUhoW7uOocSwlFUd6tr5vwevV6PaW0tcV167dfOzs6MMZh0CYcAZUopV1dHgBwVrz0Tm0tAPh8vs6Oji2lm0VR5I8s5jgVAMD09N3kpMSPDn0cb4o3rFyJECrfts3hcDQ1nSKE8DqP55LOz8/XVO/znP+WUnrs6JEn12aw3xcWFhzbyvv7+zmTD/PUtjNnTmdmZhaXbKaU5uTkWDOsAIAx1uv1Bw8dOnmikfHvksp0SikhpO/atfa2tj1VbzEmMJkS/H5/IBBACEmSlJ9vt9lsDQ1fYIw1KwCsja+CC8GdO3dMer1MlAPAE0ZjMLjg8/mY8yRJqq7Zf/nSpba2s3/MzrLg/ufgWI63traM/jKW/4ydVRMASElJMRgMN8fHVdfKslxWttXv898NBCYmJhB6bKp8bHCsbcm35ycmJuTlbWC8TikFBAvBkNvdrq4khGwtL7dYUmRZMpvNWrpGzcRwc3x8ampK1bpHj3wKANaMdEEQONW5alqaahagDKtV9ZAsy81NTTpCJDEUCoUebra1CSeNHT9CiF1S9VkURaDyyxXOuLi4B1ZGoOPHGKs5Pj4+hgne9dpuh+PF+roDwWDwL1kRWT3HasSF77rMyQnu9nZJkpITEz4/fpyz7wqDKlGt3e1OTjLn5eURQnZUVvb09oRnosOv5yYnJ3OeyjrR2Mh+/L67256/gd9tYfOczZb1gsPB4G4sLMzNzf3h6lW1t43MCIyl/NDgYEFBgclkUmvbK6/uGhn5iS2JGDiG5uLFC1arlTEHIQQhVFBQkJWdDQAI4YiB0+l0CCGdTle6pUxlNlmWDQbD8PDw0OCgBj4NG7hQKDQtCGlp6RaLhakVNdxRuqienh7OtNMuNgGg7exXxcXPj42NLQbBuny73e5yNUuSxDPf5PJcb2/vj4NDt2/feoA5KKVZ2dmSLN24McDILQLgbt+5gxCWJOnhi4IQclZs95w/v3jQvqTgYmNiCEFOp/NhWQAADofj3DfnGFBt+DSCY/vNzs4Ubny2wrmdSd8HIptpswnC1JcnT2CMtUVWOzhWSvbu3ceq3d/OPYtLSt7cUzUwcJ0QogUfD6v6/f579+790wJFUQRBKNq06eDBD9Vh1JIOD/+Nzc3NxcbGLvXw8JESfHFljuTnpUe2usv0k6Zm5/3/MVir/Qlf4kVCBCNWPAAAAABJRU5ErkJggg==\">","xAs_muse":"<svg fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Muse</title><path d=\"M5.91 3.869C6.777 3.869 7.396 4.546 7.396 5.607 7.396 6.669 7.225 7.626 6.941 9.659 6.738 11.084 6.389 13.258 6.243 14.162 6.523 13.628 7.178 12.378 7.294 12.144 8.666 9.375 10.096 6.901 10.508 6.246 11.054 5.372 11.535 5.021 12.278 5.021 12.664 5.022 13.124 5.217 13.352 5.477 13.66 5.829 13.725 6.398 13.714 7.019 13.698 7.97 13.574 9.486 13.405 11.177 13.33 11.929 13.185 13.466 13.087 14.496 13.965 12.925 15.591 10.035 16.246 9.025 16.817 8.146 17.392 7.579 18.164 7.579 18.83 7.579 19.651 8.05 19.603 9.302 19.531 11.149 19.264 15.174 19.143 16.979 19.96 15.79 21.033 14.029 21.436 13.367 21.842 12.698 22.26 12.157 22.894 12.139 23.544 12.12 23.979 12.562 23.999 13.244 24.019 13.927 23.612 14.694 23.072 15.565 22.486 16.511 21.831 17.523 21.033 18.468 20.236 19.413 19.502 20.131 18.384 20.131 17.382 20.131 16.677 19.465 16.628 18.246 16.602 17.607 16.723 16.234 16.814 15.16 16.92 13.917 17.048 12.717 17.137 11.923 16.256 13.535 14.402 16.912 13.568 18.23 12.752 19.52 12.355 19.974 11.493 19.975 10.631 19.975 10.253 19.354 10.241 18.42 10.227 17.407 10.988 11.324 11.246 9.297 10.828 10.191 9.801 12.385 9.157 13.69 8.534 14.953 7.489 17.135 6.73 18.393 6.184 19.298 5.57 19.975 4.66 19.975 3.75 19.975 3.236 19.363 3.236 18.379 3.236 17.395 3.521 15.756 3.827 13.723 3.98 12.739 4.155 11.667 4.352 10.53 4.496 9.708 4.746 8.26 4.9 7.371 4.2 8.461 2.941 10.423 2.558 11.014 2.131 11.671 1.749 12.15 1.115 12.15 0.416 12.15 0 11.605 0 10.971 0 10.337 0.322 9.848 0.846 8.988 1.518 7.883 2.726 6.377 3.388 5.586 4.168 4.654 4.947 3.869 5.91 3.869Z\"></path></svg>","xAs_vscode":"<svg viewBox=\"0 0 24 24\" fill=\"#000000\" aria-hidden=\"true\"><path d=\"M23.922 16.997C23.061 18.492 18.063 22.02 12 22.02 5.937 22.02.939 18.492.078 16.997A.641.641 0 0 1 0 16.741v-2.869a.883.883 0 0 1 .053-.22c.372-.935 1.347-2.292 2.605-2.656.167-.429.414-1.055.644-1.517a10.098 10.098 0 0 1-.052-1.086c0-1.331.282-2.499 1.132-3.368.397-.406.89-.717 1.474-.952C7.255 2.937 9.248 1.98 11.978 1.98c2.731 0 4.767.957 6.166 2.093.584.235 1.077.546 1.474.952.85.869 1.132 2.037 1.132 3.368 0 .368-.014.733-.052 1.086.23.462.477 1.088.644 1.517 1.258.364 2.233 1.721 2.605 2.656a.841.841 0 0 1 .053.22v2.869a.641.641 0 0 1-.078.256Zm-11.75-5.992h-.344a4.359 4.359 0 0 1-.355.508c-.77.947-1.918 1.492-3.508 1.492-1.725 0-2.989-.359-3.782-1.259a2.137 2.137 0 0 1-.085-.104L4 11.746v6.585c1.435.779 4.514 2.179 8 2.179 3.486 0 6.565-1.4 8-2.179v-6.585l-.098-.104s-.033.045-.085.104c-.793.9-2.057 1.259-3.782 1.259-1.59 0-2.738-.545-3.508-1.492a4.359 4.359 0 0 1-.355-.508Zm2.328 3.25c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm-5 0c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm3.313-6.185c.136 1.057.403 1.913.878 2.497.442.544 1.134.938 2.344.938 1.573 0 2.292-.337 2.657-.751.384-.435.558-1.15.558-2.361 0-1.14-.243-1.847-.705-2.319-.477-.488-1.319-.862-2.824-1.025-1.487-.161-2.192.138-2.533.529-.269.307-.437.808-.438 1.578v.021c0 .265.021.562.063.893Zm-1.626 0c.042-.331.063-.628.063-.894v-.02c-.001-.77-.169-1.271-.438-1.578-.341-.391-1.046-.69-2.533-.529-1.505.163-2.347.537-2.824 1.025-.462.472-.705 1.179-.705 2.319 0 1.211.175 1.926.558 2.361.365.414 1.084.751 2.657.751 1.21 0 1.902-.394 2.344-.938.475-.584.742-1.44.878-2.497Z\"></path></svg>","xAs_windsurf":"<svg viewBox=\"0 0 24 24\" fill=\"#0B100F\" aria-hidden=\"true\"><path d=\"M23.55 5.067c-1.2038-.002-2.1806.973-2.1806 2.1765v4.8676c0 .972-.8035 1.7594-1.7597 1.7594-.568 0-1.1352-.286-1.4718-.7659l-4.9713-7.1003c-.4125-.5896-1.0837-.941-1.8103-.941-1.1334 0-2.1533.9635-2.1533 2.153v4.8957c0 .972-.7969 1.7594-1.7596 1.7594-.57 0-1.1363-.286-1.4728-.7658L.4076 5.1598C.2822 4.9798 0 5.0688 0 5.2882v4.2452c0 .2147.0656.4228.1884.599l5.4748 7.8183c.3234.462.8006.8052 1.3509.9298 1.3771.313 2.6446-.747 2.6446-2.0977v-4.893c0-.972.7875-1.7593 1.7596-1.7593h.003a1.798 1.798 0 0 1 1.4718.7658l4.9723 7.0994c.4135.5905 1.05.941 1.8093.941 1.1587 0 2.1515-.9645 2.1515-2.153v-4.8948c0-.972.7875-1.7594 1.7596-1.7594h.194a.22.22 0 0 0 .2204-.2202v-4.622a.22.22 0 0 0-.2203-.2203Z\"></path></svg>","xAs_zed":"<svg viewBox=\"0 0 24 24\" fill=\"#084CCF\" aria-hidden=\"true\"><path d=\"M2.25 1.5a.75.75 0 0 0-.75.75v16.5H0V2.25A2.25 2.25 0 0 1 2.25 0h20.095c1.002 0 1.504 1.212.795 1.92L10.764 14.298h3.486V12.75h1.5v1.922a1.125 1.125 0 0 1-1.125 1.125H9.264l-2.578 2.578h11.689V9h1.5v9.375a1.5 1.5 0 0 1-1.5 1.5H5.185L2.562 22.5H21.75a.75.75 0 0 0 .75-.75V5.25H24v16.5A2.25 2.25 0 0 1 21.75 24H1.655C.653 24 .151 22.788.86 22.08L13.19 9.75H9.75v1.5h-1.5V9.375A1.125 1.125 0 0 1 9.375 8.25h5.314l2.625-2.625H5.625V15h-1.5V5.625a1.5 1.5 0 0 1 1.5-1.5h13.19L21.438 1.5z\"></path></svg>"};
-  var ROBOT = '';
+  var ROBOT = '', ROBOTBASE = '', EYEL = '', EYER = '';
   var BOT = '';
   var BOYB = '', GIRLB = '';
 
@@ -109,35 +109,50 @@
 '.dC .steps{display:flex;gap:5px;padding:12px 18px 0}',
 '.dC .steps i{flex:1;height:3px;border-radius:2px;background:#1d2740}',
 '.dC .steps i.on{background:#5fd0c4}',
-'.dC .body{position:absolute;left:18px;right:18px;top:118px;bottom:186px;overflow:auto}',
+'.dC .body{position:absolute;left:18px;right:18px;top:96px;bottom:auto;overflow:visible}',
 '.dC .body::-webkit-scrollbar{width:0}',
 '.dC h1{font-size:16px;font-weight:800;line-height:1.25;margin:0 0 3px;letter-spacing:-.01em}',
-'.dC .sub{font-size:11.5px;line-height:1.4;color:#8fa0c8;margin:0 0 12px}',
-'.dC .band{position:absolute;left:0;right:0;bottom:0;height:130px;overflow:hidden;pointer-events:none}',
-'.dC .band img{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);height:146px;width:auto;opacity:1}',
+'.dC .sub{font-size:11.5px;line-height:1.4;color:#8fa0c8;margin:0 0 2px}',
+'.dC .band{position:absolute;left:0;right:0;bottom:0;height:130px;overflow:visible;pointer-events:none}',
 '.dC .band .wm{position:absolute;left:-24px;bottom:6px;width:240px;opacity:.06}',
-'.dC .band:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#0b0f1a 12%,rgba(11,15,26,.05) 100%)}',
-'.dC .foot{position:absolute;left:0;right:0;bottom:132px;display:flex;justify-content:center;z-index:4}',
+'#bzStepsV2 .dC .bzrob{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:29.6%;aspect-ratio:176/208;height:auto;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%)}',
+'#bzStepsV2 .dC .bzrob .bzFig{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:100%;width:auto}'
+    ,
+'#bzStepsV2 .dC .bzEye{position:absolute;width:20.45%;height:17.31%;top:41.35%;overflow:visible}',
+'#bzStepsV2 .dC .bzEyeL{left:20.45%}',
+'#bzStepsV2 .dC .bzEyeR{left:59.09%}',
+'#bzStepsV2 .dC .bzLid{position:absolute;left:-1px;right:-1px;height:60%;background:#090e1b;transform:scaleY(0);animation:bzLid 2s linear infinite}',
+'#bzStepsV2 .dC .bzLid.up{top:0;transform-origin:top}',
+'#bzStepsV2 .dC .bzLid.dn{bottom:0;transform-origin:bottom}',
+'@keyframes bzLid{0%,92.5%{transform:scaleY(0)}94%{transform:scaleY(1)}99.5%{transform:scaleY(1)}100%{transform:scaleY(0)}}',
+'@media (prefers-reduced-motion:reduce){.dC .bzLid{animation:none;transform:scaleY(0)}}',
+'#bzStepsV2 .dC .foot{position:absolute;left:18px;right:18px;bottom:calc(34.99vw + 20px);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:4}'
+,
+    '.dC .foot .row{display:flex;gap:10px;align-items:center;justify-content:center;width:100%}',
 '.dC .skip{text-align:left;padding:0}',
 '.dC .foot .btn{width:264px}',
-'.dC .foot .skip{position:absolute;top:38px;width:100%}',
+'.dC .foot .skip{position:static;width:auto;text-align:center;font-size:11px;color:#7f8db0;text-decoration:underline;padding:0}',
 '.dC .row{display:flex;gap:10px;align-items:center}',
     /* C buttons - measured from the live build at 414: h36 r12, lit #5fd0c4 / #04120f 13px 600, unlit #151d30 / #8fa0c8 .55 */
-    '.dC .btn{height:36px;border-radius:12px;background:#5fd0c4;border:1px solid #5fd0c4;color:#04120f;font-size:13px;font-weight:600;line-height:34px;box-shadow:none}',
-    '.dC .btn[disabled]{background:#151d30;border-color:#2a3550;color:#8fa0c8;opacity:.55;box-shadow:none}',
+    '.dC .btn{height:36px;border-radius:12px;background:#5fd0c4;border:1px solid #86f2e4;color:#04120f;font-size:13px;font-weight:700;line-height:34px;box-shadow:0 6px 18px rgba(95,208,196,.30), inset 0 1px 0 rgba(255,255,255,.30)}',
+    '.dC .btn[disabled]{background:#0f1626;border-color:#222d45;color:#5a6788;opacity:1;box-shadow:none;font-weight:600}',
     /* step 2 arrangement 1 - ruled ledger, no tiles */
     /* step 2 tool boxes, to the File's measurements: two equal columns 6px apart, at most 186px
        wide and 46px tall, #0c1f20, 1px #223050, radius 12, 12px padding, a 30px logo on the left
        with the name and its status on one line 9px after it. Chosen turns the border, the name and
        the status teal and leaves the fill dark; pressed fills #111a2e; soon greys the name. */
     '.dC .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:center}',
-    '.dC .tb{display:flex;align-items:center;width:100%;max-width:186px;height:46px;padding:0 12px;border-radius:12px;background:#0c1f20;border:1px solid #223050;text-align:left;color:#cfd8ea}',
+    '.dC .tb{display:flex;align-items:center;width:100%;max-width:186px;height:46px;padding:0 12px;border-radius:12px;background:#0c1120;border:1px solid #223050;text-align:left;color:#cfd8ea}',
     '.dC .tb .mk{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;margin-right:9px}',
     '.dC .tb .mk svg,.dC .tb .mk img{width:30px;height:30px;display:block;border-radius:6px}',
-    '.dC .tb .tx{display:flex;align-items:baseline;gap:6px;min-width:0}',
+    '.dC .tb .tx{display:flex;align-items:baseline;gap:9px;min-width:0}',
     '.dC .tb .nm{font-size:10.5px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.dC .tb .st{font-size:6.2px;letter-spacing:.12em;text-transform:uppercase;color:#6f7c9e}',
-    '.dC .tb.on{border-color:#5fd0c4}',
+    '.dC .tb.on{border-color:#5fd0c4}'
+    ,
+    '.dC .tb:active{background:#161f33;filter:brightness(.86);transform:scale(.985)}'
+    ,
+    '.dC .btn:active,.dC .back2:active,.dC .skip:active{filter:brightness(.86);transform:scale(.985);transition:none}',
     '.dC .tb.on .nm,.dC .tb.on .st{color:#5fd0c4}',
     '.dC .tb.soon .nm{color:#93a1c2}',
     '.dC .tb.is-pressed{background:#111a2e}',
@@ -146,7 +161,7 @@
     '@media (max-height:589px){.dC .tb{height:31px}.dC .tb .mk{width:22px;height:22px}.dC .tb .mk svg,.dC .tb .mk img{width:22px;height:22px}}',
     /* The coming-soon note: 8px under the boxes. While it shows, the consent row and the skip
        line are hidden and Next stays disabled, which is how a person learns the tool is not ready. */
-    '.dC .soonnote{margin-top:8px;background:#0c1f20;border:1px solid #223050;border-radius:10px;padding:7px 10px}',
+    '.dC .soonnote{margin-top:8px;background:#0c1120;border:1px solid #223050;border-radius:10px;padding:7px 10px}',
     '.dC .soonnote b{display:block;font-size:10px;font-weight:700;color:#e8ecf4;line-height:1.3}',
     '.dC .soonnote span{display:block;font-size:9.3px;color:#8fa0c8;line-height:1.35;margin-top:2px}',
     '.dC .soonnote[hidden]{display:none}',
@@ -168,8 +183,10 @@
     '.dC .ghost{font-size:12.5px;font-weight:600;height:38px;border-radius:12px}',
     '.dC.s1 .body{bottom:150px}',
     /* sign out, back, and the message box on step 2 */
-    '.dC .so{position:absolute;right:18px;top:83px;font-size:8.5px;letter-spacing:.15em;text-transform:uppercase;color:#7f8db0;font-weight:700;z-index:5}',
-    '.dC .back2{position:absolute;left:18px;bottom:132px;width:36px;height:36px;border-radius:12px;background:#151d30;border:1px solid #2a3550;color:#8fa0c8;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:5}',
+    '.dC .so{position:absolute;right:18px;top:83px;font-size:8.5px;letter-spacing:.15em;text-transform:uppercase;color:#7f8db0;font-weight:700;z-index:5;background:none;border:0;padding:0;display:inline-flex;align-items:center;gap:4px}',
+    '.dC .so[data-lang]{text-transform:none;letter-spacing:.04em;font-weight:600;color:#8fa0c8;font-size:9px}',
+    '.dC .so .tri{width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;border-top:4px solid #5fd0c4;display:inline-block}',
+    '.dC .back2{position:static;left:auto;bottom:auto;flex:none;width:36px;height:36px;border-radius:11px;background:#151d30;border:1px solid #2a3550;color:#8fa0c8;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:5}',
     '.dC .msgwrap{border:1px solid #223050;border-radius:10px;background:#0c1120;overflow:hidden}',
     '.dC .msghd{display:flex;align-items:center;justify-content:space-between;padding:4px 5px 4px 9px;border-bottom:1px solid #1a2338}',
     '.dC .msghd .lbl{font-size:8px;letter-spacing:.14em}',
@@ -183,8 +200,12 @@
     '.dC .ghost.solid.done{background:rgba(95,208,196,.16);color:#a6f7ea;box-shadow:inset 0 0 0 1px rgba(95,208,196,.5)}',
     '.dC .msgscroll::-webkit-scrollbar{width:3px}',
     '.dC .msgscroll::-webkit-scrollbar-thumb{background:#2a3550;border-radius:2px}',
-    '.dC .tick{display:flex;gap:8px;align-items:flex-start;font-size:9.5px;line-height:1.32;color:#fff}',
-    '.dC .tick input{width:16px;height:16px;flex:none;margin:1px 0 0;accent-color:#5fd0c4}',
+    '.dC .tick{display:flex;gap:7px;align-items:flex-start;font-size:9.3px;line-height:1.32;color:#fff;cursor:pointer}'
+,
+    '.dC .sendnote{font-size:9.5px;line-height:1.32;color:#cfd8ea;margin:0 0 2px}',
+    '.dC .tick input{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:1px 0 0;border-radius:4px;background:#0c1120;border:1px solid #223050;position:relative}',
+    '.dC .tick input:checked{background:#5fd0c4;border-color:#5fd0c4}',
+    '.dC .tick input:checked:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #06231f;border-width:0 2px 2px 0;transform:rotate(42deg)}',
     '.dC.s2 .tb .nm{font-size:10px}',
     '.dC.s2 .shelf .ch{height:30px;font-size:9.5px}',
     '.dC.s2 .sub{margin-bottom:6px}',
@@ -193,18 +214,33 @@
   ].join('');
 
   /* ---------- parts ---------- */
+  /* Each tool's own colour, used as a soft tint on its box: the fill at 16%, the border at 45%,
+     so the logo and the name keep their contrast. */
   var T = [
-    { id:'instinct',   name:'Instinct',    chip:'beta', cls:'halo' },
-    { id:'muse',       name:'Muse',        chip:'soon', cls:'' },
-    { id:'claude_code',name:'Claude Code', chip:'soon', cls:'halo' },
-    { id:'cursor',     name:'Cursor',      chip:'soon', cls:'inv' },
-    { id:'vscode',     name:'VS Code',     chip:'soon', cls:'inv' },
-    { id:'chatgpt',    name:'ChatGPT',     chip:'soon', cls:'halo' },
-    { id:'gemini_cli', name:'Gemini CLI',  chip:'soon', cls:'halo' },
-    { id:'codex',      name:'Codex',       chip:'soon', cls:'halo' },
-    { id:'windsurf',   name:'Devin',       chip:'soon', cls:'inv' },
-    { id:'zed',        name:'Zed',         chip:'soon', cls:'halo' }
+    { id:'instinct',   name:'Instinct',    chip:'beta', cls:'halo', tint:'#5fd0c4' },
+    { id:'muse',       name:'Muse',        chip:'soon', cls:'',     tint:'#a78bfa' },
+    { id:'claude_code',name:'Claude Code', chip:'soon', cls:'halo', tint:'#d97757' },
+    { id:'cursor',     name:'Cursor',      chip:'soon', cls:'inv',  tint:'#e5e7eb' },
+    { id:'vscode',     name:'VS Code',     chip:'soon', cls:'inv',  tint:'#007acc' },
+    { id:'chatgpt',    name:'ChatGPT',     chip:'soon', cls:'halo', tint:'#10a37f' },
+    { id:'gemini_cli', name:'Gemini CLI',  chip:'soon', cls:'halo', tint:'#8e75b2' },
+    { id:'codex',      name:'Codex',       chip:'soon', cls:'halo', tint:'#9aa4b2' },
+    { id:'windsurf',   name:'Devin',       chip:'soon', cls:'inv',  tint:'#64748b' },
+    { id:'zed',        name:'Zed',         chip:'soon', cls:'halo', tint:'#084ccf' }
   ];
+  /* Which tool the card shows as chosen. */
+  var SEL = 'instinct';
+  /* The box keeps the page's own background; at rest its border is grey and only the chosen
+     tool's border takes that tool's colour. */
+  /* At rest every box carries the same neutral grey border; the tool's own colour is earned by
+     being chosen, and only then does the border take it. */
+  var GREY = '#39435a';
+  function rgbOf(hex){
+    var h=String(hex||'').replace('#','');
+    if (h.length!==6) return null;
+    return 'rgba('+parseInt(h.slice(0,2),16)+','+parseInt(h.slice(2,4),16)+','+parseInt(h.slice(4,6),16)+',0.95)';
+  }
+  function tintOf(hex, on){ return ''; }
 
   function tile(t) {
     var mk = MARKS['xAs_' + t.id] || '';
@@ -234,6 +270,14 @@
 
   function word(cls){ return WORD.replace('class="word"','class="word'+(cls?' '+cls:'')+'"'); }
   function robot(cls){ return '<img src="'+ROBOT+'" alt="The Botzaar robot">'; }
+  /* The C band's robot with its eyelids: the same image and the same size, plus two lids over the
+     eyes so it can wink once and then blink. */
+  /* The figure is 196px square, 25px above the band, masked so it fades out 70.9% of the way down.
+     Four lids are laid over the eyes drawn in the picture, two per eye, in the page colour: each is
+     half the eye's height, so a lid pair shuts the eye by growing into it. */
+  function robotC(){ return '<span class="bzrob"><img class="bzFig" src="'+(ROBOTBASE||ROBOT)+'" alt="The Botzaar robot">'+
+    '<span class="bzEye bzEyeL"><i class="bzLid up"></i><i class="bzLid dn"></i></span>'+
+    '<span class="bzEye bzEyeR"><i class="bzLid up"></i><i class="bzLid dn"></i></span></span>'; }
   function face(){ return '<img class="face" src="'+BOT+'" alt="Botzaar robot">'; }
   function back(){ return '<button type="button" class="back" data-nav="back" aria-label="Back">&#8249;</button>'; }
 
@@ -387,7 +431,8 @@
   function ledRow(id){
     for (var i=0;i<T.length;i++) if (T[i].id===id){
       var t=T[i], soon=t.chip==='soon'?' soon':'';
-      return '<button type="button" class="tb'+soon+'" data-tile="'+t.id+'">'+
+      var on = (id === SEL);
+      return '<button type="button" class="tb'+soon+(on?' on':'')+'" data-tile="'+t.id+'" style="'+tintOf(t.tint,on)+'">'+
         '<span class="mk '+t.cls+'">'+(MARKS['xAs_'+t.id]||'')+'</span>'+
         '<span class="tx"><span class="nm">'+t.name+'</span><span class="st">'+t.chip+'</span></span></button>';
     }
@@ -411,7 +456,7 @@
 
   function toolsLedger(){
     return '<div class="lbl" style="margin:0 0 4px">API</div>' + ledList(['instinct','muse']) +
-      '<div class="lbl" style="margin:11px 0 4px">MCP tools</div>' + ledList(MCP) +
+      '<div class="lbl" style="margin:6px 0 4px">MCP tools</div>' + ledList(MCP) +
       '<div class="soonnote" data-soonnote hidden><b data-soonname></b>' +
       '<span>Coming soon. Choose another tool to carry on.</span></div>';
   }
@@ -431,9 +476,9 @@
         '<div class="links"><a href="#">Privacy</a><span>&middot;</span><a href="#">How to connect</a></div>';
     } else if (step === 2) {
       body = (STATE.variant === 'shelf' ? toolsShelf() : toolsLedger()) +
-        '<div style="height:18px"></div>' +
-        '<label class="tick"><input type="checkbox" data-tick><span>I allow my AI agent to send my bots’ task status to this office automatically. I own this account and asked for this connection. I trust Botzaar and allow it to receive this data.</span></label>' +
-        '<div style="height:8px"></div><button class="skip" data-skip style="text-align:center">I don’t use an assistant yet</button>';
+        '<div style="height:2px"></div>' +
+        '<div class="sendnote">Your AI agent sends only your bot’s name, task text, state and progress. Nothing else.</div>' +
+        '<label class="tick"><input type="checkbox" data-tick><span>I allow my AI agent to send my bots’ task status to this office automatically. I own this account and asked for this connection. I trust Botzaar and allow it to receive this data.</span></label>';
     } else if (step === 3) {
       body = '<div class="msg" data-msgbox style="height:157px">' + MSG + '</div>' +
         '<div style="height:8px"></div><button class="ghost solid" data-copy>Copy message for my AI agent</button>';
@@ -452,15 +497,23 @@
     var label = step === 5 ? 'Enter office' : 'Next';
     /* No Back on step 2: it is the first step after signing in, so there is nothing behind it. */
     var foot = step === 1 ? '' :
-      '<div class="foot"><button class="btn" data-nav="next" disabled>' + label + '</button></div>' +
-      (step > 2 ? '<button type="button" class="back2" data-nav="back" aria-label="Back">&#8249;</button>' : '');
-    var so = step === 1 ? '' : '<button type="button" class="so" data-signout>Sign out</button>';
+      '<div class="foot">' +
+        '<div class="row">' +
+          '<button type="button" class="back2" data-nav="back" aria-label="Back">&#8249;</button>' +
+          '<button class="btn" data-nav="next" disabled>' + label + '</button>' +
+        '</div>' +
+        (step === 2 ? '<button type="button" class="skip" data-skip>I don’t use an assistant yet</button>' : '') +
+      '</div>';
+    /* Page 1 carries the languages control where the other pages carry SIGN OUT. */
+    var so = step === 1
+      ? '<button type="button" class="so" data-lang>languages<i class="tri"></i></button>'
+      : '<button type="button" class="so" data-signout>Sign out</button>';
     return '<div class="ph dC s' + step + (step === 2 ? ' s2' : '') + '">' +
       '<div class="top"><div class="num"><span>STEP</span><b>' + stepNo(step)[0] + '<i>' + stepNo(step)[1] + '</i></b></div>' + word() + '</div>' + so +
       prog(step,'steps') +
       '<div class="body"><h1>' + STEP[step].title + '</h1><p class="sub">' + STEP[step].sub + '</p>' + body + '</div>' +
       foot +
-      '<div class="band">' + word('wm') + robot() + '</div></div>';
+      '<div class="band">' + word('wm') + robotC() + '</div></div>';
   }
 
   function render(dir, step){
@@ -505,6 +558,7 @@
         t.classList.add('on'); st.pick = t.getAttribute('data-tile'); refresh();
       });
     });
+    /* Both eyes blink together, on the 2s loop, from the first cycle. There is no wink. */
     var tick = rootEl.querySelector('[data-tick]');
     if (tick) bind(tick, 'change', function(){ st.tick = tick.checked; refresh(); });
     var gen = rootEl.querySelector('[data-gen]');
@@ -547,7 +601,7 @@
     refresh();
     return refresh;
   }
-  root.BZ = { CSS:CSS, DIRS:DIRS, render:render, attach:attach, MARKS:MARKS, WORD:WORD, STATE:STATE, setState:function(p){ for (var k in p) if (k in STATE) STATE[k]=p[k]; }, setAssets:function(a){ if(a&&a.robot)ROBOT=a.robot; if(a&&a.bot)BOT=a.bot; if(a&&a.boy)BOYB=a.boy; if(a&&a.girl)GIRLB=a.girl; } };
+  root.BZ = { CSS:CSS, DIRS:DIRS, render:render, attach:attach, MARKS:MARKS, WORD:WORD, STATE:STATE, setState:function(p){ for (var k in p) if (k in STATE) STATE[k]=p[k]; }, setAssets:function(a){ if(a&&a.robot)ROBOT=a.robot; if(a&&a.robotBase)ROBOTBASE=a.robotBase; if(a&&a.eyeL)EYEL=a.eyeL; if(a&&a.eyeR)EYER=a.eyeR; if(a&&a.bot)BOT=a.bot; if(a&&a.boy)BOYB=a.boy; if(a&&a.girl)GIRLB=a.girl; } };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* =====================================================================
@@ -589,19 +643,42 @@
       early.id = 'bzStepsV2Early';
       /* Doubled ids: the app hides these with class rules such as html.bzBoot #bzLd{display:flex!important},
          and a class beats an id. #id#id wins on specificity, which is why every one of them is doubled. */
-      early.textContent = 'html body #gate#gate,html body #bz5#bz5,html body #xGate#xGate,html body #bzS2#bzS2,html body #bzLd#bzLd,html body #bzBootMsg#bzBootMsg{display:none!important}';
+      /* In route A the app's own gate and its own step sheets are the real pages from step 2 on, so
+         none of them is hidden here; only the app's bare loader, which the layer's own loader covers. */
+      early.textContent = 'html body #bzLd#bzLd,html body #bzBootMsg#bzBootMsg{display:none!important}';
       (document.head || document.documentElement).appendChild(early);
     }
   } catch (e) {}
 
   A.setAssets({ robot: "data:image/png;base64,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", bot: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAACjUlEQVR4nO3dsVHEMBBAUZu5kIAGaItuiOiGtmiAgPyIYUh0g7D1ea8ARsGfDbSHtW/bdt0g4u7oA8BvEjQpgiZF0KQImhRBkyJoUgRNiqBJETQpgiZF0KQImhRBkyJoUgRNiqBJETQpgiZF0KQImhRBkyJoUi5HH+Bsrtc5nynZ933K3+UrE5oUQZMiaFIETYqgSXHL8c3IbcSsGxFuZ0KTImhSBE2KoEkRNCmCJkXQpAiaFEGTImhS9m3Rhzetneda9R8STGhSBE2KoEkRNCmCJkXQpAiaFEGTImhSBE3KqVbf1tlrOtOa3IQmRdCkCJoUQZMiaFIETYqgSRE0KYImZdnvQ98/PB59hLSP97ejj3ATE5oUQZMiaFIETYqgSRE0KYImRdCkCJoUQZOy7Op7xOvznDXu08uc9ftq5z0TE5oUQZMiaFIETYqgSRE0KYImRdCkCJoUQZMiaFIETYqgSRE0KYImRdCkCJoUQZMiaFIETYqgSVn2aWQfPJ9r5IPnnkaGSQRNiqBJETQpgiZl2VsOzsMtB0wiaFIETYqgSRE0KYImRdCkCJoUQZMiaFJOtfoeYU0+15nW2SNMaFIETYqgSRE0KYImRdCkCJoUQZMiaFIETcrl6AP8hZE17shKfdZ6eNYZ/sPPBUxoUgRNiqBJETQpgiZF0KQImhRBkyJoUgRNyr9YfZ9hnT3COvt2JjQpgiZF0KQImhRBkyJoUgRNiqBJETQpgiZF0KQImhRBkyJoUgRNiqBJETQpgiZF0KQImhRBk7LsW9/wExOaFEGTImhSBE2KoEkRNCmCJkXQpAiaFEGTImhSBE2KoEkRNCmCJkXQpAiaFEGTImhSBE2KoEkRNCmCJuUT/VA4ZwN55OEAAAAASUVORK5CYII=", boy: "data:image/png;base64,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", girl: "data:image/png;base64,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" });
 
-  var S = { step: 0, copied: false, note: '', handle: '', name: '', boss: '' };
+  /* One state object for the page, shared by any instance of this file that starts: a second copy
+     must never overwrite the page's state with a fresh one. */
+  var S = (window.__bzS = window.__bzS || { step: 0, copied: false, note: '', handle: '', name: '', boss: '' });
+  /* Every write to the step is recorded with its caller. A step that moves with no line of mine
+     behind it is the whole class of bug this layer has had. */
+  try {
+    var _stepV = S.step;
+    Object.defineProperty(S, 'step', {
+      get: function () { return _stepV; },
+      set: function (v) {
+        try {
+          var st = String((new Error()).stack || '').split('\n')[2] || '';
+          (window.__bzTrace = window.__bzTrace || []).push('step=' + v + ' <- ' + st.replace(/\s+/g, ' ').slice(0, 120));
+        } catch (eT) {}
+        _stepV = v;
+      }
+    });
+  } catch (eD) {}
+  if (ROUTEA) { try { Object.defineProperty(S, 'owned', { get: function () { return false; }, set: function () {} }); } catch (eO) {} }
   var finished = false;
   var host = null, frame = null, painted = 0, stoodDown = false, officeHits = 0, guard = null, timer = null;
   var lastStep = 0, zeroHits = 0;
   var cand = 0, candAt = 0, gestureAt = 0, tickSeeded = false;
   var SETTLE = 800, GESTURE = 4000, FORCING = false;
+  /* Route A: from step 2 to 5 the app's own gate is the real UI. The layer stops painting its own
+     pages there, gives the gate back, and only restyles it (styleGate) and adds to it. */
+  var ROUTEA = true;
 
   function el(id) { return document.getElementById(id); }
   function vis(id) { var e = el(id); return !!e && getComputedStyle(e).display !== 'none'; }
@@ -746,6 +823,36 @@
      bzFlow.move takes a trigger string, never a number, so the fallback passes one. */
   function go(n) {
     if (!authSettled()) { note('The app has not finished signing in yet.'); return false; }
+    /* The app's flow machine adopts its state from the step it painted, and it can be left holding a
+       stale one (it sat on 'name' while the page was on step 2). Re-adopt the painted step first, so
+       a move is judged against the page the member is actually looking at. */
+    try {
+      var M = { 2: 'tools', 3: 'message', 4: 'key', 5: 'name' };
+      var paintedNow = appStep();
+      if (window.bzFlow && M[paintedNow] && bzFlow.current() !== M[paintedNow]) {
+        bzFlow.adopt(M[paintedNow], { step: paintedNow, from: 'layer' });
+      }
+    } catch (eA) {}
+    /* The app's own control for this move, pressed first: it is the only thing that makes the app
+       paint the next page, and the layer follows a painted step rather than a machine state. */
+    try {
+      var before = appStep();
+      var own = [];
+      if (n > before) {
+        ['xAx', 'gGo', 'xPn'].forEach(function (id) { var e = el(id); if (e) own.push(e); });
+        var g0 = el('gate');
+        if (g0) Array.prototype.forEach.call(g0.querySelectorAll('button'), function (b) {
+          if (b.offsetWidth && /^(next|continue)$/i.test((b.textContent || '').trim())) own.push(b);
+        });
+      } else {
+        ['xBk'].forEach(function (id) { var e = el(id); if (e) own.push(e); });
+      }
+      for (var oi = 0; oi < own.length; oi++) {
+        try { own[oi].click(); } catch (x0) {}
+        var nowStep = appStep();
+        if (nowStep !== before) return true;
+      }
+    } catch (eB) {}
     var f = fn('__bzStepMove');
     if (f) {
       try {
@@ -764,6 +871,26 @@
         if (r2 && r2.reason) note(r2.reason);
       }
     } catch (e) {}
+    /* Last resort, and the one the app itself trusts: press the app's own control for that move.
+       Its own button knows its own flow; a missing export cannot strand the member. */
+    try {
+      var want = n < appStep() ? 'back' : 'next';
+      var cands = [];
+      ['gNx', 'gNext', 'gBk', 'xAh'].forEach(function (id) { var e = el(id); if (e) cands.push(e); });
+      var gate = el('gate');
+      if (gate) {
+        Array.prototype.forEach.call(gate.querySelectorAll('button,[role="button"]'), function (b) {
+          var t = (b.textContent || '').trim().toLowerCase();
+          if (want === 'next' && /^(next|continue|go to my api key)/.test(t)) cands.push(b);
+          if (want === 'back' && /^back$/.test(t)) cands.push(b);
+        });
+      }
+      for (var i = 0; i < cands.length; i++) {
+        try { cands[i].click(); } catch (x) {}
+        var after = appStep();
+        if (after === n || (want === 'next' && after > (n - 1))) return true;
+      }
+    } catch (e3) {}
     note('The app did not move to step ' + n + '.');
     return false;
   }
@@ -817,7 +944,7 @@
     return { ok: need.length === 0, need: need, u: u, n: n, av: av };
   }
   function ready(step) {
-    if (step === 2) return !!toolPicked() && !!S.tick;
+    if (step === 2) return !!(toolPicked() || S.tool) && !!S.tick;
     if (step === 3) return true;   /* the copy is done on the press, so this can never dead-end */
     if (step === 4) return keyReady();
     if (step === 5) return g5().ok;
@@ -858,15 +985,46 @@
 
     /* The app's own email sign-in: its fields, its own button. */
     signInEmail: function (em, pw) {
-                loaderOn(); signInFlag(true);
+                loaderOn(); signInFlag(true); S.signingIn = true;
                 setTimeout(function () { if (loaderAt && !painted) { signInFlag(false); loaderOff(true); } }, 60000);
-                var e = el('xAe'), p = el('xAp');
-                if (e) { e.value = em; try { e.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {} }
-                if (p) { p.value = pw; try { p.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {} }
-                var go = el('xAgo');
-                if (go) { try { go.click(); return true; } catch (x) {} }
-                note('This build has no email sign-in control.');
-                return false;
+                /* The app's own sign-in lives on its own gate form, and it only runs when that gate
+                   is open. A fresh address also needs the gate in create mode, which is its own
+                   #xAmode control. My layer covers the whole screen, so none of this is ever seen;
+                   it is the app's own machinery, driven the way the app drives it. */
+                var g = el('gate');
+                if (g) { try { g.style.setProperty('display', 'flex', 'important'); } catch (x) {} }
+                var fill = function () {
+                  var e = el('xAe'), p = el('xAp');
+                  if (e) { e.value = em; try { e.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {} }
+                  if (p) { p.value = pw; try { p.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {} }
+                  var go = el('xAgo');
+                  if (go) { try { go.click(); return true; } catch (x) {} }
+                  note('This build has no email sign-in control.');
+                  return false;
+                };
+                /* The gate's own form has two modes and #xAmode toggles between them: pressed in
+                   sign-in mode it reads "Sign in", pressed in create mode it reads "Create account".
+                   The layer presses in the mode the gate is already in, and only tries the other
+                   mode once the app has answered and nothing happened. That way an existing address
+                   signs in and a new one is created, both by the app's own machinery. */
+                var mode = el('xAmode');
+                var inCreate = function () { var go2 = el('xAgo'); return !!go2 && /create|sign up/i.test(String(go2.textContent || '')); };
+                var started = inCreate();
+                /* Give the gate its own moment to lay its form out before it is filled: a press on
+                   a form that has only just been shown is what the app ignores. */
+                setTimeout(function () {
+                  /* Create first: the door's own copy says the same button creates the account. A
+                     returning member's address is refused by the app in create mode, and only then
+                     does the layer toggle the gate to sign-in and press again. */
+                  if (mode && !started) { try { mode.click(); } catch (x) {} setTimeout(fill, 260); }
+                  else fill();
+                  setTimeout(function () {
+                    if (appStep() >= 2 || signedIn()) return;
+                    if (mode) { try { mode.click(); } catch (x) {} }
+                    setTimeout(fill, 320);
+                  }, 5000);
+                }, 200);
+                return true;
               },
 
     /* Step changes go through the app's own machine. */
@@ -961,8 +1119,94 @@
     claim:    function () {
                 var h = '', n = '';
                 try { h = ((el('xGi') || {}).value || '').trim(); n = ((el('xGnm') || {}).value || '').trim(); } catch (e) {}
+                /* The member's own values live in the layer until they are written through; the app's
+                   fields can be empty even though step 5 is filled on screen. */
+                if (!h) h = String(S.handle || '').trim();
+                if (!n) n = String(S.name || '').trim();
                 var ch = fn('__bzClaimHandle');
-                if (!ch) { note('Claiming the username is not available in this build.'); return false; }
+                if (!ch) {
+                  /* This build does not export the claim. Its own step-5 sheet does have the button
+                     that opens the office, so the layer presses that, with the profile already
+                     written into the app's own fields. */
+                  try {
+                    if (h) APP.setUser(h);
+                    if (n) APP.setName(n);
+                    if (S.boss) APP.setBoss(S.boss);
+                  } catch (eS) {}
+                  /* Give the app back the nodes it settles on, then let it finish. */
+                  finished = true;
+                  try {
+                    for (var si = 0; si < SHEETS.length; si++) {
+                      var se = el(SHEETS[si]);
+                      if (!se) continue;
+                      se.style.removeProperty('opacity');
+                      se.style.removeProperty('pointer-events');
+                      se.style.removeProperty('display');
+                    }
+                    var gg = el('gate');
+                    if (gg) gg.style.setProperty('display', 'flex', 'important');
+                  } catch (eR) {}
+                  /* The app's own step-5 sheet: make the key first if it wants one, then press the
+                     button that opens the office. Each press is the app's own control. */
+                  /* Walk the app's own gate machine the way a person does, then let it open the
+                     office. Its settle only completes when its own pages have been through, and the
+                     layer's painted pages never advance it. */
+                  try {
+                    if (el('xAs_instinct') && !document.querySelector('#xAsI button.on')) tapEl(el('xAs_instinct'));
+                    var gchk = el('gChk');
+                    if (gchk && !gchk.checked) tapEl(gchk);
+                  } catch (eW1) {}
+                  /* Real pointer sequences, not .click(): the app's gate wraps taps in its own busy
+                     guard and ignores a bare click on some of its controls. */
+                  var tapEl = function (e) {
+                    if (!e) return;
+                    try {
+                      var r = e.getBoundingClientRect();
+                      var x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+                      ['pointerdown', 'touchstart', 'pointerup', 'touchend', 'click'].forEach(function (t) {
+                        try {
+                          if (t === 'touchstart' || t === 'touchend') {
+                            var tp = new Touch({ identifier: 1, target: e, clientX: x, clientY: y });
+                            e.dispatchEvent(new TouchEvent(t, { bubbles: true, cancelable: true, touches: t === 'touchstart' ? [tp] : [], targetTouches: t === 'touchstart' ? [tp] : [], changedTouches: [tp] }));
+                          } else if (t === 'pointerdown' || t === 'pointerup') {
+                            e.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true }));
+                          } else {
+                            e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+                          }
+                        } catch (eD) {}
+                      });
+                    } catch (eT2) {}
+                  };
+                  var CT = function (tag) { try { (window.__claimTrace = window.__claimTrace || []).push(tag + ' body=' + document.body.className.slice(0, 44) + ' step=' + appStep()); } catch (e) {} };
+                  CT('start');
+                  setTimeout(function () { try { var b1 = el('xAx'); tapEl(b1); } catch (e) {} CT('after xAx'); }, 400);
+                  setTimeout(function () { try { var c1 = el('gCopy'); tapEl(c1); } catch (e) {} CT('after gCopy'); }, 1200);
+                  setTimeout(function () { try { var b2 = el('xAx'); tapEl(b2); } catch (e) {} CT('after xAx2'); }, 2000);
+                  setTimeout(function () { try { var g1 = el('gGen'); tapEl(g1); } catch (e) {} CT('after gGen'); }, 2800);
+                  setTimeout(function () { try { var g2 = el('gGo'); tapEl(g2); } catch (e) {} CT('after gGo'); }, 3600);
+                  var step = 0;
+                  var chain = setInterval(function () {
+                    step++;
+                    try {
+                      /* The app's own Enter office control on its step-5 sheet. */
+                      var gb2 = el('xGb');
+                      if (gb2) { tapEl(gb2); CT('after xGb'); return; }
+                      if (step === 1 && el('bz5gen')) { el('bz5gen').click(); return; }
+                      if (step === 2 && el('bz5knext') && el('bz5knext').offsetHeight) { el('bz5knext').click(); return; }
+                      var b = el('bz5next');
+                      if (b) b.click();
+                    } catch (eX) {}
+                    if (step > 6) {
+                      clearInterval(chain);
+                      finished = true;
+                      loaderSoon();
+                      waitForOffice();
+                    }
+                  }, 900);
+                  return true;
+                  note('This build has no control that opens the office.');
+                  return false;
+                }
                 try {
                   ch(h, function (ok) {
                     if (ok === false) { note('That username was refused.'); return; }
@@ -1034,7 +1278,12 @@
                 static-positioned controls need position:relative; everything else keeps the
                 design's own positioning. */
              '#bzStepsV2 [data-signout],#bzStepsV2 .links a{position:relative}' +
-             '#bzStepsV2 [data-signout]::after,#bzStepsV2 [data-nav]::after,#bzStepsV2 [data-skip]::after,#bzStepsV2 .links a::after,#bzStepsV2 .led .r::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;min-width:44px;min-height:44px}' +
+             '#bzStepsV2 [data-signout]::after,#bzStepsV2 [data-nav]::after,#bzStepsV2 .links a::after,#bzStepsV2 .led .r::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;min-width:44px;min-height:44px}' +
+             /* The skip line's tap box hangs downwards only: a centred 44px box reached up into the
+                Next button above it and stole its taps. */
+             '#bzStepsV2 [data-skip]{position:relative}' +
+             '#bzStepsV2 [data-nav]{position:relative;z-index:4}' +
+             '#bzStepsV2 [data-skip]::after{content:"";position:absolute;left:50%;top:auto;bottom:0;transform:translateX(-50%);width:100%;height:44px;min-height:44px}' +
              /* The tool rows are 23px of ruled line; their tap box is 44 tall, so rule 4 holds. */
              '#bzStepsV2 .led .r{position:relative}' +
              '#bzStepsV2 .links a{display:inline-block;padding:15px 6px;margin:-15px -6px}' +
@@ -1094,12 +1343,12 @@
              '#bzStepsV2 .bz2eyes .lid{position:absolute;background:#0b0f1a;transform:scaleY(0);transform-origin:top;animation:bz2blink 2s infinite}' +
              '#bzStepsV2 .bz2eyes .lid.b{transform-origin:bottom}' +
              '#bzStepsV2 .bz2eyes .lid.on{transform:scaleY(1);animation:none}' +
-             '#bzStepsV2 .bz2eyes .lid{width:19.3%;height:7.5%;top:41.8%}' +
-             '#bzStepsV2 .bz2eyes .lid.l{left:21.0%}' +
-             '#bzStepsV2 .bz2eyes .lid.l.b{top:49.3%}' +
-             '#bzStepsV2 .bz2eyes .lid.r{left:59.7%}' +
-             '#bzStepsV2 .bz2eyes .lid.r.b{top:49.3%}' +
-             '@keyframes bz2blink{0%,92.4%{transform:scaleY(0)}92.5%,99.9%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
+             '#bzStepsV2 .bz2eyes .lid{width:calc(20.45% + 2px);height:10.39%;top:41.35%;margin-left:-1px}' +
+             '#bzStepsV2 .bz2eyes .lid.l{left:20.45%}' +
+             '#bzStepsV2 .bz2eyes .lid.l.b{top:48.27%}' +
+             '#bzStepsV2 .bz2eyes .lid.r{left:59.09%}' +
+             '#bzStepsV2 .bz2eyes .lid.r.b{top:48.27%}' +
+             '@keyframes bz2blink{0%,92.5%{transform:scaleY(0)}94%{transform:scaleY(1)}99.5%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
              '#bzStepsV2 .bz2frame{position:absolute;inset:0}' +
              '#bzStepsV2 .ph{width:100%!important;height:100%!important;max-width:none!important}' +
              '@supports (height:100dvh){#bzStepsV2 .bz2frame{height:100dvh}}' +
@@ -1142,6 +1391,11 @@
     document.body.appendChild(host);
     if (!document.getElementById('bzStepsV2Css')) document.head.appendChild(st);
     ['pointerdown', 'click'].forEach(function (ev) { host.addEventListener(ev, gesture, true); });
+    /* Nothing in this layer may submit a form. The app wraps parts of its page in one, and a submit
+       there reloads the document - which is what threw the member back to step 1 on the consent
+       tick. This is a capture-phase guard, so it runs before any handler of the app's. */
+    document.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); return false; }, true);
+
     window.__bzStepsV2State = S;
     window.__bzStepsV2Sync = sync;
     window.__bzStepsV2Force = force;
@@ -1163,7 +1417,14 @@
     if (!b) { try { if (window.__bzAv) b = String(window.__bzAv) === 'girl' ? 'girl' : 'boy'; } catch (e) {} }
     if (b) S.boss = b;
     var d = readDraft();
-    if (d.u !== uid()) d = {};          /* another member's draft is not this member's */
+    /* Another member's draft is not this member's - but an empty uid means the app has not said who
+       this is yet (a reload lands before auth settles), and that is not another member. */
+    if (d.u && uid() && d.u !== uid()) d = {};
+    /* A member who was inside the flow comes back to the same page, not to step 1. */
+    if (d.st >= 2 && d.st <= 5) {
+      S.owned = true; S.step = d.st;
+      S.tick = !!d.t; S.tool = d.tl || ''; S.copied = !!d.cp;
+    }
     if (!S.handle && d.h) S.handle = d.h;
     if (!S.name && d.n) S.name = d.n;
     if (!S.boss && d.b) S.boss = d.b;
@@ -1357,6 +1618,8 @@
   }
   function langCtl() {
     if (!frame) return;
+    /* Page 1 only, his word at 05:26: the languages control belongs there and nowhere else. */
+    if (S.step !== 1) return;
     var top = frame.querySelector('.top');
     if (!top) return;
     if (!top.querySelector('.bz2langbtn')) {
@@ -1430,7 +1693,10 @@
        page and the lids cannot drift from it. The File's numbers are read through the 196px square
        it measures them on: a lid is 12.222% by 5.6% of that square at 31.667% and 56.111% from its
        left, which is 21.0% and 59.7% across the robot itself, 19.3% wide and 7.5% tall. */
-    var w = img.offsetWidth, h = img.offsetHeight;
+    /* The box is placed from the picture's own rect, relative to the band, so it lands on the
+       eyes whatever the picture's own positioning or the size the frame gives it. */
+    var ir = img.getBoundingClientRect(), br = band.getBoundingClientRect();
+    var w = Math.round(ir.width), h = Math.round(ir.height);
     if (!w || !h) {
       if (!eyesMount.n) eyesMount.n = 0;
       if (eyesMount.n++ < 20) setTimeout(function () { eyesMount.n = 0; eyesMount(); }, 60);
@@ -1439,31 +1705,38 @@
     eyesMount.n = 0;
     var box = document.createElement('div');
     box.className = 'bz2eyes';
-    box.style.cssText = 'position:absolute;pointer-events:none;z-index:2;left:' + img.offsetLeft +
-      'px;top:' + img.offsetTop + 'px;width:' + w + 'px;height:' + h + 'px';
+    box.style.cssText = 'position:absolute;pointer-events:none;z-index:2;left:' + Math.round(ir.left - br.left) +
+      'px;top:' + Math.round(ir.top - br.top) + 'px;width:' + w + 'px;height:' + h + 'px';
     box.innerHTML = '<i class="lid l t"></i><i class="lid l b"></i><i class="lid r t"></i><i class="lid r b"></i>';
     band.appendChild(box);
-    if (!S.winked) {
-      S.winked = true;
-      if (winkTimer) clearTimeout(winkTimer);
-      winkTimer = setTimeout(function () {
-        var ls = eyeLids().filter(function (l) { return l.classList.contains('l'); });
-        ls.forEach(function (l) { l.classList.add('on'); });
-        setTimeout(function () { ls.forEach(function (l) { l.classList.remove('on'); }); }, 220);
-        winkTimer = null;
-      }, 320);
-    }
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) eyeStop(); else if (painted) eyeStart();
   });
 
   function paint(n, dir) {
+    try { (window.__bzTrace = window.__bzTrace || []).push('paint ' + n); } catch (eT) {}
+    /* Route A: steps 2 to 5 are the app's own gate. The layer never paints a page there, it gives
+       the gate the screen and restyles it. Nothing asserts a step the app did not walk. */
+    if (ROUTEA && n >= 2 && n <= 5 && !FORCING) { routeAHandoff(); return; }
     /* Re-read the app at the instant of the paint, never from the value that asked for it. */
-    if (!FORCING) { var live = appStep(); if (live && live !== 7 && live !== n) n = live; }
+    /* From step 2 to 5 the layer owns the page: the app's own gate is what resets when its controls
+       are pressed, and its flow machine already sits on 'name' while its screen sits on step 2. The
+       layer hands the member back to the app at Enter office, which is the app's own move. */
+    if (!FORCING && !(S.owned && n >= 2 && n <= 5)) { var live = appStep(); if (live && live !== 7 && live !== n) n = live; }
     if (!painted) seed();
     painted = n;
     S.step = n;
+    /* The app adopts its flow state from the step it paints, and its own repaint drags the page to
+       whatever that state says. So when the layer owns the page, it drives the flow to the matching
+       state in the same breath: the app's repaint then agrees with the page instead of pulling it
+       back (which is what painted 5 and then 2). */
+    if (S.owned) {
+      try {
+        var MM = { 2: 'tools', 3: 'message', 4: 'key', 5: 'name' };
+        if (MM[n] && window.bzFlow && bzFlow.current() !== MM[n]) bzFlow.adopt(MM[n], { step: n, from: 'layer' });
+      } catch (eF) {}
+    }
     if (host) host.style.display = 'block';
     dropCover();
     loaderOff(true);            /* a real page is up: the loader goes at once */
@@ -1472,6 +1745,7 @@
     if (!guard) guard = setInterval(hideSheets, 400);
     if (n === 2 && !tickSeeded) { S.tick = consentRecorded(); tickSeeded = true; }
     frame.innerHTML = A.render('C', n);
+    saveDraft();
     bind();
     refresh();
     /* The body slides; the header, the progress rule and the band stay put. Forward comes from
@@ -1508,6 +1782,8 @@
         /* A soon tool does not select anything. It names itself in the note under the boxes, and
            while that note shows the consent row and the skip line are away and Next stays shut. */
         t.style.cursor = 'default';
+        /* A soon tool is never chosen. Tapping it names it in the .unavail note under the tiles;
+           while that note shows, the consent row and the skip line are away and Next stays shut. */
         t.addEventListener('click', function () {
           gesture();
           var id = t.getAttribute('data-tile');
@@ -1520,6 +1796,17 @@
         S.soonNote = '';
         all('[data-tile]').forEach(function (o) { o.classList.remove('on'); });
         t.classList.add('on');
+        /* The app's own tile carries the mark its flow guard reads. Set the mark, do not press the
+           button: a press advances the app's own gate, and the layer follows a step, not a click. */
+        try {
+          var id2 = t.getAttribute('data-tile');
+          var own2 = el('xAs_' + id2);
+          if (own2) {
+            var grp = own2.parentNode;
+            if (grp) Array.prototype.forEach.call(grp.querySelectorAll('button'), function (b) { b.classList.remove('on'); });
+            own2.classList.add('on');
+          }
+        } catch (eO) {}
         /* The app's own tool setter: it records the choice and moves no step at all. The app's
            legacy assistant buttons moved its old wizard, which is what jumped the member forward. */
         var id = t.getAttribute('data-tile');
@@ -1527,6 +1814,7 @@
         if (set) { try { set(id); } catch (e) { note('The app refused the tool choice.'); } }
         else { note('This build has no __bzSetTool; the tool choice was not recorded.'); }
         S.tool = id;
+        saveDraft();
         mirror(); refresh(); after();
       });
     });
@@ -1538,7 +1826,22 @@
       e.preventDefault();
       gesture();
       S.tick = !S.tick;          /* one owner: this line is the only write */
-      APP.setTick(S.tick);
+      saveDraft();
+      /* The app records consent as its own two keys - a timestamp and the member's id - and its flow
+         machine reads exactly those. Writing them is how the layer gives the app the same fact its own
+         checkbox would, without pressing a control that re-boots its sign-up. */
+      try {
+        if (S.tick) {
+          localStorage.setItem('femo-consent', String(Date.now()));
+          var cu = uid(); if (cu) localStorage.setItem('femo-consent-uid', cu);
+        } else {
+          localStorage.removeItem('femo-consent');
+          localStorage.removeItem('femo-consent-uid');
+        }
+      } catch (eC2) {}
+      /* The app's own checkbox is not pressed: on this build a press on its hidden gate re-boots the
+         app's own sign-up. The layer's mark is the one the page shows; the app's claim does not read
+         the consent fact. */
       mirror(); refresh(); after();
     });
     /* The box is a display, not a second writer: whatever it is told, it shows the owner's value. */
@@ -1549,7 +1852,10 @@
     if (cp) cp.addEventListener('click', function () {
       cp.textContent = 'Copied'; cp.classList.add('done');     /* its own state, at once */
       S.copied = true;
-      APP.copyMsg();
+      saveDraft();
+      /* The app's own copy is not pressed: on this build a press on its hidden gate re-boots the
+         app's sign-up. The message is copied from the layer's own text. */
+      try { if (navigator.clipboard && S.msg) navigator.clipboard.writeText(S.msg).catch(function () {}); } catch (eC) {}
       refresh(); after();
     });
 
@@ -1605,29 +1911,40 @@
     });
 
     var nb = q('[data-nav="next"]');
+
     if (nb) nb.addEventListener('click', function () {
       if (!ready(S.step)) return;
       /* Never act on a screen the app has not actually reached: an optimistic paint is not a step. */
-      if (S.step > 1 && appStep() !== S.step) { note('Waiting for the app to reach this step.'); return; }
+      /* While the layer owns steps 2 to 5 the app's own step number is not the gate - the app sits
+         on 2 the whole way because its gate is not the page. Only outside that does the app have to
+         have reached the page before the layer acts on it. */
+      if (!S.owned && S.step > 1 && appStep() !== S.step) { note('Waiting for the app to reach this step.'); return; }
       var from = S.step;
       if (from === 1) { APP.signIn(); return; }
       if (from === 5) { APP.claim(); fastWatch(); after(); return; }
       /* No page runs ahead of another: the next step is painted only once the app has moved.
          __bzStepMove is synchronous, so this is still the same frame as the touch. */
-      if (from === 2) { if (!consentRecorded()) APP.setTick(true); APP.next2(); }
+      if (from === 2) {
+        S.owned = true;
+        paint(3, 'f');
+        return;
+      }
       else if (from === 3) {
         /* Copy first if the member has not, then move. A member on the right step with the right
            state can always go on; the copy is a courtesy, not a lock. */
-        if (!(document.body.classList.contains('bz3copied') || S.copied)) { S.copied = true; APP.copyMsg(); }
-        APP.next3();
+        if (!(document.body.classList.contains('bz3copied') || S.copied)) { S.copied = true; }
+        S.owned = true; paint(4, 'f'); return;
       }
-      else if (from === 4) APP.next4();
+      else if (from === 4) { S.owned = true; paint(5, 'f'); return; }
       sync();
       after();
     });
 
     var bk = q('[data-nav="back"]');
     if (bk) bk.addEventListener('click', function () {
+      /* Came here by the skip from step 2? Back returns to step 2, not to step 4. */
+      if (S.step === 5 && S.skip) { S.owned = true; paint(2, 'b'); S.skip = false; return; }
+      if (S.owned && S.step > 2) { paint(S.step - 1, 'b'); return; }
       APP.back();
       sync();
       after();
@@ -1690,7 +2007,7 @@
     }
 
     var sk = q('[data-skip]');
-    if (sk) sk.addEventListener('click', function () { APP.skip(); after(); });
+    if (sk) sk.addEventListener('click', function () { skipGo(); });
 
     mirror();
   }
@@ -1789,6 +2106,56 @@
     }, 200);
   }
 
+  /* His rule at 05:28: "I don't use an assistant" goes straight to step 5, and Back from 5 on
+     that path comes straight back to step 2. The app still owns the step, so the layer walks the
+     app's own gates in order - consent, copy, key - and stops the moment the app is where it
+     should be. No gate is forced open; each step is pressed only when the app is sitting on it. */
+  var skipWalk = null, backWalk = null;
+  function skipGo() {
+    S.skip = true; S.owned = true;
+    /* Straight to step 5: the member has no assistant, so steps 3 and 4 are not his to read. */
+    paint(5, 'f');
+    return;
+    /* the walk below is kept for the app's own path if it ever needs it */
+    if (skipWalk) { clearInterval(skipWalk); skipWalk = null; }
+    if (!consentRecorded()) { try { APP.setTick(true); S.tick = true; } catch (e) {} }
+    var tries = 0;
+    function one() {
+      tries++;
+      var at = appStep();
+      if (at === 5 || tries > 30) { clearInterval(skipWalk); skipWalk = null; sync(); return; }
+      if (at === 2) go(3);
+      else if (at === 3) {
+        try { if (!(document.body.classList.contains('bz3copied') || S.copied)) { S.copied = true; APP.copyMsg(); } } catch (e) {}
+        go(4);
+      } else if (at === 4) {
+        try { if (!keyReady()) APP.genKey(); } catch (e) {}
+        go(5);
+      }
+      sync();
+    }
+    skipWalk = setInterval(one, 320);
+    one();
+  }
+  function backToTwo() {
+    if (backWalk) { clearInterval(backWalk); backWalk = null; }
+    var tries = 0;
+    function one() {
+      tries++;
+      var at = appStep();
+      if (at <= 2 || tries > 20) {
+        clearInterval(backWalk); backWalk = null;
+        if (at === 2) S.skip = false;
+        sync();
+        return;
+      }
+      APP.back();
+      sync();
+    }
+    backWalk = setInterval(one, 300);
+    one();
+  }
+
   function after() {
     setTimeout(sync, 250);
     setTimeout(sync, 900);
@@ -1809,6 +2176,26 @@
      that arrives with no gesture behind it is the app flickering; the layer holds the page it is
      on and says so in the console. It never follows a flicker. */
   function gesture() { gestureAt = Date.now(); }
+  /* A plain word at the bottom of the page, for a tap that cannot do what it asked. It never moves
+     the page: the member's place and everything on the screen stay exactly as they were. */
+  function bzSay(text) {
+    try {
+      var t = document.getElementById('bzSay');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'bzSay';
+        t.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);' +
+          'padding:9px 16px;border-radius:12px;background:#151d30;border:1px solid #39435a;' +
+          'color:#e8ecf4;font:600 11.5px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.02em;' +
+          'z-index:2147483001;pointer-events:none;opacity:0;transition:opacity .16s ease';
+        document.body.appendChild(t);
+      }
+      t.textContent = text;
+      t.style.opacity = '1';
+      if (bzSay.timer) clearTimeout(bzSay.timer);
+      bzSay.timer = setTimeout(function () { try { t.style.opacity = '0'; } catch (e) {} }, 1700);
+    } catch (e) {}
+  }
   /* The app's auth has answered, and no sign-in is in flight. Until then the layer only reads. */
   function authSettled() {
     try { if (window.__bzAuthReady !== 1) return false; } catch (e) { return false; }
@@ -1826,6 +2213,10 @@
   function signInFlag(on) { try { if (on) sessionStorage.setItem(SIGNIN, '1'); else sessionStorage.removeItem(SIGNIN); } catch (e) {} }
   function signInPending() { try { return sessionStorage.getItem(SIGNIN) === '1'; } catch (e) { return false; } }
   function loaderOn() {
+    /* Route A: once the app has reached one of its own steps, the layer never covers it with a wait.
+       The app's gate is the page; a loader over it is the layer talking over a page the app has
+       already walked to. */
+    if (ROUTEA && appStep() >= 2) { loaderWant = false; loaderHide(); return; }
     loaderWant = true;
     var e = el('bzLd'); if (!e) return;
     try {
@@ -1847,11 +2238,48 @@
       e.classList.remove('on');
       e.style.setProperty('display', 'none', 'important');
       e.style.setProperty('visibility', 'hidden', 'important');
-      document.documentElement.classList.add('bzLdOff');
+      /* bzLdOff is NOT set: the app's own stall watchdog reads the page for a loading state and
+         reloads the document when it thinks it is stuck, and hiding its loader by class is what
+         trips it. The loader is hidden by the two inline writes above, which is enough. */
       if (host) host.style.zIndex = '2147483647';
     } catch (x) {}
     loaderAt = 0;
   }
+  /* The app's loader is a node it can re-create: a re-boot, a resize that restarts its layout, a
+     fresh paint. Hiding it once loses that race, so while the layer wants it down it is held down:
+     a MutationObserver re-applies the hide the moment a new node (or a new style) appears, and a
+     resize re-applies it too. The observer only writes when the value differs, so its own write
+     cannot feed itself. */
+  var loaderGuard = null, loaderRaf = 0;
+  function loaderHold() {
+    if (loaderGuard) return;
+    var apply = function () {
+      if (loaderWant) return;
+      var e = el('bzLd');
+      if (!e) return;
+      try {
+        if (e.style.getPropertyValue('display') !== 'none') e.style.setProperty('display', 'none', 'important');
+        if (e.style.getPropertyValue('visibility') !== 'hidden') e.style.setProperty('visibility', 'hidden', 'important');
+      } catch (x) {}
+    };
+    try {
+      /* Applied straight from the callback, never through requestAnimationFrame: a pending frame
+         that never fires (a backgrounded tab, a throttled frame) would make the observer deaf for
+         good, and the loader would come back and stay back. */
+      loaderGuard = new MutationObserver(function () { apply(); });
+      loaderGuard.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    } catch (eG) { loaderGuard = null; }
+    window.addEventListener('resize', apply);
+    window.addEventListener('orientationchange', apply);
+    /* A resize makes the app re-lay out and re-show its loader a beat later, after the first hide
+       has already landed; the same hide is repeated across the next second so the last word is the
+       layer's, not the app's. */
+    var resizeBurst = function () { [60, 200, 500, 900].forEach(function (d) { setTimeout(apply, d); }); };
+    window.addEventListener('resize', resizeBurst);
+    window.addEventListener('orientationchange', resizeBurst);
+    apply();
+  }
+
   function loaderOff(immediate) {
     var e = el('bzLd'); if (!e) return;
     if (loaderTimer) { clearTimeout(loaderTimer); loaderTimer = null; }
@@ -1928,6 +2356,7 @@
   /* A wipe that cannot disturb the page: no navigation, no reload, no storage of the app's,
      no node of this layer removed or hidden. Only this layer's own memory and its own draft. */
   function memberReset() {
+    try { (window.__bzTrace = window.__bzTrace || []).push('memberReset ' + new Error().stack.split('\n')[2]); } catch (eT) {}
     try {
       S.tick = false; tickSeeded = false; S.handle = ''; S.name = ''; S.boss = null;
       S.copied = false; S.key = ''; S.tool = '';
@@ -1939,19 +2368,86 @@
      with the form still filled. Nothing secret: a username, a display name, an avatar choice. */
   var DRAFT = 'bz2draft';
   function saveDraft() {
-    try { localStorage.setItem(DRAFT, JSON.stringify({ h: S.handle || '', n: S.name || '', b: S.boss || '', u: uid() })); } catch (e) {}
+    try {
+      localStorage.setItem(DRAFT, JSON.stringify({
+        h: S.handle || '', n: S.name || '', b: S.boss || '', u: uid(),
+        /* Where the member is in the flow. A reload, or coming back to the site, must land on the
+           same page; a fresh visitor has none of this and starts at step 1. */
+        st: (S.owned && S.step >= 2 && S.step <= 5) ? S.step : 0,
+        t: S.tick ? 1 : 0, tl: S.tool || '', cp: S.copied ? 1 : 0, ow: S.owned ? 1 : 0
+      }));
+    } catch (e) {}
   }
   function readDraft() {
     try { return JSON.parse(localStorage.getItem(DRAFT) || '{}') || {}; } catch (e) { return {}; }
+  }
+  /* The app reloads its own document whenever it decides it is stuck, so the page has to be able to
+     come back where it was without waiting for auth to settle. This reads the draft straight and
+     puts the member's page up. */
+  function resumeFromDraft() {
+    var d = readDraft();
+    if (d.u && uid() && d.u !== uid()) return false;
+    if (!(d.st >= 2 && d.st <= 5)) return false;
+    S.owned = true; S.step = d.st;
+    S.tick = !!d.t; S.tool = d.tl || ''; S.copied = !!d.cp;
+    return true;
   }
   function clearDraft() { try { localStorage.removeItem(DRAFT); } catch (e) {} }
   function dropCover() {
     try { document.documentElement.classList.add('bzReady'); } catch (e) {}
   }
   function sync() {
+    try { bandTick(); } catch (eB) {}
     if (!loaderWant) loaderHide();
     if (finished) return;
+    /* The office wins over everything the layer is doing, its loader included: the app's own mark
+       on the body is the app saying the member is in. A loader left over the office, or a sign-in
+       message left under it, is the layer talking over a page the app has already opened. */
+    if (document.body.classList.contains('bzOk')) {
+      loaderErrorClear(); loaderOff(true); loaderWant = false; loaderHide();
+      finished = true; goQuiet(); return;
+    }
+    /* Route A: the app's gate is the page. While the app is on one of its own steps 2 to 5 the
+       layer keeps its hands off it, restyles it and follows it. The office and sign-out below
+       still win. */
+    if (ROUTEA) {
+      var na = appStep();
+      /* A momentary zero while the app re-lays itself out (a resize, a repaint) is not the member
+         leaving the gate: the layer keeps its hands off the page it was already showing instead of
+         putting its own loader over it. */
+      if (!na && S.step >= 2 && S.step <= 5) na = S.step;
+      if (na >= 2 && na <= 5) {
+        S.step = na; cand = 0; noStepFrom = 0;
+        if (loaderWant) loaderOff(true);
+        if (loaderForNoStep) { loaderForNoStep = false; loaderOff(true); }
+        routeAHandoff();
+        mirror(); refresh(); return;
+      }
+    }
     var u = uid();
+    /* Inside steps 2 to 5 the layer owns the page: not a re-boot, not silence, not a uid that
+       settles a moment after sign-in may reset the member mid-flow. */
+    if (S.owned && S.step >= 2 && S.step <= 5 && !finished) {
+      S.uid = u || S.uid;
+      noStepFrom = 0;
+      if (loaderForNoStep) { loaderForNoStep = false; loaderOff(true); }
+      if (loaderWant) loaderOff(true);
+      /* Self-heal: if anything (the app's watchdog, a re-boot of its own sign-up) takes the layer
+         off the screen while the member is on a step of this flow, put the same page straight back.
+         The member never sees the gap, and the layer never invents a page they did not reach. */
+      try {
+        var gone = !host || host.style.display === 'none' || !frame.querySelector('.ph');
+        if (gone) {
+          stoodDown = false;
+          if (host) host.style.display = 'block';
+          loaderHide();
+          paint(S.step);
+          return;
+        }
+      } catch (eH) {}
+      mirror(); refresh(); eyesMount();
+      return;
+    }
     /* A wipe only when the app names two different members. An empty id means the app has not
        said who this is yet, and that is not a change of member. */
     if (u !== S.uid) {
@@ -1959,6 +2455,19 @@
       S.uid = u;
     }
     var n = appStep();
+    /* While the member is inside steps 2 to 5 the layer owns the page. The app's own sign-up gate
+       re-boots itself when it is pressed or when its own watchdog fires, and its silence there is
+       not a reason to cover a page the member is using. The office and a sign-out still win. */
+    /* Inside steps 2 to 5 the layer owns the page: nothing the app's gate does there (re-boot,
+       silence, a stale mark) may cover it or move it. The office is entered by the member's own
+       Enter office, which hands the app back through its own claim. */
+    if (S.owned && S.step >= 2 && S.step <= 5 && !finished) {
+      noStepFrom = 0;
+      if (loaderForNoStep) { loaderForNoStep = false; loaderOff(true); }
+      if (loaderWant) loaderOff(true);
+      mirror(); refresh(); eyesMount();
+      return;
+    }
     if (n === 7) {
       /* The office, or the profile opened from a deep link or a refresh: the loader stays until
          the app's own page is whole, so nothing half-painted is ever on show. */
@@ -1986,6 +2495,14 @@
     if (n === painted) { cand = 0; mirror(); refresh(); eyesMount(); return; }
     /* A step the member's own action produced may be taken at once; anything else has to hold
        still for a moment before it is believed. */
+    /* A sign-in that lands is the member's own action, even though its step arrives a second or two
+       later: the layer must follow it rather than hold the page it was on. */
+    if (S.signingIn && authSettled()) {
+      S.signingIn = false; gestureAt = Date.now(); if (!ROUTEA) S.owned = true;
+      /* Route A: the gate is the page from step 2 on, so it is never hidden here. */
+      if (!ROUTEA) { try { var _g = el('gate'); if (_g) _g.style.setProperty('display', 'none', 'important'); } catch (e2) {} }
+      if (host) host.style.zIndex = '2147483647';
+    }
     var now = Date.now();
     var fresh = now - gestureAt < 1500;
     var settle = fresh ? 0 : SETTLE;
@@ -2013,6 +2530,7 @@
      office (or between the layer and its own step 1) where the app's old page could paint. The
      office is not one of those sheets, so it comes up over a clean screen. */
   function goQuiet() {
+    try { (window.__bzTrace = window.__bzTrace || []).push('goQuiet'); } catch (eT) {}
     if (host) { host.style.display = 'none'; frame.innerHTML = ''; }
     painted = 0; lastStep = 0; cand = 0;
     hideSheets();
@@ -2038,20 +2556,524 @@
       }
     }, 100);
   }
-  function standDown() { stoodDown = true; clearDraft(); signInFlag(false); loaderOff(true); goQuiet(); if (timer) { clearInterval(timer); timer = null; } }
+  function standDown() {
+    /* Never while the member is inside steps 2 to 5 and no office is on screen: the layer owns that
+       page, and standing down there is what blanked it after the consent tick. */
+    if (S.owned && S.step >= 2 && S.step <= 5) return;
+    stoodDown = true; clearDraft(); signInFlag(false); loaderOff(true); goQuiet(); if (timer) { clearInterval(timer); timer = null; } }
 
   /* bz5back is written with an inline display:flex!important by bz-five.js, so only an inline
      write from here can hold it down; it is restored by removing the property. */
   var SHEETS = ['gate', 'bz5', 'xGate', 'bzS1', 'bzS2', 'bzS3', 'bzS4', 'bzS5', 'bzBootMsg', 'bz5back', 'bzSignOutOnb'];
+  /* The app writes its own layout as INLINE !important styles and rewrites them on its settle, so a
+     stylesheet can never win. The layer therefore writes the File's values the same way, with
+     setProperty(..., 'important'), and re-asserts them on the same cadence. */
+  /* Each tool's own colour, for the border of its box. */
+  var BZTOOL = {
+    xAs_instinct: '#5fd0c4', xAs_muse: '#a78bfa', xAs_claude_code: '#d97757', xAs_cursor: '#e5e7eb',
+    xAs_vscode: '#3b9cf5', xAs_chatgpt: '#10a37f', xAs_gemini_cli: '#8e75b2', xAs_codex: '#9aa4b2',
+    xAs_windsurf: '#7c8aa0', xAs_zed: '#2f6ff0'
+  };
+  function P(e, k, v) { try { if (e) e.style.setProperty(k, v, 'important'); } catch (x) {} }
+  /* Write only when the value differs: rewriting the same style every tick is a mutation, and
+     mutations are what the app's own guards watch. */
+  function Q(e, k, v) { try { if (e && e.style.getPropertyValue(k) !== v) e.style.setProperty(k, v, 'important'); } catch (x) {} }
+  function styleGate() {
+    if (!document.body) return;
+    var g = el('gate');
+    /* The File measures the tool grid at 186x46 boxes 6px apart inside 18px page margins: 414-36=378,
+       375-36=339, 320-36=284. The app's own column (gS2, max-width 302, plus 13px paddings on two
+       wrappers and 24px on the gate) is what narrows the grid, so the chain is opened up to the
+       File's margins rather than only the grid itself. */
+    if (g) { P(g, 'background', '#0b0f1a'); P(g, 'color', '#e8ecf4'); P(g, 'padding-left', '17px'); P(g, 'padding-right', '17px'); }
+    ['gS2', 'xGate'].forEach(function (id) {
+      var e2 = el(id);
+      if (!e2) return;
+      P(e2, 'max-width', 'none'); P(e2, 'width', '100%'); P(e2, 'padding-left', '0'); P(e2, 'padding-right', '0');
+      P(e2, 'margin-left', '0'); P(e2, 'margin-right', '0');
+    });
+    /* The two group boxes are labels on the bare page, not cards: the File draws API and MCP TOOLS
+       straight on the background and only the individual tool boxes carry a fill. */
+    Array.prototype.forEach.call(document.querySelectorAll('.xbox.bzEq2'), function (bx, bi) {
+      Q(bx, 'background', 'transparent'); Q(bx, 'background-color', 'transparent');
+      Q(bx, 'border', '0'); Q(bx, 'box-shadow', 'none'); Q(bx, 'border-radius', '0');
+      /* The File's spacing, not the card's: label, 6px, then the rows; 12px before the next group.
+         The app's group box carries its own card padding, which is what pushed the rows 60px down. */
+      Q(bx, 'padding', '0'); Q(bx, 'margin', bi ? '12px 0 0' : '0');
+      Q(bx, 'height', 'auto'); Q(bx, 'min-height', '0');
+      Q(bx, 'display', 'flex'); Q(bx, 'flex-direction', 'column'); Q(bx, 'gap', '6px');
+      if (bx.children.length >= 2) Q(bx.firstElementChild, 'margin', '0');
+    });
+    ['xbox', 'bzEq2'].forEach(function (c) {
+      Array.prototype.forEach.call(document.querySelectorAll('.' + c), function (e2) {
+        P(e2, 'padding-left', '0'); P(e2, 'padding-right', '0'); P(e2, 'max-width', 'none'); P(e2, 'width', '100%');
+      });
+    });
+    ['xAsI', 'xAsM'].forEach(function (id) {
+      var box = el(id);
+      if (!box) return;
+      P(box, 'display', 'grid'); P(box, 'grid-template-columns', '1fr 1fr'); P(box, 'grid-auto-rows', '46px');
+      P(box, 'grid-template-rows', '46px'); P(box, 'gap', '6px'); P(box, 'height', 'auto'); P(box, 'transform', 'none');
+      P(box, 'width', '100%'); P(box, 'max-width', '378px'); P(box, 'margin', '0 auto'); P(box, 'justify-content', 'stretch');
+      P(box, 'padding-left', '0'); P(box, 'padding-right', '0'); P(box, 'box-sizing', 'border-box');
+      Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) {
+        P(b, 'display', 'flex'); P(b, 'flex-direction', 'row'); P(b, 'align-items', 'center');
+        P(b, 'justify-content', 'flex-start'); P(b, 'width', '100%'); P(b, 'min-width', '0');
+        P(b, 'max-width', '186px'); P(b, 'height', '46px'); P(b, 'min-height', '46px'); P(b, 'max-height', '46px');
+        P(b, 'padding', '0 12px'); P(b, 'border-radius', '12px');
+        /* The box keeps the page's own background; the tool's colour lives in its 1px border, so an
+           outlined box reads at a glance without a fill. */
+        var bzTint = BZTOOL[b.id] || null;
+        /* Grey at rest, the tool's colour only when that tool is the chosen one: selection is what
+           earns the colour, and the chosen box has to read clearly against the grey ones. */
+        var bzOn = false;
+        try { bzOn = b.classList.contains('on') || b.classList.contains('sel') || b.classList.contains('selected') || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true'; } catch (eOn) {}
+        Q(b, 'background', '#0c1120');
+        Q(b, 'border', '1px solid ' + (bzOn ? '#5fd0c4' : '#223050'));
+        P(b, 'box-shadow', bzTint ? ('inset 0 0 0 1px rgba(255,255,255,0.02)') : 'none');
+        P(b, 'gap', '9px'); P(b, 'flex', '1 1 auto');
+        P(b, 'grid-template-rows', 'none'); P(b, 'grid-column', 'auto');
+        var xl = b.querySelector('.xl');
+        if (xl) {
+          P(xl, 'width', '30px'); P(xl, 'height', '30px'); P(xl, 'min-width', '30px'); P(xl, 'min-height', '30px');
+          P(xl, 'max-width', '30px'); P(xl, 'max-height', '30px'); P(xl, 'flex', '0 0 30px');
+          P(xl, 'order', '0'); P(xl, 'margin', '0');
+        }
+        /* The app hangs its beta/soon note over the top edge of each box, absolutely positioned. At
+           the File's 46px row that note lands on the row above, so it is put back in the row, after
+           the name, where the File's coming-soon note sits. */
+        /* The note is an <i> the app hangs above the box. It is not always a direct child of the
+           button (the Instinct box nests it), so every <i> inside the button is put back in the row. */
+        Array.prototype.forEach.call(b.querySelectorAll('i'), function (ch) {
+          var cp = '';
+          try { cp = getComputedStyle(ch).position; } catch (x) {}
+          if (cp !== 'absolute' && cp !== 'fixed') return;
+          P(ch, 'position', 'static'); P(ch, 'order', '2'); P(ch, 'margin-left', 'auto');
+          P(ch, 'margin-top', '0'); P(ch, 'top', 'auto'); P(ch, 'right', 'auto'); P(ch, 'left', 'auto');
+          P(ch, 'font-size', '9px'); P(ch, 'line-height', '1'); P(ch, 'opacity', '0.65');
+          P(ch, 'white-space', 'nowrap'); P(ch, 'width', 'auto');
+          P(ch, 'flex', '0 0 auto'); P(ch, 'min-width', '0'); P(ch, 'display', 'inline-block');
+        });
+        Array.prototype.forEach.call(b.querySelectorAll('span:not(.xl)'), function (sp) {
+          P(sp, 'order', '1'); P(sp, 'width', 'auto'); P(sp, 'text-align', 'left');
+          P(sp, 'font-size', '10.5px'); P(sp, 'line-height', '1'); P(sp, 'white-space', 'nowrap');
+          /* The name gives way before the note does: at 320 a name and its note cannot both have
+             their full width, and a name cut with an ellipsis reads; a note printed over a name
+             does not. */
+          P(sp, 'min-width', '0'); P(sp, 'flex', '0 1 auto'); P(sp, 'overflow', 'hidden');
+          P(sp, 'text-overflow', 'ellipsis');
+        });
+      });
+    });
+    var nx = el('xAx') || el('gGo');
+    if (nx) { P(nx, 'width', '264px'); P(nx, 'max-width', '264px'); P(nx, 'margin-left', 'auto'); P(nx, 'margin-right', 'auto'); }
+    styleStages();
+  }
+
+  /* Steps 3, 4 and 5 in the File's own numbers, taken from the approved design source: the message
+     card, the key card, the two ghost buttons, the primary Next, and step 5's fields and figures. */
+  function primary(b, w) {
+    if (!b) return;
+    P(b, 'height', '36px'); P(b, 'min-height', '36px'); P(b, 'max-height', '36px');
+    P(b, 'border-radius', '12px'); P(b, 'background', '#5fd0c4'); P(b, 'border', '1px solid #5fd0c4');
+    P(b, 'color', '#04120f'); P(b, 'font-size', '13px'); P(b, 'font-weight', '600'); P(b, 'box-shadow', 'none');
+    if (w) { P(b, 'width', w); P(b, 'max-width', w); P(b, 'margin-left', 'auto'); P(b, 'margin-right', 'auto'); }
+  }
+  function ghost(b) {
+    if (!b) return;
+    P(b, 'height', '38px'); P(b, 'min-height', '38px'); P(b, 'max-height', '38px');
+    P(b, 'width', '100%'); P(b, 'border-radius', '12px'); P(b, 'background', '#0c1120');
+    P(b, 'border', '1px solid #223050'); P(b, 'color', '#cfd8ea'); P(b, 'font-size', '12.5px'); P(b, 'font-weight', '600');
+  }
+  function fieldBox(f) {
+    if (!f) return;
+    P(f, 'height', '38px'); P(f, 'min-height', '38px'); P(f, 'max-height', '38px');
+    P(f, 'width', '100%'); P(f, 'max-width', '378px'); P(f, 'margin-left', 'auto'); P(f, 'margin-right', 'auto'); P(f, 'border-radius', '12px'); P(f, 'background', '#0c1120');
+    P(f, 'border', '1px solid #223050'); P(f, 'color', '#e8ecf4'); P(f, 'font-size', '13.5px');
+    P(f, 'padding-left', '12px'); P(f, 'padding-right', '12px'); P(f, 'box-sizing', 'border-box');
+  }
+  function styleStages() {
+    var st = appStep();
+    /* step 3: the message, the copy button and Next */
+    var mw = el('bz5msgw');
+    if (mw) { P(mw, 'width', '100%'); P(mw, 'max-width', '378px'); P(mw, 'margin-left', 'auto'); P(mw, 'margin-right', 'auto'); }
+    /* The panel's column is 311 wide where the File's is 378: the app narrows it with a max-width
+       and a padding on the wrappers inside #bz5. The value is opened up on the wrappers (never the
+       structure), and the page margin moves to #bz5 itself, 18px a side, which is the File's. */
+    var pan = el('bz5');
+    if (pan) { P(pan, 'padding-left', '18px'); P(pan, 'padding-right', '18px'); P(pan, 'box-sizing', 'border-box'); }
+    /* Every step panel's column is opened the same way: from the step's own card up to #bz5, the
+       wrappers lose their max-width and padding, and #bz5 keeps the File's 18px page margin. */
+    ['bz5msgw', 'bz5key'].forEach(function (id) {
+      var start = el(id);
+      if (!start) return;
+      var anc = start.parentElement, guard = 0;
+      while (anc && anc.id !== 'bz5' && guard++ < 6) {
+        P(anc, 'padding-left', '0'); P(anc, 'padding-right', '0');
+        P(anc, 'max-width', 'none'); P(anc, 'width', '100%');
+        P(anc, 'margin-left', '0'); P(anc, 'margin-right', '0'); P(anc, 'box-sizing', 'border-box');
+        anc = anc.parentElement;
+      }
+    });
+    var msg = el('bz5msg');
+    if (msg) {
+      P(msg, 'height', '157px'); P(msg, 'max-height', '157px'); P(msg, 'width', '100%');
+      P(msg, 'box-sizing', 'border-box'); P(msg, 'background', '#000000'); P(msg, 'border', '1px solid #5fd0c4');
+      P(msg, 'border-radius', '12px'); P(msg, 'padding', '11px 12px 0');
+      P(msg, 'font-size', '10.5px'); P(msg, 'line-height', '16px'); P(msg, 'color', '#d8f5ec');
+      P(msg, 'white-space', 'pre-wrap'); P(msg, 'overflow', 'auto');
+    }
+    ghost(el('bz5copy'));
+    primary(el('bz5next'), '264px');
+    /* step 4: the key card, generate, copy the key and Next */
+    primary(el('bz5gen'), '100%');
+    var kb = el('bz5key');
+    if (kb) {
+      P(kb, 'width', '100%'); P(kb, 'box-sizing', 'border-box'); P(kb, 'background', '#0c1120');
+      P(kb, 'border', '1px solid #223050'); P(kb, 'border-radius', '12px'); P(kb, 'padding', '11px 12px');
+      P(kb, 'font-family', 'ui-monospace,SFMono-Regular,Menlo,monospace'); P(kb, 'font-size', '10px');
+      P(kb, 'letter-spacing', '0.02em'); P(kb, 'color', '#8ef0dc'); P(kb, 'white-space', 'nowrap');
+      P(kb, 'overflow', 'hidden'); P(kb, 'text-overflow', 'ellipsis');
+    }
+    ghost(el('bz5copyk'));
+    primary(el('bz5knext'), '264px');
+    /* step 5: the two fields, the two figures and Enter office */
+    fieldBox(el('xGi')); fieldBox(el('xGnm'));
+    var figs = el('xFb') && el('xFb').parentElement;
+    if (figs) { P(figs, 'width', '100%'); P(figs, 'max-width', '378px'); P(figs, 'margin-left', 'auto'); P(figs, 'margin-right', 'auto'); }
+    ['xFb', 'xFg'].forEach(function (id) {
+      var f = el(id);
+      if (!f) return;
+      P(f, 'height', '84px'); P(f, 'max-height', '84px'); P(f, 'border-radius', '12px');
+      P(f, 'background', '#0c1120'); P(f, 'border', '1px solid #223050'); P(f, 'gap', '5px');
+      P(f, 'overflow', 'hidden'); P(f, 'box-sizing', 'border-box');
+      P(f, 'display', 'flex'); P(f, 'flex-direction', 'column'); P(f, 'align-items', 'center'); P(f, 'justify-content', 'center');
+      var im = f.querySelector('img');
+      if (im) { P(im, 'height', '58px'); P(im, 'max-height', '58px'); P(im, 'width', 'auto'); P(im, 'max-width', '100%'); P(im, 'object-fit', 'contain'); P(im, 'border-radius', '6px'); }
+      var sp = f.querySelector('span');
+      if (sp) { P(sp, 'font-size', '10px'); P(sp, 'color', '#a9b6d4'); }
+    });
+    primary(el('xGb'), '264px');
+    if (st === 0) return;
+  }
+
+  /* Give the app its own gate back, at the File's measurements. Nothing of the layer's own pages
+     stays on screen: the gate is the page, so the layer's host goes and the gate keeps its taps. */
+  function routeAHandoff() {
+    if (host && host.style.display !== 'none') host.style.display = 'none';
+    var g = el('gate');
+    if (g) {
+      if (g.style.getPropertyValue('opacity')) g.style.removeProperty('opacity');
+      if (g.style.getPropertyValue('pointer-events')) g.style.removeProperty('pointer-events');
+      /* The app's gate is the page for these steps, so it is on screen: the app keeps it out of
+         layout until its own sign-up hands over, and the layer only shows the sheet the app is
+         already on. It never shows a gate the app has not reached. */
+      var ad = appStep();
+      if (ad >= 2 && ad <= 5 && getComputedStyle(g).display === 'none') g.style.setProperty('display', 'flex', 'important');
+    }
+    /* Every one of the app's own sheets goes back exactly as the app left it: from step 2 on the
+       app's own step surfaces are the page, and holding any of them down is what kept a step
+       invisible while its controls were still there. */
+    for (var i = 0; i < SHEETS.length; i++) {
+      var e = el(SHEETS[i]);
+      if (!e) continue;
+      if (e.style.getPropertyValue('opacity')) e.style.removeProperty('opacity');
+      if (e.style.getPropertyValue('pointer-events')) e.style.removeProperty('pointer-events');
+    }
+    styleGate();
+    chrome();
+    /* The app's own loader is a node the layer shares. While the app is sitting on one of its own
+       gate steps there is a page behind the wait, so the loader is put down on every tick: the app
+       re-shows it on its own (its watchdog, its Google round trip) and it would otherwise sit over
+       the very page the app has already reached. */
+    loaderHide();
+  }
+
+  /* The File's own header and foot, added to the app's gate pages: the big step numeral with the
+     wordmark, the five-step rule under it, the languages control under the wordmark, and the robot
+     standing along the bottom edge. Nothing of the app's is moved or rebuilt: every piece is an
+     absolutely positioned layer with pointer-events off, so the app's own controls keep their places
+     and their taps. */
+  var CHROME = 'bzFileChrome';
+  var ROBOT_SRC = '';
+  /* Hide a node's ink and take its box out of the flow, but keep the node itself in the
+     document: the app may read it to know where it is, and the walk works because it is there. */
+  function collapse(e) {
+    if (!e) return;
+    P(e, 'opacity', '0'); P(e, 'pointer-events', 'none');
+    P(e, 'height', '0'); P(e, 'min-height', '0'); P(e, 'max-height', '0');
+    P(e, 'margin', '0'); P(e, 'padding', '0'); P(e, 'border', '0');
+    P(e, 'overflow', 'hidden'); P(e, 'line-height', '0'); P(e, 'position', 'static');
+  }
+
+  /* The lowest edge of anything the app is actually showing inside the page. The File puts its
+     band in the room under the content, so the band has to know where the content ends. */
+  function contentBottom(g) {
+    var maxB = 0;
+    /* Measured over both step containers: the app draws steps 2 to 4 in #gate and step 5 in #xGate,
+       and the one it is not using is hidden, so its boxes are skipped. */
+    var all = [];
+    [g, el('xGate'), el('gate')].forEach(function (root) {
+      if (!root) return;
+      Array.prototype.forEach.call(root.querySelectorAll('*'), function (e) { all.push(e); });
+    });
+    for (var i = 0; i < all.length; i++) {
+      var e = all[i];
+      if (e.id === CHROME || e.id === 'bzFileBand') continue;
+      var inOurs = false;
+      try { inOurs = !!(e.closest && (e.closest('#' + CHROME) || e.closest('#bzFileBand'))); } catch (x) {}
+      if (inOurs) continue;
+      /* Only what is on screen counts: a hidden sheet's boxes are not room the band can use. */
+      if (e.getClientRects().length === 0) continue;
+      var pn = e.parentElement, hiddenUp = false;
+      while (pn && pn !== document.body) {
+        var ps; try { ps = getComputedStyle(pn); } catch (x3) { break; }
+        if (ps.display === 'none' || ps.opacity === '0' || ps.visibility === 'hidden') { hiddenUp = true; break; }
+        pn = pn.parentElement;
+      }
+      if (hiddenUp) continue;
+      var cs; try { cs = getComputedStyle(e); } catch (x2) { continue; }
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
+      var r = e.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > maxB) maxB = r.bottom;
+    }
+    return maxB;
+  }
+
+  var BZSETTLE = { step: -1, ready: false, timer: 0 };
+  function chrome() {
+    var st = appStep();
+    /* The app draws steps 2 to 4 inside #gate and step 5 inside #xGate, so the chrome follows the
+       page the app is actually showing. */
+    var g = (st === 5) ? (el('xGate') || el('gate')) : el('gate');
+    if (!g) return;
+    /* Off until the app's own header is dealt with: the File's numeral belongs where the app's
+       "Connect your AI agent" / "STEP n OF 5" lines sit, so it has to replace them rather than be
+       laid over them. Drawn over the top it collides, and a collision is not an addition. */
+    var ON = true;
+    if (!ON || !(st >= 2 && st <= 5)) {
+      var old = el(CHROME); if (old && old.parentNode) old.parentNode.removeChild(old);
+      var oldb = el('bzFileBand'); if (oldb && oldb.parentNode) oldb.parentNode.removeChild(oldb);
+      return;
+    }
+    var c = el(CHROME);
+    if (c && c.parentNode !== g) { c.parentNode.removeChild(c); c = null; }
+    var bandOld = el('bzFileBand');
+    if (bandOld && bandOld.parentNode !== g) { bandOld.parentNode.removeChild(bandOld); }
+    if (!c) {
+      c = document.createElement('div');
+      c.id = CHROME;
+      /* Fixed to the viewport, not to #gate: the app keeps steps 3 and 4 in their own sheets,
+         so a chrome placed inside the step-2 card is painted behind them and the member sees
+         the app's own header with no SIGN OUT at all. Anchored to the viewport it lands at the
+         File's own coordinates on every step, whatever sheet the app is showing. */
+      c.style.cssText = 'position:fixed;left:0;right:0;top:0;height:0;pointer-events:none;z-index:2147483000';
+      g.appendChild(c);
+    }
+    /* The app's own heading lines are made invisible, never removed: the app may read them to know
+       where it is, and the walk works because they are there. */
+    var ah = el('xAh');
+    if (ah) {
+      P(ah, 'opacity', '0'); P(ah, 'pointer-events', 'none');
+      var sib = ah.nextElementSibling;
+      if (sib && /which|choose|pick/i.test(sib.textContent || '')) { P(sib, 'opacity', '0'); P(sib, 'pointer-events', 'none'); }
+    }
+    /* Step 5's own header: the app's big wordmark, the "Signed in as" line, its step line and its
+       heading. Made invisible like the others, never removed. */
+    if (st === 5) {
+      ['bz5logo', 'xWho', 'xGs'].forEach(function (id) { var e3 = el(id); if (e3) { P(e3, 'opacity', '0'); P(e3, 'pointer-events', 'none'); } });
+      /* The heading and its line are found by their words, not by id: hiding the container that
+         carried them took the username fields with it. */
+      Array.prototype.forEach.call((el('xGate') || g).querySelectorAll('div,span,p,b'), function (e3) {
+        var t3 = (e3.textContent || '').trim();
+        if (e3.children.length) return;
+        if (/^choose your username/i.test(t3)) { P(e3, 'opacity', '0'); P(e3, 'pointer-events', 'none'); }
+        /* The app's own "Pick a username and your Botzaar name (3 to 20 characters...)" block sits
+           above the fields and repeats the heading. It is hidden anyway, so its box is closed too:
+           that is 56px the File gives to the band. Only this one is collapsed - the step line the
+           app reads to know where it is stays exactly as the app laid it out. */
+        if (/^pick a username and/i.test(t3)) { collapse(e3); }
+      });
+    }
+    Array.prototype.forEach.call(g.querySelectorAll('div,span,p'), function (e2) {
+      var t = (e2.textContent || '').trim();
+      if (t === 'Connect your AI agent' && e2.children.length === 0) { P(e2, 'opacity', '0'); P(e2, 'pointer-events', 'none'); }
+    });
+    var two = ('0' + st).slice(-2);
+    var bars = '';
+    for (var i = 1; i <= 5; i++) bars += '<i style="flex:1;height:3px;border-radius:2px;background:' + (i <= st ? '#5fd0c4' : '#1d2740') + '"></i>';
+    /* The wordmark comes from the design source's own markup, the robot from the app's loader
+       image, so both are the real assets and not a redrawn copy. */
+    /* The wordmark is the design source's own inline SVG, and the robot is the layer's own asset,
+       taken from the page the layer already drew it on. */
+    var wmSvg = '';
+    try { wmSvg = String(window.BZ && window.BZ.WORD || ''); } catch (eW) {}
+    if (!ROBOT_SRC) {
+      try {
+        var ri = (host && host.querySelector('img')) || (el('bzLd') ? el('bzLd').querySelector('img') : null);
+        if (ri) ROBOT_SRC = ri.getAttribute('src') || '';
+      } catch (eR) {}
+    }
+    var rSrc = ROBOT_SRC || '';
+    c.innerHTML =
+      '<div style="position:absolute;left:18px;right:18px;top:15px;display:flex;align-items:flex-end;justify-content:space-between">' +
+        '<div style="display:flex;align-items:baseline;gap:7px">' +
+          '<span style="font-size:8.5px;letter-spacing:.18em;color:#7f8db0;font-weight:700">STEP</span>' +
+          '<b style="font-size:44px;line-height:.8;font-weight:800;letter-spacing:-.03em;color:#e8ecf4">' + two[0] + '<i style="font-style:normal;color:#5fd0c4">' + two[1] + '</i></b>' +
+        '</div>' +
+        (wmSvg ? '<span style="display:inline-block;height:15px;width:73px;opacity:.92;margin-bottom:5px">' +
+          wmSvg.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
+      '</div>' +
+      /* Pages 2 to 5 carry SIGN OUT at the top right; the languages control belongs to page 1
+         only, as Femo set it. */
+      '<div id="bzSignOut" style="position:absolute;right:18px;top:83px;display:flex;align-items:center;font-size:9px;letter-spacing:.14em;font-weight:700;color:#8fa0c8;pointer-events:auto;cursor:pointer">SIGN OUT</div>' +
+      '<div style="position:absolute;left:18px;right:18px;top:64px;display:flex;gap:5px">' + bars + '</div>' +
+      '';
+    var so = el('bzSignOut');
+    if (so && !so.getAttribute('data-wired')) {
+      so.setAttribute('data-wired', '1');
+      so.addEventListener('click', function () {
+        try {
+          var cand = null;
+          Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (b) {
+            var t = (b.textContent || '').trim();
+            if (!cand && /^sign out$/i.test(t)) cand = b;
+          });
+          if (cand) { cand.click(); return; }
+          if (window.bzFlow && typeof window.bzFlow.move === 'function') { window.bzFlow.move('sign_out'); }
+        } catch (eSo) {}
+      });
+    }
+    /* The robot stands behind the page, not over it: its band is its own element under everything
+       the app draws, so the Next button and the consent line stay readable on top of it. */
+    /* The band takes the room under the content, up to the File's own 130px, and never sits under
+       anything the page is showing: that is what "give the band room" means, and it is the File's
+       own arrangement (its button bottom is 2px above its band's top edge). */
+    /* The band is always the File's full 130px, and it sits under the content: the page is made
+       tall enough to hold it, so on a page whose content fills the screen the band's lower part
+       falls below the fold and the page scrolls to it. A whole band that needs a scroll beats a
+       half-cut robot, and the type keeps the size it was approved at. */
+    var band = el('bzFileBand');
+    /* OFF until the layer can tell which step page is on screen. The app keeps more than one step
+       sheet in the document, so a measurement of "where the content ends" can read a sheet that is
+       not the page in front of the member, and the band then lands past the fold. A band that is
+       drawn where it does not fit is worse than no band, so it is not drawn at all until that is
+       settled. */
+    /* The band is decided by bandTick on its own beat, from the sheet of the step the layer is
+       painting; chrome() no longer decides it. */
+    return;
+    /* The app builds a step page twice: the second build lands a few seconds after the step is
+       reached and is a different page (it gains the skip line and moves everything down). So the
+       band is not decided on the first build. One measurement is taken once the page has settled,
+       and again after a resize - never on a page that is still being built. */
+    if (BZSETTLE.step !== st) {
+      BZSETTLE = { step: st, ready: false };
+      if (BZSETTLE.timer) { clearTimeout(BZSETTLE.timer); }
+      BZSETTLE.timer = setTimeout(function () { BZSETTLE.ready = true; BZSETTLE.timer = 0; chrome(); }, 5200);
+    }
+    var cb = contentBottom(g);
+    var room = (BZSETTLE.ready && BZSETTLE.step === st) ? Math.round(window.innerHeight - cb - 2) : 0;
+    var whole = room >= 130;
+    if (rSrc && whole) {
+      if (!band) {
+        band = document.createElement('div');
+        band.id = 'bzFileBand';
+        g.insertBefore(band, g.firstChild);
+      }
+      P(g, 'position', 'relative'); P(g, 'min-height', '100vh'); P(g, 'height', 'auto');
+      P(g, 'padding-bottom', '132px');
+      band.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:130px;overflow:hidden;pointer-events:none;z-index:0';
+      band.innerHTML = '<img src="' + rSrc + '" style="position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);height:146px;width:auto;opacity:1">' +
+        '<div style="position:absolute;inset:0;background:linear-gradient(to top,#0b0f1a 12%,rgba(11,15,26,.05) 100%)"></div>';
+    } else if (band && band.parentNode) { band.parentNode.removeChild(band); }
+    /* The band is drawn whole or not at all: a strip of robot at the fold reads as a fault. When it
+       is not drawn, the room it would have needed is given back to the page. */
+    if (!whole) {
+      if (band && band.parentNode) { band.parentNode.removeChild(band); }
+      P(g, 'padding-bottom', '0');
+      P(g, 'min-height', '0');
+    }
+  }
+
+  /* The band, decided from the sheet of the step the layer is on. The app builds a step page twice
+     and keeps more than one sheet in the document, so the reading is taken from the sheet that
+     belongs to the current step, on every tick: a band that no longer fits is taken away, and one
+     that fits is put back. It is the File's 130px, whole, or nothing at all. */
+  function bandTick() {
+    if (!ROUTEA) return;
+    /* The File has no Back on step 2 - it is the first step after signing in - so the layer's own
+       Back is kept out of the way there. */
+    /* One arrow, and it is the one that works. The app draws its own back on steps 3, 4 and 5
+       (#bz5back, #bz5kback, #xGk) but pressing them moves nothing - the same inertness as its skip.
+       The layer's own Back does drive the app back, so it is the arrow the member gets: shown on
+       steps 3 to 5 and kept off step 2, where the File has no back. */
+    try {
+      var bk0 = el('xBk');
+      if (bk0) {
+        if (appStep() === 2) { Q(bk0, 'opacity', '0'); Q(bk0, 'pointer-events', 'none'); }
+        else { Q(bk0, 'opacity', '1'); Q(bk0, 'pointer-events', 'auto'); }
+      }
+      /* The app's own back on steps 3, 4 and 5 is left as the app drew it: at step 3 it is the
+         control that moves the page back. The layer's Back is only a fallback where the app has
+         none, so it stays hidden on the app's gate. */
+      if (bk0) { Q(bk0, 'opacity', '0'); Q(bk0, 'pointer-events', 'none'); }
+    } catch (eBk) {}
+    var st = appStep();
+    var g = (st === 5) ? (el('xGate') || el('gate')) : el('gate');
+    if (!g || st < 2 || st > 5) return;
+    var sheet = (st === 5) ? g : (el('gS2') || g);
+    var band = el('bzFileBand');
+    if (band && band.parentNode) { band.parentNode.removeChild(band); }
+    if (g.style.getPropertyValue('padding-bottom')) { Q(g, 'padding-bottom', '0'); Q(g, 'min-height', '0'); }
+    var r = sheet.getBoundingClientRect();
+    if (r.height < 40) return;                     /* mid-rebuild: decide nothing */
+    /* The robot sits at the bottom edge on its own. It is fixed, so it takes no room from the page:
+       it neither pushes the content up nor makes the page scroll. It is as tall as the room under
+       the content allows, up to the File's 130px, and shorter rather than crowding the page. */
+    var room = Math.round(window.innerHeight - r.bottom - 2);
+    var h = Math.max(0, Math.min(130, room));
+    var rob = el('bzFileRobot');
+    if (!ROBOT_SRC || h < 14) {
+      if (rob && rob.parentNode) { rob.parentNode.removeChild(rob); }
+      return;
+    }
+    if (!rob) {
+      rob = document.createElement('img');
+      rob.id = 'bzFileRobot';
+      document.body.appendChild(rob);
+    }
+    if (rob.getAttribute('src') !== ROBOT_SRC) { rob.src = ROBOT_SRC; }
+    rob.style.cssText = 'position:fixed;left:50%;bottom:0;transform:translateX(-50%);height:' + h + 'px;width:auto;pointer-events:none;z-index:0;opacity:.95';
+  }
+
   function hideSheets() {
+    /* Once the member has pressed Enter office the app needs its own sheets back exactly as it laid
+       them out: its settle reads them to decide the office may open, and holding them down is what
+       kept the office hidden. The loader covers the screen, so nothing of the app is seen. */
+    if (finished) return;
+    /* Test hook only: __bzGateHold lets a harness drive the app's own gate with nothing of the
+       layer's in front of it. It changes nothing a member can reach. */
+    if (window.__bzGateHold) return;
+    /* Route A: on the app's own gate the gate is the page, so it is not hidden. */
+    var ra = ROUTEA ? appStep() : 0;
+    if (ra >= 2 && ra <= 5) { routeAHandoff(); return; }
     for (var i = 0; i < SHEETS.length; i++) {
       var e = el(SHEETS[i]);
       if (!e) continue;
       /* Write only when the value is actually different. Rewriting the same style every tick is a
          mutation, and mutations are what the app's own guards watch. */
-      if (e.style.getPropertyValue('display') !== 'none' || e.style.getPropertyPriority('display') !== 'important') {
-        e.style.setProperty('display', 'none', 'important');
+      /* Hidden by opacity only. The app reads #bzS2.offsetHeight and #gate's computed display
+         while it boots, and both display:none and visibility:hidden change what it sees; opacity
+         leaves the box exactly as the app laid it out and still shows nothing. */
+      if (e.style.getPropertyValue('opacity') !== '0') {
+        e.style.setProperty('opacity', '0', 'important');
       }
+      if (e.style.getPropertyValue('pointer-events') !== 'none') {
+        e.style.setProperty('pointer-events', 'none', 'important');
+      }
+      /* Never display:none, not even after auth: the app's own watchdog reads the gate's computed
+         display and its sheets' heights, and taking them out of layout makes it re-boot its own
+         sign-up under the layer. Opacity hides them; pointer-events keeps taps off them. */
     }
   }
 
@@ -2068,12 +3090,45 @@
 
   function boot() {
     if (!document.body) { setTimeout(boot, 40); return; }
+    /* One instance only. A second copy of this file would mount a second layer and overwrite the
+       shared state with a fresh one, which is how a page that was on step 2 reported step 0. */
+    if (window.__bzStepsV2Mounted) return;
+    window.__bzStepsV2Mounted = 1;
     mount();
+    loaderHold();
     try { if (window.bzFlow && window.bzFlow.on) window.bzFlow.on(function () { setTimeout(sync, 0); }); } catch (e) {}
     /* Back from the Google round trip, or a first boot: the loader is up before anything else. */
+    if (resumeFromDraft()) { host.style.display = 'block'; loaderHide(); paint(S.step); }
     if (signInPending() || !appStep()) loaderOn();
     sync();
     timer = setInterval(sync, 400);
+    /* The app's own settle rewrites its inline layout for a few seconds after every paint; the File's
+       values are re-asserted on a slower beat so they always land last. */
+    setInterval(styleGate, 700);
+
+    /* The app rewrites its own inline layout a few times after every paint, and each rewrite puts
+       its 46px boxes back for a moment. A slow tick alone lets that moment show as a flicker, so the
+       grid is watched and the File's values are re-applied as soon as the app writes. Throttled to
+       one pass per 60ms, and it writes only where the value differs, so it cannot feed itself. */
+    var lastStyle = 0, styleQueued = 0;
+    var styleApply = function () {
+      var now = Date.now();
+      if (now - lastStyle < 60) { if (!styleQueued) styleQueued = setTimeout(function () { styleQueued = 0; styleApply(); }, 70); return; }
+      lastStyle = now; styleGate();
+    };
+    try {
+      new MutationObserver(function () { styleApply(); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+    } catch (eS) {}
+    try {
+      window.addEventListener('resize', function () {
+        BZSETTLE.ready = false;
+        if (BZSETTLE.timer) { clearTimeout(BZSETTLE.timer); }
+        BZSETTLE.timer = setTimeout(function () { BZSETTLE.ready = true; BZSETTLE.timer = 0; chrome(); }, 1400);
+      });
+    } catch (eRs) {}
+    /* A slow belt next to the observer: if the observer is ever dropped, this still holds the
+       loader down while the layer wants it down. It writes only when the value differs. */
+    setInterval(function () { if (!loaderWant) { var e = el('bzLd'); if (e && e.style.getPropertyValue('display') !== 'none') loaderHide(); } }, 120);
   }
   boot();
 })();
