@@ -3623,20 +3623,22 @@
         (wm ? '<span style="display:inline-block;height:15px;width:73px;opacity:.92;margin-bottom:5px">' +
           wm.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
       '</div>' +
-      '<button type="button" id="bzFxLangTab" style="position:absolute;right:18px;top:104px;display:inline-flex;' +
-        'align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;border:1px solid #223050;' +
+      '<button type="button" id="bzFxLangTab" style="position:absolute;right:18px;top:88px;display:inline-flex;' +
+        'align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid #223050;' +
         'background:#0c1120;color:#cfd8ea;font:600 11px Inter,system-ui,sans-serif;cursor:pointer;z-index:8">' +
         (FX_L === 'ar' ? 'اللغة' : 'language') +
         '<span style="width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;' +
         'border-top:4.5px solid #8fa0c8;display:inline-block"></span></button>' +
-      '<div id="bzFxLangPanel" style="position:absolute;right:18px;top:140px;left:18px;display:none;' +
+      '<div id="bzFxLangPanel" style="position:absolute;right:18px;top:118px;left:18px;display:none;' +
         'grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;border-radius:14px;background:#0d1526;' +
         'border:1px solid #223050;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:9"></div>' +
-      '<div style="position:absolute;left:18px;right:18px;top:96px;display:flex;gap:5px">' + bars + '</div>' +
-      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:108px;bottom:150px;overflow:auto;overflow-x:hidden">' +
+      '<div style="position:absolute;left:18px;right:18px;top:64px;display:flex;gap:5px">' + bars + '</div>' +
+      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:96px;bottom:165px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;overflow-y:auto;overflow-x:hidden">' +
+        '<div>' +
         '<h1 style="font:800 16px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 3px;color:#e8ecf4">' + fxT('Sign in to open your office.') + '</h1>' +
         '<p style="font:400 11.5px/1.4 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0 0 13px">' + fxT('Step 1 of 5. New here? The same button creates your account.') + '</p>' +
-        '<div id="bzFxGSlot"></div>' +
+        '</div>' +
+        '<div><div id="bzFxGSlot"></div>' +
         '<div style="text-align:center;margin:2px 0 0">' +
           '<button type="button" id="bzFxDoor" style="background:none;border:0;color:#7f8db0;font:400 11.5px Inter,system-ui,sans-serif;' +
             'letter-spacing:.02em;text-decoration:underline;padding:12px 10px;min-height:44px;cursor:pointer">' + fxT('Sign in with email') + '</button>' +
@@ -3646,16 +3648,18 @@
           '<div><div id="bzFxPSlot"><div id="bzFxPLbl"></div></div></div>' +
           '<div id="bzFxGoSlot"></div>' +
           '<div id="bzFxErrSlot"></div>' +
-        '</div>' +
+        '</div></div>' +
+        '<div>' +
         '<p style="font:400 11px/1.5 Inter,system-ui,sans-serif;color:#8fa0c8;margin:16px 0 0">' + fxT('One account per office. Signing in again later brings you back to this one.') + '</p>' +
         '<div style="display:flex;gap:9px;align-items:center;font:400 11px Inter,system-ui,sans-serif;color:#7f8db0;margin:12px 0 0">' +
           '<a href="/privacy.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">' + fxT('Privacy') + '</a>' +
           '<span style="color:#7f8db0">&middot;</span>' +
           '<a href="/connect.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">' + fxT('How to connect') + '</a>' +
         '</div>' +
+        '</div>' +
       '</div>' +
       '<div style="position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible">' +
-        '<img id="bzFxRob1" alt="" style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:29.6%;height:auto;' +
+        '<img id="bzFxRob1" alt="" style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:24%;height:auto;' +
           '-webkit-mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%);' +
           'mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%)">' +
       '</div>';
