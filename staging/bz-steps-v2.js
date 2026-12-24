@@ -3529,20 +3529,508 @@
     }
   }
 
+  /* ============================ v6, step 1: the File's page, the app's form =========
+     The page is drawn exactly as the File draws it. The app's own email field, password
+     field, Sign in button, Google button, its field labels and its error line are moved
+     into that page and left alone: the member types into the app's own fields and presses
+     the app's own button. Nothing here writes a value into them or clicks them. */
+  var FX1 = { box: null, home: [], open: false, said: 0 };
+
+  function fxs(node, css) {
+    if (!node) return;
+    try {
+      if (node.__fxCss === css && node.style.cssText === node.__fxNorm) return;
+      node.style.cssText = css;
+      node.__fxCss = css; node.__fxNorm = node.style.cssText;
+    } catch (e) {}
+  }
+  /* The app rewrites its own inline styles on its own passes, so a one-off write loses the
+     argument. A pinned node is re-written the moment the app touches its style. */
+  function fxPin(node, css) {
+    if (!node) return;
+    node.__fxCss = css;
+    if (!node.__fxObs) {
+      try {
+        node.__fxObs = new MutationObserver(function () {
+          if (node.__fxCss && node.style.cssText !== node.__fxNorm) {
+            node.style.cssText = node.__fxCss;
+            node.__fxNorm = node.style.cssText;
+          }
+        });
+        node.__fxObs.observe(node, { attributes: true, attributeFilter: ['style'] });
+      } catch (e) {}
+    }
+    if (node.style.cssText !== css) { node.style.cssText = css; node.__fxNorm = node.style.cssText; }
+  }
+  function fxp(node, k, v) {
+    try { if (node && node.style.getPropertyValue(k) !== v) node.style.setProperty(k, v, 'important'); } catch (e) {}
+  }
+  function fxDrop(node, k) { try { if (node) node.style.removeProperty(k); } catch (e) {} }
+
+  var F1_FIELD = 'box-sizing:border-box!important;display:block!important;width:100%!important;height:38px!important;' +
+    'border-radius:12px!important;background:#0c1120!important;border:1px solid #223050!important;color:#e8ecf4!important;' +
+    'font:400 13.5px Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;padding:0 12px!important;' +
+    'outline:none!important;margin:0!important;text-align:left!important;direction:ltr!important';
+  var F1_LBL = 'display:block!important;font:700 9px Inter,system-ui,sans-serif!important;letter-spacing:.14em!important;' +
+    'text-transform:uppercase!important;color:#7f8db0!important;margin:0 0 5px!important;padding:0!important';
+  var F1_GO = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
+    'width:100%!important;height:36px!important;border-radius:12px!important;border:1px solid #86f2e4!important;' +
+    'background:#5fd0c4!important;color:#04120f!important;font:700 13px Inter,system-ui,sans-serif!important;' +
+    'box-shadow:0 6px 18px rgba(95,208,196,.30),inset 0 1px 0 rgba(255,255,255,.30)!important;margin:0!important;' +
+    'letter-spacing:0!important;text-transform:none!important;padding:0!important';
+  var F1_GOD = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
+    'width:100%!important;height:36px!important;border-radius:12px!important;border:1px solid #222d45!important;' +
+    'background:#0f1626!important;color:#5a6788!important;font:600 13px Inter,system-ui,sans-serif!important;' +
+    'box-shadow:none!important;margin:0!important;opacity:1!important;padding:0!important';
+  var F1_GB = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
+    'gap:9px!important;width:100%!important;height:46px!important;border-radius:12px!important;background:#fff!important;' +
+    'color:#111!important;border:1px solid #fff!important;font:700 15px Inter,system-ui,sans-serif!important;' +
+    'margin:0!important;padding:0!important;box-shadow:none!important';
+
+  function fxS1Own(node, slot) {
+    if (!node || !slot) return;
+    if (node.parentNode !== slot) {
+      FX1.home.push({ n: node, p: node.parentNode, s: node.nextSibling });
+      try { slot.appendChild(node); } catch (e) {}
+    }
+  }
+
+  function fxS1Restore() {
+    for (var i = FX1.home.length - 1; i >= 0; i--) {
+      var h = FX1.home[i];
+      try {
+        if (h.p && h.n.parentNode !== h.p) h.p.insertBefore(h.n, (h.s && h.s.parentNode === h.p) ? h.s : null);
+      } catch (e) {}
+    }
+    FX1.home = [];
+  }
+
+  function fxS1Build() {
+    var box = document.getElementById('bzFxS1');
+    if (box) return box;
+    box = document.createElement('div');
+    box.id = 'bzFxS1';
+    box.style.cssText = 'position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;' +
+      'z-index:2147483001!important;background:#0b0f1a!important;color:#e8ecf4!important;overflow:hidden!important;' +
+      'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;text-align:left!important;' +
+      '-webkit-font-smoothing:antialiased';
+    var wm = '';
+    try { wm = String(WORD || ''); } catch (eW) {}
+    var bars = '';
+    for (var i = 1; i <= 5; i++) {
+      bars += '<i style="flex:1;height:3px;border-radius:2px;background:' + (i === 1 ? '#5fd0c4' : '#1d2740') + '"></i>';
+    }
+    box.innerHTML =
+      '<div style="position:absolute;left:0;right:0;top:15px;padding:0 18px;display:flex;align-items:flex-end;justify-content:space-between">' +
+        '<div style="display:flex;align-items:baseline;gap:7px">' +
+          '<span style="font:700 8.5px Inter,system-ui,sans-serif;letter-spacing:.18em;color:#7f8db0">STEP</span>' +
+          '<b style="font:800 44px Inter,system-ui,sans-serif;line-height:.8;letter-spacing:-.03em;color:#e8ecf4">0<i style="font-style:normal;color:#5fd0c4">1</i></b>' +
+        '</div>' +
+        '<div id="bzFxLang" style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;' +
+          'border:1px solid #223050;background:#0c1120;color:#cfd8ea;font:600 11px Inter,system-ui,sans-serif;cursor:pointer">' +
+          'languages <span style="width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;' +
+          'border-top:4.5px solid #8fa0c8;display:inline-block"></span></div>' +
+      '</div>' +
+      '<div id="bzFxLangList" style="position:absolute;right:18px;top:56px;min-width:132px;padding:5px;border-radius:11px;' +
+        'background:#0c1120;border:1px solid #223050;display:none;z-index:5"></div>' +
+      '<div style="position:absolute;left:18px;right:18px;top:62px;display:flex;gap:5px">' + bars + '</div>' +
+      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:96px;bottom:150px;overflow:auto;overflow-x:hidden">' +
+        '<h1 style="font:800 16px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 3px;color:#e8ecf4">Sign in to open your office.</h1>' +
+        '<p style="font:400 11.5px/1.4 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0 0 13px">Step 1 of 5. New here? The same button creates your account.</p>' +
+        '<div id="bzFxGSlot"></div>' +
+        '<div style="text-align:center;margin:2px 0 0">' +
+          '<button type="button" id="bzFxDoor" style="background:none;border:0;color:#7f8db0;font:400 11.5px Inter,system-ui,sans-serif;' +
+            'letter-spacing:.02em;text-decoration:underline;padding:12px 10px;min-height:44px;cursor:pointer">Sign in with email</button>' +
+        '</div>' +
+        '<div id="bzFxForm" style="display:none;flex-direction:column;gap:9px;margin:2px 0 0">' +
+          '<div><div id="bzFxESlot"><div id="bzFxELbl"></div></div></div>' +
+          '<div><div id="bzFxPSlot"><div id="bzFxPLbl"></div></div></div>' +
+          '<div id="bzFxGoSlot"></div>' +
+          '<div id="bzFxErrSlot"></div>' +
+        '</div>' +
+        '<p style="font:400 11px/1.5 Inter,system-ui,sans-serif;color:#8fa0c8;margin:16px 0 0">One account per office. Signing in again later brings you back to this one.</p>' +
+        '<div style="display:flex;gap:9px;align-items:center;font:400 11px Inter,system-ui,sans-serif;color:#7f8db0;margin:12px 0 0">' +
+          '<a href="/privacy.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">Privacy</a>' +
+          '<span style="color:#7f8db0">&middot;</span>' +
+          '<a href="/connect.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">How to connect</a>' +
+        '</div>' +
+      '</div>' +
+      '<div style="position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible">' +
+        (wm ? '<div style="position:absolute;left:-24px;bottom:6px;width:240px;opacity:.06">' +
+          wm.replace('<svg ', '<svg style="display:block;width:100%;height:auto" ') + '</div>' : '') +
+        '<img id="bzFxRob1" alt="" style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:29.6%;height:auto;' +
+          '-webkit-mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%);' +
+          'mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%)">' +
+      '</div>';
+    document.body.appendChild(box);
+    var door = box.querySelector('#bzFxDoor'), form = box.querySelector('#bzFxForm');
+    if (door && form) door.addEventListener('click', function () {
+      FX1.open = !FX1.open;
+      form.style.display = FX1.open ? 'flex' : 'none';
+      if (FX1.open) { var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} } }
+    });
+    var lg = box.querySelector('#bzFxLang'), lgl = box.querySelector('#bzFxLangList');
+    if (lg && lgl) {
+      var codes = fxLangCodes(), html = '';
+      for (var q = 0; q < codes.length; q++) {
+        html += '<div data-lang="' + codes[q] + '" style="padding:8px 10px;border-radius:8px;color:#cfd8ea;' +
+          'font:600 10.5px Inter,system-ui,sans-serif;cursor:pointer">' + (FX_LANG_NAME[codes[q]] || codes[q]) + '</div>';
+      }
+      lgl.innerHTML = html;
+      lg.addEventListener('click', function () { lgl.style.display = lgl.style.display === 'none' ? 'block' : 'none'; });
+      Array.prototype.forEach.call(lgl.querySelectorAll('[data-lang]'), function (it) {
+        it.addEventListener('click', function () {
+          lgl.style.display = 'none';
+          try { if (typeof window.__bzApplyLang === 'function') window.__bzApplyLang(it.getAttribute('data-lang')); } catch (eL) {}
+        });
+      });
+    }
+    return box;
+  }
+
+  /* The app's own Sign in wakes only when both of its own fields hold something. The layer
+     sets the button's own disabled attribute and nothing else; the member's typing clears it. */
+  function fxS1Gate() {
+    var e = document.getElementById('bzS2e'), p = document.getElementById('bzS2p'), b = document.getElementById('bzS2go');
+    if (!b) return;
+    var both = !!(e && String(e.value || '').trim()) && !!(p && String(p.value || ''));
+    if (both) { if (b.hasAttribute('disabled')) b.removeAttribute('disabled'); fxs(b, F1_GO); }
+    else { if (!b.hasAttribute('disabled')) b.setAttribute('disabled', ''); fxs(b, F1_GOD); }
+  }
+
+  function fxS1On() {
+    var box = fxS1Build();
+    var s2 = document.getElementById('bzS2');
+    if (s2) { fxp(s2, 'opacity', '0'); fxp(s2, 'pointer-events', 'none'); }
+    var g = document.getElementById('bzGsiWrap'), gb = document.getElementById('bzS2g');
+    var e = document.getElementById('bzS2e'), p = document.getElementById('bzS2p'), b = document.getElementById('bzS2go');
+    var er = document.getElementById('bzS2err');
+    var elab = s2 ? s2.querySelector('label[for="bzS2e"]') : null;
+    var plab = s2 ? s2.querySelector('label[for="bzS2p"]') : null;
+    var eye = s2 ? s2.querySelector('.bzEye') : null;
+    var q = function (id) { return box.querySelector('#' + id); };
+    fxS1Own(g || gb, q('bzFxGSlot'));
+    if (g) fxs(g, 'margin:0!important;width:100%!important;display:block!important');
+    if (gb) fxs(gb, F1_GB);
+    fxS1Own(elab, q('bzFxELbl')); if (elab) fxs(elab, F1_LBL);
+    fxS1Own(e, q('bzFxESlot')); if (e) fxs(e, F1_FIELD);
+    fxS1Own(plab, q('bzFxPLbl')); if (plab) fxs(plab, F1_LBL);
+    fxS1Own(p, q('bzFxPSlot')); if (p) fxs(p, F1_FIELD);
+    fxS1Own(eye, q('bzFxPSlot'));
+    if (eye) fxs(eye, 'position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;' +
+      'width:34px!important;height:34px!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
+      'background:none!important;border:0!important;color:#8fa0c8!important;padding:0!important;z-index:2!important');
+    fxS1Own(b, q('bzFxGoSlot'));
+    fxS1Own(er, q('bzFxErrSlot'));
+    if (er) {
+      fxp(er, 'margin', '0');
+      fxp(er, 'font', '600 11px/1.4 Inter,system-ui,sans-serif');
+      fxp(er, 'text-align', 'center');
+      fxp(er, 'color', '#ffb86b');
+      fxp(er, 'padding', '2px 0 0');
+    }
+    var ps = q('bzFxPSlot');
+    if (ps) { fxp(ps, 'position', 'relative'); fxp(ps, 'display', 'block'); }
+    if (!box.__fxsWired) {
+      box.__fxsWired = 1;
+      ['input', 'change', 'keyup'].forEach(function (ev) {
+        box.addEventListener(ev, function () { fxS1Gate(); }, true);
+      });
+    }
+    fxS1Gate();
+    var rob = document.getElementById('bzFxRob1');
+    if (rob) { var src = fxRobotSrc(); if (src && rob.getAttribute('src') !== src) rob.setAttribute('src', src); }
+    if (!FX1.box) FX1.box = box;
+  }
+
+  function fxS1Off() {
+    if (!document.getElementById('bzFxS1') && !FX1.home.length) return;
+    var box = document.getElementById('bzFxS1');
+    fxS1Restore();
+    var s2 = document.getElementById('bzS2');
+    if (s2) { fxDrop(s2, 'opacity'); fxDrop(s2, 'pointer-events'); }
+    if (box && box.parentNode) box.parentNode.removeChild(box);
+    FX1.box = null; FX1.open = false;
+  }
+
+  /* ============== v6, steps 2 to 5: the File's pages, the app's controls inside ======
+     Each page is the File's design whole. The app's own controls - its tool tiles, its
+     consent tick, its message box and Copy, its key controls, its two fields, its two
+     figures and its own Next and Back - are moved into that layout and left alone: they
+     are what the member presses. The app's own pages are made invisible underneath, so
+     none of its headings or its copy shows through. */
+  var FXP = { box: null, step: 0, home: [] };
+
+  var PN = {
+    2: { title: 'Choose your AI assistant.', sub: 'Pick the agent that runs your office.',
+      body: '<div class="lbl">API</div><div id="p2i"></div>' +
+            '<div class="lbl" style="margin-top:7px">MCP tools</div><div id="p2m"></div>' +
+            '<p class="sendnote">Your AI agent sends only your bot’s name, task text, state and progress. Nothing else.</p>' +
+            '<div id="p2c"></div>',
+      slots: { p2i: ['#xAsI'], p2m: ['#xAsM'], p2c: ['#gCons label'] },
+      next: 'xAx', back: 'xBk', skip: 'bzSkip' },
+    3: { title: 'Copy this message.', sub: 'Send it to your AI agent, then press Next.',
+      body: '<div id="p3m"></div><div id="p3c" style="margin-top:8px"></div>',
+      slots: { p3m: ['#bz5msgw'], p3c: ['#bz5copy'] },
+      next: 'bz5next', back: 'bz5back' },
+    4: { title: 'Your API key.', sub: 'Make the key your agent uses to reach this office.',
+      body: '<div id="p4g"></div><div id="p4k" style="margin-top:9px"></div>' +
+            '<div id="p4c" style="margin-top:8px"></div><div id="p4h" style="margin-top:8px"></div>',
+      slots: { p4g: ['#bz5gen'], p4k: ['#bz5key'], p4c: ['#bz5copyk'], p4h: ['#bz5khint'] },
+      next: 'bz5knext', back: 'bz5kback' },
+    5: { title: 'Name your office.', sub: 'Pick your username, the name people see, and your boss.',
+      body: '<div class="lbl">Username</div><div id="p5u"></div><div id="p5uh" style="margin-top:5px"></div>' +
+            '<div class="lbl" style="margin-top:11px">Botzaar name</div><div id="p5n"></div>' +
+            '<div id="p5nh" style="margin-top:5px"></div><div id="p5e"></div>' +
+            '<div class="lbl" style="margin-top:11px">Boss</div><div id="p5f"></div><div id="p5g" style="margin-top:5px"></div><div id="p5h" style="margin-top:6px"></div>',
+      slots: { p5u: ['#xGi'], p5uh: ['#bz5uHint'], p5n: ['#xGnm'], p5nh: ['#bzNameHint'],
+               p5e: ['#bzNameErr'], p5f: ['#xFb', '#xFg'], p5g: ['#xGah'], p5h: ['#xGn'] },
+      next: 'xGb', back: 'xGk' }
+  };
+
+  var PN_CSS =
+    '#bzFxPn,#bzFxPn *{box-sizing:border-box}' +
+    '#bzFxPn{position:fixed!important;left:0;top:0;right:0;bottom:0;z-index:2147483001!important;background:#0b0f1a!important;' +
+      'color:#e8ecf4;overflow:hidden;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;' +
+      '-webkit-font-smoothing:antialiased;text-align:left;line-height:normal}' +
+    '#bzFxPn h1{font-size:16px;font-weight:800;line-height:1.25;margin:0 0 3px;letter-spacing:-.01em;color:#e8ecf4}' +
+    '#bzFxPn .sub{font-size:11.5px;line-height:1.4;color:#8fa0c8;margin:0 0 12px}' +
+    '#bzFxPn .lbl{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#7f8db0;font-weight:700;margin:0 0 5px}' +
+    '#bzFxPn .sendnote{font-size:9.5px;line-height:1.32;color:#cfd8ea;margin:10px 0 4px}' +
+    '#bzFxPn #gCons label{display:flex!important;gap:7px!important;align-items:flex-start!important;font-size:9.3px!important;' +
+      'line-height:1.32!important;color:#fff!important;cursor:pointer!important;margin:0!important;background:none!important;border:0!important;padding:0!important}' +
+    '#bzFxPn #gChk{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:1px 0 0;border-radius:4px;' +
+      'background:#0c1120;border:1px solid #223050;position:relative}' +
+    '#bzFxPn #gChk:checked{background:#5fd0c4;border-color:#5fd0c4}' +
+    '#bzFxPn #gChk:checked:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #06231f;border-width:0 2px 2px 0;transform:rotate(42deg)}' +
+    '#bzFxPn #xAsI,#bzFxPn #xAsM{width:100%!important;max-width:100%!important;margin:0!important}' +
+    '#bzFxPn #bz5msgw{width:100%!important;max-width:100%!important;height:157px!important;max-height:157px!important;overflow-y:auto!important}' +
+    '#bzFxPn #bz5msg{height:157px!important;max-height:157px!important}' +
+    '#bzFxPn #bz5copy{height:38px!important;width:100%!important;border-radius:12px!important;background:#5fd0c4!important;' +
+      'border:1px solid #5fd0c4!important;color:#04120f!important;font-size:13px!important;font-weight:700!important}' +
+    '#bzFxPn #bz5khint,#bzFxPn #bz5uHint,#bzFxPn #bzNameHint,#bzFxPn #xGe{font-size:9.5px!important;line-height:1.35!important;color:#6f7c9e!important}' +
+    '#bzFxPn #bzNameErr{font-size:9.5px!important;line-height:1.35!important;color:#ffb86b!important;margin-top:4px!important}' +
+    '#bzFxPn #xGi,#bzFxPn #xGnm{width:100%!important;max-width:100%!important;height:38px!important;border-radius:12px!important;' +
+      'background:#0c1120!important;border:1px solid #223050!important;color:#e8ecf4!important;font-size:13.5px!important;padding:0 12px!important}' +
+    '#bzFxPn #xGi:focus,#bzFxPn #xGnm:focus{border-color:#5fd0c4!important;box-shadow:0 0 0 2px rgba(95,208,196,.28)!important;outline:none!important}' +
+    '#bzFxPn #p5f{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
+    '#bzFxPn #bzFxFoot{position:absolute;left:18px;right:18px;bottom:165px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:4}' +
+    '#bzFxPn[data-step="2"] #bzFxFoot{bottom:120px!important}' +
+    '#bzFxPn[data-step="2"] #bzFxBody{bottom:194px!important}' +
+    '#bzFxPn[data-step="2"] .band img{width:20%}' +
+    '#bzFxPn #bzFxFoot .row{display:flex;gap:10px;align-items:center;justify-content:center;width:100%}' +
+    '#bzFxPn #fxBack>button{width:36px!important;height:36px!important;border-radius:11px!important;background:#151d30!important;' +
+      'border:1px solid #2a3550!important;color:#8fa0c8!important;font-size:0!important;line-height:1!important;display:flex!important;' +
+      'align-items:center!important;justify-content:center!important;padding:0!important}' +
+    '#bzFxPn #fxBack>button:before{content:"\\2039";font-size:17px;line-height:1;color:#8fa0c8}' +
+    '#bzFxPn #fxNext>button{width:264px!important;max-width:264px!important;height:36px!important;border-radius:12px!important;' +
+      'background:#5fd0c4!important;border:1px solid #86f2e4!important;color:#04120f!important;font-size:13px!important;font-weight:700!important;' +
+      'box-shadow:0 6px 18px rgba(95,208,196,.30),inset 0 1px 0 rgba(255,255,255,.30)!important;margin:0!important;padding:0!important}' +
+    '#bzFxPn #fxNext>button[disabled]{background:#0f1626!important;border-color:#222d45!important;color:#5a6788!important;' +
+      'box-shadow:none!important;font-weight:600!important;opacity:1!important}' +
+    '#bzFxPn #fxSkip>button{background:none!important;border:0!important;color:#7f8db0!important;font-size:11px!important;' +
+      'text-decoration:underline!important;padding:4px 0!important;height:auto!important;width:auto!important;max-width:none!important}' +
+    '#bzFxPn .band{position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible}' +
+    '#bzFxPn .band img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:29.6%;height:auto;' +
+      '-webkit-mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%)}';
+
+  function fxPnOwn(node, slot) {
+    if (!node || !slot) return;
+    if (node.parentNode !== slot) {
+      FXP.home.push({ n: node, p: node.parentNode, s: node.nextSibling });
+      try { slot.appendChild(node); } catch (e) {}
+    }
+  }
+
+  function fxPnRestore() {
+    for (var i = FXP.home.length - 1; i >= 0; i--) {
+      var h = FXP.home[i];
+      try { if (h.p && h.n.parentNode !== h.p) h.p.insertBefore(h.n, (h.s && h.s.parentNode === h.p) ? h.s : null); } catch (e) {}
+    }
+    FXP.home = [];
+  }
+
+  function fxPnBuild(st) {
+    var box = document.getElementById('bzFxPn');
+    var pg = PN[st];
+    if (!pg) return null;
+    if (box && box.getAttribute('data-step') === String(st)) return box;
+    if (box) { box.parentNode.removeChild(box); FXP.box = null; }
+    box = document.createElement('div');
+    box.id = 'bzFxPn';
+    box.setAttribute('data-step', String(st));
+    var two = '0' + st;
+    var bars = '';
+    for (var i = 1; i <= 5; i++) bars += '<i style="flex:1;height:3px;border-radius:2px;background:' + (i <= st ? '#5fd0c4' : '#1d2740') + '"></i>';
+    var wm = '';
+    try { wm = String(WORD || ''); } catch (eW) {}
+    var rob = fxRobotSrc();
+    box.innerHTML =
+      '<style>' + PN_CSS + '</style>' +
+      '<div style="position:absolute;left:18px;right:18px;top:15px;display:flex;align-items:flex-end;justify-content:space-between">' +
+        '<div style="display:flex;align-items:baseline;gap:7px">' +
+          '<span style="font-size:8.5px;letter-spacing:.18em;color:#7f8db0;font-weight:700">STEP</span>' +
+          '<b style="font-size:44px;line-height:.8;font-weight:800;letter-spacing:-.03em;color:#e8ecf4">' + two[0] +
+            '<i style="font-style:normal;color:#5fd0c4">' + two[1] + '</i></b>' +
+        '</div>' +
+        (wm ? '<span style="display:inline-block;height:15px;width:73px;opacity:.92;margin-bottom:5px">' +
+          wm.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
+      '</div>' +
+      '<div id="bzFxSignOut" style="position:absolute;right:18px;top:83px;font-size:9px;letter-spacing:.14em;font-weight:700;color:#8fa0c8;cursor:pointer">SIGN OUT</div>' +
+      '<div style="position:absolute;left:18px;right:18px;top:64px;display:flex;gap:5px">' + bars + '</div>' +
+      '<div id="bzFxBody" style="position:absolute!important;left:18px!important;right:18px!important;width:auto!important;top:96px!important;bottom:' +
+        (st === 2 ? '194px' : '237px') + '!important;overflow-y:auto;overflow-x:hidden">' +
+        '<h1>' + pg.title + '</h1><p class="sub">' + pg.sub + '</p>' + pg.body +
+      '</div>' +
+      '<div id="bzFxFoot"><div class="row"><div id="fxBack"></div><div id="fxNext"></div></div><div id="fxSkip"></div></div>' +
+      '<div class="band">' + (wm ? '<div style="position:absolute;left:-24px;bottom:6px;width:240px;opacity:.06">' +
+        wm.replace('<svg ', '<svg style="display:block;width:100%;height:auto" ') + '</div>' : '') +
+        (rob ? '<img alt="" src="' + rob + '">' : '') + '</div>';
+    document.body.appendChild(box);
+    var so = box.querySelector('#bzFxSignOut');
+    if (so) so.addEventListener('click', function () {
+      var b = null;
+      Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (n) {
+        if (!b && /^sign out$/i.test((n.textContent || '').trim())) b = n;
+      });
+      if (b) b.click();
+    });
+    FXP.box = box;
+    return box;
+  }
+
+  var P1_TICK = 'display:flex!important;gap:7px!important;align-items:flex-start!important;font-size:9.3px!important;' +
+    'line-height:1.32!important;color:#fff!important;cursor:pointer!important;margin:0!important;background:none!important;' +
+    'border:0!important;padding:0!important;text-align:left!important';
+  var P1_CHK = 'box-sizing:border-box!important;width:15px!important;height:15px!important;flex:0 0 15px!important;margin:1px 0 0!important;' +
+    'border-radius:4px!important;background:#0c1120!important;border:1px solid #223050!important;position:relative!important';
+  var P1_NEXT = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
+    'width:264px!important;max-width:264px!important;height:36px!important;border-radius:12px!important;background:#5fd0c4!important;' +
+    'border:1px solid #86f2e4!important;color:#04120f!important;font-size:13px!important;font-weight:700!important;margin:0!important;' +
+    'padding:0!important;box-shadow:0 6px 18px rgba(95,208,196,.30),inset 0 1px 0 rgba(255,255,255,.30)!important';
+  var P1_NEXTD = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
+    'width:264px!important;max-width:264px!important;height:36px!important;border-radius:12px!important;background:#0f1626!important;' +
+    'border:1px solid #222d45!important;color:#5a6788!important;font-size:13px!important;font-weight:600!important;margin:0!important;' +
+    'padding:0!important;box-shadow:none!important;opacity:1!important';
+  var P1_BACK = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
+    'width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;border-radius:11px!important;' +
+    'background:#151d30!important;border:1px solid #2a3550!important;color:#8fa0c8!important;font-size:0!important;' +
+    'margin:0!important;padding:0!important;position:static!important';
+  var P1_SKIP = 'display:inline-block!important;background:none!important;border:0!important;color:#7f8db0!important;' +
+    'font-size:11px!important;text-decoration:underline!important;padding:4px 0!important;height:auto!important;' +
+    'width:auto!important;max-width:none!important;margin:0!important;box-shadow:none!important';
+  var P1_FIELD = 'box-sizing:border-box!important;display:block!important;width:100%!important;max-width:100%!important;height:38px!important;' +
+    'border-radius:12px!important;background:#0c1120!important;border:1px solid #223050!important;color:#e8ecf4!important;' +
+    'font-size:13.5px!important;padding:0 12px!important;margin:0!important';
+
+  var P1_SOLID = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
+    'width:100%!important;max-width:100%!important;height:38px!important;border-radius:12px!important;background:#5fd0c4!important;' +
+    'border:1px solid #5fd0c4!important;color:#04120f!important;font-size:13px!important;font-weight:700!important;margin:0!important;' +
+    'padding:0!important;box-shadow:none!important';
+  var P1_GHOST = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
+    'width:100%!important;max-width:100%!important;height:38px!important;border-radius:12px!important;background:#0c1120!important;' +
+    'border:1px solid #223050!important;color:#cfd8ea!important;font-size:12.5px!important;font-weight:600!important;margin:0!important;' +
+    'padding:0!important;box-shadow:none!important';
+  var P1_TEAL36 = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
+    'width:100%!important;max-width:100%!important;height:36px!important;border-radius:12px!important;background:#5fd0c4!important;' +
+    'border:1px solid #5fd0c4!important;color:#04120f!important;font-size:13px!important;font-weight:600!important;margin:0!important;' +
+    'padding:0!important;box-shadow:none!important';
+  var P1_HINT = 'font-size:9.5px!important;line-height:1.35!important;color:#6f7c9e!important;text-transform:none!important;' +
+    'letter-spacing:0!important;margin:0!important;font-weight:400!important;text-align:left!important';
+  var P1_FIG = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
+    'width:100%!important;max-width:100%!important;height:74px!important;border-radius:12px!important;background:#0c1120!important;' +
+    'border:1px solid #223050!important;margin:0!important;padding:0!important;overflow:hidden!important';
+
+  function fxPnStyle(st, box) {
+    var lab = document.querySelector('#gCons label');
+    if (lab) fxPin(lab, P1_TICK);
+    var chk = el('gChk');
+    if (chk) fxPin(chk, P1_CHK);
+    var nb = document.querySelector('#fxNext > button');
+    if (nb) fxPin(nb, nb.disabled ? P1_NEXTD : P1_NEXT);
+    var bb = document.querySelector('#fxBack > button');
+    if (bb) fxPin(bb, P1_BACK);
+    var sb = document.querySelector('#fxSkip > button');
+    if (sb) fxPin(sb, P1_SKIP);
+    var gi = el('xGi'), gn = el('xGnm');
+    if (gi) fxPin(gi, P1_FIELD);
+    if (gn) fxPin(gn, P1_FIELD);
+    var cp = el('bz5copy');
+    if (cp) fxPin(cp, P1_SOLID);
+    var gn2 = el('bz5gen');
+    if (gn2) fxPin(gn2, P1_TEAL36);
+    var ck = el('bz5copyk');
+    if (ck) fxPin(ck, P1_GHOST);
+    ['bz5khint', 'bz5uHint', 'bzNameHint', 'xGe', 'xGn', 'xGah', 'bzNameErr'].forEach(function (id) {
+      var e = el(id);
+      if (e) fxPin(e, P1_HINT);
+    });
+    var f1 = el('xFb'), f2 = el('xFg');
+    if (f1) fxPin(f1, P1_FIG);
+    if (f2) fxPin(f2, P1_FIG);
+  }
+
+  function fxPn(st) {
+    var pg = PN[st];
+    if (!pg) return;
+    var box = fxPnBuild(st);
+    if (!box) return;
+    /* Nothing of the app's own pages shows: they are made invisible, never removed, because
+       the app reads its own markup to know where it is. */
+    ['gate', 'bz5', 'xGate', 'gS2', 'xAs', 'gS1', 'bzS2'].forEach(function (id) {
+      var e = el(id);
+      if (!e) return;
+      fxp(e, 'opacity', '0');
+      fxp(e, 'pointer-events', 'none');
+    });
+    for (var sid in pg.slots) {
+      if (!Object.prototype.hasOwnProperty.call(pg.slots, sid)) continue;
+      var slot = box.querySelector('#' + sid);
+      if (!slot) continue;
+      var list = pg.slots[sid];
+      for (var i = 0; i < list.length; i++) {
+        var node = null;
+        try { node = document.querySelector(list[i]); } catch (eS) {}
+        if (node) fxPnOwn(node, slot);
+      }
+    }
+    fxPnOwn(el(pg.back), box.querySelector('#fxBack'));
+    fxPnOwn(el(pg.next), box.querySelector('#fxNext'));
+    if (pg.skip) fxPnOwn(el(pg.skip), box.querySelector('#fxSkip'));
+    else { var sk = box.querySelector('#fxSkip'); if (sk) sk.style.display = 'none'; }
+    fxPnStyle(st, box);
+  }
+
+  function fxPnOff() {
+    if (!document.getElementById('bzFxPn') && !FXP.home.length) return;
+    var box = document.getElementById('bzFxPn');
+    fxPnRestore();
+    ['gate', 'bz5', 'xGate', 'gS2', 'xAs', 'gS1', 'bzS2'].forEach(function (id) {
+      var e = el(id);
+      if (e) { fxDrop(e, 'opacity'); fxDrop(e, 'pointer-events'); }
+    });
+    if (box && box.parentNode) box.parentNode.removeChild(box);
+    FXP.box = null; FXP.step = 0;
+  }
+
   function fxTick() {
     try {
       var st = fxStep();
       var c = document.getElementById('bzFxChrome');
       if (st === 1) {
-        /* The app's own sign-in page: chrome above it, nothing of the layer's over it, and never a
-           hand on the app's form. */
+        /* Step 1 is the File's own page, drawn as the File draws it, with the app's real form
+           inside it. Nothing of the layer's writes into or presses that form. */
         if (host && host.style.display !== 'none') host.style.display = 'none';
         if (FX.need) FX.need.style.display = 'none';
         if (FX.robot) FX.robot.style.display = 'none';
         fxQuietCss(true);
-        fxChrome(1);
+        var c1 = document.getElementById('bzFxChrome');
+        if (c1 && c1.parentNode) c1.parentNode.removeChild(c1);
+        fxS1On();
         return;
       }
+      fxS1Off();
+      fxPnOff();
       if (!(st >= 2 && st <= 5)) {
         /* Before the app's own sign-up: the layer stays out of the way and the app's own page is
            the page. If the app has said it is signed out and nothing of its own is on screen, its
@@ -3557,12 +4045,10 @@
       fxClearOverlay();
       fxQuietCss(true);
       if (st === 5) { if (FX.need) FX.need.style.display = 'none'; }
-      fxChrome(st);
-      var sheet = (st === 5) ? (el('xGate') || el('gate')) : (el('gS2') || el('gate'));
-      fxHideAppHeader(st, sheet);
-      fxBand(st, sheet);
+      fxPn(st);
+      var c2 = document.getElementById('bzFxChrome');
+      if (c2 && c2.parentNode) c2.parentNode.removeChild(c2);
       fxNeed(st);
-      if (st === 3) fxFitMessage();
     } catch (e) {}
   }
 
