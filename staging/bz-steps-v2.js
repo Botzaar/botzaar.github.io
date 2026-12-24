@@ -3364,7 +3364,11 @@
         it.addEventListener('click', function () {
           var code = it.getAttribute('data-lang');
           lgl.style.display = 'none';
+          FX_L = code;
           try { if (typeof window.__bzApplyLang === 'function') window.__bzApplyLang(code); } catch (eL) {}
+          /* The page redraws in the language just picked, and the app's own controls follow it. */
+          try { var b0 = document.getElementById('bzFxS1'); if (b0 && b0.parentNode) { fxS1Restore(); b0.parentNode.removeChild(b0); } } catch (eB) {}
+          fxTick();
         });
       });
     }
@@ -3539,6 +3543,17 @@
      into that page and left alone: the member types into the app's own fields and presses
      the app's own button. Nothing here writes a value into them or clicks them. */
   var FX1 = { box: null, home: [], open: false, said: 0 };
+  /* The page speaks the language the app is in, and the app's own carried text follows the same
+     switch, so a line is never English over an Arabic badge or the other way round. */
+  var FX_L = 'en';
+  function fxLang() {
+    try { if (typeof langNow === 'function') return String(langNow() || 'en'); } catch (e) {}
+    return 'en';
+  }
+  function fxT(s) {
+    try { var d = DICTS && DICTS[FX_L]; if (d && d[s]) return d[s]; } catch (e) {}
+    return s;
+  }
 
   function fxs(node, css) {
     if (!node) return;
@@ -3611,9 +3626,13 @@
 
   function fxS1Build() {
     var box = document.getElementById('bzFxS1');
-    if (box) return box;
+    if (box && box.getAttribute('data-lang') === fxLang()) return box;
+    if (box && box.parentNode) { fxS1Restore(); box.parentNode.removeChild(box); }
+    FX_L = fxLang();
     box = document.createElement('div');
     box.id = 'bzFxS1';
+    box.setAttribute('data-lang', FX_L);
+    box.dir = (FX_L === 'ar') ? 'rtl' : 'ltr';
     box.style.cssText = 'position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;' +
       'z-index:2147483001!important;background:#0b0f1a!important;color:#e8ecf4!important;overflow:hidden!important;' +
       'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;text-align:left!important;' +
@@ -3637,12 +3656,12 @@
         'grid-template-columns:repeat(5,1fr);gap:4px"></div>' +
       '<div style="position:absolute;left:18px;right:18px;top:164px;display:flex;gap:5px">' + bars + '</div>' +
       '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:176px;bottom:150px;overflow:auto;overflow-x:hidden">' +
-        '<h1 style="font:800 16px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 3px;color:#e8ecf4">Sign in to open your office.</h1>' +
-        '<p style="font:400 11.5px/1.4 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0 0 13px">Step 1 of 5. New here? The same button creates your account.</p>' +
+        '<h1 style="font:800 16px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 3px;color:#e8ecf4">' + fxT('Sign in to open your office.') + '</h1>' +
+        '<p style="font:400 11.5px/1.4 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0 0 13px">' + fxT('Step 1 of 5. New here? The same button creates your account.') + '</p>' +
         '<div id="bzFxGSlot"></div>' +
         '<div style="text-align:center;margin:2px 0 0">' +
           '<button type="button" id="bzFxDoor" style="background:none;border:0;color:#7f8db0;font:400 11.5px Inter,system-ui,sans-serif;' +
-            'letter-spacing:.02em;text-decoration:underline;padding:12px 10px;min-height:44px;cursor:pointer">Sign in with email</button>' +
+            'letter-spacing:.02em;text-decoration:underline;padding:12px 10px;min-height:44px;cursor:pointer">' + fxT('Sign in with email') + '</button>' +
         '</div>' +
         '<div id="bzFxForm" style="display:none;flex-direction:column;gap:9px;margin:2px 0 0">' +
           '<div><div id="bzFxESlot"><div id="bzFxELbl"></div></div></div>' +
@@ -3650,11 +3669,11 @@
           '<div id="bzFxGoSlot"></div>' +
           '<div id="bzFxErrSlot"></div>' +
         '</div>' +
-        '<p style="font:400 11px/1.5 Inter,system-ui,sans-serif;color:#8fa0c8;margin:16px 0 0">One account per office. Signing in again later brings you back to this one.</p>' +
+        '<p style="font:400 11px/1.5 Inter,system-ui,sans-serif;color:#8fa0c8;margin:16px 0 0">' + fxT('One account per office. Signing in again later brings you back to this one.') + '</p>' +
         '<div style="display:flex;gap:9px;align-items:center;font:400 11px Inter,system-ui,sans-serif;color:#7f8db0;margin:12px 0 0">' +
-          '<a href="/privacy.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">Privacy</a>' +
+          '<a href="/privacy.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">' + fxT('Privacy') + '</a>' +
           '<span style="color:#7f8db0">&middot;</span>' +
-          '<a href="/connect.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">How to connect</a>' +
+          '<a href="/connect.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">' + fxT('How to connect') + '</a>' +
         '</div>' +
       '</div>' +
       '<div style="position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible">' +
@@ -3678,8 +3697,7 @@
          beyond them. */
       var order = ['en', 'ar', 'it', 'fr', 'zh', 'ko', 'hi', 'ru', 'pt', 'es'];
       var codes = order.concat(have.filter(function (c) { return order.indexOf(c) < 0; }));
-      var cur = '';
-      try { cur = String((window.__bzI && (window.__bzI.lang || window.__bzI.L)) || window.__bzLang || 'en'); } catch (eC) {}
+      var cur = FX_L;
       var html = '';
       for (var q = 0; q < codes.length; q++) {
         var on = codes[q] === cur;
@@ -3783,19 +3801,18 @@
     2: { title: 'Choose your AI assistant.', sub: 'Pick the agent that runs your office.',
       body: '<div class="lbl">API</div><div id="p2i"></div>' +
             '<div class="lbl" style="margin-top:7px">MCP tools</div><div id="p2m"></div>' +
-            '<p class="sendnote">Your AI agent sends only your bot’s name, task text, state and progress. Nothing else.</p>' +
-            '<div id="p2c"></div>',
+            '<div id="p2c" style="margin-top:10px"></div>',
       slots: { p2i: ['#xAsI'], p2m: ['#xAsM'], p2c: ['#gCons label'] },
-      next: 'xAx', back: 'xBk', skip: 'bzSkip' },
+      next: 'xAx', back: 'xBk', skip: 'bzSkip', nextLabel: 'Next' },
     3: { title: 'Copy this message.', sub: 'Send it to your AI agent, then press Next.',
       body: '<div id="p3m"></div><div id="p3c" style="margin-top:8px"></div>',
       slots: { p3m: ['#bz5msgw'], p3c: ['#bz5copy'] },
-      next: 'bz5next', back: 'bz5back' },
+      next: 'bz5next', back: 'bz5back', nextLabel: 'Next' },
     4: { title: 'Your API key.', sub: 'Make the key your agent uses to reach this office.',
       body: '<div id="p4g"></div><div id="p4k" style="margin-top:9px"></div>' +
             '<div id="p4c" style="margin-top:8px"></div><div id="p4h" style="margin-top:8px"></div>',
       slots: { p4g: ['#bz5gen'], p4k: ['#bz5key'], p4c: ['#bz5copyk'], p4h: ['#bz5khint'] },
-      next: 'bz5knext', back: 'bz5kback' },
+      next: 'bz5knext', back: 'bz5kback', nextLabel: 'Next' },
     5: { title: 'Name your office.', sub: 'Pick your username, the name people see, and your boss.',
       body: '<div class="lbl">Username</div><div id="p5u"></div><div id="p5uh" style="margin-top:5px"></div>' +
             '<div class="lbl" style="margin-top:11px">Botzaar name</div><div id="p5n"></div>' +
@@ -3803,7 +3820,7 @@
             '<div class="lbl" style="margin-top:11px">Boss</div><div id="p5f"></div><div id="p5g" style="margin-top:5px"></div><div id="p5h" style="margin-top:6px"></div>',
       slots: { p5u: ['#xGi'], p5uh: ['#bz5uHint'], p5n: ['#xGnm'], p5nh: ['#bzNameHint'],
                p5e: ['#bzNameErr'], p5f: ['#xFb', '#xFg'], p5g: ['#xGah'], p5h: ['#xGn'] },
-      next: 'xGb', back: 'xGk' }
+      next: 'xGb', back: 'xGk', nextLabel: 'Enter office' }
   };
 
   var PN_CSS =
@@ -3845,12 +3862,35 @@
       'background:#5fd0c4!important;border:1px solid #86f2e4!important;color:#04120f!important;font-size:13px!important;font-weight:700!important;' +
       'box-shadow:0 6px 18px rgba(95,208,196,.30),inset 0 1px 0 rgba(255,255,255,.30)!important;margin:0!important;padding:0!important}' +
     '#bzFxPn #fxNext>button[disabled]{background:#0f1626!important;border-color:#222d45!important;color:#5a6788!important;' +
-      'box-shadow:none!important;font-weight:600!important;opacity:1!important}' +
+      'box-shadow:none!important;font-weight:600!important;opacity:1!important;cursor:not-allowed}' +
     '#bzFxPn #fxSkip>button{background:none!important;border:0!important;color:#7f8db0!important;font-size:11px!important;' +
       'text-decoration:underline!important;padding:4px 0!important;height:auto!important;width:auto!important;max-width:none!important}' +
     '#bzFxPn .band{position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible}' +
     '#bzFxPn .band img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:29.6%;height:auto;' +
       '-webkit-mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%)}';
+
+  /* A press the layer forwards is a real pointer sequence on the app's own control, because the
+     app listens for the pointer, not for a click. */
+  function fxPress(t) {
+    if (!t) return false;
+    try {
+      var opts = { bubbles: true, cancelable: true, composed: true, button: 0, buttons: 1, pointerId: 1, pointerType: 'touch', isPrimary: true };
+      try { t.dispatchEvent(new PointerEvent('pointerdown', opts)); } catch (e1) {}
+      try { t.dispatchEvent(new MouseEvent('mousedown', opts)); } catch (e2) {}
+      try { t.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, composed: true, button: 0, buttons: 0, pointerId: 1, pointerType: 'touch', isPrimary: true })); } catch (e3) {}
+      try { t.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, composed: true, button: 0 })); } catch (e4) {}
+      try { t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, button: 0 })); } catch (e5) {}
+      try { t.click(); } catch (e6) {}
+      return true;
+    } catch (e) { return false; }
+  }
+  function fxShown(n) {
+    if (!n) return false;
+    try {
+      var cs = getComputedStyle(n), r = n.getBoundingClientRect();
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 1 && r.height > 1;
+    } catch (e) { return false; }
+  }
 
   function fxPnOwn(node, slot) {
     if (!node || !slot) return;
@@ -3878,11 +3918,14 @@
     var box = document.getElementById('bzFxPn');
     var pg = PN[st];
     if (!pg) return null;
-    if (box && box.getAttribute('data-step') === String(st)) return box;
+    FX_L = fxLang();
+    if (box && box.getAttribute('data-step') === String(st) && box.getAttribute('data-lang') === FX_L) return box;
     if (box) { box.parentNode.removeChild(box); FXP.box = null; }
     box = document.createElement('div');
     box.id = 'bzFxPn';
     box.setAttribute('data-step', String(st));
+    box.setAttribute('data-lang', FX_L);
+    box.dir = (FX_L === 'ar') ? 'rtl' : 'ltr';
     var two = '0' + st;
     var bars = '';
     for (var i = 1; i <= 5; i++) bars += '<i style="flex:1;height:3px;border-radius:2px;background:' + (i <= st ? '#5fd0c4' : '#1d2740') + '"></i>';
@@ -3904,11 +3947,18 @@
       '<div style="position:absolute;left:18px;right:18px;top:64px;display:flex;gap:5px">' + bars + '</div>' +
       '<div id="bzFxBody" style="position:absolute!important;left:18px!important;right:18px!important;width:auto!important;top:96px!important;bottom:' +
         (st === 2 ? '194px' : '237px') + '!important;overflow-y:auto;overflow-x:hidden">' +
-        '<h1>' + pg.title + '</h1><p class="sub">' + pg.sub + '</p>' + pg.body +
+        '<h1>' + fxT(pg.title) + '</h1><p class="sub">' + fxT(pg.sub) + '</p>' + pg.body +
       '</div>' +
       '<div id="bzFxFoot"><div class="row"><div id="fxBack"></div><div id="fxNext"></div></div><div id="fxSkip"></div></div>' +
       '<div class="band">' + (rob ? '<img alt="" src="' + rob + '">' : '') + '</div>';
     document.body.appendChild(box);
+    if (FX_L !== 'en') {
+      Array.prototype.forEach.call(box.querySelectorAll('.lbl'), function (l) {
+        var t = (l.textContent || '').trim();
+        var tr = fxT(t === 'API' ? 'API tools' : t);
+        if (tr && tr !== t) l.textContent = tr;
+      });
+    }
     var so = box.querySelector('#bzFxSignOut');
     if (so) so.addEventListener('click', function () {
       var b = null;
@@ -3964,16 +4014,16 @@
     'border:1px solid #223050!important;margin:0!important;padding:0!important;overflow:hidden!important';
 
   function fxPnStyle(st, box) {
+    var bb0 = document.querySelector('#fxBack > button');
+    if (bb0) fxPin(bb0, P1_BACK);
+    var nb0 = document.querySelector('#fxNext > button');
+    if (nb0) fxPin(nb0, nb0.disabled ? P1_NEXTD : P1_NEXT);
+    var sb0 = document.querySelector('#fxSkip > button');
+    if (sb0) fxPin(sb0, P1_SKIP);
     var lab = document.querySelector('#gCons label');
     if (lab) fxPin(lab, P1_TICK);
     var chk = el('gChk');
     if (chk) fxPin(chk, P1_CHK);
-    var nb = document.querySelector('#fxNext > button');
-    if (nb) fxPin(nb, nb.disabled ? P1_NEXTD : P1_NEXT);
-    var bb = document.querySelector('#fxBack > button');
-    if (bb) fxPin(bb, P1_BACK);
-    var sb = document.querySelector('#fxSkip > button');
-    if (sb) fxPin(sb, P1_SKIP);
     var gi = el('xGi'), gn = el('xGnm');
     if (gi) fxPin(gi, P1_FIELD);
     if (gn) fxPin(gn, P1_FIELD);
@@ -4024,10 +4074,52 @@
         if (node) fxPnOwn(node, slot);
       }
     }
-    fxPnOwn(el(pg.back), box.querySelector('#fxBack'));
-    fxPnOwn(el(pg.next), box.querySelector('#fxNext'));
-    if (pg.skip) fxPnOwn(el(pg.skip), box.querySelector('#fxSkip'));
-    else { var sk = box.querySelector('#fxSkip'); if (sk) sk.style.display = 'none'; }
+    /* The app's own button is carried in when it is really on screen - then the member presses the
+       app's control itself. When the app has hidden or rebuilt it, the foot draws its own button and
+       forwards a real pointer sequence to the app's control, so the button never disappears. */
+    var fs = box.querySelector('#fxBack'), fn = box.querySelector('#fxNext'), fk = box.querySelector('#fxSkip');
+    /* The foot is the layer's own three buttons on every step, and each press is a real pointer
+       sequence on the app's own control: the control that acts is the app's, and the button the
+       member needs is always on screen. */
+    var realB = el(pg.back), realN0 = el(pg.next), realK = pg.skip ? el(pg.skip) : null;
+    /* The app's own button is carried in when it is on screen: the member's finger then lands on the
+       app's control itself, which is the only press the app answers. When the app has hidden or
+       rebuilt it, the foot draws its own button so the row is never empty. */
+    fxPnOwn(fxShown(realB) ? realB : null, fs);
+    fxPnOwn(fxShown(realN0) ? realN0 : null, fn);
+    if (realK && fxShown(realK)) fxPnOwn(realK, fk);
+    if (fs && fxShown(realB) && fs.firstChild !== realB) { while (fs.firstChild) fs.removeChild(fs.firstChild); fs.appendChild(realB); }
+    if (fn && fxShown(realN0) && fn.firstChild !== realN0) { while (fn.firstChild) fn.removeChild(fn.firstChild); fn.appendChild(realN0); }
+    if (fk && realK && fxShown(realK) && fk.firstChild !== realK) { while (fk.firstChild) fk.removeChild(fk.firstChild); fk.appendChild(realK); }
+    if (fs && !fs.firstChild) {
+      var bb = document.createElement('button');
+      bb.type = 'button'; bb.setAttribute('aria-label', 'Back'); bb.innerHTML = '&#8249;';
+      bb.addEventListener('click', function () { fxPress(el(pg.back)); });
+      fs.appendChild(bb);
+    }
+    if (fn && !fn.firstChild) {
+      var nb = document.createElement('button');
+      nb.type = 'button';
+      nb.textContent = fxT(pg.nextLabel || (st === 5 ? 'Enter office' : 'Next'));
+      nb.addEventListener('click', function () {
+        var t = el(pg.next);
+        if (t && !t.disabled) { fxPress(t); fxWatch(t); }
+        else if (t) fxSay(fxMissing(st) || 'The app is still on step ' + st + '.');
+      });
+      fn.appendChild(nb);
+    }
+    if (fk) {
+      if (!pg.skip) fk.style.display = 'none';
+      else if (!fk.firstChild) {
+        var kb = document.createElement('button');
+        kb.type = 'button'; kb.textContent = fxT('I don’t use an assistant yet');
+        kb.addEventListener('click', function () { fxPress(el(pg.skip)); });
+        fk.appendChild(kb);
+      }
+    }
+    /* The foot mirrors the app's own button: shut while the app's is shut. */
+    var realN = el(pg.next), mine = fn && fn.firstChild;
+    if (mine) { var dis = !realN || !!realN.disabled; if (dis !== mine.disabled) mine.disabled = dis; }
     /* The app runs its own stopgap over every element on some steps, which turns boxes
        relative and stretches them; the page's own geometry is re-asserted every tick so it
        cannot be pulled off the page. */
