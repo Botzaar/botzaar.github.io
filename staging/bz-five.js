@@ -9,12 +9,12 @@
 /* v1428 STAGING: the flow's stored step is what a reload resumes from, and only the app's gate wrote it -
    steps painted by this file (3, 4, 5) left the pointer empty, so a reload on step 4 or 5 came back to 3.
    One place writes it now, for the account it belongs to, exactly as the gate writes it: "uid:step". */
-/* v1431 STAGING: the robot at the bottom of the sign-up screens, from the designer's own art. The base has its
-   sockets painted out; the two eye crops sit in the sockets and are the only things that move. Geometry and
-   motion are the File's: robot 123x146 css px, eyes 19.32% x 16.35% at left 21.02% and 59.66%, top 41.83%.
-   Right eye winks once (0.9s, 0.1s in: 1 -> 0.06 at 22%, hold to 33%, back to 1 by 55%). Both blink every 2s
-   from 1s (1 until 74%, 0.06 from 84% to 89%, back by 99%). scaleY only, origin centre, so a closed eye is a
-   thin line on the socket and never a snap. The band is fixed, so it cannot push the sheet or make it scroll. */
+/* v1432 STAGING: the robot at the bottom of the sign-up screens, from the designer's File. The figure is 196px
+   square, 25px above the band, masked so it fades out 70.9% of the way down. The eyes are the ones drawn in the
+   art: four lids in the page colour #0b0f1a lie over them, two per eye, each 12.222% x 5.6% of the figure at
+   31.667% and 56.111% from the left. On a 2s loop a lid scales from 0 to full height at 92.5% and back at 100%,
+   so an eye is shut for 0.15s; the right eye runs a step ahead, which reads as a wink about 0.6s after the page
+   opens. With reduced motion the lids never move. The band is fixed, so it cannot push the sheet or scroll it. */
 function bzRobotBand() {
   try {
     if (document.getElementById('bzRbBand')) return;
@@ -22,36 +22,38 @@ function bzRobotBand() {
       var st = document.createElement('style');
       st.id = 'bzRbCss';
       st.textContent =
-        '#bzRbBand{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:123px;height:146px;' +
-        'pointer-events:none;z-index:2147482500;display:none}' +
+        '#bzRbBand{position:fixed;left:0;right:0;bottom:0;height:221px;pointer-events:none;z-index:2147482400;display:none}' +
         '#bzRbBand.on{display:block}' +
-        '#bzRbBand .rbA{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}' +
-        '#bzRbBand .rbE{position:absolute;width:19.32%;height:16.35%;top:41.83%;transform-origin:center center}' +
-        '#bzRbBand .rbEL{left:21.02%}' +
-        '#bzRbBand .rbER{left:59.66%}' +
-        '#bzRbBand .rbE img{width:100%;height:100%;display:block;image-rendering:pixelated}' +
-        '#bzRbBand .rbW{position:absolute;inset:0;transform-origin:center center}' +
-        '#bzRbBand .rbB{position:absolute;inset:0;transform-origin:center center}' +
-        '@keyframes bzRbWink{0%{transform:scaleY(1)}22%{transform:scaleY(.06)}33%{transform:scaleY(.06)}55%{transform:scaleY(1)}100%{transform:scaleY(1)}}' +
-        '@keyframes bzRbBlink{0%{transform:scaleY(1)}74%{transform:scaleY(1)}84%{transform:scaleY(.06)}89%{transform:scaleY(.06)}99%{transform:scaleY(1)}100%{transform:scaleY(1)}}' +
-        '#bzRbBand .rbW{animation:bzRbWink .9s .1s 1 both}' +
-        '#bzRbBand .rbB{animation:bzRbBlink 2s 1s infinite both}';
+        '#bzRbBand .rbF{position:absolute;left:50%;transform:translateX(-50%);bottom:25px;width:196px;height:196px;' +
+        '-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 70.9%,transparent 100%);' +
+        'mask-image:linear-gradient(to bottom,#000 0,#000 70.9%,transparent 100%)}' +
+        '#bzRbBand .rbF img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}' +
+        '#bzRbBand .rbL{position:absolute;width:12.222%;height:5.6%;background:#0b0f1a;transform-origin:center top;transform:scaleY(0)}' +
+        '#bzRbBand .rbL.dn{transform-origin:center bottom}' +
+        '@keyframes bzRbShut{0%{transform:scaleY(0)}92.5%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
+        '#bzRbBand .rbL{animation:bzRbShut 2s 0s infinite linear}' +
+        '#bzRbBand .rbR{animation-delay:-.2s}' +
+        '@media (prefers-reduced-motion: reduce){#bzRbBand .rbL{animation:none;transform:scaleY(0)}}';
       document.head.appendChild(st);
     }
     var d = document.createElement('div');
     d.id = 'bzRbBand';
     d.setAttribute('aria-hidden', 'true');
+    /* the eye boxes in the art: 34x34 at y=87, left x=37 and x=105 of 176x208 */
+    var eyeTop = (87 / 208) * 100, eyeH = (34 / 208) * 100, lid = 5.6;
     d.innerHTML =
-      '<img class="rbA" src="img/bz-robot.png" alt="">' +
-      '<div class="rbE rbEL"><div class="rbB"><img src="img/bz-eye-l.png" alt=""></div></div>' +
-      '<div class="rbE rbER"><div class="rbW"><div class="rbB"><img src="img/bz-eye-r.png" alt=""></div></div></div>';
+      '<div class="rbF"><img src="img/bz-robot.png" alt="">' +
+      '<i class="rbL up" style="left:31.667%;top:' + (eyeTop).toFixed(3) + '%"></i>' +
+      '<i class="rbL dn" style="left:31.667%;top:' + (eyeTop + eyeH - lid).toFixed(3) + '%"></i>' +
+      '<i class="rbL up rbR" style="left:56.111%;top:' + (eyeTop).toFixed(3) + '%"></i>' +
+      '<i class="rbL dn rbR" style="left:56.111%;top:' + (eyeTop + eyeH - lid).toFixed(3) + '%"></i>' +
+      '</div>';
     document.body.appendChild(d);
     var sync = function () {
       try {
         var n = window.__bzOnbStep || 0;
-        var on = n >= 2 && n <= 5;
         var b = document.getElementById('bzRbBand');
-        if (b) b.className = on ? 'on' : '';
+        if (b) b.className = (n >= 2 && n <= 5) ? 'on' : '';
       } catch (e) {}
     };
     sync();
