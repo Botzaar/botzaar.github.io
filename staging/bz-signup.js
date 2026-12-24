@@ -397,7 +397,7 @@
         return fetch(((window.__bzD1Api)||'https://botzaar-api-stage.femotest2.workers.dev')+'/v1/batch', {
           method: 'POST',
           headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t },
-          body: JSON.stringify({ ops: [{ op: 'set', path: 'publicProfiles/' + uid, data: data }] })
+          body: JSON.stringify({ ops: [{ op: 'set', path: 'publicProfiles/' + uid, data: data }, { op: 'set', path: 'acct/' + uid, merge: true, data: (function(){var a={uid:uid, data:{}, acct:{}};try{if(data&&data.handle)a.handle=String(data.handle);}catch(e){}try{if(data&&data.name)a.name=String(data.name);}catch(e){}return a;})() }] })
         }).then(function (r) {
           return r.json().catch(function () { return null; }).then(function (j) {
             if (!r.ok || !j || !j.results || !j.results[0] || !j.results[0].ok) throw new Error('profile-write');
