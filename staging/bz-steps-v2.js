@@ -3616,7 +3616,7 @@
     '.bzBand:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(to top,#0b0f1a 10%,rgba(11,15,26,.04) 100%)}' +
     '@keyframes bzFxLid{0%,92.5%{transform:scaleY(0)}94%{transform:scaleY(1)}99.5%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
     '@keyframes bzFxWinkLid{0%{transform:scaleY(0)}45%{transform:scaleY(1)}55%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
-    '.bzFxRob{position:absolute;left:50%;bottom:-25px;transform:translateX(-50%);width:120px;height:115px;overflow:hidden;' +
+    '.bzFxRob{position:absolute;left:50%;bottom:-25px;transform:translateX(-50%);width:var(--bzFig,120px);height:var(--bzFigH,115px);overflow:hidden;' +
       '-webkit-mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%);' +
       'mask-image:linear-gradient(to bottom,#000 70.9%,rgba(0,0,0,0) 100%)}' +
     '.bzFxRob img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:100%;width:auto;display:block;margin:0;max-width:none}' +
@@ -3628,7 +3628,7 @@
     '.bzFxLid.dn{bottom:-1px;transform-origin:bottom}' +
     '.bzFxEyeR.bzFxWink .bzFxLid{animation:bzFxWinkLid .34s ease-in-out 1 both}' +
     /* One figure on all five steps, the File's own: 92 by 90 in the band, dimmed. */
-    '.bzFxRob.big{width:120px;height:115px}' +
+    '.bzFxRob.big{width:var(--bzFig,120px);height:var(--bzFigH,115px)}' +
     '@media (prefers-reduced-motion:reduce){.bzFxLid{animation:none;transform:scaleY(0)}}';
 
   /* The File's figure, exactly: a 92 by 90 box 4px above the bottom edge, the picture bottom-aligned
@@ -4010,10 +4010,9 @@
     '#bzFxPn .sendnote{font-size:9.5px;line-height:1.32;color:#cfd8ea;margin:10px 0 4px}' +
     '#bzFxPn #gCons label{display:flex!important;gap:7px!important;align-items:flex-start!important;font-size:9.3px!important;' +
       'line-height:1.32!important;color:#fff!important;cursor:pointer!important;margin:0!important;background:none!important;border:0!important;padding:0!important}' +
-    '#bzFxPn #gChk{-webkit-appearance:none;appearance:none;width:15px!important;height:15px!important;flex:0 0 15px!important;margin:1px 0 0;border-radius:4px;' +
+    '#bzFxPn #gChk{-webkit-appearance:none!important;appearance:none!important;box-sizing:border-box!important;' +
+      'width:15px!important;height:15px!important;flex:0 0 15px!important;margin:1px 0 0!important;border-radius:4px!important;' +
       'background:#0c1120;border:1px solid #223050;position:relative}' +
-    '#bzFxPn #gChk:checked{background:#5fd0c4;border-color:#5fd0c4}' +
-    '#bzFxPn #gChk:checked:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #06231f;border-width:0 2px 2px 0;transform:rotate(42deg)}' +
     '#bzFxPn #xAsI,#bzFxPn #xAsM{width:100%!important;max-width:100%!important;margin:0!important}' +
     '#bzFxPn #bz5msgw{width:100%!important;max-width:100%!important;height:157px!important;max-height:157px!important;' +
       'overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important;' +
@@ -4045,12 +4044,12 @@
       'box-shadow:none!important;font-weight:600!important;opacity:1!important;cursor:not-allowed}' +
     '#bzFxPn #fxSkip>button{background:none!important;border:0!important;color:#7f8db0!important;font-size:11px!important;' +
       'text-decoration:underline!important;padding:4px 0!important;height:auto!important;width:auto!important;max-width:none!important}' +
-    '#bzFxPn .band{position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible}' +
+    '#bzFxPn .band{position:absolute;left:0;right:0;bottom:0;height:var(--bzBand,130px);pointer-events:none;overflow:visible}' +
     '#bzFxPn .band:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(to top,#0b0f1a 10%,rgba(11,15,26,.04) 100%)}' +
-    '#bzFxPn .band .bzFxRob{width:122.5px}' +
+    '#bzFxPn .band .bzFxRob{width:var(--bzFig,122.5px);height:var(--bzFigH,115px)}' +
     /* step 2 is drawn a shade tighter than the rest, as the File draws it */
     '#bzFxPn[data-step="2"] h1{font-size:15px}' +
-    '#bzFxPn #xAsI button,#bzFxPn #xAsM button{height:44px!important;min-height:44px!important;max-height:44px!important}' +
+    '#bzFxPn #xAsI button,#bzFxPn #xAsM button{height:var(--bzTile,44px)!important;min-height:var(--bzTile,44px)!important;max-height:var(--bzTile,44px)!important}' +
     '#bzFxPn #xAsI,#bzFxPn #xAsM{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}' +
     '#bzFxPn #bz5key{height:39px!important;min-height:39px!important}' +
     '#bzFxPn #xAs_instinct{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important}' +
@@ -4062,8 +4061,8 @@
     '#bzFxPn #xAsM button>span:first-child{order:-1!important}' +
     '#bzFxPn #xAsM button>i{order:9!important;margin-left:2px!important}' +
     '#bzFxPn #xAsI button,#bzFxPn #xAsM button{opacity:1!important}' +
-    '#bzFxPn #xAsI button>span:first-child,#bzFxPn #xAsM button>span:first-child{width:29.5px!important;height:29.5px!important;' +
-      'min-width:29.5px!important;max-width:29.5px!important;flex:0 0 29.5px!important}' +
+    '#bzFxPn #xAsI button>span:first-child,#bzFxPn #xAsM button>span:first-child{width:var(--bzIcon,29.5px)!important;height:var(--bzIcon,29.5px)!important;' +
+      'min-width:var(--bzIcon,29.5px)!important;max-width:var(--bzIcon,29.5px)!important;flex:0 0 var(--bzIcon,29.5px)!important}' +
     '#bzFxPn #xAsI button,#bzFxPn #xAsM button{border-color:#2f3d5e!important;background:#0c1120!important;' +
       'display:flex!important;align-items:center!important;gap:9px!important;padding:0 12px!important;' +
       'box-sizing:border-box!important;width:100%!important;max-width:none!important;overflow:hidden!important}' +
@@ -4173,21 +4172,21 @@
     var rob = fxRobotSrc();
     box.innerHTML =
       '<style>' + PN_CSS + ROB_CSS + '</style>' +
-      '<div style="position:absolute;left:18px;right:18px;top:15px;display:flex;align-items:flex-end;justify-content:space-between">' +
+      '<div id="bzFxTop" style="position:absolute;left:18px;right:18px;top:15px;display:flex;align-items:flex-end;justify-content:space-between">' +
         '<div style="display:flex;align-items:baseline;gap:7px">' +
           '<span style="font-size:8.5px;letter-spacing:.18em;color:#7f8db0;font-weight:700">STEP</span>' +
-          '<b style="font-size:44px;line-height:.8;font-weight:800;letter-spacing:-.03em;color:#e8ecf4">' + two[0] +
+          '<b id="bzFxNum" style="font-size:44px;line-height:.8;font-weight:800;letter-spacing:-.03em;color:#e8ecf4">' + two[0] +
             '<i style="font-style:normal;color:#5fd0c4">' + two[1] + '</i></b>' +
         '</div>' +
         (wm ? '<span style="display:inline-block;height:15px;width:73px;opacity:.92;margin-bottom:5px">' +
           wm.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
       '</div>' +
       '<div id="bzFxSignOut" style="position:absolute;right:18px;top:83px;font-size:8.5px;letter-spacing:.14em;font-weight:700;color:#7f8db0;cursor:pointer">SIGN OUT</div>' +
-      '<div style="position:absolute;left:18px;right:18px;top:64px;display:flex;gap:5px">' + bars + '</div>' +
+      '<div id="bzFxBars" style="position:absolute;left:18px;right:18px;top:64px;display:flex;gap:5px">' + bars + '</div>' +
       '<div id="bzFxBody" style="position:absolute!important;left:18px!important;right:18px!important;width:auto!important;top:88px!important;bottom:' +
         (st === 2 ? '194px' : '237px') + '!important;overflow-y:auto;overflow-x:hidden">' +
-        '<h1>' + fxT(pg.title) + '</h1><p class="sub">' + fxT(pg.sub) + '</p>' + pg.body +
-      '</div>' +
+        '<div id="bzFxInner" style="width:100%"><h1>' + fxT(pg.title) + '</h1><p class="sub">' + fxT(pg.sub) + '</p>' + pg.body +
+      '</div></div>' +
       '<div id="bzFxFoot"><div id="fxSkip"></div><div class="row"><div id="fxBack"></div><div id="fxNext"></div></div></div>' +
       '<div class="band">' +
         (rob ? (wm ? '<span style="position:absolute;left:-24px;bottom:6px;width:240px;height:49.3px;opacity:.06;display:block">' +
@@ -4220,7 +4219,17 @@
     'border:0!important;padding:0!important;text-align:left!important';
   var P1_CHK = 'box-sizing:border-box!important;width:15px!important;height:15px!important;flex:0 0 15px!important;margin:1px 0 0!important;' +
     'border-radius:4px!important;background:#0c1120!important;background-image:none!important;border:1px solid #223050!important;' +
-    'position:relative!important;-webkit-appearance:none!important;appearance:none!important;box-shadow:none!important;outline:none!important';
+    'position:relative!important;-webkit-appearance:none!important;appearance:none!important;box-shadow:none!important;outline:none!important;' +
+    'background-repeat:no-repeat!important;background-position:center center!important;background-size:11px 11px!important';
+  /* The app's sheet forces appearance:checkbox on this input and pins its own inline colours, so the
+     native tick can never show and a pseudo-element on an input does not render. The mark is drawn as
+     the input's own background image instead, set on every pass from the input's real checked state. */
+  var FX_TICK_URI = 'data:image/svg+xml;charset=utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><path d="M2 6.4 4.7 9 10 3.4" fill="none" stroke="#06231f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  var P1_CHK_ON = 'background:#5fd0c4!important;border-color:#5fd0c4!important;background-image:url("' + FX_TICK_URI + '")!important';
+  function fxTickPin(chk) {
+    if (!chk) return;
+    fxPin(chk, chk.checked ? P1_CHK + ';' + P1_CHK_ON : P1_CHK);
+  }
   var P1_NEXT = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
     'width:264px!important;max-width:264px!important;height:36px!important;border-radius:12px!important;background:#5fd0c4!important;' +
     'border:1px solid #86f2e4!important;color:#04120f!important;font-size:13px!important;font-weight:700!important;margin:0!important;' +
@@ -4290,6 +4299,86 @@
   var P1_NEED = 'font-size:10px!important;font-weight:400!important;line-height:1.35!important;color:#ffb86b!important;' +
     'letter-spacing:0!important;text-transform:none!important;margin:0!important;text-align:left!important';
 
+
+  /* Every page fits the phone it is on. Nothing here is one device's number: the vertical rhythm
+     is a share of the height the page really has, and the content is then measured and the tiles
+     shrunk until the last row of step 2 - the consent - is on screen together with the foot. */
+  var FXL = { h: 0, w: 0, tile: 0, last: 0 };
+  function fxClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function fxLayout(box, st) {
+    if (!box) return;
+    var H = box.clientHeight || window.innerHeight || 736;
+    var W = box.clientWidth || window.innerWidth || 414;
+    var k = fxClamp(H / 736, 0.52, 1.2);
+    var top = Math.round(88 * k);
+    var footB = Math.round(114 * fxClamp(H / 736, 0.46, 1.06));
+    var num = Math.round(44 * fxClamp(k, 0.62, 1));
+    var headTop = Math.round(15 * fxClamp(k, 0.55, 1));
+    var barsTop = Math.round(64 * fxClamp(k, 0.58, 1));
+    var soTop = Math.round(83 * fxClamp(k, 0.58, 1));
+    /* The figure is part of the same compression: it may never reach up into the foot. Its bottom
+       sits 25px past the page edge, so its top is H + 25 - height, and the height is capped by the
+       room under the foot, with a margin that shrinks with the screen. */
+    var figGap = Math.max(10, Math.round(footB * 0.21));
+    var figH = Math.round(Math.min(115, Math.min(W * 0.31, footB + 25 - figGap)));
+    var figW = figH >= 115 ? 122 : Math.round(figH * (122.5 / 115));
+    var t = box.querySelector('#bzFxTop'), nm = box.querySelector('#bzFxNum'),
+        br = box.querySelector('#bzFxBars'), so = box.querySelector('#bzFxSignOut');
+    if (t) t.style.setProperty('top', headTop + 'px', 'important');
+    if (nm) nm.style.setProperty('font-size', num + 'px', 'important');
+    if (br) br.style.setProperty('top', barsTop + 'px', 'important');
+    if (so) so.style.setProperty('top', soTop + 'px', 'important');
+    var bd = box.querySelector('#bzFxBody'), ft = box.querySelector('#bzFxFoot');
+    fxPin(ft, 'position:absolute!important;left:18px!important;right:18px!important;' +
+      'width:calc(100% - 36px)!important;max-width:calc(100% - 36px)!important;' +
+      'bottom:' + footB + 'px!important;display:flex!important;flex-direction:column!important;' +
+      'align-items:center!important;gap:8px!important;z-index:4');
+    var footH = ft ? Math.round(ft.getBoundingClientRect().height) : 40;
+    var bodyBottom = footB + footH + 6;
+    fxPin(bd, 'position:absolute!important;left:18px!important;right:18px!important;' +
+      'width:calc(100% - 36px)!important;max-width:calc(100% - 36px)!important;' +
+      'top:' + top + 'px!important;bottom:' + bodyBottom + 'px!important;overflow-y:auto;overflow-x:hidden');
+    /* The tiles take the height that makes the page fit, and never more. */
+    var changed = (FXL.h !== H || FXL.w !== W || !FXL.tile);
+    FXL.h = H; FXL.w = W;
+    var hi = Math.round(fxClamp(H * 0.0625, 22, 46));
+    var tile = hi;
+    var inner = box.querySelector('#bzFxInner');
+    /* Every measurement starts from the page as designed: a compression left over from another
+       screen size must never make a page look like it fits when it does not. */
+    if (inner && inner.style.zoom) inner.style.removeProperty('zoom');
+    if (bd && (changed || bd.scrollHeight > bd.clientHeight + 1)) {
+      for (var th = hi; th >= 22; th -= 2) {
+        fxVars(box, th, figW);
+        tile = th;
+        if (bd.scrollHeight <= bd.clientHeight + 1) break;
+      }
+    }
+    FXL.tile = tile;
+    fxVars(box, tile, figW);
+    /* If even the shortest tiles do not fit - a very short screen - the whole block is compressed
+       as one, so the last row is always on screen instead of being cut off. */
+    if (bd && inner) {
+      var z = 1;
+      for (var pass = 0; pass < 3; pass++) {
+        if (bd.scrollHeight <= bd.clientHeight + 1) break;
+        var ratio = bd.clientHeight / Math.max(1, bd.scrollHeight);
+        z = Math.max(0.62, Math.round(z * ratio * 100) / 100);
+        inner.style.setProperty('zoom', String(z), 'important');
+      }
+      if (z >= 0.99) inner.style.removeProperty('zoom');
+    }
+  }
+
+  /* The layer's own numbers live in the page's style attribute, so they are written through the
+     same pin that owns it: nothing the app does can leave them half applied. */
+  function fxVars(box, tile, figW) {
+    fxPin(box, 'position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;' +
+      'width:auto!important;height:auto!important;z-index:2147483001!important;background:#0b0f1a!important;overflow:hidden!important;' +
+      '--bzTile:' + tile + 'px;--bzIcon:' + Math.max(13, tile - 15) + 'px;--bzFig:' + figW + 'px;' +
+      '--bzFigH:' + Math.round(figW * (115 / 122.5)) + 'px;--bzBand:' + Math.round(figW * 1.06 + 14) + 'px');
+  }
+
   function fxPnStyle(st, box) {
     /* The File's status words beside each tool: small, upper case, quiet. */
     try {
@@ -4338,16 +4427,12 @@
         }
       } catch (eM) {}
     }
-    var bb0 = document.querySelector('#fxBack > button');
-    if (bb0) fxPin(bb0, P1_BACK);
-    var nb0 = document.querySelector('#fxNext > button');
-    if (nb0) fxPin(nb0, (fxPnGate(st) || nb0.disabled) ? P1_NEXTD : P1_NEXT);
     var sb0 = document.querySelector('#fxSkip > button');
     if (sb0) fxPin(sb0, P1_SKIP);
     var lab = document.querySelector('#gCons label');
     if (lab) fxPin(lab, P1_TICK);
     var chk = el('gChk');
-    if (chk) fxPin(chk, P1_CHK);
+    if (chk) fxTickPin(chk);
     var gi = el('xGi'), gn = el('xGnm');
     if (gi) fxPin(gi, P1_FIELD);
     if (gn) fxPin(gn, P1_FIELD);
@@ -4364,7 +4449,10 @@
     /* The need line on step 5 is the File's amber one. */
     var need = el('xGn');
     if (need) {
-      fxPin(need, P1_NEED);
+      /* The File's amber line belongs to a form that is not finished yet: it goes away the moment
+         Enter office is live, and comes back if the form stops being valid. */
+      var done5 = st === 5 && !fxPnGate(5);
+      fxPin(need, done5 ? P1_NEED + ';display:none!important' : P1_NEED);
       var want = fxT('Still needed: a username (3-20 letters, numbers or _), a display name, an avatar.');
       if ((need.textContent || '').trim() !== want) need.textContent = want;
     }
@@ -4414,71 +4502,50 @@
        sequence on the app's own control: the control that acts is the app's, and the button the
        member needs is always on screen. */
     var realB = el(pg.back), realN0 = el(pg.next), realK = pg.skip ? el(pg.skip) : null;
-    /* The app's own button is carried in when it is on screen: the member's finger then lands on the
-       app's control itself, which is the only press the app answers. When the app has hidden or
-       rebuilt it, the foot draws its own button so the row is never empty. */
-    fxPnOwn(fxShown(realB) ? realB : null, fs);
-    fxPnOwn(fxShown(realN0) ? realN0 : null, fn);
-    if (realK && fxShown(realK)) fxPnOwn(realK, fk);
-    if (fs && fxShown(realB) && fs.firstChild !== realB) { while (fs.firstChild) fs.removeChild(fs.firstChild); fs.appendChild(realB); }
-    if (fn && fxShown(realN0) && fn.firstChild !== realN0) { while (fn.firstChild) fn.removeChild(fn.firstChild); fn.appendChild(realN0); }
-    if (fk && realK && fxShown(realK) && fk.firstChild !== realK) { while (fk.firstChild) fk.removeChild(fk.firstChild); fk.appendChild(realK); }
-    var appBack = fs ? fs.querySelector('button:not([data-bz="mine"])') : null;
-    if (fs && !fxShown(appBack) && !fs.querySelector('button[data-bz="mine"]')) {
+    /* One button per control, always the layer's own: it is created once and never removed, so its
+       width and its place cannot change while the page sits still. The app's own controls are kept
+       beside it, hidden, and every press is a real pointer sequence on the app's control - the
+       control that acts is still the app's, but the member only ever sees one button. */
+    if (fs) { fxPnOwn(realB, fs); if (realB) fxPin(realB, 'display:none!important'); }
+    if (fn) { fxPnOwn(realN0, fn); if (realN0) fxPin(realN0, 'display:none!important'); }
+    if (fk) {
+      if (!pg.skip) fk.style.display = 'none';
+      else { fxPnOwn(realK, fk); if (realK) fxPin(realK, 'display:none!important'); }
+    }
+    if (fs && !fs.querySelector('button[data-bz="mine"]')) {
       var bb = document.createElement('button');
-      bb.type = 'button'; bb.setAttribute('aria-label', 'Back'); bb.innerHTML = '&#8249;';
+      bb.type = 'button'; bb.className = 'back2'; bb.setAttribute('data-bz', 'mine');
+      bb.setAttribute('aria-label', 'Back'); bb.innerHTML = '&#8249;';
       bb.addEventListener('click', function () { fxPress(el(pg.back)); });
       fs.appendChild(bb);
     }
-    /* The foot's own button is drawn whenever the app's is missing OR hidden, so the row is never
-       empty and never shows an invisible control. */
-    var appNext = fn ? fn.querySelector('button:not([data-bz="mine"])') : null;
-    if (appNext && fxShown(appNext)) {
-      var mineOld = fn.querySelector('button[data-bz="mine"]');
-      if (mineOld) mineOld.parentNode.removeChild(mineOld);
-    }
-    if (fn && !fxShown(appNext) && !fn.querySelector('button[data-bz="mine"]')) {
-      var nb = document.createElement('button');
-      nb.type = 'button';
-      nb.setAttribute('data-bz', 'mine');
-      nb.textContent = fxT(pg.nextLabel || (st === 5 ? 'Enter office' : 'Next'));
-      nb.addEventListener('click', function () {
+    var mineN = fn ? fn.querySelector('button[data-bz="mine"]') : null;
+    if (fn && !mineN) {
+      mineN = document.createElement('button');
+      mineN.type = 'button';
+      mineN.setAttribute('data-bz', 'mine');
+      mineN.textContent = fxT(pg.nextLabel || (st === 5 ? 'Enter office' : 'Next'));
+      mineN.addEventListener('click', function () {
         var t = el(pg.next);
         if (fxPnGate(st)) return;
         if (t && !t.disabled) { fxPress(t); fxWatch(t); }
-
       });
-      fn.appendChild(nb);
+      fn.appendChild(mineN);
     }
-    if (fk) {
-      if (!pg.skip) fk.style.display = 'none';
-      else if (!fk.firstChild) {
-        var kb = document.createElement('button');
-        kb.type = 'button'; kb.textContent = fxT('I don’t use an assistant yet');
-        kb.addEventListener('click', function () { fxPress(el(pg.skip)); });
-        fk.appendChild(kb);
-      }
+    if (fk && pg.skip && !fk.querySelector('button[data-bz="mine"]')) {
+      var kb = document.createElement('button');
+      kb.type = 'button'; kb.setAttribute('data-bz', 'mine');
+      kb.textContent = fxT('I don’t use an assistant yet');
+      kb.addEventListener('click', function () { fxPress(el(pg.skip)); });
+      fk.appendChild(kb);
     }
-    /* The foot mirrors the app's own button: shut while the app's is shut. */
-    var realN = el(pg.next), mine = fn && fn.firstChild;
-    if (mine && mine.getAttribute && mine.getAttribute('data-bz') === 'mine') {
-      var dis = fxPnGate(st) || !realN || !!realN.disabled;
-      if (dis !== mine.disabled) mine.disabled = dis;
+    /* The one Next mirrors the app's own state: shut while the app's is shut. */
+    if (mineN) {
+      var dis = fxPnGate(st) || !realN0 || !!realN0.disabled;
+      if (dis !== mineN.disabled) mineN.disabled = dis;
+      fxPin(mineN, dis ? P1_NEXTD : P1_NEXT);
     }
-    /* The app runs its own stopgap over every element on some steps, which turns boxes
-       relative and stretches them; the page's own geometry is re-asserted every tick so it
-       cannot be pulled off the page. */
-    fxPin(box, 'position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;' +
-      'width:auto!important;height:auto!important;z-index:2147483001!important;background:#0b0f1a!important;overflow:hidden!important');
-    var bd = box.querySelector('#bzFxBody');
-    if (bd) fxPin(bd, 'position:absolute!important;left:18px!important;right:18px!important;' +
-      'width:calc(100% - 36px)!important;max-width:calc(100% - 36px)!important;top:88px!important;' +
-      'bottom:' + (st === 2 ? '194px' : '237px') + '!important;overflow-y:auto;overflow-x:hidden');
-    var ft = box.querySelector('#bzFxFoot');
-    if (ft) fxPin(ft, 'position:absolute!important;left:18px!important;right:18px!important;' +
-      'width:calc(100% - 36px)!important;max-width:calc(100% - 36px)!important;' +
-      'bottom:114px!important;display:flex!important;flex-direction:column!important;' +
-      'align-items:center!important;gap:8px!important;z-index:4');
+    fxLayout(box, st);
     fxPnStyle(st, box);
   }
 
