@@ -1969,7 +1969,20 @@ function bzSettle(fn) {
       try { var g = $('gate'); if (g) g.style.setProperty('display', 'none', 'important'); } catch (e) {}
       /* v999: the overlay no longer asks for the key itself. The app's own step-3 tick mints it; this file
          only waits for one to appear, which is what happens on the path that works on his device. */
-      page3();
+      /* v1429 STAGING: start() always painted step 3, so a reload on step 4 or 5 came back to 3 even once the
+         stored step was right. The flow resumes at the step this account actually reached. */
+      var _rs3 = 3;
+      try {
+        var _mk9 = String(localStorage.getItem('femo-onb-step-v1') || '');
+        if (_mk9.indexOf(':') > 0) {
+          var _p9 = _mk9.split(':');
+          var _u9 = (window.__bzAuthMeta && window.__bzAuthMeta.u) || '';
+          if (!_u9 || _p9[0] === _u9) { var _n9 = parseInt(_p9[1], 10) || 0; if (_n9 >= 3 && _n9 <= 5) _rs3 = _n9; }
+        }
+      } catch (e) {}
+      if (_rs3 >= 5) { try { page5(); } catch (e) { page3(); } }
+      else if (_rs3 === 4) { try { page4(); } catch (e) { page3(); } }
+      else page3();
       /* the message text is built by the app on its own step 3; take it when it lands */
       var tries = 0;
       var iv = setInterval(function () {
