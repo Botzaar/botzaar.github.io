@@ -3465,47 +3465,17 @@
   /* A press that moves nothing is said out loud, once, for 2.6s. This is the step machine:
      the app's own step is the only thing that counts as progress. */
   function fxSay(text) {
-    if (FX.said === text && Date.now() - FX.saidAt < 2600) return;
-    FX.said = text; FX.saidAt = Date.now();
-    var n = fxNode('div', 'bzFxSay', 'position:fixed;left:50%;transform:translateX(-50%);max-width:378px;padding:9px 13px;border-radius:11px;background:#151d30;border:1px solid #39435a;color:#e8ecf4;font:600 11px/1.35 Inter,system-ui,sans-serif;text-align:center;pointer-events:none;z-index:2147483004;opacity:0;transition:opacity .16s ease');
-    /* Under the Next the member pressed, never over the figure at the bottom of the page. */
-    var nb0 = document.querySelector('#fxNext > button');
-    n.style.top = Math.round((nb0 ? nb0.getBoundingClientRect().bottom : window.innerHeight - 220) + 34) + 'px';
-    n.style.bottom = 'auto';
-    n.textContent = text;
-    n.style.opacity = '1';
-    if (fxSay.t) clearTimeout(fxSay.t);
-    fxSay.t = setTimeout(function () { try { n.style.opacity = '0'; } catch (e) {} }, 2600);
+    /* removed: see fxWatch */
+    return;
   }
 
+
   function fxWatch(target) {
-    var st = appStep();
-    if (!(st >= 2 && st <= 5)) return;
-    var label = (target && target.textContent || '').trim();
-    var kind = '';
-    if (/^next$/i.test(label)) kind = 'step';
-    else if (/enter office/i.test(label)) kind = 'step';
-    else if (/copy/i.test(label)) kind = 'copy';
-    else if (/generate|make.*key/i.test(label)) kind = 'key';
-    if (!kind) return;
-    var before = st, body0 = document.body.className, copy0 = (document.body.className.indexOf('bz3copied') >= 0);
-    var key0 = (function () { var k = el('bz5copyk'); return k ? !k.disabled : false; })();
-    setTimeout(function () {
-      var after = appStep();
-      if (kind === 'step') {
-        if (after === before) fxSay('That press did not move the page. ' + (fxMissing(before) || 'The app is still on step ' + before + '.'));
-        return;
-      }
-      if (kind === 'copy') {
-        if (document.body.className.indexOf('bz3copied') < 0 && !copy0) fxSay('The message was not copied. Press Copy message, then Next.');
-        return;
-      }
-      if (kind === 'key') {
-        var k2 = el('bz5copyk'); var key1 = k2 ? !k2.disabled : false;
-        if (!key1 && !key0) fxSay('The key did not come back. Press Generate API key again.');
-      }
-    }, 1400);
+    /* Nothing here speaks to the member. A line that told them a press failed has misfired on
+       builds where the app had in fact moved, so there is no such line in this build. */
+    return;
   }
+
 
 
   /* Step 3: the message box must end above the Copy button, not run under it. The app's own
@@ -4104,7 +4074,7 @@
       nb.addEventListener('click', function () {
         var t = el(pg.next);
         if (t && !t.disabled) { fxPress(t); fxWatch(t); }
-        else if (t) fxSay(fxMissing(st) || 'The app is still on step ' + st + '.');
+
       });
       fn.appendChild(nb);
     }
