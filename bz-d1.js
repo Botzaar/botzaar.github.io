@@ -5,7 +5,7 @@
 
 import { getAuth } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 
-const API = (typeof window !== 'undefined' && window.__bzD1Api) || 'https://botzaar-api-stage.femotest1.workers.dev';
+const API = (typeof window !== 'undefined' && window.__bzD1Api) || 'https://botzaar-api-stage.femotest2.workers.dev';
 let AUTH = null;
 let AUTH_WAIT = null;
 
