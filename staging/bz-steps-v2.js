@@ -3169,12 +3169,16 @@
       if (document.body && document.body.className.indexOf('bzOut') >= 0) {
         /* The app's own sign-in card is the proof, not its gate container: on the live build the
            card is on screen while #gate itself is display:none. */
-        var em = document.querySelector('input[type="email"],input[autocomplete="username"]');
-        if (em) {
-          var r = em.getBoundingClientRect();
-          var cs = getComputedStyle(em);
+        var ems = document.querySelectorAll('input[type="email"],input[autocomplete="username"]');
+        for (var ei = 0; ei < ems.length; ei++) {
+          var r = ems[ei].getBoundingClientRect();
+          var cs = getComputedStyle(ems[ei]);
           if (r.width > 80 && r.height > 10 && cs.display !== 'none' && cs.visibility !== 'hidden') return 1;
         }
+        /* The card's own line is the other proof: it exists on the app's sign-in page only. */
+        var bodyText = '';
+        try { bodyText = String(document.body.innerText || ''); } catch (eB) {}
+        if (bodyText.indexOf('Sign in to open your office') >= 0) return 1;
         var g = el('gate');
         if (g) {
           var gr = g.getBoundingClientRect();
