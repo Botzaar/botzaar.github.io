@@ -3626,13 +3626,19 @@
     '.bzFxLid.up{top:-1px;transform-origin:top}' +
     '.bzFxLid.dn{bottom:-1px;transform-origin:bottom}' +
     '.bzFxEyeR.bzFxWink .bzFxLid{animation:bzFxWinkLid .34s ease-in-out 1 both}' +
+    /* the File's earlier figure, 146 wide, used by steps 1, 3, 4 and 5 */
+    '.bzFxRob.big{width:99px;height:119px}' +
+    '.bzFxRob.big img{width:100%;height:100%;filter:brightness(.56)}' +
+    '.bzFxRob.big .bzFxEye{width:20%;height:16.67%;top:37.25%}' +
+    '.bzFxRob.big .bzFxEyeL{left:20%}' +
+    '.bzFxRob.big .bzFxEyeR{left:60%}' +
     '@media (prefers-reduced-motion:reduce){.bzFxLid{animation:none;transform:scaleY(0)}}';
 
   /* The File's figure, exactly: a 92 by 90 box 4px above the bottom edge, the picture bottom-aligned
      at full box height and centred, the box masked so its last 29.1% fades, and four lids in #090e1b
      on the File's own percentages. */
-  function fxRob(w, id, src) {
-    return '<span class="bzFxRob">' +
+  function fxRob(big, id, src) {
+    return '<span class="bzFxRob' + (big ? ' big' : '') + '">' +
       '<img' + (id ? ' id="' + id + '"' : '') + ' alt=""' + (src ? ' src="' + src + '"' : '') + '>' +
       '<span class="bzFxEye bzFxEyeL"><i class="bzFxLid up"></i><i class="bzFxLid dn"></i></span>' +
       '<span class="bzFxEye bzFxEyeR"><i class="bzFxLid up"></i><i class="bzFxLid dn"></i></span></span>';
@@ -3810,7 +3816,9 @@
         '</div>' +
       '</div>' +
       '<div style="position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible">' +
-        fxRob(0, 'bzFxRob1', '') +
+        (wm ? '<span style="position:absolute;left:18px;bottom:44px;width:190px;opacity:.045;display:block">' +
+          wm.replace('<svg ', '<svg style="width:100%;height:auto;display:block" ') + '</span>' : '') +
+        fxRob(1, 'bzFxRob1', '') +
       '</div>';
     document.body.appendChild(box);
     var door = box.querySelector('#bzFxDoor'), form = box.querySelector('#bzFxForm');
@@ -4120,7 +4128,7 @@
         '<h1>' + fxT(pg.title) + '</h1><p class="sub">' + fxT(pg.sub) + '</p>' + pg.body +
       '</div>' +
       '<div id="bzFxFoot"><div class="row"><div id="fxBack"></div><div id="fxNext"></div></div><div id="fxSkip"></div></div>' +
-      '<div class="band">' + (rob ? fxRob(29.6, '', rob) : '') + '</div>';
+      '<div class="band">' + (rob ? fxRob(st === 2 ? 0 : 1, '', rob) : '') + '</div>';
     document.body.appendChild(box);
     if (FX_L !== 'en') {
       Array.prototype.forEach.call(box.querySelectorAll('.lbl'), function (l) {
