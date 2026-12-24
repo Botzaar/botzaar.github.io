@@ -3633,12 +3633,12 @@
         'grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;border-radius:14px;background:#0d1526;' +
         'border:1px solid #223050;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:9"></div>' +
       '<div style="position:absolute;left:18px;right:18px;top:64px;display:flex;gap:5px">' + bars + '</div>' +
-      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:96px;bottom:165px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;overflow-y:auto;overflow-x:hidden">' +
+      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:96px;bottom:165px;display:flex;flex-direction:column;justify-content:flex-start;gap:14px;overflow-y:auto;overflow-x:hidden">' +
         '<div>' +
         '<h1 style="font:800 16px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 3px;color:#e8ecf4">' + fxT('Sign in to open your office.') + '</h1>' +
         '<p style="font:400 11.5px/1.4 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0 0 13px">' + fxT('Step 1 of 5. New here? The same button creates your account.') + '</p>' +
         '</div>' +
-        '<div><div id="bzFxGSlot"></div>' +
+        '<div style="margin-top:auto"><div id="bzFxGSlot"></div>' +
         '<div style="text-align:center;margin:2px 0 0">' +
           '<button type="button" id="bzFxDoor" style="background:none;border:0;color:#7f8db0;font:400 11.5px Inter,system-ui,sans-serif;' +
             'letter-spacing:.02em;text-decoration:underline;padding:12px 10px;min-height:44px;cursor:pointer">' + fxT('Sign in with email') + '</button>' +
@@ -3650,7 +3650,7 @@
           '<div id="bzFxErrSlot"></div>' +
         '</div></div>' +
         '<div>' +
-        '<p style="font:400 11px/1.5 Inter,system-ui,sans-serif;color:#8fa0c8;margin:16px 0 0">' + fxT('One account per office. Signing in again later brings you back to this one.') + '</p>' +
+        '<p style="font:400 11px/1.5 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0">' + fxT('One account per office. Signing in again later brings you back to this one.') + '</p>' +
         '<div style="display:flex;gap:9px;align-items:center;font:400 11px Inter,system-ui,sans-serif;color:#7f8db0;margin:12px 0 0">' +
           '<a href="/privacy.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">' + fxT('Privacy') + '</a>' +
           '<span style="color:#7f8db0">&middot;</span>' +
