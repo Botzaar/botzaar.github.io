@@ -233,7 +233,11 @@
       var _outKnown = (window.__bzAuthReady === 1 && !(window.__bzAcctUid || (window.__bzAuthMeta && window.__bzAuthMeta.u)))
         || !!window.__bzGoneDone;
       try { if (sessionStorage.getItem('bz-gone-line') === '1') _outKnown = true; } catch (eG) {}
-      if (_outKnown) { localStorage.removeItem('femo-onb-step-v1'); localStorage.removeItem('femo-step4-v1'); }
+      /* 1777 STAGING: the same rule as the app's hold(). A pointer that names an account stays; only a legacy
+         pointer or a deliberate exit drops it. */
+      var _mkS = String(localStorage.getItem('femo-onb-step-v1') || '');
+      if (_outKnown && _mkS.indexOf(':') <= 0) { localStorage.removeItem('femo-onb-step-v1'); }
+      if (_outKnown) { localStorage.removeItem('femo-step4-v1'); }
     } catch (e) {}
     try { window.__bzOnbStep = 0; document.documentElement.setAttribute('data-onb', '0'); } catch (e) {}
     try { var _b5 = document.getElementById('bz5'); if (_b5) { _b5.remove(); document.body.classList.remove('bz5on'); } } catch (e) {}
