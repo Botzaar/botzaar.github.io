@@ -1057,7 +1057,9 @@ function bzSettle(fn) {
   function skipLine() {
     try {
       var s2 = document.getElementById('gS2');
-      if (!s2 || String(s2.className).indexOf('xp') < 0) return;
+      /* v1425 STAGING: the line has to be on the step-2 screen every time the picker is, so the guard only asks
+         that the panel is on screen, not that it carries one particular class. */
+      if (!s2 || getComputedStyle(s2).display === 'none') return;
       var xAs = document.getElementById('xAs');
       if (!xAs) return;
       var el = document.getElementById('bzSkip');
@@ -1078,6 +1080,10 @@ function bzSettle(fn) {
              the username. It used to end here, on the step it started from. Step 5 is three steps past the
              step-2 panel, and the app refuses a paint more than one step ahead of what the member has reached,
              so the reached mark is set to the step he is being taken to before the paint is asked for. */
+          /* v1425 STAGING: the consent tick is about letting an agent send bot task status, and a member who
+             says they do not use an assistant has no agent to consent for, so the skip is exempt from it. The
+             mark is read by the app's paint guard; every other path still needs the tick. */
+          try { window.__bzSkipNoAssistant = 1; } catch (e) {}
           try { window.__bzReached666 = 5; } catch (e) {}
           try { if (typeof page5 === 'function') page5(); } catch (e) {}
         };
@@ -1809,6 +1815,9 @@ function bzSettle(fn) {
     } catch (e) {}
   }
   try { css(); shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); bzSettle(function () { shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); }); } catch (e) {}
+  /* v1425 STAGING: the panel is rebuilt on some paths, which takes the line with it. While step 2 is the screen,
+     ask for it again, quietly, once a second. */
+  try { setInterval(function () { try { if (window.__bzOnbStep === 2) skipLine(); } catch (e) {} }, 1000); } catch (e) {}
   /* STAGING: the off state of Enter office was only re-evaluated when the sheet was rebuilt, so picking a card
      left the button looking dead until a reload. Watch the three things the app's own rule reads - the
      username, the name and the pick - and repaint the button the moment all three are there. */
