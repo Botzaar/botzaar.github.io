@@ -1364,17 +1364,7 @@ $('xFb').onclick=function(){setPick('boy');};$('xFg').onclick=function(){setPick
 /* v764: no "Later" escape - the office does not open until the username is claimed. */
 try{var _l6=document.getElementById('xLater6');if(_l6&&_l6.parentNode)_l6.parentNode.removeChild(_l6);}catch(e){}
 function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'bfG':'bfB')).click();$('ppOk').click();pp.style.display='none';}catch(e){try{localStorage.setItem('femo-bossfig',v);}catch(x){}}wr(FK,1);}
-function done(){ge.textContent='';gi.value='';/* 1662: the five-page stylesheet pins #xGate to display:block!important while body has bzStep5, so an
-   inline display:none could not close the sheet. Drop the class first, then hide. */
-try{document.body.classList.remove('bzStep5');document.body.classList.remove('bz5on');document.body.classList.add('bzSheetDone');}catch(e0){}
-g.style.display='none';try{var _xg=document.getElementById('xGate');if(_xg)_xg.style.setProperty('display','none','important');}catch(_ex){}
-window.__bzGateDismissed=1;window.__bzAvSheet=0;
-/* 1663: the loading screen covers the hand-off and comes down when the office really has its content - never on a timer. */
-try{var _cov=document.getElementById('bzPpNow');
- if(_cov){_cov.style.setProperty('display','block','important');_cov.style.setProperty('visibility','visible','important');
-  var _t0=Date.now(),_iv=setInterval(function(){try{var _d=document.getElementById('dash');var _ok=_d&&((_d.innerText||'').trim().length>80);
-   if(_ok||Date.now()-_t0>15000){clearInterval(_iv);_cov.style.setProperty('display','none','important');}}catch(_e3){clearInterval(_iv);}},200);}
-}catch(_e2){}
+function done(){ge.textContent='';gi.value='';g.style.display='none';window.__bzGateDismissed=1;window.__bzAvSheet=0;
  try{if(window.__bzOnbOwned&&window.__bzOnbOwned()===5&&window.__bzStep6Done&&window.__bzStep6Done()){
   var uid=(user()||{}).uid;if(!uid)return;
   /* 767 STAGING: the account copy comes before the office, not after it. The office's own sync was
@@ -1384,21 +1374,8 @@ try{var _cov=document.getElementById('bzPpNow');
   var _bzR5=function(){localStorage.setItem('bz-onboard-done',uid);window.__bzAcctOnbDone=1;
   document.body.classList.remove('bzStep5','bz5on');g.style.setProperty('display','none','important');
   if(window.__bzOnbHold)window.__bzOnbHold();
-  if(window.__bzOpenApp)window.__bzOpenApp();
-   /* 1667: finishing sign-up must land on the office, not on whatever tab was last open. */
-   setTimeout(function(){try{if(window.__bzStartTab)window.__bzStartTab(0);var _tb=document.querySelector('[data-t="hq"]');if(_tb){_tb.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0,pointerType:'touch'}));}}catch(_e7){}},250);
-   setTimeout(function(){try{if(window.__bzStartTab)window.__bzStartTab(0);}catch(_e8){}
-    /* 1671: the office paints on boot only, so a member who lands here straight from sign-up saw an empty HQ until a reload. */
-    try{if(window.__bzOfficeReload)window.__bzOfficeReload();}catch(_e9){}},1500);
-   setTimeout(function(){try{if(window.__bzOfficeReload)window.__bzOfficeReload();}catch(_ea){}},3500);
-   };
-  /* 1654: the office is built from what this device already holds, first - the account save follows in the
-     background and can no longer hold the office back (this is the 1635 order). */
-  try{_bzR5();}catch(_e0){}
-  try{if(window.__bzSave5){window.__bzSave5('',function(){_bzAfterOnb();},function(_e){try{window.__bzSave5Err=String(_e||'');}catch(_e2){}});}else{_bzAfterOnb();}}catch(_e1){}
-  /* 1672: the office paints on boot only, so one reload after the account is saved gives the member the
-     real loading screen and a finished office. Once per session, never a loop. */
-  function _bzAfterOnb(){try{if(sessionStorage.getItem('bzOnbReloaded'))return;sessionStorage.setItem('bzOnbReloaded','1');setTimeout(function(){try{location.reload();}catch(_er){}},600);}catch(_es){}}
+  if(window.__bzOpenApp)window.__bzOpenApp();};
+  if(window.__bzSave5){window.__bzSave5('',_bzR5,function(_e){try{ge.textContent=window.__bzSave5line?_bzSave5line(_e):'Your account could not be saved yet. Nothing was lost. Tap Enter office to try again.';}catch(e){} });}else{_bzR5();}
  }}catch(e){}}
 /* v1024 STAGING: the five-page overlay draws its own step 5 and needs to run this same claim and save
    without driving hidden inputs. Expose the entry point and the avatar picker instead. */
@@ -1438,12 +1415,7 @@ function onbDone6(){try{
 }catch(e){}return false;}
 window.__bzHealSt=function(){try{var raw=String(localStorage.getItem('femo-handle-st-v1')||'').replace(/^"|"$/g,'');if(raw==='step6'&&!window.__bzForceStep6){try{localStorage.setItem('femo-handle-st-v1',JSON.stringify('claimed'));}catch(e){}return 'claimed';}return raw;}catch(e){return '';}};
 window.__bzHandleArrived=function(){try{if(!handle())return;window.__bzHealSt();var _gu=$('xGu');var _su=document.getElementById('xSetUser');if(_su)_su.style.display='none';if(_gu)_gu.style.display='none';var _gg=document.getElementById('xGate')||g;if(_gg&&_gg.style.display==='block'&&!window.__bzForceStep6){if(figHave()){_gg.style.display='none';}else{var _gh=$('xGh');if(_gh)_gh.textContent='Choose your avatar';}}}catch(e){}};
-function gateTick(){/* 1665: the five-page module rebuilds the step-5 sheet, so the button on screen can be a different
-   node than the one this module bound. Give the visible button the app's own handler, once, without
-   touching any listener that is already there. */
-try{var _cur=document.getElementById('xGb');
- if(_cur&&_cur.offsetParent&&!_cur.__bzBound&&typeof gb!=='undefined'&&gb&&typeof gb.onclick==='function'){_cur.onclick=gb.onclick;_cur.__bzBound=1;}}catch(_eb){}
-/* v829: a handle that is already here wins over a stale step6 flag and over an open username block, so a member who has one never sees the username pill again. */try{if(handle()){window.__bzHealSt();var _gu0=$('xGu');if(_gu0)_gu0.style.display='none';}}catch(e){}
+function gateTick(){/* v829: a handle that is already here wins over a stale step6 flag and over an open username block, so a member who has one never sees the username pill again. */try{if(handle()){window.__bzHealSt();var _gu0=$('xGu');if(_gu0)_gu0.style.display='none';}}catch(e){}
 if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}/* v769: once the member dismisses this screen it stays dismissed until he opens it himself; it used to re-open on the next tick. */var need=!window.__bzAuthUser&&!handle()&&dashUp()&&!window.__bzGateBack&&!window.__bzGateDismissed&&user();/* v787: never open the onboarding frame for a signed-in member; only a device with no auth user gets the flow. *//* v780: the onboarding frame opens for one reason only - a signed-in member with no username. The avatar step no longer opens it on its own, so a finished member is never walked through registration again; the avatar is still reachable from the profile button. */
  /* v778: the avatar/username screen must not open while the account read is still running or has failed. A member who has already finished onboarding was seeing the onboarding step frame flash over the office for two seconds on every load, and on a dead backend it could stay. Open the office instead; the avatar prompt returns as soon as the server answers. */
  if(window.__bzApiState!=='ok')need=false;

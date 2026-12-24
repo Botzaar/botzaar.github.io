@@ -6,88 +6,6 @@
 /* v1080 STAGING: no writer repeats for ever. The app repaints itself for a moment after load, so each
    writer runs a fixed few times over the first three seconds and then stops. A repeating interval was
    what made the page visibly shake: two of them kept overwriting the same inline styles, frame after frame. */
-/* v1428 STAGING: the flow's stored step is what a reload resumes from, and only the app's gate wrote it -
-   steps painted by this file (3, 4, 5) left the pointer empty, so a reload on step 4 or 5 came back to 3.
-   One place writes it now, for the account it belongs to, exactly as the gate writes it: "uid:step". */
-/* v1432 STAGING: the robot at the bottom of the sign-up screens, from the designer's File. The figure is 196px
-   square, 25px above the band, masked so it fades out 70.9% of the way down. The eyes are the ones drawn in the
-   art: four lids in the page colour #0b0f1a lie over them, two per eye, each 12.222% x 5.6% of the figure at
-   31.667% and 56.111% from the left. On a 2s loop a lid scales from 0 to full height at 92.5% and back at 100%,
-   so an eye is shut for 0.15s; the right eye runs a step ahead, which reads as a wink about 0.6s after the page
-   opens. With reduced motion the lids never move. The band is fixed, so it cannot push the sheet or scroll it. */
-function bzRobotBand() {
-  try {
-    if (document.getElementById('bzRbBand')) return;
-    if (!document.getElementById('bzRbCss')) {
-      var st = document.createElement('style');
-      st.id = 'bzRbCss';
-      st.textContent =
-        '#bzRbBand{position:fixed;left:0;right:0;bottom:0;height:65px;pointer-events:none;z-index:2147482400;display:none}' +
-        '#bzRbBand.on{display:block}' +
-        '#bzRbBand .rbF{position:absolute;left:50%;transform:translateX(-50%);bottom:25px;width:40px;height:40px;' +
-        '-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 70.9%,transparent 100%);' +
-        'mask-image:linear-gradient(to bottom,#000 0,#000 70.9%,transparent 100%)}' +
-        '#bzRbBand .rbF img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}' +
-        '#bzRbBand .rbL{position:absolute;width:12.222%;height:5.6%;background:#0b0f1a;transform-origin:center top;transform:scaleY(0)}' +
-        '#bzRbBand .rbL.dn{transform-origin:center bottom}' +
-        '@keyframes bzRbShut{0%{transform:scaleY(0)}92.5%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
-        '#bzRbBand .rbL{animation:bzRbShut 2s 0s infinite linear}' +
-        '#bzRbBand .rbR{animation-delay:-.2s}' +
-        '@media (prefers-reduced-motion: reduce){#bzRbBand .rbL{animation:none;transform:scaleY(0)}}' +
-        /* v1435 STAGING: the band is reserved, so the last control of a step can always be scrolled clear of
-           the figure. A taller state scrolls - the File's own note accepts that - but content never sits
-           under the robot. */
-        '';
-      document.head.appendChild(st);
-    }
-    var d = document.createElement('div');
-    d.id = 'bzRbBand';
-    d.setAttribute('aria-hidden', 'true');
-    /* the eye boxes in the art: 34x34 at y=87, left x=37 and x=105 of 176x208 */
-    var eyeTop = (87 / 208) * 100, eyeH = (34 / 208) * 100, lid = 5.6;
-    d.innerHTML =
-      '<div class="rbF"><img src="img/bz-robot.png" alt="">' +
-      '<i class="rbL up" style="left:31.667%;top:' + (eyeTop).toFixed(3) + '%"></i>' +
-      '<i class="rbL dn" style="left:31.667%;top:' + (eyeTop + eyeH - lid).toFixed(3) + '%"></i>' +
-      '<i class="rbL up rbR" style="left:56.111%;top:' + (eyeTop).toFixed(3) + '%"></i>' +
-      '<i class="rbL dn rbR" style="left:56.111%;top:' + (eyeTop + eyeH - lid).toFixed(3) + '%"></i>' +
-      '</div>';
-    document.body.appendChild(d);
-    var sync = function () {
-      try {
-        var n = window.__bzOnbStep || 0;
-        var b = document.getElementById('bzRbBand');
-        /* v1433 STAGING: the step can still read 4 while the office is on screen, and the robot was painting over
-           the office's own panels. The band belongs to the sign-up sheets only. */
-        var officeUp = false;
-        try { officeUp = document.body.classList.contains('bzOk'); } catch (e) {}
-        /* v1436 STAGING: the one rule that does not bend is that the figure never sits under content. Where the
-           step is taller than the screen the last control reaches into the band, so the robot steps out of the
-           way for that state instead of overlapping it. Parked at 40px until the layer lands and the band gets
-           its real size. */
-        var clash = false;
-        try {
-          var last = document.getElementById('bzSkip') || document.getElementById('xAx');
-          if (last) { var lr = last.getBoundingClientRect(); if (lr.height > 0 && lr.bottom > (window.innerHeight - 65)) clash = true; }
-        } catch (e) {}
-        if (b) b.className = (n >= 2 && n <= 5 && !officeUp && !clash) ? 'on' : '';
-      } catch (e) {}
-    };
-    sync();
-    setInterval(sync, 500);
-  } catch (e) {}
-}
-
-function bzMarkStep(n) {
-  try {
-    var uid = '';
-    try { uid = (window.__bzAuthMeta && window.__bzAuthMeta.u) || window.__bzAcctUid || ''; } catch (e) {}
-    if (!uid) { try { var raw = localStorage.getItem('bzu-uid') || ''; uid = raw; } catch (e) {} }
-    if (!uid) return;
-    if (n > 1 && n < 7) localStorage.setItem('femo-onb-step-v1', uid + ':' + String(n));
-  } catch (e) {}
-}
-
 function bzSettle(fn) {
   [0, 120, 300, 600, 1200, 2000, 3000].forEach(function (t) {
     setTimeout(function () { try { fn(); } catch (e) {} }, t);
@@ -529,7 +447,6 @@ function bzSettle(fn) {
   function page2() {
     clearStep5();
     PAGE = 2;
-    bzMarkStep(2);
     if(window.__bzOnbPaint)window.__bzOnbPaint(2);
     try { document.body.classList.remove('bz5on'); } catch (e) {}
     var r = $('bz5');
@@ -555,7 +472,6 @@ function bzSettle(fn) {
     clearStep5();
     if(window.__bzOnbPaint&&!window.__bzOnbPaint(3))return;
     PAGE = 3;
-    bzMarkStep(3);
     try { window.__bz5Stood = 0; } catch (e) {}
     try { document.body.classList.add('bz5on'); window.__bzFlowBusy = 1; } catch (e) {}
     var msg = '';
@@ -643,7 +559,6 @@ function bzSettle(fn) {
     clearStep5();
     if(window.__bzOnbPaint&&!window.__bzOnbPaint(4))return;
     PAGE = 4;
-    bzMarkStep(4);
     try { window.__bz5Stood = 0; } catch (e) {}
     /* v1020 STAGING: he asked for an explicit Generate API key button. The key used to appear by itself
        (the page quietly pressed the app's generate control), which is not what he wants: nothing exists
@@ -793,14 +708,7 @@ function bzSettle(fn) {
       } catch (e) { say('Could not check the key. Press Generate API key again.'); }
     };
     var bk = $('bz5kback');
-    /* v1424 STAGING: this back moved the flow and never repainted. page3() asks the app to paint step 3, and
-       the app refuses a paint of an earlier step unless it is told the paint is a BACK - that is the mark its
-       own history path sets before it paints (window.__bzBackTo). Without it the guard read this as a late
-       paint of an old step and dropped it, so the member stayed on the step-4 sheet. */
-    if (bk) bk.onclick = function () {
-      try { window.__bzBackTo = 3; } catch (e) {}
-      try { page3(); } finally { try { window.__bzBackTo = null; } catch (e2) {} }
-    };
+    if (bk) bk.onclick = function () { page3(); };
   }
 
   function waitKey() {
@@ -862,7 +770,6 @@ function bzSettle(fn) {
     } catch (e) {}
     if(window.__bzOnbPaint&&!window.__bzOnbPaint(5))return;
     PAGE = 5;
-    bzMarkStep(5);
     try{if(window.__bzWarmClaim661)window.__bzWarmClaim661();}catch(eW661){}
     document.body.classList.remove('bz5on');
     try { window.__bzPage = 5; } catch (e) {}
@@ -932,18 +839,6 @@ function bzSettle(fn) {
         gb6.__bzGoGuard = 1;
         gb6.addEventListener('click', function (ev) {
           if (!gb6.classList.contains('bzOff')) return;
-          /* 1658: once an avatar is picked this guard must get out of the way - it was swallowing the tap
-             that Enter office needs, so the sheet never closed. The app's own check still refuses an
-             unfinished form. */
-          /* 1661: if the form is complete, hand the tap to the app's own handler instead of swallowing it. */
-          var _picked = !!window.__bzAv;
-          if (!_picked) { try { _picked = !!(document.querySelector('#xGa button.on, #xFb.on, #xFg.on')); } catch (e) {} }
-          if (_picked) {
-            try { gb6.classList.remove('bzOff'); gb6.classList.remove('bz5off'); } catch (e) {}
-            try { if (typeof gb6.onclick === 'function') { gb6.onclick.call(gb6, ev); return; } } catch (e) {}
-            try { gb6.click(); } catch (e) {}
-            return;
-          }
           ev.preventDefault(); ev.stopImmediatePropagation();
           /* STAGING: this used to write the sentence into #xGa, which is the container holding the two avatar
              cards - so the first tap on an off button deleted both cards and the step could never be finished
@@ -1095,12 +990,7 @@ function bzSettle(fn) {
         }
       });
       var gk = document.getElementById('xGk');
-      if (gk) gk.onclick = function () {
-        try { document.body.classList.remove('bzStep5'); } catch (e) {}
-        /* v1424 STAGING: same as step 4's back - the paint of step 4 is a BACK, and the app drops it otherwise. */
-        try { window.__bzBackTo = 4; } catch (e) {}
-        try { page4(); } finally { try { window.__bzBackTo = null; } catch (e2) {} }
-      };
+      if (gk) gk.onclick = function () { try { document.body.classList.remove('bzStep5'); } catch (e) {} page4(); };
     } catch (e) {}
   }
 
@@ -1143,9 +1033,7 @@ function bzSettle(fn) {
   function skipLine() {
     try {
       var s2 = document.getElementById('gS2');
-      /* v1425 STAGING: the line has to be on the step-2 screen every time the picker is, so the guard only asks
-         that the panel is on screen, not that it carries one particular class. */
-      if (!s2 || getComputedStyle(s2).display === 'none') return;
+      if (!s2 || String(s2.className).indexOf('xp') < 0) return;
       var xAs = document.getElementById('xAs');
       if (!xAs) return;
       var el = document.getElementById('bzSkip');
@@ -1160,18 +1048,8 @@ function bzSettle(fn) {
           try { ev.preventDefault(); ev.stopPropagation(); } catch (e) {}
           var h=document.getElementById('bzPickHint');
           if(h){h.textContent='You can come back when you have an assistant to connect.';h.style.setProperty('display','block','important');}
-          /* v1426 STAGING: the skip used to open the "How to connect" page, which is the opposite of what the
-             line says: a member with no assistant does not need to know how to connect one. It goes to step 5. */
-          /* v1424 STAGING: his rule is that this line takes a member who has no assistant straight to step 5,
-             the username. It used to end here, on the step it started from. Step 5 is three steps past the
-             step-2 panel, and the app refuses a paint more than one step ahead of what the member has reached,
-             so the reached mark is set to the step he is being taken to before the paint is asked for. */
-          /* v1425 STAGING: the consent tick is about letting an agent send bot task status, and a member who
-             says they do not use an assistant has no agent to consent for, so the skip is exempt from it. The
-             mark is read by the app's paint guard; every other path still needs the tick. */
-          try { window.__bzSkipNoAssistant = 1; } catch (e) {}
-          try { window.__bzReached666 = 5; } catch (e) {}
-          try { if (typeof page5 === 'function') page5(); } catch (e) {}
+          var privacy=document.querySelector('#lkConn');
+          if(privacy&&typeof privacy.onclick==='function')privacy.click();
         };
         if(pick&&pick.parentNode===s2)s2.insertBefore(el,pick);else xAs.appendChild(el);
       }
@@ -1658,7 +1536,7 @@ function bzSettle(fn) {
           err0.style.cssText = 'font-size:11px;line-height:1.35;color:#ff8c8c;margin:4px 0 0;display:none';
           gi0.parentNode.insertBefore(hint0, gi0.nextSibling);
           gi0.parentNode.insertBefore(err0, hint0.nextSibling);
-          var API0 = (window.__bzD1Api || 'https://botzaar-api-stage.femotest2.workers.dev');
+          var API0 = (window.__bzD1Api || 'https://botzaar-api-stage.femotest1.workers.dev');
           function bzTok() {
             try { var a = window.firebase && window.firebase.auth && window.firebase.auth().currentUser; if (a && a.getIdToken) return a.getIdToken(); } catch (e) {}
             return Promise.resolve(null);
@@ -1900,10 +1778,7 @@ function bzSettle(fn) {
       for (var i = 0; i < xs.length; i++) xs[i].classList.remove('xneed');
     } catch (e) {}
   }
-  try { bzRobotBand(); css(); shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); bzSettle(function () { shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); }); } catch (e) {}
-  /* v1425 STAGING: the panel is rebuilt on some paths, which takes the line with it. While step 2 is the screen,
-     ask for it again, quietly, once a second. */
-  try { setInterval(function () { try { if (window.__bzOnbStep === 2) skipLine(); } catch (e) {} }, 1000); } catch (e) {}
+  try { css(); shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); bzSettle(function () { shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); }); } catch (e) {}
   /* STAGING: the off state of Enter office was only re-evaluated when the sheet was rebuilt, so picking a card
      left the button looking dead until a reload. Watch the three things the app's own rule reads - the
      username, the name and the pick - and repaint the button the moment all three are there. */
@@ -2038,23 +1913,7 @@ function bzSettle(fn) {
       try { var g = $('gate'); if (g) g.style.setProperty('display', 'none', 'important'); } catch (e) {}
       /* v999: the overlay no longer asks for the key itself. The app's own step-3 tick mints it; this file
          only waits for one to appear, which is what happens on the path that works on his device. */
-      /* v1429 STAGING: start() always painted step 3, so a reload on step 4 or 5 came back to 3 even once the
-         stored step was right. The flow resumes at the step this account actually reached. */
-      var _rs3 = 3;
-      try {
-        var _mk9 = String(localStorage.getItem('femo-onb-step-v1') || '');
-        if (_mk9.indexOf(':') > 0) {
-          var _p9 = _mk9.split(':');
-          /* v1434 STAGING: the pointer was accepted when the account was not known yet, so a fresh sign-up on a
-             device that had been through step 4 resumed at step 4 - steps 2 and 3 never showed. The pointer is
-             only trusted for the account it names. */
-          var _u9 = (window.__bzAuthMeta && window.__bzAuthMeta.u) || window.__bzAcctUid || '';
-          if (_u9 && _p9[0] === _u9) { var _n9 = parseInt(_p9[1], 10) || 0; if (_n9 >= 3 && _n9 <= 5) _rs3 = _n9; }
-        }
-      } catch (e) {}
-      if (_rs3 >= 5) { try { page5(); } catch (e) { page3(); } }
-      else if (_rs3 === 4) { try { page4(); } catch (e) { page3(); } }
-      else page3();
+      page3();
       /* the message text is built by the app on its own step 3; take it when it lands */
       var tries = 0;
       var iv = setInterval(function () {
