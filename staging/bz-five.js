@@ -33,7 +33,12 @@ function bzRobotBand() {
         '@keyframes bzRbShut{0%{transform:scaleY(0)}92.5%{transform:scaleY(1)}100%{transform:scaleY(0)}}' +
         '#bzRbBand .rbL{animation:bzRbShut 2s 0s infinite linear}' +
         '#bzRbBand .rbR{animation-delay:-.2s}' +
-        '@media (prefers-reduced-motion: reduce){#bzRbBand .rbL{animation:none;transform:scaleY(0)}}';
+        '@media (prefers-reduced-motion: reduce){#bzRbBand .rbL{animation:none;transform:scaleY(0)}}' +
+        /* v1435 STAGING: the band is reserved, so the last control of a step can always be scrolled clear of
+           the figure. A taller state scrolls - the File's own note accepts that - but content never sits
+           under the robot. */
+        '#gS2{padding-bottom:169px!important}' +
+        '#bz5 .wrap{padding-bottom:96px!important}';
       document.head.appendChild(st);
     }
     var d = document.createElement('div');
