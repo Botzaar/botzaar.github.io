@@ -814,6 +814,18 @@
 
   /* An honest note on screen when an export the layer needs is missing or refuses. */
   /* Diagnostics go to the console, never to the page. */
+  function signHint(msg, bad) {
+    try {
+      var form = frame && frame.querySelector('[data-emailform]');
+      if (!form) return;
+      var h = form.querySelector('.hint');
+      if (!h) { h = document.createElement('p'); h.className = 'hint'; form.appendChild(h); }
+      h.textContent = msg || '';
+      h.style.display = msg ? 'block' : 'none';
+      h.style.color = bad ? '#ff8a8a' : '';
+    } catch (e) {}
+  }
+
   function note(msg) {
     S.note = msg || '';
     try { if (msg && window.console && console.warn) console.warn('[bz-steps] ' + msg); } catch (e) {}
@@ -986,43 +998,65 @@
     /* The app's own email sign-in: its fields, its own button. */
     signInEmail: function (em, pw) {
                 loaderOn(); signInFlag(true); S.signingIn = true;
-                setTimeout(function () { if (loaderAt && !painted) { signInFlag(false); loaderOff(true); } }, 60000);
-                /* The app's own sign-in lives on its own gate form, and it only runs when that gate
-                   is open. A fresh address also needs the gate in create mode, which is its own
-                   #xAmode control. My layer covers the whole screen, so none of this is ever seen;
-                   it is the app's own machinery, driven the way the app drives it. */
+                signHint('');
+                var done = false;
+                var stop = function () { if (!done && !painted) { signInFlag(false); loaderOff(true); } };
+                setTimeout(stop, 60000);
                 var g = el('gate');
                 if (g) { try { g.style.setProperty('display', 'flex', 'important'); } catch (x) {} }
+                /* The app folds its password form away until its own link is pressed. */
+                var unfold = function () {
+                  var e0 = el('xAe');
+                  if (e0 && getComputedStyle(e0).display === 'none') { var t = el('xPwTog'); if (t) { try { t.click(); } catch (x) {} } }
+                };
+                /* Whatever the app says about the last press, read it. It writes into #xAm, #xAg and
+                   its own per-field line; all three sit under the layer, so nothing of it is seen. */
+                var appMsg = function () {
+                  var out = '';
+                  try { var m = el('xAm'); if (m && m.textContent) out = m.textContent; } catch (x) {}
+                  try { var gg = el('xAg'); if (gg && gg.style.display !== 'none' && gg.textContent) out = gg.textContent; } catch (x) {}
+                  try { var es = document.querySelectorAll('#xAu .ms.e'); for (var i = 0; i < es.length; i++) { if (es[i].textContent) out = es[i].textContent; } } catch (x) {}
+                  return out;
+                };
                 var fill = function () {
                   var e = el('xAe'), p = el('xAp');
                   if (e) { e.value = em; try { e.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {} }
                   if (p) { p.value = pw; try { p.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {} }
                   var go = el('xAgo');
-                  if (go) { try { go.click(); return true; } catch (x) {} }
-                  note('This build has no email sign-in control.');
+                  if (go) { try { if (go.disabled) go.disabled = false; } catch (x) {} try { go.click(); return true; } catch (x) {} }
+                  signHint('This page has no email sign-in control. Use Sign in with Google.', true);
                   return false;
                 };
-                /* The gate's own form has two modes and #xAmode toggles between them: pressed in
-                   sign-in mode it reads "Sign in", pressed in create mode it reads "Create account".
-                   The layer presses in the mode the gate is already in, and only tries the other
-                   mode once the app has answered and nothing happened. That way an existing address
-                   signs in and a new one is created, both by the app's own machinery. */
                 var mode = el('xAmode');
                 var inCreate = function () { var go2 = el('xAgo'); return !!go2 && /create|sign up/i.test(String(go2.textContent || '')); };
-                var started = inCreate();
-                /* Give the gate its own moment to lay its form out before it is filled: a press on
-                   a form that has only just been shown is what the app ignores. */
+                var toggle = function () { if (!mode) return false; try { mode.click(); return true; } catch (x) { return false; } };
+                var moved = function () { return appStep() >= 2 || signedIn(); };
                 setTimeout(function () {
-                  /* Create first: the door's own copy says the same button creates the account. A
-                     returning member's address is refused by the app in create mode, and only then
-                     does the layer toggle the gate to sign-in and press again. */
-                  if (mode && !started) { try { mode.click(); } catch (x) {} setTimeout(fill, 260); }
-                  else fill();
+                  unfold();
                   setTimeout(function () {
-                    if (appStep() >= 2 || signedIn()) return;
-                    if (mode) { try { mode.click(); } catch (x) {} }
-                    setTimeout(fill, 320);
-                  }, 5000);
+                    /* The app's door starts in sign-in mode, and a returning member is answered by
+                       that one press. A new address is refused there, and only then is the mode
+                       switched to create. Never the other way round. */
+                    if (inCreate() && mode) { toggle(); setTimeout(fill, 200); } else fill();
+                    setTimeout(function () {
+                      if (moved()) { done = true; return; }
+                      var m1 = appMsg();
+                      if (toggle()) {
+                        setTimeout(function () {
+                          fill();
+                          setTimeout(function () {
+                            if (moved()) { done = true; return; }
+                            var m2 = appMsg() || m1;
+                            signHint(m2 || 'The sign-in did not go through. Check the email and password, then try again, or use Sign in with Google.', true);
+                            stop();
+                          }, 5000);
+                        }, 300);
+                      } else {
+                        signHint(m1 || 'The sign-in did not go through. Try again, or use Sign in with Google.', true);
+                        stop();
+                      }
+                    }, 5000);
+                  }, 200);
                 }, 200);
                 return true;
               },
@@ -1999,7 +2033,7 @@
           if (painted === wasStep && painted === 1) {
             var h2 = alt.querySelector('.hint');
             if (!h2) { h2 = document.createElement('p'); h2.className = 'hint'; alt.appendChild(h2); }
-            h2.textContent = 'That email has no office yet. Use Sign in with Google to create one.';
+            if (!h2.textContent) h2.textContent = 'The sign-in did not go through. Check the email and password, then try again.';
             h2.style.display = 'block';
           }
         }, 7000);
