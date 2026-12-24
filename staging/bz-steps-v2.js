@@ -3335,7 +3335,7 @@
       bars += '<i style="flex:1;height:3px;border-radius:2px;background:' + (i <= st ? '#5fd0c4' : '#1d2740') + '"></i>';
     }
     var wm = '';
-    try { wm = String(WORD || ''); } catch (eW) {}
+    try { wm = String((window.BZ && window.BZ.WORD) || ''); } catch (eW) {}
     c.innerHTML =
       '<div style="position:absolute;left:' + ((st === 3 || st === 4) ? 76 : 18) + 'px;right:18px;top:' + topY + 'px;display:flex;align-items:flex-end;justify-content:space-between">' +
         '<div style="display:flex;align-items:baseline;gap:7px">' +
@@ -3619,7 +3619,7 @@
       'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;text-align:left!important;' +
       '-webkit-font-smoothing:antialiased';
     var wm = '';
-    try { wm = String(WORD || ''); } catch (eW) {}
+    try { wm = String((window.BZ && window.BZ.WORD) || ''); } catch (eW) {}
     var bars = '';
     for (var i = 1; i <= 5; i++) {
       bars += '<i style="flex:1;height:3px;border-radius:2px;background:' + (i === 1 ? '#5fd0c4' : '#1d2740') + '"></i>';
@@ -3630,15 +3630,13 @@
           '<span style="font:700 8.5px Inter,system-ui,sans-serif;letter-spacing:.18em;color:#7f8db0">STEP</span>' +
           '<b style="font:800 44px Inter,system-ui,sans-serif;line-height:.8;letter-spacing:-.03em;color:#e8ecf4">0<i style="font-style:normal;color:#5fd0c4">1</i></b>' +
         '</div>' +
-        '<div id="bzFxLang" style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;' +
-          'border:1px solid #223050;background:#0c1120;color:#cfd8ea;font:600 11px Inter,system-ui,sans-serif;cursor:pointer">' +
-          'languages <span style="width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;' +
-          'border-top:4.5px solid #8fa0c8;display:inline-block"></span></div>' +
+        (wm ? '<span style="display:inline-block;height:15px;width:73px;opacity:.92;margin-bottom:5px">' +
+          wm.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
       '</div>' +
-      '<div id="bzFxLangList" style="position:absolute;right:18px;top:56px;min-width:132px;padding:5px;border-radius:11px;' +
-        'background:#0c1120;border:1px solid #223050;display:none;z-index:5"></div>' +
-      '<div style="position:absolute;left:18px;right:18px;top:62px;display:flex;gap:5px">' + bars + '</div>' +
-      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:96px;bottom:150px;overflow:auto;overflow-x:hidden">' +
+      '<div id="bzFxLangRow" style="position:absolute;left:18px;right:18px;top:60px;display:grid;' +
+        'grid-template-columns:repeat(5,1fr);gap:4px"></div>' +
+      '<div style="position:absolute;left:18px;right:18px;top:164px;display:flex;gap:5px">' + bars + '</div>' +
+      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:176px;bottom:150px;overflow:auto;overflow-x:hidden">' +
         '<h1 style="font:800 16px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 3px;color:#e8ecf4">Sign in to open your office.</h1>' +
         '<p style="font:400 11.5px/1.4 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0 0 13px">Step 1 of 5. New here? The same button creates your account.</p>' +
         '<div id="bzFxGSlot"></div>' +
@@ -3673,19 +3671,36 @@
       form.style.display = FX1.open ? 'flex' : 'none';
       if (FX1.open) { var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} } }
     });
-    var lg = box.querySelector('#bzFxLang'), lgl = box.querySelector('#bzFxLangList');
-    if (lg && lgl) {
-      var codes = fxLangCodes(), html = '';
+    /* Every language the app carries, all ten on screen as one row under the header: five to a
+       line, two lines, inside the page's margins at 414. */
+    var row = box.querySelector('#bzFxLangRow');
+    if (row) {
+      var have = fxLangCodes();
+      /* All ten on screen, as he asked; the app's own list only decides the order of anything
+         beyond them. */
+      var order = ['en', 'ar', 'it', 'fr', 'zh', 'ko', 'hi', 'ru', 'pt', 'es'];
+      var codes = order.concat(have.filter(function (c) { return order.indexOf(c) < 0; }));
+      var cur = '';
+      try { cur = String((window.__bzI && (window.__bzI.lang || window.__bzI.L)) || window.__bzLang || 'en'); } catch (eC) {}
+      var html = '';
       for (var q = 0; q < codes.length; q++) {
-        html += '<div data-lang="' + codes[q] + '" style="padding:8px 10px;border-radius:8px;color:#cfd8ea;' +
-          'font:600 10.5px Inter,system-ui,sans-serif;cursor:pointer">' + (FX_LANG_NAME[codes[q]] || codes[q]) + '</div>';
+        var on = codes[q] === cur;
+        html += '<button type="button" data-lang="' + codes[q] + '" style="height:44px;padding:0 3px;border-radius:11px;' +
+          'border:1px solid ' + (on ? '#5fd0c4' : '#1e2740') + ';background:' + (on ? '#5fd0c4' : '#0c1f20') + ';' +
+          'color:' + (on ? '#06211d' : '#a9b6d4') + ';font:600 10.5px Inter,system-ui,sans-serif;cursor:pointer;' +
+          'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1">' + (FX_LANG_NAME[codes[q]] || codes[q]) + '</button>';
       }
-      lgl.innerHTML = html;
-      lg.addEventListener('click', function () { lgl.style.display = lgl.style.display === 'none' ? 'block' : 'none'; });
-      Array.prototype.forEach.call(lgl.querySelectorAll('[data-lang]'), function (it) {
+      row.innerHTML = html;
+      Array.prototype.forEach.call(row.querySelectorAll('[data-lang]'), function (it) {
         it.addEventListener('click', function () {
-          lgl.style.display = 'none';
-          try { if (typeof window.__bzApplyLang === 'function') window.__bzApplyLang(it.getAttribute('data-lang')); } catch (eL) {}
+          var code = it.getAttribute('data-lang');
+          Array.prototype.forEach.call(row.querySelectorAll('[data-lang]'), function (o) {
+            var isOn = o === it;
+            o.style.borderColor = isOn ? '#5fd0c4' : '#1e2740';
+            o.style.background = isOn ? '#5fd0c4' : '#0c1f20';
+            o.style.color = isOn ? '#06211d' : '#a9b6d4';
+          });
+          try { if (typeof window.__bzApplyLang === 'function') window.__bzApplyLang(code); } catch (eL) {}
         });
       });
     }
@@ -3716,7 +3731,7 @@
     var q = function (id) { return box.querySelector('#' + id); };
     fxS1Own(g || gb, q('bzFxGSlot'));
     if (g) fxs(g, 'margin:0!important;width:100%!important;display:block!important');
-    if (gb) fxPin(gb, F1_GB);
+    /* He asked for the app's own dark Google button back on step 1: the File's layout, the app's button. */
     fxS1Own(elab, q('bzFxELbl')); if (elab) fxs(elab, F1_LBL);
     fxS1Own(e, q('bzFxESlot')); if (e) fxs(e, F1_FIELD);
     fxS1Own(plab, q('bzFxPLbl')); if (plab) fxs(plab, F1_LBL);
@@ -3874,7 +3889,7 @@
     var bars = '';
     for (var i = 1; i <= 5; i++) bars += '<i style="flex:1;height:3px;border-radius:2px;background:' + (i <= st ? '#5fd0c4' : '#1d2740') + '"></i>';
     var wm = '';
-    try { wm = String(WORD || ''); } catch (eW) {}
+    try { wm = String((window.BZ && window.BZ.WORD) || ''); } catch (eW) {}
     var rob = fxRobotSrc();
     box.innerHTML =
       '<style>' + PN_CSS + '</style>' +
