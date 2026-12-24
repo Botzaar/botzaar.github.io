@@ -3623,15 +3623,15 @@
         (wm ? '<span style="display:inline-block;height:15px;width:73px;opacity:.92;margin-bottom:5px">' +
           wm.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
       '</div>' +
-      '<button type="button" id="bzFxLangTab" style="position:absolute;right:18px;top:56px;display:inline-flex;' +
+      '<button type="button" id="bzFxLangTab" style="position:absolute;right:18px;top:104px;display:inline-flex;' +
         'align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;border:1px solid #223050;' +
-        'background:#0c1120;color:#cfd8ea;font:600 11px Inter,system-ui,sans-serif;cursor:pointer">' +
+        'background:#0c1120;color:#cfd8ea;font:600 11px Inter,system-ui,sans-serif;cursor:pointer;z-index:8">' +
         (FX_L === 'ar' ? 'اللغة' : 'language') +
         '<span style="width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;' +
         'border-top:4.5px solid #8fa0c8;display:inline-block"></span></button>' +
-      '<div id="bzFxLangPanel" style="position:absolute;right:18px;top:104px;left:18px;display:none;' +
+      '<div id="bzFxLangPanel" style="position:absolute;right:18px;top:140px;left:18px;display:none;' +
         'grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;border-radius:14px;background:#0d1526;' +
-        'border:1px solid #223050;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:6"></div>' +
+        'border:1px solid #223050;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:9"></div>' +
       '<div style="position:absolute;left:18px;right:18px;top:96px;display:flex;gap:5px">' + bars + '</div>' +
       '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:108px;bottom:150px;overflow:auto;overflow-x:hidden">' +
         '<h1 style="font:800 16px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 3px;color:#e8ecf4">' + fxT('Sign in to open your office.') + '</h1>' +
