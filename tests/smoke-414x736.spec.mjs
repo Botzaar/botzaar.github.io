@@ -72,6 +72,32 @@ test('the office loads at 414x736 and throws nothing', async ({ page }) => {
   expect(response && response.status(), 'the page itself did not load').toBeLessThan(400);
   expect(page.viewportSize(), 'not the 414x736 mobile viewport').toEqual({ width: 414, height: 736 });
   expect(state.innerWidth, 'the mobile viewport meta did not take effect').toBeLessThanOrEqual(415);
+  // Every module of this build must carry ?v=<build number>. pin-assets.mjs writes them
+  // from build.json; a build that ships without re-pinning leaves devices on an old bundle,
+  // so this fails the gate instead of waiting to be noticed.
+  //
+  // Only this site's own .js and .css count. Static files (icons, manifest.json) keep their
+  // own ?v= and never change with the build, and third-party SDK urls carry their own
+  // versions - the first version of this check counted them and failed on Firebase's ?v=107.
+  {
+    const fs = await import('node:fs');
+    const build = JSON.parse(fs.readFileSync('build.json', 'utf8')).build;
+    const modules = await page.evaluate(() => {
+      const urls = [...document.querySelectorAll('script[src],link[href]')]
+        .map((el) => el.getAttribute('src') || el.getAttribute('href') || '')
+        .filter((u) => /\.(js|css)(\?|$)/i.test(u));
+      return urls
+        .map((u) => ({ u, abs: new URL(u, location.href) }))
+        .filter((x) => x.abs.origin === location.origin)
+        .map((x) => ({ path: x.abs.pathname, v: x.abs.searchParams.get('v') }));
+    });
+    expect(modules.length, 'the page carries no local module urls').toBeGreaterThan(0);
+    const wrong = modules.filter((m) => m.v !== String(build));
+    expect(
+      wrong.map((m) => m.path + '?v=' + m.v),
+      'local modules are not pinned to build ' + build,
+    ).toEqual([]);
+  }
   expect(state.card || state.wall, 'neither the sign-in card nor the wall rendered').toBe(true);
   expect(state.scrollWidth, 'page scrolls sideways at 414px').toBeLessThanOrEqual(state.innerWidth + 1);
   // The app does one deliberate self-reload on a cold first visit (it keeps a
