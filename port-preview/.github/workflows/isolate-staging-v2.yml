@@ -1,0 +1,104 @@
+name: isolate-staging-backend
+on: workflow_dispatch
+permissions:
+  contents: write
+# REVIEW ARTIFACT, not dispatched. Points the six staging pages at the
+# existing Firebase project botzaar-staging (Spark, no billing).
+# Production files are asserted unchanged before and after the edit.
+env:
+  NEW_ID: 'botzaar-staging'
+  NEW_KEY: 'AIzaSyCfkHrJtrQkUxLTIA7jjTdo-U38av48ehg'
+  NEW_SENDER: '666962281420'
+  NEW_APP: '1:666962281420:web:34ea9afc95817192061369'
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: point every staging page at its own project
+        run: |
+          python3 - <<'PYEOF'
+          import hashlib, os, re, subprocess, sys
+          OLD_ID='agent-hq-a5d21'
+          OLD_KEY='AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA'
+          OLD_SENDER='446684351514'
+          OLD_APP='1:446684351514:web:fef008fb619ccdc01a55a3'
+          NEW_ID=os.environ['NEW_ID']; NEW_KEY=os.environ['NEW_KEY']
+          NEW_SENDER=os.environ['NEW_SENDER']; NEW_APP=os.environ['NEW_APP']
+          for v,n in ((NEW_ID,'NEW_ID'),(NEW_KEY,'NEW_KEY'),(NEW_SENDER,'NEW_SENDER'),(NEW_APP,'NEW_APP')):
+              if not v or v.startswith('<'): sys.exit('placeholder left: '+n)
+          base={
+            'staging/index.html':   ('ea81ee350f2687bf671b0d141b70ade9b9045de66d793410c924942bc1af70c2',(8,2,2,1)),
+            'staging/connect.html': ('4f8ce6871d6a34c8d03af0529cdb8e9b08d6067604401df568a8b83c02a7645f',(1,0,0,0)),
+            'staging/admin.html':   ('13b6b22c1a903bda0aec0c5c67a55aaeb7b58736e73d9183326e8661e8fc074d',(2,1,0,0)),
+            'staging/diag.html':    ('d71d3bff67db2b895e3cb698d8ab293e9424b930d3b7b6cc6e0e56fb4423c6a0',(7,1,2,1)),
+            'staging/beat.html':    ('490f1abf4f82d5b707da6c9893f18258b2f5ae831aa9397814959456c293d1b5',(7,1,2,1)),
+            'staging/probe.html':   ('68ff59c39ceb919e1034bc2df344e46c24d5b8ab71163bc87b56d62f8f17840e',(7,1,2,1)),
+          }
+          prod={
+            'index.html':   'bec58caa258601b5fc4c8ea4389c5ae6b7dc0645c7188aa418c1e6a6c11d0f64',
+            'connect.html': '4f8ce6871d6a34c8d03af0529cdb8e9b08d6067604401df568a8b83c02a7645f',
+            'admin.html':   'b9b1c405fff3165231123858ef02e423c5d26fb686697bb20db16bbd1f914dde',
+          }
+          for p,want in prod.items():
+              got=hashlib.sha256(open(p,'rb').read()).hexdigest()
+              if got!=want: sys.exit('production '+p+' changed, refusing: '+got)
+          for p,(sha,counts) in base.items():
+              if not p.startswith('staging/'): sys.exit('wrong target path '+p)
+              got=hashlib.sha256(open(p,'rb').read()).hexdigest()
+              if got!=sha: sys.exit('base sha mismatch for '+p+': '+got)
+              s=open(p,encoding='utf-8').read()
+              have=(s.count(OLD_ID),s.count(OLD_KEY),s.count(OLD_SENDER),s.count(OLD_APP))
+              if have!=counts: sys.exit('count mismatch for %s: %s vs %s'%(p,have,counts))
+              s=s.replace(OLD_ID,NEW_ID).replace(OLD_KEY,NEW_KEY).replace(OLD_SENDER,NEW_SENDER).replace(OLD_APP,NEW_APP)
+              for t in (OLD_ID,OLD_KEY,OLD_SENDER,OLD_APP):
+                  if t in s: sys.exit('%s still contains %s'%(p,t))
+              # staging-only: keep the two error/boot reporters off the shared
+              # Cloudflare worker by pointing them at a dead same-origin path.
+              OLD_LOG='var LOG="https://botzaar-errors.femotest1.workers.dev/log";'
+              if p=='staging/index.html':
+                  if s.count(OLD_LOG)!=2: sys.exit('LOG anchor count %d'%s.count(OLD_LOG))
+                  s=s.replace(OLD_LOG,'var LOG="/__bz-no-log";')
+              ERRLOG='https://botzaar-errors.femotest1.workers.dev/log'
+              if ERRLOG in s: sys.exit('%s still posts to the shared error log'%p)
+              if p in ('staging/diag.html','staging/beat.html','staging/probe.html'):
+                  if s.count('botzaar-mcp.femotest1.workers.dev/mcp/')!=2:
+                      sys.exit('%s MCP link changed unexpectedly'%p)
+              open(p,'w',encoding='utf-8').write(s)
+              m=re.search(r'\{apiKey:"[^"]+",authDomain:"[^"]+"[^}]*\}',s)
+              if m:
+                  open('/tmp/chk.js','w').write('var c='+m.group(0)+';\n')
+                  r=subprocess.run(['node','--check','/tmp/chk.js'],capture_output=True,text=True)
+                  if r.returncode: sys.exit('config syntax in '+p+': '+r.stderr[:300])
+              print('patched',p,'id count now',s.count(NEW_ID))
+          for p,want in prod.items():
+              if hashlib.sha256(open(p,'rb').read()).hexdigest()!=want: sys.exit('production touched: '+p)
+          print('all staging pages isolated; production untouched')
+          PYEOF
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/index.html staging/connect.html staging/admin.html staging/diag.html staging/beat.html staging/probe.html
+          git commit -m "staging: point every staging page at the botzaar-staging project"
+          git push
+      - name: verify the served staging pages
+        run: |
+          python3 - <<'PYEOF2'
+          import os, time, urllib.request
+          nid=os.environ['NEW_ID']; old='agent-hq-a5d21'
+          pages=['index.html','connect.html','admin.html']
+          for i in range(30):
+              try:
+                  ok=True
+                  for pg in pages:
+                      b=urllib.request.urlopen('https://botzaar.github.io/staging/'+pg+'?cb='+str(i),timeout=20).read().decode('utf-8')
+                      print(i,pg,'has_new',nid in b,'has_old',old in b)
+                      ok = ok and (nid in b) and (old not in b)
+                  if ok: print('SERVED OK'); break
+              except Exception as e: print(i,'err',e)
+              time.sleep(10)
+          else: raise SystemExit('served staging pages never showed the new project id')
+          PYEOF2

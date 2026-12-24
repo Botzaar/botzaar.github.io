@@ -1,0 +1,56 @@
+name: patch-stage2
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-stage2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: walk an interrupted signup back to stage 1 instead of reloading
+        run: |
+          python3 - <<'PYEOF44'
+          import base64, hashlib, subprocess, sys
+          def d(x): return base64.b64decode(x).decode('utf-8')
+          P='staging/ext.js'
+          R='ext.js'
+          if not P.startswith('staging/') or P=='ext.js': sys.exit('wrong target path')
+          root=hashlib.sha256(open(R,'rb').read()).hexdigest()
+          print('production bundle sha256 at run time:', root)
+          if not root: sys.exit('no production bundle to compare against')
+          base='8a677c0f00f213a7f1f339ca2db6230decd21920c0b443ab0f9393c5de5b7e3f'
+          got=hashlib.sha256(open(P,'rb').read()).hexdigest()
+          if got!=base: sys.exit('staging base sha mismatch '+got)
+          s=open(P,encoding='utf-8').read()
+          old=d('LyogYnotc3RhZ2UxOiBhbiBpbnRlcnJ1cHRlZCBzaWdudXAgZ29lcyBiYWNrIHRvIHN0YWdlIDEgd2hlbiB0aGUgbWVtYmVyIHJldHVybnMuICovCihmdW5jdGlvbigpe3RyeXsKIHZhciBET05FPSdiei1vbmJvYXJkLWRvbmUnLFNURVA9J2ZlbW8tb25iLXN0ZXAtdjEnLEhCPSdiei1oYi12MScsT05DRT0nYnotc3RhZ2UxLW9uY2UnOwogZnVuY3Rpb24gYXUoKXt0cnl7Zm9yKHZhciBpPTA7aTxsb2NhbFN0b3JhZ2UubGVuZ3RoO2krKyl7dmFyIGs9bG9jYWxTdG9yYWdlLmtleShpKTsKICBpZihrJiZrLmluZGV4T2YoJ2ZpcmViYXNlOmF1dGhVc2VyOicpPT09MCl7dmFyIG89SlNPTi5wYXJzZShsb2NhbFN0b3JhZ2UuZ2V0SXRlbShrKXx8J3t9Jyk7aWYobyYmby51aWQpcmV0dXJuIG8udWlkO319fWNhdGNoKGUpe31yZXR1cm4gbnVsbDt9CiB2YXIgdT1hdSgpO2lmKHUmJmxvY2FsU3RvcmFnZS5nZXRJdGVtKERPTkUpPT09dSlyZXR1cm47CiB2YXIgbm93PURhdGUubm93KCksbGFzdD0rKGxvY2FsU3RvcmFnZS5nZXRJdGVtKEhCKXx8MCk7CiB0cnl7bG9jYWxTdG9yYWdlLnNldEl0ZW0oSEIsU3RyaW5nKG5vdykpO31jYXRjaChlKXt9CiBpZihsYXN0JiYobm93LWxhc3QpPD05MDAwMClyZXR1cm47CiB2YXIgc3Q9bG9jYWxTdG9yYWdlLmdldEl0ZW0oU1RFUCl8fCcnOwogaWYoc3QmJnN0IT09JzoxJyYmIXNlc3Npb25TdG9yYWdlLmdldEl0ZW0oT05DRSkpewogIHRyeXtzZXNzaW9uU3RvcmFnZS5zZXRJdGVtKE9OQ0UsJzEnKTtsb2NhbFN0b3JhZ2Uuc2V0SXRlbShTVEVQLCc6MScpO31jYXRjaChlKXt9CiAgbG9jYXRpb24ucmVsb2FkKCk7cmV0dXJuOwogfQogdmFyIG49MCxpdj1zZXRJbnRlcnZhbChmdW5jdGlvbigpe3RyeXsKICB2YXIgdTI9YXUoKTtpZih1MiYmbG9jYWxTdG9yYWdlLmdldEl0ZW0oRE9ORSk9PT11Mil7Y2xlYXJJbnRlcnZhbChpdik7cmV0dXJuO30KICB2YXIgcGc9d2luZG93Ll9fYnpQYWdlfHwxOwogIGlmKHBnPjEpe3ZhciBiPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd4QmsnKTtpZihiKWIuY2xpY2soKTt9CiAgaWYoKytuPjgpY2xlYXJJbnRlcnZhbChpdik7CiB9Y2F0Y2goZSl7Y2xlYXJJbnRlcnZhbChpdik7fX0sOTAwKTsKfWNhdGNoKGUpe319KSgpOwovKiBiei1zdGFnZTEgRU5EICov')
+          new=d('LyogYnotc3RhZ2UxOiBhbiBpbnRlcnJ1cHRlZCBzaWdudXAgd2Fsa3MgYmFjayB0byBzdGFnZSAxIHdoZW4gdGhlIG1lbWJlciByZXR1cm5zLiAqLwooZnVuY3Rpb24oKXt0cnl7CiB2YXIgRE9ORT0nYnotb25ib2FyZC1kb25lJyxTVEVQPSdmZW1vLW9uYi1zdGVwLXYxJyxIQj0nYnotaGItdjEnOwogZnVuY3Rpb24gYXUoKXt0cnl7Zm9yKHZhciBpPTA7aTxsb2NhbFN0b3JhZ2UubGVuZ3RoO2krKyl7dmFyIGs9bG9jYWxTdG9yYWdlLmtleShpKTsKICBpZihrJiZrLmluZGV4T2YoJ2ZpcmViYXNlOmF1dGhVc2VyOicpPT09MCl7dmFyIG89SlNPTi5wYXJzZShsb2NhbFN0b3JhZ2UuZ2V0SXRlbShrKXx8J3t9Jyk7aWYobyYmby51aWQpcmV0dXJuIG8udWlkO319fWNhdGNoKGUpe31yZXR1cm4gbnVsbDt9CiB2YXIgdT1hdSgpO2lmKHUmJmxvY2FsU3RvcmFnZS5nZXRJdGVtKERPTkUpPT09dSlyZXR1cm47CiB2YXIgbm93PURhdGUubm93KCksbGFzdD0rKGxvY2FsU3RvcmFnZS5nZXRJdGVtKEhCKXx8MCk7CiB0cnl7bG9jYWxTdG9yYWdlLnNldEl0ZW0oSEIsU3RyaW5nKG5vdykpO31jYXRjaChlKXt9CiBpZihsYXN0JiYobm93LWxhc3QpPD05MDAwMClyZXR1cm47CiB0cnl7bG9jYWxTdG9yYWdlLnNldEl0ZW0oU1RFUCwnOjEnKTt9Y2F0Y2goZSl7fQogdmFyIG49MCxpdj1zZXRJbnRlcnZhbChmdW5jdGlvbigpe3RyeXsKICB2YXIgdTI9YXUoKTtpZih1MiYmbG9jYWxTdG9yYWdlLmdldEl0ZW0oRE9ORSk9PT11Mil7Y2xlYXJJbnRlcnZhbChpdik7cmV0dXJuO30KICB2YXIgYj1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgneEJrJyk7CiAgaWYoYiYmYi5vZmZzZXRQYXJlbnQhPT1udWxsKXtiLmNsaWNrKCk7fQogIGlmKCsrbj4xMCljbGVhckludGVydmFsKGl2KTsKIH1jYXRjaChlKXtjbGVhckludGVydmFsKGl2KTt9fSwxMjAwKTsKfWNhdGNoKGUpe319KSgpOwovKiBiei1zdGFnZTEgRU5EICov')
+          if s.count(old)!=1: sys.exit('stage1 block count %d'%s.count(old))
+          s=s.replace(old,new,1)
+          open(P,'w',encoding='utf-8').write(s)
+          r=subprocess.run(['node','--check',P],capture_output=True,text=True)
+          if r.returncode: sys.exit('staging/ext.js syntax: '+r.stderr[:400])
+          newh=hashlib.sha1(open(P,'rb').read()).hexdigest()[:16]
+          print('new staging ext.js sha256', hashlib.sha256(open(P,'rb').read()).hexdigest())
+          print('new version', newh)
+          Q='staging/index.html'
+          q=open(Q,encoding='utf-8').read()
+          oldv='ext.js?v=4b31aa60d8f1a04e'
+          if q.count(oldv)!=1: sys.exit('version anchor %d'%q.count(oldv))
+          q=q.replace(oldv,'ext.js?v='+newh,1)
+          open(Q,'w',encoding='utf-8').write(q)
+          if root!=hashlib.sha256(open(R,'rb').read()).hexdigest(): sys.exit('production bundle touched')
+          print('ok')
+          PYEOF44
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/ext.js staging/index.html
+          git commit -m "Staging: walk an interrupted signup back to stage 1 on return"
+          git push

@@ -1,0 +1,70 @@
+name: promote-live2
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: promote the fix8 bundle to production
+        run: |
+          python3 - <<'PY2'
+          import hashlib, subprocess, sys
+          S='staging/ext.js'; P='ext.js'; I='index.html'
+          if hashlib.sha256(open(S,'rb').read()).hexdigest()!='12021c7200e455657e19d1ed8370f2aa3cd853b710a8284edf336d27d97e255b':
+              sys.exit('staging bundle is not the tested one')
+          if hashlib.sha256(open(P,'rb').read()).hexdigest()!='cff3931322a5b8ea40f9023adb478fc42ca60d7bd4368c82705a1411801081dd':
+              sys.exit('production bundle is not the pushed one')
+          idx0=hashlib.sha256(open(I,'rb').read()).hexdigest()
+          if idx0!='a6187b52f9f447fd472bab05d7ab8f4c1b1b3a1b7ffb7d3f9a2c3a0f3a5a7b9c':
+              print('note: index sha is', idx0)
+          s=open(S,encoding='utf-8').read()
+          old='https://botzaar.github.io/staging/connect.html'; new='https://botzaar.github.io/connect.html'
+          if s.count(old)!=1: sys.exit('connect anchor '+str(s.count(old)))
+          s=s.replace(old,new,1)
+          if '/staging/' in s: sys.exit('staging path left in bundle')
+          open(P,'w',encoding='utf-8').write(s)
+          r=subprocess.run(['node','--check',P],capture_output=True,text=True)
+          if r.returncode: sys.exit('syntax: '+r.stderr[:400])
+          h=hashlib.sha256(open(P,'rb').read()).hexdigest()
+          ver=hashlib.sha1(open(P,'rb').read()).hexdigest()[:16]
+          print('production bundle',h,ver)
+          if h!='3463fd2b6805288717ab5d300bcf4d2605eb631d3eb2a1ac2b78263efc2483a7': sys.exit('unexpected bundle '+h)
+          q=open(I,encoding='utf-8').read()
+          oldv='ext.js?v=1da86be4c85b83f2'
+          if q.count(oldv)!=1: sys.exit('pin anchor '+str(q.count(oldv)))
+          q2=q.replace(oldv,'ext.js?v='+ver,1)
+          for k,n in [('agent-hq-a5d21',8),('botzaar-errors',2),('femogo',1),('bz-live',1),('data-maint-pending',5)]:
+              if q2.count(k)!=n: sys.exit('anchor '+k+' count '+str(q2.count(k)))
+          if hashlib.sha256(q2.replace('ext.js?v='+ver,oldv,1).encode('utf-8')).hexdigest()!=idx0:
+              sys.exit('index changed beyond the pin')
+          open(I,'w',encoding='utf-8').write(q2)
+          print('pin moved to',ver)
+          PY2
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add ext.js index.html
+          git commit -m "production: require a claimed username to finish onboarding, keep the typed username"
+          git push
+      - name: verify the served production bytes
+        run: |
+          python3 - <<'PYV2'
+          import time, urllib.request, hashlib
+          want='3463fd2b6805288717ab5d300bcf4d2605eb631d3eb2a1ac2b78263efc2483a7'
+          for i in range(40):
+              try:
+                  b=urllib.request.urlopen('https://botzaar.github.io/ext.js?cb=p2'+str(i),timeout=20).read()
+                  h=hashlib.sha256(b).hexdigest()
+                  idx=urllib.request.urlopen('https://botzaar.github.io/index.html?cb=p2'+str(i),timeout=20).read()
+                  pin=b'ext.js?v=446e449ae2538d46' in idx
+                  print(i,h[:16],pin,b.count(b'bz-fix8'))
+                  if h==want and pin: print('SERVED OK'); break
+              except Exception as e: print(i,'err',e)
+              time.sleep(10)
+          else: raise SystemExit('production never served the fix8 bundle')
+          PYV2

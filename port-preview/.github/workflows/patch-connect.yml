@@ -1,0 +1,44 @@
+name: patch-connect-instinct
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Connect Instinct can show the steps for a finished member
+        run: |
+          python3 - <<'PYEOF2'
+          import base64, hashlib, glob, os, re, subprocess, sys
+          p='staging/index.html'
+          if hashlib.sha256(open(p,'rb').read()).hexdigest() != '3c8c9f7627f3f333e15ec4d36064df43ac141f4b30ebe36f28c5d5b6273dafca': sys.exit('base sha mismatch')
+          s=open(p,encoding='utf-8').read()
+          oh=base64.b64decode('Z2F0ZU9mZj1mYWxzZTtnRm9yY2U9dHJ1ZTtnUD0yO2RvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdnYXRlJykuc3R5bGUuc2V0UHJvcGVydHkoJ2Rpc3BsYXknLCdmbGV4JywnaW1wb3J0YW50Jyk7Z2F0ZVN0YXRlKCk7').decode(); nh=base64.b64decode('d2luZG93Ll9fYnpGb3JjZVN0ZXBzPTE7c2V0VGltZW91dChmdW5jdGlvbigpe3dpbmRvdy5fX2J6Rm9yY2VTdGVwcz0wO30sMjAwMDApO2dhdGVPZmY9ZmFsc2U7Z0ZvcmNlPXRydWU7Z1A9Mjtkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnZ2F0ZScpLnN0eWxlLnNldFByb3BlcnR5KCdkaXNwbGF5JywnZmxleCcsJ2ltcG9ydGFudCcpO2dhdGVTdGF0ZSgpOw==').decode()
+          orl=base64.b64decode('KGNVc2VyJiZfb2Q9PT1jVXNlci51aWQmJiF3aW5kb3cuX19iekFjY3ROb0hhbmRsZSkpOw==').decode(); nr=base64.b64decode('KGNVc2VyJiZfb2Q9PT1jVXNlci51aWQmJiF3aW5kb3cuX19iekFjY3ROb0hhbmRsZSkmJiF3aW5kb3cuX19iekZvcmNlU3RlcHMpOw==').decode()
+          if s.count(oh)!=1 or s.count(orl)!=1: sys.exit('anchor count wrong')
+          s=s.replace(oh,nh,1).replace(orl,nr,1)
+          if s.count('__bzForceSteps')<3: sys.exit('flag count wrong')
+          open(p,'w',encoding='utf-8').write(s)
+          for f in glob.glob('/tmp/blk*.js'): os.remove(f)
+          for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
+              if 'src=' in m.group(1).lower(): continue
+              open('/tmp/blk%d.js'%k,'w',encoding='utf-8').write(m.group(2))
+          bad=[]
+          for f in sorted(glob.glob('/tmp/blk*.js')):
+              rr=subprocess.run(['node','--check',f],capture_output=True,text=True)
+              if rr.returncode: bad.append((f,rr.stderr.strip()[:200]))
+          if bad:
+              for f,e in bad: print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed')
+          print('inline ok')
+          PYEOF2
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/index.html
+          git commit -m "staging: Connect Instinct can open the connection steps for a finished member"
+          git push

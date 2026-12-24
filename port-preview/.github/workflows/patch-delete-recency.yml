@@ -1,0 +1,48 @@
+name: patch-delete-recency
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: a fresh sign-in is not refused for its age
+        run: |
+          python3 - <<'PYEOF'
+          import base64, hashlib, glob, os, re, subprocess, sys
+          p='index.html'
+          if hashlib.sha256(open(p,'rb').read()).hexdigest() != '527ab50dcd86c518d49ce3b20d32fde2b5a04385e075809c6b01c0c7797cc038': sys.exit('base sha mismatch')
+          s=open(p,encoding='utf-8').read()
+          old1=base64.b64decode('ICAgaWYoIWhpZGUpewogICAgdmFyIF9hZ2U9LTE7dHJ5e3ZhciBfbHM9dSYmdS5tZXRhZGF0YSYmdS5tZXRhZGF0YS5sYXN0U2lnbkluVGltZTtpZihfbHMpe3ZhciBfZD1EYXRlLnBhcnNlKF9scyk7aWYoX2QpX2FnZT1EYXRlLm5vdygpLV9kO319Y2F0Y2goZTkpe30KICAgIGlmKF9hZ2U+MjQwMDAwKXtyZXMoe29rOmZhbHNlLHN0YWxlU2lnbkluOnRydWUsZmFpbGVkOltdLGJsb2NrZWQ6W10sY291bnQ6MCxhZ2VNczpfYWdlfSk7cmV0dXJuO30KICAgfQo=').decode()
+          new1=base64.b64decode('ICAgLyogdjkzNjogdGhlIGFnZSBvZiB0aGUgbGFzdCBzaWduLWluIGlzIG5vdCBhIHNhZmUgZ2F0ZS4gQSByZXN0b3JlZCBzZXNzaW9uLCBjbG9jayBza2V3LCBhbmQgYSBmZXcgbWludXRlcwogICAgICBzcGVudCB0eXBpbmcgdGhlIGNvbmZpcm1hdGlvbiBhbGwgbWFkZSBhIGdlbnVpbmVseSBmcmVzaCBzaWduLWluIGxvb2sgb2xkLCBhbmQgdGhlIGRlbGV0ZSB0aGVuIHJlZnVzZWQKICAgICAgYmVmb3JlIHRvdWNoaW5nIGFueXRoaW5nLiBUaGUgc2VydmVyJ3Mgb3duIGF1dGgvcmVxdWlyZXMtcmVjZW50LWxvZ2luIGFuc3dlciBpcyB0aGUgb25seSBhdXRob3JpdHkgb24KICAgICAgcmVjZW5jeSwgYW5kIGl0IGlzIGhhbmRsZWQgd2hlcmUgdGhlIHNpZ24taW4gaXMgcmVtb3ZlZC4gKi8K').decode()
+          old2=base64.b64decode('ICAgcmV0dXJuIEEuZGVsZXRlVXNlcihjdSkudGhlbihmdW5jdGlvbigpe2NvdW50Kys7cmVzKHtvazp0cnVlLGZhaWxlZDpbXSxibG9ja2VkOmJsb2NrZWQsY291bnQ6Y291bnR9KTt9LGZ1bmN0aW9uKGVycil7CiAgICAgYmFkKCdhdXRoJyk7cmVzKHtvazpmYWxzZSxmYWlsZWQ6ZmFpbGVkLGJsb2NrZWQ6YmxvY2tlZCxjb3VudDpjb3VudCxlcnI6KGVyciYmZXJyLmNvZGUpfHwnJ30pOwogICAgfSk7Cg==').decode()
+          new2=base64.b64decode('ICAgcmV0dXJuIEEuZGVsZXRlVXNlcihjdSkudGhlbihmdW5jdGlvbigpe2NvdW50Kys7cmVzKHtvazp0cnVlLGZhaWxlZDpbXSxibG9ja2VkOmJsb2NrZWQsY291bnQ6Y291bnR9KTt9LGZ1bmN0aW9uKGVycil7CiAgICAgdmFyIF9jPShlcnImJmVyci5jb2RlKXx8Jyc7CiAgICAgaWYoX2M9PT0nYXV0aC9yZXF1aXJlcy1yZWNlbnQtbG9naW4nKXtyZXMoe29rOmZhbHNlLHN0YWxlU2lnbkluOnRydWUsZmFpbGVkOltdLGJsb2NrZWQ6W10sY291bnQ6Y291bnQsZXJyOl9jfSk7cmV0dXJuO30KICAgICBiYWQoJ2F1dGgnKTtyZXMoe29rOmZhbHNlLGZhaWxlZDpmYWlsZWQsYmxvY2tlZDpibG9ja2VkLGNvdW50OmNvdW50LGVycjpfY30pOwogICAgfSk7Cg==').decode()
+          if s.count(old1)!=1: sys.exit('age check count wrong')
+          if s.count(old2)!=1: sys.exit('deleteUser count wrong')
+          s=s.replace(old1,new1,1).replace(old2,new2,1)
+          if 'staleSignIn:true,failed:[],blocked:[],count:count,err:_c' not in s: sys.exit('stale mapping missing')
+          if s.count('_age>240000')!=0: sys.exit('age gate still present')
+          open(p,'w',encoding='utf-8').write(s)
+          for f in glob.glob('/tmp/blk*.js'): os.remove(f)
+          for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
+              if 'src=' in m.group(1).lower(): continue
+              open('/tmp/blk%d.js'%k,'w',encoding='utf-8').write(m.group(2))
+          blocks=sorted(glob.glob('/tmp/blk*.js')); bad=[]
+          for f in blocks:
+              rr=subprocess.run(['node','--check',f],capture_output=True,text=True)
+              if rr.returncode: bad.append((f,rr.stderr.strip()[:200]))
+          if bad:
+              for f,e in bad: print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed')
+          print('inline ok:', len(blocks), 'file', len(s.encode()))
+          PYEOF
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "delete: a fresh sign-in is not refused for its age; the server decides recency"
+          git push

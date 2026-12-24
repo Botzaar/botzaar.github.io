@@ -1,0 +1,53 @@
+name: patch-steps-scope
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: the steps tick must stop once the flow moves past step five
+        run: |
+          python3 - <<'PYEOF10'
+          import hashlib, glob, os, re, subprocess, sys
+          # v947: v946 was too blunt. It kept the gate open for any account with no handle, including
+          # after the flow had moved on to the username sheet at step six, so a member saw a stale step 5
+          # frame that would not advance while the app had already moved on. The tick now only applies
+          # while the flow is genuinely on steps two to five and holding the gate.
+          pairs=[('staging/index.html','0af43cd230753f5321fca859e1e09537172595d0771fc8a8a053938b731c79f8')]
+          old="  if(window.__bzAcctNoHandle!==1)return;\n  var g=document.getElementById('gate');if(!g)return;"
+          new=("  if(window.__bzAcctNoHandle!==1)return;\n"
+               "  if(!(window.__bzOnbStep>=2&&window.__bzOnbStep<=5))return;\n"
+               "  if(!window.__bzGateHold)return;\n"
+               "  var g=document.getElementById('gate');if(!g)return;")
+          for p,sha in pairs:
+              got=hashlib.sha256(open(p,'rb').read()).hexdigest()
+              if got!=sha: sys.exit('base sha mismatch '+p+' '+got)
+              s=open(p,encoding='utf-8').read()
+              if s.count(old)!=1: sys.exit('tick anchor count %d'%s.count(old))
+              s=s.replace(old,new,1)
+              if s.count('__bzOnbStep>=2&&window.__bzOnbStep<=5')!=1: sys.exit('scope guard missing')
+              open(p,'w',encoding='utf-8').write(s)
+              for f in glob.glob('/tmp/blk*.js'): os.remove(f)
+              for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
+                  if 'src=' in m.group(1).lower(): continue
+                  open('/tmp/blk%d.js'%k,'w',encoding='utf-8').write(m.group(2))
+              bad=[]
+              for f in sorted(glob.glob('/tmp/blk*.js')):
+                  rr=subprocess.run(['node','--check',f],capture_output=True,text=True)
+                  if rr.returncode: bad.append((f,rr.stderr.strip()[:160]))
+              if bad:
+                  for f,e in bad: print('SYNTAX FAIL', f, e)
+                  sys.exit('syntax gate failed '+p)
+              print('ok', p)
+          PYEOF10
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/index.html
+          git commit -m "onboarding: the steps tick stops once the flow moves past step five"
+          git push

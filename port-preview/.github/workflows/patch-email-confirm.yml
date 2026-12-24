@@ -1,0 +1,39 @@
+name: patch-email-confirm
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: v928 confirm with the email when the username is gone
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, subprocess, sys
+          p='ext.js'
+          if hashlib.sha256(open(p,'rb').read()).hexdigest() != '564b5d59aaca44da8f8e611382dad355284f96bf812483c48d4b2938a04c940a':
+              sys.exit('base sha mismatch ' + hashlib.sha256(open(p,'rb').read()).hexdigest())
+          s=open(p,encoding='utf-8').read()
+          PAIRS=[('ICB2YXIgdW5hbWU9bXlIYW5kbGUoKTsK', 'ICB2YXIgdW5hbWU9bXlIYW5kbGUoKTsKICAvKiB2OTI4OiB3aGVuIHRoZSBhY2NvdW50IHJlY29yZCBubyBsb25nZXIgY2FycmllcyBhIHVzZXJuYW1lLCB0aGUgbWVtYmVyIGNvbmZpcm1zIHdpdGggdGhlIGVtYWlsIHRoZXkgc2lnbmVkCiAgICAgaW4gd2l0aC4gQSBtZW1iZXIgd2hvc2UgcHJvZmlsZSB3YXMgYWxyZWFkeSByZW1vdmVkIHVzZWQgdG8gYmUgc3R1Y2sgaGVyZTogbm8gdXNlcm5hbWUgdG8gdHlwZSwgYW5kIHRoZQogICAgIERlbGV0ZSBidXR0b24gZ3JleWVkIG91dCwgd2l0aCB0aGUgc2lnbi1pbiBhY2NvdW50IHN0aWxsIGFsaXZlIGFuZCBubyB3YXkgdG8gZmluaXNoLiAqLwogIHZhciBlbWFpbD0nJzt0cnl7ZW1haWw9U3RyaW5nKChGQnJlZiYmRkJyZWYuYXV0aCYmRkJyZWYuYXV0aC5jdXJyZW50VXNlciYmRkJyZWYuYXV0aC5jdXJyZW50VXNlci5lbWFpbCl8fCcnKTt9Y2F0Y2goZSl7fQogIHZhciB0YXJnZXQ9dW5hbWU/dW5hbWUudG9Mb3dlckNhc2UoKTpTdHJpbmcoZW1haWx8fCcnKS50cmltKCkudG9Mb3dlckNhc2UoKTsK'), ('ICBpZih1bmFtZSl7CiAgIGh0bWwrPSc8ZGl2IHN0eWxlPSJmb250LXNpemU6MTIuNXB4O2NvbG9yOiNjN2QyZWU7bWFyZ2luOjE0cHggMCA2cHgiPlR5cGUgeW91ciB1c2VybmFtZSA8YiBkaXI9Imx0ciI+QCcrdW5hbWUucmVwbGFjZSgvWzw+JiJdL2csJycpKyc8L2I+IHRvIGNvbmZpcm0uPC9kaXY+JwogICAgKyc8aW5wdXQgaWQ9ImJ6RGVsVW4iIHR5cGU9InRleHQiIGF1dG9jYXBpdGFsaXplPSJub25lIiBhdXRvY29ycmVjdD0ib2ZmIiBzcGVsbGNoZWNrPSJmYWxzZSIgYXV0b2NvbXBsZXRlPSJvZmYiIHBsYWNlaG9sZGVyPSJZb3VyIHVzZXJuYW1lIiBzdHlsZT0id2lkdGg6MTAwJTtwYWRkaW5nOjEycHg7Ym9yZGVyLXJhZGl1czoxMnB4O2JvcmRlcjoxcHggc29saWQgIzJiMzU2MDtiYWNrZ3JvdW5kOiMwYjBmMWE7Y29sb3I6I2ZmZjtmb250OmluaGVyaXQiPic7CiAgfWVsc2V7CiAgIGh0bWwrPSc8ZGl2IHN0eWxlPSJmb250LXNpemU6MTIuNXB4O2NvbG9yOiNmZjlhOWE7bWFyZ2luOjE0cHggMCA2cHgiPllvdXIgdXNlcm5hbWUgY291bGQgbm90IGJlIHJlYWQgb24gdGhpcyBwaG9uZSwgc28gdGhlcmUgaXMgbm90aGluZyB0byBjb25maXJtIGFnYWluc3QuIFNpZ24gaW4gYWdhaW4gYW5kIHRyeSBmcm9tIFNldHRpbmdzLjwvZGl2Pic7CiAgfQo=', 'ICBpZih1bmFtZXx8ZW1haWwpewogICB2YXIgX2xhYj11bmFtZT8oJ1R5cGUgeW91ciB1c2VybmFtZSA8YiBkaXI9Imx0ciI+QCcrdW5hbWUucmVwbGFjZSgvWzw+JiJdL2csJycpKyc8L2I+IHRvIGNvbmZpcm0uJyk6KCdUeXBlIHlvdXIgZW1haWwgPGIgZGlyPSJsdHIiPicrU3RyaW5nKGVtYWlsKS5yZXBsYWNlKC9bPD4mIl0vZywnJykrJzwvYj4gdG8gY29uZmlybS4nKTsKICAgaHRtbCs9JzxkaXYgc3R5bGU9ImZvbnQtc2l6ZToxMi41cHg7Y29sb3I6I2M3ZDJlZTttYXJnaW46MTRweCAwIDZweCI+JytfbGFiKyc8L2Rpdj4nCiAgICArJzxpbnB1dCBpZD0iYnpEZWxVbiIgdHlwZT0idGV4dCIgYXV0b2NhcGl0YWxpemU9Im5vbmUiIGF1dG9jb3JyZWN0PSJvZmYiIHNwZWxsY2hlY2s9ImZhbHNlIiBhdXRvY29tcGxldGU9Im9mZiIgcGxhY2Vob2xkZXI9IicrKHVuYW1lPydZb3VyIHVzZXJuYW1lJzonWW91ciBlbWFpbCcpKyciIHN0eWxlPSJ3aWR0aDoxMDAlO3BhZGRpbmc6MTJweDtib3JkZXItcmFkaXVzOjEycHg7Ym9yZGVyOjFweCBzb2xpZCAjMmIzNTYwO2JhY2tncm91bmQ6IzBiMGYxYTtjb2xvcjojZmZmO2ZvbnQ6aW5oZXJpdCI+JzsKICB9ZWxzZXsKICAgaHRtbCs9JzxkaXYgc3R5bGU9ImZvbnQtc2l6ZToxMi41cHg7Y29sb3I6I2ZmOWE5YTttYXJnaW46MTRweCAwIDZweCI+U2lnbiBpbiBhZ2FpbiwgdGhlbiBkZWxldGUgZnJvbSBTZXR0aW5ncy48L2Rpdj4nOwogIH0K'), ('Kyh1bmFtZT8nJzonO29wYWNpdHk6LjUnKSs=', 'KygodW5hbWV8fGVtYWlsKT8nJzonO29wYWNpdHk6LjUnKSs='), ('ZnVuY3Rpb24gbWF0Y2hlcygpe3JldHVybiAhIXVuYW1lJiZ0eXBlZCgpPT09dW5hbWUudG9Mb3dlckNhc2UoKTt9', 'ZnVuY3Rpb24gbWF0Y2hlcygpe3JldHVybiAhIXRhcmdldCYmdHlwZWQoKT09PXRhcmdldDt9'), ('ICAgaWYoIXVuYW1lKXttc2cudGV4dENvbnRlbnQ9J1NpZ24gaW4gYWdhaW4sIHRoZW4gZGVsZXRlIGZyb20gU2V0dGluZ3MuJztyZXR1cm47fQogICBpZighbWF0Y2hlcygpKXttc2cuc3R5bGUuY29sb3I9JyNmZjlhOWEnO21zZy50ZXh0Q29udGVudD0nVGhhdCBpcyBub3QgeW91ciB1c2VybmFtZSwgc28gbm90aGluZyB3YXMgZGVsZXRlZC4gVHlwZSBAJyt1bmFtZSsnIGV4YWN0bHkuJztyZXR1cm47fQ==', 'ICAgaWYoIXRhcmdldCl7bXNnLnRleHRDb250ZW50PSdTaWduIGluIGFnYWluLCB0aGVuIGRlbGV0ZSBmcm9tIFNldHRpbmdzLic7cmV0dXJuO30KICAgaWYoIW1hdGNoZXMoKSl7bXNnLnN0eWxlLmNvbG9yPScjZmY5YTlhJzttc2cudGV4dENvbnRlbnQ9J1RoYXQgaXMgbm90ICcrKHVuYW1lPyd5b3VyIHVzZXJuYW1lJzoneW91ciBlbWFpbCcpKycsIHNvIG5vdGhpbmcgd2FzIGRlbGV0ZWQuJysodW5hbWU/KCcgVHlwZSBAJyt1bmFtZSsnIGV4YWN0bHkuJyk6JycpO3JldHVybjt9')]
+          for old_b64,new_b64 in PAIRS:
+              old=base64.b64decode(old_b64).decode(); new=base64.b64decode(new_b64).decode()
+              if s.count(old)!=1: sys.exit('anchor count %d' % s.count(old))
+              s=s.replace(old,new,1)
+          for mk in ['v928: when the account record no longer carries','Type your email <b dir','function matches(){return !!target']:
+              if s.count(mk)!=1: sys.exit('marker %d for %s' % (s.count(mk), mk))
+          open(p,'w',encoding='utf-8').write(s)
+          r=subprocess.run(['node','--check',p],capture_output=True,text=True)
+          print('node --check ->', r.returncode, r.stderr.strip()[:200])
+          if r.returncode: sys.exit('does not parse')
+          print('new size', len(s.encode()), 'sha', hashlib.sha256(s.encode()).hexdigest()[:16])
+          PY
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add ext.js
+          git commit -m "v928: when no username can be read, the member confirms with their email and can still delete"
+          git push

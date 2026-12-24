@@ -1,0 +1,72 @@
+name: patch-steps-enforce
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: the steps cannot be closed while the account has no handle
+        run: |
+          python3 - <<'PYEOF9'
+          import hashlib, glob, os, re, subprocess, sys
+          # v945 + v946. Two things were wrong. The v943 guards asked for cUser, which is not the flag
+          # the app publishes, so they read false and gateHide closed the gate anyway. And one guard is
+          # not enough: something in the app hides the frame again a second later, so the step screen is
+          # now enforced by a small tick that puts it back whenever the account read says "no handle".
+          # It stops the moment the account has a handle. Verified failure: after "Allow and connect"
+          # the member landed in the office with no username, which is the exact complaint this closes.
+          pairs=[('staging/index.html','75fd1acf11a92d0ae9fba1e78e9df738778c00d3f6a9c48eba18007552135d17')]
+          anchor=" }catch(e){}},150);\n}catch(e){}})();</script>"
+          enforce=(" }catch(e){}},150);\n}catch(e){}})();</script>\n"
+                   "<script>/* v946: while the account read says this account has no handle, the six steps are the\n"
+                   " only screen. Nothing else in the app gets to close them: a tick puts the step frame back if\n"
+                   " anything hides it, and stops the moment the account has a handle. */\n"
+                   "(function(){try{\n"
+                   " setInterval(function(){try{\n"
+                   "  if(window.__bzAcctNoHandle!==1)return;\n"
+                   "  var g=document.getElementById('gate');if(!g)return;\n"
+                   "  if(getComputedStyle(g).display!=='flex')g.style.setProperty('display','flex','important');\n"
+                   "  var s1=document.getElementById('gS1');if(s1&&s1.style.display!=='none')s1.style.display='none';\n"
+                   "  var s2=document.getElementById('gS2');if(s2&&s2.style.display!=='block')s2.style.display='block';\n"
+                   "  var ld=document.getElementById('gLoad');if(ld&&ld.style.display!=='none')ld.style.display='none';\n"
+                   " }catch(e){}},300);\n"
+                   "}catch(e){}})();</script>")
+          for p,sha in pairs:
+              got=hashlib.sha256(open(p,'rb').read()).hexdigest()
+              if got!=sha: sys.exit('base sha mismatch '+p+' '+got)
+              s=open(p,encoding='utf-8').read()
+              old='if(cUser&&window.__bzAcctNoHandle===1){try{var _nh1='
+              if s.count(old)!=1: sys.exit('gateState rule count %d'%s.count(old))
+              s=s.replace(old,'if((window.__bzAuthUser||cUser)&&window.__bzAcctNoHandle===1){try{var _nh1=',1)
+              old='if(window.__bzAcctNoHandle===1&&cUser)'
+              if s.count(old)!=2: sys.exit('guard count %d'%s.count(old))
+              s=s.replace(old,'if(window.__bzAcctNoHandle===1&&(window.__bzAuthUser||cUser))')
+              if s.count(anchor)!=1: sys.exit('enforce anchor count %d'%s.count(anchor))
+              s=s.replace(anchor,enforce,1)
+              if s.count('(window.__bzAuthUser||cUser)')!=3: sys.exit('flag count wrong')
+              if s.count('v946: while the account read says')!=1: sys.exit('enforce block missing')
+              open(p,'w',encoding='utf-8').write(s)
+              for f in glob.glob('/tmp/blk*.js'): os.remove(f)
+              for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
+                  if 'src=' in m.group(1).lower(): continue
+                  open('/tmp/blk%d.js'%k,'w',encoding='utf-8').write(m.group(2))
+              bad=[]
+              for f in sorted(glob.glob('/tmp/blk*.js')):
+                  rr=subprocess.run(['node','--check',f],capture_output=True,text=True)
+                  if rr.returncode: bad.append((f,rr.stderr.strip()[:160]))
+              if bad:
+                  for f,e in bad: print('SYNTAX FAIL', f, e)
+                  sys.exit('syntax gate failed '+p)
+              print('ok', p)
+          PYEOF9
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add staging/index.html
+          git commit -m "onboarding: keep the six steps open while the account has no handle"
+          git push

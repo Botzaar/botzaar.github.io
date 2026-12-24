@@ -1,0 +1,35 @@
+name: revert-five-2
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  revert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: restore ext.js and staging/index.html from before the five-step commit
+        run: |
+          python3 - <<'PYEOF17'
+          import hashlib, subprocess, sys
+          # The first revert checked out HEAD~1, which is the five-step patch commit itself, so it
+          # restored the same files and the job failed on "nothing to commit". The pre-patch files are
+          # at c225aea3, the commit before the patch.
+          pairs=[('staging/index.html','26815dbfdcaa8ada8edf8f1a0c30e33e1f0f7f14ba6145dba4f1c6fb8b0e5ea0'),
+                 ('ext.js','9620054f6616134021213e7089762f581478c5fd394623f1755bbe9e6f4773f8')]
+          for p,sha in pairs:
+              got=hashlib.sha256(open(p,'rb').read()).hexdigest()
+              if got!=sha: sys.exit('base sha mismatch '+p+' '+got)
+          rr=subprocess.run(['git','checkout','c225aea3','--','ext.js','staging/index.html'],capture_output=True,text=True)
+          if rr.returncode: sys.exit('checkout failed: '+rr.stderr[:300])
+          for p,_ in pairs:
+              print(p, hashlib.sha256(open(p,'rb').read()).hexdigest())
+          PYEOF17
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add ext.js staging/index.html
+          git diff --cached --quiet && echo "already restored" || git commit -m "revert five-step onboarding on staging until it is built and tested as one piece"
+          git push

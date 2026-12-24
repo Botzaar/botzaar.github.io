@@ -1,0 +1,51 @@
+name: patch-first-boot
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: v931 a new account starts at step one, v932 the key button starts the mint
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, glob, os, re, subprocess, sys
+          def sha(p): return hashlib.sha256(open(p,'rb').read()).hexdigest()
+          def rep(path, base, old_b64, new_b64, marker):
+              if base and sha(path)!=base: sys.exit('base sha mismatch '+path)
+              s=open(path,encoding='utf-8').read()
+              old=base64.b64decode(old_b64).decode(); new=base64.b64decode(new_b64).decode()
+              if s.count(old)!=1: sys.exit('anchor %d in %s' % (s.count(old), path))
+              s=s.replace(old,new,1)
+              if s.count(marker)!=1: sys.exit('marker %d in %s' % (s.count(marker), path))
+              open(path,'w',encoding='utf-8').write(s); print('patched', path, len(s.encode()))
+          rep('index.html', '2b12c069793cbb689bb733fca2b12c7deaf66fd2e909aa590eeb8fbb6ffe50b1', 'Y1VzZXI9dTthdXRoUmVzPXRydWU7LyogdjgyMDogYSBtZW1iZXIgd2hvIGlzIGFscmVhZHkgc2lnbmVkIGluIGdvZXMgbG9hZGluZyAtPiBIUSwgbmV2ZXIgdGhyb3VnaCB0aGUgc2lnbi1pbiBzdGVwLiAqL3RyeXtkb2N1bWVudC5ib2R5LmNsYXNzTGlzdC5hZGQoJ2J6QXV0aCcsJ2J6T2snKTtkb2N1bWVudC5ib2R5LmNsYXNzTGlzdC5yZW1vdmUoJ2J6T3V0Jyk7fWNhdGNoKGUpe30=', 'Y1VzZXI9dTthdXRoUmVzPXRydWU7LyogdjgyMDogYSBtZW1iZXIgd2hvIGlzIGFscmVhZHkgc2lnbmVkIGluIGdvZXMgbG9hZGluZyAtPiBIUSwgbmV2ZXIgdGhyb3VnaCB0aGUgc2lnbi1pbiBzdGVwLgogICB2OTMxOiBidXQgIm9mZmljZSByZWFkeSIgaXMgb25seSBjbGFpbWVkIHdoZW4gdGhpcyBwaG9uZSBhbHJlYWR5IGhvbGRzIGEgdXNlcm5hbWUuIE90aGVyd2lzZSB0aGUgYWNjb3VudCByZWFkCiAgIGRlY2lkZXMsIHNvIGEgYnJhbmQtbmV3IGFjY291bnQgZ2V0cyB0aGUgc2l4IHN0ZXBzIGluc3RlYWQgb2YgYW4gb2ZmaWNlIHdpdGggbm8gaWRlbnRpdHksIGFuZCBhbiBleGlzdGluZwogICBtZW1iZXIgc3RpbGwgZ29lcyBzdHJhaWdodCB0byB0aGUgb2ZmaWNlIHdpdGggbm8gZmxhc2guICovCnRyeXt2YXIgX2JoPScnO3RyeXtfYmg9U3RyaW5nKEpTT04ucGFyc2UobG9jYWxTdG9yYWdlLmdldEl0ZW0oJ2ZlbW8taGFuZGxlLXYxJyl8fCciIicpfHwnJyk7fWNhdGNoKGUwKXt9CmRvY3VtZW50LmJvZHkuY2xhc3NMaXN0LmFkZCgnYnpBdXRoJyk7CmlmKF9iaCYmX2JoIT09J251bGwnJiZfYmghPT0ndW5kZWZpbmVkJyl7ZG9jdW1lbnQuYm9keS5jbGFzc0xpc3QuYWRkKCdiek9rJyk7ZG9jdW1lbnQuYm9keS5jbGFzc0xpc3QucmVtb3ZlKCdiek91dCcpO319Y2F0Y2goZSl7fQ==', 'v931: but "office ready"')
+          rep('index.html', None, 'd2luZG93Ll9fYnpBY2N0T25iRG9uZT0xO3dpbmRvdy5fX2J6QWNjdE5vSGFuZGxlPTA7b3BlbkFwcCgpOw==', 'd2luZG93Ll9fYnpBY2N0T25iRG9uZT0xO3dpbmRvdy5fX2J6QWNjdE5vSGFuZGxlPTA7dHJ5e2RvY3VtZW50LmJvZHkuY2xhc3NMaXN0LmFkZCgnYnpBdXRoJywnYnpPaycpO2RvY3VtZW50LmJvZHkuY2xhc3NMaXN0LnJlbW92ZSgnYnpPdXQnKTt9Y2F0Y2goZSl7b3BlbkFwcCgpO30=', "classList.add('bzAuth','bzOk')")
+          rep('ext.js', '35efe68cc3fce49dec30595c26495bdd369797c1370cb3d890b3b83b82e5dfc8', 'ICAgX2dTYXkoX2dMKCfYrNin2LHZjSDYpdmG2LTYp9ihINin2YTZhdmB2KrYp9it4oCmJywnTWFraW5nIHlvdXIga2V54oCmJyksJyNhZWI5ZDYnKTsKICAgdmFyIF90MD1EYXRlLm5vdygpOw==', 'ICAgX2dTYXkoX2dMKCfYrNin2LHZjSDYpdmG2LTYp9ihINin2YTZhdmB2KrYp9it4oCmJywnTWFraW5nIHlvdXIga2V54oCmJyksJyNhZWI5ZDYnKTsKICAgLyogdjkzMjogdGhpcyBsYWJlbCBvbmx5IGV2ZXIgd2F0Y2hlZCBmb3IgYSByZXN1bHQsIGFuZCBvbiB0aGUgZ2F0ZSdzIHN0ZXAgNCBub3RoaW5nIHN0YXJ0ZWQgdGhlIG1pbnQsIHNvIGl0CiAgICAgIHdhaXRlZCBmb3IgZXZlci4gU3RhcnQgaXQgaGVyZSwgYW5kIGlmIGl0IHN0aWxsIGhhcyBub3QgYW5zd2VyZWQgaW4gdHdlbHZlIHNlY29uZHMgcHV0IHRoZSBidXR0b24gYmFjayBhbmQKICAgICAgcG9pbnQgYXQgU2tpcCBmb3Igbm93LCB3aGljaCBpcyBhIHdvcmtpbmcgd2F5IHBhc3QgdGhpcyBzdGVwLiAqLwogICB0cnl7aWYod2luZG93Ll9fYnpBcGlNaW50KXdpbmRvdy5fX2J6QXBpTWludCgpO31jYXRjaChlMCl7fQogICBzZXRUaW1lb3V0KGZ1bmN0aW9uKCl7dHJ5e3ZhciBfbT0hIXdpbmRvdy5fX2J6VG9rLF9lPXdpbmRvdy5fX2J6QXBpRXJyfHxudWxsOwogICAgaWYoIV9tJiYhX2Upe19nQnVzeT1mYWxzZTtfZ1Jlc3RvcmUoKTtfZ1NheShfZ0woJ9mF2Kcg2KfYqti52YXZhNi0INin2YTZhdmB2KrYp9itLiDYp9i22LrYtyBTa2lwIGZvciBub3cg2YjZg9mF2ZHZhC4nLCdUaGUga2V5IGRpZCBub3QgZmluaXNoLiBQcmVzcyBTa2lwIGZvciBub3cgYW5kIGNhcnJ5IG9uLicpLCcjZmZkMDhhJyk7fQogICB9Y2F0Y2goZSl7fX0sMTIwMDApOwogICB2YXIgX3QwPURhdGUubm93KCk7', 'v932: this label only ever watched for a result')
+          r=subprocess.run(['node','--check','ext.js'],capture_output=True,text=True)
+          print('node --check ext.js ->', r.returncode, r.stderr.strip()[:200])
+          if r.returncode: sys.exit('ext.js does not parse')
+          for f in glob.glob('/tmp/blk*.js'): os.remove(f)
+          s=open('index.html',encoding='utf-8').read()
+          for k,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S|re.I)):
+              if 'src=' in m.group(1).lower(): continue
+              open('/tmp/blk%d.js'%k,'w',encoding='utf-8').write(m.group(2))
+          blocks=sorted(glob.glob('/tmp/blk*.js')); bad=[]
+          for f in blocks:
+              rr=subprocess.run(['node','--check',f],capture_output=True,text=True)
+              if rr.returncode: bad.append((f,rr.stderr.strip()[:200]))
+          if bad:
+              for f,e in bad: print('SYNTAX FAIL', f, e)
+              sys.exit('syntax gate failed')
+          print('inline ok:', len(blocks), 'index', len(open('index.html','rb').read()), sha('index.html')[:16])
+          PY
+      - name: commit
+        run: |
+          git config user.name "Botzaar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html ext.js
+          git commit -m "v931 a new account gets the six steps; v932 the key button starts the mint and points at Skip"
+          git push

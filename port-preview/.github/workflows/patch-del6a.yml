@@ -1,0 +1,77 @@
+name: patch-del6a
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  w:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: write
+        run: |
+          python3 - <<'PID'
+          import base64, hashlib
+          p = 'staging/delfix.js'
+          b = (
+          LyogYnotZGVsZml4IHY1OiBkZWxldGUgdGhhdCBjYW4gZmluaXNoIGFuZCBjYW4gYmUgcmVhY2hlZC4gKDEpIEFsd2F5cyBhc2sg
+          Zm9yIHRoZSBwYXNzd29yZCBhbmQgc2lnbiBpbiBhZ2FpbiBiZWZvcmUgdGhlIHdpcGUuICgyKSBJZiB0aGUgd2lwZSBkb2VzIG5v
+          dCBzZXR0bGUsIGxvb2sgYXQgd2hhdCBhY3R1YWxseSBoYXBwZW5lZCBpbnN0ZWFkIG9mIHRydXN0aW5nIHRoZSB0aW1lci4gKDMp
+          IEEgbWVtYmVyIHdobyBuZXZlciBmaW5pc2hlZCBzaWdudXAgaGFzIG5vIFNldHRpbmdzIHNjcmVlbiwgc28gYSBEZWxldGUgdGhp
+          cyBhY2NvdW50IGxpbmsgc2l0cyBvbiB0aGUgc2lnbnVwIGdhdGUsIGNvbmZpcm1lZCBhZ2FpbnN0IHRoZSBhY2NvdW50IGVtYWls
+          LiAqLwooZnVuY3Rpb24oKXt0cnl7CmlmKHdpbmRvdy5fX2J6RGVsRml4RG9uZSlyZXR1cm47CmZ1bmN0aW9uIGVsKGkpe3JldHVy
+          biBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChpKTt9CmZ1bmN0aW9uIHNodXQoaWQpe3RyeXt2YXIgdz1lbChpZCk7aWYodyYmdy5w
+          YXJlbnROb2RlKXcucGFyZW50Tm9kZS5yZW1vdmVDaGlsZCh3KTt9Y2F0Y2goZSl7fX0KZnVuY3Rpb24gc2hlZXQoaHRtbCxpZCl7
+          CiB2YXIgdz1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdkaXYnKTt3LmlkPWlkOwogdy5zdHlsZS5jc3NUZXh0PSdwb3NpdGlvbjpm
+          aXhlZDtpbnNldDowO3otaW5kZXg6MjE0NzQ4MzY0NztiYWNrZ3JvdW5kOnJnYmEoNiw5LDE2LC45KTtkaXNwbGF5OmZsZXg7YWxp
+          Z24taXRlbXM6Y2VudGVyO2p1c3RpZnktY29udGVudDpjZW50ZXI7cGFkZGluZzoxOHB4O2ZvbnQtZmFtaWx5Oi1hcHBsZS1zeXN0
+          ZW0sc3lzdGVtLXVpLCJTZWdvZSBVSSIsUm9ib3RvLEFyaWFsLHNhbnMtc2VyaWYnOwogdy5pbm5lckhUTUw9JzxkaXYgc3R5bGU9
+          IndpZHRoOjEwMCU7bWF4LXdpZHRoOjM0MHB4O2JhY2tncm91bmQ6IzEyMTgyODtib3JkZXI6MXB4IHNvbGlkICMyYjM1NjA7Ym9y
+          ZGVyLXJhZGl1czoxOHB4O3BhZGRpbmc6MThweDtjb2xvcjojZThlZWZjIj4nK2h0bWwrJzwvZGl2Pic7CiBkb2N1bWVudC5ib2R5
+          LmFwcGVuZENoaWxkKHcpO3JldHVybiB3Owp9CmZ1bmN0aW9uIGF1dGhPZihYKXt0cnl7cmV0dXJuIChYLmF1dGgmJlguYXV0aC5j
+          dXJyZW50VXNlcil8fChYLkEuYXV0aCYmWC5BLmF1dGguY3VycmVudFVzZXIpfHxudWxsO31jYXRjaChlKXtyZXR1cm4gbnVsbDt9
+          fQpmdW5jdGlvbiBhc2tQdyhYLGNiKXsKIHZhciBjdT1hdXRoT2YoWCk7dmFyIGVtYWlsPWN1P1N0cmluZyhjdS5lbWFpbHx8Jycp
+          OicnOwogc2hlZXQoJzxkaXYgc3R5bGU9ImZvbnQtc2l6ZToxNnB4O2ZvbnQtd2VpZ2h0OjgwMDttYXJnaW4tYm90dG9tOjhweCI+
+          Q29uZmlybSBpdCBpcyB5b3U8L2Rpdj4nCiAgKyc8ZGl2IHN0eWxlPSJmb250LXNpemU6MTIuNXB4O2xpbmUtaGVpZ2h0OjEuNjtj
+          b2xvcjojYzdkMmVlIj5UeXBlIHlvdXIgcGFzc3dvcmQgb25lIG1vcmUgdGltZS4gRGVsZXRpbmcgYW4gYWNjb3VudCBuZWVkcyBh
+          IGZyZXNoIHNpZ24taW4uPC9kaXY+JwogICsnPGlucHV0IGlkPSJielJlRSIgdHlwZT0iZW1haWwiIGF1dG9jYXBpdGFsaXplPSJu
+          b25lIiBhdXRvY29ycmVjdD0ib2ZmIiBzcGVsbGNoZWNrPSJmYWxzZSIgcGxhY2Vob2xkZXI9IllvdXIgZW1haWwiIHZhbHVlPSIn
+          K2VtYWlsLnJlcGxhY2UoLyIvZywnJykrJyIgc3R5bGU9IndpZHRoOjEwMCU7bWFyZ2luLXRvcDoxMnB4O3BhZGRpbmc6MTJweDti
+          b3JkZXItcmFkaXVzOjEycHg7Ym9yZGVyOjFweCBzb2xpZCAjMmIzNTYwO2JhY2tncm91bmQ6IzBiMGYxYTtjb2xvcjojZmZmO2Zv
+          bnQ6aW5oZXJpdCI+JwogICsnPGlucHV0IGlkPSJielJlUCIgdHlwZT0icGFzc3dvcmQiIGF1dG9jb21wbGV0ZT0iY3VycmVudC1w
+          YXNzd29yZCIgcGxhY2Vob2xkZXI9IlBhc3N3b3JkIiBzdHlsZT0id2lkdGg6MTAwJTttYXJnaW4tdG9wOjEycHg7cGFkZGluZzox
+          MnB4O2JvcmRlci1yYWRpdXM6MTJweDtib3JkZXI6MXB4IHNvbGlkICMyYjM1NjA7YmFja2dyb3VuZDojMGIwZjFhO2NvbG9yOiNm
+          ZmY7Zm9udDppbmhlcml0Ij4nCiAgKyc8ZGl2IGlkPSJielJlTSIgc3R5bGU9ImZvbnQtc2l6ZToxMnB4O21hcmdpbjo4cHggMCAw
+          O21pbi1oZWlnaHQ6MTZweDtjb2xvcjojZmY5YTlhIj48L2Rpdj4nCiAgKyc8YnV0dG9uIGlkPSJielJlR28iIHR5cGU9ImJ1dHRv
+          biIgc3R5bGU9IndpZHRoOjEwMCU7bWFyZ2luLXRvcDoxMHB4O3BhZGRpbmc6MTNweDtib3JkZXItcmFkaXVzOjEycHg7Ym9yZGVy
+          OjFweCBzb2xpZCAjNmIyYjMzO2JhY2tncm91bmQ6IzJhMTQxODtjb2xvcjojZmY5YTlhO2ZvbnQ6aW5oZXJpdDtmb250LXNpemU6
+          MTRweDtmb250LXdlaWdodDo4MDAiPkNvbmZpcm0gYW5kIGRlbGV0ZTwvYnV0dG9uPicKICArJzxidXR0b24gaWQ9ImJ6UmVObyIg
+          dHlwZT0iYnV0dG9uIiBzdHlsZT0id2lkdGg6MTAwJTttYXJnaW4tdG9wOjEwcHg7cGFkZGluZzoxMnB4O2JvcmRlci1yYWRpdXM6
+          MTJweDtib3JkZXI6MXB4IHNvbGlkICMyYjM1NjA7YmFja2dyb3VuZDp0cmFuc3BhcmVudDtjb2xvcjojZGZlNmY2O2ZvbnQ6aW5o
+          ZXJpdDtmb250LXNpemU6MTMuNXB4O2ZvbnQtd2VpZ2h0OmJvbGQiPktlZXAgbXkgYWNjb3VudDwvYnV0dG9uPicsJ2J6UmVXJyk7
+          CiB2YXIgcD1lbCgnYnpSZVAnKSxnPWVsKCdielJlR28nKSxuPWVsKCdielJlTm8nKSxtPWVsKCdielJlTScpOwogbi5vbmNsaWNr
+          PWZ1bmN0aW9uKCl7c2h1dCgnYnpSZVcnKTtjYihudWxsKTt9OwogZy5vbmNsaWNrPWZ1bmN0aW9uKCl7dmFyIHY9KHAudmFsdWV8
+          fCcnKTt2YXIgZW09KGVsKCdielJlRScpJiZlbCgnYnpSZUUnKS52YWx1ZXx8JycpLnRyaW0oKTtpZighZW0pe20udGV4dENvbnRl
+          bnQ9J1R5cGUgeW91ciBlbWFpbC4nO3JldHVybjt9aWYoIXYpe20udGV4dENvbnRlbnQ9J1R5cGUgeW91ciBwYXNzd29yZC4nO3Jl
+          dHVybjt9Zy5kaXNhYmxlZD10cnVlO20uc3R5bGUuY29sb3I9JyNjN2QyZWUnO20udGV4dENvbnRlbnQ9J0NoZWNraW5nLi4uJzsK
+          ICBYLkEuc2lnbkluV2l0aEVtYWlsQW5kUGFzc3dvcmQoWC5hdXRofHxYLkEuYXV0aCxlbSx2KS50aGVuKGZ1bmN0aW9uKCl7c2h1
+          dCgnYnpSZVcnKTtjYih0cnVlKTt9LGZ1bmN0aW9uKGUpe20uc3R5bGUuY29sb3I9JyNmZjlhOWEnO20udGV4dENvbnRlbnQ9J1Ro
+          YXQgcGFzc3dvcmQgd2FzIG5vdCBhY2NlcHRlZCwgc28gbm90aGluZyB3YXMgZGVsZXRlZC4nO2cuZGlzYWJsZWQ9ZmFsc2U7fSk7
+          fTsKIHNldFRpbWVvdXQoZnVuY3Rpb24oKXt0cnl7cC5mb2N1cygpO31jYXRjaChlKXt9fSwxNTApOwp9CmZ1bmN0aW9uIHByb2Jl
+          R29uZShYLGNiKXsKIHZhciBjdT1hdXRoT2YoWCk7aWYoIWN1KXtjYih0cnVlKTtyZXR1cm47fQogdHJ5e2lmKGN1LnJlbG9hZCl7
+          Y3UucmVsb2FkKCkudGhlbihmdW5jdGlvbigpe2NiKGZhbHNlKTt9LGZ1bmN0aW9uKGUpe3ZhciBjPVN0cmluZygoZSYmZS5jb2Rl
+          KXx8JycpO2NiKC91c2VyLW5vdC1mb3VuZHx1c2VyLXRva2VuLWV4cGlyZWR8aW52YWxpZC11c2VyLXRva2VuLy50ZXN0KGMpKTt9
+          KTt9ZWxzZSBjYihmYWxzZSk7fWNhdGNoKGUpe2NiKGZhbHNlKTt9Cn0KZnVuY3Rpb24gaW5zdGFsbCgpewogdmFyIFc9d2luZG93
+          Ll9fYnpXaXBlOyBpZighVylyZXR1cm4gZmFsc2U7IGlmKFcuX19iekQpcmV0dXJuIHRydWU7CiB3aW5kb3cuX19iekRlbEZpeERv
+          bmU9MTsKIHdpbmRvdy5fX2J6V2lwZT1mdW5jdGlvbihtb2RlKXsKICBpZihtb2RlIT09J2RlbGV0ZScpcmV0dXJuIFcuYXBwbHko
+          dGhpcyxhcmd1bWVudHMpOw==
+          )
+          open(p, 'w', encoding='utf-8').write(base64.b64decode(b).decode('utf-8'))
+          print('now', len(open(p, encoding='utf-8').read()), hashlib.sha1(open(p,'rb').read()).hexdigest()[:10])
+          PID
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add staging/delfix.js
+          git diff --cached --quiet || git commit -m "staging: delfix v5 w"
+          git push

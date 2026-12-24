@@ -1,0 +1,91 @@
+name: patch-del3
+# Staging only: v3 of the delete fix. Reads the live auth instance (X.auth.currentUser, the one the
+# app itself uses) instead of A.auth.currentUser, which was null and skipped the re-authentication.
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply delete fix v3
+        run: |
+          python3 - <<'PID'
+          import re, sys
+          I = 'staging/index.html'
+          q = open(I, encoding='utf-8').read()
+          new = r'''          <script id="bzDelFix">/* bz-delfix v3: a delete that can finish. Firebase refuses to delete a sign-in account unless the member signed in recently, and the flow wiped the records first, so a refusal left a live sign-in behind an empty office. This asks for the password and signs in again immediately before the wipe. It also confirms against the account email when the member has no username. Installed once __bzWipe exists. */
+          (function(){try{
+          if(window.__bzDelFixDone)return;
+          function el(i){return document.getElementById(i);}
+          function ask(cb){
+           var w=document.createElement('div');w.id='bzReW';
+           w.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(6,9,16,.9);display:flex;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif';
+           w.innerHTML='<div style="width:100%;max-width:340px;background:#121828;border:1px solid #2b3560;border-radius:18px;padding:18px;color:#e8eefc">'
+            +'<div style="font-size:16px;font-weight:800;margin-bottom:8px">Confirm it is you</div>'
+            +'<div style="font-size:12.5px;line-height:1.6;color:#c7d2ee">Type your password one more time. Deleting an account needs a fresh sign-in.</div>'
+            +'<input id="bzReP" type="password" autocomplete="current-password" placeholder="Password" style="width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">'
+            +'<div id="bzReM" style="font-size:12px;margin:8px 0 0;min-height:16px;color:#ff9a9a"></div>'
+            +'<button id="bzReGo" type="button" style="width:100%;margin-top:10px;padding:13px;border-radius:12px;border:1px solid #6b2b33;background:#2a1418;color:#ff9a9a;font:inherit;font-size:14px;font-weight:800">Confirm and delete</button>'
+            +'<button id="bzReNo" type="button" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid #2b3560;background:transparent;color:#dfe6f6;font:inherit;font-size:13.5px;font-weight:bold">Keep my account</button>'
+            +'</div>';
+           document.body.appendChild(w);
+           var p=el('bzReP'),g=el('bzReGo'),n=el('bzReNo'),m=el('bzReM');
+           function shut(){try{if(w.parentNode)w.parentNode.removeChild(w);}catch(e){}}
+           n.onclick=function(){shut();cb(null);};
+           g.onclick=function(){var v=(p.value||'');if(!v){m.textContent='Type your password.';return;}g.disabled=true;m.style.color='#c7d2ee';m.textContent='Checking...';cb(v,shut,m,g);};
+           setTimeout(function(){try{p.focus();}catch(e){}},150);
+          }
+          function install(){
+           var W=window.__bzWipe;
+           if(!W)return false;
+           if(W.__bzD)return true;
+           window.__bzDelFixDone=1;
+           window.__bzWipe=function(mode){
+            if(mode!=='delete')return W.apply(this,arguments);
+            var self=this,args=arguments;
+            return new Promise(function(res){
+             var done=false;function fin(x){if(done)return;done=true;res(x);}
+             function run(){W.apply(self,args).then(fin,function(e){fin({ok:false,failed:[String((e&&e.code)||e)],blocked:[],count:0});});}
+             try{
+              window.__bz.fb().then(function(X){
+               var A=X&&X.A,cu=null;try{cu=(X.auth&&X.auth.currentUser)||(A.auth&&A.auth.currentUser);}catch(e){}
+               if(!A||!cu){run();return;}
+               var hasPw=false;try{hasPw=(cu.providerData||[]).some(function(p){return p&&p.providerId==='password';});}catch(e){}
+               var email=String(cu.email||'');
+               if(!hasPw||!email){run();return;}
+               ask(function(pw,shut,m,g){
+                if(pw===null){fin({ok:false,failed:['cancelled'],blocked:[],count:0,cancelled:true});return;}
+                A.signInWithEmailAndPassword(A.auth,email,pw).then(function(){shut();run();},function(e){
+                 if(m){m.style.color='#ff9a9a';m.textContent='That password was not accepted, so nothing was deleted.';}
+                 if(g)g.disabled=false;
+                });
+               });
+              },function(){run();});
+             }catch(e){run();}
+            });
+           };
+           W.__bzD=1;
+           return true;
+          }
+          if(!install()){
+           var n=0,iv=setInterval(function(){n++;if(install()||n>300)clearInterval(iv);},100);
+           document.addEventListener('DOMContentLoaded',function(){install();});
+          }
+          }catch(e){}})();
+          </script>'''
+          m = re.search(r'<script id="bzDelFix">.*?</script>', q, re.S)
+          if not m:
+              sys.exit('no block to replace')
+          q = q[:m.start()] + new + q[m.end():]
+          open(I, 'w', encoding='utf-8').write(q)
+          print('v3 applied; markers', q.count('bz-delfix'))
+          PID
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add staging/index.html
+          git diff --cached --quiet || git commit -m "staging: delete fix v3 (live auth instance, always re-authenticate)"
+          git push
