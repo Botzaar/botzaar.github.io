@@ -22,9 +22,9 @@ function bzRobotBand() {
       var st = document.createElement('style');
       st.id = 'bzRbCss';
       st.textContent =
-        '#bzRbBand{position:fixed;left:0;right:0;bottom:0;height:221px;pointer-events:none;z-index:2147482400;display:none}' +
+        '#bzRbBand{position:fixed;left:0;right:0;bottom:0;height:89px;pointer-events:none;z-index:2147482400;display:none}' +
         '#bzRbBand.on{display:block}' +
-        '#bzRbBand .rbF{position:absolute;left:50%;transform:translateX(-50%);bottom:25px;width:196px;height:196px;' +
+        '#bzRbBand .rbF{position:absolute;left:50%;transform:translateX(-50%);bottom:25px;width:64px;height:64px;' +
         '-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 70.9%,transparent 100%);' +
         'mask-image:linear-gradient(to bottom,#000 0,#000 70.9%,transparent 100%)}' +
         '#bzRbBand .rbF img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}' +
