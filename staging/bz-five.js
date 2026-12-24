@@ -9,6 +9,56 @@
 /* v1428 STAGING: the flow's stored step is what a reload resumes from, and only the app's gate wrote it -
    steps painted by this file (3, 4, 5) left the pointer empty, so a reload on step 4 or 5 came back to 3.
    One place writes it now, for the account it belongs to, exactly as the gate writes it: "uid:step". */
+/* v1431 STAGING: the robot at the bottom of the sign-up screens, from the designer's own art. The base has its
+   sockets painted out; the two eye crops sit in the sockets and are the only things that move. Geometry and
+   motion are the File's: robot 123x146 css px, eyes 19.32% x 16.35% at left 21.02% and 59.66%, top 41.83%.
+   Right eye winks once (0.9s, 0.1s in: 1 -> 0.06 at 22%, hold to 33%, back to 1 by 55%). Both blink every 2s
+   from 1s (1 until 74%, 0.06 from 84% to 89%, back by 99%). scaleY only, origin centre, so a closed eye is a
+   thin line on the socket and never a snap. The band is fixed, so it cannot push the sheet or make it scroll. */
+function bzRobotBand() {
+  try {
+    if (document.getElementById('bzRbBand')) return;
+    if (!document.getElementById('bzRbCss')) {
+      var st = document.createElement('style');
+      st.id = 'bzRbCss';
+      st.textContent =
+        '#bzRbBand{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:123px;height:146px;' +
+        'pointer-events:none;z-index:2147482500;display:none}' +
+        '#bzRbBand.on{display:block}' +
+        '#bzRbBand .rbA{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}' +
+        '#bzRbBand .rbE{position:absolute;width:19.32%;height:16.35%;top:41.83%;transform-origin:center center}' +
+        '#bzRbBand .rbEL{left:21.02%}' +
+        '#bzRbBand .rbER{left:59.66%}' +
+        '#bzRbBand .rbE img{width:100%;height:100%;display:block;image-rendering:pixelated}' +
+        '#bzRbBand .rbW{position:absolute;inset:0;transform-origin:center center}' +
+        '#bzRbBand .rbB{position:absolute;inset:0;transform-origin:center center}' +
+        '@keyframes bzRbWink{0%{transform:scaleY(1)}22%{transform:scaleY(.06)}33%{transform:scaleY(.06)}55%{transform:scaleY(1)}100%{transform:scaleY(1)}}' +
+        '@keyframes bzRbBlink{0%{transform:scaleY(1)}74%{transform:scaleY(1)}84%{transform:scaleY(.06)}89%{transform:scaleY(.06)}99%{transform:scaleY(1)}100%{transform:scaleY(1)}}' +
+        '#bzRbBand .rbW{animation:bzRbWink .9s .1s 1 both}' +
+        '#bzRbBand .rbB{animation:bzRbBlink 2s 1s infinite both}';
+      document.head.appendChild(st);
+    }
+    var d = document.createElement('div');
+    d.id = 'bzRbBand';
+    d.setAttribute('aria-hidden', 'true');
+    d.innerHTML =
+      '<img class="rbA" src="img/bz-robot.png" alt="">' +
+      '<div class="rbE rbEL"><div class="rbB"><img src="img/bz-eye-l.png" alt=""></div></div>' +
+      '<div class="rbE rbER"><div class="rbW"><div class="rbB"><img src="img/bz-eye-r.png" alt=""></div></div></div>';
+    document.body.appendChild(d);
+    var sync = function () {
+      try {
+        var n = window.__bzOnbStep || 0;
+        var on = n >= 2 && n <= 5;
+        var b = document.getElementById('bzRbBand');
+        if (b) b.className = on ? 'on' : '';
+      } catch (e) {}
+    };
+    sync();
+    setInterval(sync, 500);
+  } catch (e) {}
+}
+
 function bzMarkStep(n) {
   try {
     var uid = '';
@@ -1831,7 +1881,7 @@ function bzSettle(fn) {
       for (var i = 0; i < xs.length; i++) xs[i].classList.remove('xneed');
     } catch (e) {}
   }
-  try { css(); shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); bzSettle(function () { shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); }); } catch (e) {}
+  try { bzRobotBand(); css(); shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); bzSettle(function () { shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); }); } catch (e) {}
   /* v1425 STAGING: the panel is rebuilt on some paths, which takes the line with it. While step 2 is the screen,
      ask for it again, quietly, once a second. */
   try { setInterval(function () { try { if (window.__bzOnbStep === 2) skipLine(); } catch (e) {} }, 1000); } catch (e) {}
