@@ -25,19 +25,32 @@ function readBuild(p) {
 const prod = readBuild(path.join(root, 'build.json'));
 const stage = readBuild(path.join(root, 'staging', 'build.json'));
 
-let used = [];
-try {
-  used = fs.readFileSync(LEDGER, 'utf8').split(/\s+/)
-    .map(function (s) { return parseInt(s, 10); })
-    .filter(function (n) { return Number.isFinite(n); });
-} catch (e) {}
+function readLedger() {
+  let used = [];
+  try {
+    used = fs.readFileSync(LEDGER, 'utf8').split('\n')
+      .map(function (line) { return line.trim(); })
+      .filter(function (line) { return /^[0-9]+$/.test(line); })
+      .map(function (line) { return parseInt(line, 10); });
+  } catch (e) {}
+  return used;
+}
+
+let used = readLedger();
 
 const next = Math.max(prod, stage, 0, ...used) + 1;
 
 if (process.argv.includes('--claim')) {
+  // keep the file's own comment header, append the claimed number in order
+  let head = '';
+  try {
+    head = fs.readFileSync(LEDGER, 'utf8').split('\n')
+      .filter(function (line) { return line.indexOf('#') === 0; })
+      .map(function (line) { return line + '\n'; }).join('');
+  } catch (e) {}
   const lines = used.slice().sort(function (a, b) { return a - b; });
   lines.push(next);
-  fs.writeFileSync(LEDGER, lines.join('\n') + '\n');
+  fs.writeFileSync(LEDGER, head + (head ? '\n' : '') + lines.join('\n') + '\n');
   console.log('build ' + next + ' claimed (production ' + prod + ', staging ' + stage + ', ledger ' + (used.length ? Math.max(...used) : 0) + ')');
 } else {
   console.log(String(next));
