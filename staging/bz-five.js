@@ -1074,8 +1074,8 @@ function bzSettle(fn) {
           try { ev.preventDefault(); ev.stopPropagation(); } catch (e) {}
           var h=document.getElementById('bzPickHint');
           if(h){h.textContent='You can come back when you have an assistant to connect.';h.style.setProperty('display','block','important');}
-          var privacy=document.querySelector('#lkConn');
-          if(privacy&&typeof privacy.onclick==='function')privacy.click();
+          /* v1426 STAGING: the skip used to open the "How to connect" page, which is the opposite of what the
+             line says: a member with no assistant does not need to know how to connect one. It goes to step 5. */
           /* v1424 STAGING: his rule is that this line takes a member who has no assistant straight to step 5,
              the username. It used to end here, on the step it started from. Step 5 is three steps past the
              step-2 panel, and the app refuses a paint more than one step ahead of what the member has reached,
