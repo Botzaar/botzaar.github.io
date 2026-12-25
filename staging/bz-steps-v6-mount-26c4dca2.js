@@ -6113,6 +6113,18 @@
 
   function fxTick() {
     try {
+      /* v1886: measured on 1885 - after Enter office the office was on screen (body bzOk, #dash 736,
+         tab bar up) and the panel came back on display:block within a second of being hidden, because
+         the page layer rebuilds its own box on a tick. An office on screen is the end of the flow, so
+         the panel is put away on every pass, not once. */
+      try {
+        if (document.body && document.body.classList.contains('bzOk')) {
+          var pnO = document.getElementById('bzFxPn');
+          if (pnO && getComputedStyle(pnO).display !== 'none') pnO.style.setProperty('display', 'none', 'important');
+          var p1O = document.getElementById('bzFxS1');
+          if (p1O && getComputedStyle(p1O).display !== 'none') p1O.style.setProperty('display', 'none', 'important');
+        }
+      } catch (eO6) {}
       /* The app defines its own step state when its scripts boot, which can be after this one: the
          hook is put on as soon as there is a setter to put it on. */
       if (!window.__bzFxStepHook) fxStepHook();
