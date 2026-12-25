@@ -555,6 +555,9 @@ html.bzBoot #bzLd{display:flex!important}
   function signedOut(){try{return !!(document.body&&document.body.classList.contains('bzOut'));}catch(e){return false;}}
   function signedIn(){try{if(window.__bzAuthUser===true)return true;}catch(e){}try{if(window.FB&&FB.auth&&FB.auth.currentUser)return true;}catch(e){}try{if(document.body&&document.body.classList.contains('bzOk'))return true;}catch(e){}return false;}
   /* the office is only ready when the member's own name is in it, not the placeholder it paints first */
+  /* v1310: a destination is never revealed empty. The gate counts as painted only when it is on screen
+     and carries real text; an empty box is not a screen. */
+  function gatePainted(){try{var g=document.getElementById('gate');if(!g)return false;if(getComputedStyle(g).display==='none')return false;return (g.innerText||'').trim().length>4;}catch(e){return false;}}
   function readyName(){try{var e=document.querySelector('#dash .who');if(!e)return false;var t=(e.textContent||'').trim();return !!t&&t!=='You'&&t!=='\u2014'&&t!=='-';}catch(e){return false;}}
   /* the whole HQ built, not the first paint of it: the office's own loading line is gone and the
      three counters carry real numbers instead of the dashes it shows while it reads */
@@ -616,6 +619,8 @@ html.bzBoot #bzLd{display:flex!important}
            destination now waits for the name on the same bounded clock: past NAMEHOLD it reveals the
            office it has, so a read that never answers cannot trap him on a loading screen. */
         if(_ds==='done'&&!readyName()){if(!window.__bzNameHoldT)window.__bzNameHoldT=now;if(now-window.__bzNameHoldT<9000){msg(L.build);return;}}
+        /* v1310: the same rule for the other destination - the gate is only revealed once it has text. */
+        if(_ds!=='done'&&!gatePainted()){if(!window.__bzGateHoldT2)window.__bzGateHoldT2=now;if(now-window.__bzGateHoldT2<9000){msg(L.read);return;}}
         unlock(_ds==='done'?'office ready':'signup steps');return;}
       /* v954 STAGING: never on a decision made before a sign-in tap. While a sign-in is in flight the
          screen stays up until there is a real answer, so the member is never bounced back to the card
@@ -4469,6 +4474,11 @@ if(apiTok){kf.style.display='block';kf.innerHTML='<div style="font-size:10px;col
 gT.innerHTML='<b style="color:#fff">Your key is ready.</b> Copy it and enter it in the secure link your Instinct sends you, not in the chat. Then press Next.';}
 else{kf.style.display='none';gCK.style.display='none';gT.innerHTML='<b style="color:#fff">Your key.</b> Press Generate API key. You can press it again any time: a new key replaces the old one. Without a first event the office stays offline with all bots sleeping.';}
 if(apiErr&&step===1){gT.textContent=apiErr;}}
+
+/* v1310 STAGING: the gate's own renderer was never reachable from the module that hands an unfinished
+   member to it - bz-signup calls window.gateState(), which did not exist, so the handoff showed an empty
+   #gate and the member got a blank page. Exposing it is the contract that call already assumes. */
+try{window.gateState=gateState;}catch(eGS){}
 document.getElementById('gCopy').onclick=function(){var _t=tkGet();if(_t&&_t!=='Instinct'){doCopy('https://botzaar-mcp.femotest1.workers.dev/mcp/'+(apiNew||apiTok||''),this,'Copied','Copy MCP link',function(){gateState();});return;}doCopy(assistMsg(),this,'Copied','Copy message for my AI agent',function(){gateState();});};
 /* v1303: a tick sets consent and enables Next. It must not re-render the gate, grey the page or move a step. */
 function bzConsentOnly(){try{if(window.__bzSyncNext)window.__bzSyncNext();}catch(e){}}
