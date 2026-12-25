@@ -16,6 +16,29 @@ function bzSettle(fn) {
   'use strict';
 
   var PAGE = 0, KEY = '', MSG = '', busy = false, P4KEY = '';
+
+  /* 1797: one funnel for the page. Every paint - the boot resume, Next, Back, a jump - goes through
+     setPage, so the step is written where the app reads it: the local pointer femo-onb-step-v1
+     ("<uid>:<n>") and the account's own acct.step. Nothing else writes either of them. */
+  function setPage(n) {
+    PAGE = n;
+    try {
+      var u = '';
+      try { u = (window.__bzAuthUser && window.__bzAuthUser.uid) || (window.FB && window.FB.auth && window.FB.auth.currentUser && window.FB.auth.currentUser.uid) || ''; } catch (e0) {}
+      if (!u) { try { u = String(localStorage.getItem('femo-uid-v1') || ''); } catch (e1) {} }
+      if (!u) return n;
+      if (n >= 2 && n <= 5) {
+        try { localStorage.setItem('femo-onb-step-v1', u + ':' + String(n)); } catch (e2) {}
+        try {
+          if (window.FB && window.FB.F && window.FB.db) {
+            var w = {}; w['acct.step'] = String(n);
+            window.FB.F.setDoc(window.FB.F.doc(window.FB.db, 'users', u), w, { merge: true }).catch(function () {});
+          }
+        } catch (e3) {}
+      }
+    } catch (e4) {}
+    return n;
+  }
   var root = null;
 
   function $(id) { return document.getElementById(id); }
@@ -446,7 +469,7 @@ function bzSettle(fn) {
 
   function page2() {
     clearStep5();
-    PAGE = 2;
+    setPage(2);
     if(window.__bzOnbPaint)window.__bzOnbPaint(2);
     try { document.body.classList.remove('bz5on'); } catch (e) {}
     var r = $('bz5');
@@ -471,7 +494,7 @@ function bzSettle(fn) {
   function page3() {
     clearStep5();
     if(window.__bzOnbPaint&&!window.__bzOnbPaint(3))return;
-    PAGE = 3;
+    setPage(3);
     try { window.__bz5Stood = 0; } catch (e) {}
     try { document.body.classList.add('bz5on'); window.__bzFlowBusy = 1; } catch (e) {}
     var msg = '';
@@ -558,7 +581,7 @@ function bzSettle(fn) {
   function page4() {
     clearStep5();
     if(window.__bzOnbPaint&&!window.__bzOnbPaint(4))return;
-    PAGE = 4;
+    setPage(4);
     try { window.__bz5Stood = 0; } catch (e) {}
     /* v1020 STAGING: he asked for an explicit Generate API key button. The key used to appear by itself
        (the page quietly pressed the app's generate control), which is not what he wants: nothing exists
@@ -769,7 +792,7 @@ function bzSettle(fn) {
       if (_xg5) _xg5.style.removeProperty('display');
     } catch (e) {}
     if(window.__bzOnbPaint&&!window.__bzOnbPaint(5))return;
-    PAGE = 5;
+    setPage(5);
     try{if(window.__bzWarmClaim661)window.__bzWarmClaim661();}catch(eW661){}
     document.body.classList.remove('bz5on');
     try { window.__bzPage = 5; } catch (e) {}
