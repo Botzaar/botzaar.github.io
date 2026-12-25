@@ -3163,32 +3163,16 @@
      up), 2 to 5 are its own steps, 0 is anything else. The layer never drives step 1: the app's
      own page is the page and its own form is the form. */
   function fxStep() {
-    var st = appStep();
-    if (st >= 2 && st <= 5) return st;
-    try {
-      if (document.body && document.body.className.indexOf('bzOut') >= 0) {
-        /* The app's own sign-in card is the proof, not its gate container: on the live build the
-           card is on screen while #gate itself is display:none. */
-        var ems = document.querySelectorAll('input[type="email"],input[autocomplete="username"]');
-        for (var ei = 0; ei < ems.length; ei++) {
-          var r = ems[ei].getBoundingClientRect();
-          var cs = getComputedStyle(ems[ei]);
-          if (r.width > 80 && r.height > 10 && cs.display !== 'none' && cs.visibility !== 'hidden') return 1;
-        }
-        /* The card's own line is the other proof: it exists on the app's sign-in page only. */
-        var bodyText = '';
-        try { bodyText = String(document.body.innerText || ''); } catch (eB) {}
-        if (bodyText.indexOf('Sign in to open your office') >= 0) return 1;
-        var g = el('gate');
-        if (g) {
-          var gr = g.getBoundingClientRect();
-          var gc = getComputedStyle(g);
-          if (gr.width > 100 && gr.height > 100 && gc.display !== 'none' && +gc.opacity > 0.05) return 1;
-        }
-      }
-    } catch (e) {}
+    /* Where the member is, from the app's own answer when it publishes one: no node is read to
+       work it out. Signed out is page 1, and that comes from the session, not from a card. */
+    var st = 0;
+    try { if (window.__bzApi && typeof window.__bzApi.step === 'function') st = Number(window.__bzApi.step()) || 0; } catch (eA) {}
+    if (!st) st = appStep();
+    if (st >= 2) return st;
+    if (fxSessionUser() === null) return 1;
     return 0;
   }
+
 
   /* The top of whatever the app draws inside its gate, so the chrome sits above it and never on it. */
   function fxCardTop() {
@@ -4121,7 +4105,8 @@
         try { sessionStorage.setItem('bzS1Hold', '1'); } catch (eH) {}
         fxS1Mirror(ei, pi, appE, appP);
         try {
-          if (appB && !appB.disabled) appB.click();
+          var realB = document.getElementById('bzS2go') || appB;
+          if (realB && !realB.disabled) realB.click();
           else if (typeof window.__bzGateEnter === 'function') window.__bzGateEnter();
         } catch (eX) {}
       });
@@ -4138,7 +4123,8 @@
     }
     if (err) {
       var t = '';
-      try { t = (typeof window.__bzGateErr === 'function') ? String(window.__bzGateErr() || '') : ''; } catch (eE) {}
+      try { if (window.__bzApi && typeof window.__bzApi.signInError === 'function') t = String(window.__bzApi.signInError() || ''); } catch (eA1) {}
+      if (!t) { try { t = (typeof window.__bzGateErr === 'function') ? String(window.__bzGateErr() || '') : ''; } catch (eE) {} }
       if (!t) { var s2e = document.getElementById('bzS2err'); t = s2e ? String(s2e.textContent || '') : ''; }
       t = t.replace(/\s+/g, ' ').trim();
       if ((err.textContent || '') !== t) err.textContent = t;
@@ -4159,7 +4145,13 @@
   }
   /* The member's values go to the app's own fields, and the app is told they changed, so its own
      sign-in reads exactly what was typed here. */
-  function fxS1Mirror(ei, pi, appE, appP) {
+  function fxS1Mirror(ei, pi, appE0, appP0) {
+    /* The app rebuilds its own sheet, so its fields are looked up fresh every time: a reference
+       kept from the first pass points at a node that is no longer in the document. */
+    var appE = null, appP = null;
+    try { appE = document.getElementById('bzS2e'); appP = document.getElementById('bzS2p'); } catch (e0) {}
+    if (!appE) appE = appE0;
+    if (!appP) appP = appP0;
     try {
       if (appE && ei && appE.value !== ei.value) {
         appE.value = ei.value;
@@ -4908,10 +4900,13 @@
         try { fxPn(st2now()); } catch (eE) {}
       });
     }
-    /* The tick shows the app's own state, never a guess. */
+    /* The tick shows the app's own state, never a guess - asked for through its own answer. */
     try {
-      var real = document.getElementById('gChk'), mine = box.querySelector('#bz2chk');
-      if (real && mine && mine.checked !== !!real.checked) mine.checked = !!real.checked;
+      var on2 = null;
+      if (window.__bzApi && typeof window.__bzApi.consentOn === 'function') on2 = !!window.__bzApi.consentOn();
+      else { var real0 = document.getElementById('gChk'); on2 = real0 ? !!real0.checked : null; }
+      var mine = box.querySelector('#bz2chk');
+      if (mine && on2 !== null && mine.checked !== on2) mine.checked = on2;
     } catch (eS) {}
     fx2Paint(box);
   }
@@ -4921,6 +4916,12 @@
      own text; the press copies that text and hands the press to the app's own Copy, so the app
      records that it was copied and the Next gate opens on the app's state, not on a guess. */
   function fx3Text() {
+    try {
+      if (window.__bzApi && typeof window.__bzApi.message === 'function') {
+        var m = String(window.__bzApi.message() || '');
+        if (m.trim()) return m.trim();
+      }
+    } catch (eM3) {}
     try {
       var n = document.getElementById('bz5msgw');
       if (!n) return '';
@@ -4985,6 +4986,12 @@
      the app's own key text; Generate asks the app to mint one, and Copy copies it and tells the
      app it was copied. */
   function fx4Key() {
+    try {
+      if (window.__bzApi && typeof window.__bzApi.key === 'function') {
+        var k4 = String(window.__bzApi.key() || '');
+        if (k4.trim()) return k4.trim();
+      }
+    } catch (eK4) {}
     try {
       var n = document.getElementById('bz5key');
       if (!n) return '';
@@ -5489,6 +5496,22 @@
     } catch (e) {}
   }
 
+  /* Whether there is a session, from the app's own auth state - not from its step, its classes
+     or its office. Signed out means page 1 is the page, whatever else the document says. */
+  function fxAuthKnown() {
+    try { return !!window.__bzAuthReady; } catch (e) { return false; }
+  }
+  function fxSessionUser() {
+    try {
+      var u = window.__bzAuthUser;
+      if (u === undefined) return undefined;
+      if (!u) return null;
+      if (typeof u === 'string') return u ? u : null;
+      if (u.uid !== undefined) return u.uid ? u : null;
+      return u;
+    } catch (e) { return undefined; }
+  }
+
   function fxTick() {
     try {
       var st = fxStep();
@@ -5503,16 +5526,21 @@
       /* The office takes over the moment it is on screen: page 1 is not left sitting on top of
          it, and the handoff flags go with it. The app says so in its own body class as well as in
          its step, and the class is the earlier of the two. */
-      var officeUp = st >= 6 || (function () {
+      /* The session is the one fact page 1 stands on. */
+      var sessUser = fxSessionUser();
+      var signedOut = (sessUser === null);
+      var officeUp = (sessUser !== null) && (st >= 6 || (function () {
         try { return /\b(bzOk|bzMem)\b/.test(String(document.body.className || '')); } catch (eO) { return false; }
-      })();
+      })());
       if (officeUp) {
         if (document.getElementById('bzFxS1')) fxS1Off();
         try { sessionStorage.removeItem('bzS1Hold'); } catch (eO2) {}
         holdFlag = false;
       }
+      /* Signed out: page 1 is the page, fully drawn, and nothing the app says changes that. */
+      if (signedOut) holdFlag = holdFlag || true;
       /* In the handoff the step is not known yet: page 1 is the page until it is. */
-      if (st === 1 || (st === 0 && holdFlag)) {
+      if (signedOut || st === 1 || (st === 0 && holdFlag)) {
         /* Step 1 is the File's own page, drawn as the File draws it, with the app's real form
            inside it. Nothing of the layer's writes into or presses that form. */
         if (host && host.style.display !== 'none') host.style.display = 'none';
