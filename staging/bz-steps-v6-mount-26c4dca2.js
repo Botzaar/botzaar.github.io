@@ -1125,6 +1125,36 @@
                 if (!n) n = String(S.name || '').trim();
                 var ch = fn('__bzClaimHandle');
                 if (!ch) {
+                  /* v1889: the app's own office-open is public (window.__bzOpenApp): it sets bzOk, takes
+                     the gate down and paints #dash, #xbar, the top bar and the map. The claim is
+                     completed here and the office is opened in place, so the press never leaves the
+                     document and the loader covers the whole of it. */
+                  var finY = fn('__bzFinishOnboarding');
+                  if (finY) {
+                    try {
+                      if (h) APP.setUser(h);
+                      if (n) APP.setName(n);
+                      if (S.boss) APP.setBoss(S.boss);
+                    } catch (eGY) {}
+                    try {
+                      Promise.resolve(finY({ handle: h, name: n, boss: S.boss || '' })).then(function (resY) {
+                        if (resY && resY.ok === false) { note(resY.reason || 'Finishing failed.'); return; }
+                        try { if (window.__bzOpenApp) window.__bzOpenApp(); } catch (eOA) {}
+                        try { S.owned = false; S.step = 0; } catch (eOW) {}
+                        finished = true;
+                        loaderSoon();
+                        var nY = 0;
+                        var ivY = setInterval(function () {
+                          nY++;
+                          try { var pnY = document.getElementById('bzFxPn'); if (pnY) pnY.style.setProperty('display', 'none', 'important'); } catch (ePN) {}
+                          try { standDown(); } catch (eSD) {}
+                          if (nY > 24) clearInterval(ivY);
+                        }, 250);
+                        waitForOffice();
+                      }).catch(function () { note('Finishing failed.'); });
+                      return true;
+                    } catch (eGZ) {}
+                  }
                   /* This build does not export the claim. Its own step-5 sheet does have the button
                      that opens the office, so the layer presses that, with the profile already
                      written into the app's own fields. */
