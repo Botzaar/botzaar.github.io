@@ -3977,7 +3977,25 @@
         var t = e.target;
         if (!t || !t.closest || !t.closest('#bzFxDoor')) return;
         var f2 = document.getElementById('bzFxForm');
-        if (!f2) return;
+        if (!f2) {
+          /* v1906: the form can arrive after the press. Measured on 1897: a press that landed before
+             #bzFxForm existed gave the member 2.7 s of nothing, form closed, no loader. The loader goes
+             up on the press itself and waits for the form, then opens it; it gives up at 4 s and says so. */
+          try { if (window.__bzPressLoad) window.__bzPressLoad('door'); } catch (eL0) {}
+          var n0 = 0;
+          (function w0() {
+            var f3 = document.getElementById('bzFxForm');
+            if (f3) {
+              f3.style.display = 'flex';
+              var e4 = document.getElementById('bzS2e'); if (e4) { try { e4.focus(); } catch (x) {} }
+              try { if (window.__bzPressOff) window.__bzPressOff('door form late'); } catch (eO0) {}
+              return;
+            }
+            if (++n0 > 40) { try { if (window.__bzPressOff) window.__bzPressOff('door form never arrived'); } catch (eT0) {} return; }
+            setTimeout(w0, 100);
+          })();
+          return;
+        }
         FX1.open = true;
         var ready2 = function () { var b = document.getElementById('bzS2go'); return !!(b && b.getBoundingClientRect().width > 100); };
         var show2 = function () { f2.style.display = 'flex'; var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} } };
