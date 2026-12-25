@@ -4793,12 +4793,7 @@
        height the layer sees is the page's height for the life of the layer, and never below the
        smallest screen we support (375x553), so nothing is cut when the bars are out. */
     var Hnow = box.clientHeight || window.innerHeight || 736;
-    /* Kept on the window, not on the layer's own record: the layer can be closed and drawn again
-       in the same document - a resize does exactly that - and a size kept only in the layer was
-       lost on the way back, so the page was fitted again to the new height and the tiles changed
-       under the member's finger. This number belongs to the document, and only a reload clears it. */
-    if (!FXP.h) FXP.h = window.__bzH || Math.max(553, Hnow);
-    window.__bzH = FXP.h;
+    if (!FXP.h) FXP.h = Math.max(553, Hnow);
     var H = FXP.h;
     var W = box.clientWidth || window.innerWidth || 414;
     var k = fxClamp(H / 736, 0.52, 1.2);
@@ -4838,7 +4833,7 @@
        life of the layer. iOS Safari collapses and expands its toolbars while the page stands, and
        re-fitting on every height change resized every tile and moved the page under the member's
        finger. A resize re-fits nothing: the number is taken once and reused. */
-    var tile = FXL.tile || window.__bzTile || hi;
+    var tile = FXL.tile || hi;
     var inner = box.querySelector('#bzFxInner');
     if (!FXL.tile && inner && inner.style.zoom) inner.style.removeProperty('zoom');
     if (bd && !FXL.tile) {
@@ -4848,7 +4843,7 @@
         if (bd.scrollHeight <= bd.clientHeight + 1) break;
       }
     }
-    FXL.tile = tile; window.__bzTile = tile;
+    FXL.tile = tile;
     fxVars(box, tile, figW, figH);
     fxBlinkSync(box);
     fxBuildTag(box);
@@ -4857,7 +4852,6 @@
     if (bd && inner) {
       /* Compressed once, and the same compression kept: this is the second place the page was
          fitted to a live height, so it is frozen with the tiles. */
-      if (!FXL.z && window.__bzZ) FXL.z = window.__bzZ;
       if (!FXL.z) {
         var z = 1;
         for (var pass = 0; pass < 3; pass++) {
@@ -4866,7 +4860,7 @@
           z = Math.max(0.62, Math.round(z * ratio * 100) / 100);
           inner.style.setProperty('zoom', String(z), 'important');
         }
-        FXL.z = z; window.__bzZ = z;
+        FXL.z = z;
         if (z >= 0.99) inner.style.removeProperty('zoom');
       } else if (FXL.z >= 0.99) {
         if (inner.style.zoom) inner.style.removeProperty('zoom');
