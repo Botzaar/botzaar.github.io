@@ -2531,6 +2531,14 @@
      office is not one of those sheets, so it comes up over a clean screen. */
   function goQuiet() {
     try { (window.__bzTrace = window.__bzTrace || []).push('goQuiet'); } catch (eT) {}
+    /* v1881: measured on 1880 at 414 - after Enter office the office painted in the same document
+       (marker survived, URL unchanged, #dash 736, body bzOk) and the five-page panel stayed on top of
+       it, so the member was left on STEP 05 over a finished office. The panel is its own element and
+       this function only ever hid the older layer's host. */
+    try {
+      var pn = document.getElementById('bzFxPn');
+      if (pn) pn.style.setProperty('display', 'none', 'important');
+    } catch (eP) {}
     if (host) { host.style.display = 'none'; frame.innerHTML = ''; }
     painted = 0; lastStep = 0; cand = 0;
     hideSheets();
