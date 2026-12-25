@@ -2592,8 +2592,14 @@
   }
   function standDown() {
     /* Never while the member is inside steps 2 to 5 and no office is on screen: the layer owns that
-       page, and standing down there is what blanked it after the consent tick. */
-    if (S.owned && S.step >= 2 && S.step <= 5) return;
+       page, and standing down there is what blanked it after the consent tick. An office on screen
+       is the end of the flow, so that is the one case where it does stand down. */
+    if (S.owned && S.step >= 2 && S.step <= 5 && !officeShown()) return;
+    /* v1885: measured on 1884 - after Enter office the office painted in the same document (marker
+       survived, #dash 736, body bzOk) and the panel was still on top, because this is the path that
+       runs after a claim and it never cleared the layer's ownership of the flow. */
+    try { S.owned = false; S.step = 0; } catch (eS5) {}
+    try { var pn5 = document.getElementById('bzFxPn'); if (pn5) pn5.style.setProperty('display', 'none', 'important'); } catch (eP5) {}
     stoodDown = true; clearDraft(); signInFlag(false); loaderOff(true); goQuiet(); if (timer) { clearInterval(timer); timer = null; } }
 
   /* bz5back is written with an inline display:flex!important by bz-five.js, so only an inline
