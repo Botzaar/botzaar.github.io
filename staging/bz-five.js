@@ -1560,7 +1560,7 @@ function bzSettle(fn) {
             var v = (gi0.value || '').trim();
             bzSay('', false);
             if (!v) return;
-            if (!bzValid(v)) { bzSay('3 to 20 characters. Letters, numbers and underscore only.', true); return; }
+            if (!bzValid(v)) { bzSay('3 to 20 letters only. No numbers, no symbols.', true); return; }
             clearTimeout(bzT);
             bzT = setTimeout(function () {
               /* v1280: the worker's allow-list does not include the staging origin, so this GET came back
@@ -1584,7 +1584,7 @@ function bzSettle(fn) {
           });
           gi0.addEventListener('blur', function () {
             var v = (gi0.value || '').trim();
-            if (!bzValid(v)) { if (v) bzSay('3 to 20 characters. Letters, numbers and underscore only.', true); return; }
+            if (!bzValid(v)) { if (v) bzSay('3 to 20 letters only. No numbers, no symbols.', true); return; }
             /* v1280: the claim also went to the worker, which the staging origin cannot call. It now writes
                the same handles/{handle} document the app's own claim writes, so the name is reserved for
                this account in the place every other read of it looks. */
@@ -1742,7 +1742,7 @@ function bzSettle(fn) {
               _h2.style.cssText = 'font-size:11px;color:#8fa0c8;margin:4px 0 2px';
               _u.parentNode.insertBefore(_h2, _u.nextSibling);
             }
-            if (_h2.textContent !== '3 to 20 characters. Letters, numbers and underscore only.') _h2.textContent = '3 to 20 characters. Letters, numbers and underscore only.';
+            if (_h2.textContent !== '3 to 20 letters only. No numbers, no symbols.') _h2.textContent = '3 to 20 letters only. No numbers, no symbols.';
           }
         } catch (e) {}
         /* the step line and the note at the bottom, as on the approved page */
