@@ -8223,10 +8223,13 @@ requestAnimationFrame(tick);
     function officeDrawn() {
       try {
         var d = document.getElementById('dash');
-        var p = document.getElementById('prof');
         var dh = d ? d.getBoundingClientRect().height : 0;
-        var ph = p ? p.getBoundingClientRect().height : 0;
-        return dh > 120 && ph > 0;
+        if (!(dh > 120)) return false;
+        /* the profile control is a button whose title is the member's name once the profile record is in,
+           and its box measures zero in this layout, so the record itself is the test. */
+        var p = document.getElementById('prof');
+        var prof = !!(p && String(p.getAttribute('title') || '').trim() && p.children.length > 0);
+        return prof;
       } catch (e) { return false; }
     }
     function cover() {
@@ -8251,7 +8254,7 @@ requestAnimationFrame(tick);
         if (gone) { clearInterval(iv); return; }
         if (officeDrawn()) { clearInterval(iv); down(); return; }
         if (gateShowing()) { clearInterval(iv); down(); return; }
-        if (t0 && Date.now() - t0 > 8000) { clearInterval(iv); down(); }
+        if (t0 && Date.now() - t0 > 6000) { clearInterval(iv); down(); }
       }, 60);
     }
     function gateShowing() {
