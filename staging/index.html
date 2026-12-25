@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="1858" class="bzBoot">
+<html lang="en" dir="ltr" data-build="1860" class="bzBoot">
 <script id="bzHandoffLd">/* 1695: one loader for the hand-off. Tapping "Enter office" used to close the sheet first and raise
    the loading screen about 300ms later, so the member saw a black gap, and two different screens
    (the boot one and the office cover) played one after the other. The boot screen is now raised in the
@@ -486,7 +486,10 @@ html.bzSignedOut #dash,html.bzSignedOut #xbar{visibility:hidden!important}
 html.bzBoot #bzToast,html.bzBoot #bzSus,html.bzBoot #bzMaintKey,html.bzBoot #gKeyErr,html.bzBoot #bzNetBar,html.bzBoot #bzOffBar{display:none!important}
 html[data-mode="maintenance"] #bzLd{display:none!important}
 #bzLd{position:fixed;inset:0;z-index:2147483647;background:#0b0e17;display:flex;pointer-events:none;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4}
-html.bzBoot #bzLd{display:flex!important}
+html.bzBoot #bzLd{display:flex!important}/* v1310 STAGING: while the boot screen is up, no page-1 layer may be on screen. He reported page 1
+   flashing between pressing Sign in with email and the office opening. The loader is the only thing a
+   member may see from the submit until the office is painted: the gate, the step-1 card and the five
+   pages are held invisible for exactly as long as the loader is up, and reappear the moment it is not. */html.bzBoot #bzS2,html.bzBoot #bzFxS1,html.bzBoot #gate,html.bzBoot #bz5,html.bzBoot #xGate{visibility:hidden!important}html.bzFlight #bzS2,html.bzFlight #bzFxS1,html.bzFlight #gate,html.bzFlight #bz5,html.bzFlight #xGate{visibility:hidden!important}
 /* the mark sits at the exact centre of the screen and never moves; only the line under it changes */
 #bzLd .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
 #bzLd .rb{width:60px;height:60px;position:relative}
@@ -537,6 +540,11 @@ html.bzBoot #bzLd{display:flex!important}
   }
   function unlock(why){
     if(!lockAt)return;
+    /* v1310 STAGING: his acceptance rule in one line - from the press on a sign-in control to the office
+       being drawn, the only thing on screen is this loading page. A sign-in in flight therefore may not
+       be answered with page 1, the gate, or an empty screen: the loader stays until the office is there.
+       A failed attempt clears the flag, and the 25s slow line and the failsafe still bound the wait. */
+    try{if(why!=='office ready'&&inflight())return;}catch(e){}
     lockAt=0;if(why==='office ready'){finished=1;try{sessionStorage.removeItem('bzBootStart');}catch(e){}}
     try{h.className=h.className.replace(/\s*bzBoot\b/g,'').trim();}catch(e){}
     /* 687 ruler: the moment the loader actually leaves the screen, recorded where the panel already reads
@@ -555,6 +563,9 @@ html.bzBoot #bzLd{display:flex!important}
   function signedOut(){try{return !!(document.body&&document.body.classList.contains('bzOut'));}catch(e){return false;}}
   function signedIn(){try{if(window.__bzAuthUser===true)return true;}catch(e){}try{if(window.FB&&FB.auth&&FB.auth.currentUser)return true;}catch(e){}try{if(document.body&&document.body.classList.contains('bzOk'))return true;}catch(e){}return false;}
   /* the office is only ready when the member's own name is in it, not the placeholder it paints first */
+  /* v1310: a destination is never revealed empty. The gate counts as painted only when it is on screen
+     and carries real text; an empty box is not a screen. */
+  function gatePainted(){try{var g=document.getElementById('gate');if(!g)return false;if(getComputedStyle(g).display==='none')return false;return (g.innerText||'').trim().length>4;}catch(e){return false;}}
   function readyName(){try{var e=document.querySelector('#dash .who');if(!e)return false;var t=(e.textContent||'').trim();return !!t&&t!=='You'&&t!=='\u2014'&&t!=='-';}catch(e){return false;}}
   /* the whole HQ built, not the first paint of it: the office's own loading line is gone and the
      three counters carry real numbers instead of the dashes it shows while it reads */
@@ -588,6 +599,11 @@ html.bzBoot #bzLd{display:flex!important}
       var tapx=tap||inflight();
       /* the answer, whatever painted the page: signed out means the office and the account bar are not shown */
       try{if(authAnswered()&&signedOut()&&!signedIn()){h.className=(h.className+' bzSignedOut').replace(/\s+/g,' ').trim();}else{h.className=h.className.replace(/\s*bzSignedOut\b/g,'').trim();}}catch(e){}
+      /* v1310 STAGING: a sign-in is in flight from the submit until the office is painted, and in that
+         window page 1 must not be on screen - not for a frame. He reported it flashing between pressing
+         Sign in with email and the office opening. The flag is the one the tap already writes, and it only
+         hides anything while the loader is actually up, so a stale flag can never leave a blank page. */
+      try{if(inflight()&&lockAt){if(h.className.indexOf('bzFlight')<0)h.className=(h.className+' bzFlight').replace(/\s+/g,' ').trim();}else{h.className=h.className.replace(/\s*bzFlight\b/g,'').trim();}}catch(e){}
       wrapLog();
       if(authAnswered())mark('auth');
       try{if(window.__bzTok)mark('key');}catch(e){}
@@ -609,7 +625,16 @@ html.bzBoot #bzLd{display:flex!important}
          through signup. That is an answer, not a wait, so the screen comes down and the steps are what
          he sees. Asked of the app's own decision rather than guessed from what is on screen, so a
          returning member is never dropped into step 1 by a stray paint. */
-      if(signedIn()&&signupDecided()){var _ds='';try{_ds=String((window.__bzSignup.state()||{}).screen||'');}catch(e){}/* v958 STAGING: one label per destination - this line used to say "signup steps" for the office too. */unlock(_ds==='done'?'office ready':'signup steps');return;}
+      if(signedIn()&&signupDecided()){var _ds='';try{_ds=String((window.__bzSignup.state()||{}).screen||'');}catch(e){}/* v958 STAGING: one label per destination - this line used to say "signup steps" for the office too. */
+        /* v1310 STAGING: this is the branch that actually releases the loader on a completed account -
+           it runs before the office branch below, so 1858's hold there never fired. Measured on 1858 at
+           414x736: loader down at 2.4s with .who still "You", the name landed at 4.8s. The office
+           destination now waits for the name on the same bounded clock: past NAMEHOLD it reveals the
+           office it has, so a read that never answers cannot trap him on a loading screen. */
+        if(_ds==='done'&&!readyName()){if(!window.__bzNameHoldT)window.__bzNameHoldT=now;if(now-window.__bzNameHoldT<9000){msg(L.build);return;}}
+        /* v1310: the same rule for the other destination - the gate is only revealed once it has text. */
+        if(_ds!=='done'&&!gatePainted()){if(!window.__bzGateHoldT2)window.__bzGateHoldT2=now;if(now-window.__bzGateHoldT2<9000){msg(L.read);return;}}
+        unlock(_ds==='done'?'office ready':'signup steps');return;}
       /* v954 STAGING: never on a decision made before a sign-in tap. While a sign-in is in flight the
          screen stays up until there is a real answer, so the member is never bounced back to the card
          he just left. */
@@ -4462,6 +4487,11 @@ if(apiTok){kf.style.display='block';kf.innerHTML='<div style="font-size:10px;col
 gT.innerHTML='<b style="color:#fff">Your key is ready.</b> Copy it and enter it in the secure link your Instinct sends you, not in the chat. Then press Next.';}
 else{kf.style.display='none';gCK.style.display='none';gT.innerHTML='<b style="color:#fff">Your key.</b> Press Generate API key. You can press it again any time: a new key replaces the old one. Without a first event the office stays offline with all bots sleeping.';}
 if(apiErr&&step===1){gT.textContent=apiErr;}}
+
+/* v1310 STAGING: the gate's own renderer was never reachable from the module that hands an unfinished
+   member to it - bz-signup calls window.gateState(), which did not exist, so the handoff showed an empty
+   #gate and the member got a blank page. Exposing it is the contract that call already assumes. */
+try{window.gateState=gateState;}catch(eGS){}
 document.getElementById('gCopy').onclick=function(){var _t=tkGet();if(_t&&_t!=='Instinct'){doCopy('https://botzaar-mcp.femotest1.workers.dev/mcp/'+(apiNew||apiTok||''),this,'Copied','Copy MCP link',function(){gateState();});return;}doCopy(assistMsg(),this,'Copied','Copy message for my AI agent',function(){gateState();});};
 /* v1303: a tick sets consent and enables Next. It must not re-render the gate, grey the page or move a step. */
 function bzConsentOnly(){try{if(window.__bzSyncNext)window.__bzSyncNext();}catch(e){}}
@@ -4562,7 +4592,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=1858"></script><script src="pi.js?v=1734"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=1860"></script><script src="pi.js?v=1734"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -5321,7 +5351,7 @@ try{if(window.FB&&FB.F&&FB.db){var _sp={};_sp['acct.step']=String(n);FB.F.setDoc
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   /* 776: long tasks are folded into the one digest row per page load instead of one row each. */try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++){try{window.bzLog&&window.bzLog("longtask","blocked "+(es[i].duration|0)+"ms");}catch(e){}}});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=1858"></script>
+<script src="bz-signup.js?v=1860"></script>
 <script id="bzTapGuard761">/* 761: a sheet left over from the five sign-up pages must not eat taps once the office is on screen.
    He signed in, landed on HQ and the Profile tab refused until the page finished building: the step-5
    sheet (#xGate) was still sitting over the bar. While the office is painted that leftover sheet takes no
@@ -5366,7 +5396,7 @@ try{if(window.FB&&FB.F&&FB.db){var _sp={};_sp['acct.step']=String(n);FB.F.setDoc
  document.addEventListener('click',relay,true);
 }catch(e){}})();</script>
 
-<script src="bz-gsi.js?v=1858"></script><script src="bz-five.js?v=1858"></script>
+<script src="bz-gsi.js?v=1860"></script><script src="bz-five.js?v=1860"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 /* -----------------------------------------------------------------------------------------------------------
    19 December 2026 - THE OFFICE HAS NO SINGLE DOOR. Read this before adding a guard around the office.
@@ -7397,6 +7427,6 @@ var last=-1;setInterval(function(){try{var s=window.__bzOnbStep||0;if(s!==last){
  setInterval(keep,300);
 }catch(e){}})();
 </script>
-<script src="bz-steps-v6-mount-26c4dca2.js?v=1858" defer></script>
+<script src="bz-steps-v6-mount-26c4dca2.js?v=1860" defer></script>
 </body>
 </html>
