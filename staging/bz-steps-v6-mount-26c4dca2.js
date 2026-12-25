@@ -4459,6 +4459,17 @@
       'background:#0c1120;border:1px solid #223050;border-radius:12px;padding:9px 10px;color:#5fd0c4;' +
       'font:400 9px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left;' +
       'scrollbar-width:thin;scrollbar-color:#3a4a6e #0c1120}' +
+    /* v1306: the phone's Safari viewport is never the full 736 - the toolbars take height, so the page
+       lives at 600 or 553. At those heights page 5's blocks were taller than the space the foot leaves
+       and the page scrolled, which is the one thing he has ruled out everywhere except page 3's message.
+       Nothing scrolls here: the blocks get tighter instead. */
+    '@media (max-height:640px){' +
+      '#bzFxPn #bzFxBody h1{font-size:21px!important;margin:0 0 2px!important}' +
+      '#bzFxPn #bzFxBody .sub{margin:0 0 7px!important;font-size:11.5px!important}' +
+      '#bzFxPn .lbl{margin:5px 0 3px!important}' +
+      '#bzFxPn .field{height:34px!important}' +
+      '#bzFxPn #bzFxBody .note{margin:3px 0 0!important}' +
+    '}' +
     '#bzFxPn #bz3box::-webkit-scrollbar{width:8px}' +
     '#bzFxPn #bz3box::-webkit-scrollbar-track{background:#0c1120;border-radius:6px}' +
     '#bzFxPn #bz3box::-webkit-scrollbar-thumb{background:#3a4a6e;border-radius:6px}' +
@@ -5187,7 +5198,7 @@
       /* v1305: the message is the only thing on the five pages that scrolls, and it scrolls inside its
          own frame. The frame is smaller than the space, so the copy button and the foot below it are
          never under it and never move: room leaves the copy, the gap and the foot's own space out. */
-      var room = bd3 ? Math.max(70, Math.min(200, Math.round(bd3.clientHeight - 96))) : 150;
+      var room = bd3 ? Math.max(66, Math.min(200, Math.round(bd3.clientHeight - 99))) : 150;
       if (boxTxt) {
         if (boxTxt.style.height !== room + 'px') boxTxt.style.height = room + 'px';
         if (boxTxt.style.maxHeight !== room + 'px') boxTxt.style.maxHeight = room + 'px';
