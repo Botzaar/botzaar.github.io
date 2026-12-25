@@ -5184,8 +5184,15 @@
        stays fully visible: the message is long and it is read, not scanned. */
     try {
       var bd3 = box.querySelector('#bzFxBody');
-      var room = bd3 ? Math.max(90, Math.round(bd3.clientHeight - 62)) : 190;
-      if (boxTxt && boxTxt.style.maxHeight !== room + 'px') boxTxt.style.maxHeight = room + 'px';
+      /* v1305: the message is the only thing on the five pages that scrolls, and it scrolls inside its
+         own frame. The frame is smaller than the space, so the copy button and the foot below it are
+         never under it and never move: room leaves the copy, the gap and the foot's own space out. */
+      var room = bd3 ? Math.max(70, Math.min(200, Math.round(bd3.clientHeight - 96))) : 150;
+      if (boxTxt) {
+        if (boxTxt.style.height !== room + 'px') boxTxt.style.height = room + 'px';
+        if (boxTxt.style.maxHeight !== room + 'px') boxTxt.style.maxHeight = room + 'px';
+        if (boxTxt.style.overflowY !== 'auto') boxTxt.style.overflowY = 'auto';
+      }
     } catch (eR3) {}
     var t = fx3Text();
     if (boxTxt && t && (boxTxt.textContent || '') !== t) boxTxt.textContent = t;
