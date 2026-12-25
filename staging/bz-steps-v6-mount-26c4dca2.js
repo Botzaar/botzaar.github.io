@@ -1125,6 +1125,28 @@
                 if (!n) n = String(S.name || '').trim();
                 var ch = fn('__bzClaimHandle');
                 if (!ch) {
+                  /* v1884: measured on 1883 - the press went down the fallback below, which taps the
+                     app's own Enter office control, and that control reloads the document: the window
+                     marker was gone and performance navigation type read "reload". A reload cannot be
+                     covered by any loader, so the layer completes the claim itself through the app's
+                     own finish and paints the office in place. */
+                  var finX = fn('__bzFinishOnboarding');
+                  if (finX) {
+                    try {
+                      if (h) APP.setUser(h);
+                      if (n) APP.setName(n);
+                      if (S.boss) APP.setBoss(S.boss);
+                    } catch (eFX) {}
+                    try {
+                      Promise.resolve(finX({ handle: h, name: n, boss: S.boss || '' })).then(function (resX) {
+                        if (resX && resX.ok === false) { note(resX.reason || 'Finishing failed.'); return; }
+                        finished = true;
+                        loaderSoon();
+                        waitForOffice();
+                      }).catch(function () { note('Finishing failed.'); });
+                      return true;
+                    } catch (eFY) {}
+                  }
                   /* This build does not export the claim. Its own step-5 sheet does have the button
                      that opens the office, so the layer presses that, with the profile already
                      written into the app's own fields. */
