@@ -109,12 +109,8 @@ function bzSettle(fn) {
       if (!u) { try { u = String(localStorage.getItem('femo-uid-v1') || ''); } catch (e1) {} }
       if (!u) { try { u = PUID || String(localStorage.getItem('femo-consent-uid') || ''); } catch (e1b) {} }
       if (!u) {
-        try {
-          window.__bz.fb().then(function (X) {
-            var cu = X && X.auth && X.auth.currentUser;
-            if (cu && cu.uid) applyPage(n, cu.uid);
-          }).catch(function () {});
-        } catch (e5) {}
+        /* 1828 bisect: the SDK ask is removed entirely - no promise, no continuation, no chance of a chain. */
+        try { window.__bzSetPageNoUid = (window.__bzSetPageNoUid || 0) + 1; } catch (eN) {}
         return n;
       }
       applyPage(n, u);
