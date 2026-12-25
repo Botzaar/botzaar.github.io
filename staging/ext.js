@@ -1171,9 +1171,28 @@ try {
     try {
       window.__bz.fb().then(function (FB) {
         if (!FB || !FB.A || !FB.A.onAuthStateChanged) return;
+        /* v1758: a null here is not always a sign-out. Opening the profile can make the sign-in service
+           report null for a moment while it refreshes the session, and acting on that instant threw a
+           signed-in member onto page 1 - which is what made Settings unreachable. The sign-out is only
+           believed after the session has stayed gone. */
+        var outTimer = null;
         FB.A.onAuthStateChanged(FB.auth, function (u) {
-          try { window.__bzSession = !!u; } catch (e) {}
-          try { if (!u) backToGate(); } catch (e) {}
+          try {
+            if (u) {
+              if (outTimer) { clearTimeout(outTimer); outTimer = null; }
+              window.__bzSession = true;
+              return;
+            }
+            if (outTimer) return;
+            outTimer = setTimeout(function () {
+              outTimer = null;
+              try {
+                var still = !!(FB.auth && FB.auth.currentUser);
+                window.__bzSession = still;
+                if (!still) backToGate();
+              } catch (e) {}
+            }, 1500);
+          } catch (e) {}
         });
       }).catch(function () {});
     } catch (e) {}
