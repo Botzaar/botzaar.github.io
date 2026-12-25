@@ -4279,7 +4279,10 @@
             '<div class="lbl" style="margin-top:11px">Botzaar name</div><div id="p5n"></div>' +
             '<div id="p5nh" style="margin-top:5px"></div><div id="p5e"></div>' +
             '<div class="lbl" style="margin-top:11px">Boss</div><div id="p5f"></div><div id="p5g" style="margin-top:5px"></div><div id="p5h" style="margin-top:6px"></div>',
-      slots: { p5u: ['#xGi'], p5uh: ['#bz5uHint'], p5n: ['#xGnm'], p5nh: ['#bzNameHint'],
+      /* Step 5's two fields are the layer's own; the app's stay behind the layer and are kept in
+         step with them, so the app's own check and claim still run on what was typed. The boss
+         figures are still the app's canvases - its own artwork - and are listed as such. */
+      slots: { p5uh: ['#bz5uHint'], p5nh: ['#bzNameHint'],
                p5e: ['#bzNameErr'], p5f: ['#xFb', '#xFg'], p5g: ['#xGah'], p5h: ['#xGn'] },
       next: 'xGb', back: 'xGk', nextLabel: 'Enter office' }
   };
@@ -4787,7 +4790,7 @@
         try { u.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); } catch (eF) {}
         try { if (window.__bzWarmClaim661) window.__bzWarmClaim661(); } catch (eW) {}
       }
-      if (waited > 9000) fxAvailSet('error', 'We cannot check that username right now. Try again in a moment.', host);
+      if (waited > 15000) fxAvailSet('error', 'We cannot check that username right now. Try again in a moment.', host);
       else fxAvailSet('checking', 'Checking whether that username is free\u2026', host);
     }
   }
@@ -5053,6 +5056,59 @@
     }
   }
 
+  /* Step 5's own two fields. The app's own fields stay in its sheet and are written to on every
+     keystroke, so the app's availability check, its claim and its gate all see what was typed. */
+  function fxS5UI(box, appU, appN) {
+    var u = box.querySelector('#p5u'), n = box.querySelector('#p5n');
+    if (!u || !n) return;
+    if (!u.__built) {
+      u.__built = 1;
+      var iu = document.createElement('input');
+      iu.id = 'bzFxU';
+      iu.type = 'text';
+      iu.autocomplete = 'off';
+      iu.setAttribute('autocapitalize', 'none');
+      iu.setAttribute('spellcheck', 'false');
+      iu.setAttribute('maxlength', '20');
+      iu.addEventListener('input', function () { fxS5Mirror(iu, n.querySelector('#bzFxN'), appU, appN); });
+      u.appendChild(iu);
+    }
+    if (!n.__built) {
+      n.__built = 1;
+      var in2 = document.createElement('input');
+      in2.id = 'bzFxN';
+      in2.type = 'text';
+      in2.autocomplete = 'off';
+      in2.setAttribute('maxlength', '20');
+      in2.addEventListener('input', function () { fxS5Mirror(u.querySelector('#bzFxU'), in2, appU, appN); });
+      n.appendChild(in2);
+    }
+    var fu = u.querySelector('#bzFxU'), fn = n.querySelector('#bzFxN');
+    /* The app's values are the truth: when the app fills or clears them, the layer shows that. */
+    try {
+      if (fu && appU && document.activeElement !== fu && appU.value !== fu.value) fu.value = appU.value;
+      if (fn && appN && document.activeElement !== fn && appN.value !== fn.value) fn.value = appN.value;
+    } catch (e5) {}
+    fxs(fu, F1_FIELD);
+    fxs(fn, F1_FIELD);
+  }
+  function fxS5Mirror(fu, fn, appU, appN) {
+    try {
+      if (fu && appU && appU.value !== fu.value) {
+        appU.value = fu.value;
+        appU.dispatchEvent(new Event('input', { bubbles: true }));
+        appU.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    } catch (e1) {}
+    try {
+      if (fn && appN && appN.value !== fn.value) {
+        appN.value = fn.value;
+        fn.dispatchEvent(new Event('input', { bubbles: true }));
+        fn.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    } catch (e2) {}
+  }
+
   function fxPnStyle(st, box) {
     /* The File's status words beside each tool: small, upper case, quiet. */
     try {
@@ -5096,6 +5152,7 @@
     }
 
     if (st === 5) {
+      try { fxS5UI(box, document.getElementById('xGi'), document.getElementById('xGnm')); } catch (e5u) {}
       /* The username is letters only, 3 to 20. The field's own rule and the line under it are set
          here, and the same rule is what the foot's gate reads. */
       var u5i = box.querySelector('#xGi') || el('xGi');
