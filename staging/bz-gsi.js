@@ -195,6 +195,8 @@
     ownButton(wrap, cardW);
     if (wrap.querySelector('#bzGsiOwn')) {
       try { document.documentElement.setAttribute('data-gsihideg', '1'); } catch (eH) {}
+      /* v1313: the page is allowed to paint only now, with the row already in it */
+      try { document.documentElement.classList.add('bzRowReady'); } catch (eR) {}
     }
     log('gsi', 'own button ' + VER + ' mounted card=' + cardW + (tokenClient ? '' : ' (no token client: pressing the app button)'));
   }
@@ -258,7 +260,10 @@
     /* our loader above everything, and page 1 taken away for as long as the press is in flight */
     s.textContent = '#bzPressLd{position:fixed;inset:0;z-index:2147483646;background:#0b0e17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4}' +
       '#bzPressLd .t{font-size:14px;color:#3ddc84;letter-spacing:.2px}' +
-      'html.bzPress #bzFxS1,html.bzPress #bzS2,html.bzPress #gate,html.bzPress #bz5,html.bzPress #xGate{display:none!important;visibility:hidden!important}';
+      'html.bzPress #bzFxS1,html.bzPress #bzS2,html.bzPress #gate,html.bzPress #bz5,html.bzPress #xGate{display:none!important;visibility:hidden!important}' +
+      /* v1313: page 1 is not painted until our row is in it. The styled page builds its Google slot
+         after first paint, so the member could see the app's plain control in the gap. */
+      'html:not(.bzRowReady) #bzFxS1{visibility:hidden!important}';
     (document.head || document.documentElement).appendChild(s);
   }
   function el() { return document.getElementById('bzPressLd'); }
@@ -295,7 +300,13 @@
       var s = getComputedStyle(d);
       if (s.display === 'none' || s.visibility === 'hidden') return false;
       if (d.getBoundingClientRect().height < 40) return false;
-      return (d.innerText || '').replace(/\s+/g, ' ').trim().length > 30;
+      if ((d.innerText || '').replace(/\s+/g, ' ').trim().length < 30) return false;
+      /* v1313: drawn means drawn with HIS NAME in it, not with the placeholder the office paints first.
+         The loader comes down on the office he is meant to see, and never before it. */
+      var w = d.querySelector('.who');
+      var t = w ? String(w.textContent || '').trim() : '';
+      if (!t || t === 'You' || t === '\u2014' || t === '-') return false;
+      return true;
     } catch (e) { return false; }
   }
   function tick() {
@@ -321,11 +332,26 @@
     } catch (x) {}
   }, true);
   /* a failed attempt must give the page back: if the sign-up layer says the flight ended, drop ours too */
+  /* v1313: this safety used to drop the loader 194ms after the press - the sign-up layer still reads
+     'signin' at the instant of the tap, so the guard fired on the state the member had just left.
+     Measured on 1862: 'shown: email submit at 7964, hidden: sign-in card is back at 8158'. It may only
+     fire once the press has had time to become a real attempt, and only while the boot is not itself
+     holding a sign-in. */
+  var shownAt = 0;
+  var _show = show;
+  show = function (why) { shownAt = Date.now(); _show(why); };
+  window.__bzPressLoad = show;
   setInterval(function () {
     if (!up) return;
+    if (Date.now() - shownAt < 2500) return;
     try {
-      var st = window.__bzSignup && window.__bzSignup.state ? window.__bzSignup.state() : null;
-      if (st && st.screen === 'signin') hide('sign-in card is back');
+      var fl = false;
+      try { fl = !!sessionStorage.getItem('bzBootSignIn'); } catch (e) {}
+      var sc = '';
+      try { sc = String((window.__bzSignup && window.__bzSignup.state ? window.__bzSignup.state() : {}) .screen || ''); } catch (e) {}
+      /* a press still in flight keeps the loader; only a finished attempt that is back on the card drops it */
+      if (fl || sc !== 'signin') return;
+      hide('sign-in card is back');
     } catch (e) {}
   }, 400);
 })();
