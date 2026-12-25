@@ -1077,7 +1077,43 @@ try {
     key: function () { try { return String(window.__bzTok || ''); } catch (e) { return ''; } },
     /* the boss the member picked */
     boss: function () { try { return localStorage.getItem('femo-bossfig') === 'girl' ? 'girl' : 'boy'; } catch (e) { return 'boy'; } },
-    setBoss: function (v) { try { localStorage.setItem('femo-bossfig', v === 'girl' ? 'girl' : 'boy'); return true; } catch (e) { return false; } }
+    setBoss: function (v) { try { localStorage.setItem('femo-bossfig', v === 'girl' ? 'girl' : 'boy'); return true; } catch (e) { return false; } },
+    /* v1755: the rest of the layer's list. Every one of these answers from the app's state or the
+       sign-in service, never from a node. */
+    signIn: function (email, pw) { return window.__bzSignInEmail(email, pw); },
+    googleSignIn: function () { return window.__bzSignInGoogle(); },
+    hasSession: function () { try { return !!window.__bzSession; } catch (e) { return false; } },
+    pick: function () { try { return String(localStorage.getItem('femo-asst-v1') || window.__bzPick || ''); } catch (e) { return String(window.__bzPick || ''); } },
+    setPick: function (id) { var v = String(id || ''); window.__bzPick = v; try { localStorage.setItem('femo-asst-v1', v); } catch (e) {} return true; },
+    setConsent: function (on) { try { if (on && typeof window.__bzConsentSet === 'function') { window.__bzConsentSet(); return true; } return false; } catch (e) { return false; } },
+    copyMessage: function () { try { return (typeof assistMsg === 'function') ? String(assistMsg(window.__bzTok || '') || '') : ''; } catch (e) { return ''; } },
+    copied: function () { try { return document.body.classList.contains('bz3copied'); } catch (e) { return false; } },
+    setCopied: function (on) { try { document.body.classList.toggle('bz3copied', !!on); return true; } catch (e) { return false; } },
+    keyCopied: function () { try { return document.body.classList.contains('bz4keycopied') || document.body.classList.contains('bz4copied'); } catch (e) { return false; } },
+    /* the app's own key mint is still inside the office code and has no exported function; this presses
+       the app's control while it exists and says so, so nothing pretends the key was minted. */
+    mintKey: function () { var b = document.getElementById('bz5gen'); if (b) { b.click(); return true; } return false; },
+    /* the availability answer, asked of the same place the app asks, with no node involved */
+    nameVerdict: function (name) {
+      var v = String(name || '').trim().toLowerCase();
+      if (!/^[a-z]{3,20}$/.test(v)) return Promise.resolve('invalid');
+      return window.__bz.fb().then(function (FB) {
+        return FB.F.getDoc(FB.F.doc(FB.db, 'handles', v)).then(function (d) {
+          var me = ''; try { me = String((window.__bz.user() || {}).uid || ''); } catch (e) {}
+          if (!(d && d.exists && d.exists())) return 'free';
+          var owner = ''; try { owner = String((d.data() || {}).uid || ''); } catch (e) {}
+          return (owner && me && owner === me) ? 'free' : 'taken';
+        });
+      }).catch(function () { return 'error'; });
+    },
+    /* the two hint lines the layer shows on step 5 */
+    usernameHint: function () { return '3 to 20 letters only. No numbers, no symbols.'; },
+    nameHint: function () { return '3 to 20 characters. Letters, numbers and underscore only.'; },
+    getUsername: function () { try { return String(localStorage.getItem('femo-handle-v1') || '').replace(/^"|"$/g, ''); } catch (e) { return ''; } },
+    setUsername: function (v) { var u = String(v || '').trim().toLowerCase(); try { localStorage.setItem('femo-handle-v1', JSON.stringify(u)); } catch (e) { return false; } return true; },
+    getName: function () { try { return String((JSON.parse(localStorage.getItem('femo-profile-v1') || '{}') || {}).name || ''); } catch (e) { return ''; } },
+    setName: function (v) { try { var o = {}; try { o = JSON.parse(localStorage.getItem('femo-profile-v1') || '{}') || {}; } catch (e) {} o.name = String(v || ''); localStorage.setItem('femo-profile-v1', JSON.stringify(o)); return true; } catch (e) { return false; } },
+    enterOffice: function () { try { window.__bzOnbStep = 7; var d = document.getElementById('dash'); if (d) { d.style.removeProperty('display'); } return true; } catch (e) { return false; } }
   };
 } catch (e) {}
 /* v1748: the member's place in the flow survives a refresh, and a sign-out clears it.
@@ -1116,38 +1152,25 @@ try {
         if (want >= 2 && want <= 5 && Number(cur || 0) !== want && Number(cur || 0) >= 2) cur = want;
       } catch (e) {}
     }, 500);
-    /* v1751: a sign-out puts the document back on page 1, whatever page it was on. The SDK's own
-       session is the truth here, not the app's cached user, which is still filled in for a moment
-       after a sign-out and was leaving the office state on screen with nothing drawn under it. */
+    /* v1755: a sign-out puts the document back on page 1. It listens to the sign-in service's own
+       state instead of polling it - the 700 ms poll left the page busy for tens of seconds after a
+       sign-out. Only the office is put away and the step is cleared; the body classes are left alone
+       because the layer's page 1 paints from them. */
     function backToGate() {
       try { cur = 0; } catch (e) {}
       try { localStorage.removeItem(K); } catch (e) {}
-      try { document.body.classList.remove('bzOk'); document.body.classList.add('bzAuth', 'bzOut'); } catch (e) {}
       try { var d = document.getElementById('dash'); if (d) d.style.setProperty('display', 'none', 'important'); } catch (e) {}
-      try { var g = document.getElementById('gate'); if (g) { g.style.setProperty('display', 'flex', 'important'); g.style.removeProperty('visibility'); } } catch (e) {}
       try { window.__bzGateHold = 0; } catch (e) {}
     }
-    var wasIn = false, busy = false;
-    setInterval(function () {
-      try {
-        if (busy) return;
-        busy = true;
-        window.__bz.fb().then(function (FB) {
-          var u = (FB && FB.auth && FB.auth.currentUser) || null;
-          if (u) { wasIn = true; }
-          else {
-            /* v1753: keep the document on page 1 while there is no session. The app re-shows its office
-               from its own cached state a moment after a sign-out, so one pass is not enough: it is
-               re-asserted for as long as the session is gone. */
-            var _d = document.getElementById('dash'), _g = document.getElementById('gate');
-            var _officeUp = !!(_d && _d.offsetHeight > 0 && getComputedStyle(_d).display !== 'none');
-            var _gateDown = !!(_g && getComputedStyle(_g).display === 'none');
-            if (wasIn || Number(cur || 0) >= 2 || _officeUp || _gateDown) backToGate();
-            wasIn = false;
-          }
-        }).catch(function () {}).then(function () { busy = false; });
-      } catch (e) { busy = false; }
-    }, 700);
+    try {
+      window.__bz.fb().then(function (FB) {
+        if (!FB || !FB.A || !FB.A.onAuthStateChanged) return;
+        FB.A.onAuthStateChanged(FB.auth, function (u) {
+          try { window.__bzSession = !!u; } catch (e) {}
+          try { if (!u) backToGate(); } catch (e) {}
+        });
+      }).catch(function () {});
+    } catch (e) {}
   } catch (e) {}
 })();
 function valid(h){if(!/^[a-z]{3,20}$/.test(h))return 'Use 3 to 20 letters. No numbers, no symbols, no spaces, no capitals.';if(RES.indexOf(h)>=0)return 'That name is reserved. Pick another.';return '';}
