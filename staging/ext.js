@@ -1176,6 +1176,13 @@ try {
     } catch (e) { return false; }
   };
   try { window.__bzGisReturn(); } catch (e) {}
+  /* v1780: the layer's own sign-in falls back to this when the address has no account yet. It was lost in
+     the 1772 rewrite, and without it a new member's first press said "Signing in..." and then nothing. */
+  window.__bzCreateAccount = function (email, pw) {
+    return window.__bz.fb().then(function (X) {
+      return X.A.createUserWithEmailAndPassword(X.auth, String(email || ''), String(pw || ''));
+    });
+  };
   window.__bzSignInGoogle = function () {
     var FB = window.__bzFB;
     function attempt(FBx) {
@@ -1324,13 +1331,25 @@ try {
         return true;
       } catch (e) { return false; }
     },
+    /* v1780: Back used to press the page's own Next control, so it went forward. It now presses a real Back
+       control if the page has one, and otherwise steps the layer back one page. */
     backStep: function () {
       try {
         var st = Number(window.__bzOnbStep || 0);
-        var b = (st === 5) ? document.getElementById('xGk') : document.getElementById('bz5knext');
-        if (!b) b = document.getElementById('xGk');
-        if (!b) return false;
-        b.click();
+        if (st <= 2) return false;
+        var cands = ['bzFxBack', 'xGk'];
+        for (var i = 0; i < cands.length; i++) {
+          var b = document.getElementById(cands[i]);
+          if (b && b.getBoundingClientRect().height > 10) { b.click(); return true; }
+        }
+        var any = null;
+        document.querySelectorAll('button,[role="button"],a').forEach(function (e) {
+          if (any) return;
+          var t = String((e.textContent || '') + ' ' + (e.getAttribute('aria-label') || '')).toLowerCase();
+          if (/^\s*back\b|←\s*back/.test(t) && e.getBoundingClientRect().height > 10) any = e;
+        });
+        if (any) { any.click(); return true; }
+        window.__bzOnbStep = st - 1;
         return true;
       } catch (e) { return false; }
     },
