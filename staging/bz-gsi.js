@@ -174,15 +174,22 @@
        (!ready) meant the row was never built and the member kept the app's plain pill with no G.
        The client now decides only what a press does - Google's own window, or the app's button. */
     if (!btn) return;
-    if (btn.getAttribute('data-gsi') === VER) return;
-    btn.setAttribute('data-gsi', VER);
+    /* v1895: the latch on data-gsi was permanent, and the flow reparents this button: when it moved
+       #bzS2g into the card it owned, the row's wrapper stayed behind in the hidden card, the row was
+       never built again, and every press inside the card was swallowed as "row not mounted yet".
+       Measured twice in six fresh loads tonight. The row is now checked where it has to be - attached
+       to the same parent as the button, directly above it - on every pass, and moved or rebuilt if not. */
     var wrap = document.getElementById('bzGsiWrap');
+    var own = document.getElementById('bzGsiOwn');
+    var attached = !!(wrap && own && wrap.parentNode === btn.parentNode && wrap.nextElementSibling === btn);
+    if (attached && btn.getAttribute('data-gsi') === VER) return;
     if (!wrap) {
       wrap = document.createElement('div');
       wrap.id = 'bzGsiWrap';
       wrap.style.cssText = 'margin:6px 0 2px';
-      btn.parentNode.insertBefore(wrap, btn);
     }
+    try { btn.parentNode.insertBefore(wrap, btn); } catch (eMv) { return; }
+    btn.setAttribute('data-gsi', VER);
     /* the Sign in button's own width, so the two buttons have the same edges */
     var cardW = 300;
     try {
@@ -192,7 +199,7 @@
     } catch (e) { cardW = 300; }
     /* v1308: our own row is always the one drawn, whether or not Google's script arrived. The app's
        button is hidden only after this row exists, so the member never sees the plain button alone. */
-    ownButton(wrap, cardW);
+    if (!own || !wrap.contains(own)) ownButton(wrap, cardW);
     if (wrap.querySelector('#bzGsiOwn')) {
       try { document.documentElement.setAttribute('data-gsihideg', '1'); } catch (eH) {}
       /* v1313: the page is allowed to paint only now, with the row already in it */
@@ -392,11 +399,15 @@
         /* v1319: the gate is the condition, not a timer. A press is swallowed while the row is missing,
            however long that lasts, and logged - if the row never mounts we want to know that, not to let
            a press through at 3.1s. */
-        if (!document.getElementById('bzGsiOwn') && t.closest('#bzS2,#bzFxS1,#bzFxGSlot')) {
+        /* v1895: a missing row may not kill the press for the life of the document. The swallow holds
+           only while the row has had no chance to mount; after that the press goes through to the app's
+           own control, which is what a member expects when he taps Sign in. */
+        if (!document.getElementById('bzGsiOwn') && performance.now() < 1200 && t.closest('#bzS2,#bzFxS1,#bzFxGSlot')) {
           e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
           log('press swallowed: row not mounted yet');
           return;
         }
+        if (!document.getElementById('bzGsiOwn')) log('press let through: row missing past the mount window');
       } catch (x) {}
       if (t.closest('#bzGsiOwn')) { press('google row'); return; }
       if (t.closest('#bzS2g')) { press('app google'); return; }
