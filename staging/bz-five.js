@@ -2639,3 +2639,52 @@ function bzSettle(fn) {
     setInterval(paint, 250);
   } catch (e) {}
 })();
+
+/* v1926: a gate whose card is empty is never left as an empty card. Measured on 1925 with a walk
+   account after a refresh: #gS2 on screen at 380x94 with its Next at (207,385), zero #xAs_* tool tiles
+   and no #gChk consent box - the card asked for a tool and a consent box that were not on it. The
+   app's own reveal gives the picker three seconds and then shows the gate whether or not the tiles
+   arrived (staging/index.html, the account-read branch and its __bzSt2T0 cap). The layer cannot draw
+   the app's picker, so it does the honest thing: it waits, and if the card is still empty it says so
+   on screen and offers the one action that rebuilds it - a reload - instead of a card that cannot be
+   satisfied. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    var since = 0;
+    function emptyCard() {
+      var g = document.getElementById('gS2');
+      if (!g) return false;
+      var r = g.getBoundingClientRect();
+      if (r.width < 50 || r.height < 20) return false;
+      if (getComputedStyle(g).display === 'none') return false;
+      if (g.querySelectorAll('[id^=xAs_]').length) return false;
+      if (document.getElementById('gChk')) return false;
+      return true;
+    }
+    function line(on) {
+      var el = document.getElementById('bzSt2Line');
+      if (!on) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
+      if (el) return;
+      el = document.createElement('div');
+      el.id = 'bzSt2Line';
+      el.style.cssText = 'position:fixed;left:18px;right:18px;bottom:96px;margin:0;padding:10px 12px;border-radius:12px;' +
+        'background:#151d30;border:1px solid #39435a;color:#e8ecf4;font:600 13px/1.35 Inter,system-ui,sans-serif;' +
+        'text-align:center;z-index:2147483600;cursor:pointer';
+      el.textContent = 'Your tools did not load. Tap here to try again.';
+      el.addEventListener('click', function () { try { location.reload(); } catch (e) {} }, true);
+      document.body.appendChild(el);
+    }
+    setInterval(function () {
+      try {
+        if (emptyCard()) {
+          if (!since) since = Date.now();
+          if (Date.now() - since > 1500) line(true);
+        } else {
+          since = 0;
+          line(false);
+        }
+      } catch (e) {}
+    }, 400);
+  } catch (e) {}
+})();
