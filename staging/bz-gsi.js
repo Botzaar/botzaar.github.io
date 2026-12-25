@@ -349,7 +349,12 @@
   }
   function tick() {
     if (!up) return;
-    if (officePainted()) hide('office painted');
+    if (officePainted()) { hide('office painted'); return; }
+    /* v1322: an account that owes a sign-up step is handed to the gate, and the gate is a destination
+       too. Measured on 1873 with a new address: the app created the account, handed off to the gate at
+       10.1s, and our loader stayed up for ever because it was waiting for an office that this member is
+       not going to get yet - and our own class kept the gate hidden underneath it. */
+    try { if (window.__bzGateHandoff) { hide('handed to the gate'); } } catch (e) {}
   }
   /* v1317: a frame loop re-asserts the loader while a press is in flight. Whatever writes over it - a
      screen manager, a re-render, an inline display - loses the next frame. Measured on 1866: the loader
