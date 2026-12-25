@@ -1028,6 +1028,31 @@ function handle(){/* v781: the mirror can store this key as a raw string while r
     this phone look like a member without a username. */
  if(!out){try{out=String(window.__bzAcctHandle||'').replace(/^@/,'').trim();}catch(e){}}
  return out;}
+/* v1743: the app's own sign-in, callable without the app's markup. The sign-up pages are going to draw
+   their own Google button and their own email form; these are the app's real calls underneath, so a press
+   on a page's own button signs in for real, and nothing depends on the old view's nodes still existing.
+   The app's follow-up (who is signed in, where they land) still runs from its own auth listener. */
+try {
+  window.__bzSignInEmail = function (email, pw) {
+    if (!email || !pw) return Promise.reject(new Error('email and password are required'));
+    return window.__bz.fb().then(function (FB) {
+      return FB.A.signInWithEmailAndPassword(FB.auth, String(email).trim(), String(pw));
+    });
+  };
+  window.__bzSignInGoogle = function () {
+    return window.__bz.fb().then(function (FB) {
+      var pr = new FB.A.GoogleAuthProvider();
+      try { pr.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
+      try { window.__bzSigning = Date.now(); } catch (e) {}
+      var p = FB.A.signInWithPopup ? FB.A.signInWithPopup(FB.auth, pr) : FB.A.signInWithRedirect(FB.auth, pr);
+      if (p && p.catch) p.catch(function (err) { try { window.__bzSignError = String((err && (err.code || err.message)) || err); } catch (e) {} throw err; });
+      return p;
+    });
+  };
+  window.__bzSignOut = function () {
+    return window.__bz.fb().then(function (FB) { return FB.A.signOut(FB.auth); });
+  };
+} catch (e) {}
 function valid(h){if(!/^[a-z]{3,20}$/.test(h))return 'Use 3 to 20 letters. No numbers, no symbols, no spaces, no capitals.';if(RES.indexOf(h)>=0)return 'That name is reserved. Pick another.';return '';}
 function user(){try{return Z.user?Z.user():null;}catch(e){return null;}}
 function claim(h,cb){
