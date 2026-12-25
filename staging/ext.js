@@ -1102,24 +1102,97 @@ try {
       return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     } catch (e) { return false; }
   }
+  /* v1769: Google's own redirect, through Google Identity Services, instead of Firebase's handler.
+     Firebase's handler cannot complete a redirect for this origin (it has no pending request state, so it
+     answers "The requested action is invalid" on every device). This route never touches that handler: the
+     browser goes to accounts.google.com, the member picks an account there, and Google returns to our own
+     page with a token which is handed to Firebase. */
+  var BZ_GIS_CLIENT = '446684351514-kdl84jrlgtn3u7t3v4qttqbv7qtmbech.apps.googleusercontent.com';
+  function bzLoadGis(cb) {
+    try {
+      if (window.google && window.google.accounts && window.google.accounts.oauth2) { cb(null); return; }
+    } catch (e) {}
+    var s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.onload = function () { cb(null); };
+    s.onerror = function () { cb(new Error('Google sign-in service did not load')); };
+    (document.head || document.documentElement).appendChild(s);
+  }
+  window.__bzGisRedirect = function () {
+    return new Promise(function (resolve, reject) {
+      bzLoadGis(function (err) {
+        if (err) { reject(err); return; }
+        try {
+          var tc = window.google.accounts.oauth2.initTokenClient({
+            client_id: BZ_GIS_CLIENT,
+            scope: 'openid email profile',
+            ux_mode: 'redirect',
+            callback: function () {},
+            error_callback: function (e) {
+              try { window.__bzSignError = String((e && (e.type || e.message)) || 'gis-error'); } catch (x) {}
+              bzSignInLine('Google sign-in did not start. Check the connection and tap again.');
+            }
+          });
+          tc.requestAccessToken({ prompt: 'select_account' });
+          resolve('redirecting');
+        } catch (e) { reject(e); }
+      });
+    });
+  };
+  window.__bzGisReturn = function () {
+    try {
+      var h = String(location.hash || '');
+      if (h.indexOf('access_token=') < 0) return false;
+      var p = {};
+      h.replace(/^#/, '').split('&').forEach(function (kv) {
+        var i = kv.indexOf('=');
+        if (i > 0) { try { p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) {} }
+      });
+      var tok = p.access_token;
+      if (!tok) return false;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      var tries = 0;
+      var go = function () {
+        tries++;
+        if (!window.__bz || typeof window.__bz.fb !== 'function') {
+          if (tries < 80) { setTimeout(go, 250); return; }
+          bzSignInLine('Google returned but the page could not finish signing in. Reload and tap again.');
+          return;
+        }
+        window.__bz.fb().then(function (X) {
+          var cred = X.A.GoogleAuthProvider.credential(null, tok);
+          return X.A.signInWithCredential(X.auth, cred);
+        }).then(function () {
+          try { window.__bzSignError = ''; } catch (e) {}
+          try { if (window.__bzManualOutClear) window.__bzManualOutClear(); } catch (e) {}
+          try { location.replace(location.pathname + location.search); } catch (e) {}
+        }).catch(function (e) {
+          try { window.__bzSignError = String((e && (e.code || e.message)) || e); } catch (x) {}
+          bzSignInLine('Google sign-in did not finish. Tap Sign in with Google and try again.');
+        });
+      };
+      go();
+      return true;
+    } catch (e) { return false; }
+  };
+  try { window.__bzGisReturn(); } catch (e) {}
   window.__bzSignInGoogle = function () {
     var FB = window.__bzFB;
     function attempt(FBx) {
       var pr = new FBx.A.GoogleAuthProvider();
       try { pr.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
       try { window.__bzSigning = Date.now(); window.__bzSignError = ''; bzSignInLine(''); } catch (e) {}
-      /* v1767: on iOS the SDK's redirect is the first route, called here while the tap is still live. */
-      if (bzIsIOS() && FBx.A.signInWithRedirect) {
+      /* v1769: on iOS the popup is blocked, and Firebase's own redirect cannot complete for this origin.
+         Google's redirect is used instead, started here while the tap is still live. */
+      if (bzIsIOS() && window.__bzGisRedirect) {
         try {
-          var rr = FBx.A.signInWithRedirect(FBx.auth, pr);
-          if (rr && rr.catch) rr.catch(function (eR) {
-            try { window.__bzSignError = String((eR && (eR.code || eR.message)) || eR); window.__bzSigning = 0; } catch (x) {}
+          window.__bzGisRedirect().catch(function (eG) {
+            try { window.__bzSignError = String((eG && (eG.code || eG.message)) || eG); window.__bzSigning = 0; } catch (x) {}
             bzSignInLine('Google sign-in could not start. Check the connection and tap again.');
           });
           return Promise.resolve();
-        } catch (eR2) {
-          try { window.__bzSignError = String((eR2 && (eR2.code || eR2.message)) || eR2); } catch (x) {}
-        }
+        } catch (eG2) {}
       }
       var p;
       try { p = FBx.A.signInWithPopup(FBx.auth, pr); }
@@ -1135,9 +1208,9 @@ try {
         try { window.__bzSignError = code || String((err && err.message) || err); window.__bzSigning = 0; } catch (e) {}
         /* v1767: a blocked window is not a failed sign-in - it is the other way of doing the same one. The
            SDK builds and starts its own redirect here; no URL is assembled by us. */
-        if (/popup-blocked|operation-not-supported-in-this-environment|web-storage-unsupported|cancelled-popup-request/i.test(code) && FBx.A.signInWithRedirect) {
+        if (/popup-blocked|operation-not-supported-in-this-environment|web-storage-unsupported|cancelled-popup-request/i.test(code) && window.__bzGisRedirect) {
           try {
-            FBx.A.signInWithRedirect(FBx.auth, new FBx.A.GoogleAuthProvider());
+            window.__bzGisRedirect();
             return Promise.resolve();
           } catch (eR) {
             try { window.__bzSignError = String((eR && (eR.code || eR.message)) || eR); } catch (x) {}
