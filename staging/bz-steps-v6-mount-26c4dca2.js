@@ -4456,7 +4456,7 @@
     '#bzFxPn .bz2grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}' +
     /* Step 3's own message box and Copy */
     '#bzFxPn #bz3box{box-sizing:border-box;width:100%;max-height:190px;overflow-y:auto;overflow-x:hidden;white-space:pre-wrap;' +
-      'background:#0c1120;border:1px solid #223050;border-radius:12px;padding:9px 10px;color:#cfd8ea;' +
+      'background:#0c1120;border:1px solid #223050;border-radius:12px;padding:9px 10px;color:#5fd0c4;' +
       'font:400 9px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left;' +
       'scrollbar-width:thin;scrollbar-color:#3a4a6e #0c1120}' +
     '#bzFxPn #bz3box::-webkit-scrollbar{width:8px}' +
