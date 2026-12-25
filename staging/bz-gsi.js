@@ -258,7 +258,7 @@
     var s = document.createElement('style');
     s.id = 'bzPressCss';
     /* our loader above everything, and page 1 taken away for as long as the press is in flight */
-    s.textContent = '#bzPressLd{position:fixed;inset:0;z-index:2147483646;background:#0b0e17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4}' +
+    s.textContent = '#bzPressLd{position:fixed;inset:0;z-index:2147483646;background:#0b0e17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4;visibility:visible!important}' +
       '#bzPressLd .t{font-size:14px;color:#3ddc84;letter-spacing:.2px}' +
       'html.bzPress #bzFxS1,html.bzPress #bzS2,html.bzPress #gate,html.bzPress #bz5,html.bzPress #xGate{display:none!important;visibility:hidden!important}' +
       /* v1313: page 1 is not painted until our row is in it. The styled page builds its Google slot
