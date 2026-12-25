@@ -3388,11 +3388,8 @@
            after a sign-out from a step its sign-in page comes back with no Google button and its
            spacing collapsed. So the sign-out ends the way a fresh visit begins - the page is
            loaded again, and page 1 is the page 1 a fresh visit gets, whole. */
-        try {
-          setTimeout(function () {
-            try { window.location.reload(); } catch (eR) {}
-          }, 1200);
-        } catch (eT) {}
+        /* The app's own sign-out lands on a real page 1 now, so the layer does not reload the
+           page behind it: a reload here was the empty moment, not the cure. */
       });
     }
   }
@@ -5404,6 +5401,13 @@
       mineN.addEventListener('click', function () {
         var t = el(pg.next);
         if (fxPnGate(st)) return;
+        /* Enter office: the office is not shown until it is drawn. */
+        if (st === 5) {
+          fxLoadOn('Opening your office\u2026');
+          /* The app reloads itself on the way to the office: the flag carries the loading screen
+             into the new document, so the office is never seen half drawn on either side. */
+          try { sessionStorage.setItem('bzOfficeHold', '1'); } catch (eOH) {}
+        }
         if (t && !t.disabled) { fxPress(t); fxWatch(t); }
       });
       fn.appendChild(mineN);
@@ -5492,9 +5496,21 @@
       fxNoScroll(st >= 1 && st <= 5);
       if (st !== 1 && FX1.press) fxSignDone();
       if (document.getElementById('bzFxS1') || document.getElementById('bzFxPn') || st >= 6) fxShellOff();
+      if (FXLd.on && fxOfficeReady()) { fxLoadOff(); try { sessionStorage.removeItem('bzOfficeHold'); } catch (eOH2) {} }
       var c = document.getElementById('bzFxChrome');
       var holdFlag = false;
       try { holdFlag = sessionStorage.getItem('bzS1Hold') === '1'; } catch (eHF) {}
+      /* The office takes over the moment it is on screen: page 1 is not left sitting on top of
+         it, and the handoff flags go with it. The app says so in its own body class as well as in
+         its step, and the class is the earlier of the two. */
+      var officeUp = st >= 6 || (function () {
+        try { return /\b(bzOk|bzMem)\b/.test(String(document.body.className || '')); } catch (eO) { return false; }
+      })();
+      if (officeUp) {
+        if (document.getElementById('bzFxS1')) fxS1Off();
+        try { sessionStorage.removeItem('bzS1Hold'); } catch (eO2) {}
+        holdFlag = false;
+      }
       /* In the handoff the step is not known yet: page 1 is the page until it is. */
       if (st === 1 || (st === 0 && holdFlag)) {
         /* Step 1 is the File's own page, drawn as the File draws it, with the app's real form
@@ -5518,12 +5534,9 @@
             s1b = null;
           }
         }
-        /* Page 1 owns its controls now, so it no longer waits on the app's Google node: it is
-           drawn as soon as the app's sign-in page is the page. */
-        if (!s1b && !gsi) {
-          if (!FX1.wait) FX1.wait = Date.now();
-          if (Date.now() - FX1.wait < 1500) { fxGateShow(); return; }
-        } else FX1.wait = 0;
+        /* Page 1 owns its controls, so it does not wait on the app's Google node at all: it is
+           drawn the moment the app is on its sign-in page, which is what a sign-out lands on. */
+        FX1.wait = 0;
         /* The app's own boot screen is behind the layer's page, never over it. */
         ['gLoad', 'bzBootMsg', 'bzLd'].forEach(function (id) {
           var n = el(id);
@@ -5670,6 +5683,47 @@
     if (d && d.parentNode) { try { d.parentNode.removeChild(d); } catch (e) {} }
   }
 
+  /* The layer's loading screen for the office. Pressing Enter office used to hand the member
+     straight to the app's own office while it was still being drawn; this covers that moment and
+     goes the instant the office is really ready - never after it. */
+  var FXLd = { on: 0, t: 0 };
+  function fxLoadOn(txt) {
+    try {
+      if (document.getElementById('bzFxLoad')) { FXLd.on = 1; return; }
+      var wm = '';
+      try { wm = String((window.BZ && window.BZ.WORD) || ''); } catch (eW) {}
+      var d = document.createElement('div');
+      d.id = 'bzFxLoad';
+      d.setAttribute('style', 'position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;' +
+        'z-index:2147483000!important;background:#0b0f1a!important;overflow:hidden!important;' +
+        'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important');
+      d.innerHTML = '<div style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center">' +
+          (wm ? '<span style="display:block;width:150px;height:31px;margin:0 auto 10px">' +
+            wm.replace('<svg ', '<svg style="width:100%;height:100%;display:block" ') + '</span>' : '') +
+          '<div id="bzFxLoadTxt" style="font:400 11.5px Inter,system-ui,sans-serif;color:#5fd0c4">' + (txt || 'Opening your office\u2026') + '</div>' +
+        '</div>';
+      (document.body || document.documentElement).appendChild(d);
+      FXLd.on = 1;
+      FXLd.t = Date.now();
+    } catch (e) {}
+  }
+  function fxLoadOff() {
+    var d = document.getElementById('bzFxLoad');
+    if (d && d.parentNode) { try { d.parentNode.removeChild(d); } catch (e) {} }
+    FXLd.on = 0;
+  }
+  /* Ready means the app says it is past onboarding, nothing on the page is still loading, and it
+     has had a moment to settle - the office is shown once, whole. */
+  function fxOfficeReady() {
+    try {
+      if ((window.__bzOnbStep || 0) < 6) return false;
+      var im = document.images;
+      for (var i = 0; i < im.length; i++) { if (!im[i].complete) return false; }
+      if (Date.now() - (FXLd.t || 0) < 250) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+
   function fxStart() {
     if (window.__bzFxOn) return;
     window.__bzFxOn = 1;
@@ -5691,6 +5745,7 @@
     } catch (eM) {}
     /* In the handoff the new document draws page 1 at its first frame, not after the app's own
        scripts have booted. */
+    try { if (sessionStorage.getItem('bzOfficeHold') === '1') fxLoadOn('Opening your office\u2026'); } catch (eOH3) {}
     try {
       window.__bzEarly1 = 'flag=' + (sessionStorage.getItem('bzS1Hold') || '-') + ' body=' + (!!document.body);
       if (sessionStorage.getItem('bzS1Hold') === '1') { fxS1On(); window.__bzEarly1 += ' drew=' + (!!document.getElementById('bzFxS1')); }

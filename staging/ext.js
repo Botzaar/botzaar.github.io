@@ -1103,7 +1103,9 @@ try {
         if (!uid()) { localStorage.removeItem(K); cur = 0; return; }
         if (done()) { localStorage.removeItem(K); return; }
         var want = Number(localStorage.getItem(K) || 0);
-        if (want >= 2 && want <= 5 && Number(cur || 0) !== want && Number(cur || 0) < 2) cur = want;
+        /* v1749: the app comes back at step 2 after a reload even when the member was on step 4, so the
+           stored place wins over any step the app settles on by itself while the member is onboarding. */
+        if (want >= 2 && want <= 5 && Number(cur || 0) !== want && Number(cur || 0) >= 2) cur = want;
       } catch (e) {}
     }, 500);
     /* a sign-out clears the place, so page 1 is page 1 for the next member */
