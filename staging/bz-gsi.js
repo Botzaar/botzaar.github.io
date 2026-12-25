@@ -69,6 +69,7 @@
   function flightEnded(why) {
     var was = window.__bzGsiFlight; window.__bzGsiFlight = 0;
     if (!was) return;
+    try { if (window.__bzGsiBack) window.__bzGsiBack(''); } catch (eR3) {}
     try { if (window.bzLog) window.bzLog('gsi', 'flight end with no answer: ' + why); } catch (e) {}
     try {
       var e2 = document.getElementById('bzS2err');
@@ -174,6 +175,9 @@
       try { window.__bzSignup.decide(r.user); } catch (e) {}
     }).catch(function (e) {
       log('gsi', 'signInWithCredential failed: ' + ((e && e.code) || '') + ' ' + String((e && e.message) || '').slice(0, 160) + ' via=' + how);
+      /* v1915: a credential that cannot be adopted ends the flight on screen instead of leaving the
+         loader up with no explanation. */
+      try { flightOver('sign-in failed'); } catch (eF1) {}
     });
   }
 
@@ -230,6 +234,9 @@
       var was = b.innerHTML;
       b.innerHTML = '<span style="color:#8fa0c8">Opening Google…</span>';
       function back(t) { b.disabled = false; b.innerHTML = was; if (t) log('gsi', t); }
+      /* v1915: the row is put back by the flight end, whatever ended it, so a member never looks at a
+         dead "Opening Google..." row after a sign-in that did not finish. */
+      try { window.__bzGsiBack = back; } catch (eR1) {}
       if (!tokenClient) {
         /* v1899: never press the app's button for him - a programmatic click has no user gesture and
            the popup is blocked. Without a client the app's own button is the row (see mount), so this
@@ -240,7 +247,12 @@
       try {
         tokenClient.requestAccessToken({ prompt: 'select_account' });
         log('gsi', 'token client asked for a token');
-        setTimeout(function () { if (b.disabled) { flightOver('sign-in window did not answer'); back(''); } }, 15000);
+        /* v1915 STAGING: the sign-in window is not on a clock. Measured on 1913: a 15 s timer here
+           ended the flight while the member was still inside Google - password, then the phone
+           prompt, then matching the number - reloaded page 1 and threw the arriving token away, so a
+           first-time Google sign-in could never finish on this build. The flight now ends when the
+           credential is adopted (exchange -> releaseWhenAnswered) or when the Google window comes
+           back with no answer (watchFlight), and either end puts the row back. */
       } catch (e) { back('requestAccessToken threw ' + String(e && e.message)); }
     };
     wrap.appendChild(b);
