@@ -5824,6 +5824,11 @@
       for (var i = 0; i < all.length; i++) {
         var b = all[i];
         if (b.disabled || !b.getClientRects().length) continue;
+        /* v1922: never press our own footer proxy. Measured on 1921 with a fresh account on step 2:
+           the app's own control (#xAx) has no rects, so this fallback ran, found the layer's own
+           "Next" in #fxNext - visible, and matching the text test - and pressed it, which came
+           straight back here. The press went round in a circle and the member saw a dead button. */
+        try { if (b.closest && b.closest('#bzFxFoot, #fxNext, #fxBack, #fxSkip')) continue; } catch (eOwn) {}
         if (/^(next|continue|enter office)$/i.test(String(b.textContent || '').trim())) { fxPress(b); return true; }
       }
     } catch (e2) {}
