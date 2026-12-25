@@ -8328,4 +8328,4 @@ requestAnimationFrame(tick);
 
 /* 1839: a claim made through the layer writes femo-handle-st-v1='claimed' but not the uid, so on every later load
    the four-key check refuses and the member lands on a blank page (layer 7, page 0, dash 0). Heal it once per load. */
-try{(function(){function hu0(){try{var st=String(localStorage.getItem('femo-handle-st-v1')||'').replace(/^"|"$/g,''),hu=localStorage.getItem('femo-handle-uid-v1')||'',me=localStorage.getItem('bzu-uid')||'';if(st==='claimed'&&!hu&&me)localStorage.setItem('femo-handle-uid-v1',String(me));}catch(e){}}hu0();setTimeout(hu0,1200);setTimeout(hu0,3000);})();}catch(eHU2){}
+try{(function(){function hu0(){try{var st=String(localStorage.getItem('femo-handle-st-v1')||'').replace(/^"|"$/g,''),hu=localStorage.getItem('femo-handle-uid-v1')||'',me=localStorage.getItem('bzu-uid')||'';if(st==='claimed'&&!hu&&me)localStorage.setItem('femo-handle-uid-v1',String(me));}catch(e){}}hu0();[300,1200,2500,4000,6000,9000,13000].forEach(function(ms){setTimeout(hu0,ms)});})();}catch(eHU2){}
