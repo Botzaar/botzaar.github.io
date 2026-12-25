@@ -1970,6 +1970,16 @@ function bzSettle(fn) {
         } catch (e) {}
         if (_officeUp) return;
         var keySeen = !!(window.__bzKeySeen || window.__bzTok);
+        /* 1799: the stored step decides the page. Before this, any account holding a key started on page 3
+           whatever step it had stored, which is why a reload on 2, 4 or 5 landed on 3. */
+        var _resume = ms >= 2 ? ms : (st >= 2 ? st : 0);
+        if (_resume >= 2 && _resume <= 5 && PAGE !== _resume) {
+          if (_resume === 2) { try { page2(); } catch (eR2) {} }
+          else if (_resume === 4) { try { page4(); } catch (eR4) {} }
+          else if (_resume === 5) { try { page5(); } catch (eR5) {} }
+          else { try { window.__bzFive.start(); } catch (eR3) {} }
+          return;
+        }
         if (st >= 3 || ms >= 3 || keySeen) {
           window.__bzStarted = 1;
           try { window.__bzFive.start(); } catch (e) {}
