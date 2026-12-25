@@ -568,6 +568,7 @@
       note('public profile complete: office opens, account record follows');
       try { if (window.bzLog) window.bzLog('boot', 'split read: office opened on the public profile'); } catch (e) {}
       try { stampLocal(_h, _n, _f); } catch (e) {}
+      markDone(uid);
       status('Opening your office…');
       enterOffice();
       readProfile(uid).then(function (state) {
@@ -575,11 +576,21 @@
       }).catch(function () {});
     }).catch(function () {});
 
+    /* v1894: 1893 wrote the marker only in the retry branch, so the ordinary read - the one bz1887a
+       takes - still left it empty, and the boot still fell through to a blank gate. The write belongs
+       on every path that learns a handle from the account read: it is a cache, never the gate. */
+    function markDone(u) {
+      try {
+        var _u = String(u || '');
+        if (_u && localStorage.getItem('bz-onboard-done') !== _u) localStorage.setItem('bz-onboard-done', _u);
+      } catch (e) {}
+    }
     var _slow = slowMs();
     if (_slow) note('slow=' + _slow + ' before the profile read');
     var firstRead = _slow ? new Promise(function (res) { setTimeout(res, _slow); }).then(function () { return readProfile(uid); }) : readProfile(uid);
     firstRead.then(function (state) {
       note('state ' + JSON.stringify(state));
+      if (state && state.handle) markDone(uid);
       if (settled) return;
       settled = true;
       decidingFor = '';
