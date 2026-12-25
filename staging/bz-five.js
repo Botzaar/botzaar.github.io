@@ -130,41 +130,7 @@ function bzSettle(fn) {
      up and the resume pulled it back. */
   var PUID = '';
   try { PUID = String(window.__bzAcctUid || localStorage.getItem('femo-consent-uid') || localStorage.getItem('bzu-uid') || ''); } catch (eP) {}
-  /* 1827: the uid fallback used to call setPage(n) again from inside the SDK's answer, and with the uid still
-     unreadable when auth landed the chain never ended - that was the non-returning code behind the sign-in hang.
-     The fallback stays, capped at three attempts, and the counter is reset the moment a uid arrives. */
-  var SP_TRIES = 0;
-  function setPage(n) {
-    PAGE = n;
-    try {
-      var u = '';
-      try { u = (window.__bzAuthUser && window.__bzAuthUser.uid) || ''; } catch (e0) {}
-      if (!u) { try { u = String(localStorage.getItem('femo-uid-v1') || ''); } catch (e1) {} }
-      if (!u) { try { u = PUID || String(localStorage.getItem('femo-consent-uid') || ''); } catch (e1b) {} }
-      /* 1798: this file runs before the app has published a uid, so the account is resolved through the
-         sign-in SDK instead of guessed from a key the app may not have written yet. */
-      if (!u) {
-        if (SP_TRIES < 3) {
-          SP_TRIES++;
-          try {
-            window.__bz.fb().then(function (X) {
-              var cu = X && X.auth && X.auth.currentUser;
-              if (cu && cu.uid) { SP_TRIES = 0; setPage(n); }
-            }).catch(function () {});
-          } catch (e5) {}
-        }
-        return n;
-      }
-      SP_TRIES = 0;
-      if (n >= 2 && n <= 5) {
-        PUID = String(u);
-        try { localStorage.setItem('femo-onb-step-v1', u + ':' + String(n)); } catch (e2) {}
-        writeAcctStep(u, n);
-      }
-    } catch (e4) {}
-    return n;
-  }
-  var root = null;
+    var root = null;
 
   function $(id) { return document.getElementById(id); }
   function note(t) { try { window.__bzNote && window.__bzNote(t); } catch (e) {} }
