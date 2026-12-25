@@ -3203,19 +3203,10 @@
      app's sign-in service has not spoken yet. Page 1 stands on this one fact and on nothing else:
      no step, no body class, no tap on the profile can put it on screen while a session is alive. */
   function fxSession() {
-    var h = apiFn('hasSession');
-    if (h) {
-      try {
-        var v = h.call(window.__bzApi);
-        if (v === true) return true;
-        if (v === false) {
-          /* The app answers false until its sign-in service has answered, so an unanswered boot is
-             not the same thing as a signed-out member. */
-          try { if (typeof window.__bzSession !== 'boolean' && !fxAuthKnown()) return null; } catch (e0) {}
-          return false;
-        }
-      } catch (e1) {}
-    }
+    /* The app's own answer is a boolean once its sign-in service has spoken, and undefined before
+       that. Those are the only two states that matter here: answered, or not answered yet. */
+    try { if (typeof window.__bzSession === 'boolean') return window.__bzSession; } catch (e0) {}
+    if (!fxAuthKnown()) return null;
     var u = fxSessionUser();
     if (u === undefined) return null;
     return (u === null) ? false : true;
@@ -3225,7 +3216,10 @@
     /* Where the member is, from the app's own answer when it publishes one: no node is read to
        work it out. Signed out is page 1, and that comes from the session, not from a card. */
     var sess = fxSession();
+    /* Three states, three pages: answered and signed out is page 1 and nothing else, whatever device
+       marks are left over from another account; not answered yet is nothing of the layer's. */
     if (sess === false) return 1;
+    if (sess !== true) return 0;
     /* The office wins over everything: once it is up, the app's own page number can still say 5 and
        the layer must not paint a sign-up page over a member's office. */
     var raw = 0;
@@ -3801,10 +3795,16 @@
 
   function fxS1Own(node, slot) {
     if (!node || !slot) return;
-    if (node.parentNode !== slot) {
-      FX1.home.push({ n: node, p: node.parentNode, s: node.nextSibling });
-      try { slot.appendChild(node); } catch (e) {}
-    }
+    if (node.parentNode === slot || slot.contains(node)) return;
+    /* The app rebuilds its own form on its own passes, so a new node can arrive for the same id on
+       every pass. The list of carried nodes is pruned to live nodes and to one per id, so a rebuild
+       cannot grow it without end - that growth is what made the tab busy during a sign-in. */
+    try {
+      FX1.home = FX1.home.filter(function (h) { return h.n && h.n.parentNode && h.n.id !== node.id; });
+      if (FX1.home.length > 8) FX1.home = FX1.home.slice(FX1.home.length - 8);
+    } catch (eP) {}
+    FX1.home.push({ n: node, p: node.parentNode, s: node.nextSibling });
+    try { slot.appendChild(node); } catch (e) {}
   }
 
   function fxS1Restore() {
