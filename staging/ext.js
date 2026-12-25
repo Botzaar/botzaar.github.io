@@ -1072,6 +1072,46 @@ try {
     setBoss: function (v) { try { localStorage.setItem('femo-bossfig', v === 'girl' ? 'girl' : 'boy'); return true; } catch (e) { return false; } }
   };
 } catch (e) {}
+/* v1748: the member's place in the flow survives a refresh, and a sign-out clears it.
+   Every write to the app's own step state also records it, so a reload can draw the page the member is
+   actually on instead of page 1. A finished member and a signed-out visitor never get a stored step. */
+(function () {
+  try {
+    var K = 'bz-onb-step';
+    var cur = window.__bzOnbStep;
+    try {
+      Object.defineProperty(window, '__bzOnbStep', {
+        configurable: true,
+        get: function () { return cur; },
+        set: function (v) {
+          cur = v;
+          try {
+            if (v === 0 || v === 1 || v === 7) localStorage.removeItem(K);
+            else if (v >= 2 && v <= 5) localStorage.setItem(K, String(v));
+          } catch (e) {}
+        }
+      });
+    } catch (e) {}
+    function uid() { try { return String((window.__bz && window.__bz.user && window.__bz.user() || {}).uid || ''); } catch (e) { return ''; } }
+    function done() { try { var u = uid(); return !!u && localStorage.getItem('bz-onboard-done') === u; } catch (e) { return false; } }
+    /* put the stored place back whenever the app settles on a lower one while the member is still onboarding */
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      try {
+        if (n > 40) { clearInterval(iv); return; }
+        if (!uid()) { localStorage.removeItem(K); cur = 0; return; }
+        if (done()) { localStorage.removeItem(K); return; }
+        var want = Number(localStorage.getItem(K) || 0);
+        if (want >= 2 && want <= 5 && Number(cur || 0) !== want && Number(cur || 0) < 2) cur = want;
+      } catch (e) {}
+    }, 500);
+    /* a sign-out clears the place, so page 1 is page 1 for the next member */
+    setInterval(function () {
+      try { if (!uid()) { localStorage.removeItem(K); if (Number(cur || 0) >= 2) cur = 0; } } catch (e) {}
+    }, 700);
+  } catch (e) {}
+})();
 function valid(h){if(!/^[a-z]{3,20}$/.test(h))return 'Use 3 to 20 letters. No numbers, no symbols, no spaces, no capitals.';if(RES.indexOf(h)>=0)return 'That name is reserved. Pick another.';return '';}
 function user(){try{return Z.user?Z.user():null;}catch(e){return null;}}
 function claim(h,cb){
