@@ -3516,6 +3516,10 @@
      into that page and left alone: the member types into the app's own fields and presses
      the app's own button. Nothing here writes a value into them or clicks them. */
   var FX1 = { box: null, home: [], open: false, said: 0, press: null };
+  /* 1738: the handoff hold. The press on the sign-in control takes the app out of its own step
+     before page 2 exists; taking the File's page down in that gap is what showed the app's own
+     page, or an empty screen, for about a second and a half. */
+  var FX_HOLD = { t: 0, ms: 9000 };
   /* The page speaks the language the app is in, and the app's own carried text follows the same
      switch, so a line is never English over an Arabic badge or the other way round. */
   var FX_L = 'en';
@@ -4912,7 +4916,20 @@
         fxS1On();
         return;
       }
-      fxS1Off();
+      /* 1738: the handoff. Between the press and page 2 the app has no step of its own. The
+         File's page stays up, exactly as it was, until page 2 is built; it is let go the moment
+         the app has a page of its own again (a step, or its office), or after FX_HOLD.ms so a
+         press that leads nowhere still shows the app's own message instead of a held page. */
+      var holdHandoff = false;
+      try {
+        var officeUp = !!(document.getElementById('dash') && document.getElementById('dash').offsetHeight > 0);
+        holdHandoff = (st === 0 && !officeUp && !!document.getElementById('bzFxS1'));
+      } catch (eH) {}
+      if (holdHandoff) {
+        if (!FX_HOLD.t) FX_HOLD.t = (new Date()).getTime();
+        holdHandoff = ((new Date()).getTime() - FX_HOLD.t) < FX_HOLD.ms;
+      }
+      if (!holdHandoff) { FX_HOLD.t = 0; fxS1Off(); }
       /* The page for steps 2 to 5 stays up while the member is on that step: it is only taken
          down when the step changes. Rebuilding it every tick would restart the robot's own
          animation before it could ever run. */
