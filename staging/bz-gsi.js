@@ -62,6 +62,7 @@
      When the flight ends with no answer, the loader comes down onto page 1 with a line, never silently. */
   function flightStart(why) {
     window.__bzGsiFlight = Date.now();
+    try { watchFlight(); } catch (eW) {}
     try { if (window.bzLog) window.bzLog('gsi', 'flight start: ' + why); } catch (e) {}
   }
   function flightEnded(why) {
@@ -73,6 +74,49 @@
       if (e2) { e2.textContent = 'Google did not finish signing you in. Try again.'; e2.style.display = 'block'; }
     } catch (eE) {}
     try { if (window.__bzPressOff) window.__bzPressOff('google flight ended: ' + why); } catch (eO) {}
+    try { backToPage1('Google did not finish signing you in. Try again.'); } catch (eB) {}
+  }
+  /* v1902: the no-answer end of a Google flight. Measured on 1901: the window closed with no choice,
+     the loader came down onto a page that had lost its card, #bzFxS1 gone, bzStepHold still on the
+     document ten seconds later, and one stray line of text on a black screen. The member gets page 1
+     back here, with the line in its slot: the hold is released, and if the card is not on screen a
+     moment later the page reloads onto page 1 carrying the line through sessionStorage. */
+  function backToPage1(line) {
+    try { document.documentElement.className = document.documentElement.className.replace(/\s*bzStepHold\b/g, '').trim(); } catch (e) {}
+    try { sessionStorage.setItem('bz-gsi-line', line); } catch (e) {}
+    setTimeout(function () {
+      try {
+        var card = document.getElementById('bzFxS1');
+        if (card && card.getBoundingClientRect().height > 100) {
+          var e2 = document.getElementById('bzS2err');
+          if (e2) { e2.textContent = line; e2.style.display = 'block'; }
+          try { sessionStorage.removeItem('bz-gsi-line'); } catch (e) {}
+          return;
+        }
+      } catch (e) {}
+      try { location.replace(location.pathname + '?r=' + Date.now()); } catch (e) {}
+    }, 900);
+  }
+  /* a closed Google window leaves the page without focus; when it comes back and no session has
+     arrived, that is the no-answer end - not a flight that is still running. */
+  function watchFlight() {
+    var lost = false, backAt = 0;
+    try { clearInterval(window.__bzGsiWatch); } catch (e) {}
+    window.__bzGsiWatch = setInterval(function () {
+      try {
+        if (!window.__bzGsiFlight) { clearInterval(window.__bzGsiWatch); return; }
+        if (!document.hasFocus()) { lost = true; backAt = 0; return; }
+        if (!lost) return;
+        if (!backAt) { backAt = Date.now(); return; }
+        if (Date.now() - backAt < 2000) return;
+        var uid = '';
+        try { uid = (window.__bzSignup && window.__bzSignup.state) ? String(window.__bzSignup.state().uid || '') : ''; } catch (e) {}
+        if (uid) { clearInterval(window.__bzGsiWatch); return; }
+        clearInterval(window.__bzGsiWatch);
+        try { if (window.bzLog) window.bzLog('gsi', 'window came back with no answer'); } catch (e) {}
+        flightOver('sign-in window closed');
+      } catch (e) {}
+    }, 300);
   }
   function flightOver(why) {
     try { flightEnded(why); } catch (eF0) {}
@@ -259,6 +303,13 @@
       try { document.documentElement.setAttribute('data-gsihideg', '1'); } catch (eH) {}
       /* v1313: the page is allowed to paint only now, with the row already in it */
       try { document.documentElement.classList.add('bzRowReady'); } catch (eR) {}
+      try {
+        var carry = sessionStorage.getItem('bz-gsi-line');
+        if (carry) {
+          var e3 = document.getElementById('bzS2err');
+          if (e3) { e3.textContent = carry; e3.style.display = 'block'; sessionStorage.removeItem('bz-gsi-line'); }
+        }
+      } catch (eL2) {}
     }
     log('gsi', 'own button ' + VER + ' mounted card=' + cardW + (tokenClient ? '' : ' (no token client: pressing the app button)'));
   }
