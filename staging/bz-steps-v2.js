@@ -3383,6 +3383,16 @@
           if (!b && /^sign out$/i.test((n.textContent || '').trim())) b = n;
         });
         if (b) b.click();
+        /* Signing out puts the member back on page 1, and page 1 carries the app's own Google
+           control. The app does not always rebuild that control in the page it is already on:
+           after a sign-out from a step its sign-in page comes back with no Google button and its
+           spacing collapsed. So the sign-out ends the way a fresh visit begins - the page is
+           loaded again, and page 1 is the page 1 a fresh visit gets, whole. */
+        try {
+          setTimeout(function () {
+            try { window.location.reload(); } catch (eR) {}
+          }, 1200);
+        } catch (eT) {}
       });
     }
   }
@@ -3710,6 +3720,10 @@
     btn.addEventListener('pointerdown', function () {
       FX1.press = { btn: btn, which: which, t: (new Date()).getTime() };
       fxSignText(btn, 'Signing in...');
+      /* The handoff starts here. The app signs in and reloads, and in the new document it has
+         nothing of its own on screen until its own scripts boot. This flag carries page 1 into
+         that document, so the member never sees an empty screen between the two. */
+      try { sessionStorage.setItem('bzS1Hold', '1'); } catch (eH) {}
     }, true);
   }
   function fxSignDone() {
@@ -3777,16 +3791,16 @@
         (wm ? '<span style="display:inline-block;height:15px;width:73px;opacity:.92;margin-bottom:5px">' +
           wm.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
       '</div>' +
-      '<div style="position:absolute;left:18px;right:18px;top:62px;display:flex;gap:5px">' + bars + '</div>' +
+      '<div style="position:absolute;left:18px;right:84px;top:62px;display:flex;gap:5px">' + bars + '</div>' +
       /* the File's .so[data-lang]: right 18, top 83, 9px, .04em, 600, #8fa0c8, with its teal triangle,
          carried in a 44px tap so the target is the File's 44 minimum */
-      '<button type="button" id="bzFxLangTab" style="position:absolute;right:18px;top:66px;height:44px;display:inline-flex;' +
+      '<button type="button" id="bzFxLangTab" style="position:absolute;right:18px;top:34px;height:44px;display:inline-flex;' +
         'align-items:center;gap:4px;background:none;border:0;padding:0;color:#8fa0c8;font:600 9px Inter,system-ui,sans-serif;' +
         'letter-spacing:.04em;cursor:pointer;z-index:10">' +
         '<span>' + (FX_L === 'ar' ? '\u0627\u0644\u0644\u063a\u0629' : 'languages') + '</span>' +
         '<i style="width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;' +
         'border-top:4px solid #5fd0c4;display:inline-block"></i></button>' +
-      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:88px;bottom:' + S1B + ';overflow-y:auto;overflow-x:hidden">' +
+      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:100px;bottom:' + S1B + ';overflow-y:auto;overflow-x:hidden">' +
         '<div id="bzFxS1Inner" style="width:100%">' +
         '<div id="bzFxLangPanel" style="display:none;width:200px;margin:0 0 0 auto;background:#0c1120;border:1px solid #223050;' +
           'border-radius:12px;padding:6px;box-shadow:0 14px 30px rgba(0,0,0,.55)"></div>' +
@@ -3818,7 +3832,10 @@
           wm.replace('<svg ', '<svg style="width:100%;height:100%;display:block" ') + '</span>' : '') +
         fxRob(1, 'bzFxRob1', '') +
       '</div>';
-    document.body.appendChild(box);
+    /* A page can be drawn before its body exists: during the handoff the new document has no body
+       for the first moments, and waiting for one is exactly the empty screen this page is here to
+       cover. A fixed box hangs off the document element just as well. */
+    (document.body || document.documentElement).appendChild(box);
     var door = box.querySelector('#bzFxDoor'), form = box.querySelector('#bzFxForm');
     if (door && form) door.addEventListener('click', function () {
       FX1.open = !FX1.open;
@@ -3960,7 +3977,8 @@
     if (!box) return;
     var H = box.clientHeight || window.innerHeight || 736;
     var k = fxClamp(H / 736, 0.52, 1.2);
-    var top = Math.round(88 * k);
+    /* The languages control has its own place above the title, so the body starts under it. */
+    var top = Math.max(80, Math.round(100 * k));
     var bot = Math.round(150 * fxClamp(H / 736, 0.5, 1.06));
     var b = box.querySelector('#bzFxS1Body');
     if (b) {
@@ -3998,6 +4016,169 @@
     fxBuildTag(box);
   }
 
+  /* The app's own Google control. Page 1 carries that control inside it, so page 1 is only drawn
+     once the app has it: after a sign-out the app rebuilds its own sign-in page and the control is
+     not there for a moment, and a page 1 drawn then is a page 1 with no Google button and its
+     spacing collapsed around the hole. */
+  function fxGsiNode() {
+    try {
+      var g = document.getElementById('bzGsiWrap');
+      var gb = g ? g.querySelector('button, div[role="button"], a') : document.getElementById('bzGsiOwn');
+      if (gb) { var r = gb.getBoundingClientRect(); if (r.width > 40 && r.height > 10) return gb; }
+      var all = document.querySelectorAll('button, div[role="button"], iframe');
+      for (var i = 0; i < all.length; i++) {
+        var n = all[i];
+        if (n.closest && n.closest('#bzFxS1')) continue;
+        var t = (n.textContent || '') + ' ' + (n.getAttribute('aria-label') || '') + ' ' + (n.id || '');
+        if (!/google/i.test(t)) continue;
+        var b = n.getBoundingClientRect();
+        if (b.width > 40 && b.height > 10) return n;
+      }
+    } catch (e) {}
+    return null;
+  }
+  /* While the layer waits for the app's own sign-in page to come back together, that page is the
+     page: it is never left switched off behind an empty layer. */
+  function fxGateShow() {
+    ['gate', 'bzS2', 'xGate', 'gS1'].forEach(function (id) {
+      var e = el(id);
+      if (!e) return;
+      fxDrop(e, 'opacity'); fxDrop(e, 'pointer-events');
+    });
+  }
+
+  /* Page 1's own controls. Built here, once, and owned by the layer: the Google button, the
+     email field, the password field and the Sign in button. Each press copies the member's
+     values into the app's own fields and calls the app's own sign-in, so the app still performs
+     it and the member's account is the app's account. */
+  function fxS1UI(box, gNode, appE, appP, appB) {
+    var q = function (id) { return box.querySelector('#' + id); };
+    var gslot = q('bzFxGSlot'), eslot = q('bzFxESlot'), pslot = q('bzFxPSlot'), goslot = q('bzFxGoSlot');
+    var errslot = q('bzFxErrSlot');
+    if (!gslot || !eslot || !pslot || !goslot) return { e: null, p: null, go: null, err: null };
+    var out = {};
+    /* Google */
+    var gb2 = gslot.querySelector('#bzFxGbtn');
+    if (!gb2) {
+      gslot.innerHTML = '';
+      gb2 = document.createElement('button');
+      gb2.type = 'button';
+      gb2.id = 'bzFxGbtn';
+      gb2.textContent = fxT('Sign in with Google');
+      gb2.addEventListener('click', function () {
+        FX1.press = { btn: gb2, which: 'google', t: (new Date()).getTime() };
+        fxSignText(gb2, 'Signing in...');
+        try { sessionStorage.setItem('bzS1Hold', '1'); } catch (eH) {}
+        try { if (gNode) gNode.click(); } catch (eG) {}
+      });
+      gslot.appendChild(gb2);
+    }
+    fxs(gb2, F1_GB);
+    /* Email */
+    var lab1 = eslot.querySelector('label');
+    if (!lab1) {
+      eslot.innerHTML = '<label for="bzFxE" style="display:block;margin:0 0 4px"></label>';
+      lab1 = eslot.querySelector('label');
+    }
+    lab1.textContent = fxT('Email');
+    fxs(lab1, F1_LBL);
+    var ei = eslot.querySelector('input');
+    if (!ei) {
+      ei = document.createElement('input');
+      ei.id = 'bzFxE';
+      ei.type = 'email';
+      ei.autocomplete = 'username';
+      ei.setAttribute('autocapitalize', 'none');
+      ei.setAttribute('spellcheck', 'false');
+      eslot.appendChild(ei);
+    }
+    fxs(ei, F1_FIELD);
+    /* Password */
+    var lab2 = pslot.querySelector('label');
+    if (!lab2) {
+      pslot.innerHTML = '<label for="bzFxP" style="display:block;margin:0 0 4px"></label>';
+      lab2 = pslot.querySelector('label');
+    }
+    lab2.textContent = fxT('Password');
+    fxs(lab2, F1_LBL);
+    var pi = pslot.querySelector('input');
+    if (!pi) {
+      pi = document.createElement('input');
+      pi.id = 'bzFxP';
+      pi.type = 'password';
+      pi.autocomplete = 'current-password';
+      pslot.appendChild(pi);
+    }
+    fxs(pi, F1_FIELD);
+    /* Sign in */
+    var gob = goslot.querySelector('#bzFxGo');
+    if (!gob) {
+      goslot.innerHTML = '';
+      gob = document.createElement('button');
+      gob.type = 'button';
+      gob.id = 'bzFxGo';
+      gob.textContent = fxT('Sign in');
+      gob.addEventListener('click', function () {
+        FX1.press = { btn: gob, which: 'email', t: (new Date()).getTime() };
+        fxSignText(gob, 'Signing in...');
+        try { sessionStorage.setItem('bzS1Hold', '1'); } catch (eH) {}
+        fxS1Mirror(ei, pi, appE, appP);
+        try {
+          if (appB && !appB.disabled) appB.click();
+          else if (typeof window.__bzGateEnter === 'function') window.__bzGateEnter();
+        } catch (eX) {}
+      });
+      goslot.appendChild(gob);
+    }
+    fxs(gob, F1_GB);
+    /* Errors: the app's own words, shown under the layer's button. */
+    var err = errslot ? errslot.querySelector('#bzFxErr') : null;
+    if (errslot && !err) {
+      errslot.innerHTML = '';
+      err = document.createElement('div');
+      err.id = 'bzFxErr';
+      errslot.appendChild(err);
+    }
+    if (err) {
+      var t = '';
+      try { t = (typeof window.__bzGateErr === 'function') ? String(window.__bzGateErr() || '') : ''; } catch (eE) {}
+      if (!t) { var s2e = document.getElementById('bzS2err'); t = s2e ? String(s2e.textContent || '') : ''; }
+      t = t.replace(/\s+/g, ' ').trim();
+      if ((err.textContent || '') !== t) err.textContent = t;
+      err.style.display = t ? 'block' : 'none';
+    }
+    /* Every keystroke goes to the app's own fields, and the layer's own button follows them. */
+    var sync = function () {
+      fxS1Mirror(ei, pi, appE, appP);
+      var both = !!String(ei.value || '').trim() && !!String(pi.value || '');
+      if (both) { if (gob.hasAttribute('disabled')) gob.removeAttribute('disabled'); fxs(gob, F1_GB); }
+      else { if (!gob.hasAttribute('disabled')) gob.setAttribute('disabled', ''); fxs(gob, F1_GOD); }
+    };
+    if (!ei.__fxSync) { ei.__fxSync = 1; ei.addEventListener('input', sync); ei.addEventListener('change', sync); }
+    if (!pi.__fxSync) { pi.__fxSync = 1; pi.addEventListener('input', sync); pi.addEventListener('change', sync); }
+    sync();
+    out.e = ei; out.p = pi; out.go = gob; out.err = err;
+    return out;
+  }
+  /* The member's values go to the app's own fields, and the app is told they changed, so its own
+     sign-in reads exactly what was typed here. */
+  function fxS1Mirror(ei, pi, appE, appP) {
+    try {
+      if (appE && ei && appE.value !== ei.value) {
+        appE.value = ei.value;
+        appE.dispatchEvent(new Event('input', { bubbles: true }));
+        appE.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    } catch (e1) {}
+    try {
+      if (appP && pi && appP.value !== pi.value) {
+        appP.value = pi.value;
+        appP.dispatchEvent(new Event('input', { bubbles: true }));
+        appP.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    } catch (e2) {}
+  }
+
   function fxS1On() {
     var box = fxS1Build();
     var s2 = document.getElementById('bzS2');
@@ -4010,37 +4191,19 @@
     var plab = s2 ? s2.querySelector('label[for="bzS2p"]') : null;
     var eye = s2 ? s2.querySelector('.bzEye') : null;
     var q = function (id) { return box.querySelector('#' + id); };
-    fxS1Own(g || gb, q('bzFxGSlot'));
-    if (g) fxs(g, 'margin:0!important;width:100%!important;display:block!important');
-    /* The File draws that button 46px tall; the app's own button is carried in at that height. */
-    var gbt = q('bzFxGSlot') ? q('bzFxGSlot').querySelector('button') : null;
-    if (gbt) {
-      /* The File's white primary with the app's own mark and dark text, pinned so the app's
-         own passes cannot repaint it. */
-      fxPin(gbt, F1_GB);
-      /* The File's white primary is the words alone, so the app's own mark is not drawn. */
-      var gmk = gbt.querySelector('svg,img');
-      if (gmk) fxp(gmk, 'display', 'none');
-      fxSignPress(gbt, 'google');
-      if (FX1.press && FX1.press.which === 'google') fxSignText(gbt, 'Signing in...');
-    }
-    fxS1Own(elab, q('bzFxELbl')); if (elab) fxs(elab, F1_LBL);
-    fxS1Own(e, q('bzFxESlot')); if (e) fxs(e, F1_FIELD);
-    fxS1Own(plab, q('bzFxPLbl')); if (plab) fxs(plab, F1_LBL);
-    fxS1Own(p, q('bzFxPSlot')); if (p) fxs(p, F1_FIELD);
-    fxS1Own(eye, q('bzFxPSlot'));
-    if (eye) fxs(eye, 'position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;' +
-      'width:34px!important;height:34px!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
-      'background:none!important;border:0!important;color:#8fa0c8!important;padding:0!important;z-index:2!important');
-    fxS1Own(b, q('bzFxGoSlot'));
-    if (b) { fxSignPress(b, 'email'); if (FX1.press && FX1.press.which === 'email') fxSignText(b, 'Signing in...'); }
-    fxS1Own(er, q('bzFxErrSlot'));
-    if (er) {
-      fxp(er, 'margin', '0');
-      fxp(er, 'font', '600 11px/1.4 Inter,system-ui,sans-serif');
-      fxp(er, 'text-align', 'center');
-      fxp(er, 'color', '#ffb86b');
-      fxp(er, 'padding', '2px 0 0');
+    /* The page's own controls. Page 1 does not carry the app's: it builds its own Google
+       button, its own email and password fields and its own Sign in button, and the app's own
+       nodes stay where they are, behind the layer. A press on the layer's control hands the
+       member's values to the app and lets the app do the signing in. */
+    var own = fxS1UI(box, g || gb, e, p, b);
+    e = own.e; p = own.p; b = own.go;
+    var er2 = own.err;
+    if (er2) {
+      fxp(er2, 'margin', '0');
+      fxp(er2, 'font', '600 11px/1.4 Inter,system-ui,sans-serif');
+      fxp(er2, 'text-align', 'center');
+      fxp(er2, 'color', '#ffb86b');
+      fxp(er2, 'padding', '2px 0 0');
     }
     var ps = q('bzFxPSlot');
     if (ps) { fxp(ps, 'position', 'relative'); fxp(ps, 'display', 'block'); }
@@ -4401,7 +4564,14 @@
         var chk = document.getElementById('gChk');
         return !(picked && chk && chk.checked);
       }
-      if (st === 3) return false;
+      if (st === 3) {
+        /* The File's own condition: the message is copied before Next opens. Once it has been
+           copied it stays copied for this member, so Back to step 3 and forward again does not
+           ask for a second press. */
+        var c3 = document.body.className.indexOf('bz3copied') >= 0;
+        if (c3) FX3copied = 1;
+        return !(FX3copied || c3);
+      }
       if (st === 4) {
         var kb = document.getElementById('bz5key');
         var kt = kb ? String(kb.textContent || '') : '';
@@ -4438,7 +4608,8 @@
     var H = box.clientHeight || window.innerHeight || 736;
     var W = box.clientWidth || window.innerWidth || 414;
     var k = fxClamp(H / 736, 0.52, 1.2);
-    var top = Math.round(88 * k);
+    /* The languages control has its own place above the title, so the body starts under it. */
+    var top = Math.max(80, Math.round(100 * k));
     var footB = Math.round(124 * fxClamp(H / 736, 0.46, 1.06));
     var num = Math.round(44 * fxClamp(k, 0.62, 1));
     var headTop = Math.round(15 * fxClamp(k, 0.55, 1));
@@ -4515,6 +4686,7 @@
   var NAME_CHECK = '';
   var FX_AV = { name: '', state: 'idle', seq: 0, at: 0, freeFor: '', takenFor: '' };
   var FX_PICK = '';
+  var FX3copied = 0;
   /* The height the File draws its pages at (its own renders, and the app's sheet, are 736 tall).
      Up to that height the layer lays the page out exactly as drawn; above it the extra room is
      shared between the air over the form and the form's own gaps, so it does not collect as one
@@ -4548,7 +4720,7 @@
        was already accepted. */
     if (FX_AV.freeFor === v) { fxAvailSet('free', 'That username is free.', host); return; }
     if (FX_AV.takenFor === v) { fxAvailSet('taken', 'That username is taken. Try another.', host); return; }
-    if (v !== FX_AV.name) { FX_AV.name = v; FX_AV.state = 'checking'; FX_AV.at = Date.now(); FX_AV.nudged = 0; }
+    if (v !== FX_AV.name) { FX_AV.name = v; FX_AV.state = 'checking'; FX_AV.at = Date.now(); FX_AV.nudges = 0; FX_AV.nudgedAt = 0; }
     /* The app runs this check itself and writes its verdict under the field: "… is yours." or
        "… is taken." The layer reads that verdict and never invents one; only a verdict that names
        this exact username may unlock the foot, and no verdict at all leaves it shut. */
@@ -4560,10 +4732,17 @@
       /* No verdict yet for this exact name: ask the app again for it, without touching any other
          field, rather than waiting on something else to trigger its check. */
       var waited = Date.now() - (FX_AV.at || 0);
-      if (u && waited > 600 && !FX_AV.nudged) {
-        FX_AV.nudged = 1;
+      /* The app's own check does not always run off the keystrokes: on the live page a name can sit
+         there with no verdict at all until the field is left. So the layer leaves it - an input, a
+         change, and a blur/focusout that the app's own handler answers - without taking the focus
+         away from the member, and asks again a few times before it says it cannot tell. */
+      if (u && waited > 600 && (FX_AV.nudges || 0) < 5 && Date.now() - (FX_AV.nudgedAt || 0) > 1100) {
+        FX_AV.nudges = (FX_AV.nudges || 0) + 1;
+        FX_AV.nudgedAt = Date.now();
         try { u.dispatchEvent(new Event('input', { bubbles: true })); } catch (eI) {}
         try { u.dispatchEvent(new Event('change', { bubbles: true })); } catch (eC) {}
+        try { u.dispatchEvent(new FocusEvent('blur')); } catch (eB) { try { u.dispatchEvent(new Event('blur')); } catch (eB2) {} }
+        try { u.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); } catch (eF) {}
         try { if (window.__bzWarmClaim661) window.__bzWarmClaim661(); } catch (eW) {}
       }
       if (waited > 9000) fxAvailSet('error', 'We cannot check that username right now. Try again in a moment.', host);
@@ -4950,8 +5129,12 @@
       fxGreenText();
       fxNoScroll(st >= 1 && st <= 5);
       if (st !== 1 && FX1.press) fxSignDone();
+      if (document.getElementById('bzFxS1') || document.getElementById('bzFxPn') || st >= 6) fxShellOff();
       var c = document.getElementById('bzFxChrome');
-      if (st === 1) {
+      var holdFlag = false;
+      try { holdFlag = sessionStorage.getItem('bzS1Hold') === '1'; } catch (eHF) {}
+      /* In the handoff the step is not known yet: page 1 is the page until it is. */
+      if (st === 1 || (st === 0 && holdFlag)) {
         /* Step 1 is the File's own page, drawn as the File draws it, with the app's real form
            inside it. Nothing of the layer's writes into or presses that form. */
         if (host && host.style.display !== 'none') host.style.display = 'none';
@@ -4960,10 +5143,75 @@
         fxQuietCss(true);
         var c1 = document.getElementById('bzFxChrome');
         if (c1 && c1.parentNode) c1.parentNode.removeChild(c1);
+        /* Page 1 is drawn only when the app's own Google control is there to put in it, so the
+           page a sign-out lands on is the page a fresh visit lands on. Until then the app's own
+           sign-in page is the page. */
+        FX3copied = 0;
+        var s1b = document.getElementById('bzFxS1');
+        var gsi = fxGsiNode();
+        if (s1b) {
+          var gsl = s1b.querySelector('#bzFxGSlot');
+          if (!(gsl && gsl.querySelector('button,div,iframe,a')) && gsi) {
+            try { fxS1Restore(); if (s1b.parentNode) s1b.parentNode.removeChild(s1b); } catch (eR) {}
+            s1b = null;
+          }
+        }
+        /* Page 1 owns its controls now, so it no longer waits on the app's Google node: it is
+           drawn as soon as the app's sign-in page is the page. */
+        if (!s1b && !gsi) {
+          if (!FX1.wait) FX1.wait = Date.now();
+          if (Date.now() - FX1.wait < 1500) { fxGateShow(); return; }
+        } else FX1.wait = 0;
+        /* The app's own boot screen is behind the layer's page, never over it. */
+        ['gLoad', 'bzBootMsg', 'bzLd'].forEach(function (id) {
+          var n = el(id);
+          if (n && n.style.getPropertyValue('display') !== 'none') { try { n.style.setProperty('display', 'none', 'important'); } catch (eL) {} }
+        });
         fxS1On();
+        /* Page 1 is the page through the handoff: held on screen, not merely left in the
+           document, whatever is switched off around the sign-in. */
+        try {
+          var b1 = document.getElementById('bzFxS1');
+          if (b1) {
+            b1.style.setProperty('visibility', 'visible', 'important');
+            b1.style.setProperty('display', 'block', 'important');
+            b1.style.setProperty('opacity', '1', 'important');
+          }
+        } catch (eBV) {}
+        fxS1Keep();
         return;
       }
-      fxS1Off();
+      /* The page-1 hold. The member presses Sign in on page 1, the app signs them in and then
+         has nothing of its own to show for a moment. If page 1 came down at that point the screen
+         was empty for that moment - hundreds of frames of nothing on a real phone. So page 1
+         stays painted until the page after it is really painted: the layer's own page for the
+         step the app has reached, with its form and its foot on screen. Nothing else waits on
+         this; the rest of the pass runs either way. */
+      var holdS1 = document.getElementById('bzFxS1');
+      if (holdS1) {
+        var nextUp = false;
+        if (st >= 2 && st <= 5) {
+          var pbh = document.getElementById('bzFxPn');
+          nextUp = !!(pbh && pbh.getAttribute('data-step') === String(st) &&
+            pbh.querySelector('#bzFxInner') && pbh.querySelector('#fxNext>button[data-bz="mine"]') &&
+            pbh.getBoundingClientRect().height > 100);
+        } else if (st >= 6) nextUp = true;
+        if (!nextUp) {
+          /* Keep page 1 as it is and still build what comes next underneath it. */
+          try {
+            /* Whatever is switched off around the sign-in, page 1 is the page: it is held on
+               screen, not merely left in the document. */
+            holdS1.style.setProperty('visibility', 'visible', 'important');
+            holdS1.style.setProperty('display', 'block', 'important');
+            holdS1.style.setProperty('opacity', '1', 'important');
+          } catch (eH) {}
+          fxS1Hold = 1;
+        }
+        /* The flag is kept until the office is reached: the app can reload after the sign-in, and
+           the new document needs it to draw page 1 on its first frame. */
+        if (st >= 6) { try { sessionStorage.removeItem('bzS1Hold'); } catch (eC2) {} }
+      }
+      if (fxS1Hold) fxS1Hold = 0; else fxS1Off();
       /* The page for steps 2 to 5 stays up while the member is on that step: it is only taken
          down when the step changes. Rebuilding it every tick would restart the robot's own
          animation before it could ever run. */
@@ -5011,9 +5259,59 @@
     } catch (e) {}
   }
 
+  /* The handoff screen. The app reloads after the sign-in and its new document paints nothing
+     until its own scripts have booted - on a real phone that is a second and a half of empty
+     screen. This draws the page's own frame at the document's first moment - the wordmark and
+     the five step bars on the File's background - and takes itself away the instant a real page
+     is on screen. */
+  function fxShell() {
+    try {
+      if (document.getElementById('bzFxShell') || document.getElementById('bzFxS1') || document.getElementById('bzFxPn')) return;
+      var d = document.createElement('div');
+      d.id = 'bzFxShell';
+      d.setAttribute('style', 'position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;' +
+        'z-index:2147483000!important;background:#0b0f1a!important;overflow:hidden!important;' +
+        'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important');
+      d.innerHTML = '<div style="position:absolute;left:18px;right:18px;top:16px;display:flex;justify-content:flex-end">' +
+          '<span style="font-size:11px;letter-spacing:.16em;font-weight:700;color:#e8ecf4">BOTZAAR</span></div>' +
+        '<div style="position:absolute;left:18px;right:18px;top:64px;display:flex;gap:5px">' +
+          '<i style="flex:1;height:3px;border-radius:2px;background:#1d2740"></i>'.repeat(5) + '</div>';
+      (document.body || document.documentElement).appendChild(d);
+    } catch (eS) {}
+  }
+  /* Page 1 is held on screen frame by frame through the handoff: the app switches things off
+     around the sign-in, and a pass every 180ms is too slow - the screen would be empty for a
+     dozen frames before the next pass put it back. This watches the page itself. */
+  var fxS1Raf = 0;
+  function fxS1Keep() {
+    if (fxS1Raf) return;
+    var step = function () {
+      fxS1Raf = 0;
+      var b = document.getElementById('bzFxS1');
+      if (!b) return;
+      var hold = false;
+      try { hold = sessionStorage.getItem('bzS1Hold') === '1'; } catch (e) {}
+      if (!hold) return;
+      try {
+        var cs = getComputedStyle(b);
+        if (cs.visibility !== 'visible') b.style.setProperty('visibility', 'visible', 'important');
+        if (cs.display !== 'block') b.style.setProperty('display', 'block', 'important');
+        if (+cs.opacity < 0.99) b.style.setProperty('opacity', '1', 'important');
+      } catch (e2) {}
+      fxS1Raf = requestAnimationFrame(step);
+    };
+    fxS1Raf = requestAnimationFrame(step);
+  }
+
+  function fxShellOff() {
+    var d = document.getElementById('bzFxShell');
+    if (d && d.parentNode) { try { d.parentNode.removeChild(d); } catch (e) {} }
+  }
+
   function fxStart() {
     if (window.__bzFxOn) return;
     window.__bzFxOn = 1;
+    fxShell();
     fxPreHide();
     document.addEventListener('pointerup', function (ev) {
       var t = ev.target;
@@ -5025,13 +5323,20 @@
        pass the app's own paint triggers, so the layer is never behind the app by a frame. */
     try {
       var mo = new MutationObserver(function () { if (!FX_BUSY) { FX_BUSY = 1; try { fxTick(); } finally { FX_BUSY = 0; } } });
-      mo.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
+      mo.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'], childList: true });
       var host = document.getElementById('app') || document.body;
       if (host && host !== document.body) mo.observe(host, { attributes: true, childList: true, subtree: false });
     } catch (eM) {}
+    /* In the handoff the new document draws page 1 at its first frame, not after the app's own
+       scripts have booted. */
+    try {
+      window.__bzEarly1 = 'flag=' + (sessionStorage.getItem('bzS1Hold') || '-') + ' body=' + (!!document.body);
+      if (sessionStorage.getItem('bzS1Hold') === '1') { fxS1On(); window.__bzEarly1 += ' drew=' + (!!document.getElementById('bzFxS1')); }
+    } catch (eH1) { window.__bzEarly1 = 'ERR:' + String(eH1).slice(0, 160); }
     fxTick();
   }
   var FX_BUSY = 0;
+  var fxS1Hold = 0;
 
   if (document.body) fxStart(); else setTimeout(fxStart, 60);
 
