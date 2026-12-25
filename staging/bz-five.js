@@ -2561,3 +2561,16 @@ function bzSettle(fn) {
     }, 250);
   } catch (e) {}
 })();
+
+/* v1909: the Back arrow answers every press. Measured on 1908 on the walk account: from page 5 the
+   first press went to page 4 and the next five did nothing - a decorative clone (.back2) sits exactly
+   over the real button (#fxBack) and swallows every real press, while #fxBack itself still works when
+   pressed directly. The clone keeps its look and stops taking the press. */
+(function () {
+  try {
+    var s = document.createElement('style');
+    s.id = 'bzBackFix';
+    s.textContent = '.back2{pointer-events:none!important}';
+    document.head.appendChild(s);
+  } catch (e) {}
+})();
