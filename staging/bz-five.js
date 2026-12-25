@@ -17,6 +17,71 @@ function bzSettle(fn) {
 
   var PAGE = 0, KEY = '', MSG = '', busy = false, P4KEY = '';
 
+
+  /* 1798: acct.step is written where the account actually lives. On staging that is the D1 worker
+     (/v1/batch), not Firestore - a Firestore write there lands in a hole nothing reads. The write is a
+     read-modify-write: the record is read first, the one key is merged into the acct map that came back,
+     and the whole record is written back, so no other acct field can be lost. If the read does not answer
+     with an object, nothing is written at all and the reason is kept in window.__bzStepWriteErr. */
+  function writeAcctStep(u, n) {
+    try {
+      if (!u) return;
+      var step = String(n);
+      var fbP = null;
+      try { fbP = window.__bz.fb(); } catch (e0) { fbP = null; }
+      if (!fbP) { window.__bzStepWriteErr = 'no-sdk'; return; }
+      fbP.then(function (X) {
+        var cu = X && X.auth && X.auth.currentUser;
+        if (!cu || !cu.getIdToken) { window.__bzStepWriteErr = 'no-session'; return; }
+        return Promise.resolve(cu.getIdToken()).then(function (t) {
+          var stg = false;
+          try { stg = !!window.__bzStg; } catch (eS) {}
+          if (!stg) {
+            /* production keeps the Firestore record; the dotted path is what a map merge needs */
+            try {
+              var w = {}; w['acct.step'] = step;
+              X.F.setDoc(X.F.doc(X.db, 'users', u), w, { merge: true }).catch(function () {});
+              window.__bzStepWrite = 'firestore';
+            } catch (eF) { window.__bzStepWriteErr = 'firestore:' + ((eF && eF.message) || eF); }
+            return;
+          }
+          var api = (window.__bzD1Api || 'https://botzaar-api-stage.femotest2.workers.dev');
+          function batch(ops) {
+            return fetch(api + '/v1/batch', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t },
+              body: JSON.stringify({ ops: ops })
+            }).then(function (r) { return r.json().catch(function () { return null; }); },
+              function (eN) { window.__bzStepWriteErr = 'net:' + ((eN && eN.message) || eN); return null; });
+          }
+          return batch([{ op: 'get', path: 'users/' + u }]).then(function (j) {
+            var res = j && j.results && j.results[0];
+            var data = res && res.exists !== false ? (res.data || null) : null;
+            if (!data || typeof data !== 'object') {
+              /* nothing to merge into: refuse rather than write a record that could drop fields */
+              window.__bzStepWriteErr = 'no-record:' + (res ? String(res.exists) : 'no-answer');
+              return;
+            }
+            var acct = (data.acct && typeof data.acct === 'object') ? data.acct : {};
+            acct.step = step;
+            data.acct = acct;
+            return batch([{ op: 'set', path: 'users/' + u, data: data }]).then(function (w) {
+              window.__bzStepWrite = 'd1';
+              window.__bzStepWriteAt = Date.now();
+              return batch([{ op: 'get', path: 'users/' + u }]).then(function (j2) {
+                var r2 = j2 && j2.results && j2.results[0];
+                var d2 = r2 && r2.data ? r2.data : null;
+                window.__bzStepProof = d2 ? { step: (d2.acct || {}).step || '', acctKeys: Object.keys(d2.acct || {}) } : null;
+                if (!d2 || String((d2.acct || {}).step || '') !== step) window.__bzStepWriteErr = 'verify-failed';
+                return d2;
+              });
+            });
+          });
+        });
+      }).catch(function (eW) { try { window.__bzStepWriteErr = 'throw:' + ((eW && eW.message) || eW); } catch (eX) {} });
+    } catch (e) { try { window.__bzStepWriteErr = 'outer:' + ((e && e.message) || e); } catch (e2) {} }
+  }
+
   /* 1797: one funnel for the page. Every paint - the boot resume, Next, Back, a jump - goes through
      setPage, so the step is written where the app reads it: the local pointer femo-onb-step-v1
      ("<uid>:<n>") and the account's own acct.step. Nothing else writes either of them. */
@@ -40,12 +105,7 @@ function bzSettle(fn) {
       }
       if (n >= 2 && n <= 5) {
         try { localStorage.setItem('femo-onb-step-v1', u + ':' + String(n)); } catch (e2) {}
-        try {
-          if (window.FB && window.FB.F && window.FB.db) {
-            var w = {}; w['acct.step'] = String(n);
-            window.FB.F.setDoc(window.FB.F.doc(window.FB.db, 'users', u), w, { merge: true }).catch(function () {});
-          }
-        } catch (e3) {}
+        writeAcctStep(u, n);
       }
     } catch (e4) {}
     return n;
