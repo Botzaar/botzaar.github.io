@@ -641,10 +641,6 @@
     if (!document.getElementById('bzStepsV2Early')) {
       var early = document.createElement('style');
       early.id = 'bzStepsV2Early';
-      /* v1887: the page layer's own style pass strips a display set inline on its box, so a hide
-         written there does not survive one pass. With the office on screen the flow is over: this
-         rule takes the panel and page 1 out from the stylesheet, where that pass cannot undo it. */
-      try { early.textContent += 'html.bzOffice #bzFxPn,html.bzOffice #bzFxS1{display:none!important;visibility:hidden!important}'; } catch (eC7) {}
       /* Doubled ids: the app hides these with class rules such as html.bzBoot #bzLd{display:flex!important},
          and a class beats an id. #id#id wins on specificity, which is why every one of them is doubled. */
       /* In route A the app's own gate and its own step sheets are the real pages from step 2 on, so
@@ -1129,28 +1125,6 @@
                 if (!n) n = String(S.name || '').trim();
                 var ch = fn('__bzClaimHandle');
                 if (!ch) {
-                  /* v1884: measured on 1883 - the press went down the fallback below, which taps the
-                     app's own Enter office control, and that control reloads the document: the window
-                     marker was gone and performance navigation type read "reload". A reload cannot be
-                     covered by any loader, so the layer completes the claim itself through the app's
-                     own finish and paints the office in place. */
-                  var finX = fn('__bzFinishOnboarding');
-                  if (finX) {
-                    try {
-                      if (h) APP.setUser(h);
-                      if (n) APP.setName(n);
-                      if (S.boss) APP.setBoss(S.boss);
-                    } catch (eFX) {}
-                    try {
-                      Promise.resolve(finX({ handle: h, name: n, boss: S.boss || '' })).then(function (resX) {
-                        if (resX && resX.ok === false) { note(resX.reason || 'Finishing failed.'); return; }
-                        finished = true;
-                        loaderSoon();
-                        waitForOffice();
-                      }).catch(function () { note('Finishing failed.'); });
-                      return true;
-                    } catch (eFY) {}
-                  }
                   /* This build does not export the claim. Its own step-5 sheet does have the button
                      that opens the office, so the layer presses that, with the profile already
                      written into the app's own fields. */
@@ -2557,18 +2531,6 @@
      office is not one of those sheets, so it comes up over a clean screen. */
   function goQuiet() {
     try { (window.__bzTrace = window.__bzTrace || []).push('goQuiet'); } catch (eT) {}
-    /* v1881: measured on 1880 at 414 - after Enter office the office painted in the same document
-       (marker survived, URL unchanged, #dash 736, body bzOk) and the five-page panel stayed on top of
-       it, so the member was left on STEP 05 over a finished office. The panel is its own element and
-       this function only ever hid the older layer's host. */
-    try {
-      var pn = document.getElementById('bzFxPn');
-      if (pn) pn.style.setProperty('display', 'none', 'important');
-    } catch (eP) {}
-    /* v1882: hiding the panel is not enough - sync()'s own self-heal puts it straight back while the
-       layer believes it owns a step of the flow, which is what was still on screen over a finished
-       office on 1881. The ownership goes with the panel. */
-    try { S.owned = false; S.step = 0; } catch (eO) {}
     if (host) { host.style.display = 'none'; frame.innerHTML = ''; }
     painted = 0; lastStep = 0; cand = 0;
     hideSheets();
@@ -2596,14 +2558,8 @@
   }
   function standDown() {
     /* Never while the member is inside steps 2 to 5 and no office is on screen: the layer owns that
-       page, and standing down there is what blanked it after the consent tick. An office on screen
-       is the end of the flow, so that is the one case where it does stand down. */
-    if (S.owned && S.step >= 2 && S.step <= 5 && !officeShown()) return;
-    /* v1885: measured on 1884 - after Enter office the office painted in the same document (marker
-       survived, #dash 736, body bzOk) and the panel was still on top, because this is the path that
-       runs after a claim and it never cleared the layer's ownership of the flow. */
-    try { S.owned = false; S.step = 0; } catch (eS5) {}
-    try { var pn5 = document.getElementById('bzFxPn'); if (pn5) pn5.style.setProperty('display', 'none', 'important'); } catch (eP5) {}
+       page, and standing down there is what blanked it after the consent tick. */
+    if (S.owned && S.step >= 2 && S.step <= 5) return;
     stoodDown = true; clearDraft(); signInFlag(false); loaderOff(true); goQuiet(); if (timer) { clearInterval(timer); timer = null; } }
 
   /* bz5back is written with an inline display:flex!important by bz-five.js, so only an inline
@@ -6117,19 +6073,6 @@
 
   function fxTick() {
     try {
-      /* v1886: measured on 1885 - after Enter office the office was on screen (body bzOk, #dash 736,
-         tab bar up) and the panel came back on display:block within a second of being hidden, because
-         the page layer rebuilds its own box on a tick. An office on screen is the end of the flow, so
-         the panel is put away on every pass, not once. */
-      try {
-        if (document.body && document.body.classList.contains('bzOk')) {
-          try { document.documentElement.classList.add('bzOffice'); } catch (eO7) {}
-          var pnO = document.getElementById('bzFxPn');
-          if (pnO && getComputedStyle(pnO).display !== 'none') pnO.style.setProperty('display', 'none', 'important');
-          var p1O = document.getElementById('bzFxS1');
-          if (p1O && getComputedStyle(p1O).display !== 'none') p1O.style.setProperty('display', 'none', 'important');
-        }
-      } catch (eO6) {}
       /* The app defines its own step state when its scripts boot, which can be after this one: the
          hook is put on as soon as there is a setter to put it on. */
       if (!window.__bzFxStepHook) fxStepHook();
