@@ -603,6 +603,20 @@
         settled = true;
         clearTimeout(deadline);
         decided = true;
+        /* v1893: the switch behind every black page tonight is the device-local bz-onboard-done marker,
+           compared against the uid at boot. An account that finished onboarding on another device has
+           no marker here, so the boot falls through to the gate, and the gate's sheets are held at
+           opacity 0 unless the five-page panel owns them - a blank screen. Measured: bzofficetest has
+           the marker equal to its uid and reaches the office; bz1887a has no marker and goes blank,
+           with the same "complete:false, handle set, no name" state. The account read is the truth, so
+           the marker is written from it here, as a cache - never consulted as the gate. */
+        try {
+          if (state && state.handle) {
+            var _u3 = '';
+            try { _u3 = String((window.__bzUid && window.__bzUid()) || (localStorage.getItem('bzu-uid') || '') || uid || ''); } catch (eU3) { _u3 = String(uid || ''); }
+            if (_u3 && localStorage.getItem('bz-onboard-done') !== _u3) localStorage.setItem('bz-onboard-done', _u3);
+          }
+        } catch (eM3) {}
         if (state && state.complete) { stampLocal(state.handle, state.name, state.fig); enterOffice(); return; }
         draft.handle = state.handle || '';
         draft.name = state.name || '';
