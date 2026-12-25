@@ -1198,6 +1198,17 @@ try {
     } catch (e) {}
   } catch (e) {}
 })();
+/* v1759: Settings opens fully drawn. Its sheet was being caught by the rule that makes the app's
+   sign-in sheets invisible, so #xSet sat at opacity 0 with pointer-events none inside a #pp that was
+   visibility:hidden - a black page with the tab bar under it. While the app's own Settings class is on
+   the body, the sheet and its container are visible and pressable. Nothing else is touched. */
+try {
+  var st59 = document.createElement('style');
+  st59.id = 'bzSet59';
+  st59.textContent = 'body.bzSetOpen #pp{visibility:visible!important;opacity:1!important}' +
+    'body.bzSetOpen #xSet{opacity:1!important;pointer-events:auto!important;visibility:visible!important}';
+  document.head.appendChild(st59);
+} catch (e) {}
 function valid(h){if(!/^[a-z]{3,20}$/.test(h))return 'Use 3 to 20 letters. No numbers, no symbols, no spaces, no capitals.';if(RES.indexOf(h)>=0)return 'That name is reserved. Pick another.';return '';}
 function user(){try{return Z.user?Z.user():null;}catch(e){return null;}}
 function claim(h,cb){
