@@ -282,7 +282,10 @@
       d.innerHTML = '<svg width="72" height="72" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3" fill="#5b6478"/><circle cx="9" cy="13" r="2" fill="#8b5cf6"/><circle cx="15" cy="13" r="2" fill="#8b5cf6"/><rect x="11" y="3" width="2" height="4" fill="#5b6478"/></svg><div class="t">Opening your office\u2026</div>';
       (document.body || document.documentElement).appendChild(d);
     }
-    try { d.style.removeProperty('display'); } catch (e) {}
+    /* v1316: the state cannot live on <html>'s className - measured on 1865, the boot rewrites that
+       className and my bzPressUp/bzPress classes were gone by the next sample. The element carries its
+       own display as an inline !important, which nothing but another !important can beat. */
+    try { d.style.setProperty('display', 'flex', 'important'); } catch (e) {}
     try { document.documentElement.classList.add('bzPressUp'); } catch (e) {}
     try { document.documentElement.classList.add('bzPress'); } catch (e) {}
     window.__bzInFlight = 1;
@@ -291,6 +294,7 @@
   function hide(why) {
     if (!up) return;
     up = false;
+    var _d = el(); if (_d) { try { _d.style.setProperty('display', 'none', 'important'); } catch (e) {} }
     try { document.documentElement.classList.remove('bzPressUp'); } catch (e) {}
     try { document.documentElement.classList.remove('bzPress'); } catch (e) {}
     window.__bzInFlight = 0;
