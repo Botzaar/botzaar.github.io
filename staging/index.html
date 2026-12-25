@@ -4622,6 +4622,9 @@ XX='مقفول';
       return _uRead.then(function(u2){RT.users=Math.round(performance.now()-RT.t0);
         /* v1369: an account document that does not exist is no account, not a profile with a notice. */
         try{window.__bzAcctDocMissing=(!(u2&&u2.exists&&u2.exists())&&!(d&&d.exists&&d.exists()))?1:0;}catch(eM){}
+        /* 1796: the resume is the account's own acct.step, read here on boot before the page is decided. The local
+           pointer is seeded from it only when this device has no pointer for this account. */
+        try{var _uS=(typeof uid!=='undefined'&&uid)?String(uid):'';var _aA=(u2&&u2.exists&&u2.exists())?((u2.data()||{}).acct||{}):{};var _st=parseInt(_aA.step,10);if(_uS&&_st>=2&&_st<=5){var _cv=localStorage.getItem('femo-onb-step-v1')||'';if(_cv.indexOf(_uS+':')!==0)localStorage.setItem('femo-onb-step-v1',_uS+':'+String(_st));}}catch(eSt){}
         try{var dd=(u2&&u2.exists&&u2.exists())?((u2.data()||{}).data||{}):{};var raw=dd['femo-handle-v1'];
           if(raw){var v=String(JSON.parse(raw)||'').replace(/^@/,'').trim();if(v)return v;}}catch(e){}
         /* v1392: the username also lives in the account map, which is where a finished account keeps it.
@@ -4955,7 +4958,10 @@ XX='مقفول';
 
   try{if(n<7&&n>1){/* v968: a step pointer is written only for a signed-in account. Signed out it was written as ':2',
   so a marker with no account behind it outlived sign-out and every delete. */
-  if(cUser&&cUser.uid)localStorage.setItem('femo-onb-step-v1',cUser.uid+':'+String(n));else localStorage.removeItem('femo-onb-step-v1');}}catch(e){}
+  if(cUser&&cUser.uid){localStorage.setItem('femo-onb-step-v1',cUser.uid+':'+String(n));/* 1796: the step also lives on the account, as acct.step, so a reload resumes from the account and not from
+     this device. It is written with a dotted path - a merge on the acct map would replace the whole map. */
+try{if(window.FB&&FB.F&&FB.db){var _sp={};_sp['acct.step']=String(n);FB.F.setDoc(FB.F.doc(FB.db,'users',cUser.uid),_sp,{merge:true}).catch(function(){});}}catch(eS){}}
+  else localStorage.removeItem('femo-onb-step-v1');}}catch(e){}
   try{document.documentElement.setAttribute('data-onb',String(n));}catch(e){}
   var d=document.getElementById('dash'),g=document.getElementById('gate');
   if(n>=3&&n<=6&&!own&&window.__bzFive&&window.__bzFive.resume&&window.__bzFive.resume(n))return;
