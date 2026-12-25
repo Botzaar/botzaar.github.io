@@ -100,7 +100,7 @@ function bzSettle(fn) {
       if (!u) { try { u = PUID || String(localStorage.getItem('femo-consent-uid') || ''); } catch (e1b) {} }
       /* 1798: this file runs before the app has published a uid, so the account is resolved through the
          sign-in SDK instead of guessed from a key the app may not have written yet. */
-      if (!u) {
+      if (!u && !window.__bzNoSetPageRecurse) {
         try {
           window.__bz.fb().then(function (X) {
             var cu = X && X.auth && X.auth.currentUser;
