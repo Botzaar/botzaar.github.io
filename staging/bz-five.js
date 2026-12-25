@@ -2620,23 +2620,28 @@ function bzSettle(fn) {
         if (st === 3) ready = copied3;
         else if (st === 4) ready = copied4;
         else if (st === 5) ready = validUser() && validName() && pickedAvatar();
+        /* v1927: written as !important, because the app rewrites this button's inline styles as it
+           repaints and a plain inline write lost the race - measured on 1926, the button read opacity
+           1 with the gate meant to be closed. */
         if (st === 5 && !ready) {
-          nb.style.visibility = 'hidden';
-          nb.style.pointerEvents = 'none';
+          nb.style.setProperty('visibility', 'hidden', 'important');
+          nb.style.setProperty('pointer-events', 'none', 'important');
         } else if (!ready) {
-          nb.style.visibility = '';
-          nb.style.opacity = '0.35';
-          nb.style.pointerEvents = 'none';
+          nb.style.setProperty('visibility', 'visible', 'important');
+          nb.style.setProperty('opacity', '0.35', 'important');
+          nb.style.setProperty('pointer-events', 'none', 'important');
           try { nb.setAttribute('aria-disabled', 'true'); } catch (e2) {}
         } else {
-          nb.style.visibility = '';
-          nb.style.opacity = '';
-          nb.style.pointerEvents = '';
+          nb.style.removeProperty('visibility');
+          nb.style.removeProperty('opacity');
+          nb.style.removeProperty('pointer-events');
           try { nb.removeAttribute('aria-disabled'); } catch (e3) {}
         }
       } catch (e) {}
     }
-    setInterval(paint, 250);
+    /* v1927: every frame, not every 250ms - the footer is rebuilt often and a slow tick let the
+       closed button look open between writes. */
+    (function loop() { try { paint(); } catch (e) {} try { requestAnimationFrame(loop); } catch (e2) { setTimeout(loop, 100); } })();
   } catch (e) {}
 })();
 
