@@ -1231,7 +1231,7 @@ $('xGk').onclick=function(){/* v769: Back hides the screen and keeps it hidden; 
 /* v800: the note follows what the sheet is actually asking for. An avatar only sheet does not talk about usernames. */
 window.__bzGateNote=function(nu){try{gn.textContent=nu?'Your username is shown on your profile as @username. Other signed-in members can find you by it in Members search.':'This is your boss avatar in the office. You can change it any time from your profile.';}catch(e){}};
 window.__bzGateNote(true);
-gi.oninput=function(){/* bz-fix8: keep the typed username across any repaint. */try{window.__bzUn=gi.value;}catch(e){}var v=gi.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==gi.value)gi.value=v;ge.textContent=v.length>=3?valid(v):'';};
+gi.oninput=function(){/* bz-fix8: keep the typed username across any repaint. v1741: nothing is deleted from what he typed. A symbol stays in the field and is refused out loud with the letters rule, and a name under three letters says the same thing instead of staying silent. */try{window.__bzUn=gi.value;}catch(e){}var v=gi.value.toLowerCase();if(v!==gi.value)gi.value=v;ge.textContent=v?valid(v):'';};
 var pick='';
 function figHave(){/* v812: an existing but empty key is not a chosen avatar. Only a real choice counts. */try{if(rd(FK,''))return true;var _b=localStorage.getItem('femo-bossfig');return _b==='boy'||_b==='girl';}catch(e){return false;}}
 function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');

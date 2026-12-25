@@ -4145,6 +4145,10 @@
       'background:#0c1120!important;border:1px solid #223050!important;color:#e8ecf4!important;font-size:13.5px!important;padding:0 12px!important}' +
     '#bzFxPn #xGi:focus,#bzFxPn #xGnm:focus{border-color:#5fd0c4!important;box-shadow:0 0 0 2px rgba(95,208,196,.28)!important;outline:none!important}' +
     '#bzFxPn #p5f{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
+    /* The boss tiles are a shade smaller than the File draws them, as he asked: the box and the
+       figure inside it, both tiles alike. The freed height goes to the band, not to the form. */
+    '#bzFxPn #p5f>button canvas,#bzFxPn #p5f>button img{height:103px!important;min-height:0!important;max-height:103px!important;' +
+      'width:74px!important;max-width:74px!important;object-fit:contain!important;display:block!important;margin:0!important}' +
     '#bzFxPn #bzFxFoot{position:absolute;left:18px;right:18px;bottom:165px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:4}' +
     '#bzFxPn[data-step="2"] #bzFxFoot{bottom:114px!important}' +
     '#bzFxPn[data-step="2"] #bzFxBody{bottom:194px!important}' +
@@ -4385,7 +4389,7 @@
   var P1_HINT = 'font-size:9.5px!important;line-height:1.35!important;color:#6f7c9e!important;text-transform:none!important;' +
     'letter-spacing:0!important;margin:0!important;font-weight:400!important;text-align:left!important';
   var P1_FIG = 'box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;' +
-    'width:100%!important;max-width:100%!important;height:84px!important;border-radius:12px!important;background:#0c1120!important;' +
+    'width:100%!important;max-width:100%!important;height:72px!important;border-radius:12px!important;background:#0c1120!important;' +
     'border:1px solid #223050!important;margin:0!important;padding:0!important;overflow:hidden!important';
 
   /* A step's Next stays shut until the File's own condition is met: on step 2 a tool chosen and
@@ -4511,6 +4515,11 @@
   var NAME_CHECK = '';
   var FX_AV = { name: '', state: 'idle', seq: 0, at: 0, freeFor: '', takenFor: '' };
   var FX_PICK = '';
+  /* The height the File draws its pages at (its own renders, and the app's sheet, are 736 tall).
+     Up to that height the layer lays the page out exactly as drawn; above it the extra room is
+     shared between the air over the form and the form's own gaps, so it does not collect as one
+     empty band under the boss tiles. */
+  var FX_REFH = 736;
   function fxAvailSet(state, text, host) {
     FX_AV.state = state;
     var box = (host && host.querySelector('#p5av')) || el('p5av');
@@ -4615,6 +4624,36 @@
       var uh5 = box.querySelector('#bz5uHint') || el('bz5uHint');
       if (uh5 && (uh5.textContent || '').trim() !== '3 to 20 letters only.') uh5.textContent = '3 to 20 letters only.';
       fxAvail(box);
+      /* A tall phone gives this page more room than the form needs. Left alone, the slack piled
+         up as one empty band between the boss tiles and Enter office, and it grew with the
+         screen. The form now takes that room: it moves down a little and its own gaps open up,
+         so the space under the tiles stays the design's own instead of stretching. The room
+         measured here is the real one on this screen, so a screen that already fits keeps the
+         layout it has (spare is zero) - the short phones and the reference size do not move. */
+      var v5b = box.querySelector('#bzFxBody'), v5i = box.querySelector('#bzFxInner');
+      if (v5b && v5i) {
+        var v5lbl = box.querySelectorAll('#bzFxInner > .lbl');
+        /* Read the form at its own size first: the marks this rule leaves are taken off, so the
+           reading never depends on what an earlier pass did. */
+        v5i.style.marginTop = '0px';
+        Array.prototype.forEach.call(v5lbl, function (l, i) { l.style.marginTop = (i ? 11 : 0) + 'px'; });
+        var v5br = v5b.getBoundingClientRect(), v5ir = v5i.getBoundingClientRect();
+        var v5vh = window.innerHeight || document.documentElement.clientHeight || 0;
+        /* The room this page gets is the screen's, not the form's: taking it from the form's own
+           height would move the page every time a line of it appears or goes. Up to the height
+           the design is drawn at nothing happens, so the reference layout and the short phones
+           keep exactly what they had. */
+        var v5spare = Math.round(v5vh - FX_REFH);
+        if (!(v5spare > 4)) v5spare = 0;
+        /* Never open the form into the foot: what is left below it is the body's own room. */
+        var v5room = Math.round(v5br.bottom - v5ir.bottom) - 24;
+        if (v5spare > v5room) v5spare = v5room > 0 ? v5room : 0;
+        var v5above = Math.round(v5spare * 0.6), v5spread = v5spare - v5above;
+        var v5add = v5lbl.length ? Math.round(v5spread / v5lbl.length) : 0;
+        Array.prototype.forEach.call(v5lbl, function (l, i) { l.style.marginTop = ((i ? 11 : 0) + v5add) + 'px'; });
+        var wantT = v5above + 'px';
+        if (v5i.style.marginTop !== wantT) v5i.style.marginTop = wantT;
+      }
       /* The boss figure that is chosen carries the green frame; the other one never does. */
       /* The two figures are found inside their own slot: the app can hold a second copy of the
          same id, and the tiles on screen are the ones in this page. */
