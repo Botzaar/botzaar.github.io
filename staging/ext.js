@@ -1038,7 +1038,9 @@ function claim(h,cb){
  Z.fb().then(function(FB){try{if(!u)u=(FB&&FB.auth&&FB.auth.currentUser)||null;}catch(e){}if(!u){cb('nouser');return;}
   var F=FB.F,ref=F.doc(FB.db,'handles',h);
   F.getDoc(ref).then(function(sn){/* STAGING 572: a handles row that already belongs to this uid is this member's own claim. Writing it again is refused by the rules (create only), which is how a member was told his own username was not his. Take the existing row as the claim and move on. */if(sn.exists()&&sn.data()&&sn.data().uid===u.uid){cb('ok');return;}if(sn.exists()&&sn.data().uid!==u.uid){cb('taken');return;}
-   F.setDoc(ref,{uid:u.uid,created:Date.now()}).then(function(){cb('ok');}).catch(function(e){cb('err:set:'+String(e&&(e.code||e.message)||'unknown').replace(/^firestore\//,'').slice(0,60));});
+   /* v1742: handles.uid is UNIQUE on the stage backend, so a member's own earlier row is released before the new name is written. */
+   function rel(){try{return F.getDocs(F.query(F.collection(FB.db,'handles'),F.where('uid','==',u.uid))).then(function(sn){var ps=[];try{sn.forEach(function(d){if(String(d.id).toLowerCase()!==h.toLowerCase())ps.push(F.deleteDoc(F.doc(FB.db,'handles',d.id)).catch(function(){}));});}catch(e){}return Promise.all(ps);}).catch(function(){});}catch(e){return Promise.resolve();}}
+   rel().then(function(){return F.setDoc(ref,{uid:u.uid,created:Date.now()});}).then(function(){cb('ok');}).catch(function(e){cb('err:set:'+String(e&&(e.code||e.message)||'unknown').replace(/^firestore\//,'').slice(0,60));});
   }).catch(function(e){cb('err:get:'+String(e&&(e.code||e.message)||'unknown').replace(/^firestore\//,'').slice(0,60));});}).catch(function(e){cb('err:init:'+String(e&&(e.code||e.message)||'unknown').slice(0,60));});}
 /* v754: say the real reason a username did not save, in plain words, with the server code kept in brackets. */
 function claimWhy(r){var p=String(r||'').split(':'),c=p.slice(2).join(':')||'unknown',w=p[1]||'';
