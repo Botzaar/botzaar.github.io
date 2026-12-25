@@ -2539,6 +2539,10 @@
       var pn = document.getElementById('bzFxPn');
       if (pn) pn.style.setProperty('display', 'none', 'important');
     } catch (eP) {}
+    /* v1882: hiding the panel is not enough - sync()'s own self-heal puts it straight back while the
+       layer believes it owns a step of the flow, which is what was still on screen over a finished
+       office on 1881. The ownership goes with the panel. */
+    try { S.owned = false; S.step = 0; } catch (eO) {}
     if (host) { host.style.display = 'none'; frame.innerHTML = ''; }
     painted = 0; lastStep = 0; cand = 0;
     hideSheets();
