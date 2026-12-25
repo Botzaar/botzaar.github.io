@@ -659,8 +659,25 @@
     try { var st = document.getElementById('bzS2css'); if (st && st.parentNode) st.parentNode.removeChild(st); } catch (e) {}
     try {
       window.gateOff = false; window.gForce = true;
+      /* v1875: the gate is painted but nothing could see it. Measured on 1874 with a new address:
+         the handoff ran at 11.4s and #gate was display:flex, visibility:hidden, opacity:0 with
+         pointer-events:none - the boot cover's classes were still on <html> and the body still
+         carried bzOut, so a brand new member got a black screen where their first page should be.
+         The gate is the destination, so the flight is over: drop its cover here. */
+      try {
+        var he = document.documentElement;
+        he.classList.remove('bzBoot');
+        he.classList.remove('bzFlight');
+        he.classList.remove('bzStepHold');
+      } catch (e) {}
+      try { if (document.body) document.body.classList.remove('bzOut'); } catch (e) {}
       var g = document.getElementById('gate');
-      if (g) { g.style.setProperty('display', 'flex', 'important'); g.style.visibility = 'visible'; }
+      if (g) {
+        g.style.setProperty('display', 'flex', 'important');
+        g.style.setProperty('visibility', 'visible', 'important');
+        g.style.removeProperty('opacity');
+        g.style.removeProperty('pointer-events');
+      }
       var m = document.getElementById('bzMaint'); if (m) m.style.display = 'none';
       if (typeof window.gateState === 'function') window.gateState();
       /* the gate's own Next on page 2 is the app's consent write; once it runs, the five pages
