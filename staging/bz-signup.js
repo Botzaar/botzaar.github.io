@@ -959,7 +959,7 @@
       /* v1767: on an iPhone the redirect is started by the SDK right here; the window route is blocked there
          and a redirect started after a failed window loses the tap it needs. */
       var ios = /iPad|iPhone|iPod/.test(String(navigator.userAgent || '')) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      if (ios && X.A.signInWithRedirect) { try { X.A.signInWithRedirect(X.auth, provider); return Promise.resolve(); } catch (eI) {} }
+      if (ios && window.__bzGisRedirect) { try { window.__bzGisRedirect(); return Promise.resolve(); } catch (eI) {} }
       var go = X.A.signInWithPopup ? X.A.signInWithPopup(X.auth, provider) : X.A.signInWithRedirect(X.auth, provider);
       return go.then(function (res) {
         busy = false;
