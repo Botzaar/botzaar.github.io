@@ -2561,3 +2561,24 @@ function bzSettle(fn) {
     }, 250);
   } catch (e) {}
 })();
+
+/* v1914: Back answers on page 5. Measured on 1913 with the walk account: on step 5 the arrow on top is
+   the decorative clone (.back2), and its press does nothing; #fxBack's own div press does nothing there
+   either; the hidden button inside it, #xGk, moves 5 -> 4 when pressed. So a press on the clone is handed
+   to #xGk - and only there, so a page whose real arrow already works cannot take two steps at once. */
+(function () {
+  try {
+    document.addEventListener('click', function (e) {
+      try {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        if (!t.closest('.back2')) return;
+        var gk = document.getElementById('xGk');
+        if (!gk) return;
+        e.preventDefault();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        gk.click();
+      } catch (x) {}
+    }, true);
+  } catch (e) {}
+})();
