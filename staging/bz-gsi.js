@@ -19,7 +19,9 @@
     css.textContent = 'html[data-gsihideg="1"] #bzS2g{visibility:hidden!important}' +
       '#bzGsiWrap iframe{opacity:0}';
     (document.head || document.documentElement).appendChild(css);
-    document.documentElement.setAttribute('data-gsihideg', '1');
+    /* v1308: the attribute that hides the app's own button is set by mount(), only once our row is
+       actually in the page. Setting it here, before the row exists, is what left the member looking at
+       the app's plain button with the styled row nowhere - the layer hid a control it had not replaced. */
   } catch (e) {}
 
   var G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">' +
@@ -112,6 +114,20 @@
       var was = b.innerHTML;
       b.innerHTML = '<span style="color:#8fa0c8">Opening Google…</span>';
       function back(t) { b.disabled = false; b.innerHTML = was; if (t) log('gsi', t); }
+      if (!tokenClient) {
+        /* No Google script in this document: the press is handed to the app's own button, which is
+           shown for the press and hidden again straight after. */
+        try {
+          var app = document.getElementById('bzS2g');
+          if (app) {
+            var wasVis = app.style.getPropertyValue('visibility');
+            app.style.setProperty('visibility', 'visible', 'important');
+            app.click();
+            setTimeout(function () { try { app.style.setProperty('visibility', wasVis || 'hidden', 'important'); } catch (eR) {} }, 400);
+          }
+        } catch (eF) { back('fallback press failed'); }
+        return;
+      }
       try {
         tokenClient.requestAccessToken({ prompt: 'select_account' });
         log('gsi', 'token client asked for a token');
@@ -158,8 +174,13 @@
       cardW = Math.round((si && si.getBoundingClientRect().width) || btn.parentNode.clientWidth || 300);
       cardW = Math.min(400, Math.max(200, cardW));
     } catch (e) { cardW = 300; }
-    if (tokenClient) { ownButton(wrap, cardW); log('gsi', 'own button ' + VER + ' mounted card=' + cardW); }
-    else { googleButton(wrap, cardW); }
+    /* v1308: our own row is always the one drawn, whether or not Google's script arrived. The app's
+       button is hidden only after this row exists, so the member never sees the plain button alone. */
+    ownButton(wrap, cardW);
+    if (wrap.querySelector('#bzGsiOwn')) {
+      try { document.documentElement.setAttribute('data-gsihideg', '1'); } catch (eH) {}
+    }
+    log('gsi', 'own button ' + VER + ' mounted card=' + cardW + (tokenClient ? '' : ' (no token client: pressing the app button)'));
   }
   setInterval(mount, 500);
 
