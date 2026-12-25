@@ -1039,44 +1039,38 @@ try {
       return FB.A.signInWithEmailAndPassword(FB.auth, String(email).trim(), String(pw));
     });
   };
-  /* v1761: the Google press can never hang. A popup that the phone refuses to open (a forwarded press is
-     not a trusted gesture on iOS) used to leave the button on "Signing in..." for ever with nothing said.
-     The flow now gives up after 15 seconds with a code the page can show, and a blocked popup falls back
-     to the redirect flow the app already carries. */
+  /* v1762: the Google press must call the sign-in service inside the member's own tap. The bridge used
+     to wait on a promise first, and that one hop loses the tap: the phone then refuses the Google window
+     and nothing opens. The SDK is kept ready here, so the call is made synchronously in the tap. The
+     redirect route is not used as a fallback any more - this project's handler rejects it with "The
+     requested action is invalid", so a member would land on a dead page. If the window still cannot open,
+     the page is told plainly instead of being left on "Signing in...". */
+  try {
+    window.__bz.fb().then(function (FB) { window.__bzFB = FB; }).catch(function () {});
+  } catch (e) {}
   window.__bzSignInGoogle = function () {
-    return window.__bz.fb().then(function (FB) {
-      var pr = new FB.A.GoogleAuthProvider();
+    var FB = window.__bzFB;
+    function attempt(FBx) {
+      var pr = new FBx.A.GoogleAuthProvider();
       try { pr.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
       try { window.__bzSigning = Date.now(); window.__bzSignError = ''; } catch (e) {}
       var p;
-      try {
-        p = FB.A.signInWithPopup ? FB.A.signInWithPopup(FB.auth, pr) : FB.A.signInWithRedirect(FB.auth, pr);
-      } catch (e) {
-        p = Promise.reject(e);
-      }
+      try { p = FBx.A.signInWithPopup(FBx.auth, pr); }
+      catch (err) { p = Promise.reject(err); }
       var timeout = new Promise(function (_, reject) {
         setTimeout(function () {
-          try { window.__bzSigning = 0; window.__bzSignError = 'auth/popup-timeout'; } catch (e) {}
-          reject(Object.assign(new Error('Google did not open. Allow pop-ups for this site, or sign in with your email and password.'), { code: 'auth/popup-timeout' }));
-        }, 15000);
+          try { window.__bzSigning = 0; window.__bzSignError = 'auth/popup-blocked'; } catch (e) {}
+          reject(Object.assign(new Error('The Google window did not open. Allow pop-ups for this site, or sign in with your email and password.'), { code: 'auth/popup-blocked' }));
+        }, 12000);
       });
       return Promise.race([p, timeout]).catch(function (err) {
         var code = String((err && err.code) || '');
-        try { window.__bzSignError = code || String(err && err.message || err); window.__bzSigning = 0; } catch (e) {}
-        if (/popup-blocked|popup-timeout|cancelled-popup-request|operation-not-supported/.test(code)) {
-          try { if (FB.A.signInWithRedirect) { FB.A.signInWithRedirect(FB.auth, pr); } } catch (e) {}
-        }
+        try { window.__bzSignError = code || String((err && err.message) || err); window.__bzSigning = 0; } catch (e) {}
         throw err;
       });
-    });
-  };
-  /* v1752: staging only - a throwaway account, so the whole flow can be walked end to end by a test.
-     Same call the app's own sign-up button makes when the email is new. */
-  window.__bzCreateAccount = function (email, pw) {
-    if (!email || !pw) return Promise.reject(new Error('email and password are required'));
-    return window.__bz.fb().then(function (FB) {
-      return FB.A.createUserWithEmailAndPassword(FB.auth, String(email).trim(), String(pw));
-    });
+    }
+    if (FB && FB.A && FB.auth) return attempt(FB);           /* synchronous: the tap is still live */
+    return window.__bz.fb().then(function (FBx) { window.__bzFB = FBx; return attempt(FBx); });
   };
   window.__bzSignOut = function () {
     return window.__bz.fb().then(function (FB) { return FB.A.signOut(FB.auth); });
