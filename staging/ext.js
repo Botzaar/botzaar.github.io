@@ -1,3 +1,22 @@
+/* v1765: a member is never left running an older document than the one we deployed. The running build is
+   compared with the deployed build.json; on a mismatch the page reloads once, and only once per build, so
+   this can never loop. */
+(function () {
+  try {
+    var cs = document.currentScript, src = cs ? String(cs.src || '') : '';
+    var q = /[?&]v=(\d+)/.exec(src), run = q ? parseInt(q[1], 10) : 0;
+    if (!run) return;
+    fetch('build.json?cb=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      var dep = parseInt(j && j.build, 10);
+      if (!dep || dep === run) return;
+      var seen = 0; try { seen = parseInt(sessionStorage.getItem('bzBuildReload') || '0', 10); } catch (e) {}
+      if (seen === dep) return;
+      try { sessionStorage.setItem('bzBuildReload', String(dep)); } catch (e) {}
+      try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { try { r.update(); } catch (e) {} }); }); } catch (e) {}
+      location.reload();
+    }).catch(function () {});
+  } catch (e) {}
+})();
 /* 704: catch what the console reports as a bare SyntaxError with no file and no line. This runs before
    anything else in ext.js, so a script that fails to parse later still leaves its origin behind. */
 try{window.onerror=function(m,f,l,c,e){try{console.log('[bz-err]',String(m),String(f||'?'),l||0,c||0,(e&&e.stack?String(e.stack).split('\n').slice(0,2).join(' | '):''));}catch(x){}return false;};}catch(e){}

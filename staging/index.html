@@ -3780,7 +3780,9 @@ FB.A.signInWithPopup(FB.auth,pr).then(function(){acPaint();
      A finished member signing in on a new device used to be painted as a new one before the read came back. */
   try{window.__bzAcctReadStarted=0;if(window.__bzAcctRun)window.__bzAcctRun();}catch(eR){}
   try{var _nR=0,_ivR=setInterval(function(){_nR++;var done=!!(window.__bzAcctOnbDone||window.__bzAcctReadFail);if(done||_nR>5){clearInterval(_ivR);try{gateState();}catch(e1){}try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e2){}}},250);}catch(e3){try{gateState();}catch(e4){}}}).catch(function(e){window.__bzSigning=0;acPaint();try{gateState();}catch(e0){}var c=e&&e.code||'';try{bzLog('auth-popup',(c||'no-code')+' | '+String((e&&e.message)||'').slice(0,200));}catch(x){}
-if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/web-storage-unsupported'||c==='auth/cancelled-popup-request'){acSet('Opening Google...');FB.A.signInWithRedirect(FB.auth,pr).catch(function(e2){acPaint();acSet('Sign in failed: '+dEsc((e2&&e2.code)||c||'error'),true);});return;}
+/* v1765: no redirect to the handler origin, ever. A blocked or unsupported window is said in plain words
+   on this page and the member stays here. */
+if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/web-storage-unsupported'||c==='auth/cancelled-popup-request'){acPaint();acSet(_sa?'Google cannot open inside the home-screen app. Open Botzaar in Safari and try again.':'The Google window did not open. Allow pop-ups for this site, then tap again - or sign in with your email and password.',true);return;}
 acSet(_sa?('Google cannot finish inside the home-screen app. Open Botzaar once in Safari, sign in, set a password in Settings, then sign in here with your email and password.'):c==='auth/popup-blocked'?'Safari blocked the Google window. Allow pop-ups for this site and tap again.':c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'Sign in cancelled.':c==='auth/unauthorized-domain'?'This site is not allowed yet in Firebase (authorized domains).':c==='auth/operation-not-allowed'?'Google sign-in is not turned on yet in Firebase.':'Sign in failed: '+dEsc(c||'error'),true);});};
 document.getElementById('prof').addEventListener('click',function(){fbLoad().then(acPaint).catch(function(){});});
 try{if(localStorage.getItem('femo-cloud')==='1')setTimeout(function(){fbLoad().catch(function(){});},800);}catch(e){}
@@ -4516,7 +4518,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=1764"></script><script src="pi.js?v=1734"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=1766"></script><script src="pi.js?v=1734"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -7284,6 +7286,6 @@ var last=-1;setInterval(function(){try{var s=window.__bzOnbStep||0;if(s!==last){
  setInterval(keep,300);
 }catch(e){}})();
 </script>
-<script src="bz-steps-v2.js?v=1760" defer></script>
+<script src="bz-steps-v2.js?v=1766" defer></script>
 </body>
 </html>
