@@ -1378,13 +1378,25 @@ try {
         set: function (v) {
           cur = v;
           try {
-            if (v === 0 || v === 1 || v === 7) localStorage.removeItem(K);
+            /* v1784: a boot that settles on 1 used to wipe the stored place, so a refresh on 4 came back on 3.
+               Only a sign-out (0) or a finished member (7) clears it now, and the place is written for every
+               page the member is actually on. */
+            if (v === 0 || v === 7) localStorage.removeItem(K);
             else if (v >= 2 && v <= 5) localStorage.setItem(K, String(v));
           } catch (e) {}
         }
       });
     } catch (e) {}
     function uid() { try { return String((window.__bz && window.__bz.user && window.__bz.user() || {}).uid || ''); } catch (e) { return ''; } }
+    /* v1784: the place is written once more as the page goes away, so a refresh can never lose it. */
+    try {
+      window.addEventListener('pagehide', function () {
+        try {
+          var v = Number(window.__bzOnbStep || 0);
+          if (v >= 2 && v <= 5) localStorage.setItem(K, String(v));
+        } catch (e) {}
+      });
+    } catch (e) {}
     function done() { try { var u = uid(); return !!u && localStorage.getItem('bz-onboard-done') === u; } catch (e) { return false; } }
     /* put the stored place back whenever the app settles on a lower one while the member is still onboarding */
     var n = 0;
