@@ -1108,9 +1108,28 @@ try {
         if (want >= 2 && want <= 5 && Number(cur || 0) !== want && Number(cur || 0) >= 2) cur = want;
       } catch (e) {}
     }, 500);
-    /* a sign-out clears the place, so page 1 is page 1 for the next member */
+    /* v1751: a sign-out puts the document back on page 1, whatever page it was on. The SDK's own
+       session is the truth here, not the app's cached user, which is still filled in for a moment
+       after a sign-out and was leaving the office state on screen with nothing drawn under it. */
+    function backToGate() {
+      try { cur = 0; } catch (e) {}
+      try { localStorage.removeItem(K); } catch (e) {}
+      try { document.body.classList.remove('bzOk'); document.body.classList.add('bzAuth', 'bzOut'); } catch (e) {}
+      try { var d = document.getElementById('dash'); if (d) d.style.setProperty('display', 'none', 'important'); } catch (e) {}
+      try { var g = document.getElementById('gate'); if (g) { g.style.setProperty('display', 'flex', 'important'); g.style.removeProperty('visibility'); } } catch (e) {}
+      try { window.__bzGateHold = 0; } catch (e) {}
+    }
+    var wasIn = false, busy = false;
     setInterval(function () {
-      try { if (!uid()) { localStorage.removeItem(K); if (Number(cur || 0) >= 2) cur = 0; } } catch (e) {}
+      try {
+        if (busy) return;
+        busy = true;
+        window.__bz.fb().then(function (FB) {
+          var u = (FB && FB.auth && FB.auth.currentUser) || null;
+          if (u) { wasIn = true; }
+          else { if (wasIn || Number(cur || 0) >= 2) backToGate(); wasIn = false; }
+        }).catch(function () {}).then(function () { busy = false; });
+      } catch (e) { busy = false; }
     }, 700);
   } catch (e) {}
 })();
