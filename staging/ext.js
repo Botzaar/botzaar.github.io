@@ -1048,12 +1048,28 @@ try {
   try {
     window.__bz.fb().then(function (FB) { window.__bzFB = FB; }).catch(function () {});
   } catch (e) {}
+  /* v1763: one plain line on our own page, for a sign-in that could not open. */
+  function bzSignInLine(msg) {
+    try {
+      var id = 'bzSignInLine';
+      var el = document.getElementById(id);
+      if (!el) {
+        el = document.createElement('div');
+        el.id = id;
+        el.style.cssText = 'position:fixed;left:18px;right:18px;bottom:104px;z-index:2147483002;font:13px/1.45 Inter,system-ui,-apple-system,sans-serif;color:#ffb86b;text-align:center';
+        var host = document.getElementById('bzFxS1') || document.body;
+        host.appendChild(el);
+      }
+      el.textContent = String(msg || '');
+      el.style.display = msg ? 'block' : 'none';
+    } catch (e) {}
+  }
   window.__bzSignInGoogle = function () {
     var FB = window.__bzFB;
     function attempt(FBx) {
       var pr = new FBx.A.GoogleAuthProvider();
       try { pr.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
-      try { window.__bzSigning = Date.now(); window.__bzSignError = ''; } catch (e) {}
+      try { window.__bzSigning = Date.now(); window.__bzSignError = ''; bzSignInLine(''); } catch (e) {}
       var p;
       try { p = FBx.A.signInWithPopup(FBx.auth, pr); }
       catch (err) { p = Promise.reject(err); }
@@ -1066,6 +1082,11 @@ try {
       return Promise.race([p, timeout]).catch(function (err) {
         var code = String((err && err.code) || '');
         try { window.__bzSignError = code || String((err && err.message) || err); window.__bzSigning = 0; } catch (e) {}
+        /* v1763: the member is never sent to a service page and never left guessing. The failure is said
+           in plain words on our own page 1, under the button. */
+        try {
+          bzSignInLine('The Google window did not open. Allow pop-ups for this site, then tap Sign in with Google again - or sign in with your email and password.');
+        } catch (e) {}
         throw err;
       });
     }
