@@ -85,13 +85,18 @@ function bzSettle(fn) {
   /* 1797: one funnel for the page. Every paint - the boot resume, Next, Back, a jump - goes through
      setPage, so the step is written where the app reads it: the local pointer femo-onb-step-v1
      ("<uid>:<n>") and the account's own acct.step. Nothing else writes either of them. */
+  /* 1803: the uid is remembered the first time it is known, so a paint writes the pointer straight away
+     instead of waiting on a promise. Without that, a forward press moved the page before the store caught
+     up and the resume pulled it back. */
+  var PUID = '';
+  try { PUID = String(window.__bzAcctUid || localStorage.getItem('femo-consent-uid') || localStorage.getItem('bzu-uid') || ''); } catch (eP) {}
   function setPage(n) {
     PAGE = n;
     try {
       var u = '';
       try { u = (window.__bzAuthUser && window.__bzAuthUser.uid) || ''; } catch (e0) {}
       if (!u) { try { u = String(localStorage.getItem('femo-uid-v1') || ''); } catch (e1) {} }
-      if (!u) { try { u = String(localStorage.getItem('femo-consent-uid') || ''); } catch (e1b) {} }
+      if (!u) { try { u = PUID || String(localStorage.getItem('femo-consent-uid') || ''); } catch (e1b) {} }
       /* 1798: this file runs before the app has published a uid, so the account is resolved through the
          sign-in SDK instead of guessed from a key the app may not have written yet. */
       if (!u) {
@@ -104,6 +109,7 @@ function bzSettle(fn) {
         return n;
       }
       if (n >= 2 && n <= 5) {
+        PUID = String(u);
         try { localStorage.setItem('femo-onb-step-v1', u + ':' + String(n)); } catch (e2) {}
         writeAcctStep(u, n);
       }

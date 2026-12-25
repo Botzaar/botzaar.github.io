@@ -226,8 +226,15 @@
     try { if (window.__bzSplashOff) window.__bzSplashOff(); } catch (e) {}
     /* a signed-out device has no step: drop any stored onboarding step so the gate cannot paint
        step 3 or 4 over the sign-in screen, and put the gate's own step state back to zero */
-    try { localStorage.removeItem('femo-onb-step-v1'); localStorage.removeItem('femo-step4-v1'); } catch (e) {}
-    try { window.__bzOnbStep = 0; document.documentElement.setAttribute('data-onb', '0'); } catch (e) {}
+    /* 1803: this wipe is for a device with nobody signed in. It used to run while auth was still resolving,
+       which erased the step the boot read had just seeded from the account - the pointer was right and this
+       deleted it. Gated on a known uid, not on auth having answered. */
+    var _su = false;
+    try { _su = !!(currentUser && currentUser()) || !!window.__bzAuthUser || !!(window.__bzAuthMeta && window.__bzAuthMeta.u) || !!window.__bzAcctUid; } catch (eSU) {}
+    if (!_su) {
+      try { localStorage.removeItem('femo-onb-step-v1'); localStorage.removeItem('femo-step4-v1'); } catch (e) {}
+      try { window.__bzOnbStep = 0; document.documentElement.setAttribute('data-onb', '0'); } catch (e) {}
+    }
     try { var _b5 = document.getElementById('bz5'); if (_b5) { _b5.remove(); document.body.classList.remove('bz5on'); } } catch (e) {}
     shell().innerHTML = '<div class="wrap top">' + logo() +
       '<h1>Your bot office</h1>' +
