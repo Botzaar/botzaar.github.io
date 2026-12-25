@@ -85,6 +85,16 @@
 
   var ready = false, tokenClient = null;
   function load(cb) {
+    /* v1309 STAGING TEST SWITCH: ?nogsi=1 makes this file behave exactly as it does on a phone where
+       accounts.google.com/gsi/client never arrives - the request is not made at all. It exists because
+       the four proofs on 1857 all ran in a browser where the script loads, which is the one condition
+       his phone does not meet. Staging path only, read once, no effect without the parameter. */
+    try {
+      if (/[?&]nogsi=1/.test(location.search) && /\/staging\//.test(location.pathname)) {
+        log('gsi', 'client script blocked by ?nogsi=1 - the row must still be drawn');
+        return;
+      }
+    } catch (eN) {}
     if (window.google && window.google.accounts) { cb(); return; }
     var s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client';
@@ -96,7 +106,9 @@
 
   function ownButton(wrap, cardW) {
     wrap.innerHTML = '';
-    wrap.style.width = cardW + 'px';
+    /* v1309: the row's width comes from CSS, not from a measurement taken before the card is laid out.
+       A width measured at zero on a phone is what made this a small pill in the middle of the card. */
+    wrap.style.width = '100%';
     wrap.style.marginLeft = '0';
     var b = document.createElement('button');
     b.type = 'button';
@@ -157,7 +169,11 @@
 
   function mount() {
     var btn = document.getElementById('bzS2g');
-    if (!btn || !ready) return;
+    /* v1309: the row is OURS and it is drawn from this file alone. It must never wait on
+       accounts.google.com/gsi/client: on a phone where that request does not arrive, the old guard
+       (!ready) meant the row was never built and the member kept the app's plain pill with no G.
+       The client now decides only what a press does - Google's own window, or the app's button. */
+    if (!btn) return;
     if (btn.getAttribute('data-gsi') === VER) return;
     btn.setAttribute('data-gsi', VER);
     var wrap = document.getElementById('bzGsiWrap');
