@@ -3932,18 +3932,23 @@
         document.addEventListener('click', function (ev) {
           var t = ev.target;
           if (!t || !t.closest || !t.closest('#bzFxDoor')) return;
+          /* v1883: one press, one outcome. Two handlers on this control used to toggle it twice and
+             cancel out, so the press did nothing at all. The press now SETS the form open, which is
+             the only thing the door does, so any number of handlers leaves it open exactly once. */
           var f = document.getElementById('bzFxForm');
           if (!f) return;
-          var open = (f.style.display !== 'flex');
-          f.style.display = open ? 'flex' : 'none';
-          if (open) { var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} } }
+          f.style.display = 'flex';
+          try { FX1.open = true; } catch (eF) {}
+          var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} }
         }, true);
       }
     } catch (eD) {}
     var door = box.querySelector('#bzFxDoor'), form = box.querySelector('#bzFxForm');
     if (door && form) door.addEventListener('click', function () {
-      FX1.open = !FX1.open;
-      form.style.display = FX1.open ? 'flex' : 'none';
+      /* v1883: set, never toggle: a second handler on the same press must not close what the first
+         one opened. */
+      FX1.open = true;
+      form.style.display = 'flex';
       /* The page is the File's own stack with the File's own air; the form opens inside it and
          the small print and the links follow it down. The body's bottom stays where it is. */
       if (FX1.open) { var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} } }
