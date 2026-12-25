@@ -367,7 +367,10 @@
          building, the row had not mounted, and a press at that moment went through the old control.
          For the first 3s of a document, a press inside the card is swallowed until #bzGsiOwn exists. */
       try {
-        if (!document.getElementById('bzGsiOwn') && performance.now() < 3000 && t.closest('#bzS2,#bzFxS1,#bzFxGSlot')) {
+        /* v1319: the gate is the condition, not a timer. A press is swallowed while the row is missing,
+           however long that lasts, and logged - if the row never mounts we want to know that, not to let
+           a press through at 3.1s. */
+        if (!document.getElementById('bzGsiOwn') && t.closest('#bzS2,#bzFxS1,#bzFxGSlot')) {
           e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
           log('press swallowed: row not mounted yet');
           return;
