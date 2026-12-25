@@ -263,6 +263,16 @@
        other writer sets it; a class rule with !important cannot be beaten by an inline display. */
     s.textContent = '#bzPressLd{position:fixed;inset:0;z-index:2147483646;background:#0b0e17;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4;visibility:visible!important}' +
       'html.bzPressUp #bzPressLd{display:flex!important;visibility:visible!important}' +
+      /* v1320: the copied markup is the app's, but the app's sizes live in rules keyed on #bzLd, so inside
+         our container the robot and the wordmark scaled to the whole screen - measured on 1868: the robot
+         filled most of the viewport and the wordmark spanned its width. These are the same sizes #bzLd
+         gives them: a 60px robot, a 26px wordmark, the line 68px under the mark. */
+      '#bzPressLd .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}' +
+      '#bzPressLd .rb{width:60px;height:60px;position:relative}' +
+      '#bzPressLd .rb svg{width:60px;height:60px;display:block}' +
+      '#bzPressLd .wm{margin:14px 0 0;line-height:0}' +
+      '#bzPressLd .wm svg{height:26px;width:auto;display:block}' +
+      '#bzPressLd .ms{position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:18px;font-size:13px;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 24px}' +
       '#bzPressLd .t{font-size:14px;color:#3ddc84;letter-spacing:.2px}' +
       'html.bzPress #bzFxS1,html.bzPress #bzS2,html.bzPress #gate,html.bzPress #bz5,html.bzPress #xGate{display:none!important;visibility:hidden!important}' +
       /* v1313: page 1 is not painted until our row is in it. The styled page builds its Google slot
