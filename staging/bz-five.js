@@ -1262,18 +1262,26 @@ function bzSettle(fn) {
      tiles tighter. */
   function compact2() {
     try {
-      var P = 55; /* golden scale: tile 55, plate 34, icon 21, gaps 21 (8/13/21/34/55) */
+      /* v1928: the tile scale follows the height of the phone. Measured on 1927 at 375x667: the step-2
+         body held 425px of content in a 371px box, so the card scrolled 54px and the consent box sat
+         under the fold; at 414x736 the same card fits with room to spare. The golden scale stays on a
+         tall phone, and a shorter one gets 44px tiles with 18px rows, which is the same card in 61px
+         less height. */
+      var VH = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight || 736);
+      var TIGHT = VH < 700;
+      var P = TIGHT ? 44 : 55; /* golden scale: tile 55, plate 34, icon 21, gaps 21 (8/13/21/34/55) */
+      var RG = TIGHT ? 18 : 34;
       var gm0 = document.getElementById('xAsM');
       if (gm0) {
         gm0.style.setProperty('margin-top', '-8px', 'important');
-        gm0.style.setProperty('row-gap', '34px', 'important');
+        gm0.style.setProperty('row-gap', RG + 'px', 'important');
       }
       ['xAsI', 'xAsM'].forEach(function (id) {
         var g = document.getElementById(id);
         if (!g) return;
         /* v1013 STAGING: the two grids are xAsI (API KEY, two tiles) and xAsM (MCP, eight). Both spread over the
            same four columns, so the API pair lines up with the outer MCP tiles instead of bunching on the left. */
-        g.style.setProperty('row-gap', '34px', 'important');
+        g.style.setProperty('row-gap', RG + 'px', 'important');
         g.style.setProperty('column-gap', '6px', 'important');
         /* the API grid is a centred row of two tiles; the MCP grid keeps its four even columns */
         if (id === 'xAsI') {
@@ -1291,7 +1299,7 @@ function bzSettle(fn) {
            the badge sits in the box's own 11px of padding instead */
         g.style.setProperty('padding-top', '0', 'important');
         g.style.setProperty('margin-top', '0', 'important');
-        g.style.setProperty('grid-auto-rows', '55px', 'important');
+        g.style.setProperty('grid-auto-rows', P + 'px', 'important');
         g.style.setProperty('width', '100%', 'important');
         Array.prototype.forEach.call(g.querySelectorAll('button'), function (b, bi) {
           if (b.id === 'xAx' || b.id === 'xBk') return;
@@ -1314,7 +1322,7 @@ function bzSettle(fn) {
              Instinct. Two fixed rows cannot do that: row 1 is 34 for everyone, row 2 starts at the
              same offset for everyone, and the chip goes back to being an absolute badge. */
           b.style.setProperty('display', 'grid', 'important');
-          b.style.setProperty('grid-template-rows', '34px 12px', 'important');
+          b.style.setProperty('grid-template-rows', (TIGHT ? '28px 10px' : '34px 12px'), 'important');
           b.style.setProperty('row-gap', '2px', 'important');
           b.style.setProperty('align-content', 'center', 'important');
           b.style.setProperty('align-items', 'center', 'important');
@@ -1343,7 +1351,7 @@ function bzSettle(fn) {
           /* one icon size for every tool, drawn at the full tile size rather than a dot in the middle */
           var ic = b.querySelector('svg,img');
           var plate = ic ? ic.closest('span') : null;
-          var Q = 34;
+          var Q = TIGHT ? 28 : 34;
           /* a square plate at its natural size, centred in both axes, so no logo is stretched and none is dark on dark */
           if (plate) {
             plate.style.setProperty('width', Q + 'px', 'important');
@@ -1363,7 +1371,7 @@ function bzSettle(fn) {
             plate.style.setProperty('box-sizing', 'border-box', 'important');
           }
           if (ic) {
-            var G = 21;
+            var G = TIGHT ? 18 : 21;
             ic.style.setProperty('width', G + 'px', 'important');
             ic.style.setProperty('height', G + 'px', 'important');
             ic.style.setProperty('max-width', G + 'px', 'important');
@@ -2170,7 +2178,7 @@ function bzSettle(fn) {
        made Muse sit lower than Instinct: this block hung the Instinct name off the bottom edge and
        left the Muse name in the flex flow, where it was squeezed to 2px. Two fixed rows cannot. */
     b.style.setProperty('display', 'grid', 'important');
-    b.style.setProperty('grid-template-rows', '34px 12px', 'important');
+    b.style.setProperty('grid-template-rows', (((window.visualViewport && window.visualViewport.height) || window.innerHeight || 736) < 700 ? '28px 10px' : '34px 12px'), 'important');
     b.style.setProperty('row-gap', '2px', 'important');
     b.style.setProperty('align-content', 'center', 'important');
     b.style.setProperty('align-items', 'center', 'important');
