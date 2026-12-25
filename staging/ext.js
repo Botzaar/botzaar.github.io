@@ -1135,7 +1135,16 @@ try {
         window.__bz.fb().then(function (FB) {
           var u = (FB && FB.auth && FB.auth.currentUser) || null;
           if (u) { wasIn = true; }
-          else { if (wasIn || Number(cur || 0) >= 2) backToGate(); wasIn = false; }
+          else {
+            /* v1753: keep the document on page 1 while there is no session. The app re-shows its office
+               from its own cached state a moment after a sign-out, so one pass is not enough: it is
+               re-asserted for as long as the session is gone. */
+            var _d = document.getElementById('dash'), _g = document.getElementById('gate');
+            var _officeUp = !!(_d && _d.offsetHeight > 0 && getComputedStyle(_d).display !== 'none');
+            var _gateDown = !!(_g && getComputedStyle(_g).display === 'none');
+            if (wasIn || Number(cur || 0) >= 2 || _officeUp || _gateDown) backToGate();
+            wasIn = false;
+          }
         }).catch(function () {}).then(function () { busy = false; });
       } catch (e) { busy = false; }
     }, 700);
