@@ -4383,7 +4383,7 @@
      figures and its own Next and Back - are moved into that layout and left alone: they
      are what the member presses. The app's own pages are made invisible underneath, so
      none of its headings or its copy shows through. */
-  var FXP = { box: null, step: 0, home: [] };
+  var FXP = { box: null, step: 0, home: [], h: 0 };
 
   var PN = {
     2: { title: 'Choose your AI assistant.', sub: 'Pick the agent that runs your office.',
@@ -4787,7 +4787,14 @@
   function fxClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function fxLayout(box, st) {
     if (!box) return;
-    var H = box.clientHeight || window.innerHeight || 736;
+    /* The drawn page is sized once and keeps that size. iOS Safari collapses and expands its
+       toolbars while the page stands, and the layer sized everything from the live height, so
+       every toolbar move resized the tiles and moved the page under the member's finger. The first
+       height the layer sees is the page's height for the life of the layer, and never below the
+       smallest screen we support (375x553), so nothing is cut when the bars are out. */
+    var Hnow = box.clientHeight || window.innerHeight || 736;
+    if (!FXP.h) FXP.h = Math.max(553, Hnow);
+    var H = FXP.h;
     var W = box.clientWidth || window.innerWidth || 414;
     var k = fxClamp(H / 736, 0.52, 1.2);
     /* The languages control has its own place above the title, so the body starts under it. */
@@ -5920,7 +5927,7 @@
       if (e) { fxDrop(e, 'opacity'); fxDrop(e, 'pointer-events'); }
     });
     if (box && box.parentNode) box.parentNode.removeChild(box);
-    FXP.box = null; FXP.step = 0;
+    FXP.box = null; FXP.step = 0; FXP.h = 0;
   }
 
   /* The five pages fit the viewport: neither the document nor the app's page under the layer is
