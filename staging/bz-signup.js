@@ -680,16 +680,6 @@
           document.body.classList.remove('bzAuth');
         }
       } catch (e) {}
-      /* v1877: measured on 1876 with a new address - the five-page panel mounted and painted STEP 02
-         "Choose your AI assistant" for an account that had just been made, so page 1 was skipped and
-         the walk started on 2. A member who owes every step starts at the first one: the app's step
-         number and its own page marks are set back to 1 before the layer is asked to paint. */
-      try {
-        window.__bzOnbStep = 1;
-        if (document.body) {
-          ['bzAt2', 'bzAt3', 'bzAt4', 'bzAt5'].forEach(function (c) { document.body.classList.remove(c); });
-        }
-      } catch (e) {}
       try { if (typeof window.__bzStepsV2Sync === 'function') window.__bzStepsV2Sync(); } catch (e) {}
       var g = document.getElementById('gate');
       if (g) {
