@@ -241,3 +241,91 @@
     } catch (e) { log('gsi', 'init threw ' + String(e && e.message)); }
   });
 })();
+
+/* v1312 STAGING: the press owns the screen. Three builds went at the boot's lock and the flash did not
+   move, so this loader does not use the boot at all: its own element, its own id, its own z-index, its
+   own class. On a sign-in press it is shown synchronously, before anything async runs, and at the same
+   instant page 1 is taken out of the page's control with our own class. It comes down once, when the
+   office is actually painted with content - never on a timeout. */
+(function () {
+  'use strict';
+  var up = false, iv = 0;
+  function log(m) { try { var R = JSON.parse(localStorage.getItem('bzRepLog') || '[]'); R.push({ k: 'pressld', m: m + ' at ' + Math.round(performance.now()), t: new Date().toLocaleTimeString('en-GB') }); localStorage.setItem('bzRepLog', JSON.stringify(R.slice(-200))); } catch (e) {} }
+  function css() {
+    if (document.getElementById('bzPressCss')) return;
+    var s = document.createElement('style');
+    s.id = 'bzPressCss';
+    /* our loader above everything, and page 1 taken away for as long as the press is in flight */
+    s.textContent = '#bzPressLd{position:fixed;inset:0;z-index:2147483646;background:#0b0e17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4}' +
+      '#bzPressLd .t{font-size:14px;color:#3ddc84;letter-spacing:.2px}' +
+      'html.bzPress #bzFxS1,html.bzPress #bzS2,html.bzPress #gate,html.bzPress #bz5,html.bzPress #xGate{display:none!important;visibility:hidden!important}';
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function el() { return document.getElementById('bzPressLd'); }
+  function show(why) {
+    if (up) return;
+    up = true;
+    try { css(); } catch (e) {}
+    var d = el();
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'bzPressLd';
+      d.innerHTML = '<svg width="72" height="72" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3" fill="#5b6478"/><circle cx="9" cy="13" r="2" fill="#8b5cf6"/><circle cx="15" cy="13" r="2" fill="#8b5cf6"/><rect x="11" y="3" width="2" height="4" fill="#5b6478"/></svg><div class="t">Opening your office\u2026</div>';
+      (document.body || document.documentElement).appendChild(d);
+    }
+    d.style.display = 'flex';
+    try { document.documentElement.classList.add('bzPress'); } catch (e) {}
+    window.__bzInFlight = 1;
+    log('shown: ' + (why || 'press'));
+  }
+  function hide(why) {
+    if (!up) return;
+    up = false;
+    var d = el();
+    if (d) { try { d.style.display = 'none'; } catch (e) {} }
+    try { document.documentElement.classList.remove('bzPress'); } catch (e) {}
+    window.__bzInFlight = 0;
+    log('hidden: ' + (why || 'office painted'));
+  }
+  /* the office counts as painted only when #dash is on screen with real text in it */
+  function officePainted() {
+    try {
+      var d = document.getElementById('dash');
+      if (!d) return false;
+      var s = getComputedStyle(d);
+      if (s.display === 'none' || s.visibility === 'hidden') return false;
+      if (d.getBoundingClientRect().height < 40) return false;
+      return (d.innerText || '').replace(/\s+/g, ' ').trim().length > 30;
+    } catch (e) { return false; }
+  }
+  function tick() {
+    if (!up) return;
+    if (officePainted()) hide('office painted');
+  }
+  function press(why) {
+    show(why);
+    if (!iv) iv = setInterval(tick, 100);
+  }
+  window.__bzPressLoad = show;
+  window.__bzPressOff = hide;
+  /* the presses that mean "sign me in": our row, the app's own Google button, the email submit, and any
+     control inside the step layer that carries the layer's continue */
+  document.addEventListener('click', function (e) {
+    try {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#bzGsiOwn')) { press('google row'); return; }
+      if (t.closest('#bzS2g')) { press('app google'); return; }
+      if (t.closest('#bzS2go')) { press('email submit'); return; }
+      if (t.closest('#gPiGo,#bzPiGo,#piGo')) { press('pi continue'); return; }
+    } catch (x) {}
+  }, true);
+  /* a failed attempt must give the page back: if the sign-up layer says the flight ended, drop ours too */
+  setInterval(function () {
+    if (!up) return;
+    try {
+      var st = window.__bzSignup && window.__bzSignup.state ? window.__bzSignup.state() : null;
+      if (st && st.screen === 'signin') hide('sign-in card is back');
+    } catch (e) {}
+  }, 400);
+})();
