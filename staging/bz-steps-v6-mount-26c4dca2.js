@@ -3917,7 +3917,12 @@
     try {
       if (!window.__bzDoorDel) {
         window.__bzDoorDel = 1;
-        document.addEventListener('click', function (ev) {
+        /* v1890: measured on 1888 at 414 - the flag was set and the listener was on the document, and
+           the press never reached it: the form stayed display:none through eight samples. A capture
+           listener on the document is downstream of whatever the app puts on the document itself, and
+           one stopPropagation there swallows the press. Window capture runs first, so it cannot be
+           swallowed. pointerdown is caught too, for the same reason. */
+        window.addEventListener('click', function (ev) {
           var t = ev.target;
           if (!t || !t.closest || !t.closest('#bzFxDoor')) return;
           /* v1883: one press, one outcome. Two handlers on this control used to toggle it twice and
@@ -3928,6 +3933,14 @@
           f.style.display = 'flex';
           try { FX1.open = true; } catch (eF) {}
           var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} }
+        }, true);
+        window.addEventListener('pointerdown', function (ev) {
+          var t2 = ev.target;
+          if (!t2 || !t2.closest || !t2.closest('#bzFxDoor')) return;
+          var f2 = document.getElementById('bzFxForm');
+          if (!f2) return;
+          f2.style.display = 'flex';
+          try { FX1.open = true; } catch (eF2) {}
         }, true);
       }
     } catch (eD) {}
