@@ -25,6 +25,7 @@ function bzSettle(fn) {
      with an object, nothing is written at all and the reason is kept in window.__bzStepWriteErr. */
   function writeAcctStep(u, n) {
     try {
+      if (window.__bzNoStepWrite) { window.__bzStepWrite = 'skipped-1822'; return; }
       if (!u) return;
       var step = String(n);
       var fbP = null;
