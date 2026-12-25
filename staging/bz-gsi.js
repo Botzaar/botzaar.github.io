@@ -62,6 +62,7 @@
      When the flight ends with no answer, the loader comes down onto page 1 with a line, never silently. */
   function flightStart(why) {
     window.__bzGsiFlight = Date.now();
+    try { __bzLineOwed = ''; var g0 = document.getElementById('bzGsiLine'); if (g0 && g0.parentNode) g0.parentNode.removeChild(g0); } catch (eCl) {}
     try { watchFlight(); } catch (eW) {}
     try { if (window.bzLog) window.bzLog('gsi', 'flight start: ' + why); } catch (e) {}
   }
@@ -85,6 +86,17 @@
      inside the card the layer keeps hidden, which measures 0 x 0 - page 1 came back with no line on it.
      The line now goes into the card that is actually on screen, in our own element. */
   var __bzLineOwed = '';
+  try {
+    document.addEventListener('click', function (e) {
+      try {
+        var t = e.target;
+        if (t && t.closest && t.closest('#xSet, #ppBack') && /Sign out/i.test((t.innerText || ''))) {
+          __bzLineOwed = '';
+          var g1 = document.getElementById('bzGsiLine'); if (g1 && g1.parentNode) g1.parentNode.removeChild(g1);
+        }
+      } catch (x) {}
+    }, true);
+  } catch (eSo) {}
   function showLine(line) {
     try {
       if (line) __bzLineOwed = line;
@@ -110,7 +122,7 @@
   }
   function backToPage1(line) {
     try { document.documentElement.className = document.documentElement.className.replace(/\s*bzStepHold\b/g, '').trim(); } catch (e) {}
-    try { sessionStorage.setItem('bz-gsi-line', line); } catch (e) {}
+    try { sessionStorage.removeItem('bz-gsi-line'); } catch (e) {}
     setTimeout(function () {
       try {
         var card = document.getElementById('bzFxS1');
@@ -343,8 +355,11 @@
       /* v1313: the page is allowed to paint only now, with the row already in it */
       try { document.documentElement.classList.add('bzRowReady'); } catch (eR) {}
       try {
-        var carry = sessionStorage.getItem('bz-gsi-line');
-        if (carry && showLine(carry)) { try { sessionStorage.removeItem('bz-gsi-line'); } catch (e) {} }
+        /* v1912: the line belongs to the flight that just ended and to nothing else. It never survives
+           a reload or a sign-out - measured on 1911: after signing out, page 1 came up carrying the
+           line from an earlier failed Google attempt. A fresh document starts with no line at all. */
+        try { sessionStorage.removeItem('bz-gsi-line'); } catch (eL3) {}
+        try { var stale = document.getElementById('bzGsiLine'); if (stale && !__bzLineOwed) stale.parentNode.removeChild(stale); } catch (eL4) {}
       } catch (eL2) {}
     }
     log('gsi', 'own button ' + VER + ' mounted card=' + cardW + (tokenClient ? '' : ' (no token client: pressing the app button)'));
