@@ -1812,6 +1812,8 @@ try{var _cov=document.getElementById('bzPpNow');
   var _t0=Date.now(),_iv=setInterval(function(){try{var _d=document.getElementById('dash');var _ok=_d&&((_d.innerText||'').trim().length>80);
    if(_ok||Date.now()-_t0>15000){clearInterval(_iv);_cov.style.setProperty('display','none','important');}}catch(_e3){clearInterval(_iv);}},200);}
 }catch(_e2){}
+ /* 1838: the claim path that reaches the app from the layer writes femo-handle-st-v1='claimed' but never writes the uid, so __bzStep6Done() refused and the office never opened. Write it here from the signed-in uid when it is missing. */
+ try{var _hu0=localStorage.getItem('femo-handle-uid-v1')||'',_me0=localStorage.getItem('bzu-uid')||'';if(!_hu0&&_me0)localStorage.setItem('femo-handle-uid-v1',String(_me0));}catch(eHU){}
  try{/* 1834 DIAGNOSTIC: the office only opens from here when both of these answer true, and when one of them
    does not the gate closes and nothing paints. The values are published so a walk can read which one refused. */
   try{window.__bzDoneGate={owned:(window.__bzOnbOwned?window.__bzOnbOwned():null),s6:(window.__bzStep6Done?window.__bzStep6Done():null),st:(function(){try{return localStorage.getItem('femo-handle-st-v1')}catch(e){return 'e'}})(),hu:(function(){try{return localStorage.getItem('femo-handle-uid-v1')}catch(e){return 'e'}})(),me:(function(){try{return localStorage.getItem('bzu-uid')}catch(e){return 'e'}})()};}catch(eDG){}
