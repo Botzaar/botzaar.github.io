@@ -670,7 +670,17 @@
         he.classList.remove('bzFlight');
         he.classList.remove('bzStepHold');
       } catch (e) {}
-      try { if (document.body) document.body.classList.remove('bzOut'); } catch (e) {}
+      /* v1876: an account that exists is not a signed-out visitor. The body was still carrying the
+         sign-in layer's own marks after the account was created, so the page the member should walk
+         was never the page the app said they were on. Cleared here, and the layer is asked to paint
+         page 1 instead of the raw gate being revealed. */
+      try {
+        if (document.body) {
+          document.body.classList.remove('bzOut');
+          document.body.classList.remove('bzAuth');
+        }
+      } catch (e) {}
+      try { if (typeof window.__bzStepsV2Sync === 'function') window.__bzStepsV2Sync(); } catch (e) {}
       var g = document.getElementById('gate');
       if (g) {
         g.style.setProperty('display', 'flex', 'important');
