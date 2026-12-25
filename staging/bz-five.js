@@ -1976,7 +1976,9 @@ function bzSettle(fn) {
            window.__bzBootAcctStep and seeds femo-onb-step-v1; this interval used to run first, see a key,
            start page 3, and win the race against the resume. */
         if (!ms && window.__bzBootAcctStep == null) return;
-        var _resume = ms >= 2 ? ms : (st >= 2 ? st : 0);
+        /* 1802: only the account's own stored step decides the resume. Taking the layer's step here
+           undid a press of Next the moment it moved, because the store had not caught up yet. */
+        var _resume = ms >= 2 ? ms : 0;
         if (_resume >= 2 && _resume <= 5 && PAGE !== _resume) {
           if (_resume === 2) { try { page2(); } catch (eR2) {} }
           else if (_resume === 4) { try { page4(); } catch (eR4) {} }

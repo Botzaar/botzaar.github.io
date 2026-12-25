@@ -4518,7 +4518,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=1801"></script><script src="pi.js?v=1734"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=1802"></script><script src="pi.js?v=1734"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -4624,7 +4624,7 @@ XX='مقفول';
         try{window.__bzAcctDocMissing=(!(u2&&u2.exists&&u2.exists())&&!(d&&d.exists&&d.exists()))?1:0;}catch(eM){}
         /* 1796: the resume is the account's own acct.step, read here on boot before the page is decided. The local
            pointer is seeded from it only when this device has no pointer for this account. */
-        try{var _uS=(typeof uid!=='undefined'&&uid)?String(uid):'';var _aA=(u2&&u2.exists&&u2.exists())?((u2.data()||{}).acct||{}):{};var _st=parseInt(_aA.step,10);if(_uS&&_st>=2&&_st<=5){var _cv=localStorage.getItem('femo-onb-step-v1')||'';window.__bzBootAcctStep=String(_aA.step==null?'absent':_aA.step);window.__bzBootAcctKeys=Object.keys(_aA);if(_cv.indexOf(_uS+':')!==0)localStorage.setItem('femo-onb-step-v1',_uS+':'+String(_st));}}catch(eSt){}
+        try{var _uS=(typeof uid!=='undefined'&&uid)?String(uid):'';if(!_uS){try{_uS=String(window.__bzAcctUid||localStorage.getItem('femo-consent-uid')||localStorage.getItem('bzu-uid')||'')}catch(eU){}}var _aA=(u2&&u2.exists&&u2.exists())?((u2.data()||{}).acct||{}):{};var _st=parseInt(_aA.step,10);if(_uS&&_st>=2&&_st<=5){var _cv=localStorage.getItem('femo-onb-step-v1')||'';window.__bzBootAcctStep=String(_aA.step==null?'absent':_aA.step);window.__bzBootAcctKeys=Object.keys(_aA);if(_cv.indexOf(_uS+':')!==0)localStorage.setItem('femo-onb-step-v1',_uS+':'+String(_st));}}catch(eSt){}
         try{var dd=(u2&&u2.exists&&u2.exists())?((u2.data()||{}).data||{}):{};var raw=dd['femo-handle-v1'];
           if(raw){var v=String(JSON.parse(raw)||'').replace(/^@/,'').trim();if(v)return v;}}catch(e){}
         /* v1392: the username also lives in the account map, which is where a finished account keeps it.
@@ -5258,7 +5258,7 @@ try{if(window.FB&&FB.F&&FB.db){var _sp={};_sp['acct.step']=String(n);FB.F.setDoc
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   /* 776: long tasks are folded into the one digest row per page load instead of one row each. */try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++){try{window.bzLog&&window.bzLog("longtask","blocked "+(es[i].duration|0)+"ms");}catch(e){}}});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=1801"></script>
+<script src="bz-signup.js?v=1802"></script>
 <script id="bzTapGuard761">/* 761: a sheet left over from the five sign-up pages must not eat taps once the office is on screen.
    He signed in, landed on HQ and the Profile tab refused until the page finished building: the step-5
    sheet (#xGate) was still sitting over the bar. While the office is painted that leftover sheet takes no
@@ -7305,6 +7305,6 @@ var last=-1;setInterval(function(){try{var s=window.__bzOnbStep||0;if(s!==last){
  setInterval(keep,300);
 }catch(e){}})();
 </script>
-<script src="bz-steps-v6-mount-0935b038.js?v=1801" defer></script>
+<script src="bz-steps-v6-mount-0935b038.js?v=1802" defer></script>
 </body>
 </html>
