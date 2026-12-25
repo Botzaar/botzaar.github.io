@@ -4258,7 +4258,9 @@
       body: '<div class="lbl">API</div><div id="p2i"></div>' +
             '<div class="lbl" style="margin-top:7px">MCP tools</div><div id="p2m"></div>' +
             '<div id="p2c" style="margin-top:10px"></div>',
-      slots: { p2i: ['#xAsI'], p2m: ['#xAsM'], p2c: ['#gCons label'] },
+      /* Step 2's tiles and its consent are the layer's own: the app's nodes stay behind the
+         layer, and a press calls the app's own pick and consent so the choice is really made. */
+      slots: {},
       next: 'xAx', back: 'xBk', skip: 'bzSkip', nextLabel: 'Next' },
     3: { title: 'Copy this message.', sub: 'Send it to your AI agent, then press Next.',
       body: '<div id="p3m"></div><div id="p3c" style="margin-top:8px"></div>',
@@ -4308,6 +4310,23 @@
       'background:#0c1120!important;border:1px solid #223050!important;color:#e8ecf4!important;font-size:13.5px!important;padding:0 12px!important}' +
     '#bzFxPn #xGi:focus,#bzFxPn #xGnm:focus{border-color:#5fd0c4!important;box-shadow:0 0 0 2px rgba(95,208,196,.28)!important;outline:none!important}' +
     '#bzFxPn #p5f{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
+    /* Step 2's own tiles and consent */
+    '#bzFxPn .bz2grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}' +
+    '#bzFxPn .bz2t{display:flex;align-items:center;gap:9px;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0 12px;box-sizing:border-box;' +
+      'width:100%;border:1px solid #2f3d5e;background:#0c1120;border-radius:10px;color:#e8ecf4;' +
+      'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:left;overflow:hidden;cursor:pointer}' +
+    '#bzFxPn .bz2t:disabled{opacity:.5;cursor:default}' +
+    '#bzFxPn .bz2t.on{border-color:#5fd0c4!important}' +
+    '#bzFxPn .bz2t .ic{width:29.5px;height:29.5px;min-width:29.5px;flex:0 0 29.5px;display:flex;align-items:center;justify-content:center}' +
+    '#bzFxPn .bz2t .ic svg,#bzFxPn .bz2t .ic img{width:100%;height:100%;display:block}' +
+    '#bzFxPn .bz2t .nm{font-size:10.5px;line-height:1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#bzFxPn .bz2t .st{font-size:6.2px;letter-spacing:.12em;text-transform:uppercase;color:#9db0d6;margin-left:auto;font-style:normal}' +
+    '#bzFxPn .bz2c{display:flex;gap:7px;align-items:flex-start;font-size:9.3px;line-height:1.32;color:#fff;cursor:pointer}' +
+    '#bzFxPn #bz2chk{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:18px;height:18px;min-width:18px;' +
+      'margin:0;border:1px solid #2f3d5e;border-radius:5px;background:#0c1120;display:inline-block;position:relative;cursor:pointer}' +
+    '#bzFxPn #bz2chk:checked{border-color:#5fd0c4;background:#5fd0c4}' +
+    '#bzFxPn #bz2chk:checked:after{content:"";position:absolute;left:5px;top:1.5px;width:5px;height:9px;' +
+      'border:solid #04120f;border-width:0 2px 2px 0;transform:rotate(45deg)}' +
     /* The boss tiles are a shade smaller than the File draws them, as he asked: the box and the
        figure inside it, both tiles alike. The freed height goes to the band, not to the form. */
     '#bzFxPn #p5f>button canvas,#bzFxPn #p5f>button img{height:103px!important;min-height:0!important;max-height:103px!important;' +
@@ -4751,6 +4770,124 @@
   }
   function fxAvail(host) { try { fxAvailCheck(host); } catch (e) {} }
 
+  /* Step 2's own controls: the two assistants, the eight tools and the consent tick. The marks
+     are the app's own artwork (it publishes them as svg), the words are the app's own, and a
+     press calls the app's own pick so the member's choice is the app's choice. */
+  var FX2_A = [
+    { id: 'instinct', name: 'Instinct', st: 'beta', off: false },
+    { id: 'muse', name: 'Muse', st: 'Soon', off: true }
+  ];
+  var FX2_M = [
+    { id: 'claude_code', name: 'Claude Code', st: 'soon', off: false },
+    { id: 'cursor', name: 'Cursor', st: 'soon', off: false },
+    { id: 'vscode', name: 'VS Code', st: 'soon', off: false },
+    { id: 'chatgpt', name: 'ChatGPT', st: 'soon', off: false },
+    { id: 'gemini_cli', name: 'Gemini CLI', st: 'soon', off: false },
+    { id: 'codex', name: 'Codex', st: 'soon', off: false },
+    { id: 'windsurf', name: 'Devin', st: 'soon', off: false },
+    { id: 'zed', name: 'Zed', st: 'soon', off: false }
+  ];
+  function fx2Mark(id) {
+    try {
+      var m = window.BZ && window.BZ.MARKS ? window.BZ.MARKS['xAs_' + id] : '';
+      return m ? String(m) : '';
+    } catch (e) { return ''; }
+  }
+  function fx2Tile(t) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bz2t';
+    b.setAttribute('data-tool', t.id);
+    if (t.off) b.disabled = true;
+    b.innerHTML = '<span class="ic">' + fx2Mark(t.id) + '</span><span class="nm">' + t.name + '</span>' +
+      (t.st ? '<i class="st">' + t.st + '</i>' : '');
+    if (!t.off) {
+      b.addEventListener('click', function () {
+        /* The app's own pick, then its own repaint; if the app still has not marked the tile,
+           the press is handed to the app's own tile, which is the control that really makes it. */
+        try { if (typeof window.__bzSetPick === 'function') window.__bzSetPick(t.id); } catch (eP) {}
+        try { if (typeof window.__bzPickPaint === 'function') window.__bzPickPaint(); } catch (ePP) {}
+        try {
+          var real = document.getElementById('xAs_' + t.id);
+          var on = document.querySelector('#xAsI button.on, #xAsM button.on');
+          if (real && (!on || on.id !== 'xAs_' + t.id)) real.click();
+        } catch (eR) {}
+        try { fx2Paint(document.getElementById('bzFxPn')); } catch (e2) {}
+      });
+    }
+    return b;
+  }
+  function fx2Paint(box) {
+    if (!box) return;
+    var cur = '';
+    try {
+      var on = document.querySelector('#xAsI button.on, #xAsI button[aria-pressed="true"]');
+      if (on && on.id) cur = on.id.replace('xAs_', '');
+      if (!cur) {
+        var on2 = document.querySelector('#xAsM button.on, #xAsM button[aria-pressed="true"]');
+        if (on2 && on2.id) cur = on2.id.replace('xAs_', '');
+      }
+    } catch (e) {}
+    Array.prototype.forEach.call(box.querySelectorAll('.bz2t'), function (b) {
+      var mine = b.getAttribute('data-tool') === cur;
+      if (mine !== b.classList.contains('on')) b.classList.toggle('on', mine);
+    });
+  }
+  function fxS2UI(box) {
+    var ai = box.querySelector('#p2i'), am = box.querySelector('#p2m'), ac = box.querySelector('#p2c');
+    if (!ai || !am) return;
+    if (!ai.__built) {
+      ai.__built = 1;
+      ai.className = 'bz2grid';
+      FX2_A.forEach(function (t) { ai.appendChild(fx2Tile(t)); });
+    }
+    if (!am.__built) {
+      am.__built = 1;
+      am.className = 'bz2grid';
+      FX2_M.forEach(function (t) { am.appendChild(fx2Tile(t)); });
+    }
+    if (ac && !ac.__built) {
+      ac.__built = 1;
+      var sent = '';
+      try {
+        var gl = document.querySelector('#gCons label');
+        if (gl) sent = String(gl.textContent || '').replace(/\s+/g, ' ').trim();
+      } catch (e) {}
+      if (!sent) sent = 'I allow my AI agent to send my bots\u2019 task status to this office automatically. I own this account and asked for this connection. I trust Botzaar (botzaar.github.io) and allow it to receive this data.';
+      ac.innerHTML = '<label class="bz2c"><input type="checkbox" id="bz2chk"><span>' + sent + '</span></label>';
+      var chk = ac.querySelector('#bz2chk');
+      chk.addEventListener('change', function () {
+        /* The app's own tick is what records consent: it is set, and its own change is fired. */
+        try {
+          var real = document.getElementById('gChk');
+          if (real) {
+            var want = !!chk.checked;
+            if (!!real.checked !== want) {
+              /* A real press on the app's own tick is what records consent: it is clicked, and if
+                 that leaves it where it was, it is set and told it changed. */
+              try { real.click(); } catch (eK) {}
+              if (!!real.checked !== want) {
+                real.checked = want;
+                real.dispatchEvent(new Event('change', { bubbles: true }));
+                real.dispatchEvent(new Event('input', { bubbles: true }));
+              }
+            }
+          }
+        } catch (eC) {}
+        try { if (typeof window.__bzConsentSet === 'function') window.__bzConsentSet(); } catch (eC2) {}
+        try { var r2 = document.getElementById('gChk'); chk.checked = r2 ? !!r2.checked : chk.checked; } catch (eD) {}
+        try { fxPn(st2now()); } catch (eE) {}
+      });
+    }
+    /* The tick shows the app's own state, never a guess. */
+    try {
+      var real = document.getElementById('gChk'), mine = box.querySelector('#bz2chk');
+      if (real && mine && mine.checked !== !!real.checked) mine.checked = !!real.checked;
+    } catch (eS) {}
+    fx2Paint(box);
+  }
+  function st2now() { try { return fxStep(); } catch (e) { return 2; } }
+
   function fxPnStyle(st, box) {
     /* The File's status words beside each tool: small, upper case, quiet. */
     try {
@@ -4764,6 +4901,7 @@
     /* The tiles carry the File's own icon size, name size and colours; the app rewrites its inline
        styles on every pass, so they are pinned here on every pass too. */
     if (st === 2) {
+      try { fxS2UI(box); } catch (e2u) {}
       try {
         var tiles = box.querySelectorAll('#xAsI button, #xAsM button');
         for (var bi = 0; bi < tiles.length; bi++) {
