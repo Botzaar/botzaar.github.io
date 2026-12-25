@@ -4264,12 +4264,15 @@
       next: 'xAx', back: 'xBk', skip: 'bzSkip', nextLabel: 'Next' },
     3: { title: 'Copy this message.', sub: 'Send it to your AI agent, then press Next.',
       body: '<div id="p3m"></div><div id="p3c" style="margin-top:8px"></div>',
-      slots: { p3m: ['#bz5msgw'], p3c: ['#bz5copy'] },
+      /* Step 3's message box and Copy are the layer's own: the text is the app's own message,
+         and Copy copies it and tells the app it was copied. */
+      slots: {},
       next: 'bz5next', back: 'bz5back', nextLabel: 'Next' },
     4: { title: 'Your API key.', sub: 'Make the key your agent uses to reach this office.',
       body: '<div id="p4g"></div><div id="p4k" style="margin-top:9px"></div>' +
             '<div id="p4c" style="margin-top:8px"></div><div id="p4h" style="margin-top:8px"></div>',
-      slots: { p4g: ['#bz5gen'], p4k: ['#bz5key'], p4c: ['#bz5copyk'], p4h: ['#bz5khint'] },
+      /* Step 4's Generate, key box, Copy and hint are the layer's own. */
+      slots: {},
       next: 'bz5knext', back: 'bz5kback', nextLabel: 'Next' },
     5: { title: 'Name your office.', sub: 'Pick your username, the name people see, and your boss.',
       body: '<div class="lbl">Username</div><div id="p5u"></div><div id="p5uh" style="margin-top:5px"></div><div id="p5av"></div>' +
@@ -4312,7 +4315,27 @@
     '#bzFxPn #p5f{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
     /* Step 2's own tiles and consent */
     '#bzFxPn .bz2grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}' +
-    '#bzFxPn .bz2t{display:flex;align-items:center;gap:9px;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0 12px;box-sizing:border-box;' +
+    /* Step 3's own message box and Copy */
+    '#bzFxPn #bz3box{box-sizing:border-box;width:100%;max-height:190px;overflow-y:auto;overflow-x:hidden;white-space:pre-wrap;' +
+      'background:#0c1120;border:1px solid #223050;border-radius:12px;padding:9px 10px;color:#cfd8ea;' +
+      'font:400 9px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left;' +
+      'scrollbar-width:thin;scrollbar-color:#3a4a6e #0c1120}' +
+    '#bzFxPn #bz3box::-webkit-scrollbar{width:8px}' +
+    '#bzFxPn #bz3box::-webkit-scrollbar-track{background:#0c1120;border-radius:6px}' +
+    '#bzFxPn #bz3box::-webkit-scrollbar-thumb{background:#3a4a6e;border-radius:6px}' +
+    '#bzFxPn #bz3copy{box-sizing:border-box;width:100%;height:36px;border-radius:12px;background:#5fd0c4;' +
+      'border:1px solid #86f2e4;color:#04120f;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer}' +
+    '#bzFxPn #bz3copy.done{background:#0f1626;border-color:#222d45;color:#5a6788}' +
+    /* Step 4's own Generate, key box, Copy and hint */
+    '#bzFxPn #bz4gen,#bzFxPn #bz4copy{box-sizing:border-box;width:100%;height:36px;border-radius:12px;' +
+      'background:#5fd0c4;border:1px solid #86f2e4;color:#04120f;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer}' +
+    '#bzFxPn #bz4copy{background:#0f1626;border-color:#2a3550;color:#8fa0c8}' +
+    '#bzFxPn #bz4copy.done{background:#0f1626;border-color:#222d45;color:#5a6788}' +
+    '#bzFxPn #bz4key{box-sizing:border-box;width:100%;max-height:120px;overflow:auto;word-break:break-all;' +
+      'background:#0c1120;border:1px solid #223050;border-radius:12px;padding:10px 11px;color:#cfd8ea;' +
+      'font:400 10px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left}' +
+    '#bzFxPn #bz4key.empty{color:#7f8db0}' +
+    '#bzFxPn .bz2t{display:flex;align-items:center;gap:9px;height:var(--bz2h,44px)!important;min-height:var(--bz2h,44px)!important;max-height:var(--bz2h,44px)!important;padding:0 12px;box-sizing:border-box;' +
       'width:100%;border:1px solid #2f3d5e;background:#0c1120;border-radius:10px;color:#e8ecf4;' +
       'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:left;overflow:hidden;cursor:pointer}' +
     '#bzFxPn .bz2t:disabled{opacity:.5;cursor:default}' +
@@ -4836,6 +4859,12 @@
   function fxS2UI(box) {
     var ai = box.querySelector('#p2i'), am = box.querySelector('#p2m'), ac = box.querySelector('#p2c');
     if (!ai || !am) return;
+    /* On a short phone the tiles get shorter instead of the page being shrunk as a whole: the
+       tool names and the SOON labels stay at their own size and stay readable. */
+    var H = box.clientHeight || window.innerHeight || 736;
+    var th = H >= 680 ? 44 : (H >= 600 ? 40 : 36);
+    var host2 = box.querySelector('#bzFxInner') || box;
+    if (host2.style.getPropertyValue('--bz2h') !== th + 'px') host2.style.setProperty('--bz2h', th + 'px');
     if (!ai.__built) {
       ai.__built = 1;
       ai.className = 'bz2grid';
@@ -4888,6 +4917,142 @@
   }
   function st2now() { try { return fxStep(); } catch (e) { return 2; } }
 
+  /* Step 3's own message box and Copy. The words are the app's own message, read from the app's
+     own text; the press copies that text and hands the press to the app's own Copy, so the app
+     records that it was copied and the Next gate opens on the app's state, not on a guess. */
+  function fx3Text() {
+    try {
+      var n = document.getElementById('bz5msgw');
+      if (!n) return '';
+      var v = (n.value !== undefined && n.tagName !== 'DIV') ? String(n.value || '') : String(n.textContent || '');
+      return v.replace(/\s+\n/g, '\n').trim();
+    } catch (e) { return ''; }
+  }
+  function fx3Copy(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text); return true; }
+    } catch (e) {}
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('style', 'position:fixed;left:-9999px;top:0');
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) {}
+      if (ta.parentNode) ta.parentNode.removeChild(ta);
+      return ok;
+    } catch (e3) { return false; }
+  }
+  function fxS3UI(box) {
+    var m = box.querySelector('#p3m'), c = box.querySelector('#p3c');
+    if (!m || !c) return;
+    if (!m.__built) { m.__built = 1; m.innerHTML = '<div id="bz3box"></div>'; }
+    var boxTxt = m.querySelector('#bz3box');
+    /* The box takes the room the page has, the type comes down to about 9px, and Copy stays
+       fully visible: the message is long and it is read, not scanned. */
+    try {
+      var bd3 = box.querySelector('#bzFxBody');
+      var room = bd3 ? Math.max(90, Math.round(bd3.clientHeight - 62)) : 190;
+      if (boxTxt && boxTxt.style.maxHeight !== room + 'px') boxTxt.style.maxHeight = room + 'px';
+    } catch (eR3) {}
+    var t = fx3Text();
+    if (boxTxt && t && (boxTxt.textContent || '') !== t) boxTxt.textContent = t;
+    if (!c.__built) {
+      c.__built = 1;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'bz3copy';
+      b.textContent = fxT('Copy message for my AI agent');
+      b.addEventListener('click', function () {
+        var ok3 = fx3Copy(fx3Text());
+        try { var real = document.getElementById('bz5copy'); if (real) real.click(); } catch (eC) {}
+        try { c.__done = !!ok3; } catch (eD3) {}
+        try { fxPn(st2now()); } catch (eP) {}
+      });
+      c.appendChild(b);
+    }
+    var btn = c.querySelector('#bz3copy');
+    if (btn) {
+      var copied = document.body.className.indexOf('bz3copied') >= 0 || !!c.__done;
+      var want = copied ? fxT('Copied') : fxT('Copy message for my AI agent');
+      if ((btn.textContent || '') !== want) btn.textContent = want;
+      if (copied !== btn.classList.contains('done')) btn.classList.toggle('done', copied);
+    }
+  }
+
+  /* Step 4's own Generate, key box, Copy key and hint. The key itself is the app's, read from
+     the app's own key text; Generate asks the app to mint one, and Copy copies it and tells the
+     app it was copied. */
+  function fx4Key() {
+    try {
+      var n = document.getElementById('bz5key');
+      if (!n) return '';
+      var v = (n.value !== undefined && n.tagName !== 'DIV' && n.tagName !== 'CODE') ? String(n.value || '') : String(n.textContent || '');
+      return v.replace(/\s+/g, ' ').trim();
+    } catch (e) { return ''; }
+  }
+  function fxS4UI(box) {
+    var g = box.querySelector('#p4g'), k = box.querySelector('#p4k'), c = box.querySelector('#p4c'), h = box.querySelector('#p4h');
+    if (!g || !k) return;
+    if (!g.__built) {
+      g.__built = 1;
+      var gb = document.createElement('button');
+      gb.type = 'button';
+      gb.id = 'bz4gen';
+      gb.addEventListener('click', function () {
+        /* The app's own Generate is the control that mints the key; the mint helper is asked as
+           well, so whichever the app answers on, the key is asked for. */
+        try { var real = document.getElementById('bz5gen'); if (real) real.click(); } catch (eG) {}
+        try { if (typeof window.__bzApiMint === 'function') window.__bzApiMint(); } catch (eG2) {}
+        try { fxPn(st2now()); } catch (eP) {}
+      });
+      g.appendChild(gb);
+    }
+    if (!k.__built) { k.__built = 1; k.innerHTML = '<div id="bz4key"></div>'; }
+    var kb = k.querySelector('#bz4key');
+    var key = fx4Key();
+    var noKey = !key || /no key yet/i.test(key);
+    var shown = noKey ? fxT('No key yet.') : key;
+    if (kb && (kb.textContent || '') !== shown) kb.textContent = shown;
+    if (kb && noKey !== kb.classList.contains('empty')) kb.classList.toggle('empty', noKey);
+    var gen = g.querySelector('#bz4gen');
+    if (gen) {
+      var gt = noKey ? fxT('Generate a key') : fxT('Generate again');
+      if ((gen.textContent || '') !== gt) gen.textContent = gt;
+    }
+    if (c && !c.__built) {
+      c.__built = 1;
+      var cb = document.createElement('button');
+      cb.type = 'button';
+      cb.id = 'bz4copy';
+      cb.textContent = fxT('Copy the key');
+      cb.addEventListener('click', function () {
+        var ok4 = fx3Copy(fx4Key());
+        try { var real = document.getElementById('bz5copyk'); if (real) real.click(); } catch (eC) {}
+        try { c.__done4 = !!ok4; } catch (eD4) {}
+        try { fxPn(st2now()); } catch (eP) {}
+      });
+      c.appendChild(cb);
+    }
+    if (c) {
+      var cb2 = c.querySelector('#bz4copy');
+      var copied4 = document.body.className.indexOf('bz4copied') >= 0 || !!c.__done4 ||
+        /copied/i.test(String((document.getElementById('bz5copyk') || {}).textContent || ''));
+      if (cb2) {
+        var want4 = copied4 ? fxT('Copied') : fxT('Copy the key');
+        if ((cb2.textContent || '') !== want4) cb2.textContent = want4;
+        if (copied4 !== cb2.classList.contains('done')) cb2.classList.toggle('done', copied4);
+      }
+    }
+    if (h) {
+      var hint = '';
+      try { var hh = document.getElementById('bz5khint'); if (hh) hint = String(hh.textContent || '').replace(/\s+/g, ' ').trim(); } catch (eH2) {}
+      if ((h.textContent || '') !== hint) h.textContent = hint;
+      h.style.display = hint ? 'block' : 'none';
+    }
+  }
+
   function fxPnStyle(st, box) {
     /* The File's status words beside each tool: small, upper case, quiet. */
     try {
@@ -4900,6 +5065,8 @@
     } catch (eW) {}
     /* The tiles carry the File's own icon size, name size and colours; the app rewrites its inline
        styles on every pass, so they are pinned here on every pass too. */
+    if (st === 3) { try { fxS3UI(box); } catch (e3u) {} }
+    if (st === 4) { try { fxS4UI(box); } catch (e4u) {} }
     if (st === 2) {
       try { fxS2UI(box); } catch (e2u) {}
       try {
