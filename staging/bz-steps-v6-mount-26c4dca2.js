@@ -4783,7 +4783,7 @@
   /* Every page fits the phone it is on. Nothing here is one device's number: the vertical rhythm
      is a share of the height the page really has, and the content is then measured and the tiles
      shrunk until the last row of step 2 - the consent - is on screen together with the foot. */
-  var FXL = { h: 0, w: 0, tile: 0, last: 0 };
+  var FXL = { h: 0, w: 0, tile: 0, z: 0, last: 0 };
   function fxClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function fxLayout(box, st) {
     if (!box) return;
@@ -4829,12 +4829,14 @@
     var changed = (FXL.h !== H || FXL.w !== W || !FXL.tile);
     FXL.h = H; FXL.w = W;
     var hi = Math.round(fxClamp(H * 0.0625, 22, 46));
-    var tile = hi;
+    /* The tiles are sized once, on the first pass this layer draws, and keep that size for the
+       life of the layer. iOS Safari collapses and expands its toolbars while the page stands, and
+       re-fitting on every height change resized every tile and moved the page under the member's
+       finger. A resize re-fits nothing: the number is taken once and reused. */
+    var tile = FXL.tile || hi;
     var inner = box.querySelector('#bzFxInner');
-    /* Every measurement starts from the page as designed: a compression left over from another
-       screen size must never make a page look like it fits when it does not. */
-    if (inner && inner.style.zoom) inner.style.removeProperty('zoom');
-    if (bd && (changed || bd.scrollHeight > bd.clientHeight + 1)) {
+    if (!FXL.tile && inner && inner.style.zoom) inner.style.removeProperty('zoom');
+    if (bd && !FXL.tile) {
       for (var th = hi; th >= 22; th -= 2) {
         fxVars(box, th, figW, figH);
         tile = th;
@@ -4848,14 +4850,23 @@
     /* If even the shortest tiles do not fit - a very short screen - the whole block is compressed
        as one, so the last row is always on screen instead of being cut off. */
     if (bd && inner) {
-      var z = 1;
-      for (var pass = 0; pass < 3; pass++) {
-        if (bd.scrollHeight <= bd.clientHeight + 1) break;
-        var ratio = bd.clientHeight / Math.max(1, bd.scrollHeight);
-        z = Math.max(0.62, Math.round(z * ratio * 100) / 100);
-        inner.style.setProperty('zoom', String(z), 'important');
+      /* Compressed once, and the same compression kept: this is the second place the page was
+         fitted to a live height, so it is frozen with the tiles. */
+      if (!FXL.z) {
+        var z = 1;
+        for (var pass = 0; pass < 3; pass++) {
+          if (bd.scrollHeight <= bd.clientHeight + 1) break;
+          var ratio = bd.clientHeight / Math.max(1, bd.scrollHeight);
+          z = Math.max(0.62, Math.round(z * ratio * 100) / 100);
+          inner.style.setProperty('zoom', String(z), 'important');
+        }
+        FXL.z = z;
+        if (z >= 0.99) inner.style.removeProperty('zoom');
+      } else if (FXL.z >= 0.99) {
+        if (inner.style.zoom) inner.style.removeProperty('zoom');
+      } else {
+        inner.style.setProperty('zoom', String(FXL.z), 'important');
       }
-      if (z >= 0.99) inner.style.removeProperty('zoom');
     }
   }
 
@@ -5927,7 +5938,7 @@
       if (e) { fxDrop(e, 'opacity'); fxDrop(e, 'pointer-events'); }
     });
     if (box && box.parentNode) box.parentNode.removeChild(box);
-    FXP.box = null; FXP.step = 0; FXP.h = 0;
+    FXP.box = null; FXP.step = 0; FXP.h = 0; FXL.tile = 0; FXL.z = 0; FXL.h = 0;
   }
 
   /* The five pages fit the viewport: neither the document nor the app's page under the layer is
