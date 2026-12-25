@@ -3910,6 +3910,24 @@
        for the first moments, and waiting for one is exactly the empty screen this page is here to
        cover. A fixed box hangs off the document element just as well. */
     (document.body || document.documentElement).appendChild(box);
+    /* v1880: measured on 1879 at 414 - "Sign in with email" on page 1 did nothing, by a real click
+       at its own coordinates and by a scripted one, so a member who wants email sign-in is stuck on
+       page 1. The door's own listener was attached to a box that has since been rebuilt. The press is
+       caught on the document instead, so it survives every rebuild of the page. */
+    try {
+      if (!window.__bzDoorDel) {
+        window.__bzDoorDel = 1;
+        document.addEventListener('click', function (ev) {
+          var t = ev.target;
+          if (!t || !t.closest || !t.closest('#bzFxDoor')) return;
+          var f = document.getElementById('bzFxForm');
+          if (!f) return;
+          var open = (f.style.display !== 'flex');
+          f.style.display = open ? 'flex' : 'none';
+          if (open) { var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} } }
+        }, true);
+      }
+    } catch (eD) {}
     var door = box.querySelector('#bzFxDoor'), form = box.querySelector('#bzFxForm');
     if (door && form) door.addEventListener('click', function () {
       FX1.open = !FX1.open;
