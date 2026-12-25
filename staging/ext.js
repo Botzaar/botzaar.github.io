@@ -8213,3 +8213,57 @@ requestAnimationFrame(tick);
     };
   }
 }catch(e){}})();
+
+/* v1774: after a sign-in the member never sees a half-drawn office. A cover goes up the moment a session
+   arrives and comes down on the frame the office panels and the profile control are both drawn, once.
+   It is never shown again in this page's life, and never shown at all if the office is already up. */
+(function () {
+  try {
+    var gone = false, up = false, t0 = 0;
+    function officeDrawn() {
+      try {
+        var d = document.getElementById('dash');
+        var p = document.getElementById('prof');
+        var dh = d ? d.getBoundingClientRect().height : 0;
+        var ph = p ? p.getBoundingClientRect().height : 0;
+        return dh > 120 && ph > 0;
+      } catch (e) { return false; }
+    }
+    function cover() {
+      var c = document.getElementById('bzReadyCov');
+      if (c) return c;
+      c = document.createElement('div');
+      c.id = 'bzReadyCov';
+      c.setAttribute('style', 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147483001;background:#0b0e17;' +
+        'display:flex;align-items:center;justify-content:center;pointer-events:none;' +
+        'font:400 13px/1.4 Inter,system-ui,-apple-system,sans-serif;color:#8fa0c8;letter-spacing:.02em');
+      c.textContent = 'Opening your office';
+      (document.body || document.documentElement).appendChild(c);
+      return c;
+    }
+    function down() {
+      var c = document.getElementById('bzReadyCov');
+      if (c) { c.parentNode.removeChild(c); }
+      up = false; gone = true;
+    }
+    function watch() {
+      var iv = setInterval(function () {
+        if (gone) { clearInterval(iv); return; }
+        if (officeDrawn()) { clearInterval(iv); down(); return; }
+        if (t0 && Date.now() - t0 > 15000) { clearInterval(iv); down(); }
+      }, 60);
+    }
+    window.__bzReadyCover = function () {
+      if (gone) return;
+      if (officeDrawn()) return;          /* already up: never cover a drawn office */
+      if (!up) { cover(); up = true; t0 = Date.now(); watch(); }
+    };
+    try {
+      window.__bz.fb().then(function (X) {
+        X.A.onAuthStateChanged(X.auth, function (u) {
+          if (u) { try { window.__bzReadyCover(); } catch (e) {} }
+        });
+      });
+    } catch (e) {}
+  } catch (e) {}
+})();
