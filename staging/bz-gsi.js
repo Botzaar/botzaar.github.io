@@ -268,8 +268,13 @@
          filled most of the viewport and the wordmark spanned its width. These are the same sizes #bzLd
          gives them: a 60px robot, a 26px wordmark, the line 68px under the mark. */
       '#bzPressLd .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}' +
-      '#bzPressLd .rb{width:60px;height:60px;position:relative}' +
-      '#bzPressLd .rb svg{width:60px;height:60px;display:block}' +
+      /* v1321: the robot is TWO images stacked on the same spot in the app - a faint back copy and the
+         front one - positioned absolutely inside a 60px box. Forcing both into the flow stacked them one
+         above the other, which is the two robots he saw. These are the app's own rules for them. */
+      '#bzPressLd .rb{width:60px;height:60px;position:relative;overflow:hidden}' +
+      '#bzPressLd .rb img{position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated}' +
+      '#bzPressLd .rbB{opacity:.22}' +
+      '#bzPressLd .rbF{clip-path:inset(0 0 0 0)}' +
       '#bzPressLd .wm{margin:14px 0 0;line-height:0}' +
       '#bzPressLd .wm svg{height:26px;width:auto;display:block}' +
       '#bzPressLd .ms{position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:18px;font-size:13px;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 24px}' +
@@ -299,6 +304,8 @@
       if (src && src.innerHTML && d.getAttribute('data-bzclone') !== '1') {
         d.innerHTML = src.innerHTML;
         d.setAttribute('data-bzclone', '1');
+        /* only what the app actually shows: the mark and the line, never its retry control */
+        try { var rt = d.querySelector('.rt'); if (rt && rt.parentNode) rt.parentNode.removeChild(rt); } catch (e) {}
       }
     } catch (e) {}
     try {
