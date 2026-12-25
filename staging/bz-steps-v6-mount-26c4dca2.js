@@ -4223,7 +4223,29 @@
     /* One sign-in form in the document, and it is the app's own: its Google button, its two fields,
        its Sign in button and its error line are carried into this page. The layer builds none of
        them, so there is nothing for a second form to duplicate and nothing detached under a press. */
-    var gsrc = gNode || fxGsiNode();
+    /* The app's Google script hides the app's own Google button (#bzS2g) the instant it loads,
+       behind html[data-gsihideg="1"], and it hands the member a Google-rendered button inside
+       #bzGsiWrap. That script can load after page 1 is already on screen - a sign-out lands
+       exactly there - so #bzGsiWrap was carried while it was still empty and the member saw a
+       blank space where the Google button belongs. Page 1 is the page on screen now, so the
+       button that is actually paintable is the one carried: the Google-rendered one when it has
+       painted, and the app's own button, shown, when it has not. No reload, no timer. */
+    var gWrap = document.getElementById('bzGsiWrap');
+    var gPick = null;
+    try {
+      var gIn = gWrap ? gWrap.querySelector('button, div[role="button"], iframe') : null;
+      if (gIn) {
+        var gR = gIn.getBoundingClientRect(), gC = getComputedStyle(gIn);
+        if (gR.width > 40 && gR.height > 10 && gC.display !== 'none' && gC.visibility !== 'hidden') gPick = gWrap;
+      }
+    } catch (eGW) {}
+    if (!gPick) gPick = document.getElementById('bzS2g') || gNode || fxGsiNode();
+    var gsrc = gPick;
+    try {
+      var gOwn = document.getElementById('bzS2g');
+      if (gOwn && gsrc === gOwn) gOwn.style.setProperty('visibility', 'visible', 'important');
+      else if (gOwn && gsrc !== gOwn) gOwn.style.setProperty('visibility', 'hidden', 'important');
+    } catch (eGO) {}
     if (gsrc) fxS1Own(gsrc, gslot);
     var eNow = document.getElementById('bzS2e') || appE;
     var pNow = document.getElementById('bzS2p') || appP;
