@@ -2934,12 +2934,7 @@
       so.setAttribute('data-wired', '1');
       so.addEventListener('click', function () {
         try {
-          var cand = null;
-          Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (b) {
-            var t = (b.textContent || '').trim();
-            if (!cand && /^sign out$/i.test(t)) cand = b;
-          });
-          if (cand) { cand.click(); return; }
+          window.__bzFxSignOutNow(); return;
           if (window.bzFlow && typeof window.bzFlow.move === 'function') { window.bzFlow.move('sign_out'); }
         } catch (eSo) {}
       });
@@ -3441,11 +3436,7 @@
     var so = document.getElementById('bzFxSignOut');
     if (so) {
       so.addEventListener('click', function () {
-        var b = null;
-        Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (n) {
-          if (!b && /^sign out$/i.test((n.textContent || '').trim())) b = n;
-        });
-        if (b) b.click();
+        window.__bzFxSignOutNow();
         /* Signing out puts the member back on page 1, and page 1 carries the app's own Google
            control. The app does not always rebuild that control in the page it is already on:
            after a sign-out from a step its sign-in page comes back with no Google button and its
@@ -4636,11 +4627,7 @@
     }
     var so = box.querySelector('#bzFxSignOut');
     if (so) so.addEventListener('click', function () {
-      var b = null;
-      Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (n) {
-        if (!b && /^sign out$/i.test((n.textContent || '').trim())) b = n;
-      });
-      if (b) b.click();
+      window.__bzFxSignOutNow();
     });
     FXP.box = box;
     fxWink(box);
@@ -6337,3 +6324,45 @@
 
   boot();
 })();
+
+/* 1842: SIGN OUT must press the app's own sign-out, not the first thing that happens to read "Sign out".
+   Measured on 1841: the old search found #acBtn first - an invisible 0x0 button that does nothing - so the
+   press was a silent no-op on steps 2 and 5. It also shows the press took, and if page 1 comes back without
+   the app's Google control it reloads once behind the loader, so the member never lands on a half-built page 1. */
+try {
+  window.__bzFxSignOutNow = function () {
+    try {
+      var ld = document.getElementById('bzLd');
+      try { if (window.__bzLdOn && !window.__bzLdDone) window.__bzLdOn(); } catch (e0) {}
+      if (ld) { try { ld.style.setProperty('display', 'flex', 'important'); } catch (e1) {} }
+      var b = document.getElementById('bzSetOut');
+      if (!b) {
+        Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (n) {
+          if (b) return;
+          if (!/^sign out$/i.test((n.textContent || '').trim())) return;
+          var r = n.getBoundingClientRect();
+          if (r.width < 2 || r.height < 2) return;
+          b = n;
+        });
+      }
+      if (!b) {
+        try { if (window.__bzToast) window.__bzToast('Signing out is not available on this screen yet.'); } catch (e2) {}
+        if (ld) { try { ld.style.setProperty('display', 'none', 'important'); } catch (e3) {} }
+        return;
+      }
+      try { b.click(); } catch (e4) {}
+      setTimeout(function () {
+        try {
+          var g = false;
+          Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (n) {
+            if (g) return;
+            if (!/google/i.test((n.textContent || '').trim())) return;
+            var r = n.getBoundingClientRect();
+            if (r.width > 10) g = true;
+          });
+          if (!g) location.reload();
+        } catch (e5) {}
+      }, 1400);
+    } catch (e6) {}
+  };
+} catch (e7) {}
