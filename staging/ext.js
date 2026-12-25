@@ -1084,8 +1084,20 @@ try {
     googleSignIn: function () { return window.__bzSignInGoogle(); },
     hasSession: function () { try { return !!window.__bzSession; } catch (e) { return false; } },
     pick: function () { try { return String(localStorage.getItem('femo-asst-v1') || window.__bzPick || ''); } catch (e) { return String(window.__bzPick || ''); } },
-    setPick: function (id) { var v = String(id || ''); window.__bzPick = v; try { localStorage.setItem('femo-asst-v1', v); } catch (e) {} return true; },
-    setConsent: function (on) { try { if (on && typeof window.__bzConsentSet === 'function') { window.__bzConsentSet(); return true; } return false; } catch (e) { return false; } },
+    /* v1760: the app reads femo-assistant-v1, not femo-asst-v1 - writing only the second one left the
+       app's own step-2 Next shut. Both are written now. */
+    setPick: function (id) { var v = String(id || ''); window.__bzPick = v; try { localStorage.setItem('femo-assistant-v1', v); localStorage.setItem('femo-asst-v1', v); } catch (e) {} return true; },
+    /* v1760: the app's own Next reads the tick itself, so the tick is set as well as the record; and an
+       untick now has a path - it clears the record for this member. */
+    setConsent: function (on) {
+      try {
+        var c = document.getElementById('gChk');
+        if (c) { c.checked = !!on; try { c.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
+        if (on) { if (typeof window.__bzConsentSet === 'function') { window.__bzConsentSet(); return true; } return false; }
+        try { localStorage.removeItem('femo-consent'); localStorage.removeItem('femo-consent-uid'); } catch (e) {}
+        return true;
+      } catch (e) { return false; }
+    },
     copyMessage: function () { try { return (typeof assistMsg === 'function') ? String(assistMsg(window.__bzTok || '') || '') : ''; } catch (e) { return ''; } },
     copied: function () { try { return document.body.classList.contains('bz3copied'); } catch (e) { return false; } },
     setCopied: function (on) { try { document.body.classList.toggle('bz3copied', !!on); return true; } catch (e) { return false; } },
@@ -1116,10 +1128,52 @@ try {
     usernameHint: function () { return '3 to 20 letters only. No numbers, no symbols.'; },
     nameHint: function () { return '3 to 20 characters. Letters, numbers and underscore only.'; },
     getUsername: function () { try { return String(localStorage.getItem('femo-handle-v1') || '').replace(/^"|"$/g, ''); } catch (e) { return ''; } },
-    setUsername: function (v) { var u = String(v || '').trim().toLowerCase(); try { localStorage.setItem('femo-handle-v1', JSON.stringify(u)); } catch (e) { return false; } return true; },
+    /* v1760: the app's claim reads its own field, so the field is written too. Without that the app saw a
+       username and skipped the server claim, and the office opened with an unclaimed handle. */
+    setUsername: function (v) {
+      var u = String(v || '').trim().toLowerCase();
+      try { localStorage.setItem('femo-handle-v1', JSON.stringify(u)); } catch (e) {}
+      try { var f = document.getElementById('xGi'); if (f) { f.value = u; f.dispatchEvent(new Event('input', { bubbles: true })); } } catch (e) {}
+      return true;
+    },
     getName: function () { try { return String((JSON.parse(localStorage.getItem('femo-profile-v1') || '{}') || {}).name || ''); } catch (e) { return ''; } },
-    setName: function (v) { try { var o = {}; try { o = JSON.parse(localStorage.getItem('femo-profile-v1') || '{}') || {}; } catch (e) {} o.name = String(v || ''); localStorage.setItem('femo-profile-v1', JSON.stringify(o)); return true; } catch (e) { return false; } },
-    enterOffice: function () { try { window.__bzOnbStep = 7; var d = document.getElementById('dash'); if (d) { d.style.removeProperty('display'); } return true; } catch (e) { return false; } }
+    setName: function (v) {
+      try { var o = {}; try { o = JSON.parse(localStorage.getItem('femo-profile-v1') || '{}') || {}; } catch (e) {} o.name = String(v || ''); localStorage.setItem('femo-profile-v1', JSON.stringify(o)); } catch (e) {}
+      try { var f = document.getElementById('xGnm'); if (f) { f.value = String(v || ''); f.dispatchEvent(new Event('input', { bubbles: true })); } } catch (e) {}
+      return true;
+    },
+    /* v1760: the app's own step machine, driven from its own controls - #xAx is step 2's Next, #bz5next
+       steps 3 and 4, #xGb is Enter office, and Back is #xGk or #bz5knext. */
+    nextStep: function () {
+      try {
+        var st = Number(window.__bzOnbStep || 0);
+        var id = (st === 2) ? 'xAx' : (st === 3 || st === 4) ? 'bz5next' : (st === 5) ? 'xGb' : null;
+        if (!id) return false;
+        var b = document.getElementById(id);
+        if (!b) return false;
+        b.click();
+        return true;
+      } catch (e) { return false; }
+    },
+    backStep: function () {
+      try {
+        var st = Number(window.__bzOnbStep || 0);
+        var b = (st === 5) ? document.getElementById('xGk') : document.getElementById('bz5knext');
+        if (!b) b = document.getElementById('xGk');
+        if (!b) return false;
+        b.click();
+        return true;
+      } catch (e) { return false; }
+    },
+    /* v1760: Enter office does the whole thing - the app's own control claims the handle and then opens
+       the office. Setting step 7 alone opened an office with an unclaimed handle. */
+    enterOffice: function () {
+      try {
+        var b = document.getElementById('xGb');
+        if (b) { b.click(); return true; }
+      } catch (e) {}
+      try { window.__bzOnbStep = 7; var d = document.getElementById('dash'); if (d) { d.style.removeProperty('display'); } return true; } catch (e) { return false; }
+    }
   };
 } catch (e) {}
 /* v1748: the member's place in the flow survives a refresh, and a sign-out clears it.
