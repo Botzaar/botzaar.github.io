@@ -2045,21 +2045,23 @@ function bzSettle(fn) {
 
   /* 1798: the layer's Back sets the step to 2 but has no call into this file for page 2, so page 3 used
      to stay on screen under a step of 2. Page 2 is ours, so we follow the step we are given. */
+  /* 1804/1806: one rule - when the layer's step and this file's page disagree, this file paints the page
+     the step names. Throttled, and it acts on the state rather than on a change, so a step that was set
+     while the page was busy is not missed. */
   (function () {
-    var last = 0;
+    var _try = 0;
     setInterval(function () {
       try {
         var n = Number(window.__bzOnbStep || 0);
-        if (n === last) return;
-        last = n;
-        /* 1804: follow the step in both directions. Forward (Next) and back both move the layer's step, and
-           before this only page 2 followed, so Next on 4 left the app on 4 and Back on 4 did nothing. */
-        if (n >= 2 && n <= 5 && PAGE !== n) {
-          if (n === 2) page2();
-          else if (n === 3) { try { window.__bzFive.start(); } catch (e3) {} }
-          else if (n === 4) page4();
-          else if (n === 5) page5();
-        }
+        if (!(n >= 2 && n <= 5)) return;
+        if (PAGE === n) return;
+        var now = Date.now();
+        if (now - _try < 700) return;
+        _try = now;
+        if (n === 2) page2();
+        else if (n === 3) { try { window.__bzFive.start(); } catch (e3) {} }
+        else if (n === 4) page4();
+        else if (n === 5) page5();
       } catch (e) {}
     }, 250);
   })();
