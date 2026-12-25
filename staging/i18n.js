@@ -564,7 +564,7 @@ window.__bzSignupAr = {
 "Step 6 of 5.": "الخطوة ٦ من ٥.",
 "Choose your username and avatar.": "اختر اسم المستخدم والصورة الرمزية.",
 "Choose your username and avatar": "اختر اسم المستخدم والصورة الرمزية",
-"Pick a username and your Botzaar name (the name people see in the app). Username: lowercase letters, numbers and underscore, 3 to 20 characters.": "اختر اسم مستخدم واسمك في بوتزار (الاسم الذي يراه الناس في التطبيق). اسم المستخدم: حروف إنجليزية صغيرة وأرقام وشرطة سفلية، من ٣ إلى ٢٠ حرفًا.",
+"Pick a username and your Botzaar name (the name people see in the app). Username: 3 to 20 lowercase letters, nothing else.": "اختر اسم مستخدم واسمك في بوتزار (الاسم الذي يراه الناس في التطبيق). اسم المستخدم: حروف إنجليزية صغيرة وأرقام وشرطة سفلية، من ٣ إلى ٢٠ حرفًا.",
 "Username": "اسم المستخدم",
 "3 to 20 characters. Letters, numbers and underscore only.": "من ٣ إلى ٢٠ حرفًا. حروف وأرقام وشرطة سفلية فقط.",
 "Botzaar name": "الاسم في بوتزار",
