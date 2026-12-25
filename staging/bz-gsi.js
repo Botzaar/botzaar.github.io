@@ -81,6 +81,25 @@
      document ten seconds later, and one stray line of text on a black screen. The member gets page 1
      back here, with the line in its slot: the hold is released, and if the card is not on screen a
      moment later the page reloads onto page 1 carrying the line through sessionStorage. */
+  /* v1903: the line has to be on screen. Measured on 1902: it was written into #bzS2err, the element
+     inside the card the layer keeps hidden, which measures 0 x 0 - page 1 came back with no line on it.
+     The line now goes into the card that is actually on screen, in our own element. */
+  function showLine(line) {
+    try {
+      var host = document.getElementById('bzFxS1') || document.getElementById('bzS2');
+      if (!host) return false;
+      var el = document.getElementById('bzGsiLine');
+      if (!el) {
+        el = document.createElement('p');
+        el.id = 'bzGsiLine';
+        el.style.cssText = 'margin:10px 0 0;color:#ffb86b;font-size:13px;line-height:1.35;text-align:center';
+        host.appendChild(el);
+      }
+      el.textContent = line;
+      el.style.display = 'block';
+      return true;
+    } catch (e) { return false; }
+  }
   function backToPage1(line) {
     try { document.documentElement.className = document.documentElement.className.replace(/\s*bzStepHold\b/g, '').trim(); } catch (e) {}
     try { sessionStorage.setItem('bz-gsi-line', line); } catch (e) {}
@@ -88,8 +107,7 @@
       try {
         var card = document.getElementById('bzFxS1');
         if (card && card.getBoundingClientRect().height > 100) {
-          var e2 = document.getElementById('bzS2err');
-          if (e2) { e2.textContent = line; e2.style.display = 'block'; }
+          showLine(line);
           try { sessionStorage.removeItem('bz-gsi-line'); } catch (e) {}
           return;
         }
@@ -283,6 +301,10 @@
         btn.style.setProperty('border', '1px solid #223050', 'important');
         btn.style.setProperty('font-size', '15px', 'important');
         btn.style.setProperty('font-weight', '500', 'important');
+        /* v1903: same box, same label, same mark. The app's own button never carried the Google G,
+           so the row lost it whenever Google's script did not arrive. Our own mark goes in before the
+           label - our markup inside their button, their handler untouched. */
+        try { if (!btn.querySelector('svg')) btn.innerHTML = G + '<span>Sign in with Google</span>'; } catch (eGm) {}
         var mineH = document.getElementById('bzGsiOwn');
         if (mineH) mineH.style.setProperty('display', 'none', 'important');
         document.documentElement.removeAttribute('data-gsihideg');
@@ -305,10 +327,7 @@
       try { document.documentElement.classList.add('bzRowReady'); } catch (eR) {}
       try {
         var carry = sessionStorage.getItem('bz-gsi-line');
-        if (carry) {
-          var e3 = document.getElementById('bzS2err');
-          if (e3) { e3.textContent = carry; e3.style.display = 'block'; sessionStorage.removeItem('bz-gsi-line'); }
-        }
+        if (carry && showLine(carry)) { try { sessionStorage.removeItem('bz-gsi-line'); } catch (e) {} }
       } catch (eL2) {}
     }
     log('gsi', 'own button ' + VER + ' mounted card=' + cardW + (tokenClient ? '' : ' (no token client: pressing the app button)'));
