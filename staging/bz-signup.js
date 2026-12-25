@@ -680,20 +680,6 @@
           document.body.classList.remove('bzAuth');
         }
       } catch (e) {}
-      /* v1891: measured on 1890 with bz1887a - an account that exists with a handle and no Botzaar name
-         was handed to the gate and the screen went blank: the gate's own sheets are held at opacity 0
-         by the pre-paint rule unless the five-page panel owns them, so the handoff revealed a gate with
-         nothing visible in it. The handoff now paints the page the account actually owes: page 2 for a
-         member with no handle, page 5 for a member with a handle but no name or boss, and nothing at
-         all for a finished account. */
-      try {
-        var owed = 2;
-        try {
-          if (draft && draft.handle) owed = (!draft.name || !draft.fig) ? 5 : 7;
-        } catch (eOw) {}
-        window.__bzOnbStep = owed;
-        if (owed >= 2 && owed <= 5 && typeof window.__bzStepsV2Force === 'function') window.__bzStepsV2Force(owed);
-      } catch (eOf) {}
       try { if (typeof window.__bzStepsV2Sync === 'function') window.__bzStepsV2Sync(); } catch (e) {}
       var g = document.getElementById('gate');
       if (g) {
