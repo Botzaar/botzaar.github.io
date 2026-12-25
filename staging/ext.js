@@ -1812,7 +1812,10 @@ try{var _cov=document.getElementById('bzPpNow');
   var _t0=Date.now(),_iv=setInterval(function(){try{var _d=document.getElementById('dash');var _ok=_d&&((_d.innerText||'').trim().length>80);
    if(_ok||Date.now()-_t0>15000){clearInterval(_iv);_cov.style.setProperty('display','none','important');}}catch(_e3){clearInterval(_iv);}},200);}
 }catch(_e2){}
- try{if(window.__bzOnbOwned&&window.__bzOnbOwned()===5&&window.__bzStep6Done&&window.__bzStep6Done()){
+ try{/* 1834 DIAGNOSTIC: the office only opens from here when both of these answer true, and when one of them
+   does not the gate closes and nothing paints. The values are published so a walk can read which one refused. */
+  try{window.__bzDoneGate={owned:(window.__bzOnbOwned?window.__bzOnbOwned():null),s6:(window.__bzStep6Done?window.__bzStep6Done():null),st:(function(){try{return localStorage.getItem('femo-handle-st-v1')}catch(e){return 'e'}})(),hu:(function(){try{return localStorage.getItem('femo-handle-uid-v1')}catch(e){return 'e'}})(),me:(function(){try{return localStorage.getItem('bzu-uid')}catch(e){return 'e'}})()};}catch(eDG){}
+ if(window.__bzOnbOwned&&window.__bzOnbOwned()===5&&window.__bzStep6Done&&window.__bzStep6Done()){
   var uid=(user()||{}).uid;if(!uid)return;
   /* 767 STAGING: the account copy comes before the office, not after it. The office's own sync was
      the only writer of users/<uid>.acct, and the office only opens for a member the server already
