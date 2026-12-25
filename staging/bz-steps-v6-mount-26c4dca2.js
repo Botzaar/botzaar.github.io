@@ -5184,8 +5184,15 @@
        stays fully visible: the message is long and it is read, not scanned. */
     try {
       var bd3 = box.querySelector('#bzFxBody');
-      var room = bd3 ? Math.max(90, Math.round(bd3.clientHeight - 62)) : 190;
-      if (boxTxt && boxTxt.style.maxHeight !== room + 'px') boxTxt.style.maxHeight = room + 'px';
+      /* v1305: the message is the only thing on the five pages that scrolls, and it scrolls inside its
+         own frame. The frame is smaller than the space, so the copy button and the foot below it are
+         never under it and never move: room leaves the copy, the gap and the foot's own space out. */
+      var room = bd3 ? Math.max(70, Math.min(200, Math.round(bd3.clientHeight - 96))) : 150;
+      if (boxTxt) {
+        if (boxTxt.style.height !== room + 'px') boxTxt.style.height = room + 'px';
+        if (boxTxt.style.maxHeight !== room + 'px') boxTxt.style.maxHeight = room + 'px';
+        if (boxTxt.style.overflowY !== 'auto') boxTxt.style.overflowY = 'auto';
+      }
     } catch (eR3) {}
     var t = fx3Text();
     if (boxTxt && t && (boxTxt.textContent || '') !== t) boxTxt.textContent = t;
@@ -5193,6 +5200,21 @@
        app's Next is the app's own, and the app records the copy itself. */
     var cp = box.querySelector('#bz5copy');
     if (cp) {
+      /* v1304: page 3's copy button was painted under the foot. The body ends above the foot, but the
+         button was the last thing in a body that was taller than its own box, so the foot sat over its
+         bottom two thirds - a press at its centre hit the page box, not the button, the app never
+         recorded the copy, and Next stayed shut. The copy now sticks to the bottom of the visible
+         body, on its own background, so it is always the top element at its own centre. */
+      try {
+        var pc3 = cp.parentNode;
+        if (pc3 && pc3.id === 'p3c') {
+          pc3.style.setProperty('position', 'sticky', 'important');
+          pc3.style.setProperty('bottom', '0', 'important');
+          pc3.style.setProperty('z-index', '6', 'important');
+          pc3.style.setProperty('background', '#0b0e17', 'important');
+          pc3.style.setProperty('padding-top', '8px', 'important');
+        }
+      } catch (eSt3) {}
       fxPin(cp, P1_SOLID);
       var done = fx3Copied();
       if (done !== cp.classList.contains('done')) cp.classList.toggle('done', done);
