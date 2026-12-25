@@ -8250,13 +8250,32 @@ requestAnimationFrame(tick);
       var iv = setInterval(function () {
         if (gone) { clearInterval(iv); return; }
         if (officeDrawn()) { clearInterval(iv); down(); return; }
-        if (t0 && Date.now() - t0 > 15000) { clearInterval(iv); down(); }
+        if (gateShowing()) { clearInterval(iv); down(); return; }
+        if (t0 && Date.now() - t0 > 8000) { clearInterval(iv); down(); }
       }, 60);
+    }
+    function gateShowing() {
+      try {
+        var g = document.getElementById('bzFxGbtn');
+        if (g && g.getBoundingClientRect().height > 10) return true;
+        var gate = document.getElementById('gate');
+        if (gate && gate.getBoundingClientRect().height > 40 && getComputedStyle(gate).visibility !== 'hidden') return true;
+      } catch (e) {}
+      return false;
     }
     window.__bzReadyCover = function () {
       if (gone) return;
-      if (officeDrawn()) return;          /* already up: never cover a drawn office */
-      if (!up) { cover(); up = true; t0 = Date.now(); watch(); }
+      /* v1776: the cover belongs to a sign-in that is heading for the office. On a sign-out, or while the
+         sign-in page is on screen, it must never appear - it covered page 1 for fifteen seconds. */
+      setTimeout(function () {
+        try {
+          if (gone || up) return;
+          if (gateShowing()) return;
+          if (!document.getElementById('dash')) return;
+          if (officeDrawn()) return;
+          cover(); up = true; t0 = Date.now(); watch();
+        } catch (e) {}
+      }, 120);
     };
     try {
       window.__bz.fb().then(function (X) {
