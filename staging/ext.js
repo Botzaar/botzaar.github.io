@@ -1048,7 +1048,9 @@ try {
   try {
     window.__bz.fb().then(function (FB) { window.__bzFB = FB; }).catch(function () {});
   } catch (e) {}
-  /* v1763: one plain line on our own page, for a sign-in that could not open. */
+  /* v1764: one plain line on our own page, right under the Google button, for a sign-in that could not
+     open. The layer's own error slot carries the same words but has no box on this layout, so the line is
+     placed against the button's own position instead of being left invisible. */
   function bzSignInLine(msg) {
     try {
       var id = 'bzSignInLine';
@@ -1056,12 +1058,21 @@ try {
       if (!el) {
         el = document.createElement('div');
         el.id = id;
-        el.style.cssText = 'position:fixed;left:18px;right:18px;bottom:104px;z-index:2147483002;font:13px/1.45 Inter,system-ui,-apple-system,sans-serif;color:#ffb86b;text-align:center';
-        var host = document.getElementById('bzFxS1') || document.body;
-        host.appendChild(el);
+        el.style.cssText = 'position:fixed;left:18px;right:18px;z-index:2147483002;font:13px/1.45 Inter,system-ui,-apple-system,sans-serif;color:#ffb86b;text-align:center';
+        (document.getElementById('bzFxS1') || document.body).appendChild(el);
       }
-      el.textContent = String(msg || '');
-      el.style.display = msg ? 'block' : 'none';
+      if (!msg) { el.textContent = ''; el.style.display = 'none'; return; }
+      var b = document.getElementById('bzFxGbtn');
+      var top = Math.round(window.innerHeight * 0.40);
+      if (b) {
+        var r = b.getBoundingClientRect();
+        if (r.height > 10) top = Math.round(r.bottom + 110);
+      }
+      var limit = Math.round(window.innerHeight - 180);
+      if (top > limit) top = limit;
+      el.style.top = top + 'px';
+      el.textContent = String(msg);
+      el.style.display = 'block';
     } catch (e) {}
   }
   window.__bzSignInGoogle = function () {
