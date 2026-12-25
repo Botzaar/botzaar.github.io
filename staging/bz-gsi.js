@@ -92,6 +92,7 @@
     try {
       if (/[?&]nogsi=1/.test(location.search) && /\/staging\//.test(location.pathname)) {
         log('gsi', 'client script blocked by ?nogsi=1 - the row must still be drawn');
+        try { window.__bzGsiNoClient = 1; } catch (eQ) {}
         return;
       }
     } catch (eN) {}
@@ -100,7 +101,7 @@
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
     s.onload = function () { cb(); };
-    s.onerror = function () { log('gsi', 'client script failed to load'); };
+    s.onerror = function () { log('gsi', 'client script failed to load'); try { window.__bzGsiNoClient = 1; } catch (eQ) {} };
     document.head.appendChild(s);
   }
 
@@ -127,17 +128,10 @@
       b.innerHTML = '<span style="color:#8fa0c8">Opening Google…</span>';
       function back(t) { b.disabled = false; b.innerHTML = was; if (t) log('gsi', t); }
       if (!tokenClient) {
-        /* No Google script in this document: the press is handed to the app's own button, which is
-           shown for the press and hidden again straight after. */
-        try {
-          var app = document.getElementById('bzS2g');
-          if (app) {
-            var wasVis = app.style.getPropertyValue('visibility');
-            app.style.setProperty('visibility', 'visible', 'important');
-            app.click();
-            setTimeout(function () { try { app.style.setProperty('visibility', wasVis || 'hidden', 'important'); } catch (eR) {} }, 400);
-          }
-        } catch (eF) { back('fallback press failed'); }
+        /* v1899: never press the app's button for him - a programmatic click has no user gesture and
+           the popup is blocked. Without a client the app's own button is the row (see mount), so this
+           button is not on screen in that case; if it is pressed anyway, put the real one in reach. */
+        try { back(''); var a2 = document.getElementById('bzS2g'); if (a2) a2.style.setProperty('visibility', 'visible', 'important'); } catch (eF) {}
         return;
       }
       try {
@@ -197,6 +191,33 @@
       cardW = Math.round((si && si.getBoundingClientRect().width) || btn.parentNode.clientWidth || 300);
       cardW = Math.min(400, Math.max(200, cardW));
     } catch (e) { cardW = 300; }
+    /* v1899: on his network accounts.google.com/gsi/client never arrives, so there is no token client,
+       and our row's fallback - a programmatic press on the app's button - carries no user gesture, which
+       iOS blocks. The press died silently and the row reset, which is his video. Without a client the
+       app's own button is put in the row's place instead, visible as it is, so the member presses it
+       himself and the gesture is real. With a client, our row stays and the app's button is hidden. */
+    var noClient = !tokenClient && (window.__bzGsiNoClient || performance.now() > 4000);
+    if (noClient) {
+      try {
+        if (!btn.__bzMoved) { btn.__bzHome = btn.parentNode; btn.__bzNext = btn.nextSibling; btn.__bzMoved = 1; }
+        wrap.appendChild(btn);
+        btn.style.setProperty('display', 'block', 'important');
+        btn.style.setProperty('visibility', 'visible', 'important');
+        btn.style.setProperty('opacity', '1', 'important');
+        var mineH = document.getElementById('bzGsiOwn');
+        if (mineH) mineH.style.setProperty('display', 'none', 'important');
+        document.documentElement.removeAttribute('data-gsihideg');
+        document.documentElement.classList.add('bzRowReady');
+      } catch (eNb) {}
+      log('gsi', 'no token client: the app button is in the row for a real press');
+      return;
+    }
+    if (btn.__bzMoved) {
+      try { if (btn.__bzHome) btn.__bzHome.insertBefore(btn, btn.__bzNext || null); } catch (eBk) {}
+      btn.__bzMoved = 0;
+      var mineB = document.getElementById('bzGsiOwn');
+      if (mineB) { try { mineB.style.removeProperty('display'); } catch (eBd) {} }
+    }
     /* v1308: our own row is always the one drawn, whether or not Google's script arrived. The app's
        button is hidden only after this row exists, so the member never sees the plain button alone. */
     if (!own || !wrap.contains(own)) ownButton(wrap, cardW);
@@ -221,7 +242,12 @@
       try {
         A.id.initialize({
           client_id: CLIENT, callback: onIdToken, ux_mode: 'popup',
-          auto_select: false, locale: 'en', use_fedcm_for_button: false, itp_support: false
+          auto_select: false, locale: 'en', use_fedcm_for_button: false, itp_support: false,
+          /* v1899: nothing may start a Google flow without a real press. On a phone whose browser holds
+             his Google account, One Tap / FedCM can put a prompt up on its own the moment page 1 opens -
+             which reads as the control spinning by itself. Auto select is off, the prompt is off, and
+             the tap-outside cancel is on; the flow starts only from the row's own press. */
+          use_fedcm_for_prompt: false, cancel_on_tap_outside: true, disable_fedcm_auto_select: true
         });
         try { A.id.disableAutoSelect(); } catch (e2) {}
         try { A.id.cancel(); } catch (e3) {}
