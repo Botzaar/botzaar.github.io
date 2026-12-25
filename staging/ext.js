@@ -1039,14 +1039,35 @@ try {
       return FB.A.signInWithEmailAndPassword(FB.auth, String(email).trim(), String(pw));
     });
   };
+  /* v1761: the Google press can never hang. A popup that the phone refuses to open (a forwarded press is
+     not a trusted gesture on iOS) used to leave the button on "Signing in..." for ever with nothing said.
+     The flow now gives up after 15 seconds with a code the page can show, and a blocked popup falls back
+     to the redirect flow the app already carries. */
   window.__bzSignInGoogle = function () {
     return window.__bz.fb().then(function (FB) {
       var pr = new FB.A.GoogleAuthProvider();
       try { pr.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
-      try { window.__bzSigning = Date.now(); } catch (e) {}
-      var p = FB.A.signInWithPopup ? FB.A.signInWithPopup(FB.auth, pr) : FB.A.signInWithRedirect(FB.auth, pr);
-      if (p && p.catch) p.catch(function (err) { try { window.__bzSignError = String((err && (err.code || err.message)) || err); } catch (e) {} throw err; });
-      return p;
+      try { window.__bzSigning = Date.now(); window.__bzSignError = ''; } catch (e) {}
+      var p;
+      try {
+        p = FB.A.signInWithPopup ? FB.A.signInWithPopup(FB.auth, pr) : FB.A.signInWithRedirect(FB.auth, pr);
+      } catch (e) {
+        p = Promise.reject(e);
+      }
+      var timeout = new Promise(function (_, reject) {
+        setTimeout(function () {
+          try { window.__bzSigning = 0; window.__bzSignError = 'auth/popup-timeout'; } catch (e) {}
+          reject(Object.assign(new Error('Google did not open. Allow pop-ups for this site, or sign in with your email and password.'), { code: 'auth/popup-timeout' }));
+        }, 15000);
+      });
+      return Promise.race([p, timeout]).catch(function (err) {
+        var code = String((err && err.code) || '');
+        try { window.__bzSignError = code || String(err && err.message || err); window.__bzSigning = 0; } catch (e) {}
+        if (/popup-blocked|popup-timeout|cancelled-popup-request|operation-not-supported/.test(code)) {
+          try { if (FB.A.signInWithRedirect) { FB.A.signInWithRedirect(FB.auth, pr); } } catch (e) {}
+        }
+        throw err;
+      });
     });
   };
   /* v1752: staging only - a throwaway account, so the whole flow can be walked end to end by a test.
