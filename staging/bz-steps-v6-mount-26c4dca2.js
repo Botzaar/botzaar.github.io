@@ -3932,6 +3932,11 @@
         document.addEventListener('click', function (ev) {
           var t = ev.target;
           if (!t || !t.closest || !t.closest('#bzFxDoor')) return;
+          /* v1883: the box's own listener is sometimes attached as well, and two toggles on one press
+             cancel out - measured on 1882: the door was pressed and the form stayed closed. The press
+             is taken here and stopped, so exactly one toggle happens. */
+          ev.stopPropagation();
+          ev.preventDefault();
           var f = document.getElementById('bzFxForm');
           if (!f) return;
           var open = (f.style.display !== 'flex');
