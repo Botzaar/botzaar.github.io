@@ -196,14 +196,28 @@
        iOS blocks. The press died silently and the row reset, which is his video. Without a client the
        app's own button is put in the row's place instead, visible as it is, so the member presses it
        himself and the gesture is real. With a client, our row stays and the app's button is hidden. */
+    if (!own || !wrap.contains(own)) ownButton(wrap, cardW);
     var noClient = !tokenClient && (window.__bzGsiNoClient || performance.now() > 4000);
     if (noClient) {
       try {
         if (!btn.__bzMoved) { btn.__bzHome = btn.parentNode; btn.__bzNext = btn.nextSibling; btn.__bzMoved = 1; }
         wrap.appendChild(btn);
-        btn.style.setProperty('display', 'block', 'important');
+        /* v1900: measured on 1899 - the app's button arrived in the row 119 px wide and still
+           visibility:hidden, so the member had nothing to press. It is given the row's own box here. */
+        btn.style.setProperty('display', 'flex', 'important');
         btn.style.setProperty('visibility', 'visible', 'important');
         btn.style.setProperty('opacity', '1', 'important');
+        btn.style.setProperty('width', '100%', 'important');
+        btn.style.setProperty('align-items', 'center', 'important');
+        btn.style.setProperty('justify-content', 'center', 'important');
+        btn.style.setProperty('gap', '9px', 'important');
+        btn.style.setProperty('padding', '14px', 'important');
+        btn.style.setProperty('border-radius', '12px', 'important');
+        btn.style.setProperty('background', '#0c1120', 'important');
+        btn.style.setProperty('color', '#e8ecf4', 'important');
+        btn.style.setProperty('border', '1px solid #223050', 'important');
+        btn.style.setProperty('font-size', '15px', 'important');
+        btn.style.setProperty('font-weight', '500', 'important');
         var mineH = document.getElementById('bzGsiOwn');
         if (mineH) mineH.style.setProperty('display', 'none', 'important');
         document.documentElement.removeAttribute('data-gsihideg');
@@ -218,9 +232,8 @@
       var mineB = document.getElementById('bzGsiOwn');
       if (mineB) { try { mineB.style.removeProperty('display'); } catch (eBd) {} }
     }
-    /* v1308: our own row is always the one drawn, whether or not Google's script arrived. The app's
-       button is hidden only after this row exists, so the member never sees the plain button alone. */
-    if (!own || !wrap.contains(own)) ownButton(wrap, cardW);
+    /* v1308/v1900: our row exists before anything is decided, so the press guard always finds it; the
+       app's button is the visible one only when there is no client to press with. */
     if (wrap.querySelector('#bzGsiOwn')) {
       try { document.documentElement.setAttribute('data-gsihideg', '1'); } catch (eH) {}
       /* v1313: the page is allowed to paint only now, with the row already in it */
