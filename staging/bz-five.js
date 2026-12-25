@@ -2561,3 +2561,81 @@ function bzSettle(fn) {
     }, 250);
   } catch (e) {}
 })();
+
+/* v1923: the footer button does not light until every choice it depends on is made, and it is the
+   VISIBLE button that is gated. Measured on 1922: #fxNext holds two buttons, the first is 0x0 on
+   most steps, so a selector that takes the first match dims a button nobody can see. The member's
+   rule, in his words: the button must not light until all the choices are made - page 3 and page 4
+   Next closed until that page's Copy has been pressed, page 5 Enter office not shown at all until the
+   username, the name and the avatar are all chosen. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    var copied3 = false, copied4 = false;
+    document.addEventListener('click', function (e) {
+      try {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('#bz5copy')) copied3 = true;
+        if (t.closest('#bz5copyk')) copied4 = true;
+      } catch (x) {}
+    }, true);
+    function stepNow() {
+      var t = document.body.innerText || '';
+      if (/Copy this message/.test(t)) return 3;
+      if (/Your key/.test(t)) return 4;
+      if (/Name your office/.test(t)) return 5;
+      return 0;
+    }
+    function visibleNext() {
+      var all = document.querySelectorAll('#fxNext button');
+      for (var i = 0; i < all.length; i++) {
+        var r = all[i].getBoundingClientRect();
+        if (r.width > 1 && r.height > 1) return all[i];
+      }
+      return null;
+    }
+    function pickedAvatar() {
+      try {
+        if (window.__bzAv) return true;
+        var b = document.getElementById('xFb'), g = document.getElementById('xFg');
+        if (b && /(^|\s)(on|sel|chosen|active)(\s|$)/.test(String(b.className || ''))) return true;
+        if (g && /(^|\s)(on|sel|chosen|active)(\s|$)/.test(String(g.className || ''))) return true;
+      } catch (e) {}
+      return false;
+    }
+    function validUser() {
+      var u = document.getElementById('bzFxU');
+      return !!(u && /^[a-z]{3,20}$/.test(String(u.value || '').trim().toLowerCase()));
+    }
+    function validName() {
+      var n = document.getElementById('bzFxN');
+      return !!(n && String(n.value || '').trim().length >= 3);
+    }
+    function paint() {
+      try {
+        var st = stepNow(), nb = visibleNext();
+        if (!nb) return;
+        var ready = true;
+        if (st === 3) ready = copied3;
+        else if (st === 4) ready = copied4;
+        else if (st === 5) ready = validUser() && validName() && pickedAvatar();
+        if (st === 5 && !ready) {
+          nb.style.visibility = 'hidden';
+          nb.style.pointerEvents = 'none';
+        } else if (!ready) {
+          nb.style.visibility = '';
+          nb.style.opacity = '0.35';
+          nb.style.pointerEvents = 'none';
+          try { nb.setAttribute('aria-disabled', 'true'); } catch (e2) {}
+        } else {
+          nb.style.visibility = '';
+          nb.style.opacity = '';
+          nb.style.pointerEvents = '';
+          try { nb.removeAttribute('aria-disabled'); } catch (e3) {}
+        }
+      } catch (e) {}
+    }
+    setInterval(paint, 250);
+  } catch (e) {}
+})();
