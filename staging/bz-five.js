@@ -2639,3 +2639,48 @@ function bzSettle(fn) {
     setInterval(paint, 250);
   } catch (e) {}
 })();
+
+/* v1924: a step-2 card that cannot be satisfied is never left on screen. Measured on 1923 with a walk
+   account after a refresh: #gS2 showed "Choose a tool and tick the consent box to continue" with the
+   Next at (207,385), while the page held ZERO tool tiles (#xAs_* count 0) and NO consent box (#gChk
+   gone) - the card asked for two things that were not on it, its Next did nothing, and a reload
+   reproduced it. The member's rule is that a refresh on step 2 keeps him on step 2 with everything it
+   needs. So when the card is on screen with nothing to choose, the layer goes back one step and comes
+   straight forward again, which makes the app draw the picker afresh; it tries that twice, then stops
+   rather than loop. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    var tries = 0, busy = false;
+    function deadCard() {
+      var g = document.getElementById('gS2');
+      if (!g) return false;
+      var r = g.getBoundingClientRect();
+      if (r.width < 50 || r.height < 20) return false;
+      var tiles = g.querySelectorAll('[id^=xAs_]');
+      if (tiles.length) return false;
+      if (document.getElementById('gChk')) return false;
+      return true;
+    }
+    function click(id) {
+      var e = document.getElementById(id);
+      if (!e) return false;
+      var r = e.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return false;
+      try { e.click(); return true; } catch (x) { return false; }
+    }
+    function repair() {
+      if (busy || tries >= 2) return;
+      if (!deadCard()) return;
+      busy = true; tries++;
+      try { if (window.bzLog) window.bzLog('fx', 'step-2 card with nothing to choose: going back and forward again'); } catch (e0) {}
+      var wentBack = click('xBk');
+      setTimeout(function () {
+        try { click('xAx'); } catch (e1) {}
+        setTimeout(function () { busy = false; }, 1500);
+      }, 700);
+      if (!wentBack) busy = false;
+    }
+    setInterval(repair, 700);
+  } catch (e) {}
+})();
