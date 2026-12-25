@@ -2582,3 +2582,35 @@ function bzSettle(fn) {
     }, true);
   } catch (e) {}
 })();
+
+/* v1917: the email door stays open after the layer rebuilds the card. Measured on 1916: pressing
+   #bzFxDoor at its own rect (elementFromPoint returns the door itself) opened #bzFxForm at 388 ms -
+   display flex, width 378 - and at 500 ms the node had been replaced by a rebuilt one, display none,
+   width 0, with the press loader flashing up and going away. So the press works, the reveal works, and
+   the layer's own rebuild closes the form again inside half a second; the member sees a loader and
+   then a closed card. While the door has just been pressed, any rebuilt form is put back open, so the
+   press ends on the form the member asked for. Staging path only, and nothing here touches a page
+   whose door was not pressed. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    var pressedAt = 0;
+    document.addEventListener('click', function (e) {
+      try {
+        var t = e.target;
+        if (!t || !t.closest || !t.closest('#bzFxDoor')) return;
+        pressedAt = Date.now();
+      } catch (x) {}
+    }, true);
+    setInterval(function () {
+      if (!pressedAt || Date.now() - pressedAt > 8000) return;
+      try {
+        var f = document.getElementById('bzFxForm');
+        if (!f) return;
+        if (getComputedStyle(f).display === 'none') f.style.display = 'flex';
+        var e0 = document.getElementById('bzS2e');
+        if (e0 && document.activeElement !== e0) { try { e0.focus(); } catch (eF) {} }
+      } catch (e) {}
+    }, 150);
+  } catch (e) {}
+})();
