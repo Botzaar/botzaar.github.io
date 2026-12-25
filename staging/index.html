@@ -4518,7 +4518,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=1806"></script><script src="pi.js?v=1734"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=1807"></script><script src="pi.js?v=1734"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -4624,7 +4624,7 @@ XX='مقفول';
         try{window.__bzAcctDocMissing=(!(u2&&u2.exists&&u2.exists())&&!(d&&d.exists&&d.exists()))?1:0;}catch(eM){}
         /* 1796: the resume is the account's own acct.step, read here on boot before the page is decided. The local
            pointer is seeded from it only when this device has no pointer for this account. */
-        try{var _uS=(typeof uid!=='undefined'&&uid)?String(uid):'';if(!_uS){try{_uS=String(window.__bzAcctUid||localStorage.getItem('femo-consent-uid')||localStorage.getItem('bzu-uid')||'')}catch(eU){}}var _aA=(u2&&u2.exists&&u2.exists())?((u2.data()||{}).acct||{}):{};var _st=parseInt(_aA.step,10);if(_uS&&_st>=2&&_st<=5){var _cv=localStorage.getItem('femo-onb-step-v1')||'';window.__bzBootAcctStep=String(_aA.step==null?'absent':_aA.step);window.__bzBootAcctKeys=Object.keys(_aA);if(_cv.indexOf(_uS+':')!==0)localStorage.setItem('femo-onb-step-v1',_uS+':'+String(_st));/* 1805: the account's step paints before anything else decides a page. Without this the marker ladder
+        try{var _uS=(typeof uid!=='undefined'&&uid)?String(uid):'';if(!_uS){try{_uS=String(window.__bzAcctUid||localStorage.getItem('femo-consent-uid')||localStorage.getItem('bzu-uid')||'')}catch(eU){}}var _aA=(u2&&u2.exists&&u2.exists())?((u2.data()||{}).acct||{}):{};window.__bzStepKnown=1;var _st=parseInt(_aA.step,10);if(_uS&&_st>=2&&_st<=5){var _cv=localStorage.getItem('femo-onb-step-v1')||'';window.__bzBootAcctStep=String(_aA.step==null?'absent':_aA.step);window.__bzBootAcctKeys=Object.keys(_aA);if(_cv.indexOf(_uS+':')!==0)localStorage.setItem('femo-onb-step-v1',_uS+':'+String(_st));/* 1805: the account's step paints before anything else decides a page. Without this the marker ladder
    painted 3 first and wrote it back over the account. */
 try{window.__bzOnbStep=_st;if(window.__bzFive&&window.__bzFive.resume)window.__bzFive.resume(_st);}catch(eP2){}}}catch(eSt){}
         try{var dd=(u2&&u2.exists&&u2.exists())?((u2.data()||{}).data||{}):{};var raw=dd['femo-handle-v1'];
@@ -4758,6 +4758,12 @@ try{window.__bzOnbStep=_st;if(window.__bzFive&&window.__bzFive.resume)window.__b
  // Only the active sheet calls this on an explicit forward/back action, or on resume after the account read.
  window.__bzOnbPaint=function(n){
   var uid=flowAccount();if(!uid||n<2||n>5)return false;
+  /* 1807: the member's own stored step, and one step forward from the page on screen, are always allowed.
+     Refusing those refused the one jump the layer is entitled to make (Next on 4 to 5) and the Back paint. */
+  var _mine1807=false,_fwd1807=false;
+  try{var _mk7=String(localStorage.getItem('femo-onb-step-v1')||'');if(_mk7.indexOf(':')>0){var _p7=_mk7.split(':');if(_p7[0]===String(uid)&&parseInt(_p7[1],10)===n)_mine1807=true;}}catch(eM7){}
+  try{var _pg7=Number(window.__bzFive&&window.__bzFive.page?window.__bzFive.page():0);_fwd1807=(_pg7>0&&n===_pg7+1);}catch(eF7){}
+  var _allow1807=_mine1807||_fwd1807;
   /* 656: the paint is a carrier of its own. page4() calls this directly (bz-five.js 560), so the 655 guard in
      step() never saw it and the sheet could paint step 4 for an account that owes step 2. The same rule, one
      layer down, so it does not matter which caller arrives: resume(), page4(), the history path, or a path we
@@ -4797,7 +4803,7 @@ try{window.__bzOnbStep=_st;if(window.__bzFive&&window.__bzFive.resume)window.__b
    }else{
     try{var _st666=step()+1;if(_st666>_ceil658)_ceil658=_st666;}catch(eS666){}
    }
-   if(n>_ceil658){
+   if(n>_ceil658&&!_allow1807){
     var _L658=JSON.parse(localStorage.getItem('bzRepLog')||'[]');
     _L658.push({k:'err',m:'refused paint of step '+n+' - more than one step ahead of step '+(step()||'?')+', which is what this member is owed',t:new Date().toLocaleTimeString('en-GB'),b:(document.getElementById('bzVer')||{}).textContent||''});
     localStorage.setItem('bzRepLog',JSON.stringify(_L658.slice(-160)));
@@ -4807,12 +4813,12 @@ try{window.__bzOnbStep=_st;if(window.__bzFive&&window.__bzFive.resume)window.__b
   }catch(e658){}}
   /* v1309: the overlay owns the step it is on. A late paint of an earlier step (the legacy tick painting 2
      while step 4 is on screen) is refused here and written into the ladybug instead of flashing. */
-  try{var _ow=window.__bzOnbOwned&&window.__bzOnbOwned();if(_ow&&_ow>=3&&n<_ow&&window.__bzBackTo!==n){
+  try{var _ow=window.__bzOnbOwned&&window.__bzOnbOwned();if(_ow&&_ow>=3&&n<_ow&&window.__bzBackTo!==n&&!_mine1807){
    var L=JSON.parse(localStorage.getItem('bzRepLog')||'[]');
    L.push({k:'err',m:'refused paint of step '+n+' while step '+_ow+' was on screen',t:new Date().toLocaleTimeString('en-GB'),b:(document.getElementById('bzVer')||{}).textContent||''});
    localStorage.setItem('bzRepLog',JSON.stringify(L.slice(-120)));return false;} }catch(e){}
-  if(n>=3&&!(window.__bzConsentAt&&window.__bzConsentAt()))return false;
-  if(n>=4&&!(ls('femo-step4-v1')==='1'||ls('femo-msg-ack')==='1'))return false;
+  if(n>=3&&!_allow1807&&!(window.__bzConsentAt&&window.__bzConsentAt()))return false;
+  if(n>=4&&!_allow1807&&!(ls('femo-step4-v1')==='1'||ls('femo-msg-ack')==='1'))return false;
   /* v1423 STAGING: step 5 does not require a key. This line refused the paint that follows the key step,
      which is what emptied the screen after the press. */
   paintedUid=uid;paintedStep=n;try{window.__bzReached666=Math.max(window.__bzReached666||0,n);}catch(eR666){}
@@ -4954,6 +4960,17 @@ try{window.__bzOnbStep=_st;if(window.__bzFive&&window.__bzFive.resume)window.__b
    if(Date.now()-window.__bzOnbT0<6000){try{window.__bzOnbStep=0;}catch(e){}return;}
    window.__bzOnbLate=1;
   }
+  /* 1807: nothing between 2 and 5 paints before the account's own step is known. A paint that happens
+     first is a write that happens first, because the funnel records what it painted - that is how the
+     account kept being overwritten with 3. The loader stays up; the 6s late path still bounds the wait. */
+  try{
+   if(!window.__bzStepKnown&&!window.__bzOnbLate){
+    var _n0w=step();
+    if(_n0w>=2&&_n0w<=5){try{window.__bzOnbStep=0;}catch(eW0){}
+     try{var _glw=document.getElementById('gLoad');if(_glw)_glw.style.setProperty('display','block','important');}catch(eW1){}
+     return;}
+   }
+  }catch(eW){}
   try{document.documentElement.setAttribute('data-onb',String(_n0));}catch(e){}
   /* a visitor who is not signed in has nothing to read and nothing to protect: draw step 1 straight away
      instead of leaving him on the boot line while the account read is slow or the server is out. */
@@ -5260,7 +5277,7 @@ try{if(window.FB&&FB.F&&FB.db){var _sp={};_sp['acct.step']=String(n);FB.F.setDoc
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   /* 776: long tasks are folded into the one digest row per page load instead of one row each. */try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++){try{window.bzLog&&window.bzLog("longtask","blocked "+(es[i].duration|0)+"ms");}catch(e){}}});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=1806"></script>
+<script src="bz-signup.js?v=1807"></script>
 <script id="bzTapGuard761">/* 761: a sheet left over from the five sign-up pages must not eat taps once the office is on screen.
    He signed in, landed on HQ and the Profile tab refused until the page finished building: the step-5
    sheet (#xGate) was still sitting over the bar. While the office is painted that leftover sheet takes no
@@ -7307,6 +7324,6 @@ var last=-1;setInterval(function(){try{var s=window.__bzOnbStep||0;if(s!==last){
  setInterval(keep,300);
 }catch(e){}})();
 </script>
-<script src="bz-steps-v6-mount-0935b038.js?v=1806" defer></script>
+<script src="bz-steps-v6-mount-0935b038.js?v=1807" defer></script>
 </body>
 </html>

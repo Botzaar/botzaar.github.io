@@ -2052,6 +2052,7 @@ function bzSettle(fn) {
     var _try = 0;
     setInterval(function () {
       try {
+        if (!window.__bzStepKnown) return;
         var n = Number(window.__bzOnbStep || 0);
         if (!(n >= 2 && n <= 5)) return;
         if (PAGE === n) return;
