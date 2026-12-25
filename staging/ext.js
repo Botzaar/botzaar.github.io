@@ -1053,6 +1053,25 @@ try {
     return window.__bz.fb().then(function (FB) { return FB.A.signOut(FB.auth); });
   };
 } catch (e) {}
+/* v1745: the layer's API. Plain functions on the page, so the sign-up pages can stop reading the app's
+   DOM to know where the member is. Nothing here hides, shows or moves a node. */
+try {
+  window.__bzApi = {
+    /* which step the member is on, from the app's own step state */
+    step: function () { try { return Number(window.__bzOnbStep || 0) || 0; } catch (e) { return 0; } },
+    /* the app's own sign-in error string, as the app would show it */
+    signInError: function () { try { return String(window.__bzSignError || ''); } catch (e) { return ''; } },
+    /* the consent the app has recorded, and whether it is on */
+    consent: function () { try { return (typeof consentAt === 'function') ? String(consentAt() || '') : String(localStorage.getItem('femo-consent') || ''); } catch (e) { return ''; } },
+    consentOn: function () { try { return !!(typeof consentAt === 'function' && consentAt()); } catch (e) { return false; } },
+    /* the message the member copies on step 3, and the key the office issued */
+    message: function () { try { return (typeof assistMsg === 'function') ? String(assistMsg(window.__bzTok || '') || '') : ''; } catch (e) { return ''; } },
+    key: function () { try { return String(window.__bzTok || ''); } catch (e) { return ''; } },
+    /* the boss the member picked */
+    boss: function () { try { return localStorage.getItem('femo-bossfig') === 'girl' ? 'girl' : 'boy'; } catch (e) { return 'boy'; } },
+    setBoss: function (v) { try { localStorage.setItem('femo-bossfig', v === 'girl' ? 'girl' : 'boy'); return true; } catch (e) { return false; } }
+  };
+} catch (e) {}
 function valid(h){if(!/^[a-z]{3,20}$/.test(h))return 'Use 3 to 20 letters. No numbers, no symbols, no spaces, no capitals.';if(RES.indexOf(h)>=0)return 'That name is reserved. Pick another.';return '';}
 function user(){try{return Z.user?Z.user():null;}catch(e){return null;}}
 function claim(h,cb){
