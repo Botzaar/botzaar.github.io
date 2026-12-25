@@ -2701,3 +2701,38 @@ function bzSettle(fn) {
     }, 400);
   } catch (e) {}
 })();
+
+/* v1929: step 2 fits the box it is given, at any height. Measured on 1928 at 375x667: the page did not
+   scroll and #gate did not scroll, but the layer's own body held 425px of card in a 371px box, so the
+   consent row was cut off by the footer - the member could not reach it without scrolling inside the
+   card. The tile scale from 1928 was not enough on its own because the headings and the consent text
+   take their own height. So the card is fitted to the box: if it is taller than the room it has, the
+   whole inner column is scaled down by exactly the ratio it needs, never below 0.8, and the scale is
+   removed the moment it fits. Everything stays visible and reachable; nothing is scrolled. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    function fit() {
+      try {
+        var b = document.getElementById('bzFxBody'), i = document.getElementById('bzFxInner');
+        if (!b || !i) return;
+        var bh = b.clientHeight, ih = i.scrollHeight;
+        if (!bh || !ih) return;
+        if (ih > bh + 1) {
+          var k = Math.max(0.8, Math.floor((bh / ih) * 1000) / 1000);
+          i.style.setProperty('transform-origin', 'top center', 'important');
+          i.style.setProperty('transform', 'scale(' + k + ')', 'important');
+          /* while it is fitted there is nothing to scroll to: the box stops taking a scroll, so the
+             member cannot drag a card that is already whole. */
+          b.style.setProperty('overflow', 'hidden', 'important');
+        } else {
+          i.style.removeProperty('transform');
+          i.style.removeProperty('transform-origin');
+          b.style.removeProperty('overflow');
+        }
+      } catch (e) {}
+    }
+    setInterval(fit, 300);
+    window.addEventListener('resize', fit, true);
+  } catch (e) {}
+})();
