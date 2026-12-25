@@ -3949,10 +3949,25 @@
       /* v1883: set, never toggle: a second handler on the same press must not close what the first
          one opened. */
       FX1.open = true;
-      form.style.display = 'flex';
       /* The page is the File's own stack with the File's own air; the form opens inside it and
          the small print and the links follow it down. The body's bottom stays where it is. */
-      if (FX1.open) { var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} } }
+      var fxShow = function () {
+        form.style.display = 'flex';
+        var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} }
+      };
+      /* v1896: the Sign in button arrives on a later tick than the form does, so a press on the door
+         could open a form with nothing in it to press - measured on 1895, twice: the form was still
+         zero-width 1.6 s after the tap. The press now either opens the form at once, when its button
+         is really there, or holds the loader until it is and then reveals the form. Never nothing. */
+      var fxReady = function () { var b = document.getElementById('bzS2go'); return !!(b && b.getBoundingClientRect().width > 100); };
+      if (fxReady()) { fxShow(); return; }
+      try { if (window.__bzPressLoad) window.__bzPressLoad('door'); } catch (eL) {}
+      var fxN = 0;
+      (function fxWait() {
+        if (fxReady()) { fxShow(); try { if (window.__bzPressOff) window.__bzPressOff('door form ready'); } catch (eO) {} return; }
+        if (++fxN > 40) { fxShow(); try { if (window.__bzPressOff) window.__bzPressOff('door form timeout'); } catch (eT) {} return; }
+        setTimeout(fxWait, 100);
+      })();
     });
     /* Every language the app carries, all ten on screen as one row under the header: five to a
        line, two lines, inside the page's margins at 414. */
