@@ -109,12 +109,9 @@ function bzSettle(fn) {
       if (!u) { try { u = String(localStorage.getItem('femo-uid-v1') || ''); } catch (e1) {} }
       if (!u) { try { u = PUID || String(localStorage.getItem('femo-consent-uid') || ''); } catch (e1b) {} }
       if (!u) {
-        try {
-          window.__bz.fb().then(function (X) {
-            var cu = X && X.auth && X.auth.currentUser;
-            if (cu && cu.uid) applyPage(n, cu.uid);
-          }).catch(function () {});
-        } catch (e5) {}
+        /* 1830: back to the configuration that does not hang - setPage never asks the SDK for the uid.
+           The layer is off in this build too. This is the staging floor until the layer is fixed. */
+        try { window.__bzSetPageNoUid = (window.__bzSetPageNoUid || 0) + 1; } catch (eN) {}
         return n;
       }
       applyPage(n, u);
