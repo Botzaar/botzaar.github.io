@@ -1972,6 +1972,10 @@ function bzSettle(fn) {
         var keySeen = !!(window.__bzKeySeen || window.__bzTok);
         /* 1799: the stored step decides the page. Before this, any account holding a key started on page 3
            whatever step it had stored, which is why a reload on 2, 4 or 5 landed on 3. */
+        /* 1801: do not decide a page before the account's own step has answered. The boot read sets
+           window.__bzBootAcctStep and seeds femo-onb-step-v1; this interval used to run first, see a key,
+           start page 3, and win the race against the resume. */
+        if (!ms && window.__bzBootAcctStep == null) return;
         var _resume = ms >= 2 ? ms : (st >= 2 ? st : 0);
         if (_resume >= 2 && _resume <= 5 && PAGE !== _resume) {
           if (_resume === 2) { try { page2(); } catch (eR2) {} }
