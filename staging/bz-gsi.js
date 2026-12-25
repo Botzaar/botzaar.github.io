@@ -84,18 +84,26 @@
   /* v1903: the line has to be on screen. Measured on 1902: it was written into #bzS2err, the element
      inside the card the layer keeps hidden, which measures 0 x 0 - page 1 came back with no line on it.
      The line now goes into the card that is actually on screen, in our own element. */
+  var __bzLineOwed = '';
   function showLine(line) {
     try {
-      var host = document.getElementById('bzFxS1') || document.getElementById('bzS2');
-      if (!host) return false;
+      if (line) __bzLineOwed = line;
+      var txt = line || __bzLineOwed;
+      if (!txt) return false;
+      /* v1905: measured on 1904 - the line was appended into the card and the layer wiped it with the
+         next repaint, so page 1 came back with nothing on it. It now sits on the body, fixed just under
+         the Google row, where a card rebuild cannot take it, and mount re-adds it if it ever goes. */
+      var row = document.getElementById('bzGsiOwn') || document.getElementById('bzS2g');
+      var rr = row ? row.getBoundingClientRect() : null;
       var el = document.getElementById('bzGsiLine');
       if (!el) {
         el = document.createElement('p');
         el.id = 'bzGsiLine';
-        el.style.cssText = 'margin:10px 0 0;color:#ffb86b;font-size:13px;line-height:1.35;text-align:center';
-        host.appendChild(el);
+        el.style.cssText = 'position:fixed;left:18px;right:18px;margin:0;color:#ffb86b;font-size:13px;line-height:1.35;text-align:center;z-index:2147483600;pointer-events:none';
+        document.body.appendChild(el);
       }
-      el.textContent = line;
+      if (rr) el.style.top = Math.round(rr.bottom + 10) + 'px';
+      el.textContent = txt;
       el.style.display = 'block';
       return true;
     } catch (e) { return false; }
@@ -360,6 +368,7 @@
       }
       __bzLastSig = sig; __bzStableSince = 0;
       mount();
+      if (__bzLineOwed && !document.getElementById('bzGsiLine')) showLine(__bzLineOwed);
     } catch (e) {}
   }
   function armMount() {
