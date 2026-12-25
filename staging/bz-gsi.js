@@ -268,10 +268,10 @@
          filled most of the viewport and the wordmark spanned its width. These are the same sizes #bzLd
          gives them: a 60px robot, a 26px wordmark, the line 68px under the mark. */
       '#bzPressLd .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}' +
-      '#bzPressLd .rb{width:60px;height:60px;position:relative}' +
-      '#bzPressLd .rb svg{width:60px;height:60px;display:block}' +
+      '#bzPressLd .rb{width:60px;height:60px;position:relative;overflow:hidden}' +
+      '#bzPressLd .rb svg,#bzPressLd .rb img{width:60px!important;height:60px!important;max-width:60px!important;max-height:60px!important;display:block}' +
       '#bzPressLd .wm{margin:14px 0 0;line-height:0}' +
-      '#bzPressLd .wm svg{height:26px;width:auto;display:block}' +
+      '#bzPressLd .wm svg,#bzPressLd .wm img{height:26px!important;max-height:26px!important;width:auto!important;max-width:60%!important;display:block}' +
       '#bzPressLd .ms{position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:18px;font-size:13px;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 24px}' +
       '#bzPressLd .t{font-size:14px;color:#3ddc84;letter-spacing:.2px}' +
       'html.bzPress #bzFxS1,html.bzPress #bzS2,html.bzPress #gate,html.bzPress #bz5,html.bzPress #xGate{display:none!important;visibility:hidden!important}' +
