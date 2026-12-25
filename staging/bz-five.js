@@ -24,9 +24,20 @@ function bzSettle(fn) {
     PAGE = n;
     try {
       var u = '';
-      try { u = (window.__bzAuthUser && window.__bzAuthUser.uid) || (window.FB && window.FB.auth && window.FB.auth.currentUser && window.FB.auth.currentUser.uid) || ''; } catch (e0) {}
+      try { u = (window.__bzAuthUser && window.__bzAuthUser.uid) || ''; } catch (e0) {}
       if (!u) { try { u = String(localStorage.getItem('femo-uid-v1') || ''); } catch (e1) {} }
-      if (!u) return n;
+      if (!u) { try { u = String(localStorage.getItem('femo-consent-uid') || ''); } catch (e1b) {} }
+      /* 1798: this file runs before the app has published a uid, so the account is resolved through the
+         sign-in SDK instead of guessed from a key the app may not have written yet. */
+      if (!u) {
+        try {
+          window.__bz.fb().then(function (X) {
+            var cu = X && X.auth && X.auth.currentUser;
+            if (cu && cu.uid) setPage(n);
+          }).catch(function () {});
+        } catch (e5) {}
+        return n;
+      }
       if (n >= 2 && n <= 5) {
         try { localStorage.setItem('femo-onb-step-v1', u + ':' + String(n)); } catch (e2) {}
         try {
@@ -1949,6 +1960,20 @@ function bzSettle(fn) {
   var STEPS = ['sign in', 'tools', 'message', 'key', 'name and avatar'];
   window.__bzSteps = STEPS;
   window.__bzStepLabel = function (n, tail) { return 'Step ' + n + ' of ' + STEPS.length + '.' + (tail ? ' ' + tail : ''); };
+
+  /* 1798: the layer's Back sets the step to 2 but has no call into this file for page 2, so page 3 used
+     to stay on screen under a step of 2. Page 2 is ours, so we follow the step we are given. */
+  (function () {
+    var last = 0;
+    setInterval(function () {
+      try {
+        var n = Number(window.__bzOnbStep || 0);
+        if (n === last) return;
+        last = n;
+        if (n === 2 && PAGE === 3) page2();
+      } catch (e) {}
+    }, 250);
+  })();
 
   window.__bzFive = {
     begin: function () {
