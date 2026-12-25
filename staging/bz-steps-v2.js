@@ -3142,6 +3142,43 @@
   var FX = { chrome: null, need: null, robot: null, src: '', step: 0, said: 0, saidAt: 0, watch: null };
   var FX_NEXT = { 2: ['xAx'], 3: ['bz5next'], 4: ['bz5knext'], 5: ['xGb'] };
 
+  /* The app's own published functions. The layer asks these instead of reading or pressing the
+     app's nodes: every answer comes from the app's own state or its sign-in service, so no page
+     of the layer depends on the old markup still being there. */
+  function apiFn(name) {
+    try {
+      var a = window.__bzApi;
+      if (a && typeof a[name] === 'function') return a[name];
+    } catch (e) {}
+    return null;
+  }
+  function apiCall(name, a, b) {
+    try { var f = apiFn(name); if (f) return f.call(window.__bzApi, a, b); } catch (e) {}
+    return undefined;
+  }
+  /* The app's own words for a refused sign-in, copied from the app so both screens say the same
+     thing. Used only when the app's own error line has nothing for this press. */
+  function fxAuthWords(e) {
+    var c = String((e && (e.code || e.message)) || e || '');
+    if (/unauthorized-domain/.test(c)) return 'Google sign-in is not allowed from this web address yet. Use email and password here, or try again in a few minutes.';
+    if (/popup-blocked/.test(c)) return 'Your browser blocked the Google window. Allow pop-ups for this page, then try again.';
+    if (/operation-not-allowed/.test(c)) return 'This way of signing in is switched off for Botzaar right now.';
+    if (/email-already-in-use/.test(c)) return 'That email already has a Botzaar account, but that password is not right for it. Check the password, or use Sign in with Google.';
+    if (/wrong-password/.test(c)) return 'That password is not right for this email.';
+    if (/user-not-found/.test(c)) return 'No Botzaar account uses that email.';
+    if (/invalid-credential|invalid-login-credentials/.test(c)) return 'That email and password do not match an account.';
+    if (/invalid-email/.test(c)) return 'That email address is not written correctly.';
+    if (/weak-password/.test(c)) return 'The password is too short. It needs at least 6 characters.';
+    if (/user-disabled/.test(c)) return 'This account is switched off.';
+    if (/too-many-requests/.test(c)) return 'Too many tries. Wait a minute, then try again.';
+    if (/network-request-failed|network/.test(c)) return 'The connection dropped. Check your connection and try again.';
+    if (/popup-closed-by-user|cancelled-popup-request/.test(c)) return 'The Google window closed before it finished. Try again.';
+    if (/account-exists-with-different-credential/.test(c)) return 'That email already signs in another way. Use the method you used before.';
+    if (/requires-recent-login/.test(c)) return 'Sign in again, then try once more.';
+    if (/internal-error/.test(c)) return 'Google sign-in failed inside the browser. Try again, or use email and password.';
+    return 'Sign-in failed. The service returned: ' + (c.replace(/^Firebase: /, '') || 'unknown') + '.';
+  }
+
 
   /* Is any of the app's own sheets showing a page? Used only to keep the app's sign-in on screen. */
   function anySheetVisible() {
@@ -3162,14 +3199,37 @@
   /* Which page is the app on? 1 is its own sign-in page (the app is signed out and its gate is
      up), 2 to 5 are its own steps, 0 is anything else. The layer never drives step 1: the app's
      own page is the page and its own form is the form. */
+  /* The session, from the app's own answer, in three states: true, false, and null while the
+     app's sign-in service has not spoken yet. Page 1 stands on this one fact and on nothing else:
+     no step, no body class, no tap on the profile can put it on screen while a session is alive. */
+  function fxSession() {
+    var h = apiFn('hasSession');
+    if (h) {
+      try {
+        var v = h.call(window.__bzApi);
+        if (v === true) return true;
+        if (v === false) {
+          /* The app answers false until its sign-in service has answered, so an unanswered boot is
+             not the same thing as a signed-out member. */
+          try { if (typeof window.__bzSession !== 'boolean' && !fxAuthKnown()) return null; } catch (e0) {}
+          return false;
+        }
+      } catch (e1) {}
+    }
+    var u = fxSessionUser();
+    if (u === undefined) return null;
+    return (u === null) ? false : true;
+  }
+
   function fxStep() {
     /* Where the member is, from the app's own answer when it publishes one: no node is read to
        work it out. Signed out is page 1, and that comes from the session, not from a card. */
+    var sess = fxSession();
+    if (sess === false) return 1;
     var st = 0;
     try { if (window.__bzApi && typeof window.__bzApi.step === 'function') st = Number(window.__bzApi.step()) || 0; } catch (eA) {}
     if (!st) st = appStep();
     if (st >= 2) return st;
-    if (fxSessionUser() === null) return 1;
     return 0;
   }
 
@@ -3395,31 +3455,34 @@
     FX.robot = rob;
   }
 
-  /* What the app is still waiting for on this step, in the app's own terms. */
+  /* What the app is still waiting for on this step, in the app's own terms. Every answer here is
+     the app's own state, asked for through its published functions. */
   function fxMissing(st) {
     try {
       if (st === 2) {
-        var tool = document.querySelector('#xAsI button.on,#xAsM button.on,#xAsI button[aria-pressed="true"],#xAsM button[aria-pressed="true"]');
-        if (!tool) return 'Pick the assistant you use to continue.';
-        var chk = el('gChk');
-        if (chk && !chk.checked) return 'Tick the box to continue.';
+        if (!fx2Picked()) return 'Pick the assistant you use to continue.';
+        var cons = apiCall('consentOn');
+        if (typeof cons !== 'boolean') { var chk = el('gChk'); cons = !!(chk && chk.checked); }
+        if (!cons) return 'Tick the box to continue.';
         return '';
       }
       if (st === 3) {
-        if (document.body.className.indexOf('bz3copied') < 0) return 'Copy the message to continue.';
+        if (!fx3Copied()) return 'Copy the message to continue.';
         return '';
       }
       if (st === 4) {
-        var k = el('bz5copyk');
-        if (k && k.disabled) return 'Make a key to continue.';
+        var kt = String(apiCall('key') || '');
+        if (!kt.trim() || /no key yet/i.test(kt)) return 'Make a key to continue.';
         return '';
       }
       if (st === 5) {
-        var u = el('xGi'), n = el('xGnm');
+        var bx = document.getElementById('bzFxPn');
+        var u = bx ? bx.querySelector('#bzFxU') : null, n = bx ? bx.querySelector('#bzFxN') : null;
         var uv = u ? String(u.value || '').trim() : '';
         if (!uv) return 'A username, 3 to 20 letters.';
         if (!/^[A-Za-z]{3,20}$/.test(uv)) return 'A username, 3 to 20 letters.';
         if (n && !String(n.value || '').trim()) return 'Add your Botzaar name to continue.';
+        if (!fxBossPick()) return 'Choose your avatar to continue.';
         return '';
       }
     } catch (e) {}
@@ -4029,9 +4092,55 @@
   }
 
   /* Page 1's own controls. Built here, once, and owned by the layer: the Google button, the
-     email field, the password field and the Sign in button. Each press copies the member's
-     values into the app's own fields and calls the app's own sign-in, so the app still performs
-     it and the member's account is the app's account. */
+     email field, the password field and the Sign in button. Each press calls the app's own
+     sign-in, so the app still performs it and the member's account is the app's account. */
+  /* The error line under the layer's Sign in, painted the moment the app's answer comes back. */
+  function fxS1PaintErr() {
+    try {
+      var e = document.getElementById('bzFxErr');
+      if (!e) return;
+      var t = String(FX1.err || '').replace(/\s+/g, ' ').trim();
+      if ((e.textContent || '') !== t) e.textContent = t;
+      e.style.display = t ? 'block' : 'none';
+    } catch (e2) {}
+    try { if (FX1.press) fxSignDone(); } catch (e3) {}
+  }
+
+  /* The member's email and password go to the app's own sign-in function. The app's own button
+     makes the account when the address is new (one press signs up or signs in), so when the
+     service refuses the pair that same create is asked for here, through the app's own create
+     call - without it a new member could not sign up from page 1 at all. */
+  function fxSignInGo(email, pw) {
+    var em = String(email || '').trim(), p = String(pw || '');
+    if (!em || !p) { FX1.err = 'Enter your email and password.'; fxS1PaintErr(); return; }
+    var sf = apiFn('signIn');
+    if (!sf) {
+      /* A build with no sign-in function: the app's own fields and its own button are the only way
+         in, so those are used. On a build that publishes the function, no app node is touched. */
+      try {
+        fxS1Mirror(ei, pi, null, null);
+        var realB = document.getElementById('bzS2go');
+        if (realB && !realB.disabled) realB.click();
+      } catch (e1) { FX1.err = fxAuthWords(e1); fxS1PaintErr(); }
+      return;
+    }
+    var pr;
+    try { pr = sf.call(window.__bzApi, em, p); } catch (e0) { FX1.err = fxAuthWords(e0); fxS1PaintErr(); return; }
+    if (!pr || typeof pr.then !== 'function') return;
+    pr.catch(function (e) {
+      var c = String((e && (e.code || e.message)) || e || '');
+      if (/invalid-credential|user-not-found|wrong-password|invalid-login-credentials/.test(c) &&
+          typeof window.__bzCreateAccount === 'function') {
+        return window.__bzCreateAccount(em, p);
+      }
+      throw e;
+    }).catch(function (e) {
+      FX1.err = fxAuthWords(e);
+      try { FX1.press = null; } catch (e2) {}
+      fxS1PaintErr();
+    });
+  }
+
   function fxS1UI(box, gNode, appE, appP, appB) {
     var q = function (id) { return box.querySelector('#' + id); };
     var gslot = q('bzFxGSlot'), eslot = q('bzFxESlot'), pslot = q('bzFxPSlot'), goslot = q('bzFxGoSlot');
@@ -4048,9 +4157,18 @@
       gb2.textContent = fxT('Sign in with Google');
       gb2.addEventListener('click', function () {
         FX1.press = { btn: gb2, which: 'google', t: (new Date()).getTime() };
+        FX1.err = '';
         fxSignText(gb2, 'Signing in...');
         try { sessionStorage.setItem('bzS1Hold', '1'); } catch (eH) {}
-        try { if (gNode) gNode.click(); } catch (eG) {}
+        /* The app's own Google sign-in, called as a function; the app's own control is pressed
+           only on a build that does not publish it. */
+        var gf = apiFn('googleSignIn');
+        if (gf) {
+          try {
+            var gp = gf.call(window.__bzApi);
+            if (gp && gp.catch) gp.catch(function (eG) { FX1.err = fxAuthWords(eG); fxS1PaintErr(); });
+          } catch (eG2) { FX1.err = fxAuthWords(eG2); fxS1PaintErr(); }
+        } else { try { if (gNode) gNode.click(); } catch (eG3) {} }
       });
       gslot.appendChild(gb2);
     }
@@ -4101,14 +4219,11 @@
       gob.textContent = fxT('Sign in');
       gob.addEventListener('click', function () {
         FX1.press = { btn: gob, which: 'email', t: (new Date()).getTime() };
+        FX1.err = '';
         fxSignText(gob, 'Signing in...');
         try { sessionStorage.setItem('bzS1Hold', '1'); } catch (eH) {}
-        fxS1Mirror(ei, pi, appE, appP);
-        try {
-          var realB = document.getElementById('bzS2go') || appB;
-          if (realB && !realB.disabled) realB.click();
-          else if (typeof window.__bzGateEnter === 'function') window.__bzGateEnter();
-        } catch (eX) {}
+        /* The member's own words go to the app's own sign-in call. */
+        fxSignInGo(ei.value, pi.value);
       });
       goslot.appendChild(gob);
     }
@@ -4122,23 +4237,23 @@
       errslot.appendChild(err);
     }
     if (err) {
-      var t = '';
-      try { if (window.__bzApi && typeof window.__bzApi.signInError === 'function') t = String(window.__bzApi.signInError() || ''); } catch (eA1) {}
+      var t = FX1.err ? String(FX1.err) : '';
+      if (!t) { try { if (window.__bzApi && typeof window.__bzApi.signInError === 'function') t = String(window.__bzApi.signInError() || ''); } catch (eA1) {} }
       if (!t) { try { t = (typeof window.__bzGateErr === 'function') ? String(window.__bzGateErr() || '') : ''; } catch (eE) {} }
-      if (!t) { var s2e = document.getElementById('bzS2err'); t = s2e ? String(s2e.textContent || '') : ''; }
       t = t.replace(/\s+/g, ' ').trim();
       if ((err.textContent || '') !== t) err.textContent = t;
       err.style.display = t ? 'block' : 'none';
     }
-    /* Every keystroke goes to the app's own fields, and the layer's own button follows them. */
+    /* The layer's own button follows its own two fields; the app's fields are not written at all
+       on a build that publishes its sign-in function. */
     var sync = function () {
-      fxS1Mirror(ei, pi, appE, appP);
       var both = !!String(ei.value || '').trim() && !!String(pi.value || '');
       if (both) { if (gob.hasAttribute('disabled')) gob.removeAttribute('disabled'); fxs(gob, F1_GB); }
       else { if (!gob.hasAttribute('disabled')) gob.setAttribute('disabled', ''); fxs(gob, F1_GOD); }
     };
-    if (!ei.__fxSync) { ei.__fxSync = 1; ei.addEventListener('input', sync); ei.addEventListener('change', sync); }
-    if (!pi.__fxSync) { pi.__fxSync = 1; pi.addEventListener('input', sync); pi.addEventListener('change', sync); }
+    var clearErr = function () { if (FX1.err) { FX1.err = ''; fxS1PaintErr(); } };
+    if (!ei.__fxSync) { ei.__fxSync = 1; ei.addEventListener('input', sync); ei.addEventListener('change', sync); ei.addEventListener('input', clearErr); }
+    if (!pi.__fxSync) { pi.__fxSync = 1; pi.addEventListener('input', sync); pi.addEventListener('change', sync); pi.addEventListener('input', clearErr); }
     sync();
     out.e = ei; out.p = pi; out.go = gob; out.err = err;
     return out;
@@ -4169,6 +4284,11 @@
   }
 
   function fxS1On() {
+    /* A member with a session never sees page 1, whatever the app's screen is doing. */
+    if (fxSession() === true) {
+      if (document.getElementById('bzFxS1')) { try { fxS1Off(); } catch (eS1) {} }
+      return;
+    }
     var box = fxS1Build();
     var s2 = document.getElementById('bzS2');
     if (s2) { fxp(s2, 'opacity', '0'); fxp(s2, 'pointer-events', 'none'); }
@@ -4594,33 +4714,37 @@
   function fxPnGate(st) {
     try {
       if (st === 2) {
-        var picked = !!document.querySelector('#xAsI button.on, #xAsI .on, #xAsI [aria-pressed="true"]');
-        var chk = document.getElementById('gChk');
-        return !(picked && chk && chk.checked);
+        var picked2 = !!fx2Picked();
+        var cons = !!apiCall('consentOn');
+        if (!cons) { var chk0 = document.getElementById('gChk'); cons = !!(chk0 && chk0.checked); }
+        return !(picked2 && cons);
       }
       if (st === 3) {
         /* The File's own condition: the message is copied before Next opens. Once it has been
            copied it stays copied for this member, so Back to step 3 and forward again does not
            ask for a second press. */
-        var c3 = document.body.className.indexOf('bz3copied') >= 0;
+        var c3 = fx3Copied();
         if (c3) FX3copied = 1;
         return !(FX3copied || c3);
       }
       if (st === 4) {
-        var kb = document.getElementById('bz5key');
-        var kt = kb ? String(kb.textContent || '') : '';
+        var kt = String(apiCall('key') || '');
+        if (!kt) { var kb = document.getElementById('bz5key'); kt = kb ? String(kb.textContent || '') : ''; }
         return !kt.trim() || /no key yet/i.test(kt);
       }
       if (st === 5) {
-        var u = document.getElementById('xGi'), nm = document.getElementById('xGnm'), t5 = document.getElementById('xGb');
-        if (!u || !nm) return true;
-        var uv5 = String(u.value || '');
+        /* Read from the layer's own two fields: the app's fields are only written so the app's own
+           claim reads what was typed, and they are not the truth the foot is judged on. */
+        var bx5 = document.getElementById('bzFxPn');
+        var fu5 = bx5 ? bx5.querySelector('#bzFxU') : null, fn5 = bx5 ? bx5.querySelector('#bzFxN') : null;
+        if (!fu5 || !fn5) return true;
+        var uv5 = String(fu5.value || '');
         if (!/^[A-Za-z]{3,20}$/.test(uv5)) return true;
         /* A name may only pass as free when the check itself said so. */
         if (!(FX_AV.state === 'free' && FX_AV.name === uv5)) return true;
-        if (!String(nm.value || '').trim()) return true;
-        if (!t5) return true;
-        if (t5.disabled || t5.getAttribute('aria-disabled') === 'true') return true;
+        if (!String(fn5.value || '').trim()) return true;
+        /* The app's own claim refuses an empty figure, so the foot does too. */
+        if (!fxBossPick()) return true;
       }
     } catch (e) {}
     return false;
@@ -4735,13 +4859,25 @@
       'color:' + col + '!important;text-align:left!important;min-height:13px');
     if ((box.textContent || '') !== text) box.textContent = text;
   }
-  function fxAvailCheck(host) {
+  /* The layer's own username field is the truth on this page: the app's field is written only so
+     the app's own claim reads what was typed. */
+  function fxAvailName(host) {
+    var bx = document.getElementById('bzFxPn');
+    var fu = bx ? bx.querySelector('#bzFxU') : null;
+    if (fu) return String(fu.value || '');
     var u = (host && host.querySelector('#xGi')) || el('xGi');
-    var v = u ? String(u.value || '') : '';
+    return u ? String(u.value || '') : '';
+  }
+  /* The names the app's own claim refuses on top of the letters rule, copied from the app so the
+     layer never calls one of them free. */
+  var FX_RES = ['admin', 'boss', 'botzaar', 'root', 'support', 'instinct', 'system', 'official', 'moderator', 'null', 'undefined'];
+  var FX_AV_ASK = { token: 0 };
+  var FX_AV_BAD = 'We cannot check that username right now. Try again in a moment.';
+  function fxAvailCheck(host) {
+    var v = fxAvailName(host);
     var box = (host && host.querySelector('#p5av')) || el('p5av');
-    var verdict = (host && host.querySelector('#bzNameErr')) || el('bzNameErr');
     if (!box) return;
-    if (!v) { fxAvailSet('idle', '', host); FX_AV.name = ''; return; }
+    if (!v) { fxAvailSet('idle', '', host); FX_AV.name = ''; FX_AV_ASK.token++; return; }
     if (!/^[A-Za-z]{3,20}$/.test(v)) {
       var why = /[^A-Za-z]/.test(v) ? 'A username can only contain letters.' :
         (v.length < 3 ? 'A username needs at least 3 letters.' : 'A username can have 20 letters at most.');
@@ -4754,34 +4890,71 @@
        was already accepted. */
     if (FX_AV.freeFor === v) { fxAvailSet('free', 'That username is free.', host); return; }
     if (FX_AV.takenFor === v) { fxAvailSet('taken', 'That username is taken. Try another.', host); return; }
-    if (v !== FX_AV.name) { FX_AV.name = v; FX_AV.state = 'checking'; FX_AV.at = Date.now(); FX_AV.nudges = 0; FX_AV.nudgedAt = 0; }
-    /* The app runs this check itself and writes its verdict under the field: "… is yours." or
-       "… is taken." The layer reads that verdict and never invents one; only a verdict that names
-       this exact username may unlock the foot, and no verdict at all leaves it shut. */
+    if (FX_RES.indexOf(v.toLowerCase()) >= 0) {
+      FX_AV.takenFor = v; FX_AV.freeFor = ''; FX_AV.name = v; FX_AV.state = 'taken';
+      fxAvailSet('taken', 'That username is taken. Try another.', host);
+      return;
+    }
+    if (v !== FX_AV.name) {
+      FX_AV.name = v; FX_AV.state = 'checking'; FX_AV.at = Date.now();
+      fxAvailSet('checking', 'Checking whether that username is free\u2026', host);
+      fxAvailAsk(v, host);
+      return;
+    }
+    /* The answer for this name is still on its way; a check that never answers is never a pass. */
+    if (FX_AV.state === 'checking' && Date.now() - (FX_AV.at || 0) > 15000) {
+      fxAvailSet('error', FX_AV_BAD, host);
+    }
+  }
+  /* The app's own availability answer, asked of the same place the app asks, with no node read. */
+  function fxAvailAsk(v, host) {
+    var f = apiFn('nameVerdict');
+    var tok = ++FX_AV_ASK.token;
+    if (!f) { fxAvailFromApp(v, host); return; }
+    var pr = null;
+    try { pr = f.call(window.__bzApi, v); } catch (e) { pr = null; }
+    if (!pr || typeof pr.then !== 'function') { fxAvailFromApp(v, host); return; }
+    var done = false;
+    var settle = function (state, text) {
+      if (done) return;
+      done = true;
+      if (tok !== FX_AV_ASK.token || FX_AV.name !== v) return;
+      FX_AV.state = state;
+      if (state === 'free') { FX_AV.freeFor = v; FX_AV.takenFor = ''; }
+      else if (state === 'taken') { FX_AV.takenFor = v; FX_AV.freeFor = ''; }
+      fxAvailSet(state, text, host);
+      try { fxPn(st2now()); } catch (e) {}
+    };
+    setTimeout(function () { settle('error', FX_AV_BAD); }, 12000);
+    pr.then(function (verdict) {
+      var s = String(verdict || '').toLowerCase();
+      if (s === 'free') settle('free', 'That username is free.');
+      else if (s === 'taken') settle('taken', 'That username is taken. Try another.');
+      else if (s === 'invalid') settle('invalid', 'A username can only contain 3 to 20 letters.');
+      else settle('error', FX_AV_BAD);
+    }, function () { settle('error', FX_AV_BAD); });
+  }
+  /* An older build with no availability function: the app answers on the field's own blur and
+     writes its verdict under it, so the field is left a few times and that line is read. */
+  function fxAvailFromApp(v, host) {
+    var u = (host && host.querySelector('#xGi')) || el('xGi');
+    var verdict = (host && host.querySelector('#bzNameErr')) || el('bzNameErr');
     var t = verdict ? String(verdict.textContent || '').replace(/\s+/g, ' ').trim() : '';
     var mine = t.indexOf('@' + v) >= 0;
-    if (mine && /is yours/i.test(t)) { FX_AV.freeFor = v; FX_AV.takenFor = ''; fxAvailSet('free', 'That username is free.', host); }
-    else if (mine && /taken/i.test(t)) { FX_AV.takenFor = v; FX_AV.freeFor = ''; fxAvailSet('taken', 'That username is taken. Try another.', host); }
-    else {
-      /* No verdict yet for this exact name: ask the app again for it, without touching any other
-         field, rather than waiting on something else to trigger its check. */
-      var waited = Date.now() - (FX_AV.at || 0);
-      /* The app's own check does not always run off the keystrokes: on the live page a name can sit
-         there with no verdict at all until the field is left. So the layer leaves it - an input, a
-         change, and a blur/focusout that the app's own handler answers - without taking the focus
-         away from the member, and asks again a few times before it says it cannot tell. */
-      if (u && waited > 600 && (FX_AV.nudges || 0) < 5 && Date.now() - (FX_AV.nudgedAt || 0) > 1100) {
-        FX_AV.nudges = (FX_AV.nudges || 0) + 1;
-        FX_AV.nudgedAt = Date.now();
-        try { u.dispatchEvent(new Event('input', { bubbles: true })); } catch (eI) {}
-        try { u.dispatchEvent(new Event('change', { bubbles: true })); } catch (eC) {}
-        try { u.dispatchEvent(new FocusEvent('blur')); } catch (eB) { try { u.dispatchEvent(new Event('blur')); } catch (eB2) {} }
-        try { u.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); } catch (eF) {}
-        try { if (window.__bzWarmClaim661) window.__bzWarmClaim661(); } catch (eW) {}
-      }
-      if (waited > 15000) fxAvailSet('error', 'We cannot check that username right now. Try again in a moment.', host);
-      else fxAvailSet('checking', 'Checking whether that username is free\u2026', host);
+    if (mine && /is yours/i.test(t)) { FX_AV.freeFor = v; FX_AV.takenFor = ''; FX_AV.state = 'free'; fxAvailSet('free', 'That username is free.', host); return; }
+    if (mine && /taken/i.test(t)) { FX_AV.takenFor = v; FX_AV.freeFor = ''; FX_AV.state = 'taken'; fxAvailSet('taken', 'That username is taken. Try another.', host); return; }
+    var waited = Date.now() - (FX_AV.at || 0);
+    if (u && waited > 600 && (FX_AV.nudges || 0) < 5 && Date.now() - (FX_AV.nudgedAt || 0) > 1100) {
+      FX_AV.nudges = (FX_AV.nudges || 0) + 1;
+      FX_AV.nudgedAt = Date.now();
+      try { u.dispatchEvent(new Event('input', { bubbles: true })); } catch (eI) {}
+      try { u.dispatchEvent(new Event('change', { bubbles: true })); } catch (eC) {}
+      try { u.dispatchEvent(new FocusEvent('blur')); } catch (eB) { try { u.dispatchEvent(new Event('blur')); } catch (eB2) {} }
+      try { u.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); } catch (eF) {}
+      try { if (window.__bzWarmClaim661) window.__bzWarmClaim661(); } catch (eW) {}
     }
+    if (waited > 15000) { FX_AV.state = 'error'; fxAvailSet('error', FX_AV_BAD, host); }
+    else { FX_AV.state = 'checking'; fxAvailSet('checking', 'Checking whether that username is free\u2026', host); }
   }
   function fxAvail(host) { try { fxAvailCheck(host); } catch (e) {} }
 
@@ -4808,6 +4981,21 @@
       return m ? String(m) : '';
     } catch (e) { return ''; }
   }
+  /* The card the app itself has marked, which is what its own step-2 Next reads. */
+  function fx2Card() {
+    try {
+      var on = document.querySelector('#xAsI button.on, #xAsI button[aria-pressed="true"], #xAsM button.on, #xAsM button[aria-pressed="true"]');
+      if (on && on.id) return String(on.id).replace('xAs_', '');
+    } catch (e) {}
+    return '';
+  }
+  function fx2Picked() {
+    /* The tool the member chose: the card the app has marked, then the record the app keeps. */
+    var c = fx2Card();
+    if (c) return c;
+    var p = apiCall('pick');
+    return p ? String(p) : '';
+  }
   function fx2Tile(t) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -4818,15 +5006,19 @@
       (t.st ? '<i class="st">' + t.st + '</i>' : '');
     if (!t.off) {
       b.addEventListener('click', function () {
-        /* The app's own pick, then its own repaint; if the app still has not marked the tile,
-           the press is handed to the app's own tile, which is the control that really makes it. */
-        try { if (typeof window.__bzSetPick === 'function') window.__bzSetPick(t.id); } catch (eP) {}
-        try { if (typeof window.__bzPickPaint === 'function') window.__bzPickPaint(); } catch (ePP) {}
+        /* The app's own card is what its step-2 Next reads, so it is pressed while the app has
+           not already marked this one. Read before anything is written: the record below would
+           otherwise answer for the card and the press would be skipped. */
+        var had = fx2Card();
         try {
-          var real = document.getElementById('xAs_' + t.id);
-          var on = document.querySelector('#xAsI button.on, #xAsM button.on');
-          if (real && (!on || on.id !== 'xAs_' + t.id)) real.click();
+          if (had !== t.id) {
+            var real = document.getElementById('xAs_' + t.id);
+            if (real) real.click();
+          }
         } catch (eR) {}
+        /* The app's own record of the choice, through its published function. */
+        apiCall('setPick', t.id);
+        try { if (typeof window.__bzPickPaint === 'function') window.__bzPickPaint(); } catch (ePP) {}
         try { fx2Paint(document.getElementById('bzFxPn')); } catch (e2) {}
       });
     }
@@ -4834,15 +5026,7 @@
   }
   function fx2Paint(box) {
     if (!box) return;
-    var cur = '';
-    try {
-      var on = document.querySelector('#xAsI button.on, #xAsI button[aria-pressed="true"]');
-      if (on && on.id) cur = on.id.replace('xAs_', '');
-      if (!cur) {
-        var on2 = document.querySelector('#xAsM button.on, #xAsM button[aria-pressed="true"]');
-        if (on2 && on2.id) cur = on2.id.replace('xAs_', '');
-      }
-    } catch (e) {}
+    var cur = fx2Picked();
     Array.prototype.forEach.call(box.querySelectorAll('.bz2t'), function (b) {
       var mine = b.getAttribute('data-tool') === cur;
       if (mine !== b.classList.contains('on')) b.classList.toggle('on', mine);
@@ -4878,37 +5062,47 @@
       ac.innerHTML = '<label class="bz2c"><input type="checkbox" id="bz2chk"><span>' + sent + '</span></label>';
       var chk = ac.querySelector('#bz2chk');
       chk.addEventListener('change', function () {
-        /* The app's own tick is what records consent: it is set, and its own change is fired. */
+        var want = !!chk.checked;
+        /* The app's own record of consent, through its published function. The app keys that record
+           on the account it has finished reading, so a write made in the first moments after a
+           sign-in can land nowhere; it is asked again until the app answers that it is on. */
+        if (want) { apiCall('setConsent', true); fxConsentRetry(); }
+        /* The app's step-2 Next reads its own tick node, so the tick is set the way the app expects
+           to see it as well. */
         try {
           var real = document.getElementById('gChk');
-          if (real) {
-            var want = !!chk.checked;
+          if (real && !!real.checked !== want) {
+            try { real.click(); } catch (eK) {}
             if (!!real.checked !== want) {
-              /* A real press on the app's own tick is what records consent: it is clicked, and if
-                 that leaves it where it was, it is set and told it changed. */
-              try { real.click(); } catch (eK) {}
-              if (!!real.checked !== want) {
-                real.checked = want;
-                real.dispatchEvent(new Event('change', { bubbles: true }));
-                real.dispatchEvent(new Event('input', { bubbles: true }));
-              }
+              real.checked = want;
+              real.dispatchEvent(new Event('change', { bubbles: true }));
+              real.dispatchEvent(new Event('input', { bubbles: true }));
             }
           }
         } catch (eC) {}
-        try { if (typeof window.__bzConsentSet === 'function') window.__bzConsentSet(); } catch (eC2) {}
-        try { var r2 = document.getElementById('gChk'); chk.checked = r2 ? !!r2.checked : chk.checked; } catch (eD) {}
         try { fxPn(st2now()); } catch (eE) {}
       });
     }
-    /* The tick shows the app's own state, never a guess - asked for through its own answer. */
+    /* The tick shows the app's own state, never a guess - asked for through its own answer, and
+       never put back off while the member's own tick is set: a box that undoes itself under the
+       finger is worse than one that waits for the record. */
     try {
-      var on2 = null;
-      if (window.__bzApi && typeof window.__bzApi.consentOn === 'function') on2 = !!window.__bzApi.consentOn();
-      else { var real0 = document.getElementById('gChk'); on2 = real0 ? !!real0.checked : null; }
+      var on2 = !!apiCall('consentOn');
+      if (!on2) { var real0 = document.getElementById('gChk'); on2 = !!(real0 && real0.checked); }
       var mine = box.querySelector('#bz2chk');
-      if (mine && on2 !== null && mine.checked !== on2) mine.checked = on2;
+      if (mine && mine.checked !== on2) mine.checked = on2;
     } catch (eS) {}
     fx2Paint(box);
+  }
+  /* The app's own consent record, asked for again until the app says it is on. */
+  function fxConsentRetry() {
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      if (apiCall('consentOn') === true || n > 8) { clearInterval(iv); return; }
+      apiCall('setConsent', true);
+      try { fxPn(st2now()); } catch (e) {}
+    }, 700);
   }
   function st2now() { try { return fxStep(); } catch (e) { return 2; } }
 
@@ -4928,6 +5122,12 @@
       var v = (n.value !== undefined && n.tagName !== 'DIV') ? String(n.value || '') : String(n.textContent || '');
       return v.replace(/\s+\n/g, '\n').trim();
     } catch (e) { return ''; }
+  }
+  /* Whether the app has recorded that the message was copied, from its own answer. */
+  function fx3Copied() {
+    var c = apiCall('copied');
+    if (typeof c === 'boolean') return c;
+    try { return document.body.className.indexOf('bz3copied') >= 0; } catch (e) { return false; }
   }
   function fx3Copy(text) {
     try {
@@ -4967,7 +5167,8 @@
       b.textContent = fxT('Copy message for my AI agent');
       b.addEventListener('click', function () {
         var ok3 = fx3Copy(fx3Text());
-        try { var real = document.getElementById('bz5copy'); if (real) real.click(); } catch (eC) {}
+        /* The app's own record that this page's message was copied; its Next has no other guard. */
+        apiCall('setCopied', true);
         try { c.__done = !!ok3; } catch (eD3) {}
         try { fxPn(st2now()); } catch (eP) {}
       });
@@ -4975,7 +5176,7 @@
     }
     var btn = c.querySelector('#bz3copy');
     if (btn) {
-      var copied = document.body.className.indexOf('bz3copied') >= 0 || !!c.__done;
+      var copied = fx3Copied() || !!c.__done;
       var want = copied ? fxT('Copied') : fxT('Copy message for my AI agent');
       if ((btn.textContent || '') !== want) btn.textContent = want;
       if (copied !== btn.classList.contains('done')) btn.classList.toggle('done', copied);
@@ -5008,10 +5209,10 @@
       gb.type = 'button';
       gb.id = 'bz4gen';
       gb.addEventListener('click', function () {
-        /* The app's own Generate is the control that mints the key; the mint helper is asked as
-           well, so whichever the app answers on, the key is asked for. */
-        try { var real = document.getElementById('bz5gen'); if (real) real.click(); } catch (eG) {}
-        try { if (typeof window.__bzApiMint === 'function') window.__bzApiMint(); } catch (eG2) {}
+        /* The app's own mint, through its published function: that function presses the app's own
+           Generate control while the app still has one, so this is the same mint the app does. */
+        var minted = apiCall('mintKey');
+        if (!minted) { try { if (typeof window.__bzApiMint === 'function') window.__bzApiMint(); } catch (eG2) {} }
         try { fxPn(st2now()); } catch (eP) {}
       });
       g.appendChild(gb);
@@ -5036,7 +5237,6 @@
       cb.textContent = fxT('Copy the key');
       cb.addEventListener('click', function () {
         var ok4 = fx3Copy(fx4Key());
-        try { var real = document.getElementById('bz5copyk'); if (real) real.click(); } catch (eC) {}
         try { c.__done4 = !!ok4; } catch (eD4) {}
         try { fxPn(st2now()); } catch (eP) {}
       });
@@ -5044,8 +5244,7 @@
     }
     if (c) {
       var cb2 = c.querySelector('#bz4copy');
-      var copied4 = document.body.className.indexOf('bz4copied') >= 0 || !!c.__done4 ||
-        /copied/i.test(String((document.getElementById('bz5copyk') || {}).textContent || ''));
+      var copied4 = !!apiCall('keyCopied') || !!c.__done4;
       if (cb2) {
         var want4 = copied4 ? fxT('Copied') : fxT('Copy the key');
         if ((cb2.textContent || '') !== want4) cb2.textContent = want4;
@@ -5341,6 +5540,45 @@
     if (f2) fxPin(f2, P1_FIG);
   }
 
+  /* The app's own Enter office. __bzGateEnter is the app's own handler, so the username claim and
+     the finish are the app's own work. The app's published enterOffice() only turns the step to 7
+     and shows the office, which would open it with the username unclaimed, so it is not used. */
+  function fxEnterOffice() {
+    if (typeof window.__bzGateEnter !== 'function') return false;
+    try {
+      var r = window.__bzGateEnter();
+      if (r && typeof r.then === 'function') r.catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+  /* The loader comes down again when the app did not take the press: nobody is left on a screen
+     that says it is opening something it never opens. */
+  function fxOfficeWait() {
+    var t0 = (new Date()).getTime();
+    var iv = setInterval(function () {
+      var st = 0, busy = false;
+      try { st = fxStep(); } catch (e) {}
+      try { busy = (typeof window.__bzGateBusy === 'function') && !!window.__bzGateBusy(); } catch (e2) {}
+      if (st !== 5 && st !== 0) { clearInterval(iv); return; }
+      if (busy) { if ((new Date()).getTime() - t0 > 20000) clearInterval(iv); return; }
+      if ((new Date()).getTime() - t0 < 2500) return;
+      clearInterval(iv);
+      try { sessionStorage.removeItem('bzOfficeHold'); } catch (e3) {}
+      try { fxLoadOff(); } catch (e4) {}
+    }, 300);
+  }
+  /* The figure the member chose on this page, from the app's own tile and its stored choice. */
+  function fxBossPick() {
+    try {
+      if (window.__bzAv) return 'av';
+      var b = document.getElementById('xFb'), g = document.getElementById('xFg');
+      if (b && /(^|\s)(on|sel|chosen|active)(\s|$)/.test(String(b.className || ''))) return 'boy';
+      if (g && /(^|\s)(on|sel|chosen|active)(\s|$)/.test(String(g.className || ''))) return 'girl';
+    } catch (e) {}
+    var bf = apiCall('boss');
+    return bf ? String(bf) : '';
+  }
+
   function fxPn(st) {
     var pg = PN[st];
     if (!pg) return;
@@ -5406,7 +5644,6 @@
       mineN.setAttribute('data-bz', 'mine');
       mineN.textContent = fxT(pg.nextLabel || (st === 5 ? 'Enter office' : 'Next'));
       mineN.addEventListener('click', function () {
-        var t = el(pg.next);
         if (fxPnGate(st)) return;
         /* Enter office: the office is not shown until it is drawn. */
         if (st === 5) {
@@ -5414,7 +5651,10 @@
           /* The app reloads itself on the way to the office: the flag carries the loading screen
              into the new document, so the office is never seen half drawn on either side. */
           try { sessionStorage.setItem('bzOfficeHold', '1'); } catch (eOH) {}
+          /* The app's own Enter office, called as a function. */
+          if (fxEnterOffice()) { fxOfficeWait(); return; }
         }
+        var t = el(pg.next);
         if (t && !t.disabled) { fxPress(t); fxWatch(t); }
       });
       fn.appendChild(mineN);
@@ -5527,20 +5767,31 @@
          it, and the handoff flags go with it. The app says so in its own body class as well as in
          its step, and the class is the earlier of the two. */
       /* The session is the one fact page 1 stands on. */
-      var sessUser = fxSessionUser();
-      var signedOut = (sessUser === null);
-      var officeUp = (sessUser !== null) && (st >= 6 || (function () {
+      var sess = fxSession();
+      var signedOut = (sess === false);
+      var signedIn = (sess === true);
+      /* A session is alive: page 1 is not on the page at all, and nothing the app's route, step or
+         body classes say can put it back - a tap on the profile paints the app's own sheet, not
+         the sign-in page. */
+      if (signedIn) {
+        if (document.getElementById('bzFxS1')) { try { fxS1Off(); } catch (eS1b) {} }
+        try { sessionStorage.removeItem('bzS1Hold'); } catch (eO2) {}
+        holdFlag = false;
+        FX1.press = null;
+      }
+      var officeUp = signedIn && (st >= 6 || (function () {
         try { return /\b(bzOk|bzMem)\b/.test(String(document.body.className || '')); } catch (eO) { return false; }
       })());
       if (officeUp) {
         if (document.getElementById('bzFxS1')) fxS1Off();
-        try { sessionStorage.removeItem('bzS1Hold'); } catch (eO2) {}
+        try { sessionStorage.removeItem('bzS1Hold'); } catch (eO3) {}
         holdFlag = false;
       }
       /* Signed out: page 1 is the page, fully drawn, and nothing the app says changes that. */
       if (signedOut) holdFlag = holdFlag || true;
-      /* In the handoff the step is not known yet: page 1 is the page until it is. */
-      if (signedOut || st === 1 || (st === 0 && holdFlag)) {
+      /* In the handoff the step is not known yet: page 1 is the page until it is - and never
+         while a session is alive. */
+      if (!signedIn && (signedOut || st === 1 || (st === 0 && holdFlag))) {
         /* Step 1 is the File's own page, drawn as the File draws it, with the app's real form
            inside it. Nothing of the layer's writes into or presses that form. */
         if (host && host.style.display !== 'none') host.style.display = 'none';
@@ -5590,7 +5841,7 @@
          stays painted until the page after it is really painted: the layer's own page for the
          step the app has reached, with its form and its foot on screen. Nothing else waits on
          this; the rest of the pass runs either way. */
-      var holdS1 = document.getElementById('bzFxS1');
+      var holdS1 = signedIn ? null : document.getElementById('bzFxS1');
       if (holdS1) {
         var nextUp = false;
         if (st >= 2 && st <= 5) {
