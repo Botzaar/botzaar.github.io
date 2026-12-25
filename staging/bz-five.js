@@ -2551,10 +2551,12 @@ function bzSettle(fn) {
         try { want = !!sessionStorage.getItem(K); } catch (e) { want = false; }
         if (!want) { clearInterval(iv); return; }
         if (sheetOpen()) { clearInterval(iv); return; }
+        /* v1908: measured on 1907 - the restore never fired because it waited for the HQ dashboard to be
+           on screen, and Settings is opened from the profile page, where the dashboard is not shown. The
+           only condition is that the menu button is really laid out; then it is pressed once. */
         var ham = document.getElementById('xHam');
-        var dash = document.getElementById('dash');
-        var dashOn = !!(dash && getComputedStyle(dash).display !== 'none' && dash.getBoundingClientRect().height > 100);
-        if (ham && dashOn) ham.click();
+        var hr = ham ? ham.getBoundingClientRect() : null;
+        if (ham && hr && hr.width > 10 && hr.height > 10) { ham.click(); clearInterval(iv); }
       } catch (e) {}
     }, 250);
   } catch (e) {}
