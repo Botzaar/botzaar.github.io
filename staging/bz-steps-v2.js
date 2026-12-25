@@ -5571,6 +5571,11 @@
             pbh.querySelector('#bzFxInner') && pbh.querySelector('#fxNext>button[data-bz="mine"]') &&
             pbh.getBoundingClientRect().height > 100);
         } else if (st >= 6) nextUp = true;
+        /* Page 1 is only taken down once the next page has been up for a whole pass: the app
+           rebuilds its sheet as the step settles, and removing page 1 on the first sight of the
+           next page is what left one frame with nothing on it. */
+        if (nextUp) fxS1Up = (fxS1Up || 0) + 1; else fxS1Up = 0;
+        if (nextUp && fxS1Up < 2) nextUp = false;
         if (!nextUp) {
           /* Keep page 1 as it is and still build what comes next underneath it. */
           try {
@@ -5754,6 +5759,7 @@
   }
   var FX_BUSY = 0;
   var fxS1Hold = 0;
+  var fxS1Up = 0;
 
   if (document.body) fxStart(); else setTimeout(fxStart, 60);
 
