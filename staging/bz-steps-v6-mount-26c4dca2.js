@@ -3969,6 +3969,28 @@
         setTimeout(fxWait, 100);
       })();
     });
+    /* v1897: the layer rebuilds this box, and a binding on the old door dies with it - measured on
+       1896, the door was pressed 3.8 s after load and nothing happened at all, no form, no loader.
+       The press is caught on the document instead, so it works on whatever door is on screen. */
+    document.addEventListener('click', function (e) {
+      try {
+        var t = e.target;
+        if (!t || !t.closest || !t.closest('#bzFxDoor')) return;
+        var f2 = document.getElementById('bzFxForm');
+        if (!f2) return;
+        FX1.open = true;
+        var ready2 = function () { var b = document.getElementById('bzS2go'); return !!(b && b.getBoundingClientRect().width > 100); };
+        var show2 = function () { f2.style.display = 'flex'; var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} } };
+        if (ready2()) { show2(); return; }
+        try { if (window.__bzPressLoad) window.__bzPressLoad('door'); } catch (eL) {}
+        var n2 = 0;
+        (function w2() {
+          if (ready2()) { show2(); try { if (window.__bzPressOff) window.__bzPressOff('door form ready'); } catch (eO) {} return; }
+          if (++n2 > 40) { show2(); try { if (window.__bzPressOff) window.__bzPressOff('door form timeout'); } catch (eT) {} return; }
+          setTimeout(w2, 100);
+        })();
+      } catch (x) {}
+    }, true);
     /* Every language the app carries, all ten on screen as one row under the header: five to a
        line, two lines, inside the page's margins at 414. */
     var row = box.querySelector('#bzFxLangPanel');
