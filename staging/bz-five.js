@@ -2731,7 +2731,10 @@ function bzSettle(fn) {
         }
       } catch (e) {}
     }
-    setInterval(fit, 400);
+    /* v1931: every frame, because the app rewrites the inner column's style as it repaints and a
+       400ms re-assert lost the race - measured on 1930, the zoom read empty and the box was back to
+       425 of content in 392. */
+    (function loop() { try { fit(); } catch (e) {} try { requestAnimationFrame(loop); } catch (e2) { setTimeout(loop, 100); } })();
     window.addEventListener('resize', function () { last = 0; fit(); }, true);
   } catch (e) {}
 })();
