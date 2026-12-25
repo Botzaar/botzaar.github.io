@@ -55,7 +55,27 @@
   /* v958 STAGING: a Google window that is closed or never answers gives the screen back. The tap rule holds
      the loading screen until a real answer, and this is the honest end of that wait - otherwise an abandoned
      window leaves him on the loading screen until the failsafe. */
+  /* v1899: a Google press is a flight we are inside. While it runs, the 2.5 s "sign-in card is back"
+     guard must not drop the loader - the card legitimately sits underneath Google's window, and dropping
+     the loader there leaves the member looking at page 1 while he is still signing in. Measured on 1897:
+     "hidden: sign-in card is back at 7074", 2.5 s into a Google press, page 1 exposed from then on.
+     When the flight ends with no answer, the loader comes down onto page 1 with a line, never silently. */
+  function flightStart(why) {
+    window.__bzGsiFlight = Date.now();
+    try { if (window.bzLog) window.bzLog('gsi', 'flight start: ' + why); } catch (e) {}
+  }
+  function flightEnded(why) {
+    var was = window.__bzGsiFlight; window.__bzGsiFlight = 0;
+    if (!was) return;
+    try { if (window.bzLog) window.bzLog('gsi', 'flight end with no answer: ' + why); } catch (e) {}
+    try {
+      var e2 = document.getElementById('bzS2err');
+      if (e2) { e2.textContent = 'Google did not finish signing you in. Try again.'; e2.style.display = 'block'; }
+    } catch (eE) {}
+    try { if (window.__bzPressOff) window.__bzPressOff('google flight ended: ' + why); } catch (eO) {}
+  }
   function flightOver(why) {
+    try { flightEnded(why); } catch (eF0) {}
     try { sessionStorage.removeItem('bzBootSignIn'); } catch (e) {}
     try { if (window.__bzBootUnlock) window.__bzBootUnlock(why || 'sign-in window closed'); } catch (e) {}
   }
@@ -121,6 +141,7 @@
       if (b.disabled) return;
       /* the boot screen comes up on the tap itself, and the card is held from here, not after the exchange */
       try { if (window.__bzBootTapStart) window.__bzBootTapStart(); } catch (e) {}
+      flightStart('google row');
       holdSteps();
       b.disabled = true;
       var was = b.innerHTML;
@@ -435,6 +456,8 @@
       try { sc = String((window.__bzSignup && window.__bzSignup.state ? window.__bzSignup.state() : {}) .screen || ''); } catch (e) {}
       /* a press still in flight keeps the loader; only a finished attempt that is back on the card drops it */
       if (fl || sc !== 'signin') return;
+      /* v1899: a press in flight keeps the loader, however long Google's window stays open. */
+      try { if (window.__bzGsiFlight && Date.now() - window.__bzGsiFlight < 180000) { log('pressld', 'kept: google flight in progress'); return; } } catch (eG) {}
       hide('sign-in card is back');
     } catch (e) {}
   }, 400);
