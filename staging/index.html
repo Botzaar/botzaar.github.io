@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="1858" class="bzBoot">
+<html lang="en" dir="ltr" data-build="1861" class="bzBoot">
 <script id="bzHandoffLd">/* 1695: one loader for the hand-off. Tapping "Enter office" used to close the sheet first and raise
    the loading screen about 300ms later, so the member saw a black gap, and two different screens
    (the boot one and the office cover) played one after the other. The boot screen is now raised in the
@@ -531,6 +531,12 @@ html.bzBoot #bzLd{display:flex!important}
     if(lockAt)return;
     if(finished&&!force)return;
     lockAt=Date.now();
+    /* v1311 STAGING: the class alone does not show the loader. An earlier release leaves an inline
+       `display:none !important` on #bzLd, and an inline !important beats the `html.bzBoot #bzLd` rule -
+       measured on 1860 at 414x736, the loader was never on screen for the whole press-to-office run and
+       page 1 was the only thing the member saw. Clearing the inline display is what makes the boot lock
+       actually raise the loading page. */
+    try{var _l0=document.getElementById('bzLd');if(_l0)_l0.style.removeProperty('display');}catch(e){}
     try{h.className=(h.className+' bzBoot').replace(/\s+/g,' ').trim();}catch(e){}
     log('screen up'+(tap?' at tap':' at boot'));
     poll();
