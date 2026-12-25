@@ -1119,25 +1119,24 @@ try {
     s.onerror = function () { cb(new Error('Google sign-in service did not load')); };
     (document.head || document.documentElement).appendChild(s);
   }
+  /* v1771: Google's own authorize page, reached by a plain top-level navigation. Google Identity Services'
+     redirect mode did not leave the page here, and this request is the same one it builds: no Firebase
+     handler is involved at any point, and the member sees accounts.google.com. */
   window.__bzGisRedirect = function () {
     return new Promise(function (resolve, reject) {
-      bzLoadGis(function (err) {
-        if (err) { reject(err); return; }
-        try {
-          var tc = window.google.accounts.oauth2.initTokenClient({
-            client_id: BZ_GIS_CLIENT,
-            scope: 'openid email profile',
-            ux_mode: 'redirect',
-            callback: function () {},
-            error_callback: function (e) {
-              try { window.__bzSignError = String((e && (e.type || e.message)) || 'gis-error'); } catch (x) {}
-              bzSignInLine('Google sign-in did not start. Check the connection and tap again.');
-            }
-          });
-          tc.requestAccessToken({ prompt: 'select_account' });
-          resolve('redirecting');
-        } catch (e) { reject(e); }
-      });
+      try {
+        var ru = String(location.origin + location.pathname);
+        if (!/\.html?$/.test(ru)) ru = ru.replace(/\/$/, '') + '/index.html';
+        var u = 'https://accounts.google.com/o/oauth2/v2/auth' +
+          '?client_id=' + encodeURIComponent(BZ_GIS_CLIENT) +
+          '&redirect_uri=' + encodeURIComponent(ru) +
+          '&response_type=token' +
+          '&scope=' + encodeURIComponent('openid email profile') +
+          '&prompt=select_account';
+        try { window.__bzSignError = ''; } catch (e) {}
+        location.assign(u);
+        resolve('redirecting');
+      } catch (e) { reject(e); }
     });
   };
   window.__bzGisReturn = function () {
