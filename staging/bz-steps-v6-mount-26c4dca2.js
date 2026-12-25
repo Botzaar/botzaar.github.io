@@ -641,6 +641,10 @@
     if (!document.getElementById('bzStepsV2Early')) {
       var early = document.createElement('style');
       early.id = 'bzStepsV2Early';
+      /* v1887: the page layer's own style pass strips a display set inline on its box, so a hide
+         written there does not survive one pass. With the office on screen the flow is over: this
+         rule takes the panel and page 1 out from the stylesheet, where that pass cannot undo it. */
+      try { early.textContent += 'html.bzOffice #bzFxPn,html.bzOffice #bzFxS1{display:none!important;visibility:hidden!important}'; } catch (eC7) {}
       /* Doubled ids: the app hides these with class rules such as html.bzBoot #bzLd{display:flex!important},
          and a class beats an id. #id#id wins on specificity, which is why every one of them is doubled. */
       /* In route A the app's own gate and its own step sheets are the real pages from step 2 on, so
@@ -6119,6 +6123,7 @@
          the panel is put away on every pass, not once. */
       try {
         if (document.body && document.body.classList.contains('bzOk')) {
+          try { document.documentElement.classList.add('bzOffice'); } catch (eO7) {}
           var pnO = document.getElementById('bzFxPn');
           if (pnO && getComputedStyle(pnO).display !== 'none') pnO.style.setProperty('display', 'none', 'important');
           var p1O = document.getElementById('bzFxS1');
