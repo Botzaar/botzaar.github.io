@@ -486,7 +486,10 @@ html.bzSignedOut #dash,html.bzSignedOut #xbar{visibility:hidden!important}
 html.bzBoot #bzToast,html.bzBoot #bzSus,html.bzBoot #bzMaintKey,html.bzBoot #gKeyErr,html.bzBoot #bzNetBar,html.bzBoot #bzOffBar{display:none!important}
 html[data-mode="maintenance"] #bzLd{display:none!important}
 #bzLd{position:fixed;inset:0;z-index:2147483647;background:#0b0e17;display:flex;pointer-events:none;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4}
-html.bzBoot #bzLd{display:flex!important}
+html.bzBoot #bzLd{display:flex!important}/* v1310 STAGING: while the boot screen is up, no page-1 layer may be on screen. He reported page 1
+   flashing between pressing Sign in with email and the office opening. The loader is the only thing a
+   member may see from the submit until the office is painted: the gate, the step-1 card and the five
+   pages are held invisible for exactly as long as the loader is up, and reappear the moment it is not. */html.bzBoot #bzS2,html.bzBoot #bzFxS1,html.bzBoot #gate,html.bzBoot #bz5,html.bzBoot #xGate{visibility:hidden!important}html.bzFlight #bzS2,html.bzFlight #bzFxS1,html.bzFlight #gate,html.bzFlight #bz5,html.bzFlight #xGate{visibility:hidden!important}
 /* the mark sits at the exact centre of the screen and never moves; only the line under it changes */
 #bzLd .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
 #bzLd .rb{width:60px;height:60px;position:relative}
@@ -591,6 +594,11 @@ html.bzBoot #bzLd{display:flex!important}
       var tapx=tap||inflight();
       /* the answer, whatever painted the page: signed out means the office and the account bar are not shown */
       try{if(authAnswered()&&signedOut()&&!signedIn()){h.className=(h.className+' bzSignedOut').replace(/\s+/g,' ').trim();}else{h.className=h.className.replace(/\s*bzSignedOut\b/g,'').trim();}}catch(e){}
+      /* v1310 STAGING: a sign-in is in flight from the submit until the office is painted, and in that
+         window page 1 must not be on screen - not for a frame. He reported it flashing between pressing
+         Sign in with email and the office opening. The flag is the one the tap already writes, and it only
+         hides anything while the loader is actually up, so a stale flag can never leave a blank page. */
+      try{if(inflight()&&lockAt){if(h.className.indexOf('bzFlight')<0)h.className=(h.className+' bzFlight').replace(/\s+/g,' ').trim();}else{h.className=h.className.replace(/\s*bzFlight\b/g,'').trim();}}catch(e){}
       wrapLog();
       if(authAnswered())mark('auth');
       try{if(window.__bzTok)mark('key');}catch(e){}
