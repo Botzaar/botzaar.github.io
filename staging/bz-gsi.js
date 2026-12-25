@@ -258,7 +258,11 @@
     var s = document.createElement('style');
     s.id = 'bzPressCss';
     /* our loader above everything, and page 1 taken away for as long as the press is in flight */
-    s.textContent = '#bzPressLd{position:fixed;inset:0;z-index:2147483646;background:#0b0e17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4;visibility:visible!important}' +
+    /* v1315: the loader is shown and hidden by a class on <html>, never by an inline display on the element.
+       Measured on 1864: the element read display:none inline with no 'hidden' line in the log, so some
+       other writer sets it; a class rule with !important cannot be beaten by an inline display. */
+    s.textContent = '#bzPressLd{position:fixed;inset:0;z-index:2147483646;background:#0b0e17;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4;visibility:visible!important}' +
+      'html.bzPressUp #bzPressLd{display:flex!important;visibility:visible!important}' +
       '#bzPressLd .t{font-size:14px;color:#3ddc84;letter-spacing:.2px}' +
       'html.bzPress #bzFxS1,html.bzPress #bzS2,html.bzPress #gate,html.bzPress #bz5,html.bzPress #xGate{display:none!important;visibility:hidden!important}' +
       /* v1313: page 1 is not painted until our row is in it. The styled page builds its Google slot
@@ -278,7 +282,8 @@
       d.innerHTML = '<svg width="72" height="72" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3" fill="#5b6478"/><circle cx="9" cy="13" r="2" fill="#8b5cf6"/><circle cx="15" cy="13" r="2" fill="#8b5cf6"/><rect x="11" y="3" width="2" height="4" fill="#5b6478"/></svg><div class="t">Opening your office\u2026</div>';
       (document.body || document.documentElement).appendChild(d);
     }
-    d.style.display = 'flex';
+    try { d.style.removeProperty('display'); } catch (e) {}
+    try { document.documentElement.classList.add('bzPressUp'); } catch (e) {}
     try { document.documentElement.classList.add('bzPress'); } catch (e) {}
     window.__bzInFlight = 1;
     log('shown: ' + (why || 'press'));
@@ -286,8 +291,7 @@
   function hide(why) {
     if (!up) return;
     up = false;
-    var d = el();
-    if (d) { try { d.style.display = 'none'; } catch (e) {} }
+    try { document.documentElement.classList.remove('bzPressUp'); } catch (e) {}
     try { document.documentElement.classList.remove('bzPress'); } catch (e) {}
     window.__bzInFlight = 0;
     log('hidden: ' + (why || 'office painted'));
