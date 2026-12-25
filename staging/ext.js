@@ -1116,38 +1116,24 @@ try {
         if (want >= 2 && want <= 5 && Number(cur || 0) !== want && Number(cur || 0) >= 2) cur = want;
       } catch (e) {}
     }, 500);
-    /* v1751: a sign-out puts the document back on page 1, whatever page it was on. The SDK's own
-       session is the truth here, not the app's cached user, which is still filled in for a moment
-       after a sign-out and was leaving the office state on screen with nothing drawn under it. */
+    /* v1754: a sign-out puts the document back on page 1. It listens to the sign-in service's own
+       state instead of polling it: the poll was firing a read every 700 ms and left the page busy
+       for tens of seconds after a sign-out. Only the office is put away and the step is cleared -
+       the body classes are left alone, because the layer's page 1 paints from them. */
     function backToGate() {
       try { cur = 0; } catch (e) {}
       try { localStorage.removeItem(K); } catch (e) {}
-      try { document.body.classList.remove('bzOk'); document.body.classList.add('bzAuth', 'bzOut'); } catch (e) {}
       try { var d = document.getElementById('dash'); if (d) d.style.setProperty('display', 'none', 'important'); } catch (e) {}
-      try { var g = document.getElementById('gate'); if (g) { g.style.setProperty('display', 'flex', 'important'); g.style.removeProperty('visibility'); } } catch (e) {}
       try { window.__bzGateHold = 0; } catch (e) {}
     }
-    var wasIn = false, busy = false;
-    setInterval(function () {
-      try {
-        if (busy) return;
-        busy = true;
-        window.__bz.fb().then(function (FB) {
-          var u = (FB && FB.auth && FB.auth.currentUser) || null;
-          if (u) { wasIn = true; }
-          else {
-            /* v1753: keep the document on page 1 while there is no session. The app re-shows its office
-               from its own cached state a moment after a sign-out, so one pass is not enough: it is
-               re-asserted for as long as the session is gone. */
-            var _d = document.getElementById('dash'), _g = document.getElementById('gate');
-            var _officeUp = !!(_d && _d.offsetHeight > 0 && getComputedStyle(_d).display !== 'none');
-            var _gateDown = !!(_g && getComputedStyle(_g).display === 'none');
-            if (wasIn || Number(cur || 0) >= 2 || _officeUp || _gateDown) backToGate();
-            wasIn = false;
-          }
-        }).catch(function () {}).then(function () { busy = false; });
-      } catch (e) { busy = false; }
-    }, 700);
+    try {
+      window.__bz.fb().then(function (FB) {
+        if (!FB || !FB.A || !FB.A.onAuthStateChanged) return;
+        FB.A.onAuthStateChanged(FB.auth, function (u) {
+          try { if (!u) backToGate(); } catch (e) {}
+        });
+      }).catch(function () {});
+    } catch (e) {}
   } catch (e) {}
 })();
 function valid(h){if(!/^[a-z]{3,20}$/.test(h))return 'Use 3 to 20 letters. No numbers, no symbols, no spaces, no capitals.';if(RES.indexOf(h)>=0)return 'That name is reserved. Pick another.';return '';}
