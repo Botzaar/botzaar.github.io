@@ -279,7 +279,16 @@
        iOS blocks. The press died silently and the row reset, which is his video. Without a client the
        app's own button is put in the row's place instead, visible as it is, so the member presses it
        himself and the gesture is real. With a client, our row stays and the app's button is hidden. */
-    if (!own || !wrap.contains(own)) ownButton(wrap, cardW);
+    /* v1904: the row is built ONCE. Measured on 1903 at 3 fps over 14 s with no interaction: the page
+       alternated every ~0.3 s between the app's small pill and our full-width row, and dimmed and
+       brightened with it - our mount was rebuilding the row, the card repainted, and it rebuilt again,
+       for ever. A row that already exists is moved back into place, never constructed again, and the
+       mount timers stop once the row has sat in the card without needing to move. */
+    var existingRow = document.getElementById('bzGsiOwn');
+    if (existingRow && wrap && !wrap.contains(existingRow)) {
+      try { wrap.appendChild(existingRow); } catch (eRe) {}
+    }
+    if (!existingRow) ownButton(wrap, cardW);
     var noClient = !tokenClient && (window.__bzGsiNoClient || performance.now() > 4000);
     if (noClient) {
       try {
@@ -337,8 +346,28 @@
      one full second of the old button in his recording. Now it mounts immediately, and fast, until the
      card exists. */
   function fastMount(){var n=0;var iv=setInterval(function(){n++;try{mount();}catch(e){}if(n>60||document.getElementById('bzGsiOwn'))clearInterval(iv);},60);}
+  /* v1904: the mount timer stops once the row has stayed put; it is re-armed by any change the card
+     makes. Nothing keeps redrawing a page that nobody is touching. */
+  var __bzMountIv = null, __bzStableSince = 0, __bzLastSig = '';
+  function mountTick() {
+    try {
+      var r = document.getElementById('bzGsiOwn');
+      var sig = r ? String((r.parentNode && r.parentNode.id) || '') + '/' + (r.parentNode ? (r.parentNode.parentNode ? (r.parentNode.parentNode.id || '') : '') : '') : 'none';
+      if (r && sig === __bzLastSig) {
+        if (!__bzStableSince) __bzStableSince = Date.now();
+        if (Date.now() - __bzStableSince > 5000 && __bzMountIv) { clearInterval(__bzMountIv); __bzMountIv = null; }
+        return;
+      }
+      __bzLastSig = sig; __bzStableSince = 0;
+      mount();
+    } catch (e) {}
+  }
+  function armMount() {
+    if (__bzMountIv) return;
+    __bzMountIv = setInterval(mountTick, 500);
+  }
   try{if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){mount();fastMount();});}else{mount();fastMount();}}catch(eM){}
-  setInterval(mount, 500);
+  armMount();
 
   load(function () {
     try {
