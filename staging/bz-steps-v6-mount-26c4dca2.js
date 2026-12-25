@@ -5358,13 +5358,23 @@
     var fu = u.querySelector('#bzFxU'), fn = n.querySelector('#bzFxN');
     /* The app's values are the truth: when the app fills or clears them, the layer shows that. */
     try {
-      if (fu && appU && document.activeElement !== fu && appU.value !== fu.value) fu.value = appU.value;
-      if (fn && appN && document.activeElement !== fn && appN.value !== fn.value) fn.value = appN.value;
+      /* An empty app field is not the app clearing the member's typing: it is the app not knowing
+         yet. Only a value the app actually carries is adopted here. */
+      if (fu && appU && document.activeElement !== fu && appU.value && appU.value !== fu.value) fu.value = appU.value;
+      if (fn && appN && document.activeElement !== fn && appN.value && appN.value !== fn.value) fn.value = appN.value;
     } catch (e5) {}
     fxs(fu, F1_FIELD);
     fxs(fn, F1_FIELD);
   }
   function fxS5Mirror(fu, fn, appU, appN) {
+    /* v1879: measured on 1878 with a new address - the username was typed, the page said the name
+       was free, then the field emptied the moment focus left it and Enter office stayed dead. The
+       app's own field is what fxS5UI reads back as the truth, and it was still empty, so the typed
+       name was wiped by the layer itself. The app's field is written here on every keystroke. */
+    try {
+      if (fu && appU && appU.value !== fu.value) { appU.value = fu.value; appU.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (fn && appN && appN.value !== fn.value) { appN.value = fn.value; appN.dispatchEvent(new Event('input', { bubbles: true })); }
+    } catch (eM) {}
     /* The app's own setters: they write the two fields the app's own claim reads. */
     if (fu) apiCall('setUsername', fu.value);
     if (fn) apiCall('setName', fn.value);
