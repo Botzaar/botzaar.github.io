@@ -198,6 +198,12 @@
     }
     log('gsi', 'own button ' + VER + ' mounted card=' + cardW + (tokenClient ? '' : ' (no token client: pressing the app button)'));
   }
+  /* v1310: the row is built before page 1 can be seen, not after it. mount() used to run on a 500ms
+     interval, so the page was revealed with the app's plain pill and the row appeared a moment later -
+     one full second of the old button in his recording. Now it mounts immediately, and fast, until the
+     card exists. */
+  function fastMount(){var n=0;var iv=setInterval(function(){n++;try{mount();}catch(e){}if(n>60||document.getElementById('bzGsiOwn'))clearInterval(iv);},60);}
+  try{if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){mount();fastMount();});}else{mount();fastMount();}}catch(eM){}
   setInterval(mount, 500);
 
   load(function () {
