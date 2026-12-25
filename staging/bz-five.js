@@ -1601,7 +1601,22 @@ function bzSettle(fn) {
                   }
                   var uid = ''; try { uid = (FB.auth && FB.auth.currentUser && FB.auth.currentUser.uid) || ''; } catch (e) {}
                   if (!uid) { bzSay('Sign in again to claim your name.', true); return false; }
-                  return F.setDoc(ref, { uid: uid, created: Date.now() }).then(function () { bzSay('@' + v + ' is yours.', false); return true; });
+                  /* v1742: the stage backend keeps one handles row per member (handles.uid is UNIQUE), so a
+                     member who changes his name was refused every time after the first, and the sheet said
+                     "cannot check that username". His own earlier row is released first, then the new name is
+                     written. Only rows that belong to this member are touched. */
+                  function bzReleaseOwn() {
+                    try {
+                      return F.getDocs(F.query(F.collection(FB.db, 'handles'), F.where('uid', '==', uid))).then(function (sn) {
+                        var ps = [];
+                        try { sn.forEach(function (d) { if (String(d.id).toLowerCase() !== v.toLowerCase()) ps.push(F.deleteDoc(F.doc(FB.db, 'handles', d.id)).catch(function () {})); }); } catch (e) {}
+                        return Promise.all(ps);
+                      }).catch(function () {});
+                    } catch (e) { return Promise.resolve(); }
+                  }
+                  return bzReleaseOwn().then(function () {
+                    return F.setDoc(ref, { uid: uid, created: Date.now() }).then(function () { bzSay('@' + v + ' is yours.', false); return true; });
+                  });
                 });
               }).catch(function () { bzSay('That did not go through. Try again in a moment.', true); });
             } catch (e) { bzSay('That did not go through. Try again in a moment.', true); }
