@@ -279,9 +279,22 @@
     if (!d) {
       d = document.createElement('div');
       d.id = 'bzPressLd';
-      d.innerHTML = '<svg width="72" height="72" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3" fill="#5b6478"/><circle cx="9" cy="13" r="2" fill="#8b5cf6"/><circle cx="15" cy="13" r="2" fill="#8b5cf6"/><rect x="11" y="3" width="2" height="4" fill="#5b6478"/></svg><div class="t">Opening your office\u2026</div>';
       (document.body || document.documentElement).appendChild(d);
     }
+    /* v1318: this is the app's own loading page, not a new one. Its markup is copied from #bzLd, so the
+       robot, the BOTZAAR wordmark and the line under it are the approved design exactly; the only thing
+       that is ours is when it appears and when it goes. */
+    try {
+      var src = document.getElementById('bzLd');
+      if (src && src.innerHTML && d.getAttribute('data-bzclone') !== '1') {
+        d.innerHTML = src.innerHTML;
+        d.setAttribute('data-bzclone', '1');
+      }
+    } catch (e) {}
+    try {
+      var m = d.querySelector('.ms');
+      if (m) m.textContent = 'Opening your office\u2026';
+    } catch (e) {}
     /* v1316: the state cannot live on <html>'s className - measured on 1865, the boot rewrites that
        className and my bzPressUp/bzPress classes were gone by the next sample. The element carries its
        own display as an inline !important, which nothing but another !important can beat. */
@@ -350,6 +363,16 @@
     try {
       var t = e.target;
       if (!t || !t.closest) return;
+      /* v1318: a press may not land before our row is in the card. Measured at 375: the page was still
+         building, the row had not mounted, and a press at that moment went through the old control.
+         For the first 3s of a document, a press inside the card is swallowed until #bzGsiOwn exists. */
+      try {
+        if (!document.getElementById('bzGsiOwn') && performance.now() < 3000 && t.closest('#bzS2,#bzFxS1,#bzFxGSlot')) {
+          e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          log('press swallowed: row not mounted yet');
+          return;
+        }
+      } catch (x) {}
       if (t.closest('#bzGsiOwn')) { press('google row'); return; }
       if (t.closest('#bzS2g')) { press('app google'); return; }
       if (t.closest('#bzS2go')) { press('email submit'); return; }
