@@ -4518,7 +4518,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=1808"></script><script src="pi.js?v=1734"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=1807"></script><script src="pi.js?v=1734"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -4763,10 +4763,7 @@ try{window.__bzOnbStep=_st;if(window.__bzFive&&window.__bzFive.resume)window.__b
   var _mine1807=false,_fwd1807=false;
   try{var _mk7=String(localStorage.getItem('femo-onb-step-v1')||'');if(_mk7.indexOf(':')>0){var _p7=_mk7.split(':');if(_p7[0]===String(uid)&&parseInt(_p7[1],10)===n)_mine1807=true;}}catch(eM7){}
   try{var _pg7=Number(window.__bzFive&&window.__bzFive.page?window.__bzFive.page():0);_fwd1807=(_pg7>0&&n===_pg7+1);}catch(eF7){}
-  /* 1808: one step back is the member's own move too - the layer sets the step and presses Back. Without
-     this the paint of 4 over 5 was refused as a late earlier paint and Back did nothing. */
-  var _back1808=false;try{var _pg8=Number(window.__bzFive&&window.__bzFive.page?window.__bzFive.page():0);_back1808=(_pg8>2&&n===_pg8-1&&Number(window.__bzOnbStep)===n);}catch(eB8){}
-  var _allow1807=_mine1807||_fwd1807||_back1808;
+  var _allow1807=_mine1807||_fwd1807;
   /* 656: the paint is a carrier of its own. page4() calls this directly (bz-five.js 560), so the 655 guard in
      step() never saw it and the sheet could paint step 4 for an account that owes step 2. The same rule, one
      layer down, so it does not matter which caller arrives: resume(), page4(), the history path, or a path we
@@ -5280,7 +5277,7 @@ try{if(window.FB&&FB.F&&FB.db){var _sp={};_sp['acct.step']=String(n);FB.F.setDoc
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   /* 776: long tasks are folded into the one digest row per page load instead of one row each. */try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++){try{window.bzLog&&window.bzLog("longtask","blocked "+(es[i].duration|0)+"ms");}catch(e){}}});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=1808"></script>
+<script src="bz-signup.js?v=1807"></script>
 <script id="bzTapGuard761">/* 761: a sheet left over from the five sign-up pages must not eat taps once the office is on screen.
    He signed in, landed on HQ and the Profile tab refused until the page finished building: the step-5
    sheet (#xGate) was still sitting over the bar. While the office is painted that leftover sheet takes no
@@ -7327,6 +7324,6 @@ var last=-1;setInterval(function(){try{var s=window.__bzOnbStep||0;if(s!==last){
  setInterval(keep,300);
 }catch(e){}})();
 </script>
-<script src="bz-steps-v6-mount-0935b038.js?v=1808" defer></script>
+<script src="bz-steps-v6-mount-0935b038.js?v=1807" defer></script>
 </body>
 </html>
