@@ -1049,6 +1049,14 @@ try {
       return p;
     });
   };
+  /* v1752: staging only - a throwaway account, so the whole flow can be walked end to end by a test.
+     Same call the app's own sign-up button makes when the email is new. */
+  window.__bzCreateAccount = function (email, pw) {
+    if (!email || !pw) return Promise.reject(new Error('email and password are required'));
+    return window.__bz.fb().then(function (FB) {
+      return FB.A.createUserWithEmailAndPassword(FB.auth, String(email).trim(), String(pw));
+    });
+  };
   window.__bzSignOut = function () {
     return window.__bz.fb().then(function (FB) { return FB.A.signOut(FB.auth); });
   };
