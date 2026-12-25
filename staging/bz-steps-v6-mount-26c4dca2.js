@@ -6092,6 +6092,25 @@
       var st = fxStep();
       if (st === FX_LAST_ST) FX_STABLE++; else { FX_LAST_ST = st; FX_STABLE = 0; }
       fxVerTag(st >= 1 && st <= 5);
+      /* v1890: measured on 1889 at 375 and 414 - the message box reads 262 tall (message 252) while the
+         design asks for 157, so something sizes it after the layer's own pass. The design's number is
+         asserted here on every pass, and page 4's key takes page 3's own message green, read from the
+         message itself rather than picked. */
+      try {
+        if (st === 3) {
+          var w3 = document.getElementById('bz5msgw'), m3 = document.getElementById('bz5msg');
+          if (w3 && getComputedStyle(w3).height !== '157px') { w3.style.setProperty('height', '157px', 'important'); w3.style.setProperty('max-height', '157px', 'important'); }
+          if (m3 && getComputedStyle(m3).height !== '157px') { m3.style.setProperty('height', '157px', 'important'); m3.style.setProperty('max-height', '157px', 'important'); }
+        }
+        if (st === 4) {
+          var k4 = document.getElementById('bz4key');
+          if (k4) {
+            var green = '#d8f5ec';
+            try { var src = document.getElementById('bz5msg'); if (src) { var c = getComputedStyle(src).color; if (c) green = c; } } catch (eG) {}
+            if (getComputedStyle(k4).color !== green) k4.style.setProperty('color', green, 'important');
+          }
+        }
+      } catch (eBK) {}
       fxGreenText();
       fxNoScroll(st >= 1 && st <= 5);
       if (st !== 1 && FX1.press) fxSignDone();
