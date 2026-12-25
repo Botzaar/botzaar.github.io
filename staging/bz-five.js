@@ -549,7 +549,8 @@ function bzSettle(fn) {
     /* 1823 bisect: the app's own step-2 paint is skipped entirely, to test whether the post-auth hang is inside it. */
     if (window.__bzNoPage2) { try { window.__bzPage2Skipped = (window.__bzPage2Skipped || 0) + 1; } catch (eP2) {} return; }
     clearStep5();
-    setPage(2);
+    /* 1824 bisect: setPage(2) is skipped, everything else in the paint runs. */
+    if (window.__bzNoSetPage2) { try { window.__bzSetPage2Skipped = (window.__bzSetPage2Skipped || 0) + 1; } catch (eS2) {} } else { setPage(2); }
     if(window.__bzOnbPaint)window.__bzOnbPaint(2);
     try { document.body.classList.remove('bz5on'); } catch (e) {}
     var r = $('bz5');
