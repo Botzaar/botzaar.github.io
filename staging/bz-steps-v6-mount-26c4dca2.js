@@ -3955,38 +3955,37 @@
         form.style.display = 'flex';
         var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} }
       };
-      /* v1896: the Sign in button arrives on a later tick than the form does, so a press on the door
-         could open a form with nothing in it to press - measured on 1895, twice: the form was still
-         zero-width 1.6 s after the tap. The press now either opens the form at once, when its button
-         is really there, or holds the loader until it is and then reveals the form. Never nothing. */
-      var fxReady = function () { var b = document.getElementById('bzS2go'); return !!(b && b.getBoundingClientRect().width > 100); };
-      if (fxReady()) { fxShow(); return; }
-      try { if (window.__bzPressLoad) window.__bzPressLoad('door'); } catch (eL) {}
-      var fxN = 0;
-      (function fxWait() {
-        if (fxReady()) { fxShow(); try { if (window.__bzPressOff) window.__bzPressOff('door form ready'); } catch (eO) {} return; }
-        if (++fxN > 40) { fxShow(); try { if (window.__bzPressOff) window.__bzPressOff('door form timeout'); } catch (eT) {} return; }
-        setTimeout(fxWait, 100);
-      })();
+      fxShow();
     });
-    /* v1897: the layer rebuilds this box, and a binding on the old door dies with it - measured on
-       1896, the door was pressed 3.8 s after load and nothing happened at all, no form, no loader.
-       The press is caught on the document instead, so it works on whatever door is on screen. */
+    /* v1897/v1898: the layer rebuilds this box, and a binding on the old door dies with it - measured
+       on 1896, the door was pressed 3.8 s after load and nothing happened at all. The press is caught on
+       the document, so it works on whatever door is on screen. And the loader goes up on the press
+       itself, before any wait: measured on 1897, a press that landed before the form existed gave the
+       member 2.7 s of nothing. From the press the member sees the loader until the form and its button
+       are really there, then the form; the wait gives up at 4 s and says which way it went. */
     document.addEventListener('click', function (e) {
       try {
         var t = e.target;
         if (!t || !t.closest || !t.closest('#bzFxDoor')) return;
-        var f2 = document.getElementById('bzFxForm');
-        if (!f2) return;
         FX1.open = true;
-        var ready2 = function () { var b = document.getElementById('bzS2go'); return !!(b && b.getBoundingClientRect().width > 100); };
-        var show2 = function () { f2.style.display = 'flex'; var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} } };
-        if (ready2()) { show2(); return; }
+        var openForm = function (why) {
+          var f = document.getElementById('bzFxForm');
+          if (!f) { try { if (window.__bzPressOff) window.__bzPressOff('door ' + why + ': no form'); } catch (eN) {} return false; }
+          f.style.display = 'flex';
+          var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} }
+          try { if (window.__bzPressOff) window.__bzPressOff('door ' + why); } catch (eO) {}
+          return true;
+        };
+        var readyForm = function () {
+          var f = document.getElementById('bzFxForm'), b = document.getElementById('bzS2go');
+          return !!(f && b && b.getBoundingClientRect().width > 100);
+        };
+        if (readyForm()) { openForm('at once'); return; }
         try { if (window.__bzPressLoad) window.__bzPressLoad('door'); } catch (eL) {}
         var n2 = 0;
         (function w2() {
-          if (ready2()) { show2(); try { if (window.__bzPressOff) window.__bzPressOff('door form ready'); } catch (eO) {} return; }
-          if (++n2 > 40) { show2(); try { if (window.__bzPressOff) window.__bzPressOff('door form timeout'); } catch (eT) {} return; }
+          if (readyForm()) { openForm('form ready'); return; }
+          if (++n2 > 40) { openForm('timeout'); return; }
           setTimeout(w2, 100);
         })();
       } catch (x) {}
