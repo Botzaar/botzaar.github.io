@@ -4004,10 +4004,19 @@
            between - his flash. The loader now goes up on the press and comes down only when the form
            and its button are on screen, so the card is never seen again after the press. */
         try { if (window.__bzPressLoad) window.__bzPressLoad('door'); } catch (eL) {}
-        if (ready2()) { show2(); try { if (window.__bzPressOff) window.__bzPressOff('door form ready at once'); } catch (eR0) {} return; }
+        /* v1913: measured on 1912 - the loader went up and came straight down inside the same tick, so it
+           never painted a single frame and the card was on screen for all 71 samples of the press. The
+           loader now stays until the form has actually been painted: show the form, wait two frames,
+           then drop it. The card's redraw cannot be seen under it. */
+        var dropAfterPaint = function () {
+          try {
+            requestAnimationFrame(function () { requestAnimationFrame(function () { try { if (window.__bzPressOff) window.__bzPressOff('door form painted'); } catch (eP) {} }); });
+          } catch (eRf) { try { if (window.__bzPressOff) window.__bzPressOff('door form painted (no raf)'); } catch (eP2) {} }
+        };
+        if (ready2()) { show2(); dropAfterPaint(); return; }
         var n2 = 0;
         (function w2() {
-          if (ready2()) { show2(); try { if (window.__bzPressOff) window.__bzPressOff('door form ready'); } catch (eO) {} return; }
+          if (ready2()) { show2(); dropAfterPaint(); return; }
           if (++n2 > 40) { show2(); try { if (window.__bzPressOff) window.__bzPressOff('door form timeout'); } catch (eT) {} return; }
           setTimeout(w2, 100);
         })();
