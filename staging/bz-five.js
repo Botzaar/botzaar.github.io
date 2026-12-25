@@ -866,6 +866,35 @@ function bzSettle(fn) {
     return out;
   }
 
+  /* 1832: the step-5 arrow never reached the app's own page. Its first attempt called
+     window.__bzGateBack(), which the gate sets to the boolean true rather than a function, so the call
+     threw inside the try and the DOM search that followed found no "Back" leaf inside #xGate on step 5.
+     The arrow now asks for the previous page of this flow directly, and names that page to the app's
+     backwards-paint guard (__bzBackTo) for the moment of the paint, exactly as the app's own Back does. */
+  function bzBackArrow() {
+    var p = 0;
+    try { p = (window.__bzFive && window.__bzFive.page) ? Number(window.__bzFive.page()) : 0; } catch (e0) {}
+    try {
+      if (p === 5) {
+        window.__bzBackTo = 4;
+        setTimeout(function () { try { window.__bzBackTo = 0; } catch (eC) {} }, 2000);
+        page4();
+        return;
+      }
+      if (p === 4) {
+        window.__bzBackTo = 3;
+        setTimeout(function () { try { window.__bzBackTo = 0; } catch (eC2) {} }, 2000);
+        page3();
+        return;
+      }
+    } catch (e1) {}
+    try { if (typeof window.__bzGateBack === 'function') { window.__bzGateBack(); return; } } catch (e2) {}
+    var all = document.querySelectorAll('#xGate *'), tgt = null;
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].children.length === 0 && /^back$/i.test((all[i].textContent || '').trim())) { tgt = all[i]; break; }
+    }
+    if (tgt) tgt.click();
+  }
   function page5() {
     /* v976: take the key at the moment the page opens, not at bind time. */
     /* v1422 STAGING: step 5 does not wait for a key. The key is optional and can be made later from Settings,
@@ -1602,12 +1631,7 @@ function bzSettle(fn) {
               bk.id = 'bz5back';
               bk.textContent = '\u2190';
               bk.style.cssText = 'position:fixed;top:8px;left:13px;width:34px;height:34px;line-height:34px;text-align:center;font-size:21px;color:#cfd8ea;z-index:99999;cursor:pointer';
-              bk.onclick = function () {
-                try { if (window.__bzGateBack) { window.__bzGateBack(); return; } } catch (e) {}
-                var all = document.querySelectorAll('#xGate *'), tgt = null;
-                for (var i = 0; i < all.length; i++) { if (all[i].children.length === 0 && /^back$/i.test((all[i].textContent || '').trim())) { tgt = all[i]; break; } }
-                if (tgt) tgt.click();
-              };
+              bk.onclick = function () { bzBackArrow(); };
               document.body.appendChild(bk);
             }
           }, 400);
@@ -1634,15 +1658,7 @@ function bzSettle(fn) {
           bk1.id = 'bz5back';
           bk1.textContent = '\u2190';
           bk1.style.cssText = 'position:fixed;top:8px;left:13px;width:34px;height:34px;line-height:34px;text-align:center;font-size:21px;color:#cfd8ea;z-index:99999;cursor:pointer';
-          bk1.onclick = function () {
-            try { if (window.__bzGateBack) { window.__bzGateBack(); return; } } catch (e) {}
-            var all = document.querySelectorAll('#xGate *'), tgt = null;
-            for (var i = 0; i < all.length; i++) {
-              var e2 = all[i];
-              if (e2.children.length === 0 && /^back$/i.test((e2.textContent || '').trim())) { tgt = e2; break; }
-            }
-            if (tgt) tgt.click();
-          };
+          bk1.onclick = function () { bzBackArrow(); };
           document.body.appendChild(bk1);
         }
       } catch (e) {}
