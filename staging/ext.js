@@ -1094,12 +1094,33 @@ try {
       el.style.display = 'block';
     } catch (e) {}
   }
+  /* v1767: an iPhone blocks the window route, and a redirect started after a failed window has lost the tap
+     it needs. On iOS the SDK's own signInWithRedirect is started inside the tap itself. */
+  function bzIsIOS() {
+    try {
+      var ua = String(navigator.userAgent || '');
+      return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    } catch (e) { return false; }
+  }
   window.__bzSignInGoogle = function () {
     var FB = window.__bzFB;
     function attempt(FBx) {
       var pr = new FBx.A.GoogleAuthProvider();
       try { pr.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
       try { window.__bzSigning = Date.now(); window.__bzSignError = ''; bzSignInLine(''); } catch (e) {}
+      /* v1767: on iOS the SDK's redirect is the first route, called here while the tap is still live. */
+      if (bzIsIOS() && FBx.A.signInWithRedirect) {
+        try {
+          var rr = FBx.A.signInWithRedirect(FBx.auth, pr);
+          if (rr && rr.catch) rr.catch(function (eR) {
+            try { window.__bzSignError = String((eR && (eR.code || eR.message)) || eR); window.__bzSigning = 0; } catch (x) {}
+            bzSignInLine('Google sign-in could not start. Check the connection and tap again.');
+          });
+          return Promise.resolve();
+        } catch (eR2) {
+          try { window.__bzSignError = String((eR2 && (eR2.code || eR2.message)) || eR2); } catch (x) {}
+        }
+      }
       var p;
       try { p = FBx.A.signInWithPopup(FBx.auth, pr); }
       catch (err) { p = Promise.reject(err); }
@@ -1112,8 +1133,18 @@ try {
       return Promise.race([p, timeout]).catch(function (err) {
         var code = String((err && err.code) || '');
         try { window.__bzSignError = code || String((err && err.message) || err); window.__bzSigning = 0; } catch (e) {}
-        /* v1763: the member is never sent to a service page and never left guessing. The failure is said
-           in plain words on our own page 1, under the button. */
+        /* v1767: a blocked window is not a failed sign-in - it is the other way of doing the same one. The
+           SDK builds and starts its own redirect here; no URL is assembled by us. */
+        if (/popup-blocked|operation-not-supported-in-this-environment|web-storage-unsupported|cancelled-popup-request/i.test(code) && FBx.A.signInWithRedirect) {
+          try {
+            FBx.A.signInWithRedirect(FBx.auth, new FBx.A.GoogleAuthProvider());
+            return Promise.resolve();
+          } catch (eR) {
+            try { window.__bzSignError = String((eR && (eR.code || eR.message)) || eR); } catch (x) {}
+          }
+        }
+        /* the member is never sent to a service page and never left guessing: the failure is said in plain
+           words on our own page 1, under the button. */
         try {
           bzSignInLine('The Google window did not open. Allow pop-ups for this site, then tap Sign in with Google again - or sign in with your email and password.');
         } catch (e) {}
