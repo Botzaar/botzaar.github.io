@@ -3999,8 +3999,12 @@
         FX1.open = true;
         var ready2 = function () { var b = document.getElementById('bzS2go'); return !!(b && b.getBoundingClientRect().width > 100); };
         var show2 = function () { f2.style.display = 'flex'; var e0 = document.getElementById('bzS2e'); if (e0) { try { e0.focus(); } catch (x) {} } };
-        if (ready2()) { show2(); return; }
+        /* v1911: the door press covers the page from the press itself, whether or not the form is ready.
+           Measured on 1910: the form opened at 10 ms with no loader, and page 1 was drawn again in
+           between - his flash. The loader now goes up on the press and comes down only when the form
+           and its button are on screen, so the card is never seen again after the press. */
         try { if (window.__bzPressLoad) window.__bzPressLoad('door'); } catch (eL) {}
+        if (ready2()) { show2(); try { if (window.__bzPressOff) window.__bzPressOff('door form ready at once'); } catch (eR0) {} return; }
         var n2 = 0;
         (function w2() {
           if (ready2()) { show2(); try { if (window.__bzPressOff) window.__bzPressOff('door form ready'); } catch (eO) {} return; }
