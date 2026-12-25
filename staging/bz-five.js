@@ -1535,13 +1535,13 @@ function bzSettle(fn) {
         var gi0 = document.getElementById('xGi');
         if (gi0 && !gi0.__bzClaim) {
           gi0.__bzClaim = 1;
-          gi0.setAttribute('pattern', '[A-Za-z0-9_]{3,20}');
+          gi0.setAttribute('pattern', '[A-Za-z]{3,20}');
           gi0.setAttribute('minlength', '3');
           gi0.setAttribute('maxlength', '20');
           gi0.setAttribute('autocomplete', 'off');
           var hint0 = document.createElement('div');
           hint0.id = 'bzNameHint';
-          hint0.textContent = '3 to 20 characters. Letters, numbers and underscore only.';
+          hint0.textContent = '3 to 20 letters only. No numbers, no symbols.';
           hint0.style.cssText = 'font-size:11px;line-height:1.35;color:#8fa0c8;margin:6px 0 0';
           var err0 = document.createElement('div');
           err0.id = 'bzNameErr';
@@ -1554,7 +1554,7 @@ function bzSettle(fn) {
             return Promise.resolve(null);
           }
           function bzSay(t, bad) { err0.textContent = t; err0.style.color = bad ? '#ff8c8c' : '#7ee2a8'; err0.style.display = t ? 'block' : 'none'; }
-          function bzValid(v) { return /^[A-Za-z0-9_]{3,20}$/.test(v); }
+          function bzValid(v) { return /^[A-Za-z]{3,20}$/.test(v); }
           var bzT = null;
           gi0.addEventListener('input', function () {
             var v = (gi0.value || '').trim();
@@ -1803,7 +1803,7 @@ function bzSettle(fn) {
         var uv5 = gi5 ? String(gi5.value || '').trim() : '';
         var nv5 = gn5 ? String(gn5.value || '').trim() : '';
         var av5 = !!(window.__bzAv || document.querySelector('#xGate #xFb.on, #xGate #xFg.on'));
-        var rdy5 = /^[a-z0-9_]{3,20}$/.test(uv5) && nv5.length > 0 && av5;
+        var rdy5 = /^[a-z]{3,20}$/.test(uv5) && nv5.length > 0 && av5;
         if (rdy5 === _bz5Rdy) return;
         _bz5Rdy = rdy5;
         var gb5b = document.getElementById('xGb');
