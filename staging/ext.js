@@ -1092,7 +1092,13 @@ try {
     keyCopied: function () { try { return document.body.classList.contains('bz4keycopied') || document.body.classList.contains('bz4copied'); } catch (e) { return false; } },
     /* the app's own key mint is still inside the office code and has no exported function; this presses
        the app's control while it exists and says so, so nothing pretends the key was minted. */
-    mintKey: function () { var b = document.getElementById('bz5gen'); if (b) { b.click(); return true; } return false; },
+    /* v1757: the app already exposes its own mint as window.__bzApiMint - the same function its Generate
+       button calls. No node is needed; the node press is only a fallback for an older page. */
+    mintKey: function () {
+      try { if (typeof window.__bzApiMint === 'function') { window.__bzApiMint(); return true; } } catch (e) {}
+      var b = document.getElementById('bz5gen'); if (b) { b.click(); return true; }
+      return false;
+    },
     /* the availability answer, asked of the same place the app asks, with no node involved */
     nameVerdict: function (name) {
       var v = String(name || '').trim().toLowerCase();
