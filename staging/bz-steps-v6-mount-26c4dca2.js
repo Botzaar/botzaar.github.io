@@ -4246,6 +4246,28 @@
       if (gOwn && gsrc === gOwn) gOwn.style.setProperty('visibility', 'visible', 'important');
       else if (gOwn && gsrc !== gOwn) gOwn.style.setProperty('visibility', 'hidden', 'important');
     } catch (eGO) {}
+    /* The Google-rendered button can land after page 1 is already drawn. When it does, page 1
+       takes it in place of the app's own button, so the plain one is only ever a stand-in. Watched
+       for, not polled: nothing here runs on a timer. */
+    try {
+      if (gsrc === document.getElementById('bzS2g') && !FX1.gwatch && window.MutationObserver) {
+        FX1.gwatch = new MutationObserver(function () {
+          try {
+            var w = document.getElementById('bzGsiWrap');
+            if (!w) return;
+            var b = w.querySelector('button, div[role="button"], iframe');
+            if (!b) return;
+            var r = b.getBoundingClientRect();
+            if (r.width > 40 && r.height > 10) {
+              try { FX1.gwatch.disconnect(); } catch (eD) {}
+              FX1.gwatch = null;
+              fxS1On();
+            }
+          } catch (eM) {}
+        });
+        FX1.gwatch.observe(document.documentElement, { childList: true, subtree: true });
+      }
+    } catch (eMW) {}
     if (gsrc) fxS1Own(gsrc, gslot);
     var eNow = document.getElementById('bzS2e') || appE;
     var pNow = document.getElementById('bzS2p') || appP;
@@ -5664,8 +5686,8 @@
       var u = (FX_AV && FX_AV.name) ? String(FX_AV.name) : (fu ? String(fu.value || '') : '');
       if (!u && fu) u = String(fu.value || '');
       var nm = fn ? String(fn.value || '') : '';
-      if (gi && u && gi.value !== u) { gi.value = u; gi.dispatchEvent(new Event('input', { bubbles: true })); }
-      if (gnm && nm && gnm.value !== nm) { gnm.value = nm; gnm.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (gi && u && gi.value !== u) { gi.value = u; gi.dispatchEvent(new Event('input', { bubbles: true })); gi.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (gnm && nm && gnm.value !== nm) { gnm.value = nm; gnm.dispatchEvent(new Event('input', { bubbles: true })); gnm.dispatchEvent(new Event('change', { bubbles: true })); }
     } catch (eF) {}
     if (b) {
       var pressed = false;
@@ -5820,6 +5842,13 @@
           try { sessionStorage.setItem('bzOfficeHold', '1'); } catch (eOH) {}
           /* The app's own Enter office, called as a function. */
           if (fxEnterOffice()) { fxOfficeWait(); return; }
+          /* The app did not open the office. The loader comes down and the layer says why, with
+             what the app itself is holding, so the press is a refusal the member can read - never
+             a dead button, and never a loading screen that goes nowhere. */
+          try { sessionStorage.removeItem('bzOfficeHold'); } catch (eOH2) {}
+          try { fxLoadOff(); } catch (eL2) {}
+          fxPnSay(box, fxPnWhy());
+          return;
         }
         fxGoNext(st);
       });
@@ -5834,7 +5863,12 @@
     }
     /* The one Next mirrors the app's own state: shut while the app's is shut. */
     if (mineN) {
-      var dis = fxPnGate(st) || !realN0 || !!realN0.disabled;
+      /* Step 5 is judged on the layer's own four conditions - the username pattern, the free
+         check on that exact value, a non-empty name and a boss - because those are everything the
+         page asks for. The app's own disabled flag is not allowed to keep the foot dark on its own
+         there: a member who has done all four would see a dead button with no reason. On the
+         earlier pages the app's control is the action itself, so its state still decides. */
+      var dis = fxPnGate(st) || !realN0 || (st !== 5 && !!realN0.disabled);
       if (dis !== mineN.disabled) mineN.disabled = dis;
       fxPin(mineN, dis ? P1_NEXTD : P1_NEXT);
     }
@@ -5842,6 +5876,41 @@
     fxPnStyle(st, box);
   }
 
+  /* What the app itself is holding at the moment the layer's four conditions pass. Printed in the
+     layer when the app refuses the press, so the next reading names the cause. */
+  function fxPnWhy() {
+    var out = [];
+    try {
+      var realN0 = el('xGb');
+      var u = (FX_AV && FX_AV.name) ? String(FX_AV.name) : '';
+      if (!u) { var fu = document.getElementById('bzFxU'); u = fu ? String(fu.value || '') : ''; }
+      var fn = document.getElementById('bzFxN');
+      var nm = fn ? String(fn.value || '') : '';
+      var appUser = document.getElementById('xGi'), appName = document.getElementById('xGnm');
+      var boss = fxBossPick() ? 'picked' : 'not picked';
+      var appBoss = document.getElementById('xFb'), appBossG = document.getElementById('xFg');
+      out.push('Botzaar did not open the office.');
+      out.push('username "' + u + '" - ' + (FX_AV && FX_AV.state ? FX_AV.state : 'not checked'));
+      out.push('name "' + nm + '"');
+      out.push('boss ' + boss);
+      out.push('app fields: ' + (appUser ? '"' + String(appUser.value || '') + '"' : 'none') + ' / ' + (appName ? '"' + String(appName.value || '') + '"' : 'none'));
+      out.push('app tiles: ' + (appBoss ? String(appBoss.className || '') : 'none') + ' | ' + (appBossG ? String(appBossG.className || '') : 'none'));
+      out.push('app Enter office: ' + (realN0 ? (realN0.disabled ? 'disabled' : 'open') : 'missing'));
+    } catch (eW) {}
+    return out.join(' ');
+  }
+  function fxPnSay(box, text) {
+    try {
+      var n = box ? box.querySelector('#bzFxWhy') : null;
+      if (!n && box) {
+        n = document.createElement('div');
+        n.id = 'bzFxWhy';
+        n.style.cssText = 'margin:8px 2px 0;font:400 10px/1.45 Inter,system-ui,sans-serif;color:#ffb86b;text-align:left';
+        box.appendChild(n);
+      }
+      if (n) n.textContent = String(text || '');
+    } catch (eS) {}
+  }
   function fxPnOff() {
     if (!document.getElementById('bzFxPn') && !FXP.home.length) return;
     var box = document.getElementById('bzFxPn');
