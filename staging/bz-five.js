@@ -2518,3 +2518,44 @@ function bzSettle(fn) {
     }
   })();
 })();
+
+/* v1907: refresh keeps Settings. Measured on 1906: opening Settings and reloading landed on the
+   profile page - the sheet is not part of the page the app restores, so the member lost it on every
+   refresh, against his rule that a refresh keeps the page. The open sheet is remembered here for the
+   document's session and reopened once the office is on screen; closing it forgets it. */
+(function () {
+  try {
+    var K = 'bz-set-open';
+    document.addEventListener('click', function (e) {
+      try {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('#xHam')) { try { sessionStorage.setItem(K, '1'); } catch (e1) {} }
+        else if (t.closest('#xSetX,#ppBack')) { try { sessionStorage.removeItem(K); } catch (e2) {} }
+      } catch (x) {}
+    }, true);
+    function sheetOpen() {
+      try {
+        var s = document.getElementById('xSet');
+        if (!s) return false;
+        var r = s.getBoundingClientRect();
+        return r.height > 100 && getComputedStyle(s).display !== 'none';
+      } catch (e) { return false; }
+    }
+    var n = 0;
+    var iv = setInterval(function () {
+      try {
+        n++;
+        if (n > 160) { clearInterval(iv); return; }
+        var want = false;
+        try { want = !!sessionStorage.getItem(K); } catch (e) { want = false; }
+        if (!want) { clearInterval(iv); return; }
+        if (sheetOpen()) { clearInterval(iv); return; }
+        var ham = document.getElementById('xHam');
+        var dash = document.getElementById('dash');
+        var dashOn = !!(dash && getComputedStyle(dash).display !== 'none' && dash.getBoundingClientRect().height > 100);
+        if (ham && dashOn) ham.click();
+      } catch (e) {}
+    }, 250);
+  } catch (e) {}
+})();
