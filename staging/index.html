@@ -540,6 +540,11 @@ html.bzBoot #bzLd{display:flex!important}/* v1310 STAGING: while the boot screen
   }
   function unlock(why){
     if(!lockAt)return;
+    /* v1310 STAGING: his acceptance rule in one line - from the press on a sign-in control to the office
+       being drawn, the only thing on screen is this loading page. A sign-in in flight therefore may not
+       be answered with page 1, the gate, or an empty screen: the loader stays until the office is there.
+       A failed attempt clears the flag, and the 25s slow line and the failsafe still bound the wait. */
+    try{if(why!=='office ready'&&inflight())return;}catch(e){}
     lockAt=0;if(why==='office ready'){finished=1;try{sessionStorage.removeItem('bzBootStart');}catch(e){}}
     try{h.className=h.className.replace(/\s*bzBoot\b/g,'').trim();}catch(e){}
     /* 687 ruler: the moment the loader actually leaves the screen, recorded where the panel already reads
