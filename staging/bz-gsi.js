@@ -321,9 +321,26 @@
     if (!up) return;
     if (officePainted()) hide('office painted');
   }
+  /* v1317: a frame loop re-asserts the loader while a press is in flight. Whatever writes over it - a
+     screen manager, a re-render, an inline display - loses the next frame. Measured on 1866: the loader
+     was set to flex !important inline and read display:none two frames later with no 'hidden' line of
+     ours in the log, so the writer is not ours and a one-shot show cannot win a race against it. */
+  function assert() {
+    if (!up) return;
+    try {
+      var d = el();
+      if (d) {
+        if (getComputedStyle(d).display === 'none') d.style.setProperty('display', 'flex', 'important');
+        if (getComputedStyle(d).visibility === 'hidden') d.style.setProperty('visibility', 'visible', 'important');
+        if (d.parentNode !== document.body) { try { document.body.appendChild(d); } catch (e) {} }
+      }
+      if (!document.documentElement.classList.contains('bzPress')) document.documentElement.classList.add('bzPress');
+    } catch (e) {}
+    try { requestAnimationFrame(assert); } catch (e) { setTimeout(assert, 16); }
+  }
   function press(why) {
     show(why);
-    if (!iv) iv = setInterval(tick, 100);
+    if (!iv) { iv = setInterval(tick, 100); try { requestAnimationFrame(assert); } catch (e) { setTimeout(assert, 16); } }
   }
   window.__bzPressLoad = show;
   window.__bzPressOff = hide;
