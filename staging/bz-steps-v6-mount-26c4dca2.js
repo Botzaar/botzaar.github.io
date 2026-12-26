@@ -1198,9 +1198,18 @@
                      tab could stop answering. The app owns step 5 and writes the profile when its Enter office
                      control is pressed, so the member's single press is forwarded to that control once, after
                      the values are written. Nothing else is pressed here. */
-                  try { if (h) APP.setUser(h); if (n) APP.setName(n); } catch (eR3) {}
                   setTimeout(function () {
-                    try { var gb3 = el('xGb'); if (gb3) { tapEl(gb3); CT('after xGb'); } } catch (e) {}
+                    try {
+                      /* 2060: the values are written in the same tick as the press, not a quarter of a second
+                         before it - the app repaints its own fields between the two, and the claim reads what
+                         is in them at press time. Written again straight after the press for the same reason. */
+                      if (h) APP.setUser(h);
+                      if (n) APP.setName(n);
+                      var gb3 = el('xGb');
+                      if (gb3) { tapEl(gb3); CT('after xGb'); }
+                      if (h) APP.setUser(h);
+                      if (n) APP.setName(n);
+                    } catch (e) {}
                   }, 250);
                   setTimeout(function () {
                     try {
