@@ -5657,8 +5657,9 @@
      office and the profile are on screen, and refreshes itself if it stops moving. It runs on the
      frame loop, not on a timer: the office rebuilds its own page on the way in and a timer of ours
      does not always survive that, which is how a loading page was left standing over the office. */
-  function fxLoadWatch(max) {
+  function fxLoadWatch(max, intent) {
     FXLd.max = max || FX_LOAD_MAX;
+    FXLd.intent = intent || 'signin';
     if (FXLd.watch) return;
     FXLd.watch = 1;
     var t0 = (new Date()).getTime();
@@ -5666,13 +5667,30 @@
       if (!FXLd.watch) return;
       var st = 0;
       try { st = fxStep(); } catch (e) {}
-      /* Back on a page before the office: the loading page comes down at once. */
-      if (st && st < 5) { fxLoadDone(); return; }
-      /* The office and the profile are drawn. */
-      try { if (fxOfficeReady()) { fxLoadReveal(); return; } } catch (eR5) {}
+      var nowT = (new Date()).getTime();
+      var maxT = FXLd.max || FX_LOAD_MAX;
+      /* Enter office: only the office and the profile end it. The sign-up panel is still on screen
+         while the app takes the press, and that must not lift the screen. */
+      if (FXLd.intent === 'office') {
+        try { if (fxOfficeReady()) { fxLoadReveal(); return; } } catch (eRO) {}
+      } else if (!st || st < 2) {
+      /* Page 1 is the destination: it comes down when page 1 is really drawn. */
+        var q1 = document.getElementById('bzFxS1'), qd = document.getElementById('bzFxDoor');
+        var qh1 = q1 ? q1.getBoundingClientRect().height : 0;
+        var qhd = qd ? qd.getBoundingClientRect().height : 0;
+        if (qh1 > 40 || qhd > 10) { fxLoadDone(); return; }
+      } else if (st < 6) {
+        /* A page of the sign-up is the destination: the screen comes down once it is drawn. */
+        var qp = document.getElementById('bzFxPn');
+        var qhp = qp ? qp.getBoundingClientRect().height : 0;
+        if (qhp > 100) { fxLoadDone(); return; }
+      } else {
+        /* The office and the profile are drawn. */
+        try { if (fxOfficeReady()) { fxLoadReveal(); return; } } catch (eR5) {}
+      }
       /* Held until the office is really on screen. */
       try { if (FXLd.on && !document.getElementById('bzLd2')) fxLoadOn('Opening your office\u2026'); } catch (eR6) {}
-      if ((new Date()).getTime() - t0 >= (FXLd.max || FX_LOAD_MAX)) { fxLoadRefresh(); return; }
+      if (nowT - t0 >= maxT) { fxLoadRefresh(); return; }
       try { requestAnimationFrame(tick); } catch (eFr2) { setTimeout(tick, 60); }
     };
     try { requestAnimationFrame(tick); } catch (eFr) { setTimeout(tick, 60); }
@@ -5784,11 +5802,11 @@
           var goOffice = function () {
             try {
               /* The app's own Enter office, called as a function. */
-              if (fxEnterOffice()) { fxLoadWatch(FX_LOAD_MAX); return; }
+              if (fxEnterOffice()) { fxLoadWatch(FX_LOAD_MAX, 'office'); return; }
               var t2 = el(pg.next);
               if (t2 && !t2.disabled) { fxPress(t2); fxWatch(t2); }
             } catch (eGo) {}
-            fxLoadWatch(FX_LOAD_MAX);
+            fxLoadWatch(FX_LOAD_MAX, 'office');
           };
           /* One painted frame of the loading page before the app's own work begins. On his phone
              the app takes about two seconds before it yields, and a loading page created inside
@@ -6232,6 +6250,19 @@
         try { txt = String((document.body && document.body.innerText) || ''); } catch (eT) {}
         if (txt.indexOf(nm) < 0) return false;
       }
+      /* The profile itself: when the office draws a profile block with an avatar, that avatar has
+         to be loaded before the screen lifts, so no empty profile is ever shown. */
+      try {
+        var cands = document.querySelectorAll('[id*="prof"],[id*="Prof"],[id*="avatar"],[id*="Avatar"]');
+        for (var k = 0; k < cands.length; k++) {
+          var ce = cands[k], rr = ce.getBoundingClientRect(), cs2 = getComputedStyle(ce);
+          if (rr.width > 30 && rr.height > 30 && cs2.display !== 'none' && cs2.visibility !== 'hidden' && +cs2.opacity > 0.05) {
+            var pim = ce.querySelector('img');
+            if (pim && !(pim.complete && pim.naturalWidth > 0) && waited < 6000) return false;
+            break;
+          }
+        }
+      } catch (ePf) {}
       /* Images still arriving hold it for four seconds at most. */
       if (waited < 4000) {
         var im = document.images;
@@ -6251,6 +6282,16 @@
       while (t && t !== document.body && !/^(BUTTON|A)$/.test(t.tagName)) t = t.parentElement;
       fxWatch(t);
     }, true);
+    /* 2079: signing in is covered from the press until the office and the profile are drawn, or
+       until page 2 of the sign-up is drawn for a new member. */
+    try {
+      document.addEventListener('click', function (ev) {
+        try {
+          var t = ev.target && ev.target.closest ? ev.target.closest('#bzFxGbtn,#bzFxGo') : null;
+          if (t) { fxLoadOn('Signing you in\u2026'); fxLoadWatch(FX_LOAD_MAX); }
+        } catch (eSI) {}
+      }, true);
+    } catch (eSI2) {}
     /* One place answers every sign-out control, whichever sheet draws it. */
     try {
       document.addEventListener('click', function (ev) {
@@ -6284,7 +6325,7 @@
       if (en) FX_ENTER_N = en;
       /* A document that opened straight into the loading page is watched the same way: the office
          comes up, or the page refreshes itself, or the panel comes back with the username in it. */
-      if (held) setTimeout(function () { try { fxLoadWatch(FX_LOAD_MAX2); } catch (eHW) {} }, 60);
+      if (held) setTimeout(function () { try { fxLoadWatch(FX_LOAD_MAX2, 'office'); } catch (eHW) {} }, 60);
       /* A sign-out that reloaded into this document: page 1 is covered until it is drawn. */
       var ohv = parseInt(sessionStorage.getItem('bzOutHold') || '0', 10) || 0;
       if (ohv > 0 && (Date.now() - ohv) < 20000) setTimeout(function () {
