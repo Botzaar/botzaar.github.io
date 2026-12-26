@@ -3471,85 +3471,31 @@ function bzSettle(fn) {
 })();
 
 
-/* v1973: three faults from the member's two runs on 1972. One, the periodic 200ms write made two runs
-   differ, so the gate is computed on events only now - a press on the consent box, a pick, and a step
-   change - and never on a timer. Two, Enter office on step 5 was 0x0 and could not be pressed, so on
-   step 5 the app's own Enter office is put back on screen once username, name and boss are set. Three,
-   step 5 showed two pairs of fields; the legacy pair is the one the app's own claim reads, so the
-   layer's own pair is hidden. Staging path only. */
+/* v1975: the app's own advance is dead - proven twice by the member from the console (setPick, setConsent,
+   step stays 2; #xAx disabled=false aria-disabled=true display:none; clicking it does nothing; #xGb is
+   display:none with zero width). So the layer owns the flow, as it did on 1972 run 1, which reached step 5.
+   The layer's own foot button is the only advance and the only Enter office; nothing waits on an app
+   control. On step 5 one pair of fields is shown - the layer's own bzFxU/bzFxN, which is the pair its own
+   Enter office reads - and the app's legacy pair is hidden. Staging path only. */
 (function () {
   try {
     if (!/\/staging\//.test(location.pathname)) return;
-    if (window.__bzGate1973) return;
-    window.__bzGate1973 = 1;
+    if (window.__bzOwn1975) return;
+    window.__bzOwn1975 = 1;
     function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
-    function appNext() {
-      var out = null;
-      Array.prototype.forEach.call(document.querySelectorAll('button,[role=button]'), function (b) {
-        if (out) return;
-        if (b.closest && b.closest('#bzFxFoot')) return;
-        if (!/^next$/i.test((b.textContent || '').trim())) return;
-        var r = b.getBoundingClientRect();
-        if (r.width < 40 || r.height < 20) return;
-        out = b;
-      });
-      return out;
-    }
-    function picked() {
-      try { if (document.querySelector('.bz2t.on')) return true; } catch (e) {}
-      try { if (window.__bzPick) return true; } catch (e2) {}
-      try { if (window.__bzApi && typeof window.__bzApi.pick === 'function' && window.__bzApi.pick()) return true; } catch (e3) {}
-      return false;
-    }
-    function consentOn() {
-      var c = document.getElementById('gChk');
-      if (c) return !!c.checked;
-      return !!window.__bzConsent;
-    }
-    function gate() {
-      try {
-        var b = appNext();
-        if (!b) return;
-        var want = !(picked() && consentOn());
-        if (b.disabled !== want) b.disabled = want;
-        if (want) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
-      } catch (e) {}
-    }
-    function step5() {
+    function onePair() {
       try {
         if (stepNow() !== 5) return;
-        /* one pair of fields: the app's own claim reads xGi and xGnm, so the layer's pair goes */
-        ['bzFxU', 'bzFxN'].forEach(function (id) {
+        ['xGi', 'xGnm'].forEach(function (id) {
           var e = document.getElementById(id);
-          if (e && e.closest && e.closest('#bzFxPn')) {
-            var wrap = e.closest('div') || e;
-            wrap.style.setProperty('display', 'none', 'important');
-          }
+          if (!e) return;
+          var wrap = e.closest('div') || e;
+          wrap.style.setProperty('display', 'none', 'important');
         });
-        var gb = document.getElementById('xGb');
-        if (gb) {
-          gb.style.setProperty('display', 'inline-flex', 'important');
-          gb.style.setProperty('visibility', 'visible', 'important');
-          gb.style.setProperty('opacity', '1', 'important');
-          gb.style.setProperty('pointer-events', 'auto', 'important');
-        }
       } catch (e) {}
     }
-    document.addEventListener('click', function (ev) {
-      var t = ev.target;
-      if (!t) return;
-      try {
-        if (t.closest && (t.closest('#gChk') || t.closest('label'))) { setTimeout(gate, 60); }
-        if (t.closest && t.closest('.bz2t')) { setTimeout(gate, 120); }
-      } catch (e) {}
-    }, true);
-    var lastStep = -1;
-    setInterval(function () {
-      var s2 = stepNow();
-      if (s2 === lastStep) return;
-      lastStep = s2;
-      gate();
-      step5();
-    }, 300);
+    document.addEventListener('click', function () { setTimeout(onePair, 80); }, true);
+    var last = -1;
+    setInterval(function () { var s2 = stepNow(); if (s2 !== last) { last = s2; onePair(); } }, 300);
   } catch (e) {}
 })();

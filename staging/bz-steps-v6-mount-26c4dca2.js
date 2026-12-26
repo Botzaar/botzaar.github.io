@@ -6080,7 +6080,9 @@
          that step. The screen offered a button that could never be pressed while the only button that
          would advance was hidden. Steps 2 to 4 are now judged on the layer's own gate alone, and the
          press calls the app's own advance; only Enter office (step 5) still needs the app's control. */
-      var dis = fxPnGate(st) || (st === 5 && !realN0);
+      /* v1975: the app's own controls cannot carry this - its advance does nothing and its Enter office is
+         0x0 - so the layer's foot is judged on the layer's own gate alone, on every step including 5. */
+      var dis = fxPnGate(st);
       if (dis !== mineN.disabled) mineN.disabled = dis;
       /* v1963: measured - disabled and aria-disabled disagreed and the paint followed whichever won.
          disabled is the only attribute the gate sets now; aria is derived from it. */
