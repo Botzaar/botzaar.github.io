@@ -3719,12 +3719,17 @@ function bzSettle(fn) {
     function words(n) { return ((n && n.textContent) || '').replace(/\s+/g, ' ').trim(); }
     function chainText(t) { var out = '', e = t; for (var i = 0; i < 3 && e; i++) { out += ' ' + words(e); e = e.parentElement; } return out; }
     function insist(n) {
+      /* v1981: the layer's own page switch refuses a second move inside 1500ms (FX_MOVE), so three tries
+         at 260ms were all refused and the page settled wherever the layer's own press had put it - which
+         is why the skip landed on 3 and Back did nothing. The tries now span well past that guard. */
       var tries = 0;
-      (function push() {
-        if (stepNow() === n || tries++ > 3) return;
-        go(n);
-        setTimeout(push, 260);
-      })();
+      setTimeout(function () {
+        (function push() {
+          if (stepNow() === n || tries++ > 7) return;
+          go(n);
+          setTimeout(push, 620);
+        })();
+      }, 320);
     }
     window.addEventListener('click', function (ev) {
       try {
