@@ -3470,39 +3470,50 @@ function bzSettle(fn) {
   } catch (e) {}
 })();
 
-/* v1971: the layer hands steps 2 to 5 back to the app. Measured by the member on 1970 - after eight builds
-   of the layer trying to drive those steps, a fresh account still could not get past step 2, while the
-   app's own pages were proven to work when left alone (a fresh account filled step 5 and Enter office
-   opened the office with HQ and profile painting on 1960). So the layer stops drawing and driving those
-   pages for this build: its own panel and foot are off the screen, and the app's own sheets are given
-   back - opacity and pointer-events cleared, not just overridden, because the layer writes them inline
-   with !important. What stays is visual only: the styling, the marks, the consent layout, the type and
-   the sizes. Staging path only. */
+
+/* v1972: measured by the member on 1970 with bz-five.js blocked - the app's own step 2 has no consent
+   control at all, so a fresh account cannot complete page 2 without the layer. The layer therefore keeps
+   exactly two things on step 2 and nothing else: the consent control and its boolean, and the app's own
+   Next state derived from (a pick exists && consent on). It never presses anything and never moves a
+   step: the app's own button advances, its own pages 3 to 5 run untouched, and Enter office stays the
+   app's own. 1971's hand-back is removed. Staging path only. */
 (function () {
   try {
     if (!/\/staging\//.test(location.pathname)) return;
-    if (window.__bzHandback1971) return;
-    window.__bzHandback1971 = 1;
-    var IDS = ['gate', 'bz5', 'xGate', 'gS2', 'xAs', 'gS1', 'bzS2', 'gCopy', 'bzFxPn', 'bzFxFoot'];
-    var st = document.createElement('style');
-    st.id = 'bzHandback1971';
-    st.textContent = '#bzFxPn,#bzFxFoot{display:none!important}';
-    try { document.head.appendChild(st); } catch (e) {}
-    function sweep() {
+    if (window.__bzGate1972) return;
+    window.__bzGate1972 = 1;
+    function appNext() {
+      var out = null;
+      Array.prototype.forEach.call(document.querySelectorAll('button,[role=button]'), function (b) {
+        if (out) return;
+        if (b.closest && b.closest('#bzFxFoot')) return;
+        if (!/^next$/i.test((b.textContent || '').trim())) return;
+        var r = b.getBoundingClientRect();
+        if (r.width < 40 || r.height < 20) return;
+        out = b;
+      });
+      return out;
+    }
+    function picked() {
+      try { if (document.querySelector('#bzFxPn .bz2t.on, .bz2t.on')) return true; } catch (e) {}
+      try { if (window.__bzPick) return true; } catch (e2) {}
+      try { if (window.__bzApi && typeof window.__bzApi.pick === 'function' && window.__bzApi.pick()) return true; } catch (e3) {}
+      return false;
+    }
+    function consentOn() {
+      var c = document.getElementById('gChk');
+      if (c) return !!c.checked;
+      return !!window.__bzConsent;
+    }
+    function apply() {
       try {
-        ['gate', 'bz5', 'xGate', 'gS2', 'xAs', 'gS1', 'bzS2', 'gCopy'].forEach(function (id) {
-          var e = document.getElementById(id);
-          if (!e) return;
-          try { e.style.removeProperty('opacity'); } catch (e1) {}
-          try { e.style.removeProperty('pointer-events'); } catch (e2) {}
-        });
-        ['bzFxPn', 'bzFxFoot'].forEach(function (id) {
-          var e = document.getElementById(id);
-          if (e) e.style.setProperty('display', 'none', 'important');
-        });
+        var b = appNext();
+        if (!b) return;
+        var want = !(picked() && consentOn());
+        if (b.disabled !== want) b.disabled = want;
+        if (want) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
       } catch (e) {}
     }
-    setInterval(sweep, 120);
-    sweep();
+    setInterval(apply, 200);
   } catch (e) {}
 })();
