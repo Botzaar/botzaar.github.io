@@ -4568,8 +4568,11 @@ function bzSettle(fn) {
         if (!host || host.__bzBar === 1) return;
         host.__bzBar = 1;
         host.style.setProperty('position', 'fixed', 'important');
-        host.style.setProperty('left', '8px', 'important');
-        host.style.setProperty('top', '68px', 'important');
+        /* v2008: measured on 2007 - the strip at top 68 cleared the header but sat on the top edge of the
+           "Running" card. It now floats on the map card's own empty top band, to the right of the hammer and
+           left of the expand control, where nothing else is drawn. */
+        host.style.setProperty('left', '84px', 'important');
+        host.style.setProperty('top', '178px', 'important');
         host.style.setProperty('z-index', '2147483200', 'important');
         host.style.setProperty('display', 'flex', 'important');
         host.style.setProperty('gap', '4px', 'important');
