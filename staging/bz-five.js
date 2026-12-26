@@ -4687,3 +4687,62 @@ function bzSettle(fn) {
     build();
   } catch (e) {}
 })();
+
+/* v2013: measured by the member on 2012 - pressing Build never entered edit mode: body stayed in play, the
+   palette #tools stayed display:none (the app's rule is "body.play #tools{display:none}") and the hint still
+   read "Play". The cause is the app's own office re-open: gateState calls __bzOpenApp on a loop, and that
+   shows the dashboard again and puts it back in play, so editOffice's work is undone within a second. While
+   the member is in the builder this layer now stands that re-open down, and a press of Build or the hammer
+   stops play through the app's own Play control. Leaving to the dashboard (Home, Open office, Play) restores
+   it. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzEdit2013) return;
+    window.__bzEdit2013 = 1;
+    window.__bzEditing2013 = 0;
+    function wrap() {
+      if (window.__bzOpenAppWrapped2013) return true;
+      var orig = window.__bzOpenApp;
+      if (typeof orig !== 'function') return false;
+      window.__bzOpenAppWrapped2013 = 1;
+      window.__bzOpenApp = function () {
+        if (window.__bzEditing2013 === 1) return;
+        return orig.apply(this, arguments);
+      };
+      return true;
+    }
+    if (!wrap()) {
+      var t = setInterval(function () { if (wrap()) clearInterval(t); }, 200);
+    }
+    document.addEventListener('click', function (ev) {
+      try {
+        var n = ev.target;
+        while (n && n.tagName !== 'BUTTON' && n !== document.body) n = n.parentElement;
+        if (!n || n.tagName !== 'BUTTON') return;
+        var id = n.id || '';
+        if (id === 'vEd' || id === 'tBuild' || id === 'dgEdit' || id === 'dEd' || id === 'deb') {
+          window.__bzEditing2013 = 1;
+          setTimeout(function () {
+            try {
+              if (document.body.classList.contains('play')) {
+                var p = document.getElementById('tPlay');
+                if (p) p.click();
+              }
+            } catch (e) {}
+          }, 160);
+          setTimeout(function () {
+            try {
+              if (document.body.classList.contains('play')) {
+                var p2 = document.getElementById('tPlay');
+                if (p2) p2.click();
+              }
+            } catch (e) {}
+          }, 700);
+          return;
+        }
+        if (id === 'dbb' || id === 'dgOpen' || id === 'dgPlay') window.__bzEditing2013 = 0;
+      } catch (e) {}
+    }, true);
+  } catch (e) {}
+})();
