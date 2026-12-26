@@ -1102,7 +1102,7 @@ runs in the head so it is there in every document, whatever the app does to the 
    var s1=document.getElementById('bzFxS1'),dr=document.getElementById('bzFxDoor');
    var em1=document.getElementById('bzFxE'),s2e=document.getElementById('bzS2e');
    var hh=function(n){try{return n&&n.getBoundingClientRect().height||0;}catch(e){return 0;}};
-   var ok=hh(s1)>40||hh(dr)>10||hh(em1)>10||hh(s2e)>10;
+   var ok=hh(s1)>10||hh(dr)>10||hh(em1)>10||hh(s2e)>10;
    if(ok||Date.now()-ot0>12000){clearInterval(oiv);if(cov.parentNode)cov.parentNode.removeChild(cov);try{sessionStorage.removeItem('bzOutHold');}catch(e){}}
   }catch(e){}},150);
  }
