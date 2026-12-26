@@ -3043,7 +3043,7 @@ function bzSettle(fn) {
           try {
             c.style.setProperty('display', 'flex', 'important');
             c.style.setProperty('align-items', 'flex-start', 'important');
-            c.style.setProperty('gap', '6px', 'important');
+            c.style.setProperty('gap', '4px', 'important');
             c.style.setProperty('width', '100%', 'important');
             t.style.setProperty('flex', '1 1 auto', 'important');
             t.style.setProperty('min-width', '0', 'important');
@@ -3054,9 +3054,12 @@ function bzSettle(fn) {
           while (guard++ < 14) {
             t.style.setProperty('font-size', size + 'px', 'important');
             t.style.setProperty('line-height', '1.22', 'important');
-            t.style.setProperty('letter-spacing', (size <= 9 ? '-.01em' : '0'), 'important');
+            t.style.setProperty('letter-spacing', (size <= 8 ? '-.02em' : (size <= 9 ? '-.01em' : '0')), 'important');
             var lh = size * 1.22;
-            if (t.scrollHeight <= lh * 2 + 1 || size <= 7) break;
+            /* v1953: measured on 1952 - two lines at 414, three at 404 where the label is 343 wide. The
+               floor comes down to 6.5 and the tracking tightens further, so the same sentence fits the
+               narrower column. Words untouched. */
+            if (t.scrollHeight <= lh * 2 + 1 || size <= 6.5) break;
             size -= 0.25;
           }
         }
