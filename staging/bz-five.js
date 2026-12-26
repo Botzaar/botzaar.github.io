@@ -4979,7 +4979,7 @@ function bzSettle(fn) {
     window.__bzTick2022 = 1;
     function place() {
       try {
-        var inputs = document.querySelectorAll('#bzStepsV2 .consent input[type=checkbox],#bzFxPn input[data-tick],#iaChk,#bzFxPn input[type=checkbox]');
+        var inputs = document.querySelectorAll('#bzStepsV2 .consent input[type=checkbox],#bzFxPn input[data-tick],#iaChk,#gChk,#bzFxPn input[type=checkbox]');
         for (var i = 0; i < inputs.length; i++) {
           var inp = inputs[i];
           var p = inp.parentElement;
@@ -5084,6 +5084,28 @@ function bzSettle(fn) {
     var st = document.createElement('style');
     st.id = 'bzGen2027';
     st.textContent = 'button[data-gen],button[data-copy],button[data-skip]{min-height:44px!important;height:44px!important}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+})();
+
+/* v2028: measured by the member on 2027 - the step buttons that carry their own ids were missed by the earlier
+   rules: "Generate API key" (#bz5gen) 311x36, "Generate a key" (#bz4gen) 378x36, "Copy the key" (#bz4copy)
+   378x36, the gate's Next (#xAx) 264x36 and step 4's Next 264x36. They are 44 tall now, and every .btn inside
+   the flow is too, so a step added later does not come out short. The consent box is #gChk: it is wrapped by
+   the 2022 block by that id now, and the label around it is raised above the gate overlay so the box and its
+   text are what the thumb hits instead of div#gate. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (document.getElementById('bzStep2028')) return;
+    var st = document.createElement('style');
+    st.id = 'bzStep2028';
+    st.textContent = [
+      '#bz5gen,#bz4gen,#bz4copy,#xAx{height:44px!important;min-height:44px!important}',
+      '#bzFxPn .btn{min-height:44px!important}',
+      '#gate label{position:relative!important;z-index:3!important;pointer-events:auto!important}',
+      '#gate #gChk{pointer-events:auto!important}'
+    ].join('');
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
