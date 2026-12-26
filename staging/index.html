@@ -4239,7 +4239,15 @@ window.__bzGateReopen=function(){gateOff=false;gForce=true;gP=3;try{window.__gHi
    down while the sign-in service is still clearing this device's session, and the document after it
    can then never get an answer about who is signed in - the screen that sat on "Signing you in".
    It waits no longer than `max` ms, so a stalled sign-out cannot trap him either. */
-window.__bzOutThenReload=function(max){try{if(window.__bzForgetTab)window.__bzForgetTab();}catch(e){}try{localStorage.setItem('femo-out-at',String(Date.now()));}catch(e){}var lim=(typeof max==='number')?max:2500;var go=function(){try{location.reload();}catch(e){}};
+/* 2081: the hook the sign-out has always called and nothing defined. It forgets the screen the app
+   restores, which after a sign-out is the profile: the reload then landed on the profile, loaded it for
+   about nine seconds, and only then showed page 1. With the screen forgotten the new document has
+   nothing to restore and goes straight to page 1. */
+window.__bzForgetTab=function(){
+  /* the app reads this key as {t: tab, set: sheet-open}; anything else and it falls back to the profile */
+  try{ localStorage.setItem('femo-scr-v1',JSON.stringify({t:'hq',set:0})); }catch(e){}
+};
+window.__bzOutThenReload=function(max){try{if(window.__bzForgetTab)window.__bzForgetTab();}catch(e){}try{localStorage.setItem('femo-out-at',String(Date.now()));}catch(e){}var lim=(typeof max==='number')?max:2500;var go=function(){try{if(window.__bzForgetTab)window.__bzForgetTab();}catch(e){}try{location.reload();}catch(e){}};
  var X=null;try{X=(window.__bz&&window.__bz.fb)?window.__bz.fb():null;}catch(e){}
  if(!X||typeof X.then!=='function'){go();return;}
  var fin=false;var once=function(){if(fin)return;fin=true;go();};
@@ -5370,7 +5378,9 @@ window.__bzOpenApp=function(){
   function css(){try{if(document.getElementById('bzProfHoldCSS'))return;var s=document.createElement('style');s.id='bzProfHoldCSS';
     s.textContent='html.bzProfWait #pp{visibility:hidden!important}'+
       'html.bzProfLoad #bzLd{display:flex!important}'+
-      'html.bzProfLoad body>*:not(#bzLd){visibility:hidden!important}';
+      'html.bzProfLoad body>*:not(#bzLd){visibility:hidden!important}'+
+      /* 2081: a signed-out page has no office to load, so the landing cover has nothing to say. */
+      'html.bzSignedOut #bzPpNow{display:none!important;visibility:hidden!important}';
     (document.head||document.documentElement).appendChild(s);}catch(e){}}
   function msg(t){try{var m=document.querySelector('#bzLd .ms');if(m)m.textContent=t;}catch(e){}}
   /* 2081: a member who has just signed out is not opening his profile. The app restores the last tab
@@ -7179,6 +7189,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
     this screen never starts. */
  var _signingOut=0;
  try{var _outAt2=+(localStorage.getItem('femo-out-at')||0)||0; if(_outAt2&&Date.now()-_outAt2<60000)_signingOut=1;}catch(e){}
+ if(_signingOut){try{var _sn=document.createElement('style');_sn.id='bzOutNoCov';_sn.textContent='html.bzSignedOut #bzPpNow{display:none!important;visibility:hidden!important}';document.head.appendChild(_sn);}catch(e){}}
  if(bootCov&&_signingOut){try{bootCov.parentNode.removeChild(bootCov);}catch(e){}bootCov=null;}
  if(bootCov){
   window.__bzPpBoot=1;cur='';line='Loading your account\u2026';
