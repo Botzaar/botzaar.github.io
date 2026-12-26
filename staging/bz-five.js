@@ -4979,7 +4979,7 @@ function bzSettle(fn) {
     window.__bzTick2022 = 1;
     function place() {
       try {
-        var inputs = document.querySelectorAll('#bzStepsV2 .consent input[type=checkbox],#bzFxPn input[data-tick]');
+        var inputs = document.querySelectorAll('#bzStepsV2 .consent input[type=checkbox],#bzFxPn input[data-tick],#iaChk,#bzFxPn input[type=checkbox]');
         for (var i = 0; i < inputs.length; i++) {
           var inp = inputs[i];
           var p = inp.parentElement;
@@ -5067,6 +5067,23 @@ function bzSettle(fn) {
     var st = document.createElement('style');
     st.id = 'bzTargets2026';
     st.textContent = css.join('');
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+})();
+
+/* v2027: measured on a real step-5 screen - the consent box is #iaChk, a plain input[type=checkbox] inside its
+   label, with no data-tick attribute, so the 2022 wrapper never matched it (that is why the tick was still
+   18x18 and why nothing I shipped touched it). It is wrapped now by id and by any checkbox inside the flow.
+   "Generate API key" and "Copy message for my AI agent" are <button class="ghost" data-gen/data-copy> and are
+   311x36 on the live step 4: they carry the 44 now by attribute, whatever container they are drawn in.
+   Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (document.getElementById('bzGen2027')) return;
+    var st = document.createElement('style');
+    st.id = 'bzGen2027';
+    st.textContent = 'button[data-gen],button[data-copy],button[data-skip]{min-height:44px!important;height:44px!important}';
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
