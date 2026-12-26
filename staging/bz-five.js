@@ -2885,10 +2885,27 @@ function bzSettle(fn) {
           var rh = Math.round(118 * s), rw = Math.round(98 * s);
           var yR = Math.round(yF + hf * s + GAP_R);
           if (yR + rh > vh - PAD_B) yR = Math.max(0, vh - PAD_B - rh);
+          /* v1950: when the figure sits inside page 1's band, the band is what carries the black
+             shadow, so the band is what moves and the figure fills it. One robot, one shadow. */
+          var hostBand = rob.parentElement;
+          var inBand = hostBand && /(^|\s)band(\s|$)/.test(String(hostBand.className || ''));
           rob.style.setProperty('width', rw + 'px', 'important');
           rob.style.setProperty('height', rh + 'px', 'important');
-          rob.style.setProperty('top', yR + 'px', 'important');
-          rob.style.setProperty('bottom', 'auto', 'important');
+          rob.style.setProperty('bottom', '0px', 'important');
+          if (inBand) {
+            hostBand.style.setProperty('position', 'absolute', 'important');
+            hostBand.style.setProperty('left', '0', 'important');
+            hostBand.style.setProperty('right', '0', 'important');
+            hostBand.style.setProperty('top', yR + 'px', 'important');
+            hostBand.style.setProperty('height', rh + 'px', 'important');
+            hostBand.style.setProperty('bottom', 'auto', 'important');
+            hostBand.style.setProperty('pointer-events', 'none', 'important');
+            rob.style.setProperty('left', '50%', 'important');
+            rob.style.setProperty('top', '0px', 'important');
+          } else {
+            rob.style.setProperty('top', yR + 'px', 'important');
+            rob.style.setProperty('bottom', 'auto', 'important');
+          }
           rob.style.setProperty('opacity', '1', 'important');
           rob.style.setProperty('filter', 'none', 'important');
           if (rob.tagName !== 'IMG') {
@@ -3061,30 +3078,45 @@ function bzSettle(fn) {
         }
       } catch (e) {}
     }
-    /* The figure: the app's own robot markup, so the eyes blink and the mask gives the File's crop. */
+    /* v1950: measured on 1949 by the member - page 2 drew TWO figures: page 1's own .bzFxRob (with
+       its band, its black shadow and its dim treatment) was already in the panel, and 1948 added a
+       second copy on top of it. The duplicate is gone. Page 2 now uses the one figure that is already
+       there: it is given the id the fit positions, its image is filled from page 1's own asset if it
+       has none, and its band is what moves - so the shadow travels with the figure and there is only
+       ever one robot on the page. */
     function figure() {
       try {
         var pn = document.getElementById('bzFxPn');
         if (!pn || (pn.innerText || '').indexOf('Which AI assistant') < 0) return;
-        var src = figSrc();
-        if (!src) return;
-        var el = document.getElementById('bzFxRob2');
-        if (el && el.getAttribute('data-bz1948') === '1') {
-          var im = el.querySelector('img');
-          if (im && im.getAttribute('src') !== src) im.setAttribute('src', src);
+        var mine = document.getElementById('bzFxRob2');
+        var existing = null;
+        Array.prototype.forEach.call(pn.querySelectorAll('.bzFxRob'), function (n) {
+          if (!existing && (!mine || n !== mine)) existing = n;
+        });
+        if (mine && mine.getAttribute('data-bz1948') === '1') {
+          /* the copy 1948 added - never wanted now that page 1's own figure is on the page */
+          if (existing) { try { mine.parentNode.removeChild(mine); } catch (eR) {} mine = null; }
+        }
+        if (existing) {
+          if (existing.id !== 'bzFxRob2') existing.id = 'bzFxRob2';
+          var im = existing.querySelector('img');
+          var src = figSrc();
+          if (im && src && im.getAttribute('src') !== src) im.setAttribute('src', src);
           return;
         }
-        var host = el && el.parentNode ? el.parentNode : pn;
-        if (el && el.parentNode) el.parentNode.removeChild(el);
+        /* No figure in the panel at all: build page 1's own markup, once. */
+        var src2 = figSrc();
+        if (!src2) return;
+        if (mine) return;
         var wrap = document.createElement('span');
         wrap.id = 'bzFxRob2';
         wrap.className = 'bzFxRob big';
         wrap.setAttribute('data-bz1948', '1');
         wrap.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);width:98px;height:118px;pointer-events:none;z-index:1';
-        wrap.innerHTML = '<img alt="" src="' + src + '">' +
+        wrap.innerHTML = '<img alt="" src="' + src2 + '">' +
           '<span class="bzFxEye bzFxEyeL"><i class="bzFxLid up"></i><i class="bzFxLid dn"></i></span>' +
           '<span class="bzFxEye bzFxEyeR"><i class="bzFxLid up"></i><i class="bzFxLid dn"></i></span>';
-        host.appendChild(wrap);
+        pn.appendChild(wrap);
       } catch (e) {}
     }
     setInterval(consentBox, 500);
