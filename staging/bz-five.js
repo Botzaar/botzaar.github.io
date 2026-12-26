@@ -4777,3 +4777,49 @@ function bzSettle(fn) {
     place();
   } catch (e) {}
 })();
+
+/* v2016: measured by the member on 2015 - the palette starts below the header but it is painted behind the
+   dashboard's counters row, so in build mode the strip cannot be seen even though it is clickable
+   (elementFromPoint at 44,135 answers a palette button, the screen shows the counters). While the builder is
+   open the palette paints above the dashboard and the counters row moves down by the strip's height, so the
+   strip has a band of its own under the header and nothing is covered. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzPal2016) return;
+    window.__bzPal2016 = 1;
+    function place() {
+      try {
+        var main = document.getElementById('main');
+        var cnt = document.getElementById('cntRow');
+        var t = document.getElementById('tools');
+        var build = !document.body.classList.contains('play');
+        if (!main || !t) return;
+        if (build) {
+          var h = Math.round(t.getBoundingClientRect().height) || 84;
+          if (main.getAttribute('data-bzz2016') !== '1') {
+            main.setAttribute('data-bzz2016', '1');
+            main.style.setProperty('position', 'relative', 'important');
+            main.style.setProperty('z-index', '2147483000', 'important');
+          }
+          if (cnt && cnt.getAttribute('data-bzmt2016') !== String(h)) {
+            cnt.setAttribute('data-bzmt2016', String(h));
+            cnt.style.setProperty('margin-top', h + 'px', 'important');
+          }
+        } else {
+          if (main.getAttribute('data-bzz2016') === '1') {
+            main.removeAttribute('data-bzz2016');
+            main.style.removeProperty('z-index');
+            main.style.removeProperty('position');
+          }
+          if (cnt && cnt.getAttribute('data-bzmt2016')) {
+            cnt.removeAttribute('data-bzmt2016');
+            cnt.style.removeProperty('margin-top');
+          }
+        }
+      } catch (e) {}
+    }
+    setInterval(place, 400);
+    place();
+  } catch (e) {}
+})();
