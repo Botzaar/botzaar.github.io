@@ -2849,9 +2849,20 @@ function bzSettle(fn) {
         /* measure the natural column once, with any earlier scale taken off */
         inner.style.transform = ''; foot.style.transform = '';
         inner.style.transformOrigin = 'top center'; foot.style.transformOrigin = 'top center';
-        var hi = inner.getBoundingClientRect().height, hf = foot.getBoundingClientRect().height;
+        /* v1945: measured on 1944 by the member's own iPhone - the page had no scroll and still lost
+           content: the consent sentence was cut inside its own box and the robot sat behind Next. His
+           Safari's bottom bar makes the visual viewport shorter than the layout viewport the fit was
+           using, so the fit was computed against a height the phone does not give. The fit now uses
+           visualViewport.height (falling back to innerHeight), pins the panel to that height, and sizes
+           the column from its real content height, so nothing is laid out past the visible edge. */
+        var vv = window.visualViewport;
+        var vh = Math.round(vv && vv.height ? vv.height : (window.innerHeight || document.documentElement.clientHeight));
+        pn.style.setProperty('height', vh + 'px', 'important');
+        pn.style.setProperty('top', '0px', 'important');
+        pn.style.setProperty('bottom', 'auto', 'important');
+        var hi = Math.max(Math.round(inner.getBoundingClientRect().height), inner.scrollHeight || 0);
+        var hf = Math.round(foot.getBoundingClientRect().height);
         if (!hi || !hf) return;
-        var vh = window.innerHeight || document.documentElement.clientHeight;
         var gaps = GAP_F + GAP_R + PAD_B;
         var need = hi + hf + 118;
         var avail = vh - TOP;
@@ -2917,8 +2928,29 @@ function bzSettle(fn) {
         });
       } catch (e) {}
     }
+    /* v1945: the consent sentence is never cut by its own box - the box grows to its text, and the fit
+       above makes room for whatever that height turns out to be. */
+    function consent() {
+      try {
+        if (!document.getElementById('bzConsFix1945')) {
+          var st = document.createElement('style');
+          st.id = 'bzConsFix1945';
+          st.textContent = '#gCons{height:auto!important;max-height:none!important;overflow:visible!important}' +
+            '#gCons *{overflow:visible!important;max-height:none!important;text-overflow:clip!important}';
+          document.head.appendChild(st);
+        }
+      } catch (e) {}
+    }
+    setInterval(consent, 800);
     setInterval(names, 600);
     setInterval(fit2, 400);
     window.addEventListener('resize', fit2);
+    window.addEventListener('orientationchange', fit2);
+    try {
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', fit2);
+        window.visualViewport.addEventListener('scroll', fit2);
+      }
+    } catch (eV) {}
   } catch (e) {}
 })();
