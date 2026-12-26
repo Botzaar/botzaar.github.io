@@ -4396,6 +4396,11 @@ function bzSettle(fn) {
     }
     document.addEventListener('click', function (ev) {
       try {
+        /* v2004: measured by the member on 2003 - the tick never turned off. This handler was superseded by
+           v2001's, but it still ran first and stopped the press, so every tap took the ON branch and wrote a
+           new consent timestamp. It stands down while the newer owner is on the page, which leaves one
+           handler deciding, and that one toggles both ways. */
+        if (window.__bzTick2001) return;
         if (stepNow() !== 2) return;
         var rw = row();
         if (!rw) return;
