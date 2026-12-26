@@ -3423,6 +3423,10 @@
     var so = document.getElementById('bzFxSignOut');
     if (so) {
       so.addEventListener('click', function () {
+        /* 2079: the app's own sign-out, called directly. Looking for a visible "Sign out" control
+           found nothing on these pages, which is why this control did nothing at all. */
+        try { if (APP && typeof APP.signOut === 'function') { APP.signOut(); return; } } catch (eSO3) {}
+        try { if (typeof window.__bzSignOut === 'function') { window.__bzSignOut(); return; } } catch (eSO4) {}
         var b = null;
         Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (n) {
           if (!b && /^sign out$/i.test((n.textContent || '').trim())) b = n;
@@ -4655,6 +4659,9 @@
     }
     var so = box.querySelector('#bzFxSignOut');
     if (so) so.addEventListener('click', function () {
+      /* 2079: the app's own sign-out, called directly, as above. */
+      try { if (APP && typeof APP.signOut === 'function') { APP.signOut(); return; } } catch (eSO5) {}
+      try { if (typeof window.__bzSignOut === 'function') { window.__bzSignOut(); return; } } catch (eSO6) {}
       var b = null;
       Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (n) {
         if (!b && /^sign out$/i.test((n.textContent || '').trim())) b = n;
