@@ -5109,3 +5109,39 @@ function bzSettle(fn) {
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
+
+/* v2029: measured on a resumed account (signed out mid-onboarding and back in) - the gate renders twice: the
+   new step screen (#bzFxPn, with #fxNext 264x44 and the real tiles) and the old connect sheet (#gate, with its
+   own header "Step 6 of 5" and every control 0 tall) are both on screen, and the old one is painted over the
+   new one. The member sees a header, an empty box and a lone consent tick, with nothing to press.
+   While the new step screen is up and usable, the old sheet is parked off screen. When it is not usable the
+   old sheet is left exactly where the app puts it, so no state is left without a control. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzPark2029) return;
+    window.__bzPark2029 = 1;
+    function place() {
+      try {
+        var g = document.getElementById('gate');
+        var fx = document.getElementById('fxNext');
+        if (!g || !fx) return;
+        var r = fx.getBoundingClientRect();
+        var usable = r.width > 50 && r.height > 20 && getComputedStyle(fx).visibility !== 'hidden';
+        if (usable) {
+          if (g.getAttribute('data-bzpark2029') !== '1') {
+            g.setAttribute('data-bzpark2029', '1');
+            g.style.setProperty('left', '-10000px', 'important');
+            g.style.setProperty('right', 'auto', 'important');
+          }
+        } else if (g.getAttribute('data-bzpark2029') === '1') {
+          g.removeAttribute('data-bzpark2029');
+          g.style.removeProperty('left');
+          g.style.removeProperty('right');
+        }
+      } catch (e) {}
+    }
+    setInterval(place, 200);
+    place();
+  } catch (e) {}
+})();
