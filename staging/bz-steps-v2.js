@@ -3229,6 +3229,9 @@
   var FX_AT = 0;
   function fxAtRemember(st) {
     try {
+      /* The Assistant route's Back target is page 2 only while the visitor is still on that route:
+         once they walk forward by Next (page 3 or 4) the ordinary step-down is Back again. */
+      if ((st === 3 || st === 4) && sessionStorage.getItem('bzFrom') === '2') { try { sessionStorage.removeItem('bzFrom'); } catch (eF3) {} }
       /* Nothing is recorded until the page he was on has been restored: the app comes up one page
          lower after a refresh, and that lower page must not overwrite the page he was on. */
       if (!window.__bzAtReady) return;
@@ -4594,6 +4597,19 @@
      back when it is not. The app answers the browser's back itself, so both routes move the same
      machine - and a step whose app control is hidden still goes back one page. */
   function fxBackPress(pg) {
+    /* 2079: on the Assistant route page 5 was reached from page 2 with no key, so Back there
+       returns to page 2 - the app's own history answers it, exactly as the browser gesture does.
+       The flag is spent on the first press: after that Back is the ordinary step-down again. */
+    try {
+      if ((window.__bzOnbStep || 0) === 5 && sessionStorage.getItem('bzFrom') === '2') {
+        /* The app's own history answers Back one page at a time (5 to 4), so the Assistant route
+           paints page 2 directly - a step backwards, which the app's own jump guard allows. */
+        var ok2 = false;
+        try { ok2 = (typeof window.__bzOnbPaint === 'function') ? !!window.__bzOnbPaint(2) : false; } catch (eB2) {}
+        if (!ok2) { try { history.back(); return; } catch (eB3) {} }
+        return;
+      }
+    } catch (eB0) {}
     var t = pg && pg.back ? el(pg.back) : null;
     if (t && fxShown(t)) { fxPress(t); return; }
     try { history.back(); return; } catch (e) {}
@@ -5894,6 +5910,12 @@
         try { sessionStorage.setItem('bzSkipRoute', '1'); sessionStorage.setItem('bzFrom', '2'); sessionStorage.setItem('bzAt', '5'); } catch (eSK1) {}
         var ok = false;
         try { ok = (typeof window.__bzOnbPaint === 'function') ? !!window.__bzOnbPaint(5) : false; } catch (eSK2) {}
+        /* Page 5 was reached in this same press, so the foot was drawn while the page was still 2
+           and page 2's rule had the Back button hidden. It is shown here, on the page it belongs to. */
+        try {
+          var bbs = document.querySelectorAll('#bzFxPn #fxBack button[data-bz="mine"]');
+          for (var ib = 0; ib < bbs.length; ib++) bbs[ib].style.removeProperty('display');
+        } catch (eSK4) {}
         if (!ok) {
           try { sessionStorage.removeItem('bzSkipRoute'); sessionStorage.removeItem('bzFrom'); } catch (eSK3) {}
           fxPress(el(pg.skip));
