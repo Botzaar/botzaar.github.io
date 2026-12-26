@@ -4851,6 +4851,10 @@
      field after taking the claim. */
   var FX_ENTER = 0;
   var FX_ENTER_U = '';
+  /* The name the member gave the office: the office is only revealed once its profile is drawn. */
+  var FX_ENTER_N = '';
+  /* One press of Enter office runs once, even if the tap lands twice. */
+  var FX_ENTERING = 0;
   var FX3copied = 0;
   /* The height the File draws its pages at (its own renders, and the app's sheet, are 736 tall).
      Up to that height the layer lays the page out exactly as drawn; above it the extra room is
@@ -5560,30 +5564,73 @@
       return true;
     } catch (e) { return false; }
   }
-  /* The loader comes down again when the app did not take the press: nobody is left on a screen
-     that says it is opening something it never opens. */
-  function fxOfficeWait() {
+  /* How long the loading page may stand still before it refreshes itself. */
+  var FX_LOAD_MAX = 15000;
+  /* A document that opened straight into the loading page gets a shorter one: the press has
+     already been waited on once. */
+  var FX_LOAD_MAX2 = 12000;
+  /* One refresh. After it the screen still ends - the panel comes back with the username in it -
+     so nobody is ever left on a loading page that is not going anywhere. */
+  var FX_LOAD_TRIES = 1;
+
+  /* The press's hold ends with the loading page: the flag and the budget go with it, so no later
+     visit can be shown a loading page for a press that is long over. */
+  function fxLoadEnd() {
+    try { sessionStorage.removeItem('bzOfficeHold'); sessionStorage.removeItem('bzLdTry'); } catch (eI2) {}
+    FXLd.on = 0;
+    FXLd.watch = 0;
+    FX_ENTERING = 0;
+  }
+  /* The loading page comes down, and the hold it was carrying goes with it. */
+  function fxLoadDone() {
+    try { if (FXLd.iv) { clearInterval(FXLd.iv); FXLd.iv = 0; } } catch (eI0) {}
+    try { fxLoadOff(); } catch (eI1) {}
+    fxLoadEnd();
+  }
+  /* Taken down after the frame that drew the office, never on top of a half-drawn one. */
+  function fxLoadReveal() {
+    try {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { fxLoadDone(); });
+      });
+    } catch (eR0) { fxLoadDone(); }
+  }
+  /* The loading page has stopped: it refreshes itself rather than sitting there. */
+  function fxLoadRefresh() {
+    var n = 0;
+    try { n = parseInt(sessionStorage.getItem('bzLdTry') || '0', 10) || 0; } catch (e1) {}
+    if (n < FX_LOAD_TRIES) {
+      try { sessionStorage.setItem('bzLdTry', String(n + 1)); sessionStorage.setItem('bzOfficeHold', String(Date.now())); } catch (e2) {}
+      try { location.reload(); return; } catch (e3) {}
+    }
+    /* The refresh did not open it either: the panel comes back with the username still in it. */
+    fxLoadDone();
+    FX_ENTER = 0;
+    try { if (FX_ENTER_U) { var ub5 = document.querySelector('#bzFxU'); if (ub5 && !ub5.value) ub5.value = FX_ENTER_U; } } catch (eU5) {}
+  }
+  /* Watches the loading page: it stays up while the office is being drawn, comes down once the
+     office and the profile are on screen, and refreshes itself if it stops moving. It runs on the
+     frame loop, not on a timer: the office rebuilds its own page on the way in and a timer of ours
+     does not always survive that, which is how a loading page was left standing over the office. */
+  function fxLoadWatch(max) {
+    FXLd.max = max || FX_LOAD_MAX;
+    if (FXLd.watch) return;
+    FXLd.watch = 1;
     var t0 = (new Date()).getTime();
-    var iv = setInterval(function () {
-      var st = 0, busy = false;
+    var tick = function () {
+      if (!FXLd.watch) return;
+      var st = 0;
       try { st = fxStep(); } catch (e) {}
-      try { busy = (typeof window.__bzGateBusy === 'function') && !!window.__bzGateBusy(); } catch (e2) {}
-      if (st !== 5 && st !== 0) { clearInterval(iv); return; }
-      /* The loader stays up until the office is really ready. It used to come down after 2.5s,
-         which on a slow phone dropped the member back on step 5 with the username the app had
-         already cleared. */
-      try { if (fxOfficeReady()) { clearInterval(iv); fxLoadOff(); sessionStorage.removeItem('bzOfficeHold'); return; } } catch (eR5) {}
+      /* Back on a page before the office: the loading page comes down at once. */
+      if (st && st < 5) { fxLoadDone(); return; }
+      /* The office and the profile are drawn. */
+      try { if (fxOfficeReady()) { fxLoadReveal(); return; } } catch (eR5) {}
       /* Held until the office is really on screen. */
-      try { if (FXLd.on && !document.getElementById('bzLd2')) { fxLoadOn('Opening your office\u2026'); } } catch (eR6) {}
-      if (busy) { if ((new Date()).getTime() - t0 > 25000) clearInterval(iv); return; }
-      if ((new Date()).getTime() - t0 < 25000) return;
-      clearInterval(iv);
-      try { sessionStorage.removeItem('bzOfficeHold'); } catch (e3) {}
-      try { fxLoadOff(); } catch (e4) {}
-      /* Only after a real wait: the panel comes back with the username still in it. */
-      FX_ENTER = 0;
-      try { if (FX_ENTER_U) { var ub5 = document.querySelector('#bzFxU'); if (ub5 && !ub5.value) ub5.value = FX_ENTER_U; } } catch (eU5) {}
-    }, 300);
+      try { if (FXLd.on && !document.getElementById('bzLd2')) fxLoadOn('Opening your office\u2026'); } catch (eR6) {}
+      if ((new Date()).getTime() - t0 >= (FXLd.max || FX_LOAD_MAX)) { fxLoadRefresh(); return; }
+      try { requestAnimationFrame(tick); } catch (eFr2) { setTimeout(tick, 60); }
+    };
+    try { requestAnimationFrame(tick); } catch (eFr) { setTimeout(tick, 60); }
   }
   /* The figure the member chose on this page, from the app's own tile and its stored choice. */
   function fxBossPick() {
@@ -5665,17 +5712,36 @@
         if (fxPnGate(st)) return;
         /* Enter office: the office is not shown until it is drawn. */
         if (st === 5) {
+          /* The loading page goes up first, before anything else in this press. It was built
+             while the member was still on this page, so this is one node going on screen. */
+          try { fxLoadOn('Opening your office\u2026'); } catch (eL0) {}
+          /* The app reloads itself on the way to the office: the flag carries the loading screen
+             into the new document, so the office is never seen half drawn on either side. */
+          try { sessionStorage.setItem('bzOfficeHold', String(Date.now())); } catch (eOH) {}
+          if (FX_ENTERING) return;
+          FX_ENTERING = 1;
           try {
             var ub = document.querySelector('#bzFxU');
             FX_ENTER = 1; FX_ENTER_U = ub ? String(ub.value || '') : '';
             if (FX_ENTER_U) sessionStorage.setItem('bzEnterU', FX_ENTER_U);
+            var nb5 = document.querySelector('#bzFxN');
+            FX_ENTER_N = nb5 ? String(nb5.value || '') : '';
+            if (FX_ENTER_N) sessionStorage.setItem('bzEnterN', FX_ENTER_N);
           } catch (eEU) {}
-          fxLoadOn('Opening your office\u2026');
-          /* The app reloads itself on the way to the office: the flag carries the loading screen
-             into the new document, so the office is never seen half drawn on either side. */
-          try { sessionStorage.setItem('bzOfficeHold', '1'); } catch (eOH) {}
-          /* The app's own Enter office, called as a function. */
-          if (fxEnterOffice()) { fxOfficeWait(); return; }
+          var goOffice = function () {
+            try {
+              /* The app's own Enter office, called as a function. */
+              if (fxEnterOffice()) { fxLoadWatch(FX_LOAD_MAX); return; }
+              var t2 = el(pg.next);
+              if (t2 && !t2.disabled) { fxPress(t2); fxWatch(t2); }
+            } catch (eGo) {}
+            fxLoadWatch(FX_LOAD_MAX);
+          };
+          /* One painted frame of the loading page before the app's own work begins. On his phone
+             the app takes about two seconds before it yields, and a loading page created inside
+             that same task was not painted until the task finished - the two dead seconds he saw. */
+          try { requestAnimationFrame(function () { setTimeout(goOffice, 0); }); } catch (eFr) { goOffice(); }
+          return;
         }
         var t = el(pg.next);
         if (t && !t.disabled) { fxPress(t); fxWatch(t); }
@@ -5697,6 +5763,9 @@
       if (dis !== mineN.disabled) mineN.disabled = dis;
       fxPin(mineN, dis ? P1_NEXTD : P1_NEXT);
     }
+    /* Step 5 is where Enter office is pressed: the loading page is built here, while the member
+       is still choosing, so the press only has to put it on screen. */
+    if (st === 5) { try { fxLoadBuild(); } catch (eLB) {} }
     fxLayout(box, st);
     fxPnStyle(st, box);
   }
@@ -5802,7 +5871,10 @@
       fxNoScroll(st >= 1 && st <= 5);
       if (st !== 1 && FX1.press) fxSignDone();
       if (document.getElementById('bzFxS1') || document.getElementById('bzFxPn') || st >= 6) fxShellOff();
-      if (FXLd.on && fxOfficeReady()) { fxLoadOff(); try { sessionStorage.removeItem('bzOfficeHold'); } catch (eOH2) {} }
+      if (FXLd.on && fxOfficeReady()) { fxLoadReveal(); }
+      /* The office rebuilds its own page on the way in, which can take the loading page with it.
+         The hold ends there too: a flag left behind would raise a loading page on his next visit. */
+      if (!document.getElementById('bzLd2') && (FXLd.on || FX_ENTERING) && (window.__bzOnbStep || 0) >= 6) fxLoadEnd();
       var c = document.getElementById('bzFxChrome');
       var holdFlag = false;
       try { holdFlag = sessionStorage.getItem('bzS1Hold') === '1'; } catch (eHF) {}
@@ -6013,21 +6085,24 @@
   /* The layer's loading screen for the office. Pressing Enter office used to hand the member
      straight to the app's own office while it was still being drawn; this covers that moment and
      goes the instant the office is really ready - never after it. */
-  var FXLd = { on: 0, t: 0, iv: 0 };
+  var FXLd = { on: 0, t: 0, iv: 0, watch: 0, max: 0 };
   /* His loading page and only his: the app's own loader markup - robot, wordmark, the fill that
      keeps step with the office being built - is copied out of #bzLd the instant Enter office is
      pressed, with the app's own rules for it, and carries a live line under the wordmark. No
      splash of ours exists any more. */
-  function fxLoadOn(txt) {
+  /* The loading page is built while the member is still choosing on step 5, and its markup is kept
+     off the page. At the press it is one appendChild, so the frame after the tap is the loading
+     page itself: the app's own two seconds of work cannot hold it back. */
+  function fxLoadBuild() {
     try {
-      if (document.getElementById('bzLd2')) { FXLd.on = 1; return; }
+      if (FXLd.node) return FXLd.node;
       var src = document.getElementById('bzLd');
+      if (!src || !src.innerHTML) return null;
       var d = document.createElement('div');
       d.id = 'bzLd2';
       d.setAttribute('style', 'position:fixed;inset:0;z-index:2147483646;background:#0b0e17;display:flex;' +
         'pointer-events:none;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4');
-      if (src && src.innerHTML) d.innerHTML = src.innerHTML;
-      else return;
+      d.innerHTML = src.innerHTML;
       var css = '';
       for (var i = 0; i < document.styleSheets.length; i++) {
         var rules = null;
@@ -6042,7 +6117,17 @@
           css += ru.cssText.replace(/#bzLd/g, '#bzLd2') + '\n';
         }
       }
-      if (css) { var st = document.createElement('style'); st.id = 'bzLd2css'; st.textContent = css; (document.head || document.documentElement).appendChild(st); }
+      if (css && !document.getElementById('bzLd2css')) { var st = document.createElement('style'); st.id = 'bzLd2css'; st.textContent = css; (document.head || document.documentElement).appendChild(st); }
+      FXLd.node = d;
+      return d;
+    } catch (eB) { return null; }
+  }
+  function fxLoadOn(txt) {
+    try {
+      var d = document.getElementById('bzLd2');
+      if (d) { FXLd.on = 1; return; }
+      d = fxLoadBuild();
+      if (!d) return;
       (document.body || document.documentElement).appendChild(d);
       FXLd.on = 1; FXLd.t = Date.now();
       /* The live line: the same stages the app reports, read from the app's own state. */
@@ -6056,7 +6141,9 @@
       if (FXLd.iv) clearInterval(FXLd.iv);
       FXLd.iv = setInterval(function () {
         try {
-          if (!document.getElementById('bzLd2')) { clearInterval(FXLd.iv); FXLd.iv = 0; return; }
+          /* The office can rebuild its own page and take the loading page with it: the hold ends
+             there too, so no flag is left behind for the next visit. */
+          if (!document.getElementById('bzLd2')) { clearInterval(FXLd.iv); FXLd.iv = 0; fxLoadEnd(); return; }
           var dash = document.getElementById('dash');
           var mapCv = dash && dash.querySelector('canvas');
           var line = 'Opening your office\u2026';
@@ -6071,15 +6158,32 @@
     try { if (FXLd.iv) { clearInterval(FXLd.iv); FXLd.iv = 0; } } catch (eI) {}
     ['bzLd2', 'bzLd2css'].forEach(function (id) { var e = document.getElementById(id); if (e && e.parentNode) { try { e.parentNode.removeChild(e); } catch (e2) {} } });
     FXLd.on = 0;
+    /* It is built again for the next press, off the page, so that press is instant too. */
+    FXLd.node = null;
   }
   /* Ready means the app says it is past onboarding, nothing on the page is still loading, and it
      has had a moment to settle - the office is shown once, whole. */
   function fxOfficeReady() {
     try {
       if ((window.__bzOnbStep || 0) < 6) return false;
-      var im = document.images;
-      for (var i = 0; i < im.length; i++) { if (!im[i].complete) return false; }
-      if (Date.now() - (FXLd.t || 0) < 250) return false;
+      /* The office itself has to be drawn, not only announced by the app's step. */
+      var dash = document.getElementById('dash');
+      if (!dash || dash.getBoundingClientRect().height < 40) return false;
+      var waited = Date.now() - (FXLd.t || 0);
+      if (waited < 250) return false;
+      /* The profile: the name the member gave the office is on the office. Waited for a few
+         seconds at most, so an office that never prints it cannot hold the loading page. */
+      var nm = FX_ENTER_N || '';
+      if (nm && waited < 6000) {
+        var txt = '';
+        try { txt = String((document.body && document.body.innerText) || ''); } catch (eT) {}
+        if (txt.indexOf(nm) < 0) return false;
+      }
+      /* Images still arriving hold it for four seconds at most. */
+      if (waited < 4000) {
+        var im = document.images;
+        for (var i = 0; i < im.length; i++) { if (!im[i].complete) return false; }
+      }
       return true;
     } catch (e) { return false; }
   }
@@ -6106,9 +6210,19 @@
     /* In the handoff the new document draws page 1 at its first frame, not after the app's own
        scripts have booted. */
     try {
-      if (sessionStorage.getItem('bzOfficeHold') === '1') fxLoadOn('Opening your office\u2026');
+      /* The flag carries a press that is still happening. A stale one, from a page the member
+         left long ago, must never put the loading page up on a later visit. */
+      var held = false;
+      var hv = parseInt(sessionStorage.getItem('bzOfficeHold') || '0', 10) || 0;
+      held = hv > 0 && (Date.now() - hv) < 25000;
+      if (held) fxLoadOn('Opening your office\u2026');
       var eu = sessionStorage.getItem('bzEnterU');
       if (eu) { FX_ENTER = 1; FX_ENTER_U = eu; }
+      var en = sessionStorage.getItem('bzEnterN');
+      if (en) FX_ENTER_N = en;
+      /* A document that opened straight into the loading page is watched the same way: the office
+         comes up, or the page refreshes itself, or the panel comes back with the username in it. */
+      if (held) setTimeout(function () { try { fxLoadWatch(FX_LOAD_MAX2); } catch (eHW) {} }, 60);
     } catch (eOH3) {}
     try {
       window.__bzEarly1 = 'flag=' + (sessionStorage.getItem('bzS1Hold') || '-') + ' body=' + (!!document.body);
