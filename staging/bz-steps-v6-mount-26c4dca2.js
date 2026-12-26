@@ -5265,8 +5265,15 @@
                 }, 0);
               } catch (e6) {}
             };
-            if (lab5) lab5.addEventListener('click', press5, true);
-            chk.addEventListener('click', press5, true);
+            /* v1962: measured on 1961 at 414 - one press ran the handler twice, because it was bound to
+               both the label and the box, so the two toggles cancelled and the box never came off. One
+               binding, on the box, with a short debounce for the label's own forwarded press. */
+            chk.addEventListener('click', function (ev) {
+              var now = Date.now();
+              if (now - (chk.__bzLast || 0) < 80) return;
+              chk.__bzLast = now;
+              press5(ev);
+            }, true);
           }
           chk.addEventListener('change', function () {
             /* v1954: two-way tick. Unticking clears the flag that re-ticks the box and asks the app to
