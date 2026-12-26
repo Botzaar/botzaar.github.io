@@ -3343,3 +3343,33 @@ function bzSettle(fn) {
     setInterval(clean, 400);
   } catch (e) {}
 })();
+
+/* v1959: his workflow, first rule - an existing account with a live session goes straight into the
+   office with no page 1 at all, not even a flash. Measured by him: page 1 showed first and the office
+   came after. While a session exists and the office is not yet drawn, page 1 is taken off the screen at
+   once (every 60ms, from the first moment it appears) and the loader covers the gap; the moment the
+   office is drawn nothing is hidden any more. A member without a session is untouched. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    function authed() {
+      try { for (var i = 0; i < localStorage.length; i++) { if (localStorage.key(i).indexOf('firebase:authUser') === 0) return true; } } catch (e) {}
+      return false;
+    }
+    function officeReady() {
+      try {
+        var d = document.getElementById('dash');
+        if (!d) return false;
+        if (getComputedStyle(d).display === 'none') return false;
+        return d.getBoundingClientRect().height > 200;
+      } catch (e) { return false; }
+    }
+    setInterval(function () {
+      try {
+        if (!authed() || officeReady()) return;
+        var s1 = document.getElementById('bzFxS1');
+        if (s1 && s1.style.display !== 'none') s1.style.setProperty('display', 'none', 'important');
+      } catch (e) {}
+    }, 60);
+  } catch (e) {}
+})();
