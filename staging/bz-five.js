@@ -3030,24 +3030,12 @@ function bzSettle(fn) {
         /* v1955: measured on 1954 at 404 - the sentence is the label's own text, not a child element,
            so the leaf search found nothing and the stepping never ran. The label that carries the
            checkbox and the words is the node that is measured and stepped now. */
-        /* v1956: measured on 1955 - still three lines. The sentence is not inside #gxCons at all: the
-           tick is, and the words sit in the label or the row around it. The anchor is the checkbox
-           itself, which always exists, and the node that is measured and stepped is its label, or the
-           nearest ancestor that actually carries the words. */
-        var ck6 = document.getElementById('gChk');
+        /* v1960: measured by the member - two lines on 1954, three from 1955 on. The 1955/1956 anchor
+           (the checkbox's label) was the regression: that label carries the fixed type of the row. The
+           picker goes back to what worked on 1954 - the visible leaf that carries the words, hidden
+           nodes skipped - and keeps the tighter floor and tracking that were added for 404. */
         var t = null;
-        if (ck6) {
-          t = ck6.closest ? ck6.closest('label') : null;
-          if (!t) {
-            var up = ck6.parentElement;
-            while (up && !t) {
-              if ((up.textContent || '').trim().length > 60) t = up;
-              up = up.parentElement;
-            }
-          }
-        }
-        if (!t) t = c.querySelector('label') || (c.tagName === 'LABEL' ? c : null);
-        if (!t) Array.prototype.forEach.call(c.querySelectorAll('*'), function (n) {
+        Array.prototype.forEach.call(c.querySelectorAll('*'), function (n) {
           if (t) return;
           var tx = (n.textContent || '').trim();
           if (tx.length <= 60 || n.children.length !== 0) return;
