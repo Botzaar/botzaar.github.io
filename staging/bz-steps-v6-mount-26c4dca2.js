@@ -5839,17 +5839,12 @@
      pressed, and when that control is not on the page the first visible Next inside the app's own
      sheet is. A page is repainted the moment the step moves, not on the next pass. */
   function fxGoNext(st) {
-    var was = 0;
-    try { was = fxStep(); } catch (e) {}
-    var moved = apiCall('nextStep');
-    [60, 200, 600].forEach(function (ms) { setTimeout(function () { try { fxTick(); } catch (e) {} }, ms); });
-    if (!moved) { if (!fxPressNext(st)) fxGoStep(st + 1); return; }
-    setTimeout(function () {
-      var now = 0;
-      try { now = fxStep(); } catch (e) {}
-      if (now !== was) return;
-      if (!fxPressNext(st)) fxGoStep(st + 1);
-    }, 500);
+    /* v1970: measured by the member from the console on 1969 - the app's own advance is dead at step 2:
+       nextStep() returns true and the step stays 2, and its own #xAx does nothing. So the layer owns the
+       move. Steps 2 to 4 are turned by the layer's own page switch, which is the same path its Back uses;
+       the app is only called at Enter office. */
+    try { fxGoStep(st + 1); } catch (eG) {}
+    [80, 260, 700].forEach(function (ms) { setTimeout(function () { try { fxTick(); } catch (e) {} }, ms); });
   }
   function fxPressNext(st) {
     try {

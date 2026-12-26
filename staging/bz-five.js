@@ -3448,3 +3448,24 @@ function bzSettle(fn) {
     }, true);
   } catch (e) {}
 })();
+
+/* v1970: the layer owns the step number. Measured by the member on 1969 - the app's nextStep reports true
+   and does not move, so nothing can be built on it. The layer's own page switch is the flow now, and the
+   number is kept in sessionStorage so a refresh stays on the page the member was on and Back goes to the
+   page before it. The app is called only at Enter office. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzStep1970) return;
+    window.__bzStep1970 = 1;
+    var KEY = 'bz-step-v1970';
+    function cur() { try { return Number(sessionStorage.getItem(KEY) || 0); } catch (e) { return 0; } }
+    function set(n) { try { sessionStorage.setItem(KEY, String(n)); } catch (e) {} try { window.__bzOnbStep = n; } catch (e2) {} }
+    setInterval(function () {
+      try {
+        var live = Number(window.__bzOnbStep || 0);
+        if (live >= 1 && live <= 5 && live !== cur()) set(live);
+      } catch (e) {}
+    }, 400);
+  } catch (e) {}
+})();
