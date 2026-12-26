@@ -5170,3 +5170,26 @@ function bzSettle(fn) {
     }, true);
   } catch (e) {}
 })();
+
+/* v2031: measured on 2030 - the box can be tapped now, but after a tap that records consent the box paints
+   empty: the app writes the consent timestamp and leaves the box as it found it, so a member who ticks it sees
+   an empty box and taps again, which clears the consent he just gave. The box now follows what is stored: it
+   shows ticked exactly when consent is recorded. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzChkSync2031) return;
+    window.__bzChkSync2031 = 1;
+    function sync() {
+      try {
+        var c = document.getElementById('gChk');
+        if (!c) return;
+        var want = false;
+        try { want = !!localStorage.getItem('femo-consent'); } catch (e) {}
+        if (c.checked !== want) c.checked = want;
+      } catch (e) {}
+    }
+    setInterval(sync, 250);
+    sync();
+  } catch (e) {}
+})();
