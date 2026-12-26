@@ -1587,7 +1587,10 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
   function roster(){var d=document.getElementById('dIn');return !!d&&d.children.length>0;}
   var iv=setInterval(function(){try{
     var o=document.getElementById('bzLdOv');
-    if(!o){clearInterval(iv);return;}
+    /* The overlay can be missing on the first tick, before the document has it, and it can be
+       rebuilt by the app's own document rewrite. Either way this loop has to keep looking: it used
+       to give up on the first miss and the overlay then stayed on screen for good. */
+    if(!o){ if(Date.now()-t0>30000){clearInterval(iv);} return; }
     try{var m1=document.querySelector('#bzLd .ms'),m2=document.getElementById('bzLdOvMs');if(m1&&m2&&m2.textContent!==m1.textContent)m2.textContent=m1.textContent;}catch(e){}
     var el=Date.now()-t0;
     /* a visitor who is not signed in never gets an office: the card is the screen, so the overlay goes as
@@ -1606,7 +1609,12 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
     var appLd=false;
     try{var _l=document.getElementById('bzLd');appLd=!!_l&&getComputedStyle(_l).display!=='none'&&_l.getBoundingClientRect().height>40;}catch(e){}
     var cardOnly=!!(cardNow&&!appLd&&window.__bzCardAt&&(Date.now()-window.__bzCardAt)>700);
-    if((counters()&&roster())||cardOnly||el>6000){
+    /* The office itself is the last word: once the office has drawn, the overlay has nothing left
+       to say. This is what an office with no API key needs - it has no counters to wait for, so the
+       counters condition above could never come true and the overlay sat on the office. */
+    var officeReady=false;
+    try{officeReady=(window.__bzOnbStep||0)>=6&&/headquarter/i.test(document.body.innerText||'');}catch(e){}
+    if((counters()&&roster())||cardOnly||officeReady||el>6000){
       try{o.parentNode.removeChild(o);}catch(e){}
       clearInterval(iv);
       try{window.__bzOvRel=Math.round(el);}catch(e){}
