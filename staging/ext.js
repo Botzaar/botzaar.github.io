@@ -1963,8 +1963,7 @@ setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK
     if(!cu||!cu.getIdToken||!need())return;
     cu.getIdToken().then(function(tk){
      var pid=(FB.db&&FB.db.app&&FB.db.app.options&&FB.db.app.options.projectId)||'';
-     var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(pid)+'/databases/(default)/documents/publicProfiles/'+encodeURIComponent(u.uid)+'?mask.fieldPaths=name&mask.fieldPaths=photo&mask.fieldPaths=fcnt&mask.fieldPaths=wcnt&mask.fieldPaths=pc';
-     return fetch(url,{headers:{Authorization:'Bearer '+tk}}).then(function(r){try{window.__bzAuthProfDone=String(u.uid);}catch(eD){}if(!r.ok){try{(window.__bzPubMiss=window.__bzPubMiss||{})[String(u.uid)]=Date.now();}catch(eP2){}}return r.ok?r.json():null;}).then(function(j){
+     return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(sn){try{window.__bzAuthProfDone=String(u.uid);}catch(eD){}var _ok=!!(sn&&typeof sn.exists==='function'&&sn.exists());if(!_ok){try{(window.__bzPubMiss=window.__bzPubMiss||{})[String(u.uid)]=Date.now();}catch(eP2){}}return _ok?{fields:bzRestFields(sn.data()||{})}:null;}).then(function(j){
       var f=(j&&j.fields)||{},got=[];
       try{window.__bzProfCnt={fcnt:(f.fcnt&&f.fcnt.integerValue!=null)?Number(f.fcnt.integerValue):null,wcnt:(f.wcnt&&f.wcnt.integerValue!=null)?Number(f.wcnt.integerValue):null,pc:(f.pc&&f.pc.integerValue!=null)?Number(f.pc.integerValue):null};}catch(eC){}
       /* v1433: the profileCounts read is removed until its fields are proven. */
@@ -8333,3 +8332,19 @@ requestAnimationFrame(tick);
 /* 1839: a claim made through the layer writes femo-handle-st-v1='claimed' but not the uid, so on every later load
    the four-key check refuses and the member lands on a blank page (layer 7, page 0, dash 0). Heal it once per load. */
 try{(function(){function hu0(){try{var st=String(localStorage.getItem('femo-handle-st-v1')||'').replace(/^"|"$/g,''),hu=localStorage.getItem('femo-handle-uid-v1')||'',me=localStorage.getItem('bzu-uid')||'';if(st==='claimed'&&!hu&&me)localStorage.setItem('femo-handle-uid-v1',String(me));}catch(e){}}hu0();[300,1200,2500,4000,6000,9000,13000].forEach(function(ms){setTimeout(hu0,ms)});})();}catch(eHU2){}
+
+/* D1 reads: a Firestore-shaped snapshot turned back into the REST field shape the call sites below
+   already parse, so moving a read off Firestore does not change how the answer is consumed. */
+function bzRestFields(d){
+  var f={};
+  Object.keys(d||{}).forEach(function(k){
+    var v=d[k];
+    if(v==null)return;
+    if(typeof v==='number')f[k]={integerValue:String(v)};
+    else if(typeof v==='boolean')f[k]={booleanValue:v};
+    else if(Object.prototype.toString.call(v)==='[object Array]')f[k]={arrayValue:{values:v.map(function(x){return {stringValue:String(x)};})}};
+    else if(typeof v==='object')f[k]={mapValue:{fields:bzRestFields(v)}};
+    else f[k]={stringValue:String(v)};
+  });
+  return f;
+}
