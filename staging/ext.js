@@ -7327,11 +7327,12 @@ function mount(){
  d.innerHTML='<div id="gLinkT" style="font-size:12px;color:#c9d3ee;line-height:1.5;margin-bottom:8px"></div>'
   +'<div id="gLinkA" style="display:none">'
   +'<button id="gLinkGen" style="width:100%;padding:11px;border-radius:10px;border:1px solid #5d3fd3;background:#2a1f52;color:#e7dcff;font:inherit;font-size:13px;font-weight:bold">Generate a code</button>'
-  +'<div id="gLinkBox" style="display:none;margin-top:8px;text-align:center"><div style="font-size:11px;color:#8fa0c8">Give this code to the Pi account</div>'
+  +'<div id="gLinkBox" style="display:none;margin-top:8px;text-align:center"><div style="font-size:11px;color:#8fa0c8">Give this code to the Pi account. It works once and expires 15 minutes after it is made. If linking fails, nothing changes on either account - make a new code and try again.</div>'
   +'<div id="gLinkCode" style="font:700 28px/1.2 Courier New,monospace;letter-spacing:7px;color:#5fd0c4;margin:6px 0"></div>'
   +'<div id="gLinkLeft" style="font-size:11px;color:#8fa0c8"></div></div></div>'
   +'<div id="gLinkB" style="display:none">'
   +'<input id="gLinkIn" maxlength="7" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="7-character code" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2b3560;background:#0b0e17;color:#fff;font:inherit;font-size:18px;letter-spacing:5px;text-align:center;text-transform:uppercase">'
+  +'<div style="font-size:11px;color:#8fa0c8;margin-top:6px;text-align:center">If it fails, nothing changes on either account.</div>'
   +'<button id="gLinkGo" style="width:100%;margin-top:8px;padding:11px;border-radius:10px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">Link Google Account</button></div>'
   +'<div id="gLinkM" style="font-size:12px;line-height:1.5;margin-top:8px;color:#c7d2ee"></div>';
  host.appendChild(d);
@@ -7402,6 +7403,8 @@ function tick(){
 
 function gen(){
  if(S.busy)return;S.busy=true;setMsg('Generating...',0);
+ /* 2042: if Botzaar never answers, the button must say so instead of sitting there */
+ var _w=setTimeout(function(){if(S.busy){S.busy=false;setMsg('Botzaar did not answer, so no code was made. Try again in a moment.',1);}},15000);
  Z.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;
   if(!u){S.busy=false;setMsg('Sign in first.',1);return;}
   if(piOnly(u)){S.busy=false;setMsg('This is a Pi account. The code is generated on the Google account.',1);return;}
@@ -7413,13 +7416,14 @@ function gen(){
   }).catch(function(err){S.busy=false;
    var c=(err&&(err.code||err.message))||'refused';
    setMsg(/permission|insufficient/i.test(String(c))?'The linking rules are not switched on yet, so no code was made. Nothing changed.':'Could not create the code ('+c+'). Nothing changed.',1);});
- }).catch(function(){S.busy=false;setMsg('Could not reach Botzaar. Try again.',1);});
+ }).catch(function(){S.busy=false;setMsg('Could not reach Botzaar. Try again.',1);}).then(function(){clearTimeout(_w);});
 }
 
 function claim(){
  var inp=$('gLinkIn');var c=String((inp&&inp.value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(c.length!==7){setMsg('The code is 7 characters. Check it and try again.',1);return;}
  if(S.busy)return;S.busy=true;setMsg('Checking the code...',0);
+ var _w2=setTimeout(function(){if(S.busy){S.busy=false;setMsg('Botzaar did not answer, so nothing changed. Try again in a moment.',1);}},15000);
  Z.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;
   if(!u){S.busy=false;setMsg('Sign in first.',1);return;}
   if(!piOnly(u)){S.busy=false;setMsg('This account is not a Pi account.',1);return;}
@@ -7455,7 +7459,7 @@ function claim(){
   var b=$('gLinkB');if(b)b.style.display='none';
  }).catch(function(err){
   S.busy=false;setMsg((err&&err.message)||'That did not work. Nothing was changed.',1);
- });
+ }).then(function(){clearTimeout(_w2);});
 }
 
 /* The Pi account gives up its own records. Its posts and projects were copied into the claim first,
