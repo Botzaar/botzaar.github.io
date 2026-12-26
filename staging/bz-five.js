@@ -3376,3 +3376,38 @@ function bzSettle(fn) {
     }, 60);
   } catch (e) {}
 })();
+
+/* v1968: measured on 1967 by the member - the Instinct tap never advanced. The listener was attached to
+   the tile node itself, and the panel rebuilds its tiles on every paint, so the listener was thrown away
+   with the node it was on. The press is caught on the document in the capture phase now, so it works on
+   whatever tile is on screen, and the foot's Next is pressed as soon as it is open. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzTap1968) return;
+    window.__bzTap1968 = 1;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function pressNext() {
+      var tries = 0;
+      (function push() {
+        var mine = null;
+        Array.prototype.forEach.call(document.querySelectorAll('#bzFxFoot button'), function (b) {
+          if (/^next$/i.test((b.textContent || '').trim())) mine = b;
+        });
+        if (stepNow() !== 2 || tries++ > 14) return;
+        if (mine && !mine.disabled) { mine.click(); return; }
+        setTimeout(push, 150);
+      })();
+    }
+    document.addEventListener('click', function (ev) {
+      try {
+        var t = ev.target && ev.target.closest ? ev.target.closest('.bz2t') : null;
+        if (!t) return;
+        var nm = ((t.querySelector('.nm') || {}).textContent || '').trim();
+        try { window.__bzPick = t.getAttribute('data-tool') || nm; } catch (e0) {}
+        if (!/instinct/i.test(nm)) return;
+        setTimeout(pressNext, 260);
+      } catch (e) {}
+    }, true);
+  } catch (e) {}
+})();
