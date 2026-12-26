@@ -6589,6 +6589,15 @@
   /* v1978: the layer's own page switch is published so the flow's own rules - the skip link to page 5,
      Back from 5 to 2, and restoring the page after a refresh - can turn it without pressing any node. */
   try { window.__bzGoStep = function (n) { try { return fxGoStep(n); } catch (e) { return false; } }; } catch (ePub) {}
+  /* v1983: the skip and Back are explicit routes, not a flow move, so they do not go through the guard that
+     stops two moves inside 1500ms. This calls the same renderer with the guard cleared - one call, one
+     paint, no retries. */
+  try {
+    window.__bzForceStep = function (n) {
+      try { FX_MOVE = 0; FX_JUMP_T = 0; } catch (e0) {}
+      try { return fxGoStep(n); } catch (e1) { return false; }
+    };
+  } catch (ePub2) {}
   function fxGoStep(n) {
     if (!(n >= 1 && n <= 5)) return false;
     var nowMs = (new Date()).getTime();

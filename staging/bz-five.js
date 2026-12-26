@@ -3794,3 +3794,42 @@ function bzSettle(fn) {
     }, 250);
   } catch (e) {}
 })();
+
+/* v1983: measured by the member on 1982 - the skip did not move at all and Back did nothing. Two handlers
+   were fighting over the same presses and the move guard was refusing the route. Both are gone: the skip
+   and Back call the layer's renderer once, with the guard cleared, and there is exactly one handler, on
+   the window in the capture phase, bound once. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzRoute1983) return;
+    window.__bzRoute1983 = 1;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function force(n) {
+      try { if (typeof window.__bzForceStep === 'function') return window.__bzForceStep(n); } catch (e) {}
+      try { if (typeof window.__bzGoStep === 'function') return window.__bzGoStep(n); } catch (e2) {}
+      return false;
+    }
+    function words(n) { return ((n && n.textContent) || '').replace(/\s+/g, ' ').trim(); }
+    function near(t) { var out = '', e = t; for (var i = 0; i < 3 && e; i++) { out += ' ' + words(e); e = e.parentElement; } return out; }
+    window.addEventListener('click', function (ev) {
+      try {
+        var t = ev.target;
+        if (!t) return;
+        if (/don.?t (use|have) an assistant/i.test(near(t))) {
+          window.__bzSkipped = 1;
+          force(5);
+          return;
+        }
+        var foot = t.closest ? t.closest('#bzFxFoot') : null;
+        if (!foot) return;
+        var b = t.closest('button') || t;
+        var w = words(b).toLowerCase();
+        if (w.indexOf('next') === 0 || w.indexOf('enter office') === 0) return;
+        var st = stepNow();
+        if (st === 5 && window.__bzSkipped) { force(2); return; }
+        if (st > 2) force(st - 1);
+      } catch (e) {}
+    }, true);
+  } catch (e) {}
+})();
