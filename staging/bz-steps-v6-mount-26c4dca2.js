@@ -6595,7 +6595,14 @@
   try {
     window.__bzForceStep = function (n) {
       try { FX_MOVE = 0; FX_JUMP_T = 0; } catch (e0) {}
-      try { return fxGoStep(n); } catch (e1) { return false; }
+      var r = false;
+      try { r = fxGoStep(n); } catch (e1) {}
+      /* v1985: measured by the member - fxGoStep returned without throwing and the page did not change,
+         because it hands the paint to the app, and the app will not paint step 5 from step 2. The layer's
+         own page painter is called as well, which is the one that draws pages 2 to 5. */
+      try { fxPn(n); } catch (e2) {}
+      try { fxTick(); } catch (e3) {}
+      return r;
     };
   } catch (ePub2) {}
   function fxGoStep(n) {
