@@ -1201,6 +1201,11 @@
                   var chain = setInterval(function () {
                     step++;
                     try {
+                      /* 2058: the app's own fields are repainted while this replay runs, so the name written
+                         once before the replay can be gone by the time Enter office is pressed - the profile
+                         then asks for a name it was just given. The member's values are written again on
+                         every turn of this loop, immediately before the press. */
+                      try { if (h) APP.setUser(h); if (n) APP.setName(n); } catch (eR2) {}
                       /* The app's own Enter office control on its step-5 sheet. */
                       var gb2 = el('xGb');
                       if (gb2) { tapEl(gb2); CT('after xGb'); return; }
