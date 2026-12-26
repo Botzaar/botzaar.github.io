@@ -397,6 +397,9 @@ window.addEventListener('popstate',function(){
  try{
   var n=(typeof window.__bzOnbStep==='number')?window.__bzOnbStep:0;
   if(n<2){pushed=0;return;}
+  /* 2079: page 2 has no Back at all - not the button and not the gesture. The entry the browser just
+     left is put straight back and nothing moves. Everything else about Back is untouched. */
+  if(n===2){try{history.pushState({bzStep:2},'');pushed=2;}catch(eB2){}return;}
   /* v1330: Back is computed from the step the app is actually on, not from wherever the machine drifted to.
      The machine is moved to the state that comes before this one, and the app is asked to paint that step.
      A transition that ends on signed_out also paints the sign-in page, so Back never leaves a blank screen. */

@@ -5702,6 +5702,14 @@
       bb.addEventListener('click', function () { fxPress(el(pg.back)); });
       fs.appendChild(bb);
     }
+    /* 2079: page 2 has no Back at all - the button is not drawn there. */
+    try {
+      var bb2 = fs ? fs.querySelector('button[data-bz="mine"]') : null;
+      if (bb2) {
+        if (st === 2) bb2.style.setProperty('display', 'none', 'important');
+        else bb2.style.removeProperty('display');
+      }
+    } catch (eBk) {}
     var mineN = fn ? fn.querySelector('button[data-bz="mine"]') : null;
     if (fn && !mineN) {
       mineN = document.createElement('button');
