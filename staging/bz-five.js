@@ -2866,15 +2866,25 @@ function bzSettle(fn) {
         foot.style.top = Math.round(yF) + 'px';
         foot.style.bottom = 'auto';
         if (rob) {
+          /* v1944: measured on 1943 at every size by the member - the box was inside the viewport and the
+             picture inside the box was still cut. The figure is drawn from a background image on the box,
+             and the box crops it. The box now carries the source's own aspect (170x204), the image is
+             contained rather than cropped, and its position is written with !important so the page's own
+             bottom:6px rule cannot pull it back down under the edge. */
           var rh = Math.round(118 * s), rw = Math.round(98 * s);
           var yR = Math.round(yF + hf * s + GAP_R);
           if (yR + rh > vh - PAD_B) yR = Math.max(0, vh - PAD_B - rh);
-          rob.style.width = rw + 'px';
-          rob.style.height = rh + 'px';
-          rob.style.top = yR + 'px';
-          rob.style.bottom = 'auto';
-          rob.style.opacity = '1';
-          rob.style.filter = 'none';
+          rob.style.setProperty('width', rw + 'px', 'important');
+          rob.style.setProperty('height', rh + 'px', 'important');
+          rob.style.setProperty('top', yR + 'px', 'important');
+          rob.style.setProperty('bottom', 'auto', 'important');
+          rob.style.setProperty('opacity', '1', 'important');
+          rob.style.setProperty('filter', 'none', 'important');
+          if (rob.tagName !== 'IMG') {
+            rob.style.setProperty('background-size', 'contain', 'important');
+            rob.style.setProperty('background-position', 'center bottom', 'important');
+            rob.style.setProperty('background-repeat', 'no-repeat', 'important');
+          }
         }
         pn.style.overflow = 'hidden';
       } catch (e) {}
@@ -2891,6 +2901,20 @@ function bzSettle(fn) {
             'white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;min-width:0!important}';
           document.head.appendChild(st);
         }
+        /* v1944: measured on 1943 at 320 - "Claude Code" still read 55 in a 44 box. A fixed size cannot
+           know every width, so each name is now measured and its own type taken down half a pixel at a
+           time until the whole word fits. The name is never cut and never reworded. */
+        document.querySelectorAll('.bz2t .nm').forEach(function (nm) {
+          if (nm.getAttribute('data-bzfit') === '1') return;
+          var size = 9;
+          nm.style.setProperty('font-size', size + 'px', 'important');
+          var guard = 0;
+          while (nm.scrollWidth > nm.clientWidth + 1 && size > 6.5 && guard++ < 8) {
+            size -= 0.5;
+            nm.style.setProperty('font-size', size + 'px', 'important');
+          }
+          if (nm.scrollWidth <= nm.clientWidth + 1) nm.setAttribute('data-bzfit', '1');
+        });
       } catch (e) {}
     }
     setInterval(names, 600);
