@@ -5333,9 +5333,14 @@ function bzSettle(fn) {
         if (!el) {
           el = document.createElement('div');
           el.id = 'bzWhy2037';
-          el.style.cssText = 'font-size:12px;color:#ffd166;text-align:center;margin:6px 0 0';
+          /* 2056: this line used to be inserted into the footer row, between the back chevron and Next, where it
+             had 53px of width and wrapped into a 105px column over the robot. It belongs under the row it is
+             about, full width, where a sentence reads as a sentence. */
+          el.style.cssText = 'font-size:12px;line-height:1.4;color:#ffd166;text-align:left;margin:8px 0 0;width:100%;box-sizing:border-box';
           el.textContent = 'Tick the consent box above to choose an assistant.';
-          fx.parentElement.insertBefore(el, fx);
+          var _host = document.getElementById('gCons');
+          if (_host && _host.parentElement) _host.parentElement.insertBefore(el, _host.nextSibling);
+          else fx.parentElement.insertBefore(el, fx);
         }
       } catch (e) {}
     }
