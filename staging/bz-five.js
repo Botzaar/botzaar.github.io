@@ -4447,11 +4447,15 @@ function bzSettle(fn) {
         if (!m) {
           m = document.createElement('div');
           m.id = 'bzTickMark2001';
-          m.style.cssText = 'position:fixed;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2147483000;color:#06231f;font:700 15px/1 Inter,system-ui,sans-serif';
+          m.style.cssText = 'position:fixed;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2147483600;color:#06231f;font:700 15px/1 Inter,system-ui,sans-serif';
           m.textContent = '\u2713';
           document.body.appendChild(m);
         }
         m.style.display = 'flex';
+        /* v2002: measured on 2001 - the mark existed and was laid out, but the layer's own page paints above
+           2147483000, so the box still looked empty. It is re-mounted as the last child of body at the top of
+           the stack, the same lesson as the press overlay. */
+        try { if (document.body.lastElementChild !== m) document.body.appendChild(m); } catch (eT) {}
         m.style.left = r.left + 'px';
         m.style.top = r.top + 'px';
         m.style.width = r.width + 'px';
