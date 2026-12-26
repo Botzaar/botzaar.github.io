@@ -3222,6 +3222,57 @@
     return (u === null) ? false : true;
   }
 
+  /* ---- A refresh keeps the member on the page he was on ----
+     2079: the app restores only the step it thinks he owes, so a refresh on pages 3 to 5 dropped him
+     back to page 2. The layer remembers the page it painted and walks the app back to it one page at
+     a time - the app allows one step ahead and refuses a jump, so it is never asked for one. */
+  var FX_AT = 0;
+  function fxAtRemember(st) {
+    try {
+      /* The Assistant route's Back target is page 2 only while the visitor is still on that route:
+         once they walk forward by Next (page 3 or 4) the ordinary step-down is Back again. */
+      if ((st === 3 || st === 4) && sessionStorage.getItem('bzFrom') === '2') { try { sessionStorage.removeItem('bzFrom'); } catch (eF3) {} }
+      /* Nothing is recorded until the page he was on has been restored: the app comes up one page
+         lower after a refresh, and that lower page must not overwrite the page he was on. */
+      if (!window.__bzAtReady) return;
+      if (st >= 2 && st <= 5) {
+        if (st !== FX_AT) { FX_AT = st; sessionStorage.setItem('bzAt', String(st)); }
+      } else if (st >= 6) {
+        FX_AT = 0;
+        sessionStorage.removeItem('bzAt');
+        sessionStorage.removeItem('bzSkipRoute');
+      }
+    } catch (e) {}
+  }
+  function fxAtRestore() {
+    var want = 0;
+    try { want = parseInt(sessionStorage.getItem('bzAt') || '0', 10) || 0; } catch (e) {}
+    /* The Assistant route: page 5 with no key. Its own flag is what lets the app paint 5 from 2. */
+    var from2 = false;
+    try { from2 = sessionStorage.getItem('bzFrom') === '2'; } catch (eF2) {}
+    if (from2 && want >= 5) {
+      var ok5 = false;
+      try { ok5 = (typeof window.__bzOnbPaint === 'function') ? !!window.__bzOnbPaint(5) : false; } catch (eF3) {}
+      if (ok5) { window.__bzAtReady = 1; return; }
+    }
+    if (want < 3) { window.__bzAtReady = 1; return; }
+    var t0 = (new Date()).getTime();
+    var go = function () {
+      var cur = 0;
+      try { cur = fxStep(); } catch (e1) {}
+      if (cur >= want || (new Date()).getTime() - t0 > 12000) { window.__bzAtReady = 1; return; }
+      /* Never past the page he was on: the app's step can lag a paint, and an uncapped walk
+         overshoots to the next page. */
+      var next = cur + 1;
+      if (next > want) next = want;
+      var ok = false;
+      try { ok = (typeof window.__bzOnbPaint === 'function') ? !!window.__bzOnbPaint(next) : false; } catch (e2) {}
+      if (!ok) { window.__bzAtReady = 1; return; }
+      setTimeout(go, 1000);
+    };
+    setTimeout(go, 900);
+  }
+
   function fxStep() {
     /* Where the member is, from the app's own answer when it publishes one: no node is read to
        work it out. Signed out is page 1, and that comes from the session, not from a card. */
@@ -3423,6 +3474,13 @@
     var so = document.getElementById('bzFxSignOut');
     if (so) {
       so.addEventListener('click', function () {
+        /* 2079: the app's own sign-out, called directly. Looking for a visible "Sign out" control
+           found nothing on these pages, which is why this control did nothing at all. */
+        /* 2079: the app's own sign-out-and-reload, which is how it reaches its signed-out state and
+           page 1. Sign-out must never travel through Back at page 2. */
+        try { if (typeof window.__bzOutThenReload === 'function') { window.__bzOutThenReload(); return; } } catch (eSO7) {}
+        try { if (APP && typeof APP.signOut === 'function') { APP.signOut(); return; } } catch (eSO3) {}
+        try { if (typeof window.__bzSignOut === 'function') { window.__bzSignOut(); return; } } catch (eSO4) {}
         var b = null;
         Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (n) {
           if (!b && /^sign out$/i.test((n.textContent || '').trim())) b = n;
@@ -4535,6 +4593,28 @@
       return true;
     } catch (e) { return false; }
   }
+  /* The layer's Back: the app's own back control when it is really on screen, and the browser's own
+     back when it is not. The app answers the browser's back itself, so both routes move the same
+     machine - and a step whose app control is hidden still goes back one page. */
+  function fxBackPress(pg) {
+    /* 2079: on the Assistant route page 5 was reached from page 2 with no key, so Back there
+       returns to page 2 - the app's own history answers it, exactly as the browser gesture does.
+       The flag is spent on the first press: after that Back is the ordinary step-down again. */
+    try {
+      if ((window.__bzOnbStep || 0) === 5 && sessionStorage.getItem('bzFrom') === '2') {
+        /* The app's own history answers Back one page at a time (5 to 4), so the Assistant route
+           paints page 2 directly - a step backwards, which the app's own jump guard allows. */
+        var ok2 = false;
+        try { ok2 = (typeof window.__bzOnbPaint === 'function') ? !!window.__bzOnbPaint(2) : false; } catch (eB2) {}
+        if (!ok2) { try { history.back(); return; } catch (eB3) {} }
+        return;
+      }
+    } catch (eB0) {}
+    var t = pg && pg.back ? el(pg.back) : null;
+    if (t && fxShown(t)) { fxPress(t); return; }
+    try { history.back(); return; } catch (e) {}
+    if (t) fxPress(t);
+  }
   function fxShown(n) {
     if (!n) return false;
     try {
@@ -4646,6 +4726,10 @@
     }
     var so = box.querySelector('#bzFxSignOut');
     if (so) so.addEventListener('click', function () {
+      /* 2079: the app's own sign-out, called directly, as above. */
+      try { if (typeof window.__bzOutThenReload === 'function') { window.__bzOutThenReload(); return; } } catch (eSO8) {}
+      try { if (APP && typeof APP.signOut === 'function') { APP.signOut(); return; } } catch (eSO5) {}
+      try { if (typeof window.__bzSignOut === 'function') { window.__bzSignOut(); return; } } catch (eSO6) {}
       var b = null;
       Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (n) {
         if (!b && /^sign out$/i.test((n.textContent || '').trim())) b = n;
@@ -5444,11 +5528,49 @@
             for (var i = 0; i < all.length; i++) {
               if (all[i] !== n && !(all[i].closest && all[i].closest('#bzFxPn'))) app = all[i];
             }
-            if (app) fxPress(app); else fxPress(n);
+            if (app) fxPress(app);
+            else if (!n.__bzSelf) {
+              /* No app control to forward to: on the Assistant route the app never built its own
+                 page 5, so this tile is the only control there is. Press it once so the app's own
+                 click listener marks the boss - but never re-enter this handler from that press:
+                 without the guard the press pressed itself until the stack overflowed. */
+              n.__bzSelf = 1;
+              try { fxPress(n); } finally { n.__bzSelf = 0; }
+              /* The app marks the boss itself when its own page 5 exists; on the Assistant route it
+                 does not, so the tile marks it the way the app's own listener would. */
+              try { if (!window.__bzAv) window.__bzAv = true; } catch (eAV) {}
+            }
           } catch (eT) {}
         }, true);
         n.addEventListener('pointerup', function () { FX_PICK = row[1]; }, true);
       });
+      /* The boss pictures are drawn by the app into these canvases, and the app only does that when
+         it builds its own page 5. On the Assistant route it never does, so the tiles came up as two
+         empty boxes with only the labels - the pictures he looks straight at were missing. When a
+         tile's canvas is still blank, the same sprite the app draws is put in it. A canvas the app
+         has already drawn is left exactly as it is. */
+      try {
+        var FX_BOSS = { xFb: 'data:image/png;base64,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', xFg: 'data:image/png;base64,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' };
+        [['xFb', FX_BOSS.xFb], ['xFg', FX_BOSS.xFg]].forEach(function (fr) {
+          var nd = document.getElementById(fr[0]);
+          var cv = nd && nd.querySelector('canvas');
+          if (!cv) return;
+          var g = cv.getContext('2d');
+          var d = g.getImageData(0, 0, cv.width, cv.height).data, painted = 0;
+          for (var pi = 3; pi < d.length; pi += 4) { if (d[pi]) painted++; }
+          if (painted > 50) return;
+          var im = new Image();
+          im.onload = function () {
+            try {
+              var g2 = cv.getContext('2d');
+              g2.imageSmoothingEnabled = false;
+              g2.clearRect(0, 0, cv.width, cv.height);
+              g2.drawImage(im, 0, 0);
+            } catch (eBF2) {}
+          };
+          im.src = fr[1];
+        });
+      } catch (eBF) {}
       var pick = FX_PICK;
       if (!pick) { try { pick = String(window.__bzAv || ''); } catch (eP) {} }
       if (!pick) {
@@ -5576,11 +5698,36 @@
   /* The press's hold ends with the loading page: the flag and the budget go with it, so no later
      visit can be shown a loading page for a press that is long over. */
   function fxLoadEnd() {
-    try { sessionStorage.removeItem('bzOfficeHold'); sessionStorage.removeItem('bzLdTry'); } catch (eI2) {}
+    try { sessionStorage.removeItem('bzOfficeHold'); sessionStorage.removeItem('bzLdTry'); sessionStorage.removeItem('bzOutHold'); } catch (eI2) {}
     FXLd.on = 0;
     FXLd.watch = 0;
     FX_ENTERING = 0;
   }
+  /* 2079: signing out goes straight to page 1, and the loading screen covers the way there until
+     page 1 is really drawn - never a blank or a half-built page on the way out. */
+  function fxSignOutLoad() {
+    /* The app signs out and reloads, so the screen has to carry into the next document: the flag
+       is what keeps page 1 covered until page 1 is really drawn there. */
+    try { sessionStorage.setItem('bzOutHold', String(Date.now())); } catch (eOH9) {}
+    try { fxLoadOn('Signing you out\u2026'); } catch (e0) {}
+    fxSignOutWatch();
+  }
+  /* Page 1 is drawn: the screen comes down. Nothing else ends it. */
+  function fxSignOutWatch() {
+    var t0 = (new Date()).getTime();
+    var tick = function () {
+      try {
+        var s1 = document.getElementById('bzFxS1'), dr = document.getElementById('bzFxDoor');
+        var h1 = s1 ? s1.getBoundingClientRect().height : 0;
+        var hd = dr ? dr.getBoundingClientRect().height : 0;
+        if (h1 > 40 || hd > 10) { fxLoadDone(); return; }
+      } catch (e1) {}
+      if ((new Date()).getTime() - t0 > 8000) { fxLoadDone(); return; }
+      try { requestAnimationFrame(tick); } catch (e2) { setTimeout(tick, 60); }
+    };
+    try { requestAnimationFrame(tick); } catch (e3) { setTimeout(tick, 60); }
+  }
+
   /* The loading page comes down, and the hold it was carrying goes with it. */
   function fxLoadDone() {
     try { if (FXLd.iv) { clearInterval(FXLd.iv); FXLd.iv = 0; } } catch (eI0) {}
@@ -5612,8 +5759,9 @@
      office and the profile are on screen, and refreshes itself if it stops moving. It runs on the
      frame loop, not on a timer: the office rebuilds its own page on the way in and a timer of ours
      does not always survive that, which is how a loading page was left standing over the office. */
-  function fxLoadWatch(max) {
+  function fxLoadWatch(max, intent) {
     FXLd.max = max || FX_LOAD_MAX;
+    FXLd.intent = intent || 'signin';
     if (FXLd.watch) return;
     FXLd.watch = 1;
     var t0 = (new Date()).getTime();
@@ -5621,13 +5769,36 @@
       if (!FXLd.watch) return;
       var st = 0;
       try { st = fxStep(); } catch (e) {}
-      /* Back on a page before the office: the loading page comes down at once. */
-      if (st && st < 5) { fxLoadDone(); return; }
-      /* The office and the profile are drawn. */
-      try { if (fxOfficeReady()) { fxLoadReveal(); return; } } catch (eR5) {}
+      var nowT = (new Date()).getTime();
+      var maxT = FXLd.max || FX_LOAD_MAX;
+      /* Enter office: only the office and the profile end it. The sign-up panel is still on screen
+         while the app takes the press, and that must not lift the screen. */
+      if (FXLd.intent === 'office') {
+        try { if (fxOfficeReady()) { fxLoadReveal(); return; } } catch (eRO) {}
+      } else if (!st || st < 2) {
+        /* Page 1 is the destination only when the member is going back to it. On a sign-in it is
+           where he already is, and the screen must stay up until the office is drawn. */
+        if (FXLd.intent !== 'signin') {
+          var q1 = document.getElementById('bzFxS1'), qd = document.getElementById('bzFxDoor');
+          var qh1 = q1 ? q1.getBoundingClientRect().height : 0;
+          var qhd = qd ? qd.getBoundingClientRect().height : 0;
+          if (qh1 > 40 || qhd > 10) { fxLoadDone(); return; }
+        }
+      } else if (st < 6) {
+        /* A page of the sign-up is the destination: the screen comes down once it is drawn. On a
+           sign-in the step can pass through the sign-up for a moment, so it has to settle there
+           before the screen is allowed to come down on it. */
+        if (!FXLd.settleSt || FXLd.settleSt !== st) { FXLd.settleSt = st; FXLd.settleAt = nowT; }
+        var qp = document.getElementById('bzFxPn');
+        var qhp = qp ? qp.getBoundingClientRect().height : 0;
+        if (qhp > 100 && (FXLd.intent !== 'signin' || (nowT - (FXLd.settleAt || nowT)) > 1200)) { fxLoadDone(); return; }
+      } else {
+        /* The office and the profile are drawn. */
+        try { if (fxOfficeReady()) { fxLoadReveal(); return; } } catch (eR5) {}
+      }
       /* Held until the office is really on screen. */
       try { if (FXLd.on && !document.getElementById('bzLd2')) fxLoadOn('Opening your office\u2026'); } catch (eR6) {}
-      if ((new Date()).getTime() - t0 >= (FXLd.max || FX_LOAD_MAX)) { fxLoadRefresh(); return; }
+      if (nowT - t0 >= maxT) { fxLoadRefresh(); return; }
       try { requestAnimationFrame(tick); } catch (eFr2) { setTimeout(tick, 60); }
     };
     try { requestAnimationFrame(tick); } catch (eFr) { setTimeout(tick, 60); }
@@ -5699,9 +5870,17 @@
       var bb = document.createElement('button');
       bb.type = 'button'; bb.className = 'back2'; bb.setAttribute('data-bz', 'mine');
       bb.setAttribute('aria-label', 'Back'); bb.innerHTML = '&#8249;';
-      bb.addEventListener('click', function () { fxPress(el(pg.back)); });
+      bb.addEventListener('click', function () { fxBackPress(pg); });
       fs.appendChild(bb);
     }
+    /* 2079: page 2 has no Back at all - the button is not drawn there. */
+    try {
+      var bb2 = fs ? fs.querySelector('button[data-bz="mine"]') : null;
+      if (bb2) {
+        if (st === 2) bb2.style.setProperty('display', 'none', 'important');
+        else bb2.style.removeProperty('display');
+      }
+    } catch (eBk) {}
     var mineN = fn ? fn.querySelector('button[data-bz="mine"]') : null;
     if (fn && !mineN) {
       mineN = document.createElement('button');
@@ -5731,11 +5910,11 @@
           var goOffice = function () {
             try {
               /* The app's own Enter office, called as a function. */
-              if (fxEnterOffice()) { fxLoadWatch(FX_LOAD_MAX); return; }
+              if (fxEnterOffice()) { fxLoadWatch(FX_LOAD_MAX, 'office'); return; }
               var t2 = el(pg.next);
               if (t2 && !t2.disabled) { fxPress(t2); fxWatch(t2); }
             } catch (eGo) {}
-            fxLoadWatch(FX_LOAD_MAX);
+            fxLoadWatch(FX_LOAD_MAX, 'office');
           };
           /* One painted frame of the loading page before the app's own work begins. On his phone
              the app takes about two seconds before it yields, and a loading page created inside
@@ -5752,7 +5931,23 @@
       var kb = document.createElement('button');
       kb.type = 'button'; kb.setAttribute('data-bz', 'mine');
       kb.textContent = fxT('I don’t use an assistant yet');
-      kb.addEventListener('click', function () { fxPress(el(pg.skip)); });
+      kb.addEventListener('click', function () {
+        /* 2079: the Assistant route - page 2 straight to page 5, no message copied and no key minted,
+           and Back from 5 comes back here rather than to page 4. */
+        try { sessionStorage.setItem('bzSkipRoute', '1'); sessionStorage.setItem('bzFrom', '2'); sessionStorage.setItem('bzAt', '5'); } catch (eSK1) {}
+        var ok = false;
+        try { ok = (typeof window.__bzOnbPaint === 'function') ? !!window.__bzOnbPaint(5) : false; } catch (eSK2) {}
+        /* Page 5 was reached in this same press, so the foot was drawn while the page was still 2
+           and page 2's rule had the Back button hidden. It is shown here, on the page it belongs to. */
+        try {
+          var bbs = document.querySelectorAll('#bzFxPn #fxBack button[data-bz="mine"]');
+          for (var ib = 0; ib < bbs.length; ib++) bbs[ib].style.removeProperty('display');
+        } catch (eSK4) {}
+        if (!ok) {
+          try { sessionStorage.removeItem('bzSkipRoute'); sessionStorage.removeItem('bzFrom'); } catch (eSK3) {}
+          fxPress(el(pg.skip));
+        }
+      });
       fk.appendChild(kb);
     }
     /* The one Next mirrors the app's own state: shut while the app's is shut. */
@@ -5867,6 +6062,7 @@
   function fxTick() {
     try {
       var st = fxStep();
+      try { fxAtRemember(st); } catch (eAT) {}
       fxGreenText();
       fxNoScroll(st >= 1 && st <= 5);
       if (st !== 1 && FX1.press) fxSignDone();
@@ -6179,6 +6375,19 @@
         try { txt = String((document.body && document.body.innerText) || ''); } catch (eT) {}
         if (txt.indexOf(nm) < 0) return false;
       }
+      /* The profile itself: when the office draws a profile block with an avatar, that avatar has
+         to be loaded before the screen lifts, so no empty profile is ever shown. */
+      try {
+        var cands = document.querySelectorAll('[id*="prof"],[id*="Prof"],[id*="avatar"],[id*="Avatar"]');
+        for (var k = 0; k < cands.length; k++) {
+          var ce = cands[k], rr = ce.getBoundingClientRect(), cs2 = getComputedStyle(ce);
+          if (rr.width > 30 && rr.height > 30 && cs2.display !== 'none' && cs2.visibility !== 'hidden' && +cs2.opacity > 0.05) {
+            var pim = ce.querySelector('img');
+            if (pim && !(pim.complete && pim.naturalWidth > 0) && waited < 6000) return false;
+            break;
+          }
+        }
+      } catch (ePf) {}
       /* Images still arriving hold it for four seconds at most. */
       if (waited < 4000) {
         var im = document.images;
@@ -6198,6 +6407,26 @@
       while (t && t !== document.body && !/^(BUTTON|A)$/.test(t.tagName)) t = t.parentElement;
       fxWatch(t);
     }, true);
+    /* 2079: signing in is covered from the press until the office and the profile are drawn, or
+       until page 2 of the sign-up is drawn for a new member. */
+    try {
+      document.addEventListener('click', function (ev) {
+        try {
+          var t = ev.target && ev.target.closest ? ev.target.closest('#bzFxGbtn,#bzFxGo,#bzS2go') : null;
+          if (t) { fxLoadOn('Signing you in\u2026'); fxLoadWatch(FX_LOAD_MAX); }
+        } catch (eSI) {}
+      }, true);
+    } catch (eSI2) {}
+    /* One place answers every sign-out control, whichever sheet draws it. */
+    try {
+      document.addEventListener('click', function (ev) {
+        try {
+          var t = ev.target && ev.target.closest ? ev.target.closest('#bzSignOut,#bzFxSignOut,#bzSetOut,[data-signout],button.so') : null;
+          if (t) fxSignOutLoad();
+        } catch (eSO) {}
+      }, true);
+    } catch (eSO2) {}
+    try { setTimeout(fxAtRestore, 700); } catch (eAR) {}
     setInterval(fxTick, 180);
     /* A step change is acted on at once rather than up to a tick later: the observer runs the same
        pass the app's own paint triggers, so the layer is never behind the app by a frame. */
@@ -6222,7 +6451,12 @@
       if (en) FX_ENTER_N = en;
       /* A document that opened straight into the loading page is watched the same way: the office
          comes up, or the page refreshes itself, or the panel comes back with the username in it. */
-      if (held) setTimeout(function () { try { fxLoadWatch(FX_LOAD_MAX2); } catch (eHW) {} }, 60);
+      if (held) setTimeout(function () { try { fxLoadWatch(FX_LOAD_MAX2, 'office'); } catch (eHW) {} }, 60);
+      /* A sign-out that reloaded into this document: page 1 is covered until it is drawn. */
+      var ohv = parseInt(sessionStorage.getItem('bzOutHold') || '0', 10) || 0;
+      if (ohv > 0 && (Date.now() - ohv) < 20000) setTimeout(function () {
+        try { fxLoadOn('Signing you out\u2026'); fxSignOutWatch(); } catch (eHW2) {}
+      }, 30);
     } catch (eOH3) {}
     try {
       window.__bzEarly1 = 'flag=' + (sessionStorage.getItem('bzS1Hold') || '-') + ' body=' + (!!document.body);
