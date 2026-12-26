@@ -3499,3 +3499,42 @@ function bzSettle(fn) {
     setInterval(function () { var s2 = stepNow(); if (s2 !== last) { last = s2; onePair(); } }, 300);
   } catch (e) {}
 })();
+
+/* v1976: measured by the member on 1975 - page 2 was rendered twice, the app's own 55px tile grid and the
+   layer's 186px one, stacked. Two copies of the page meant two copies of every tile, and a tap could land
+   on the copy that does not set the layer's pick. The app's copy is hidden now while the layer's page 2 is
+   up: every element that carries an app tile (an id starting xAs_) has its grid hidden, not dimmed. The
+   layer's own step object is also given the real step, because it was still 0 while STEP 2 was on screen.
+   Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzOne1976) return;
+    window.__bzOne1976 = 1;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function hideAppGrid() {
+      try {
+        var tiles = document.querySelectorAll('[id^="xAs_"]');
+        var seen = [];
+        Array.prototype.forEach.call(tiles, function (t) {
+          var p = t.parentElement;
+          if (!p || seen.indexOf(p) >= 0) return;
+          seen.push(p);
+        });
+        seen.forEach(function (p) {
+          if (p.closest && p.closest('#bzFxPn')) return;
+          p.style.setProperty('display', 'none', 'important');
+        });
+      } catch (e) {}
+    }
+    function sync() {
+      var st = stepNow();
+      try { if (window.__bzS && typeof window.__bzS === 'object') window.__bzS.step = st; } catch (e1) {}
+      try { if (window.__bzStepsV2State && typeof window.__bzStepsV2State === 'object') window.__bzStepsV2State.step = st; } catch (e2) {}
+      if (st === 2) hideAppGrid();
+    }
+    var last = -1;
+    setInterval(function () { var s2 = stepNow(); if (s2 !== last) { last = s2; sync(); } }, 300);
+    document.addEventListener('click', function () { setTimeout(sync, 80); }, true);
+  } catch (e) {}
+})();
