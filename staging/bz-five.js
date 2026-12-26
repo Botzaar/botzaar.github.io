@@ -4405,6 +4405,14 @@ function bzSettle(fn) {
         ev.preventDefault();
         ev.stopPropagation();
         ev.stopImmediatePropagation();
+        /* v2000: measured on 1999 - writing the app's checkbox and its consent keys from here left the
+           layer's own owner value (S.tick) still false, so the box kept showing an empty square while the
+           record said consent. The layer's own consent row owns that value, so the press is handed to it:
+           its own handler flips the one value, writes the consent keys and repaints the box. */
+        try {
+          var t = document.querySelector('#bzFxPn .tick') || document.querySelector('.tick');
+          if (t) { t.click(); return; }
+        } catch (e3) {}
         var c = document.getElementById('gChk');
         var on = !(c ? c.checked : false);
         if (c) { c.checked = on; try { c.dispatchEvent(new Event('change', { bubbles: true })); } catch (e1) {} }
