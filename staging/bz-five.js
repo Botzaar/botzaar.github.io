@@ -2756,3 +2756,26 @@ function bzSettle(fn) {
     setInterval(paint, 400);
   } catch (e) {}
 })();
+
+/* v1937: every tool mark reads on the dark card, matched to his reference. Measured on 1936 at 375:
+   Cursor and Devin drew as black shapes and effectively vanished; VS Code was dark too. His reference
+   has Cursor, Devin and VS Code white, Muse a light grey, and Instinct as its dark mark inside a WHITE
+   rounded square on a teal-bordered tile. Claude stays orange, ChatGPT and Codex green, Gemini purple,
+   Zed blue. Only the mark's treatment changes - tile size, grid, names and spacing are untouched. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    var st = document.createElement('style');
+    st.id = 'bzLogoFix1937';
+    st.textContent =
+      '#xAs_cursor img,#xAs_cursor svg,#xAs_devin img,#xAs_devin svg,#xAs_vscode img,#xAs_vscode svg{filter:brightness(0) invert(1)!important}' +
+      '#xAs_muse img,#xAs_muse svg{filter:brightness(0) invert(0.85)!important}' +
+      '#xAs_instinct > span:first-child{background:#ffffff!important;border-radius:12px!important}' +
+      '#xAs_instinct img,#xAs_instinct svg{filter:none!important}' +
+      '#xAs_claude_code img,#xAs_claude_code svg{filter:none!important}' +
+      '#xAs_chatgpt img,#xAs_chatgpt svg,#xAs_codex img,#xAs_codex svg{filter:none!important}' +
+      '#xAs_gemini_cli img,#xAs_gemini_cli svg{filter:none!important}' +
+      '#xAs_zed img,#xAs_zed svg{filter:none!important}';
+    document.head.appendChild(st);
+  } catch (e) {}
+})();
