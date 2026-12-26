@@ -5674,16 +5674,22 @@
       if (FXLd.intent === 'office') {
         try { if (fxOfficeReady()) { fxLoadReveal(); return; } } catch (eRO) {}
       } else if (!st || st < 2) {
-      /* Page 1 is the destination: it comes down when page 1 is really drawn. */
-        var q1 = document.getElementById('bzFxS1'), qd = document.getElementById('bzFxDoor');
-        var qh1 = q1 ? q1.getBoundingClientRect().height : 0;
-        var qhd = qd ? qd.getBoundingClientRect().height : 0;
-        if (qh1 > 40 || qhd > 10) { fxLoadDone(); return; }
+        /* Page 1 is the destination only when the member is going back to it. On a sign-in it is
+           where he already is, and the screen must stay up until the office is drawn. */
+        if (FXLd.intent !== 'signin') {
+          var q1 = document.getElementById('bzFxS1'), qd = document.getElementById('bzFxDoor');
+          var qh1 = q1 ? q1.getBoundingClientRect().height : 0;
+          var qhd = qd ? qd.getBoundingClientRect().height : 0;
+          if (qh1 > 40 || qhd > 10) { fxLoadDone(); return; }
+        }
       } else if (st < 6) {
-        /* A page of the sign-up is the destination: the screen comes down once it is drawn. */
+        /* A page of the sign-up is the destination: the screen comes down once it is drawn. On a
+           sign-in the step can pass through the sign-up for a moment, so it has to settle there
+           before the screen is allowed to come down on it. */
+        if (!FXLd.settleSt || FXLd.settleSt !== st) { FXLd.settleSt = st; FXLd.settleAt = nowT; }
         var qp = document.getElementById('bzFxPn');
         var qhp = qp ? qp.getBoundingClientRect().height : 0;
-        if (qhp > 100) { fxLoadDone(); return; }
+        if (qhp > 100 && (FXLd.intent !== 'signin' || (nowT - (FXLd.settleAt || nowT)) > 1200)) { fxLoadDone(); return; }
       } else {
         /* The office and the profile are drawn. */
         try { if (fxOfficeReady()) { fxLoadReveal(); return; } } catch (eR5) {}
