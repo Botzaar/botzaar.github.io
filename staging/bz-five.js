@@ -3283,3 +3283,58 @@ function bzSettle(fn) {
     setInterval(wire, 600);
   } catch (e) {}
 })();
+
+/* v1957: step 3 is the message and its copy button, nothing else, and the Instinct tap carries the
+   member there. Measured by the member on 1955: the office map was drawn inside the message box and a
+   clipped "Your tools did not load. Tap here to try again." line sat at its bottom, and a tap on the
+   Instinct tile left the page on STEP 2. The tap now opens the box and presses the foot once, so page 3
+   is the page in front; and on page 3 the office figure and the tools-error line are hidden wherever
+   they appear inside the message area. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function clean() {
+      try {
+        if (stepNow() !== 3) return;
+        var msg = document.getElementById('bzMsg');
+        var host = msg ? msg.parentElement : null;
+        var area = host ? (host.parentElement || host) : null;
+        if (!area) return;
+        Array.prototype.forEach.call(area.querySelectorAll('img,canvas,svg'), function (n) {
+          if (n.id === 'bzMsg' || n.closest && n.closest('#bzMsgWrap')) return;
+          var r = n.getBoundingClientRect();
+          if (r.height > 60 || n.tagName === 'CANVAS') n.style.setProperty('display', 'none', 'important');
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('div,span,p'), function (n) {
+          if (n.children.length) return;
+          if (!/did not load|try again/i.test((n.textContent || ''))) return;
+          n.style.setProperty('display', 'none', 'important');
+        });
+      } catch (e) {}
+    }
+    function wire() {
+      try {
+        var pn = document.getElementById('bzFxPn');
+        if (!pn || (pn.innerText || '').indexOf('Which AI assistant') < 0) return;
+        Array.prototype.forEach.call(pn.querySelectorAll('.bz2t'), function (t) {
+          if (t.getAttribute('data-bz1957') === '1') return;
+          t.setAttribute('data-bz1957', '1');
+          t.addEventListener('click', function () {
+            var nm = ((t.querySelector('.nm') || {}).textContent || '').trim();
+            if (!/instinct/i.test(nm)) return;
+            setTimeout(function () {
+              try {
+                var mine = document.querySelector('#bzFxFoot button[data-bz="mine"]') ||
+                  document.querySelector('#bzFxFoot button');
+                if (mine && stepNow() === 2) mine.click();
+              } catch (e) {}
+            }, 220);
+          }, true);
+        });
+      } catch (e) {}
+    }
+    setInterval(wire, 600);
+    setInterval(clean, 400);
+  } catch (e) {}
+})();
