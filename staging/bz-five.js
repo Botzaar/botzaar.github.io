@@ -4979,7 +4979,7 @@ function bzSettle(fn) {
     window.__bzTick2022 = 1;
     function place() {
       try {
-        var inputs = document.querySelectorAll('#bzStepsV2 .consent input[type=checkbox]');
+        var inputs = document.querySelectorAll('#bzStepsV2 .consent input[type=checkbox],#bzFxPn input[data-tick]');
         for (var i = 0; i < inputs.length; i++) {
           var inp = inputs[i];
           var p = inp.parentElement;
@@ -4994,5 +4994,27 @@ function bzSettle(fn) {
     }
     setInterval(place, 300);
     place();
+  } catch (e) {}
+})();
+
+/* v2023: measured by the member on 2021 - the rules landed on the sign-in card but not on the steps, because
+   the live steps do not live under #bzStepsV2: they render inside #bzFxPn, with #xGn / #xGb for Next and
+   Enter office, #xBack for the chevron and #xSkip for "I don't use an assistant yet". Those, and the copy and
+   generate buttons, are 44 tall now. The consent tick in that same container is wrapped in a real 44x44 tap
+   target by the 2022 block, which now looks for it there too. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (document.getElementById('bzSteps2023')) return;
+    var css = [
+      '#bzFxPn #xGn,#bzFxPn #xGb,#bzFxPn #xNext,#bzFxPn #fxNext{height:44px!important;min-height:44px!important}',
+      '#bzFxPn #xSkip{display:flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;padding:6px 0!important}',
+      '#bzFxPn #xBack,#bzFxPn #fxBack>button{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}',
+      '#bzFxPn .ghost,#bzFxPn #xCopy,#bzFxPn #xGen{height:44px!important;min-height:44px!important}'
+    ].join('');
+    var st = document.createElement('style');
+    st.id = 'bzSteps2023';
+    st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
