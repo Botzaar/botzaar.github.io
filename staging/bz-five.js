@@ -4967,3 +4967,32 @@ function bzSettle(fn) {
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
+
+/* v2022: measured on 2021 - the consent tick is still an 18x18 target. The 44x44 hit area given to it through
+   a pseudo-element did not take the hit test (Chrome does not render pseudo-elements on an input), so the tick
+   now sits inside a real 44x44 element that carries the tap: the box keeps its 18px size, the span around it
+   is what the thumb hits. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzTick2022) return;
+    window.__bzTick2022 = 1;
+    function place() {
+      try {
+        var inputs = document.querySelectorAll('#bzStepsV2 .consent input[type=checkbox]');
+        for (var i = 0; i < inputs.length; i++) {
+          var inp = inputs[i];
+          var p = inp.parentElement;
+          if (!p || p.getAttribute('data-bztick2022') === '1') continue;
+          var span = document.createElement('span');
+          span.setAttribute('data-bztick2022', '1');
+          span.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;flex:none;margin:-13px 0';
+          p.insertBefore(span, inp);
+          span.appendChild(inp);
+        }
+      } catch (e) {}
+    }
+    setInterval(place, 300);
+    place();
+  } catch (e) {}
+})();
