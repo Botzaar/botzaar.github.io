@@ -2748,8 +2748,14 @@ function bzSettle(fn) {
           el.id = 'bzFxRob2';
           el.alt = '';
           el.src = SRC;
-          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:6px;width:98px;height:118px;pointer-events:none;z-index:5';
-          document.body.appendChild(el);
+          el.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:6px;width:98px;height:118px;pointer-events:none;z-index:1';
+          /* v1940: measured on 1939 - the robot was in the page at 543..661 but never seen: it was a
+             child of body, and the layer's own panel (#bzFxPn) paints over it. It now lives INSIDE the
+             step-2 panel, absolutely positioned so it takes no room, above the panel's own background
+             and below its controls. */
+          var host = document.getElementById('bzFxPn') || document.getElementById('bzFxInner') || document.body;
+          try { if (getComputedStyle(host).position === 'static') host.style.setProperty('position', 'relative', 'important'); } catch (eH) {}
+          host.appendChild(el);
         }
       } catch (e) {}
     }
