@@ -4541,3 +4541,52 @@ function bzSettle(fn) {
     tick();
   } catch (e) {}
 })();
+
+/* v2007: measured by the member on 2006 - the build strip (Build / Start / Stop) is drawn at the top left at
+   y8, under the office header, so the hammer looked dead: elementFromPoint inside it answered the header, and
+   there was no visible way out of build mode either. The strip is lifted into its own stacking context above
+   the header and moved to the empty band just under the header line (top 68, left 8), where nothing else is
+   drawn, so it is visible and pressable. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzBuildBar2007) return;
+    window.__bzBuildBar2007 = 1;
+    function strip() {
+      try {
+        var b = null;
+        var all = document.querySelectorAll('button');
+        for (var i = 0; i < all.length; i++) {
+          var t = (all[i].textContent || '').trim();
+          if (t === 'Build' || t === 'Start' || t === '\u25a0 Stop') {
+            var r = all[i].getBoundingClientRect();
+            if (r.width > 4 && r.top < 60) { b = all[i]; break; }
+          }
+        }
+        if (!b) return;
+        var host = b.parentElement;
+        if (!host || host.__bzBar === 1) return;
+        host.__bzBar = 1;
+        host.style.setProperty('position', 'fixed', 'important');
+        host.style.setProperty('left', '8px', 'important');
+        host.style.setProperty('top', '68px', 'important');
+        host.style.setProperty('z-index', '2147483200', 'important');
+        host.style.setProperty('display', 'flex', 'important');
+        host.style.setProperty('gap', '4px', 'important');
+        host.style.setProperty('padding', '2px 4px', 'important');
+        host.style.setProperty('background', 'rgba(11,14,23,.92)', 'important');
+        host.style.setProperty('border-radius', '8px', 'important');
+        host.style.setProperty('pointer-events', 'auto', 'important');
+        try { if (document.body.lastElementChild !== host) document.body.appendChild(host); } catch (e1) {}
+        var kids = host.querySelectorAll('button');
+        for (var k = 0; k < kids.length; k++) {
+          kids[k].style.setProperty('position', 'static', 'important');
+          kids[k].style.setProperty('z-index', 'auto', 'important');
+          kids[k].style.setProperty('pointer-events', 'auto', 'important');
+        }
+      } catch (e) {}
+    }
+    setInterval(strip, 350);
+    strip();
+  } catch (e) {}
+})();
