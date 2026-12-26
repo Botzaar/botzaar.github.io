@@ -3846,3 +3846,40 @@ function bzSettle(fn) {
     }, true);
   } catch (e) {}
 })();
+
+/* v1987: measured by the member on 1985 - sign out clears the account but leaves a blank screen until a
+   reload. His rule is that sign out lands on page 1 straight away. After the app's own sign-out has run, if
+   nothing is on screen a moment later, the page is reloaded once - which lands on a clean page 1, the same
+   page a manual reload already produced. A guard key stops it ever looping. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzSignOut1987) return;
+    window.__bzSignOut1987 = 1;
+    function blank() {
+      try {
+        var s1 = document.getElementById('bzFxS1');
+        var d = document.getElementById('dash');
+        var gate = document.getElementById('xGate') || document.getElementById('gate');
+        var visible = function (e) { if (!e) return false; try { var r = e.getBoundingClientRect(); return r.width > 10 && r.height > 10 && getComputedStyle(e).display !== 'none'; } catch (x) { return false; } };
+        return !visible(s1) && !visible(d) && !visible(gate);
+      } catch (e) { return false; }
+    }
+    window.addEventListener('click', function (ev) {
+      try {
+        var t = ev.target && ev.target.closest ? ev.target.closest('#bzSetOut, [data-bz-out]') : null;
+        if (!t) return;
+        setTimeout(function () {
+          if (!blank()) return;
+          var guard = 'bzOut1987';
+          try { if (sessionStorage.getItem(guard)) return; sessionStorage.setItem(guard, '1'); } catch (e) {}
+          try { location.replace(location.pathname + '?v=' + (window.__bzBuild || '') + '&out=1'); } catch (e2) { location.reload(); }
+        }, 900);
+      } catch (e) {}
+    }, true);
+    /* the guard clears as soon as a real page is on screen again */
+    setInterval(function () {
+      try { if (!blank()) sessionStorage.removeItem('bzOut1987'); } catch (e) {}
+    }, 1500);
+  } catch (e) {}
+})();
