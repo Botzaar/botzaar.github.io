@@ -4852,11 +4852,16 @@
   function fxPnGate(st) {
     try {
       if (st === 2) {
-        /* v1954: an unticked box closes the foot again, even though the app still holds a record. */
-        if (window.__bzConsentOff) return true;
+        /* v1961: measured by the member - the box and the gate disagreed and the foot never opened.
+           There is now one source of truth: window.__bzConsent, written by the press and by nothing
+           else. Until a press has happened it is undefined and the app's own record decides. */
         var picked2 = !!fx2Picked();
-        var cons = !!apiCall('consentOn') || fxConsentRecord();
-        if (!cons) { var chk0 = document.getElementById('gChk'); cons = !!(chk0 && chk0.checked); }
+        var cons;
+        if (typeof window.__bzConsent === 'boolean') cons = window.__bzConsent;
+        else {
+          cons = !!apiCall('consentOn') || fxConsentRecord();
+          if (!cons) { var chk0 = document.getElementById('gChk'); cons = !!(chk0 && chk0.checked); }
+        }
         return !(picked2 && cons);
       }
       if (st === 3) {
@@ -5230,7 +5235,10 @@
            line put it back on every repaint whenever the app had a consent record. An untick by the
            member now stands: window.__bzConsentOff is set by his own change event and this line leaves
            the box alone while it is set. */
-        try { if (!chk.checked && !window.__bzConsentOff && chk.getAttribute('data-bz-off') !== '1' && (apiCall('consentOn') === true || fxConsentRecord())) chk.checked = true; } catch (eT0) {}
+        try {
+          if (typeof window.__bzConsent === 'boolean') { if (chk.checked !== window.__bzConsent) chk.checked = window.__bzConsent; }
+          else if (!chk.checked && (apiCall('consentOn') === true || fxConsentRecord())) chk.checked = true;
+        } catch (eT0) {}
         fxTickPin(chk);
         if (!chk.__fxWired) {
           chk.__fxWired = 1;
@@ -5243,13 +5251,13 @@
             var lab5 = chk.closest ? chk.closest('label') : null;
             var press5 = function (ev) {
               try {
-                var was = chk.checked;
-                var next = !was;
+                var cur = (typeof window.__bzConsent === 'boolean') ? window.__bzConsent : chk.checked;
+                var next = !cur;
+                window.__bzConsent = next;
+                chk.setAttribute('data-bz-off', next ? '0' : '1');
                 setTimeout(function () {
                   try {
                     chk.checked = next;
-                    chk.setAttribute('data-bz-off', next ? '0' : '1');
-                    window.__bzConsentOff = next ? 0 : 1;
                     if (!next) apiCall('setConsent', false);
                     chk.dispatchEvent(new Event('change', { bubbles: true }));
                     fxPn(st2now());
