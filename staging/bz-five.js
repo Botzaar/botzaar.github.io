@@ -3970,3 +3970,149 @@ function bzSettle(fn) {
     if (!signedIn()) { try { sessionStorage.removeItem(STEPKEY); } catch (e) {} }
   } catch (e) {}
 })();
+
+/* v1991: three defects measured on 1990. One, a reload with an office already open lands on the timeline, not
+   the office: the app restores whatever tab was last chosen, and its own enterOffice does nothing once the
+   step is already 7. The layer now presses the office tab (the HQ tab) after a load when the member has an
+   office and the office is not up, and again if the step falls back to 5 inside the first seconds - which is
+   the window the member hit when he tapped Profile about five seconds after Enter office and was thrown to an
+   empty "Name your office". Two, an invalid username was a dead press: the button looked pressable and
+   nothing happened. The press is now caught on the foot, the username field is focused and scrolled to, and
+   its own hint line turns red and stays visible while the value is wrong or taken. Three, the step label is
+   two digits everywhere - "03" - padded where the app paints a single digit. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzFix1991) return;
+    window.__bzFix1991 = 1;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function signedIn() { try { return !!(window.__bzApi && window.__bzApi.hasSession && window.__bzApi.hasSession()); } catch (e) { return false; } }
+    function handle() {
+      var h = '';
+      try { h = String(window.__bzAcctHandle || ''); } catch (e) {}
+      if (!h) { try { h = String(localStorage.getItem('femo-handle-v1') || '').replace(/^"|"$/g, '').replace(/^@/, '').trim(); } catch (e) {} }
+      if (!h) { try { if (window.__bzOwnHandle) h = String(window.__bzOwnHandle() || ''); } catch (e) {} }
+      return h.replace(/^@/, '').trim();
+    }
+    function officeUp() {
+      try {
+        var d = document.getElementById('dash');
+        if (!d) return false;
+        if (getComputedStyle(d).display === 'none') return false;
+        return d.getBoundingClientRect().height > 200;
+      } catch (e) { return false; }
+    }
+    function hq() { try { return document.querySelector('[aria-label="HQ"]'); } catch (e) { return null; } }
+    function pressHq() { var t = hq(); if (!t) return false; try { if (/\bon\b/.test(String(t.className || ''))) return false; t.click(); return true; } catch (e) { return false; } }
+    /* One: the office is the landing page for a member who has one. */
+    var i = 0, saw = false;
+    var iv = setInterval(function () {
+      i++;
+      if (i > 60) { clearInterval(iv); return; }
+      if (officeUp()) { saw = true; return; }
+      if (!signedIn()) { clearInterval(iv); return; }
+      if (!handle()) return;
+      var st = stepNow();
+      if (i < 14 || (saw && st === 5)) {
+        pressHq();
+        try { if (window.__bzApi && typeof window.__bzApi.enterOffice === 'function' && st < 7) window.__bzApi.enterOffice(); } catch (e) {}
+      }
+    }, 700);
+    /* Two: an invalid username is answered on the press, not silently refused. */
+    function hintNodes() {
+      var out = [];
+      try {
+        var host = document.getElementById('bzFxPn') || document.body;
+        var all = host.querySelectorAll('div,span,p');
+        for (var k = 0; k < all.length; k++) {
+          var e = all[k];
+          if (e.children.length) continue;
+          var t = (e.textContent || '').trim();
+          if (!t || t.length > 80) continue;
+          if (/(3 to 20 letters|can only contain letters|is taken|no digits|letters only)/i.test(t)) out.push(e);
+        }
+      } catch (e2) {}
+      return out;
+    }
+    function usernameState() {
+      var u = document.getElementById('bzFxU');
+      if (!u) return null;
+      var v = String(u.value || '');
+      if (!v) return { bad: true, why: 'Type a username - 3 to 20 letters.' };
+      if (!/^[A-Za-z]{3,20}$/.test(v)) return { bad: true, why: 'The username is 3 to 20 letters, no digits or symbols.' };
+      var taken = false;
+      try { taken = /is taken/i.test(String((document.getElementById('bzFxPn') || document.body).textContent || '')); } catch (e) {}
+      if (taken) return { bad: true, why: 'That username is taken. Try another.' };
+      return { bad: false, why: '' };
+    }
+    function markHints() {
+      try {
+        if (stepNow() !== 5) return;
+        var s = usernameState();
+        if (!s) return;
+        var ns = hintNodes();
+        for (var k = 0; k < ns.length; k++) {
+          var e = ns[k];
+          var t = (e.textContent || '').trim();
+          if (s.bad) {
+            if (e.__bzRed !== 1) { e.__bzRed = 1; e.style.setProperty('color', '#ff6b6b', 'important'); }
+            if (e.__bzShow !== 1) { e.__bzShow = 1; e.style.setProperty('display', 'block', 'important'); }
+          } else if (e.__bzRed === 1) {
+            e.__bzRed = 0;
+            e.style.removeProperty('color');
+          }
+        }
+        var say = document.getElementById('bzWhy1991');
+        if (s.bad) {
+          if (!say) {
+            say = document.createElement('div');
+            say.id = 'bzWhy1991';
+            say.style.cssText = 'margin:8px 0 0;font:500 12px/1.45 Inter,system-ui,sans-serif;color:#ff6b6b';
+            var host = document.getElementById('bzFxPn') || document.body;
+            host.appendChild(say);
+          }
+          say.textContent = s.why;
+          say.style.display = 'block';
+        } else if (say) { say.style.display = 'none'; }
+      } catch (e) {}
+    }
+    setInterval(markHints, 300);
+    document.addEventListener('pointerdown', function (ev) {
+      try {
+        if (stepNow() !== 5) return;
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        var foot = t.closest('#bzFxFoot');
+        if (!foot) return;
+        var b = t.closest('button');
+        if (!b || !/enter office/i.test(b.textContent || '')) return;
+        if (!b.disabled) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        markHints();
+        var u = document.getElementById('bzFxU');
+        if (u) { try { u.scrollIntoView({ block: 'center' }); } catch (e1) {} try { u.focus({ preventScroll: true }); } catch (e2) { try { u.focus(); } catch (e3) {} } }
+      } catch (e) {}
+    }, true);
+    /* Three: the step label is two digits. */
+    function padStep() {
+      try {
+        var st = stepNow();
+        if (!st) return;
+        var d = String(st);
+        var all = document.querySelectorAll('div,span,b,strong');
+        for (var k = 0; k < all.length; k++) {
+          var e = all[k];
+          if (e.children.length) continue;
+          if ((e.textContent || '').trim() !== d) continue;
+          var p = e.parentElement;
+          if (!p) continue;
+          var lab = p.firstElementChild;
+          if (!lab || !/^STEP$/i.test((lab.textContent || '').trim())) continue;
+          e.textContent = '0' + d;
+        }
+      } catch (e) {}
+    }
+    setInterval(padStep, 500);
+  } catch (e) {}
+})();
