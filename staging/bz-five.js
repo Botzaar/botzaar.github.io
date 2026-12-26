@@ -4294,3 +4294,40 @@ function bzSettle(fn) {
     }, true);
   } catch (e) {}
 })();
+
+/* v1997: measured by the member on 1996 - the consent box could not be tapped at all. elementFromPoint at
+   the visible box returned the app's own consent row (#gCons), invisible but on top, which swallowed the
+   press; three taps left the box unticked and Next therefore shut, so a fresh member could not leave page 2
+   except by the skip. While the layer's page 2 is the page in front, the app's own row takes no pointer, and
+   the layer's own consent row is lifted above it, so the press lands on the control the member can see.
+   Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzConsentTap1997) return;
+    window.__bzConsentTap1997 = 1;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function lift() {
+      try {
+        if (stepNow() !== 2) return;
+        var g = document.getElementById('gCons');
+        if (g && g.__bzNoPtr !== 1) { g.__bzNoPtr = 1; g.style.setProperty('pointer-events', 'none', 'important'); }
+        /* the layer's own consent row: the block that holds the tick and the words the member reads */
+        var host = document.getElementById('bzFxPn') || document.body;
+        var all = host.querySelectorAll('div,label,span');
+        for (var i = 0; i < all.length; i++) {
+          var e = all[i];
+          var t = (e.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!/^I allow my AI agent/i.test(t)) continue;
+          if (e.__bzLift === 1) continue;
+          e.__bzLift = 1;
+          e.style.setProperty('position', 'relative', 'important');
+          e.style.setProperty('z-index', '6', 'important');
+          e.style.setProperty('pointer-events', 'auto', 'important');
+        }
+      } catch (e) {}
+    }
+    setInterval(lift, 400);
+    lift();
+  } catch (e) {}
+})();
