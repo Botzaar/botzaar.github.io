@@ -4429,8 +4429,9 @@
     /* Step 2's own tiles and consent */
     '#bzFxPn .bz2grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}' +
     /* Step 3's own message box and Copy */
-    '#bzFxPn #bz3box{box-sizing:border-box;width:100%;max-height:190px;overflow-y:auto;overflow-x:hidden;white-space:pre-wrap;' +
-      'background:#0c1120;border:1px solid #223050;border-radius:12px;padding:9px 10px;color:#cfd8ea;' +
+    '#bzFxPn #bz3box{box-sizing:border-box;width:100%;max-height:150px;overflow-y:auto;overflow-x:hidden;white-space:pre-wrap;' +
+      '-webkit-overflow-scrolling:touch;overscroll-behavior:contain;' +
+      'background:#0c1120;border:1px solid #223050;border-radius:12px;padding:9px 10px;color:#5fd0c4;' +
       'font:400 9px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left;' +
       'scrollbar-width:thin;scrollbar-color:#3a4a6e #0c1120}' +
     '#bzFxPn #bz3box::-webkit-scrollbar{width:8px}' +
@@ -4445,7 +4446,7 @@
     '#bzFxPn #bz4copy{background:#0f1626;border-color:#2a3550;color:#8fa0c8}' +
     '#bzFxPn #bz4copy.done{background:#0f1626;border-color:#222d45;color:#5a6788}' +
     '#bzFxPn #bz4key{box-sizing:border-box;width:100%;max-height:120px;overflow:auto;word-break:break-all;' +
-      'background:#0c1120;border:1px solid #223050;border-radius:12px;padding:10px 11px;color:#cfd8ea;' +
+      'background:#0c1120;border:1px solid #223050;border-radius:12px;padding:10px 11px;color:#5fd0c4;' +
       'font:400 10px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left}' +
     '#bzFxPn #bz4key.empty{color:#7f8db0}' +
     '#bzFxPn .bz2t{display:flex;align-items:center;gap:9px;height:var(--bz2h,44px)!important;min-height:var(--bz2h,44px)!important;max-height:var(--bz2h,44px)!important;padding:0 12px;box-sizing:border-box;' +
@@ -5153,11 +5154,9 @@
     var boxTxt = m.querySelector('#bz3box');
     /* The box takes the room the page has, the type comes down to about 9px, and Copy stays
        fully visible: the message is long and it is read, not scanned. */
-    try {
-      var bd3 = box.querySelector('#bzFxBody');
-      var room = bd3 ? Math.max(90, Math.round(bd3.clientHeight - 62)) : 190;
-      if (boxTxt && boxTxt.style.maxHeight !== room + 'px') boxTxt.style.maxHeight = room + 'px';
-    } catch (eR3) {}
+    /* The box keeps one fixed modest height and scrolls its own text; the height comes from
+       the #bz3box rule, so nothing writes an inline max-height over it. */
+    try { if (boxTxt && boxTxt.style.maxHeight) boxTxt.style.maxHeight = ''; } catch (eR3) {}
     var t = fx3Text();
     if (boxTxt && t && (boxTxt.textContent || '') !== t) boxTxt.textContent = t;
     if (!c.__built) {
