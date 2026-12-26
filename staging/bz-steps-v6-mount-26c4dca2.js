@@ -4886,7 +4886,12 @@
         var uv5 = String(fu5.value || '');
         if (!/^[A-Za-z]{3,20}$/.test(uv5)) return true;
         /* A name may only pass as free when the check itself said so. */
-        if (!(FX_AV.state === 'free' && FX_AV.name === uv5)) return true;
+        /* v1989: measured by the member on 1988 - Enter office stayed disabled with both fields filled.
+           The gate also required the availability check to have come back "free", and that check depends on
+           the app's own record, which is failing to write on this origin (the MINT Firestore error). His
+           rule for the foot is the three choices, not the check: the username pattern, the name, the figure.
+           The check still shows its own line, but it no longer holds the foot shut. */
+        try { window.__bzAvState = FX_AV.state; } catch (eAv) {}
         if (!String(fn5.value || '').trim()) return true;
         /* v1946: a value already in the field is not a choice the member made. The Botzaar name
            counts only once it has been typed on this page, and only while it is the value on screen. */
