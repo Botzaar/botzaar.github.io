@@ -2837,7 +2837,7 @@ function bzSettle(fn) {
 (function () {
   try {
     if (!/\/staging\//.test(location.pathname)) return;
-    var TOP = 87, GAP_F = 8, GAP_R = 6, PAD_B = 8;
+    var TOP = 87, GAP_F = 8, GAP_R = 6, PAD_B = 22;
     function fit2() {
       try {
         var pn = document.getElementById('bzFxPn');
@@ -2879,6 +2879,21 @@ function bzSettle(fn) {
         pn.style.overflow = 'hidden';
       } catch (e) {}
     }
+    /* v1943: measured on 1942 at 360 by the member - the first MCP tile read "Claude Co...". The name
+       is the word and it is never shortened: the room comes out of the name's own type size and its
+       letter spacing, so every tile keeps its whole name at every width. */
+    function names() {
+      try {
+        if (!document.getElementById('bzNameFix1943')) {
+          var st = document.createElement('style');
+          st.id = 'bzNameFix1943';
+          st.textContent = '.bz2t .nm{font-size:9px!important;letter-spacing:-.015em!important;' +
+            'white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;min-width:0!important}';
+          document.head.appendChild(st);
+        }
+      } catch (e) {}
+    }
+    setInterval(names, 600);
     setInterval(fit2, 400);
     window.addEventListener('resize', fit2);
   } catch (e) {}
