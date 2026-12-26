@@ -2980,3 +2980,93 @@ function bzSettle(fn) {
     setInterval(watch, 400);
   } catch (e) {}
 })();
+
+/* v1948: page 2's consent loses its box and takes two lines, and the figure becomes the app's own
+   robot - the same markup page 1 draws (image plus the two eyes with their lids), so its size, its
+   masked crop, its shadow and its blink are the app's own and not a still picture. His words: the
+   consent is two lines with no box, and the robot matches his File in size, shadow and movement.
+   Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    var SRC1948 = null;
+    function figSrc() {
+      if (SRC1948) return SRC1948;
+      try {
+        var r1 = document.getElementById('bzFxRob1');
+        if (r1 && r1.getAttribute('src')) { SRC1948 = r1.getAttribute('src'); return SRC1948; }
+      } catch (e) {}
+      return '';
+    }
+    /* The consent: no panel, no fill, no border - just the tick and the sentence, on two lines. */
+    function consentBox() {
+      try {
+        var c = document.getElementById('gCons');
+        if (!c) return;
+        if (c.getAttribute('data-bz1948') !== '1') {
+          c.setAttribute('data-bz1948', '1');
+          c.style.setProperty('border', '0', 'important');
+          c.style.setProperty('border-radius', '0', 'important');
+          c.style.setProperty('background', 'transparent', 'important');
+          c.style.setProperty('box-shadow', 'none', 'important');
+          c.style.setProperty('padding', '0', 'important');
+          c.style.setProperty('margin', '8px 0 4px', 'important');
+          /* v1948: the tick keeps the size it has now - his words. Its size is read before anything
+             else changes and pinned, so shrinking the sentence cannot shrink the box. */
+          try {
+            var ck = c.querySelector('input[type=checkbox]') || document.getElementById('gChk');
+            if (ck) {
+              var cr = ck.getBoundingClientRect();
+              var w = Math.round(cr.width) || 18, h = Math.round(cr.height) || 18;
+              ck.style.setProperty('width', w + 'px', 'important');
+              ck.style.setProperty('height', h + 'px', 'important');
+              ck.style.setProperty('min-width', w + 'px', 'important');
+              ck.style.setProperty('min-height', h + 'px', 'important');
+              ck.style.setProperty('flex', '0 0 auto', 'important');
+            }
+          } catch (eCk) {}
+        }
+        /* the sentence is measured and its own type taken down until it sits on two lines */
+        var t = c.querySelector('.bz5cons') || c.querySelector('span:not(:first-child)') || c;
+        if (t && t !== c) {
+          var size = 11, guard = 0;
+          t.style.setProperty('line-height', '1.25', 'important');
+          while (guard++ < 12) {
+            t.style.setProperty('font-size', size + 'px', 'important');
+            var lh = size * 1.25;
+            if (t.scrollHeight <= lh * 2 + 1 || size <= 7.5) break;
+            size -= 0.5;
+          }
+        }
+      } catch (e) {}
+    }
+    /* The figure: the app's own robot markup, so the eyes blink and the mask gives the File's crop. */
+    function figure() {
+      try {
+        var pn = document.getElementById('bzFxPn');
+        if (!pn || (pn.innerText || '').indexOf('Which AI assistant') < 0) return;
+        var src = figSrc();
+        if (!src) return;
+        var el = document.getElementById('bzFxRob2');
+        if (el && el.getAttribute('data-bz1948') === '1') {
+          var im = el.querySelector('img');
+          if (im && im.getAttribute('src') !== src) im.setAttribute('src', src);
+          return;
+        }
+        var host = el && el.parentNode ? el.parentNode : pn;
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+        var wrap = document.createElement('span');
+        wrap.id = 'bzFxRob2';
+        wrap.className = 'bzFxRob big';
+        wrap.setAttribute('data-bz1948', '1');
+        wrap.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);width:98px;height:118px;pointer-events:none;z-index:1';
+        wrap.innerHTML = '<img alt="" src="' + src + '">' +
+          '<span class="bzFxEye bzFxEyeL"><i class="bzFxLid up"></i><i class="bzFxLid dn"></i></span>' +
+          '<span class="bzFxEye bzFxEyeR"><i class="bzFxLid up"></i><i class="bzFxLid dn"></i></span>';
+        host.appendChild(wrap);
+      } catch (e) {}
+    }
+    setInterval(consentBox, 500);
+    setInterval(figure, 500);
+  } catch (e) {}
+})();
