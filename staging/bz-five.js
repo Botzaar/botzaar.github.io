@@ -4823,3 +4823,42 @@ function bzSettle(fn) {
     place();
   } catch (e) {}
 })();
+
+/* v2017: measured by the member on 2016 - the palette is under the header now, but the build bar (Build /
+   Edit / Undo / Save / Reset / Start / Play) is drawn on top of it and the counters sit behind both. Each
+   band gets its own row now: header, palette, bar, then the counters. The bar's top and the counters' margin
+   are computed from what is actually on screen, so the three never overlap whatever the header height is.
+   Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzBand2017) return;
+    window.__bzBand2017 = 1;
+    function num(v) { v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    function place() {
+      try {
+        var t = document.getElementById('tools');
+        var bar = document.getElementById('top');
+        var cnt = document.getElementById('cntRow');
+        if (!t) return;
+        if (document.body.classList.contains('play')) return;
+        var pb = Math.round(t.getBoundingClientRect().bottom);
+        var open = window.__bzBarOpen2009 === 1;
+        var bb = pb;
+        if (open && bar && getComputedStyle(bar).display !== 'none') {
+          var want = pb + 4;
+          if (Math.abs(num(bar.style.top) - want) > 1) bar.style.setProperty('top', want + 'px', 'important');
+          bb = Math.round(bar.getBoundingClientRect().bottom);
+        }
+        if (cnt) {
+          var target = bb + 8;
+          var top = Math.round(cnt.getBoundingClientRect().top);
+          var delta = target - top;
+          if (delta > 1 || delta < -1) cnt.style.setProperty('margin-top', (num(cnt.style.marginTop) + delta) + 'px', 'important');
+        }
+      } catch (e) {}
+    }
+    setInterval(place, 300);
+    place();
+  } catch (e) {}
+})();
