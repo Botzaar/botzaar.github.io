@@ -7308,7 +7308,7 @@ window.__bzKeyWire=function(k){
 var Z=window.__bz;if(!Z||!Z.fb)return;
 var ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',TTL=15*60*1000,MAXN=60;
 var S={busy:false,code:'',exp:0,done:false,timer:0};
-var LINK_ON=false; /* v735: hidden until the Pi side is proven; nothing else changed */
+var LINK_ON=true; /* 2041 STAGING: switched on here so the Pi side can be tried in Pi Browser. The Google half generates the code; the Pi half claims it. Production is untouched and still has it off. */
 var $=function(i){return document.getElementById(i);};
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function setMsg(t,er){var m=$('gLinkM');if(m){m.textContent=t||'';m.style.color=er?'#ff9c9c':'#7ee2a8';}}
