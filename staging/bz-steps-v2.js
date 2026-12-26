@@ -4850,6 +4850,8 @@
      paints over it, and the username the member typed is not lost when the app clears its own
      field after taking the claim. */
   var FX_ENTER = 0;
+  /* The member's own consent tick on step 2: his answer stands until he changes it. */
+  var FX_TICKED = false;
   var FX_ENTER_U = '';
   var FX3copied = 0;
   /* The height the File draws its pages at (its own renders, and the app's sheet, are 736 tall).
@@ -5073,7 +5075,16 @@
         /* The app's own record of consent, through its published function. The app keys that record
            on the account it has finished reading, so a write made in the first moments after a
            sign-in can land nowhere; it is asked again until the app answers that it is on. */
-        if (want) { apiCall('setConsent', true); fxConsentRetry(); }
+        FX_TICKED = want;
+        if (want) {
+          /* The app's own record, written the way the app writes it: its gate reads these keys, so
+             our tick is the app's tick and its Next is no longer shut behind a lit button. */
+          try {
+            localStorage.setItem('femo-consent', String(Date.now()));
+            var cu = uid(); if (cu) localStorage.setItem('femo-consent-uid', cu);
+          } catch (eK) {}
+          apiCall('setConsent', true); fxConsentRetry();
+        }
         /* The app's step-2 Next reads its own tick node, so the tick is set the way the app expects
            to see it as well. */
         try {
@@ -5097,6 +5108,8 @@
       var on2 = !!apiCall('consentOn');
       if (!on2) { var real0 = document.getElementById('gChk'); on2 = !!(real0 && real0.checked); }
       var mine = box.querySelector('#bz2chk');
+      /* The member's own tick stands: the app's answer must not undo the box under his finger. */
+      if (FX_TICKED && !on2) on2 = true;
       if (mine && mine.checked !== on2) mine.checked = on2;
     } catch (eS) {}
     fx2Paint(box);
@@ -5568,7 +5581,13 @@
       var st = 0, busy = false;
       try { st = fxStep(); } catch (e) {}
       try { busy = (typeof window.__bzGateBusy === 'function') && !!window.__bzGateBusy(); } catch (e2) {}
-      if (st !== 5 && st !== 0) { clearInterval(iv); return; }
+      if (st !== 5 && st !== 0) {
+        clearInterval(iv);
+        /* The app has moved on: the loading screen comes down on this same pass instead of waiting
+           for a condition that may never arrive on this phone. */
+        try { fxLoadOff(); sessionStorage.removeItem('bzOfficeHold'); } catch (eX1) {}
+        return;
+      }
       /* The loader stays up until the office is really ready. It used to come down after 2.5s,
          which on a slow phone dropped the member back on step 5 with the username the app had
          already cleared. */
@@ -6045,6 +6064,18 @@
       if (css) { var st = document.createElement('style'); st.id = 'bzLd2css'; st.textContent = css; (document.head || document.documentElement).appendChild(st); }
       (document.body || document.documentElement).appendChild(d);
       FXLd.on = 1; FXLd.t = Date.now();
+      /* Whatever else happens, this screen ends: if the office is not ready in twelve seconds it is
+         taken down anyway, so nobody is ever left on a dead loading screen. */
+      try {
+        setTimeout(function () {
+          try {
+            if (!FXLd.on) return;
+            if (!document.getElementById('bzLd2')) return;
+            fxLoadOff();
+            try { sessionStorage.removeItem('bzOfficeHold'); } catch (eW2) {}
+          } catch (eW1) {}
+        }, 12000);
+      } catch (eW) {}
       /* The live line: the same stages the app reports, read from the app's own state. */
       var say = function (line) {
         try {
@@ -6077,9 +6108,16 @@
   function fxOfficeReady() {
     try {
       if ((window.__bzOnbStep || 0) < 6) return false;
-      var im = document.images;
-      for (var i = 0; i < im.length; i++) { if (!im[i].complete) return false; }
-      if (Date.now() - (FXLd.t || 0) < 250) return false;
+      var im = document.images, waited = Date.now() - (FXLd.t || 0);
+      /* Images are waited on for the first four seconds only: one that never finishes must not
+         hold the loading screen for ever. */
+      if (waited < 4000) {
+        for (var i = 0; i < im.length; i++) { if (!im[i].complete) return false; }
+      }
+      if (waited < 250) return false;
+      var dash = document.getElementById('dash');
+      if (dash && dash.getBoundingClientRect().height > 40) return true;
+      for (var j = 0; j < im.length; j++) { if (!im[j].complete) return false; }
       return true;
     } catch (e) { return false; }
   }
