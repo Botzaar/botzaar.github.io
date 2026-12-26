@@ -3411,3 +3411,40 @@ function bzSettle(fn) {
     }, true);
   } catch (e) {}
 })();
+
+/* v1969: measured on 1967 by the member - the foot Next was disabled after a pick, so pressing DOM nodes
+   is the wrong way to advance at all. The layer already asks the app's published functions instead of
+   reading its nodes; the advance does the same now. The Instinct tap calls the app's own step-advance
+   (window.__bzApi.nextStep) once, and only if the app says it did not move does it fall back to the
+   foot's Next. No waiting for a hidden button, no dependence on which node carries the handler.
+   Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzTap1969) return;
+    window.__bzTap1969 = 1;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function advance() {
+      var was = stepNow();
+      var moved = false;
+      try { if (window.__bzApi && typeof window.__bzApi.nextStep === 'function') moved = window.__bzApi.nextStep(); } catch (e) {}
+      setTimeout(function () {
+        if (stepNow() !== was) return;
+        var mine = null;
+        Array.prototype.forEach.call(document.querySelectorAll('#bzFxFoot button'), function (b) {
+          if (/^next$/i.test((b.textContent || '').trim())) mine = b;
+        });
+        if (mine && !mine.disabled) mine.click();
+      }, 420);
+    }
+    document.addEventListener('click', function (ev) {
+      try {
+        var t = ev.target && ev.target.closest ? ev.target.closest('.bz2t') : null;
+        if (!t) return;
+        var nm = ((t.querySelector('.nm') || {}).textContent || '').trim();
+        if (!/instinct/i.test(nm)) return;
+        setTimeout(advance, 240);
+      } catch (e) {}
+    }, true);
+  } catch (e) {}
+})();
