@@ -6287,7 +6287,7 @@
     try {
       document.addEventListener('click', function (ev) {
         try {
-          var t = ev.target && ev.target.closest ? ev.target.closest('#bzFxGbtn,#bzFxGo') : null;
+          var t = ev.target && ev.target.closest ? ev.target.closest('#bzFxGbtn,#bzFxGo,#bzS2go') : null;
           if (t) { fxLoadOn('Signing you in\u2026'); fxLoadWatch(FX_LOAD_MAX); }
         } catch (eSI) {}
       }, true);
@@ -6296,7 +6296,7 @@
     try {
       document.addEventListener('click', function (ev) {
         try {
-          var t = ev.target && ev.target.closest ? ev.target.closest('#bzSignOut,#bzFxSignOut,[data-signout],button.so') : null;
+          var t = ev.target && ev.target.closest ? ev.target.closest('#bzSignOut,#bzFxSignOut,#bzSetOut,[data-signout],button.so') : null;
           if (t) fxSignOutLoad();
         } catch (eSO) {}
       }, true);
