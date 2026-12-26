@@ -7225,8 +7225,13 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
     Its visibility is set inline by the loader, so it is taken down directly, and kept down while the
     app finishes whatever it is doing behind page 1. */
  if(_signingOut){try{
-   var _hide=function(){var n=document.getElementById('bzPpNow');if(n){n.style.setProperty('display','none','important');n.style.setProperty('visibility','hidden','important');}};
+   var _hide=function(){var n=document.getElementById('bzPpNow');if(n){try{n.parentNode.removeChild(n);}catch(e){n.style.setProperty('display','none','important');n.style.setProperty('visibility','hidden','important');}}};
    _hide(); var _hv=setInterval(_hide,100); setTimeout(function(){clearInterval(_hv);},60000);
+   /* 2081: and the profile panel. In some sign-outs the app still opens it over page 1 (measured: the
+      "Projects / Followers" screen before page 1 in the slow runs). A signed-out member has no profile
+      to open, so if it opens it is put away again, and the page-1 card is what is left. */
+   var _ppHide=function(){try{var n=document.getElementById('pp');if(!n)return;var c=getComputedStyle(n);if(c.display!=='none'&&c.visibility!=='hidden'&&n.getBoundingClientRect().height>0){n.style.setProperty('display','none','important');}}catch(e){}};
+   _ppHide(); var _pv=setInterval(_ppHide,100); setTimeout(function(){clearInterval(_pv);},60000);
  }catch(e){}}
  if(bootCov&&_signingOut){try{bootCov.parentNode.removeChild(bootCov);}catch(e){}bootCov=null;}
  if(bootCov){
