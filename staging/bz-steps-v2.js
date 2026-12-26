@@ -5718,7 +5718,23 @@
            Next shut after a consent it did accept - a lit button that does nothing is the one
            thing that must never happen. */
         if (st === 2) {
+          try {
+            var c2 = document.getElementById('bzTapC');
+            if (c2) c2.textContent = String((parseInt(c2.textContent, 10) || 0) + 1);
+          } catch (eC0) {}
+          /* The app's own consent record, written the way the app writes it, before the step is
+             asked to move: its gate reads these keys, so the press is made on a satisfied app. */
+          try {
+            if (FX_CONSENT !== false) {
+              localStorage.setItem('femo-consent', String(Date.now()));
+              var cu2 = uid(); if (cu2) localStorage.setItem('femo-consent-uid', cu2);
+            }
+          } catch (eK2) {}
           try { apiCall('setConsent', true); } catch (eC2) {}
+          /* The app's own step painter, called directly: the press moves the app's step state and
+             lets it redraw, instead of asking the app's own control to agree to be pressed. */
+          try { if (typeof window.__bzOnbPaint === 'function') window.__bzOnbPaint(3); } catch (eP0) {}
+          if (fxStep() === 3) { try { fxPn(3); } catch (eR0) {} return; }
           var t2 = el(pg.next);
           if (t2) {
             try { t2.disabled = false; } catch (eD2) {}
@@ -5760,6 +5776,13 @@
         if (t && !t.disabled) { fxPress(t); fxWatch(t); }
       });
       fn.appendChild(mineN);
+      /* A tiny count of presses, so a screenshot from his phone tells us whether the tap reaches
+         our handler at all. */
+      var cnt = document.createElement('span');
+      cnt.id = 'bzTapC';
+      cnt.setAttribute('style', 'margin-left:6px;font:400 9px Inter,system-ui,sans-serif;color:#7f8db0;align-self:center');
+      cnt.textContent = '0';
+      fn.appendChild(cnt);
     }
     if (fk && pg.skip && !fk.querySelector('button[data-bz="mine"]')) {
       var kb = document.createElement('button');
