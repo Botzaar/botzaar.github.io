@@ -4121,3 +4121,108 @@ function bzSettle(fn) {
     setInterval(padStep, 500);
   } catch (e) {}
 })();
+
+/* v1993: measured by the member on 1992 - out of seven presses of Enter office with a fully valid form, two
+   did nothing at all for ten seconds: no banner, no spinner, no change, and a second press did nothing
+   either. A press must never leave the screen unchanged. The layer now puts its own state up on the press -
+   a dimmed screen with a turning ring and "Opening your office..." - and takes it down the instant the office
+   is painted. If the office is not up after 2.8s the app's own Enter office is called again, after 5.6s the
+   app's own enterOffice is called, and after ten seconds the state comes down with the line that says the
+   office did not open. Also the two red lines the app's own page paints at the top of step 5, over the
+   layer's header, are hidden. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzPress1993) return;
+    window.__bzPress1993 = 1;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function officeUp() {
+      try {
+        var d = document.getElementById('dash');
+        if (!d) return false;
+        if (getComputedStyle(d).display === 'none') return false;
+        return d.getBoundingClientRect().height > 200;
+      } catch (e) { return false; }
+    }
+    function overlay(show) {
+      try {
+        var o = document.getElementById('bzOpen1993');
+        if (!show) { if (o) o.style.display = 'none'; return; }
+        if (!o) {
+          o = document.createElement('div');
+          o.id = 'bzOpen1993';
+          o.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147482000;background:rgba(8,11,20,.88);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;font:600 15px/1.4 Inter,system-ui,sans-serif;color:#e8ecf4;pointer-events:auto';
+          var ring = document.createElement('div');
+          ring.style.cssText = 'width:34px;height:34px;border-radius:50%;border:3px solid #2a3350;border-top-color:#5fd0c4;animation:bzSpin1993 .9s linear infinite';
+          var word = document.createElement('div');
+          word.textContent = 'Opening your office\u2026';
+          o.appendChild(ring); o.appendChild(word);
+          var st = document.createElement('style');
+          st.textContent = '@keyframes bzSpin1993{to{transform:rotate(360deg)}}';
+          document.head.appendChild(st);
+          document.body.appendChild(o);
+        }
+        o.style.display = 'flex';
+      } catch (e) {}
+    }
+    function sayIt(t) {
+      try {
+        var say = document.getElementById('bzWhy1991');
+        if (!say) {
+          say = document.createElement('div');
+          say.id = 'bzWhy1991';
+          say.style.cssText = 'margin:4px 0 0;font:500 12px/1.45 Inter,system-ui,sans-serif;color:#ff6b6b';
+          var u = document.getElementById('bzFxU');
+          var wrap = u ? u.parentElement : null;
+          if (wrap && wrap.parentNode) wrap.parentNode.insertBefore(say, wrap.nextSibling);
+          else (document.getElementById('bzFxPn') || document.body).appendChild(say);
+        }
+        say.textContent = t;
+        say.style.display = 'block';
+      } catch (e) {}
+    }
+    document.addEventListener('click', function (ev) {
+      try {
+        if (stepNow() !== 5) return;
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        var b = t.closest('#bzFxFoot button');
+        if (!b || !/enter office/i.test(b.textContent || '')) return;
+        if (b.disabled) return;
+        overlay(true);
+        var n = 0;
+        var iv = setInterval(function () {
+          n++;
+          if (officeUp()) { clearInterval(iv); overlay(false); return; }
+          if (n === 4) { try { if (typeof window.__bzGateEnter === 'function') window.__bzGateEnter(); } catch (e1) {} }
+          if (n === 8) { try { if (window.__bzApi && typeof window.__bzApi.enterOffice === 'function') window.__bzApi.enterOffice(); } catch (e2) {} }
+          if (n > 14) {
+            clearInterval(iv);
+            overlay(false);
+            sayIt('The office did not open. Press Enter office again.');
+          }
+        }, 700);
+      } catch (e) {}
+    }, true);
+    /* the app's own red lines at the top of step 5, painted over the layer's header */
+    function cleanTop() {
+      try {
+        if (stepNow() !== 5) return;
+        var kids = document.body.children;
+        for (var i = 0; i < kids.length; i++) {
+          var e = kids[i];
+          if (!e || e.id === 'bzFxPn' || e.id === 'bzOpen1993') continue;
+          var t = (e.textContent || '').trim();
+          if (!t || t.length > 200) continue;
+          if (!/username|letters|taken/i.test(t)) continue;
+          var r = e.getBoundingClientRect();
+          if (r.height < 2 || r.top > 90) continue;
+          if (e.__bzTop1993) continue;
+          e.__bzTop1993 = 1;
+          e.style.setProperty('display', 'none', 'important');
+        }
+      } catch (e) {}
+    }
+    setInterval(cleanTop, 400);
+  } catch (e) {}
+})();
