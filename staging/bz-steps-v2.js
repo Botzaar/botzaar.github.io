@@ -4130,15 +4130,49 @@
     if (!pr || typeof pr.then !== 'function') return;
     pr.catch(function (e) {
       var c = String((e && (e.code || e.message)) || e || '');
-      if (/invalid-credential|user-not-found|wrong-password|invalid-login-credentials/.test(c) &&
-          typeof window.__bzCreateAccount === 'function') {
-        return window.__bzCreateAccount(em, p);
+      if (/invalid-credential|user-not-found|wrong-password|invalid-login-credentials/.test(c)) {
+        if (typeof window.__bzCreateAccount === 'function') return window.__bzCreateAccount(em, p);
+        /* No create function is published on this build, so the app's own sheet is used: the
+           values are mirrored into its fields and its own submit is pressed, which is the path
+           that creates the account. Without this a new address can never sign up at all. */
+        return fxLegacyCreate(em, p);
       }
       throw e;
     }).catch(function (e) {
       FX1.err = fxAuthWords(e);
       try { FX1.press = null; } catch (e2) {}
       fxS1PaintErr();
+    });
+  }
+
+  /* The app's own create path, used only when the build publishes no create function: the member's
+     values go into the app's own fields and its own submit is pressed, the way a real press does. */
+  function fxLegacyCreate(em, pw) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var ae = document.getElementById('bzS2e'), ap = document.getElementById('bzS2p');
+        if (!ae || !ap) { reject(new Error('no sign-in form')); return; }
+        var setv = function (el2, v) {
+          try {
+            var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+            d.set.call(el2, v);
+            el2.dispatchEvent(new Event('input', { bubbles: true }));
+            el2.dispatchEvent(new Event('change', { bubbles: true }));
+          } catch (eS) { try { el2.value = v; } catch (eS2) {} }
+        };
+        setv(ae, em); setv(ap, pw);
+        setTimeout(function () {
+          try {
+            var form = ap.closest('form');
+            if (form && typeof form.requestSubmit === 'function') { form.requestSubmit(); return; }
+            ap.focus();
+            ['keydown', 'keypress', 'keyup'].forEach(function (t) {
+              ap.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+            });
+          } catch (eF) { reject(eF); return; }
+          resolve(true);
+        }, 60);
+      } catch (e) { reject(e); }
     });
   }
 
