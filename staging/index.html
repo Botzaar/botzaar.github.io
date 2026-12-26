@@ -1583,6 +1583,10 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
    once the office is complete: real counters and a filled employees list. Six seconds is the hard stop. */
 (function(){try{
   var t0=Date.now();
+  /* Once the office has drawn in this session the overlay has no business coming back: the app
+     rewrites its own document and rebuilds this overlay, which put a second of splash over a live
+     office. From the second office draw onward it is removed at once instead. */
+  try{ if(sessionStorage.getItem('bzOfficeSeen')==='1'){ var _o0=document.getElementById('bzLdOv'); if(_o0&&_o0.parentNode)_o0.parentNode.removeChild(_o0); } }catch(e){}
   function counters(){var e=document.getElementById('cRun');var t=e?String(e.textContent||'').trim():'';return /^\d/.test(t);}
   function roster(){var d=document.getElementById('dIn');return !!d&&d.children.length>0;}
   var iv=setInterval(function(){try{
@@ -1614,6 +1618,7 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
        counters condition above could never come true and the overlay sat on the office. */
     var officeReady=false;
     try{officeReady=(window.__bzOnbStep||0)>=6&&/headquarter/i.test(document.body.innerText||'');}catch(e){}
+    if(officeReady){ try{ sessionStorage.setItem('bzOfficeSeen','1'); }catch(eOS){} }
     if((counters()&&roster())||cardOnly||officeReady||el>6000){
       try{o.parentNode.removeChild(o);}catch(e){}
       clearInterval(iv);
