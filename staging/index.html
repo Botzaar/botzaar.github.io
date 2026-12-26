@@ -5373,8 +5373,20 @@ window.__bzOpenApp=function(){
       'html.bzProfLoad body>*:not(#bzLd){visibility:hidden!important}';
     (document.head||document.documentElement).appendChild(s);}catch(e){}}
   function msg(t){try{var m=document.querySelector('#bzLd .ms');if(m)m.textContent=t;}catch(e){}}
+  /* 2081: a member who has just signed out is not opening his profile. The app restores the last tab
+     it was on, which after a sign-out is the profile, and this hold then kept "Opening your profile..."
+     over a signed-out page for nine seconds. It never starts on a sign-out. */
+  function signingOut(){
+    try{
+      if(document.documentElement.classList.contains('bzSignedOut'))return true;
+      var at=+(localStorage.getItem('femo-out-at')||0)||0;
+      if(at&&Date.now()-at<60000)return true;
+    }catch(e){}
+    return false;
+  }
   function start(auto){
     try{
+      if(signingOut())return;
       var e=pp(); if(!e)return;
       if(!auto&&shown(e))return;   /* a tap on an open panel is a close: nothing to hold */
       if(st&&st.live)return;
@@ -7161,6 +7173,13 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
   }
  }
  var bootCov=document.getElementById('bzPpNow');
+ /* 2081: this screen loads a member IN - the office first, then the profile. On a sign-out it ran both
+    before the app had said "signed out", which is the twenty seconds and the two wrong stages he saw.
+    A sign-out goes straight to page 1: the cover that is already up stays until page 1 is drawn, and
+    this screen never starts. */
+ var _signingOut=0;
+ try{var _outAt2=+(localStorage.getItem('femo-out-at')||0)||0; if(_outAt2&&Date.now()-_outAt2<60000)_signingOut=1;}catch(e){}
+ if(bootCov&&_signingOut){try{bootCov.parentNode.removeChild(bootCov);}catch(e){}bootCov=null;}
  if(bootCov){
   window.__bzPpBoot=1;cur='';line='Loading your account\u2026';
   var bt0=Date.now(),piv=setInterval(progTick,50),biv=setInterval(function(){
