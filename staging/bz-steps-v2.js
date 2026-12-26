@@ -4535,6 +4535,15 @@
       return true;
     } catch (e) { return false; }
   }
+  /* The layer's Back: the app's own back control when it is really on screen, and the browser's own
+     back when it is not. The app answers the browser's back itself, so both routes move the same
+     machine - and a step whose app control is hidden still goes back one page. */
+  function fxBackPress(pg) {
+    var t = pg && pg.back ? el(pg.back) : null;
+    if (t && fxShown(t)) { fxPress(t); return; }
+    try { history.back(); return; } catch (e) {}
+    if (t) fxPress(t);
+  }
   function fxShown(n) {
     if (!n) return false;
     try {
@@ -5699,7 +5708,7 @@
       var bb = document.createElement('button');
       bb.type = 'button'; bb.className = 'back2'; bb.setAttribute('data-bz', 'mine');
       bb.setAttribute('aria-label', 'Back'); bb.innerHTML = '&#8249;';
-      bb.addEventListener('click', function () { fxPress(el(pg.back)); });
+      bb.addEventListener('click', function () { fxBackPress(pg); });
       fs.appendChild(bb);
     }
     /* 2079: page 2 has no Back at all - the button is not drawn there. */
