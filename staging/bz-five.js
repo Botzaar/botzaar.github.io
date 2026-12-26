@@ -2701,3 +2701,29 @@ function bzSettle(fn) {
     }, 400);
   } catch (e) {}
 })();
+
+/* v1935: page 2's two edits, and only those two. His words: put the page back as it was, adjust only
+   the size, and delete the message above the consent. So the tiles, their names, the two-up layout and
+   the robot are untouched - this hides the explanatory line inside the consent block (#gCons > .bz5cons,
+   "Your AI agent sends only your bot's name...") and takes the card's own spacing down just enough to
+   fit the box it is given. Measured on 1934 at 375x667: the card was 425 in a 392 box, 33 over, with the
+   consent row cut by the footer; the line is two lines at 11px and its removal plus the block's margins
+   is what closes that gap without touching a single tile. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    function tidy() {
+      try {
+        var line = document.querySelector('#gCons > .bz5cons');
+        if (line && getComputedStyle(line).display !== 'none') line.style.setProperty('display', 'none', 'important');
+        var box = document.getElementById('gCons');
+        if (box) {
+          box.style.setProperty('margin', '10px 0 6px', 'important');
+          box.style.setProperty('padding-top', '6px', 'important');
+          box.style.setProperty('padding-bottom', '6px', 'important');
+        }
+      } catch (e) {}
+    }
+    setInterval(tidy, 400);
+  } catch (e) {}
+})();
