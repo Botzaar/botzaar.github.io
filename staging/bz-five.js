@@ -5193,3 +5193,45 @@ function bzSettle(fn) {
     sync();
   } catch (e) {}
 })();
+
+/* v2032: measured by the member on 2030 - the box is still 18x18. The 44 target is the label now, not the box:
+   the label around the consent text carries a 44 minimum height and takes the tap itself, so a thumb anywhere
+   on the sentence ticks the box, and the box keeps its 18px size inside it. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzChkLabel2032) return;
+    window.__bzChkLabel2032 = 1;
+    var last = 0;
+    function shape() {
+      try {
+        var c = document.getElementById('gChk');
+        if (!c) return;
+        var lab = c.closest('label');
+        if (!lab || lab.getAttribute('data-bzlab2032') === '1') return;
+        lab.setAttribute('data-bzlab2032', '1');
+        lab.style.setProperty('min-height', '44px', 'important');
+        lab.style.setProperty('display', 'flex', 'important');
+        lab.style.setProperty('align-items', 'center', 'important');
+        lab.style.setProperty('pointer-events', 'auto', 'important');
+      } catch (e) {}
+    }
+    document.addEventListener('pointerup', function (ev) {
+      try {
+        var t = ev.target;
+        var c = document.getElementById('gChk');
+        if (!c || !t) return;
+        var lab = c.closest('label');
+        var inLabel = lab && (lab === t || lab.contains(t));
+        if (!inLabel) return;
+        var now = Date.now();
+        if (now - last < 250) return;
+        last = now;
+        c.checked = !c.checked;
+        c.dispatchEvent(new Event('change', { bubbles: true }));
+      } catch (e) {}
+    }, true);
+    setInterval(shape, 300);
+    shape();
+  } catch (e) {}
+})();
