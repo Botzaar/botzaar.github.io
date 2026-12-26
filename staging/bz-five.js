@@ -3296,15 +3296,20 @@ function bzSettle(fn) {
     function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
     function clean() {
       try {
-        if (stepNow() !== 3) return;
+        /* v1958: his rule, stated 04:21 - nothing of the office may render anywhere before sign-up is
+           finished. This runs on every sign-up step, not only step 3: any canvas, and any image taller
+           than 200px (the office map), is hidden inside the layer, and the "Your tools did not load"
+           line is hidden wherever it appears. The robot (118) and the tool marks (30) stay. */
+        var st8 = stepNow();
+        if (!(st8 >= 1 && st8 <= 5)) return;
         var msg = document.getElementById('bzMsg');
         var host = msg ? msg.parentElement : null;
-        var area = host ? (host.parentElement || host) : null;
+        var area = document.getElementById('bzFxPn') || (host ? (host.parentElement || host) : null);
         if (!area) return;
         Array.prototype.forEach.call(area.querySelectorAll('img,canvas,svg'), function (n) {
           if (n.id === 'bzMsg' || n.closest && n.closest('#bzMsgWrap')) return;
           var r = n.getBoundingClientRect();
-          if (r.height > 60 || n.tagName === 'CANVAS') n.style.setProperty('display', 'none', 'important');
+          if (r.height > 200 || n.tagName === 'CANVAS') n.style.setProperty('display', 'none', 'important');
         });
         Array.prototype.forEach.call(document.querySelectorAll('div,span,p'), function (n) {
           if (n.children.length) return;
