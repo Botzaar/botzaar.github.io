@@ -4067,9 +4067,14 @@ function bzSettle(fn) {
           if (!say) {
             say = document.createElement('div');
             say.id = 'bzWhy1991';
-            say.style.cssText = 'margin:8px 0 0;font:500 12px/1.45 Inter,system-ui,sans-serif;color:#ff6b6b';
-            var host = document.getElementById('bzFxPn') || document.body;
-            host.appendChild(say);
+            say.style.cssText = 'margin:4px 0 0;font:500 12px/1.45 Inter,system-ui,sans-serif;color:#ff6b6b';
+            /* v1992: measured on 1991 - the reason was appended to the page box and landed at the very top
+               of the screen, over the step number, instead of under the field it is about. It goes directly
+               under the username field now. */
+            var u0 = document.getElementById('bzFxU');
+            var wrap = u0 ? u0.parentElement : null;
+            if (wrap && wrap.parentNode) wrap.parentNode.insertBefore(say, wrap.nextSibling);
+            else { var host = document.getElementById('bzFxPn') || document.body; host.appendChild(say); }
           }
           say.textContent = s.why;
           say.style.display = 'block';
