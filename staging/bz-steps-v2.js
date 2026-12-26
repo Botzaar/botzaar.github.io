@@ -3222,6 +3222,44 @@
     return (u === null) ? false : true;
   }
 
+  /* ---- A refresh keeps the member on the page he was on ----
+     2079: the app restores only the step it thinks he owes, so a refresh on pages 3 to 5 dropped him
+     back to page 2. The layer remembers the page it painted and walks the app back to it one page at
+     a time - the app allows one step ahead and refuses a jump, so it is never asked for one. */
+  var FX_AT = 0;
+  function fxAtRemember(st) {
+    try {
+      /* Nothing is recorded until the page he was on has been restored: the app comes up one page
+         lower after a refresh, and that lower page must not overwrite the page he was on. */
+      if (!window.__bzAtReady) return;
+      if (st >= 2 && st <= 5) {
+        if (st !== FX_AT) { FX_AT = st; sessionStorage.setItem('bzAt', String(st)); }
+      } else if (st >= 6) {
+        FX_AT = 0; sessionStorage.removeItem('bzAt');
+      }
+    } catch (e) {}
+  }
+  function fxAtRestore() {
+    var want = 0;
+    try { want = parseInt(sessionStorage.getItem('bzAt') || '0', 10) || 0; } catch (e) {}
+    if (want < 3) { window.__bzAtReady = 1; return; }
+    var t0 = (new Date()).getTime();
+    var go = function () {
+      var cur = 0;
+      try { cur = fxStep(); } catch (e1) {}
+      if (cur >= want || (new Date()).getTime() - t0 > 12000) { window.__bzAtReady = 1; return; }
+      /* Never past the page he was on: the app's step can lag a paint, and an uncapped walk
+         overshoots to the next page. */
+      var next = cur + 1;
+      if (next > want) next = want;
+      var ok = false;
+      try { ok = (typeof window.__bzOnbPaint === 'function') ? !!window.__bzOnbPaint(next) : false; } catch (e2) {}
+      if (!ok) { window.__bzAtReady = 1; return; }
+      setTimeout(go, 1000);
+    };
+    setTimeout(go, 900);
+  }
+
   function fxStep() {
     /* Where the member is, from the app's own answer when it publishes one: no node is read to
        work it out. Signed out is page 1, and that comes from the session, not from a card. */
@@ -5944,6 +5982,7 @@
   function fxTick() {
     try {
       var st = fxStep();
+      try { fxAtRemember(st); } catch (eAT) {}
       fxGreenText();
       fxNoScroll(st >= 1 && st <= 5);
       if (st !== 1 && FX1.press) fxSignDone();
@@ -6307,6 +6346,7 @@
         } catch (eSO) {}
       }, true);
     } catch (eSO2) {}
+    try { setTimeout(fxAtRestore, 700); } catch (eAR) {}
     setInterval(fxTick, 180);
     /* A step change is acted on at once rather than up to a tick later: the observer runs the same
        pass the app's own paint triggers, so the layer is never behind the app by a frame. */
