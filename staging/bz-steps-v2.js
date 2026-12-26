@@ -5512,7 +5512,18 @@
             for (var i = 0; i < all.length; i++) {
               if (all[i] !== n && !(all[i].closest && all[i].closest('#bzFxPn'))) app = all[i];
             }
-            if (app) fxPress(app); else fxPress(n);
+            if (app) fxPress(app);
+            else if (!n.__bzSelf) {
+              /* No app control to forward to: on the Assistant route the app never built its own
+                 page 5, so this tile is the only control there is. Press it once so the app's own
+                 click listener marks the boss - but never re-enter this handler from that press:
+                 without the guard the press pressed itself until the stack overflowed. */
+              n.__bzSelf = 1;
+              try { fxPress(n); } finally { n.__bzSelf = 0; }
+              /* The app marks the boss itself when its own page 5 exists; on the Assistant route it
+                 does not, so the tile marks it the way the app's own listener would. */
+              try { if (!window.__bzAv) window.__bzAv = true; } catch (eAV) {}
+            }
           } catch (eT) {}
         }, true);
         n.addEventListener('pointerup', function () { FX_PICK = row[1]; }, true);
