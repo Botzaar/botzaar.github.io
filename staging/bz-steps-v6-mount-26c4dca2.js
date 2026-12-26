@@ -5258,7 +5258,6 @@
                 setTimeout(function () {
                   try {
                     chk.checked = next;
-                    if (!next) apiCall('setConsent', false);
                     chk.dispatchEvent(new Event('change', { bubbles: true }));
                     fxPn(st2now());
                   } catch (e5) {}
@@ -5280,7 +5279,6 @@
                record the consent as off; ticking clears it again and lets the app record it on. */
             try {
               window.__bzConsentOff = chk.checked ? 0 : 1;
-              if (!chk.checked) apiCall('setConsent', false);
             } catch (eT1) {}
             try { fxPn(st2now()); } catch (eT2) {}
             /* The member's own tick is the consent. The app writes its record from that tick; when
@@ -5302,7 +5300,10 @@
     var iv = setInterval(function () {
       n++;
       if (apiCall('consentOn') === true || n > 8) { clearInterval(iv); return; }
-      apiCall('setConsent', true);
+      /* v1963: measured with the console open - setConsent re-entered itself through apiCall and blew
+         the stack 44 times in one run, which is why the off path never completed. The app's own record
+         is only read here, never written: the member's press is the record, and the app's own change
+         handler is what writes it. */
       try { fxPn(st2now()); } catch (e) {}
     }, 700);
   }
@@ -6101,6 +6102,12 @@
          earlier pages the app's control is the action itself, so its state still decides. */
       var dis = fxPnGate(st) || !realN0 || (st !== 5 && !!realN0.disabled);
       if (dis !== mineN.disabled) mineN.disabled = dis;
+      /* v1963: measured - disabled and aria-disabled disagreed and the paint followed whichever won.
+         disabled is the only attribute the gate sets now; aria is derived from it. */
+      try {
+        if (dis) mineN.setAttribute('aria-disabled', 'true');
+        else mineN.removeAttribute('aria-disabled');
+      } catch (eA) {}
       mineN.__lit = !dis;
       fxPin(mineN, dis ? P1_NEXTD : P1_NEXT);
     }
