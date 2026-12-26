@@ -4862,3 +4862,19 @@ function bzSettle(fn) {
     place();
   } catch (e) {}
 })();
+
+/* v2018: the Report screen (#rp) is a fixed overlay that scrolls as a whole, so its header row ("Report" and
+   Close) scrolls away with the list and a long report has no visible way out. The header row is sticky at the
+   top of the overlay, on the page's own background, so Close stays reachable at any scroll position.
+   Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (document.getElementById('bzRpCss2018')) return;
+    var st = document.createElement('style');
+    st.id = 'bzRpCss2018';
+    st.textContent = '#rp>div>div:first-child{position:sticky!important;top:-14px!important;z-index:3!important;' +
+      'background:#0b0e17!important;padding:14px 0 6px!important;box-shadow:0 6px 10px -8px #0b0e17}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+})();
