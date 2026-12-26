@@ -5018,3 +5018,21 @@ function bzSettle(fn) {
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
+
+/* v2025: measured by the member on 2023 on the real sign-up screens - two controls are still under a thumb:
+   "Sign in with Google" on step 2 is 119x19, and "Show password" is 34x34. The eye button is button.bzEye
+   (ext.js builds it on every password field), so both are 44 tall now and the eye is 44x44. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (document.getElementById('bzEye2025')) return;
+    var css = [
+      '.bzEye{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}',
+      '#bzS2g{min-height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:10px 12px!important}'
+    ].join('');
+    var st = document.createElement('style');
+    st.id = 'bzEye2025';
+    st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+})();
