@@ -6100,7 +6100,12 @@
          page asks for. The app's own disabled flag is not allowed to keep the foot dark on its own
          there: a member who has done all four would see a dead button with no reason. On the
          earlier pages the app's control is the action itself, so its state still decides. */
-      var dis = fxPnGate(st) || !realN0 || (st !== 5 && !!realN0.disabled);
+      /* v1964: measured by the member - the visible Next was dead in every tick state, because on step 2
+         it also inherited the app's own Next, and the app's #xAx is display:none and aria-disabled on
+         that step. The screen offered a button that could never be pressed while the only button that
+         would advance was hidden. Steps 2 to 4 are now judged on the layer's own gate alone, and the
+         press calls the app's own advance; only Enter office (step 5) still needs the app's control. */
+      var dis = fxPnGate(st) || (st === 5 && !realN0);
       if (dis !== mineN.disabled) mineN.disabled = dis;
       /* v1963: measured - disabled and aria-disabled disagreed and the paint followed whichever won.
          disabled is the only attribute the gate sets now; aria is derived from it. */
