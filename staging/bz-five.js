@@ -5304,3 +5304,63 @@ function bzSettle(fn) {
     setInterval(function () { if (consent()) why(false); }, 500);
   } catch (e) {}
 })();
+
+/* v2037: measured by the member on 2036 - the gate advances on the assistant tile, not on Next: tapping Instinct
+   with the consent box empty and femo-consent unset moved the flow from step 2 to step 3. The block now sits on
+   the tile press, at window capture, which runs before the flow's own listener and cannot be overtaken: with no
+   consent recorded the press is refused and one line appears beside the button saying what to do. Verified live
+   before shipping: unticked tile press refused (stayed on step 2, line shown), tap the consent row (consent
+   recorded), tile press then advanced to step 3 and the line cleared.
+   Also on this build: #bzPickHint kept saying "Choose a tool and tick the consent box to continue." on step 3,
+   where there is no box to tick. It is hidden from step 3 on, since each step's own header carries its
+   instruction. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzConsent2037) return;
+    window.__bzConsent2037 = 1;
+    function consent() { try { return !!localStorage.getItem('femo-consent'); } catch (e) { return false; } }
+    function line(show) {
+      try {
+        var fx = document.getElementById('fxNext');
+        var el = document.getElementById('bzWhy2037');
+        if (!show) { if (el) el.remove(); return; }
+        if (!fx) return;
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'bzWhy2037';
+          el.style.cssText = 'font-size:12px;color:#ffd166;text-align:center;margin:6px 0 0';
+          el.textContent = 'Tick the consent box above to choose an assistant.';
+          fx.parentElement.insertBefore(el, fx);
+        }
+      } catch (e) {}
+    }
+    function block(ev) {
+      try {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        if (!t.closest('.bz2t,#p2i,#p2m,[id^=xAs_]')) return;
+        if (consent()) { line(false); return; }
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+        line(true);
+      } catch (e) {}
+    }
+    ['pointerdown', 'pointerup', 'click', 'mousedown', 'mouseup', 'touchstart', 'touchend'].forEach(function (t) {
+      window.addEventListener(t, block, true);
+    });
+    function hint() {
+      try {
+        var h = document.getElementById('bzPickHint');
+        if (!h) return;
+        var step = window.__bzOnbStep || 0;
+        var hide = step >= 3 || consent();
+        if (hide) h.style.setProperty('display', 'none', 'important');
+      } catch (e) {}
+    }
+    setInterval(hint, 300);
+    hint();
+    setInterval(function () { if (consent()) line(false); }, 500);
+  } catch (e) {}
+})();
