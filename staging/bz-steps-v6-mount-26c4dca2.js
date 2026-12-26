@@ -6586,6 +6586,9 @@
     return 0;
   }
   /* The member's page: the app's own step is written, and the app's own page function paints it. */
+  /* v1978: the layer's own page switch is published so the flow's own rules - the skip link to page 5,
+     Back from 5 to 2, and restoring the page after a refresh - can turn it without pressing any node. */
+  try { window.__bzGoStep = function (n) { try { return fxGoStep(n); } catch (e) { return false; } }; } catch (ePub) {}
   function fxGoStep(n) {
     if (!(n >= 1 && n <= 5)) return false;
     var nowMs = (new Date()).getTime();

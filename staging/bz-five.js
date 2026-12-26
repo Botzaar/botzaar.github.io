@@ -3608,3 +3608,46 @@ function bzSettle(fn) {
     }, true);
   } catch (e) {}
 })();
+
+/* v1978: the three flow rules the member specified, turned by the layer's own page switch and by nothing
+   else. One, "I don't use an assistant yet" goes to page 5 at once. Two, Back from page 5 returns to page
+   2 when the member arrived that way. Three, a refresh on pages 3, 4 or 5 comes back to that page: the
+   number is already kept in sessionStorage, and it is now read back on load and applied once the layer is
+   up. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzFlow1978) return;
+    window.__bzFlow1978 = 1;
+    var KEY = 'bz-step-v1970';
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function go(n) { try { if (typeof window.__bzGoStep === 'function') return window.__bzGoStep(n); } catch (e) {} return false; }
+    function txt(n) { return ((n && n.textContent) || '').replace(/\s+/g, ' ').trim(); }
+    document.addEventListener('click', function (ev) {
+      try {
+        var t = ev.target && ev.target.closest ? ev.target.closest('button,a,[role=button],span') : null;
+        if (!t) return;
+        var w = txt(t);
+        if (/don.?t (use|have) an assistant/i.test(w)) {
+          window.__bzSkipped = 1;
+          setTimeout(function () { go(5); }, 40);
+          return;
+        }
+        if (/^back$/i.test(w) || /back|previous/i.test(String((t.getAttribute && t.getAttribute('aria-label')) || ''))) {
+          if (stepNow() === 5 && window.__bzSkipped) { setTimeout(function () { go(2); }, 40); }
+        }
+      } catch (e) {}
+    }, true);
+    /* restore the page the member was on when he refreshed */
+    var want = 0;
+    try { want = Number(sessionStorage.getItem(KEY) || 0); } catch (e) {}
+    if (want >= 3 && want <= 5) {
+      var tries = 0;
+      var iv = setInterval(function () {
+        var live = stepNow();
+        if (live >= 1 && live !== want && tries++ < 20) { go(want); }
+        else if (live === want || tries > 20) { clearInterval(iv); }
+      }, 500);
+    }
+  } catch (e) {}
+})();
