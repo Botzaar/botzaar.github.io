@@ -5590,6 +5590,24 @@
     FXLd.watch = 0;
     FX_ENTERING = 0;
   }
+  /* 2079: signing out goes straight to page 1, and the loading screen covers the way there until
+     page 1 is really drawn - never a blank or a half-built page on the way out. */
+  function fxSignOutLoad() {
+    try { fxLoadOn('Signing you out\u2026'); } catch (e0) {}
+    var t0 = (new Date()).getTime();
+    var tick = function () {
+      try {
+        var s1 = document.getElementById('bzFxS1'), dr = document.getElementById('bzFxDoor');
+        var h1 = s1 ? s1.getBoundingClientRect().height : 0;
+        var hd = dr ? dr.getBoundingClientRect().height : 0;
+        if (h1 > 40 || hd > 10) { fxLoadDone(); return; }
+      } catch (e1) {}
+      if ((new Date()).getTime() - t0 > 8000) { fxLoadDone(); return; }
+      try { requestAnimationFrame(tick); } catch (e2) { setTimeout(tick, 60); }
+    };
+    try { requestAnimationFrame(tick); } catch (e3) { setTimeout(tick, 60); }
+  }
+
   /* The loading page comes down, and the hold it was carrying goes with it. */
   function fxLoadDone() {
     try { if (FXLd.iv) { clearInterval(FXLd.iv); FXLd.iv = 0; } } catch (eI0) {}
@@ -6215,6 +6233,15 @@
       while (t && t !== document.body && !/^(BUTTON|A)$/.test(t.tagName)) t = t.parentElement;
       fxWatch(t);
     }, true);
+    /* One place answers every sign-out control, whichever sheet draws it. */
+    try {
+      document.addEventListener('click', function (ev) {
+        try {
+          var t = ev.target && ev.target.closest ? ev.target.closest('#bzSignOut,#bzFxSignOut,[data-signout],button.so') : null;
+          if (t) fxSignOutLoad();
+        } catch (eSO) {}
+      }, true);
+    } catch (eSO2) {}
     setInterval(fxTick, 180);
     /* A step change is acted on at once rather than up to a tick later: the observer runs the same
        pass the app's own paint triggers, so the layer is never behind the app by a frame. */
