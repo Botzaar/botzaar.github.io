@@ -3900,3 +3900,73 @@ function bzSettle(fn) {
     }, 1500);
   } catch (e) {}
 })();
+
+/* v1990: measured by the member on 1989, and by me on 1989 with two fresh accounts. The office opens, but the
+   account is not what the next page reads: a reload inside the office lands on "Name your office" with the
+   username empty and no boss, and a sign-out lands on the step-3 copy page instead of page 1. Three rules.
+   One, every write goes to the Botzaar API on D1 and never waits on Firestore: the Firestore write is what
+   was failing on this origin, and the account, the office settings and the handle all ride on it. The flag is
+   set in index.html before the data client loads. Two, a member who already has an office lands on the office
+   after a reload, not on a sign-up page: the stored step pointer and the layer's own remembered step are
+   cleared, and the app's own enterOffice is called, which only shows the office and claims nothing. Three,
+   sign out clears the same remembered steps, so the reload that follows lands on a clean page 1. Staging
+   path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzPersist1990) return;
+    window.__bzPersist1990 = 1;
+    var STEPKEY = 'bz-step-v1970';
+    var FLOW = ['femo-onb-step-v1', 'femo-step4-v1', 'femo-step5-v1'];
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function signedIn() { try { return !!(window.__bzApi && window.__bzApi.hasSession && window.__bzApi.hasSession()); } catch (e) { return false; } }
+    function handle() {
+      var h = '';
+      try { h = String(window.__bzAcctHandle || ''); } catch (e) {}
+      if (!h) { try { h = String(localStorage.getItem('femo-handle-v1') || '').replace(/^"|"$/g, '').replace(/^@/, '').trim(); } catch (e) {} }
+      if (!h) { try { if (window.__bzOwnHandle) h = String(window.__bzOwnHandle() || ''); } catch (e) {} }
+      return h.replace(/^@/, '').trim();
+    }
+    function officeUp() {
+      try {
+        var d = document.getElementById('dash');
+        if (!d) return false;
+        if (getComputedStyle(d).display === 'none') return false;
+        if (getComputedStyle(d).visibility === 'hidden') return false;
+        return d.getBoundingClientRect().height > 200;
+      } catch (e) { return false; }
+    }
+    function forget() {
+      try { sessionStorage.removeItem(STEPKEY); } catch (e) {}
+      for (var i = 0; i < FLOW.length; i++) { try { localStorage.removeItem(FLOW[i]); } catch (e2) {} }
+    }
+    /* One: the office is where a member with an office lands. The pointer that sends a reload back to a
+       sign-up page is removed before the app reads it, and the app's own enterOffice puts the office up. */
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      if (tries > 30) { clearInterval(iv); return; }
+      if (officeUp()) { clearInterval(iv); return; }
+      if (!signedIn()) { clearInterval(iv); return; }
+      var h = handle();
+      if (!h) return;
+      var st = stepNow();
+      if (st && st !== 5 && st !== 6) { clearInterval(iv); return; }
+      forget();
+      try { if (window.__bzApi && typeof window.__bzApi.enterOffice === 'function') window.__bzApi.enterOffice(); } catch (e) {}
+    }, 700);
+    /* Two: sign out leaves nothing behind that can land the member back inside the flow. */
+    window.addEventListener('click', function (ev) {
+      try {
+        var t = ev.target && ev.target.closest ? ev.target.closest('#bzSetOut,[data-bz-out]') : null;
+        if (!t) return;
+        forget();
+        try { sessionStorage.removeItem('bzOfficeHold'); } catch (e) {}
+        try { sessionStorage.removeItem('bzOut1987'); } catch (e) {}
+        try { window.__bzSkipped = 0; } catch (e) {}
+      } catch (e) {}
+    }, true);
+    /* Three: a signed-out visitor never resumes a step from this device. */
+    if (!signedIn()) { try { sessionStorage.removeItem(STEPKEY); } catch (e) {} }
+  } catch (e) {}
+})();
