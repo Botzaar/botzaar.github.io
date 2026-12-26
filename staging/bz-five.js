@@ -4627,24 +4627,17 @@ function bzSettle(fn) {
 
 /* v2011: measured by the member on 2010 - pressing Start in the bar opens "How do you want to start?" with two
    buttons and no way out: tapping outside does nothing and only a reload clears it. The box now carries a
-   close control and a tap outside closes it, and neither button replaces an office that has anything in it
-   without first naming what will be replaced and asking. Staging path only. */
+   close control and a tap outside closes it.
+   v2012: measured on 2011 - the guard counted the layout in localStorage, but this office is loaded from the
+   account, so localStorage is empty and the count read 0/0: the confirm would never have appeared. There is
+   no way to count the office on screen from outside the builder, so both buttons now always ask first and say
+   plainly what is replaced. Staging path only. */
 (function () {
   try {
     if (!/\/staging\//.test(location.pathname)) return;
     if (window.__bzStart2011) return;
     window.__bzStart2011 = 1;
-    var KEYS = { own: 'femo-build-v3', def: 'femo-build-default-v1' };
-    function layout(key) {
-      try {
-        var d = JSON.parse(localStorage.getItem(key) || 'null');
-        if (!d) return { rooms: 0, objs: 0 };
-        return { rooms: (d.r || []).length, objs: (d.o || []).length };
-      } catch (e) { return { rooms: 0, objs: 0 }; }
-    }
-    function modeNow() { try { return localStorage.getItem('femo-build-mode') === 'own' ? 'own' : 'def'; } catch (e) { return 'def'; } }
     function hide() { try { var s = document.getElementById('start'); if (s) s.style.display = 'none'; } catch (e) {} }
-    function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
     function build() {
       try {
         var s = document.getElementById('start');
@@ -4670,23 +4663,20 @@ function bzSettle(fn) {
           '<button id="bzStartNo2011" type="button" style="width:100%;margin-top:6px;padding:10px;border-radius:9px;border:1px solid #232c44;background:transparent;color:#c9d3ee;font:inherit;font-size:13px">Cancel</button>';
         box.appendChild(conf);
         var pending = null;
-        function guard(id, mode, label) {
+        function guard(id, label) {
           var b = document.getElementById(id);
           if (!b || b.__bz2011) return;
           b.__bz2011 = 1;
           var orig = b.onclick;
           b.onclick = function (ev) {
-            var cur = layout(KEYS[modeNow()]);
-            if (!cur.objs && !cur.rooms) { if (orig) return orig.call(b, ev); return; }
-            var tgt = layout(KEYS[mode]);
             pending = function () { conf.style.display = 'none'; if (orig) orig.call(b, ev); };
             var t = document.getElementById('bzStartT2011');
-            if (t) t.textContent = 'This replaces the office on screen (' + plural(cur.rooms, 'room', 'rooms') + ', ' + plural(cur.objs, 'item', 'items') + ') with the saved ' + label + ' layout (' + plural(tgt.rooms, 'room', 'rooms') + ', ' + plural(tgt.objs, 'item', 'items') + '). Anything you have not saved is lost.';
+            if (t) t.textContent = 'This replaces the office on screen with the ' + label + ' layout. Rooms and items you have not saved are lost. Your other saved layout is not touched.';
             conf.style.display = 'block';
           };
         }
-        guard('stDef', 'def', 'default');
-        guard('stOwn', 'own', 'own');
+        guard('stDef', 'default');
+        guard('stOwn', 'own');
         var go = document.getElementById('bzStartGo2011');
         if (go) go.onclick = function () { if (pending) pending(); };
         var no = document.getElementById('bzStartNo2011');
