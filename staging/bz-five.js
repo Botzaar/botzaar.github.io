@@ -3651,3 +3651,55 @@ function bzSettle(fn) {
     }
   } catch (e) {}
 })();
+
+/* v1979: three faults from the member's run on 1978. One, the skip link did nothing - the press lands on a
+   node whose own text is empty, so the phrase is read from the target and its two parents. Two, the foot's
+   back arrow has no text at all, so Back is recognised by being a foot button that is neither Next nor
+   Enter office nor the skip, and it turns the layer's page back one. Three, 4 to 5 was flaky - the move is
+   retried once if the page has not turned 800ms after the press. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzFix1979) return;
+    window.__bzFix1979 = 1;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function go(n) { try { if (typeof window.__bzGoStep === 'function') return window.__bzGoStep(n); } catch (e) {} return false; }
+    function words(n) { return ((n && n.textContent) || '').replace(/\s+/g, ' ').trim(); }
+    function chainText(t) {
+      var out = '';
+      var e = t;
+      for (var i = 0; i < 3 && e; i++) { out += ' ' + words(e); e = e.parentElement; }
+      return out;
+    }
+    document.addEventListener('click', function (ev) {
+      try {
+        var t = ev.target;
+        if (!t) return;
+        var all = chainText(t);
+        if (/don.?t (use|have) an assistant/i.test(all)) {
+          window.__bzSkipped = 1;
+          setTimeout(function () { go(5); }, 40);
+          return;
+        }
+        var foot = t.closest ? t.closest('#bzFxFoot') : null;
+        if (foot) {
+          var b = t.closest('button');
+          var w = words(b).toLowerCase();
+          if (w.indexOf('next') === 0 || w.indexOf('enter office') === 0) {
+            /* the 4 -> 5 move gets one retry, like Enter office */
+            var was = stepNow();
+            setTimeout(function () {
+              if (stepNow() === was && was >= 2 && was <= 4) go(was + 1);
+            }, 800);
+            return;
+          }
+          if (/back/.test(w) || w === '' || /^[\u2190-\u21ff]$/.test(w)) {
+            var st = stepNow();
+            if (st === 5 && window.__bzSkipped) { go(2); return; }
+            if (st > 2) { go(st - 1); return; }
+          }
+        }
+      } catch (e) {}
+    }, true);
+  } catch (e) {}
+})();
