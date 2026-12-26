@@ -4878,3 +4878,32 @@ function bzSettle(fn) {
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
+
+/* v2019: measured by the member's build on 2018 - the sticky rule for the Report header was in a stylesheet
+   the app overrides, so the header still scrolled away (computed position stayed static). The styles are set
+   inline with priority on the header row itself, which nothing in the app's CSS can override. The row is
+   pinned to the top of the Report overlay on the page's own background, so Close stays reachable.
+   Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzRp2019) return;
+    window.__bzRp2019 = 1;
+    function place() {
+      try {
+        var rp = document.getElementById('rp');
+        if (!rp || getComputedStyle(rp).display === 'none') return;
+        var hdr = rp.querySelector('div>div:first-child');
+        if (!hdr || hdr.getAttribute('data-bzrp2019') === '1') return;
+        hdr.setAttribute('data-bzrp2019', '1');
+        hdr.style.setProperty('position', 'sticky', 'important');
+        hdr.style.setProperty('top', '-14px', 'important');
+        hdr.style.setProperty('z-index', '3', 'important');
+        hdr.style.setProperty('background', '#0b0e17', 'important');
+        hdr.style.setProperty('padding', '14px 0 6px', 'important');
+      } catch (e) {}
+    }
+    setInterval(place, 400);
+    place();
+  } catch (e) {}
+})();
