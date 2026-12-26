@@ -5230,10 +5230,36 @@
            line put it back on every repaint whenever the app had a consent record. An untick by the
            member now stands: window.__bzConsentOff is set by his own change event and this line leaves
            the box alone while it is set. */
-        try { if (!chk.checked && !window.__bzConsentOff && (apiCall('consentOn') === true || fxConsentRecord())) chk.checked = true; } catch (eT0) {}
+        try { if (!chk.checked && !window.__bzConsentOff && chk.getAttribute('data-bz-off') !== '1' && (apiCall('consentOn') === true || fxConsentRecord())) chk.checked = true; } catch (eT0) {}
         fxTickPin(chk);
         if (!chk.__fxWired) {
           chk.__fxWired = 1;
+          /* v1955: measured on 1954 by the member - the box still would not come off. The native
+             toggle was being put back by a repaint that followed the same press, so the state is now
+             decided on the press itself, in the capture phase, from what the box was before it: a box
+             that was on goes off and stays off (data-bz-off), a box that was off goes on. */
+          if (!chk.__bz1955) {
+            chk.__bz1955 = 1;
+            var lab5 = chk.closest ? chk.closest('label') : null;
+            var press5 = function (ev) {
+              try {
+                var was = chk.checked;
+                var next = !was;
+                setTimeout(function () {
+                  try {
+                    chk.checked = next;
+                    chk.setAttribute('data-bz-off', next ? '0' : '1');
+                    window.__bzConsentOff = next ? 0 : 1;
+                    if (!next) apiCall('setConsent', false);
+                    chk.dispatchEvent(new Event('change', { bubbles: true }));
+                    fxPn(st2now());
+                  } catch (e5) {}
+                }, 0);
+              } catch (e6) {}
+            };
+            if (lab5) lab5.addEventListener('click', press5, true);
+            chk.addEventListener('click', press5, true);
+          }
           chk.addEventListener('change', function () {
             /* v1954: two-way tick. Unticking clears the flag that re-ticks the box and asks the app to
                record the consent as off; ticking clears it again and lets the app record it on. */

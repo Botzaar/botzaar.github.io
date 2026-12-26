@@ -3027,8 +3027,12 @@ function bzSettle(fn) {
         /* v1952: measured on 1951 - the node picked here was a hidden .bz5cons div (display:none, no
            box), so the stepping loop measured zero and never touched the visible sentence. Hidden nodes
            are skipped now: the sentence is the visible leaf that carries the words. */
-        var t = null;
-        Array.prototype.forEach.call(c.querySelectorAll('*'), function (n) {
+        /* v1955: measured on 1954 at 404 - the sentence is the label's own text, not a child element,
+           so the leaf search found nothing and the stepping never ran. The label that carries the
+           checkbox and the words is the node that is measured and stepped now. */
+        var lab5 = c.querySelector('label') || (c.tagName === 'LABEL' ? c : null);
+        var t = lab5 || null;
+        if (!t) Array.prototype.forEach.call(c.querySelectorAll('*'), function (n) {
           if (t) return;
           var tx = (n.textContent || '').trim();
           if (tx.length <= 60 || n.children.length !== 0) return;
@@ -3094,7 +3098,7 @@ function bzSettle(fn) {
         }
       } catch (e) {}
     }
-    setInterval(consentBox, 500);
+    setInterval(consentBox, 250);
     setInterval(figure, 500);
   } catch (e) {}
 })();
@@ -3123,5 +3127,79 @@ function bzSettle(fn) {
     };
     wrapped.__bz1954 = 1;
     window.__bzFxSignOutNow = wrapped;
+  } catch (e) {}
+})();
+
+/* v1955: the Instinct tile opens the app's own message box under the tools, and every other tile says
+   it is unavailable - his standing rule. The box is the app's own: #bzMsgWrap holding #bzMsg and
+   #bzMsgCopy, the ids ext.js uses, so the member copies the very text the app would have given. If the
+   app's own #bzMsg is already in the document its text is reused; otherwise the layer's own step-3
+   message is used. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    function appMsg() {
+      try {
+        var b = document.getElementById('bzMsg');
+        if (b && (b.textContent || '').trim()) return String(b.textContent).trim();
+      } catch (e) {}
+      try {
+        var w = window.BZ && window.BZ.MSG;
+        if (w) return String(w);
+      } catch (e2) {}
+      return '';
+    }
+    function wrap(pn) {
+      var w = document.getElementById('bzMsgWrap');
+      if (w && w.parentNode) return w;
+      w = document.createElement('div');
+      w.id = 'bzMsgWrap';
+      w.style.cssText = 'margin:10px 0 0;padding:10px;border:1px solid #223050;border-radius:12px;background:#0c1120';
+      var b = document.createElement('div');
+      b.id = 'bzMsg';
+      b.style.cssText = 'font:400 10.5px/1.5 Inter,system-ui,sans-serif;color:#c9d4ea;white-space:pre-wrap;max-height:120px;overflow:auto';
+      var c = document.createElement('button');
+      c.id = 'bzMsgCopy';
+      c.type = 'button';
+      c.textContent = 'Copy text to Instinct chat';
+      c.style.cssText = 'margin:8px 0 0;padding:8px 12px;border-radius:10px;border:1px solid #2a3550;background:#151d30;color:#e8ecf4;font:600 10.5px Inter,system-ui,sans-serif';
+      c.addEventListener('click', function () {
+        try {
+          var tx = (document.getElementById('bzMsg') || {}).textContent || '';
+          navigator.clipboard.writeText(tx);
+          c.textContent = 'Copied';
+        } catch (e) {}
+      });
+      w.appendChild(b);
+      w.appendChild(c);
+      var host = pn || document.body;
+      host.appendChild(w);
+      return w;
+    }
+    function wire() {
+      try {
+        var pn = document.getElementById('bzFxPn');
+        if (!pn || (pn.innerText || '').indexOf('Which AI assistant') < 0) return;
+        Array.prototype.forEach.call(pn.querySelectorAll('.bz2t'), function (t) {
+          if (t.getAttribute('data-bz1955') === '1') return;
+          t.setAttribute('data-bz1955', '1');
+          t.addEventListener('click', function () {
+            var nm = ((t.querySelector('.nm') || {}).textContent || '').trim();
+            var w = wrap(pn);
+            var b = document.getElementById('bzMsg');
+            if (/instinct/i.test(nm)) {
+              var tx = appMsg();
+              b.textContent = tx || 'Open your Instinct chat and send this office the key from the next step.';
+              b.style.color = '#c9d4ea';
+            } else {
+              b.textContent = 'Unavailable.';
+              b.style.color = '#8fa0c8';
+            }
+            w.style.display = 'block';
+          });
+        });
+      } catch (e) {}
+    }
+    setInterval(wire, 500);
   } catch (e) {}
 })();
