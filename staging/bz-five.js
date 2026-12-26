@@ -3018,8 +3018,13 @@ function bzSettle(fn) {
     /* The consent: no panel, no fill, no border - just the tick and the sentence, on two lines. */
     function consentBox() {
       try {
-        var c = document.getElementById('gCons');
-        if (!c) return;
+        var cs = [document.getElementById('gCons'), document.getElementById('gxCons')].filter(Boolean);
+        if (!cs.length) return;
+        cs.forEach(oneConsent);
+      } catch (e) {}
+    }
+    function oneConsent(c) {
+      try {
         if (c.getAttribute('data-bz1948') !== '1') {
           c.setAttribute('data-bz1948', '1');
           c.style.setProperty('border', '0', 'important');
@@ -3088,35 +3093,23 @@ function bzSettle(fn) {
       try {
         var pn = document.getElementById('bzFxPn');
         if (!pn || (pn.innerText || '').indexOf('Which AI assistant') < 0) return;
-        var mine = document.getElementById('bzFxRob2');
-        var existing = null;
-        Array.prototype.forEach.call(pn.querySelectorAll('.bzFxRob'), function (n) {
-          if (!existing && (!mine || n !== mine)) existing = n;
+        /* v1951: measured on 1950 by the member at 414x736 - two images were still on page 2 and the
+           white one still won there. Page 2 now creates nothing at all: the copy this layer added is
+           removed wherever it is found, and the only figure left is the app's own .bzFxRob that the
+           panel already carries, with its band, its shadow and its mask. */
+        Array.prototype.forEach.call(document.querySelectorAll('[data-bz1948="1"]'), function (n) {
+          try { n.parentNode.removeChild(n); } catch (e) {}
         });
-        if (mine && mine.getAttribute('data-bz1948') === '1') {
-          /* the copy 1948 added - never wanted now that page 1's own figure is on the page */
-          if (existing) { try { mine.parentNode.removeChild(mine); } catch (eR) {} mine = null; }
-        }
-        if (existing) {
-          if (existing.id !== 'bzFxRob2') existing.id = 'bzFxRob2';
-          var im = existing.querySelector('img');
+        var own = null;
+        Array.prototype.forEach.call(pn.querySelectorAll('.bzFxRob'), function (n) {
+          if (!own && n.getAttribute('data-bz1948') !== '1') own = n;
+        });
+        if (own) {
+          if (own.id !== 'bzFxRob2') own.id = 'bzFxRob2';
+          var im = own.querySelector('img');
           var src = figSrc();
           if (im && src && im.getAttribute('src') !== src) im.setAttribute('src', src);
-          return;
         }
-        /* No figure in the panel at all: build page 1's own markup, once. */
-        var src2 = figSrc();
-        if (!src2) return;
-        if (mine) return;
-        var wrap = document.createElement('span');
-        wrap.id = 'bzFxRob2';
-        wrap.className = 'bzFxRob big';
-        wrap.setAttribute('data-bz1948', '1');
-        wrap.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);width:98px;height:118px;pointer-events:none;z-index:1';
-        wrap.innerHTML = '<img alt="" src="' + src2 + '">' +
-          '<span class="bzFxEye bzFxEyeL"><i class="bzFxLid up"></i><i class="bzFxLid dn"></i></span>' +
-          '<span class="bzFxEye bzFxEyeR"><i class="bzFxLid up"></i><i class="bzFxLid dn"></i></span>';
-        pn.appendChild(wrap);
       } catch (e) {}
     }
     setInterval(consentBox, 500);
