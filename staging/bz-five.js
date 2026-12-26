@@ -4624,3 +4624,76 @@ function bzSettle(fn) {
     place();
   } catch (e) {}
 })();
+
+/* v2011: measured by the member on 2010 - pressing Start in the bar opens "How do you want to start?" with two
+   buttons and no way out: tapping outside does nothing and only a reload clears it. The box now carries a
+   close control and a tap outside closes it, and neither button replaces an office that has anything in it
+   without first naming what will be replaced and asking. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzStart2011) return;
+    window.__bzStart2011 = 1;
+    var KEYS = { own: 'femo-build-v3', def: 'femo-build-default-v1' };
+    function layout(key) {
+      try {
+        var d = JSON.parse(localStorage.getItem(key) || 'null');
+        if (!d) return { rooms: 0, objs: 0 };
+        return { rooms: (d.r || []).length, objs: (d.o || []).length };
+      } catch (e) { return { rooms: 0, objs: 0 }; }
+    }
+    function modeNow() { try { return localStorage.getItem('femo-build-mode') === 'own' ? 'own' : 'def'; } catch (e) { return 'def'; } }
+    function hide() { try { var s = document.getElementById('start'); if (s) s.style.display = 'none'; } catch (e) {} }
+    function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+    function build() {
+      try {
+        var s = document.getElementById('start');
+        if (!s || s.__bz2011) return;
+        var box = s.querySelector('.box');
+        if (!box) return;
+        s.__bz2011 = 1;
+        try { if (getComputedStyle(box).position === 'static') box.style.position = 'relative'; } catch (e) {}
+        var x = document.createElement('button');
+        x.id = 'bzStartX2011';
+        x.type = 'button';
+        x.textContent = '\u00d7';
+        x.setAttribute('aria-label', 'Close');
+        x.style.cssText = 'position:absolute;top:6px;right:8px;width:30px;height:30px;border:0;border-radius:8px;background:#232c44;color:#fff;font:inherit;font-size:16px;line-height:1;z-index:2';
+        box.appendChild(x);
+        x.onclick = function (ev) { if (ev) ev.stopPropagation(); hide(); };
+        s.addEventListener('click', function (ev) { if (ev.target === s) hide(); }, true);
+        var conf = document.createElement('div');
+        conf.id = 'bzStartC2011';
+        conf.style.cssText = 'display:none;margin-top:8px;padding:10px;border:1px solid #232c44;border-radius:10px;background:#0b0e17;text-align:left';
+        conf.innerHTML = '<div id="bzStartT2011" style="font-size:12px;color:#c9d3ee;line-height:1.45;margin-bottom:8px"></div>' +
+          '<button id="bzStartGo2011" type="button" style="width:100%;padding:10px;border-radius:9px;border:0;background:#7c5cff;color:#fff;font:inherit;font-size:13px;font-weight:bold">Replace it</button>' +
+          '<button id="bzStartNo2011" type="button" style="width:100%;margin-top:6px;padding:10px;border-radius:9px;border:1px solid #232c44;background:transparent;color:#c9d3ee;font:inherit;font-size:13px">Cancel</button>';
+        box.appendChild(conf);
+        var pending = null;
+        function guard(id, mode, label) {
+          var b = document.getElementById(id);
+          if (!b || b.__bz2011) return;
+          b.__bz2011 = 1;
+          var orig = b.onclick;
+          b.onclick = function (ev) {
+            var cur = layout(KEYS[modeNow()]);
+            if (!cur.objs && !cur.rooms) { if (orig) return orig.call(b, ev); return; }
+            var tgt = layout(KEYS[mode]);
+            pending = function () { conf.style.display = 'none'; if (orig) orig.call(b, ev); };
+            var t = document.getElementById('bzStartT2011');
+            if (t) t.textContent = 'This replaces the office on screen (' + plural(cur.rooms, 'room', 'rooms') + ', ' + plural(cur.objs, 'item', 'items') + ') with the saved ' + label + ' layout (' + plural(tgt.rooms, 'room', 'rooms') + ', ' + plural(tgt.objs, 'item', 'items') + '). Anything you have not saved is lost.';
+            conf.style.display = 'block';
+          };
+        }
+        guard('stDef', 'def', 'default');
+        guard('stOwn', 'own', 'own');
+        var go = document.getElementById('bzStartGo2011');
+        if (go) go.onclick = function () { if (pending) pending(); };
+        var no = document.getElementById('bzStartNo2011');
+        if (no) no.onclick = function () { pending = null; conf.style.display = 'none'; };
+      } catch (e) {}
+    }
+    setInterval(build, 400);
+    build();
+  } catch (e) {}
+})();
