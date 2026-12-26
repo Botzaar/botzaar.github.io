@@ -50,7 +50,8 @@
 '.ph .tile .chip{font-size:5.6px;letter-spacing:.08em;text-transform:uppercase;color:#6f7c9e;line-height:1}',
 '.ph .tile.on{border-color:#5fd0c4;box-shadow:inset 0 0 0 1px #5fd0c4}',
 '.ph .tile.soon{opacity:.55}',
-'.mk.inv svg{filter:invert(1) brightness(1.7)}',
+'.mk.inv svg{filter:invert(1) brightness(1.7)}'+
+    '[data-tool="cursor"] svg,[data-tool="vscode"] svg,[data-tool="windsurf"] svg{filter:none!important;fill:#ffffff!important}',
 '.mk.halo svg,.mk.halo img{filter:drop-shadow(0 0 2px rgba(255,255,255,.5))}',
 /* shared blocks */
 '.consent{background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:8px 10px;font-size:11px;line-height:1.35;color:#c9d3ee}',
