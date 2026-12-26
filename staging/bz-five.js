@@ -3628,7 +3628,7 @@ function bzSettle(fn) {
         var t = ev.target && ev.target.closest ? ev.target.closest('button,a,[role=button],span') : null;
         if (!t) return;
         var w = txt(t);
-        if (/don.?t (use|have) an assistant/i.test(w)) {
+        if (window.__bzSkipHit && window.__bzSkipHit(t)) {
           window.__bzSkipped = 1;
           setTimeout(function () { go(5); }, 40);
           return;
@@ -3676,7 +3676,7 @@ function bzSettle(fn) {
         var t = ev.target;
         if (!t) return;
         var all = chainText(t);
-        if (/don.?t (use|have) an assistant/i.test(all)) {
+        if (window.__bzSkipHit && window.__bzSkipHit(t)) {
           window.__bzSkipped = 1;
           setTimeout(function () { go(5); }, 40);
           return;
@@ -3735,7 +3735,7 @@ function bzSettle(fn) {
       try {
         var t = ev.target;
         if (!t) return;
-        if (/don.?t (use|have) an assistant/i.test(chainText(t))) {
+        if (window.__bzSkipHit && window.__bzSkipHit(t)) {
           window.__bzSkipped = 1;
           setTimeout(function () { insist(5); }, 40);
           return;
@@ -3845,7 +3845,7 @@ function bzSettle(fn) {
         var t = ev.target;
         if (!t) return;
         log('press:' + String((t.textContent || '').slice(0, 24)));
-        if (/don.?t (use|have) an assistant/i.test(near(t))) {
+        if (window.__bzSkipHit && window.__bzSkipHit(t)) {
           window.__bzSkipped = 1;
           var ok = force(5);
           log('skip->5 ok=' + ok + ' force=' + (typeof window.__bzForceStep));
@@ -4244,5 +4244,53 @@ function bzSettle(fn) {
       } catch (e) {}
     }
     setInterval(cleanTop, 400);
+  } catch (e) {}
+})();
+
+/* v1996: measured by the member on 1995 - the consent box could be bypassed. At step 2 with the box
+   unticked, two presses of Next were refused, then one tap in the empty top-left corner at (5,5) took the
+   page straight to step 5 with the box still unticked. The cause is the skip: four handlers looked for the
+   words "I don't use an assistant" in the pressed node AND its two parents, so a tap on any large container
+   that also holds the skip line read as a press on the skip. A press now counts as the skip only when the
+   pressed node, or the button/link around it, carries those words itself. And the step-2 Next is refused
+   unless the consent record says so, read at the moment of the press. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzConsent1996) return;
+    window.__bzConsent1996 = 1;
+    window.__bzSkipHit = function (t) {
+      try {
+        if (!t || !t.closest) return false;
+        var b = t.closest('button,a,[role=button]');
+        if (b) return /don.?t (use|have) an assistant/i.test(String(b.textContent || '').replace(/\s+/g, ' ').trim());
+        if (t.children && t.children.length) return false;
+        return /don.?t (use|have) an assistant/i.test(String(t.textContent || '').trim());
+      } catch (e) { return false; }
+    };
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function consentOn() {
+      try {
+        if (typeof window.__bzConsentAt === 'function' && window.__bzConsentAt()) return true;
+      } catch (e) {}
+      try { var g = document.getElementById('gChk'); if (g && g.checked) return true; } catch (e2) {}
+      try { var c = document.getElementById('iaChk'); if (c && c.checked) return true; } catch (e3) {}
+      return false;
+    }
+    window.addEventListener('click', function (ev) {
+      try {
+        if (stepNow() !== 2) return;
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        var foot = t.closest('#bzFxFoot');
+        if (!foot) return;
+        var b = t.closest('button');
+        if (!b || !/^next/i.test(String(b.textContent || '').trim())) return;
+        if (consentOn()) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+      } catch (e) {}
+    }, true);
   } catch (e) {}
 })();
