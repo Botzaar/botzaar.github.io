@@ -2825,3 +2825,61 @@ function bzSettle(fn) {
     setInterval(paint, 400);
   } catch (e) {}
 })();
+
+/* v1942: page 2 on every phone, same look, no scroll. Measured on 1940 at 360x640: the column ran
+   87..467 (380), the footer 466..532, the robot 516..634 - 578 of content in 553 of room, and at
+   320x568 it is 578 in 481, which is the scroll and the cut consent box his recording shows. Nothing
+   about the look changes here: the same tiles, names, logos, two-up grid, consent and robot, drawn at
+   one scale that is worked out from the height the phone actually gives. The scale is applied to the
+   column and the footer, the footer is placed under the scaled column, and the robot is placed under
+   the footer and kept inside the bottom edge - so the whole robot is on screen, in its own white, and
+   nothing sits on the build label. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    var TOP = 87, GAP_F = 8, GAP_R = 6, PAD_B = 8;
+    function fit2() {
+      try {
+        var pn = document.getElementById('bzFxPn');
+        if (!pn) return;
+        if ((pn.innerText || '').indexOf('Which AI assistant') < 0) return;
+        var inner = document.getElementById('bzFxInner'), foot = document.getElementById('bzFxFoot');
+        if (!inner || !foot) return;
+        var rob = document.getElementById('bzFxRob2');
+        /* measure the natural column once, with any earlier scale taken off */
+        inner.style.transform = ''; foot.style.transform = '';
+        inner.style.transformOrigin = 'top center'; foot.style.transformOrigin = 'top center';
+        var hi = inner.getBoundingClientRect().height, hf = foot.getBoundingClientRect().height;
+        if (!hi || !hf) return;
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        var gaps = GAP_F + GAP_R + PAD_B;
+        var need = hi + hf + 118;
+        var avail = vh - TOP;
+        var s = (avail - gaps) / need;
+        if (!(s > 0.2)) s = 1;
+        if (s > 1) s = 1;
+        if (s < 0.999) {
+          inner.style.transform = 'scale(' + s + ')';
+          foot.style.transform = 'scale(' + s + ')';
+        }
+        var yF = TOP + hi * s + GAP_F;
+        foot.style.top = Math.round(yF) + 'px';
+        foot.style.bottom = 'auto';
+        if (rob) {
+          var rh = Math.round(118 * s), rw = Math.round(98 * s);
+          var yR = Math.round(yF + hf * s + GAP_R);
+          if (yR + rh > vh - PAD_B) yR = Math.max(0, vh - PAD_B - rh);
+          rob.style.width = rw + 'px';
+          rob.style.height = rh + 'px';
+          rob.style.top = yR + 'px';
+          rob.style.bottom = 'auto';
+          rob.style.opacity = '1';
+          rob.style.filter = 'none';
+        }
+        pn.style.overflow = 'hidden';
+      } catch (e) {}
+    }
+    setInterval(fit2, 400);
+    window.addEventListener('resize', fit2);
+  } catch (e) {}
+})();
