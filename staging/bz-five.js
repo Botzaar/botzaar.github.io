@@ -4421,3 +4421,76 @@ function bzSettle(fn) {
     }, true);
   } catch (e) {}
 })();
+
+/* v2001: measured on 2000 - the app's own checkbox is drawn dark and empty, its checked value is put back by
+   the app's own repaint, and no handler of the layer's owns it, so a press recorded the consent while the box
+   still showed nothing. The layer stops fighting that box: it draws the tick itself over the box, and the
+   consent record is the truth. A press on the row turns the record on (the app's own consent keys, the same
+   ones its flow machine reads) and the tick appears; a second press turns it off and the tick goes. Staging
+   path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzTick2001) return;
+    window.__bzTick2001 = 1;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function on() { try { return !!(typeof window.__bzConsentAt === 'function' && window.__bzConsentAt()); } catch (e) { return false; } }
+    function draw() {
+      try {
+        if (stepNow() !== 2) return;
+        var c = document.getElementById('gChk');
+        if (!c) return;
+        var r = c.getBoundingClientRect();
+        if (r.width < 6) return;
+        var m = document.getElementById('bzTickMark2001');
+        if (!on()) { if (m) m.style.display = 'none'; return; }
+        if (!m) {
+          m = document.createElement('div');
+          m.id = 'bzTickMark2001';
+          m.style.cssText = 'position:fixed;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2147483000;color:#06231f;font:700 15px/1 Inter,system-ui,sans-serif';
+          m.textContent = '\u2713';
+          document.body.appendChild(m);
+        }
+        m.style.display = 'flex';
+        m.style.left = r.left + 'px';
+        m.style.top = r.top + 'px';
+        m.style.width = r.width + 'px';
+        m.style.height = r.height + 'px';
+        m.style.background = '#5fd0c4';
+        m.style.borderRadius = '3px';
+      } catch (e) {}
+    }
+    setInterval(draw, 300);
+    function rowHit(x, y) {
+      try {
+        var c = document.getElementById('gChk');
+        if (!c) return false;
+        var r = c.getBoundingClientRect();
+        if (!(r.width > 6)) return false;
+        /* the box itself, or the sentence beside it on the same line */
+        if (y >= r.top - 6 && y <= r.bottom + 6) {
+          if (x >= r.left - 6 && x <= r.right + 6) return true;
+          var lab = c.closest('label') || c.parentElement;
+          if (lab) { var lr = lab.getBoundingClientRect(); if (x >= lr.left && x <= lr.right && y >= lr.top - 4 && y <= lr.bottom + 4) return true; }
+        }
+        return false;
+      } catch (e) { return false; }
+    }
+    document.addEventListener('click', function (ev) {
+      try {
+        if (stepNow() !== 2) return;
+        if (!rowHit(ev.clientX, ev.clientY)) return;
+        ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+        if (on()) {
+          try { localStorage.removeItem('femo-consent'); localStorage.removeItem('femo-consent-uid'); } catch (e1) {}
+          try { var g = document.getElementById('gChk'); if (g) { g.checked = false; g.dispatchEvent(new Event('change', { bubbles: true })); } } catch (e2) {}
+        } else {
+          try { if (typeof window.__bzConsentSet === 'function') window.__bzConsentSet(); } catch (e3) {}
+          try { localStorage.setItem('femo-consent', String(Date.now())); } catch (e4) {}
+          try { var g2 = document.getElementById('gChk'); if (g2) { g2.checked = true; g2.dispatchEvent(new Event('change', { bubbles: true })); } } catch (e5) {}
+        }
+        draw();
+      } catch (e) {}
+    }, true);
+  } catch (e) {}
+})();
