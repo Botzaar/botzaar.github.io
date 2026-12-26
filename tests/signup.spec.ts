@@ -88,7 +88,7 @@ async function usable(page: Page, loc: Locator, label: string): Promise<Locator>
 }
 
 async function pick(page: Page, ids: string[], label: string): Promise<Locator> {
-  const deadline = Date.now() + 45000;
+  const deadline = Date.now() + 20000;
   while (Date.now() < deadline) {
     for (const id of ids) {
       const loc = page.locator(id);
@@ -119,11 +119,14 @@ async function createAccount(page: Page, c: { email: string; pass: string }) {
     const box = await email.boundingBox().catch(() => null);
     return !!box && box.width > 40 && box.height > 20;
   };
-  for (let i = 0; i < 6 && !(await open()); i++) {
-    await door.click({ timeout: 10000 }).catch(() => {});
-    await page.waitForTimeout(1200);
+  // "Sign in with email" is a toggle: it opens the email form and closes it again. Press it until
+  // the field is really on screen, using the field's own visibility rather than a timer.
+  for (let i = 0; i < 4 && !(await email.isVisible().catch(() => false)); i++) {
+    await door.click({ timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(1500);
   }
-  expect(await open(), 'the email form opens from "Sign in with email"').toBe(true);
+  await expect(email, 'the email form opens from "Sign in with email"').toBeVisible({ timeout: 15000 });
+  expect(await open(), 'the email field has a real box').toBe(true);
   await usable(page, email, 'step 1 email field');
   await email.fill(c.email);
   await usable(page, page.locator('input[placeholder="Your password"]'), 'step 1 password field');
@@ -137,9 +140,22 @@ async function createAccount(page: Page, c: { email: string; pass: string }) {
 async function step2(page: Page) {
   const tile = page.getByRole('button', { name: /^Instinct/ }).first();
   await usable(page, tile, 'step 2 assistant tile');
-  const consent = page.locator('#bzFxPn .consent label, #bzFxPn .consent input, #gChk').first();
-  await usable(page, consent, 'step 2 consent row');
-  await consent.click();
+  // The consent row is a finger target, not a mouse target: the app toggles it on pointerup, so the
+  // test taps it the way a thumb does. The row must be on screen with its own box first.
+  const row = page.locator('#bzFxPn .consent label:visible, #gChk:visible').first();
+  await expect(row, 'step 2 consent row is on screen').toBeVisible({ timeout: 30000 });
+  const rowBox = await row.boundingBox();
+  expect(rowBox, 'step 2 consent row has a box').not.toBeNull();
+  expect(rowBox!.width, 'step 2 consent row has width').toBeGreaterThan(0);
+  expect(Math.round(rowBox!.y), 'step 2 consent row top inside the viewport').toBeGreaterThanOrEqual(0);
+  expect(Math.round(rowBox!.y + rowBox!.height), 'step 2 consent row bottom inside the viewport').toBeLessThanOrEqual(
+    VH + 2
+  );
+  const cx = rowBox!.x + Math.min(rowBox!.width / 2, VW / 2);
+  const cy = rowBox!.y + rowBox!.height / 2;
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.mouse.up();
   await expect
     .poll(
       async () =>
@@ -160,7 +176,7 @@ async function step2(page: Page) {
   await expect(page.locator('#bz5msg'), 'step 3 opens after the tile press').toBeVisible({ timeout: 45000 });
 }
 
-test.setTimeout(240000);
+test.setTimeout(90000);
 
 test('A: a fresh member signs up through all five steps at 414x736', async ({ page }) => {
   const c = creds('fresh');
@@ -211,8 +227,12 @@ test('A: a fresh member signs up through all five steps at 414x736', async ({ pa
   await expect(keybox, 'the key card no longer says No key yet').not.toHaveText(/No key yet/i);
   const copy = await usable(page, page.getByRole('button', { name: /Copy the key/i }).first(), 'step 4 Copy API key');
   await expect(copy, 'step 4 Copy API key is enabled').toBeEnabled();
-  const next4 = await usable(page, page.getByRole('button', { name: /^Next$/ }).first(), 'step 4 Next');
-  await expect(next4, 'step 4 Next is enabled').toBeEnabled();
+  const next4 = page.getByRole('button', { name: /^Next$/ }).first();
+  // Next waits for the key to be copied, exactly as step 3 waits for the message to be copied.
+  await expect(next4, 'step 4 Next waits for the key to be copied').toHaveAttribute('aria-disabled', 'true');
+  await copy.click();
+  await expect(next4, 'step 4 Next is enabled once the key is copied').toBeEnabled({ timeout: 15000 });
+  await usable(page, next4, 'step 4 Next');
   await next4.click();
 
   // Step 5: username, name, one boss tile, then Enter office.
