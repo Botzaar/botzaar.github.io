@@ -3814,10 +3814,27 @@ function bzSettle(fn) {
     if (window.__bzRoute1983) return;
     window.__bzRoute1983 = 1;
     function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
-    function force(n) {
+    /* v1988: measured by the member on 1987 - the state moved to 5 and the DOM still showed page 2, so the
+       jump is not what paints. The walk is: one page at a time, each through the same call the foot uses.
+       The route now steps that way - 2 to 3 to 4 to 5, or 5 to 4 to 3 to 2 - clearing the move guard before
+       each single step, 260ms apart, so every move is the proven one. */
+    function one(n) {
       try { if (typeof window.__bzForceStep === 'function') return window.__bzForceStep(n); } catch (e) {}
       try { if (typeof window.__bzGoStep === 'function') return window.__bzGoStep(n); } catch (e2) {}
       return false;
+    }
+    function force(n) {
+      var from = stepNow();
+      if (!from) return false;
+      var dir = n > from ? 1 : -1;
+      var cur = from, guard = 0;
+      (function walk() {
+        if (cur === n || guard++ > 6) return;
+        cur += dir;
+        one(cur);
+        setTimeout(walk, 260);
+      })();
+      return true;
     }
     function words(n) { return ((n && n.textContent) || '').replace(/\s+/g, ' ').trim(); }
     function near(t) { var out = '', e = t; for (var i = 0; i < 3 && e; i++) { out += ' ' + words(e); e = e.parentElement; } return out; }
