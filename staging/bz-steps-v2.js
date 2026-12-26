@@ -4130,49 +4130,15 @@
     if (!pr || typeof pr.then !== 'function') return;
     pr.catch(function (e) {
       var c = String((e && (e.code || e.message)) || e || '');
-      if (/invalid-credential|user-not-found|wrong-password|invalid-login-credentials/.test(c)) {
-        if (typeof window.__bzCreateAccount === 'function') return window.__bzCreateAccount(em, p);
-        /* No create function is published on this build, so the app's own sheet is used: the
-           values are mirrored into its fields and its own submit is pressed, which is the path
-           that creates the account. Without this a new address can never sign up at all. */
-        return fxLegacyCreate(em, p);
+      if (/invalid-credential|user-not-found|wrong-password|invalid-login-credentials/.test(c) &&
+          typeof window.__bzCreateAccount === 'function') {
+        return window.__bzCreateAccount(em, p);
       }
       throw e;
     }).catch(function (e) {
       FX1.err = fxAuthWords(e);
       try { FX1.press = null; } catch (e2) {}
       fxS1PaintErr();
-    });
-  }
-
-  /* The app's own create path, used only when the build publishes no create function: the member's
-     values go into the app's own fields and its own submit is pressed, the way a real press does. */
-  function fxLegacyCreate(em, pw) {
-    return new Promise(function (resolve, reject) {
-      try {
-        var ae = document.getElementById('bzS2e'), ap = document.getElementById('bzS2p');
-        if (!ae || !ap) { reject(new Error('no sign-in form')); return; }
-        var setv = function (el2, v) {
-          try {
-            var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
-            d.set.call(el2, v);
-            el2.dispatchEvent(new Event('input', { bubbles: true }));
-            el2.dispatchEvent(new Event('change', { bubbles: true }));
-          } catch (eS) { try { el2.value = v; } catch (eS2) {} }
-        };
-        setv(ae, em); setv(ap, pw);
-        setTimeout(function () {
-          try {
-            var form = ap.closest('form');
-            if (form && typeof form.requestSubmit === 'function') { form.requestSubmit(); return; }
-            ap.focus();
-            ['keydown', 'keypress', 'keyup'].forEach(function (t) {
-              ap.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
-            });
-          } catch (eF) { reject(eF); return; }
-          resolve(true);
-        }, 60);
-      } catch (e) { reject(e); }
     });
   }
 
@@ -4462,8 +4428,6 @@
     '#bzFxPn #p5f{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
     /* Step 2's own tiles and consent */
     '#bzFxPn .bz2grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}' +
-    '#bzFxPn #bz2na{margin-top:10px;background:none;border:0;padding:0;' +
-      'color:#ff6b6b;font:400 11px/1.4 Inter,system-ui,sans-serif;text-align:left}' +
     /* Step 3's own message box and Copy */
     '#bzFxPn #bz3box{box-sizing:border-box;width:100%;max-height:150px;overflow-y:auto;overflow-x:hidden;white-space:pre-wrap;' +
       '-webkit-overflow-scrolling:touch;overscroll-behavior:contain;' +
@@ -4490,7 +4454,6 @@
       'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:left;overflow:hidden;cursor:pointer}' +
     '#bzFxPn .bz2t:disabled{opacity:.5;cursor:default}' +
     '#bzFxPn .bz2t.on{border-color:#5fd0c4!important}' +
-    '#bzFxPn .bz2t.on.off2{border-color:#ff6b6b!important}' +
     '#bzFxPn .bz2t .ic{width:29.5px;height:29.5px;min-width:29.5px;flex:0 0 29.5px;display:flex;align-items:center;justify-content:center}' +
     '#bzFxPn .bz2t .ic svg,#bzFxPn .bz2t .ic img{width:100%;height:100%;display:block}' +
     '#bzFxPn .bz2t .nm{font-size:10.5px;line-height:1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
@@ -4887,11 +4850,6 @@
      paints over it, and the username the member typed is not lost when the app clears its own
      field after taking the claim. */
   var FX_ENTER = 0;
-  /* The member's own consent answer on step 2: null until he touches it, then true or false. */
-  var FX_CONSENT = null;
-  /* The tool the member ticked on step 2, his own choice: the app cannot record the ones it has not
-     shipped yet, and a tick that does not stay is not a tick. */
-  var FX2_SEL = '';
   var FX_ENTER_U = '';
   var FX3copied = 0;
   /* The height the File draws its pages at (its own renders, and the app's sheet, are 736 tall).
@@ -5039,9 +4997,7 @@
     return '';
   }
   function fx2Picked() {
-    /* The tool the member chose: his own tick first, then the card the app has marked, then the
-       record the app keeps. */
-    if (FX2_SEL) return FX2_SEL;
+    /* The tool the member chose: the card the app has marked, then the record the app keeps. */
     var c = fx2Card();
     if (c) return c;
     var p = apiCall('pick');
@@ -5052,11 +5008,10 @@
     b.type = 'button';
     b.className = 'bz2t';
     b.setAttribute('data-tool', t.id);
+    if (t.off) b.disabled = true;
     b.innerHTML = '<span class="ic">' + fx2Mark(t.id) + '</span><span class="nm">' + t.name + '</span>' +
       (t.st ? '<i class="st">' + t.st + '</i>' : '');
-    /* Every tool can be ticked, the ones that are not available yet too: the choice is the
-       member's, and what it costs him is said in the red line under the boxes, not by a dead tile. */
-    {
+    if (!t.off) {
       b.addEventListener('click', function () {
         /* The app's own card is what its step-2 Next reads, so it is pressed while the app has
            not already marked this one. Read before anything is written: the record below would
@@ -5069,7 +5024,6 @@
           }
         } catch (eR) {}
         /* The app's own record of the choice, through its published function. */
-        FX2_SEL = t.id;
         apiCall('setPick', t.id);
         try { if (typeof window.__bzPickPaint === 'function') window.__bzPickPaint(); } catch (ePP) {}
         try { fx2Paint(document.getElementById('bzFxPn')); } catch (e2) {}
@@ -5084,33 +5038,6 @@
       var mine = b.getAttribute('data-tool') === cur;
       if (mine !== b.classList.contains('on')) b.classList.toggle('on', mine);
     });
-    /* A tool that is not available yet takes the consent row away and puts the red line there
-       instead; an available one brings the consent row back. */
-    var off = fx2Unavailable(cur);
-    Array.prototype.forEach.call(box.querySelectorAll('.bz2t'), function (b) {
-      var bad = off && b.getAttribute('data-tool') === cur;
-      if (bad !== b.classList.contains('off2')) b.classList.toggle('off2', bad);
-    });
-    var lab = box.querySelector('.bz2c'), na = box.querySelector('#bz2na');
-    if (lab) lab.style.display = off ? 'none' : '';
-    if (na) na.hidden = !off;
-  }
-  /* A tool that is not available yet: the ones marked off, and the ones still marked soon. */
-  function fx2Unavailable(id) {
-    if (!id) return false;
-    var list = FX2_A.concat(FX2_M);
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].id !== id) continue;
-      return !!list[i].off || /soon/i.test(String(list[i].st || ''));
-    }
-    return false;
-  }
-  /* Whether the member's consent is on, for the step-2 gate: his own answer first, then the app's. */
-  function fxConsentWanted() {
-    if (FX_CONSENT === false) return false;
-    if (FX_CONSENT === true) return true;
-    try { if (apiCall('consentOn') === true) return true; } catch (e) {}
-    try { var r = document.getElementById('gChk'); return !!(r && r.checked); } catch (e2) { return false; }
   }
   function fxS2UI(box) {
     var ai = box.querySelector('#p2i'), am = box.querySelector('#p2m'), ac = box.querySelector('#p2c');
@@ -5139,19 +5066,14 @@
         if (gl) sent = String(gl.textContent || '').replace(/\s+/g, ' ').trim();
       } catch (e) {}
       if (!sent) sent = 'I allow my AI agent to send my bots\u2019 task status to this office automatically. I own this account and asked for this connection. I trust Botzaar (botzaar.github.io) and allow it to receive this data.';
-      ac.innerHTML = '<label class="bz2c"><input type="checkbox" id="bz2chk"><span>' + sent + '</span></label>' +
-        '<div class="bz2na" id="bz2na" hidden>This tool is not available at the moment. Wait for updates.</div>';
+      ac.innerHTML = '<label class="bz2c"><input type="checkbox" id="bz2chk"><span>' + sent + '</span></label>';
       var chk = ac.querySelector('#bz2chk');
       chk.addEventListener('change', function () {
         var want = !!chk.checked;
-        /* The member's own answer stands until he changes it again: an untick is a real untick,
-           and the app's record is told both ways. */
-        FX_CONSENT = want;
         /* The app's own record of consent, through its published function. The app keys that record
            on the account it has finished reading, so a write made in the first moments after a
            sign-in can land nowhere; it is asked again until the app answers that it is on. */
         if (want) { apiCall('setConsent', true); fxConsentRetry(); }
-        else { apiCall('setConsent', false); try { sessionStorage.setItem('bzConsentOff', '1'); } catch (eCO) {} }
         /* The app's step-2 Next reads its own tick node, so the tick is set the way the app expects
            to see it as well. */
         try {
@@ -5175,7 +5097,6 @@
       var on2 = !!apiCall('consentOn');
       if (!on2) { var real0 = document.getElementById('gChk'); on2 = !!(real0 && real0.checked); }
       var mine = box.querySelector('#bz2chk');
-      if (FX_CONSENT === false) on2 = false;
       if (mine && mine.checked !== on2) mine.checked = on2;
     } catch (eS) {}
     fx2Paint(box);
@@ -5647,13 +5568,7 @@
       var st = 0, busy = false;
       try { st = fxStep(); } catch (e) {}
       try { busy = (typeof window.__bzGateBusy === 'function') && !!window.__bzGateBusy(); } catch (e2) {}
-      if (st !== 5 && st !== 0) {
-        clearInterval(iv);
-        /* The app has moved on: the loading screen comes down on the same pass instead of waiting
-           for a condition that may never arrive on this device. */
-        try { fxLoadOff(); sessionStorage.removeItem('bzOfficeHold'); } catch (eX1) {}
-        return;
-      }
+      if (st !== 5 && st !== 0) { clearInterval(iv); return; }
       /* The loader stays up until the office is really ready. It used to come down after 2.5s,
          which on a slow phone dropped the member back on step 5 with the username the app had
          already cleared. */
@@ -5747,50 +5662,6 @@
       mineN.setAttribute('data-bz', 'mine');
       mineN.textContent = fxT(pg.nextLabel || (st === 5 ? 'Enter office' : 'Next'));
       mineN.addEventListener('click', function () {
-        /* Step 2: our own lit Next is the member's yes. The app's own control is pressed with its
-           disabled flag taken off for that press, because on some phones the app keeps its own
-           Next shut after a consent it did accept - a lit button that does nothing is the one
-           thing that must never happen. */
-        if (st === 2) {
-          try {
-            var c2 = document.getElementById('bzTapC');
-            if (c2) c2.textContent = String((parseInt(c2.textContent, 10) || 0) + 1);
-          } catch (eC0) {}
-          /* The app's own consent record, written the way the app writes it, before the step is
-             asked to move: its gate reads these keys, so the press is made on a satisfied app. */
-          try {
-            if (FX_CONSENT !== false) {
-              localStorage.setItem('femo-consent', String(Date.now()));
-              var cu2 = uid(); if (cu2) localStorage.setItem('femo-consent-uid', cu2);
-            }
-          } catch (eK2) {}
-          try { apiCall('setConsent', true); } catch (eC2) {}
-          /* The app's own step painter, called directly: the press moves the app's step state and
-             lets it redraw, instead of asking the app's own control to agree to be pressed. */
-          try { if (typeof window.__bzOnbPaint === 'function') window.__bzOnbPaint(3); } catch (eP0) {}
-          if (fxStep() === 3) { try { fxPn(3); } catch (eR0) {} return; }
-          var t2 = el(pg.next);
-          if (t2) {
-            try { t2.disabled = false; } catch (eD2) {}
-            try { fxPress(t2); } catch (eP2) {}
-            fxWatch(t2);
-            setTimeout(function () {
-              try {
-                if (fxStep() !== 2) return;
-                var t2b = el(pg.next);
-                if (!t2b) return;
-                try { t2b.disabled = false; } catch (eD3) {}
-                try { t2b.click(); } catch (eC3) {}
-                if (fxStep() === 2) {
-                  var bx2 = document.getElementById('bzFxPn');
-                  var na2 = bx2 && bx2.querySelector('#bz2na');
-                  if (na2) { na2.hidden = false; na2.textContent = 'That press did not go through. Tap the consent box once, then Next again.'; }
-                }
-              } catch (eT2) {}
-            }, 900);
-            return;
-          }
-        }
         if (fxPnGate(st)) return;
         /* Enter office: the office is not shown until it is drawn. */
         if (st === 5) {
@@ -5810,13 +5681,6 @@
         if (t && !t.disabled) { fxPress(t); fxWatch(t); }
       });
       fn.appendChild(mineN);
-      /* A tiny count of presses, so a screenshot from his phone tells us whether the tap reaches
-         our handler at all. */
-      var cnt = document.createElement('span');
-      cnt.id = 'bzTapC';
-      cnt.setAttribute('style', 'margin-left:6px;font:400 9px Inter,system-ui,sans-serif;color:#7f8db0;align-self:center');
-      cnt.textContent = '0';
-      fn.appendChild(cnt);
     }
     if (fk && pg.skip && !fk.querySelector('button[data-bz="mine"]')) {
       var kb = document.createElement('button');
@@ -5829,11 +5693,7 @@
     if (mineN) {
       /* Step 5 needs all three: the username, the Botzaar name and a chosen avatar. The app's own
          gate knows the first two; the avatar is the layer's own condition. */
-      /* Step 2's own rule is added on top of the app's: a tool that is not available yet blocks
-         Next. The consent itself is never judged here by our own box - a lit button that the app
-         then refuses is a dead button, which is what the last build shipped. */
-      var dis = fxPnGate(st) || !realN0 || !!realN0.disabled || (st === 5 && !fxAvPicked(box)) ||
-        (st === 2 && fx2Unavailable(fx2Picked()));
+      var dis = fxPnGate(st) || !realN0 || !!realN0.disabled || (st === 5 && !fxAvPicked(box));
       if (dis !== mineN.disabled) mineN.disabled = dis;
       fxPin(mineN, dis ? P1_NEXTD : P1_NEXT);
     }
@@ -6185,19 +6045,6 @@
       if (css) { var st = document.createElement('style'); st.id = 'bzLd2css'; st.textContent = css; (document.head || document.documentElement).appendChild(st); }
       (document.body || document.documentElement).appendChild(d);
       FXLd.on = 1; FXLd.t = Date.now();
-      /* Whatever else happens, this screen ends: if the office is not ready in twelve seconds it is
-         taken down anyway, because a stuck loader is worse than an office that draws a moment later. */
-      try {
-        setTimeout(function () {
-          try {
-            if (!FXLd.on) return;
-            var d2 = document.getElementById('bzLd2');
-            if (!d2) return;
-            fxLoadOff();
-            try { sessionStorage.removeItem('bzOfficeHold'); } catch (eW2) {}
-          } catch (eW1) {}
-        }, 12000);
-      } catch (eW) {}
       /* The live line: the same stages the app reports, read from the app's own state. */
       var say = function (line) {
         try {
@@ -6206,53 +6053,20 @@
         } catch (eT) {}
       };
       say(txt || 'Opening your office\u2026');
-      try { sessionStorage.setItem('bzFillDrive', '1'); } catch (eFD) {}
-      fxFillDrive();
+      if (FXLd.iv) clearInterval(FXLd.iv);
+      FXLd.iv = setInterval(function () {
+        try {
+          if (!document.getElementById('bzLd2')) { clearInterval(FXLd.iv); FXLd.iv = 0; return; }
+          var dash = document.getElementById('dash');
+          var mapCv = dash && dash.querySelector('canvas');
+          var line = 'Opening your office\u2026';
+          if (dash && dash.getBoundingClientRect().height > 40) line = mapCv ? 'Loading the map\u2026' : 'Loading the office\u2026';
+          if (mapCv && mapCv.width) line = 'Opening your office\u2026';
+          say(line);
+        } catch (eV) {}
+      }, 500);
     } catch (e) {}
   }
-  /* The fill that tracks the build, on whichever of his loaders is on screen - the copy raised at the
-     tap, or the app's own #bzLd after the reload. It grows from the office's real milestones only and
-     never goes back; it is full on the frame the office is ready. */
-  var FX_FILL = { iv: 0, pct: 0 };
-  function fxFillPct() {
-    var pct = 10;
-    try {
-      var dash = document.getElementById('dash');
-      var cv = dash && dash.querySelector('canvas');
-      if (dash) pct = 25;
-      if (dash && dash.getBoundingClientRect().height > 40) pct = 45;
-      if (cv) pct = 60;
-      if (cv && cv.width > 0) pct = 75;
-      var im = document.images, all = true;
-      for (var i = 0; i < im.length; i++) { if (!im[i].complete) { all = false; break; } }
-      if (all) pct = 90;
-      if (fxOfficeReady()) pct = 100;
-    } catch (e) {}
-    return pct;
-  }
-  function fxFillApply() {
-    try {
-      var f = document.querySelector('#bzLd2 .rbF') || document.querySelector('#bzLd .rbF');
-      if (!f) return;
-      if (FX_FILL.pct > 0) { f.style.clipPath = 'inset(' + (100 - FX_FILL.pct) + '% 0 0 0)'; f.style.webkitClipPath = f.style.clipPath; }
-    } catch (e) {}
-  }
-  function fxFillDrive() {
-    if (FX_FILL.iv) return;
-    FX_FILL.iv = setInterval(function () {
-      try {
-        var p = fxFillPct();
-        if (p > FX_FILL.pct) FX_FILL.pct = p;
-        fxFillApply();
-        var up = document.getElementById('bzLd2') || document.getElementById('bzLd');
-        if (!up || (FX_FILL.pct >= 100 && fxOfficeReady())) {
-          clearInterval(FX_FILL.iv); FX_FILL.iv = 0;
-          try { sessionStorage.removeItem('bzFillDrive'); } catch (eC) {}
-        }
-      } catch (eV) {}
-    }, 120);
-  }
-
   function fxLoadOff() {
     try { if (FXLd.iv) { clearInterval(FXLd.iv); FXLd.iv = 0; } } catch (eI) {}
     ['bzLd2', 'bzLd2css'].forEach(function (id) { var e = document.getElementById(id); if (e && e.parentNode) { try { e.parentNode.removeChild(e); } catch (e2) {} } });
@@ -6263,16 +6077,9 @@
   function fxOfficeReady() {
     try {
       if ((window.__bzOnbStep || 0) < 6) return false;
-      /* An image that never finishes must not hold the loading screen for ever: an image is only
-         waited on while it is young, and the office pane being painted counts as ready on its own. */
-      var im = document.images, waited = Date.now() - (FXLd.t || 0);
-      if (waited < 4000) {
-        for (var i = 0; i < im.length; i++) { if (!im[i].complete) return false; }
-      }
-      if (waited < 250) return false;
-      var dash = document.getElementById('dash');
-      if (dash && dash.getBoundingClientRect().height > 40) return true;
-      for (var j = 0; j < im.length; j++) { if (!im[j].complete) return false; }
+      var im = document.images;
+      for (var i = 0; i < im.length; i++) { if (!im[i].complete) return false; }
+      if (Date.now() - (FXLd.t || 0) < 250) return false;
       return true;
     } catch (e) { return false; }
   }
@@ -6302,7 +6109,6 @@
       if (sessionStorage.getItem('bzOfficeHold') === '1') fxLoadOn('Opening your office\u2026');
       var eu = sessionStorage.getItem('bzEnterU');
       if (eu) { FX_ENTER = 1; FX_ENTER_U = eu; }
-      if (sessionStorage.getItem('bzFillDrive') === '1') { FX_FILL.pct = 0; fxFillDrive(); }
     } catch (eOH3) {}
     try {
       window.__bzEarly1 = 'flag=' + (sessionStorage.getItem('bzS1Hold') || '-') + ' body=' + (!!document.body);
