@@ -4331,3 +4331,39 @@ function bzSettle(fn) {
     lift();
   } catch (e) {}
 })();
+
+/* v1998: measured on 1997 - the consent box still took no tap, and the element over it was not the app's row
+   this time but the layer's own description block (#p2c, static, 32 tall, top 427), which overlaps the
+   consent row (top 433) and paints after it in document order. So the press landed on the paragraph. The row
+   that holds the tick is lifted above everything on page 2, and the description block takes no pointer, so
+   the press reaches the control the member can see. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzRow1998) return;
+    window.__bzRow1998 = 1;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function fix() {
+      try {
+        if (stepNow() !== 2) return;
+        var p = document.getElementById('p2c');
+        if (p && p.__bzNoPtr !== 1) { p.__bzNoPtr = 1; p.style.setProperty('pointer-events', 'none', 'important'); }
+        var host = document.getElementById('bzFxPn') || document.body;
+        var boxes = host.querySelectorAll('input[type=checkbox]');
+        for (var i = 0; i < boxes.length; i++) {
+          var box = boxes[i];
+          var r = box.getBoundingClientRect();
+          if (r.width < 8 || r.height < 8) continue;
+          var row = box.parentElement;
+          if (!row || row.__bzRowFix === 1) continue;
+          row.__bzRowFix = 1;
+          row.style.setProperty('position', 'relative', 'important');
+          row.style.setProperty('z-index', '40', 'important');
+          row.style.setProperty('pointer-events', 'auto', 'important');
+        }
+      } catch (e) {}
+    }
+    setInterval(fix, 300);
+    fix();
+  } catch (e) {}
+})();
