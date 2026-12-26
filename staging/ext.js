@@ -2001,7 +2001,7 @@ setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK
        var _lp=[];try{_lp=JSON.parse(localStorage.getItem('femo-projects-v1')||'[]')||[];}catch(e0){}
        if(!_lp.length&&!window.__bzAcctRestDone){
         window.__bzAcctRestDone=1;
-        fetch('https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(pid)+'/databases/(default)/documents/users/'+encodeURIComponent(u.uid)+'?mask.fieldPaths=acct',{headers:{Authorization:'Bearer '+tk}}).then(function(r3){return r3.ok?r3.json():null;}).then(function(j3){
+        FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid)).then(function(sn){var _ok=!!(sn&&typeof sn.exists==='function'&&sn.exists());return _ok?{fields:bzRestFields(sn.data()||{})}:null;}).then(function(j3){
          var got='none';
          try{
           var af=(j3&&j3.fields&&j3.fields.acct&&j3.fields.acct.mapValue&&j3.fields.acct.mapValue.fields)||{};
@@ -2066,8 +2066,7 @@ setInterval(function(){if(infDone)return;var u=user();if(!u||!Z.fb)return;
      window.__bzAuthFetchDone=1;
      _cu.getIdToken().then(function(tk){
       var _pid=(FB.db&&FB.db.app&&FB.db.app.options&&FB.db.app.options.projectId)||'';
-      var _u='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(_pid)+'/databases/(default)/documents/publicProfiles/'+encodeURIComponent(u.uid)+'?mask.fieldPaths=name&mask.fieldPaths=photo&mask.fieldPaths=fcnt&mask.fieldPaths=wcnt&mask.fieldPaths=pc';
-      return fetch(_u,{headers:{Authorization:'Bearer '+tk}}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(sn){var _ok=!!(sn&&typeof sn.exists==='function'&&sn.exists());return _ok?{fields:bzRestFields(sn.data()||{})}:null;}).then(function(j){
        if(!j||!j.fields)return null;
        var nm=j.fields.name&&j.fields.name.stringValue?String(j.fields.name.stringValue).trim():'';
        var ph=j.fields.photo&&j.fields.photo.stringValue?String(j.fields.photo.stringValue):'';
