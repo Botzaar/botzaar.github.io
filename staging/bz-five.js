@@ -2954,3 +2954,29 @@ function bzSettle(fn) {
     } catch (eV) {}
   } catch (e) {}
 })();
+
+/* v1946: the page-5 Botzaar name has to be a choice the member made on that page. The gate reads
+   window.__bz5NameTyped / __bz5NameVal, and this is what sets them: any typing into the page-5 name
+   field marks that value as the member's own, and clearing it unmarks it. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    function watch() {
+      try {
+        var f = document.getElementById('bzFxN');
+        if (!f || f.getAttribute('data-bz1946') === '1') return;
+        f.setAttribute('data-bz1946', '1');
+        var mark = function () {
+          var v = String(f.value || '');
+          if (v.trim()) { window.__bz5NameTyped = 1; window.__bz5NameVal = v; }
+          else { window.__bz5NameTyped = 0; window.__bz5NameVal = ''; }
+        };
+        f.addEventListener('input', mark);
+        f.addEventListener('change', mark);
+        f.addEventListener('keyup', mark);
+        mark();
+      } catch (e) {}
+    }
+    setInterval(watch, 400);
+  } catch (e) {}
+})();

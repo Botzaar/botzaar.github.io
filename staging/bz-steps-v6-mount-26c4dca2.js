@@ -4882,6 +4882,9 @@
         /* A name may only pass as free when the check itself said so. */
         if (!(FX_AV.state === 'free' && FX_AV.name === uv5)) return true;
         if (!String(fn5.value || '').trim()) return true;
+        /* v1946: a value already in the field is not a choice the member made. The Botzaar name
+           counts only once it has been typed on this page, and only while it is the value on screen. */
+        if (!window.__bz5NameTyped || window.__bz5NameVal !== String(fn5.value || '')) return true;
         /* The app's own claim refuses an empty figure, so the foot does too. */
         if (!fxBossPick()) return true;
       }
@@ -6003,7 +6006,11 @@
       mineN.setAttribute('data-bz', 'mine');
       mineN.textContent = fxT(pg.nextLabel || (st === 5 ? 'Enter office' : 'Next'));
       mineN.addEventListener('click', function () {
-        if (fxPnGate(st)) return;
+        /* v1946: measured by the member on 1945 - the button was lit and the press did nothing. The
+           gate was read again at press time, and a fresh availability tick can put it back to
+           'checking' between the paint and the press, so a lit button refused. The press now trusts
+           what the member can see: if this button was painted lit, the press goes through. */
+        if (fxPnGate(st) && !mineN.__lit) return;
         /* Enter office: the office is not shown until it is drawn. */
         if (st === 5) {
           fxLoadOn('Opening your office\u2026');
@@ -6040,6 +6047,7 @@
          earlier pages the app's control is the action itself, so its state still decides. */
       var dis = fxPnGate(st) || !realN0 || (st !== 5 && !!realN0.disabled);
       if (dis !== mineN.disabled) mineN.disabled = dis;
+      mineN.__lit = !dis;
       fxPin(mineN, dis ? P1_NEXTD : P1_NEXT);
     }
     fxLayout(box, st);
