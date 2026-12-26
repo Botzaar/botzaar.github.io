@@ -1123,6 +1123,19 @@
                    fields can be empty even though step 5 is filled on screen. */
                 if (!h) h = String(S.handle || '').trim();
                 if (!n) n = String(S.name || '').trim();
+                /* 2057: the name the member typed was sometimes lost at Enter office - the profile then asked
+                   for a name it had just been given. The claim read the app's fields and the layer's saved
+                   state, and both can lag the field on screen: the app's field is repainted, and the saved
+                   state only moves when an input event fired. The field on screen is the truth at the moment
+                   of the press, so it is read here, whichever instance is mounted. */
+                try {
+                  var _nEl = document.querySelector('#bzFxPn [data-f="name"], #bzFxPn #bzFxN');
+                  var _uEl = document.querySelector('#bzFxPn [data-f="user"], #bzFxPn #bzFxU');
+                  var _nv = _nEl ? String(_nEl.value || '').trim() : '';
+                  var _uv = _uEl ? String(_uEl.value || '').trim() : '';
+                  if (_nv) { n = _nv; S.name = _nv; }
+                  if (_uv) { h = _uv; S.handle = _uv; }
+                } catch (eF) {}
                 var ch = fn('__bzClaimHandle');
                 if (!ch) {
                   /* This build does not export the claim. Its own step-5 sheet does have the button
