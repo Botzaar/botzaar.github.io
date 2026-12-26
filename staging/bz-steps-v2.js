@@ -5713,6 +5713,34 @@
       mineN.setAttribute('data-bz', 'mine');
       mineN.textContent = fxT(pg.nextLabel || (st === 5 ? 'Enter office' : 'Next'));
       mineN.addEventListener('click', function () {
+        /* Step 2: our own lit Next is the member's yes. The app's own control is pressed with its
+           disabled flag taken off for that press, because on some phones the app keeps its own
+           Next shut after a consent it did accept - a lit button that does nothing is the one
+           thing that must never happen. */
+        if (st === 2) {
+          try { apiCall('setConsent', true); } catch (eC2) {}
+          var t2 = el(pg.next);
+          if (t2) {
+            try { t2.disabled = false; } catch (eD2) {}
+            try { fxPress(t2); } catch (eP2) {}
+            fxWatch(t2);
+            setTimeout(function () {
+              try {
+                if (fxStep() !== 2) return;
+                var t2b = el(pg.next);
+                if (!t2b) return;
+                try { t2b.disabled = false; } catch (eD3) {}
+                try { t2b.click(); } catch (eC3) {}
+                if (fxStep() === 2) {
+                  var bx2 = document.getElementById('bzFxPn');
+                  var na2 = bx2 && bx2.querySelector('#bz2na');
+                  if (na2) { na2.hidden = false; na2.textContent = 'That press did not go through. Tap the consent box once, then Next again.'; }
+                }
+              } catch (eT2) {}
+            }, 900);
+            return;
+          }
+        }
         if (fxPnGate(st)) return;
         /* Enter office: the office is not shown until it is drawn. */
         if (st === 5) {
