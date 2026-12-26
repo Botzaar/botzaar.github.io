@@ -4543,53 +4543,84 @@ function bzSettle(fn) {
 })();
 
 /* v2007: measured by the member on 2006 - the build strip (Build / Start / Stop) is drawn at the top left at
-   y8, under the office header, so the hammer looked dead: elementFromPoint inside it answered the header, and
-   there was no visible way out of build mode either. The strip is lifted into its own stacking context above
-   the header and moved to the empty band just under the header line (top 68, left 8), where nothing else is
-   drawn, so it is visible and pressable. Staging path only. */
+   y8, under the office header, so the hammer looked dead: elementFromPoint inside it answered the header.
+   v2008: measured on 2007 - the strip at top 68 cleared the header but sat on the top edge of the "Running"
+   card. It floats on the map card's own empty top band, to the right of the hammer.
+   v2009: measured by the member on 2008 - the bar never goes away. #top is the app's own always-on bar, so
+   once the hammer opened it there was no way back to the clean map. It is now a mode: hidden by default, the
+   hammer toggles it open and closed, and Play closes it and leaves the plain map. Staging path only. */
 (function () {
   try {
     if (!/\/staging\//.test(location.pathname)) return;
-    if (window.__bzBuildBar2007) return;
-    window.__bzBuildBar2007 = 1;
-    function strip() {
-      try {
-        var b = null;
-        var all = document.querySelectorAll('button');
-        for (var i = 0; i < all.length; i++) {
-          var t = (all[i].textContent || '').trim();
-          if (t === 'Build' || t === 'Start' || t === '\u25a0 Stop') {
-            var r = all[i].getBoundingClientRect();
-            if (r.width > 4 && r.top < 60) { b = all[i]; break; }
-          }
+    if (window.__bzBar2009) return;
+    window.__bzBar2009 = 1;
+    window.__bzBarOpen2009 = 0;
+    function bar() {
+      var el = window.__bzTopEl;
+      if (el && document.documentElement.contains(el)) return el;
+      el = document.getElementById('top');
+      if (el && el.querySelector('#tBuild') && el.querySelector('#tPlay')) { window.__bzTopEl = el; return el; }
+      var all = document.querySelectorAll('button');
+      for (var i = 0; i < all.length; i++) {
+        var t = (all[i].textContent || '').trim();
+        if (t === 'Build' || t === 'Start' || t === '\u25a0 Stop') {
+          var p = all[i].parentElement;
+          if (p) { window.__bzTopEl = p; return p; }
         }
-        if (!b) return;
-        var host = b.parentElement;
-        if (!host || host.__bzBar === 1) return;
-        host.__bzBar = 1;
-        host.style.setProperty('position', 'fixed', 'important');
-        /* v2008: measured on 2007 - the strip at top 68 cleared the header but sat on the top edge of the
-           "Running" card. It now floats on the map card's own empty top band, to the right of the hammer and
-           left of the expand control, where nothing else is drawn. */
-        host.style.setProperty('left', '84px', 'important');
-        host.style.setProperty('top', '178px', 'important');
-        host.style.setProperty('z-index', '2147483200', 'important');
-        host.style.setProperty('display', 'flex', 'important');
-        host.style.setProperty('gap', '4px', 'important');
-        host.style.setProperty('padding', '2px 4px', 'important');
-        host.style.setProperty('background', 'rgba(11,14,23,.92)', 'important');
-        host.style.setProperty('border-radius', '8px', 'important');
-        host.style.setProperty('pointer-events', 'auto', 'important');
-        try { if (document.body.lastElementChild !== host) document.body.appendChild(host); } catch (e1) {}
-        var kids = host.querySelectorAll('button');
-        for (var k = 0; k < kids.length; k++) {
-          kids[k].style.setProperty('position', 'static', 'important');
-          kids[k].style.setProperty('z-index', 'auto', 'important');
-          kids[k].style.setProperty('pointer-events', 'auto', 'important');
+      }
+      return null;
+    }
+    function place() {
+      try {
+        var host = bar();
+        if (!host) return;
+        if (host.__bzBar !== 1) {
+          host.__bzBar = 1;
+          host.style.setProperty('position', 'fixed', 'important');
+          host.style.setProperty('left', '84px', 'important');
+          host.style.setProperty('top', '178px', 'important');
+          host.style.setProperty('z-index', '2147483200', 'important');
+          host.style.setProperty('gap', '4px', 'important');
+          host.style.setProperty('padding', '2px 4px', 'important');
+          host.style.setProperty('background', 'rgba(11,14,23,.92)', 'important');
+          host.style.setProperty('border-radius', '8px', 'important');
+          host.style.setProperty('pointer-events', 'auto', 'important');
+          try { if (document.body.lastElementChild !== host) document.body.appendChild(host); } catch (e1) {}
+        }
+        var open = window.__bzBarOpen2009 === 1;
+        host.style.setProperty('display', open ? 'flex' : 'none', 'important');
+        if (open) {
+          var kids = host.querySelectorAll('button');
+          for (var k = 0; k < kids.length; k++) {
+            kids[k].style.setProperty('position', 'static', 'important');
+            kids[k].style.setProperty('z-index', 'auto', 'important');
+            kids[k].style.setProperty('pointer-events', 'auto', 'important');
+          }
         }
       } catch (e) {}
     }
-    setInterval(strip, 350);
-    strip();
+    document.addEventListener('click', function (ev) {
+      try {
+        var t = ev.target;
+        while (t && t.tagName !== 'BUTTON' && t !== document.body) t = t.parentElement;
+        if (!t || t.tagName !== 'BUTTON') return;
+        var id = t.id || '';
+        if (id === 'vEd') {
+          window.__bzBarOpen2009 = window.__bzBarOpen2009 === 1 ? 0 : 1;
+          place();
+          setTimeout(place, 120);
+          return;
+        }
+        if (id === 'tPlay' || id === 'dgPlay' || id === 'deb' || id === 'dgEdit' || id === 'dEd' || id === 'tBuild') {
+          setTimeout(function () {
+            try { window.__bzBarOpen2009 = document.body.classList.contains('play') ? 0 : 1; } catch (e) { window.__bzBarOpen2009 = 0; }
+            place();
+          }, 180);
+          setTimeout(place, 400);
+        }
+      } catch (e) {}
+    }, true);
+    setInterval(place, 350);
+    place();
   } catch (e) {}
 })();
