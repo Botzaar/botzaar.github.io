@@ -3026,16 +3026,37 @@ function bzSettle(fn) {
             }
           } catch (eCk) {}
         }
-        /* the sentence is measured and its own type taken down until it sits on two lines */
-        var t = c.querySelector('.bz5cons') || c.querySelector('span:not(:first-child)') || c;
+        /* v1949: measured on 1948 by the member - the sentence still ran to three lines. The panel's
+           removal freed the width, but the sentence was measured on the wrong node and the type never
+           came down. The sentence is now found by its own text, the row is a flex row so the words take
+           all the width the panel gave back, and the type comes down (with tighter tracking and leading)
+           until the sentence sits on two lines. The tick is untouched - it is pinned above. */
+        var t = null, best = 0;
+        Array.prototype.forEach.call(c.querySelectorAll('*'), function (n) {
+          if (t) return;
+          var tx = (n.textContent || '').trim();
+          if (tx.length > 60 && n.children.length === 0) t = n;
+        });
+        if (!t) t = c.querySelector('.bz5cons') || c;
         if (t && t !== c) {
+          try {
+            c.style.setProperty('display', 'flex', 'important');
+            c.style.setProperty('align-items', 'flex-start', 'important');
+            c.style.setProperty('gap', '6px', 'important');
+            c.style.setProperty('width', '100%', 'important');
+            t.style.setProperty('flex', '1 1 auto', 'important');
+            t.style.setProperty('min-width', '0', 'important');
+            t.style.setProperty('max-width', 'none', 'important');
+            t.style.setProperty('white-space', 'normal', 'important');
+          } catch (eF) {}
           var size = 11, guard = 0;
-          t.style.setProperty('line-height', '1.25', 'important');
-          while (guard++ < 12) {
+          while (guard++ < 14) {
             t.style.setProperty('font-size', size + 'px', 'important');
-            var lh = size * 1.25;
-            if (t.scrollHeight <= lh * 2 + 1 || size <= 7.5) break;
-            size -= 0.5;
+            t.style.setProperty('line-height', '1.22', 'important');
+            t.style.setProperty('letter-spacing', (size <= 9 ? '-.01em' : '0'), 'important');
+            var lh = size * 1.22;
+            if (t.scrollHeight <= lh * 2 + 1 || size <= 7) break;
+            size -= 0.25;
           }
         }
       } catch (e) {}
