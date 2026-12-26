@@ -4856,12 +4856,11 @@
            There is now one source of truth: window.__bzConsent, written by the press and by nothing
            else. Until a press has happened it is undefined and the app's own record decides. */
         var picked2 = !!fx2Picked();
-        var cons;
-        if (typeof window.__bzConsent === 'boolean') cons = window.__bzConsent;
-        else {
-          cons = !!apiCall('consentOn') || fxConsentRecord();
-          if (!cons) { var chk0 = document.getElementById('gChk'); cons = !!(chk0 && chk0.checked); }
-        }
+        /* v1967: the consent is read from the box on the page, not from the app's record, which lands a
+           beat later. A tick the member can see is a tick the gate sees. */
+        var chk0 = document.getElementById('gChk');
+        var cons = !!(chk0 && chk0.checked);
+        if (!cons && typeof window.__bzConsent === 'boolean') cons = window.__bzConsent;
         return !(picked2 && cons);
       }
       if (st === 3) {
@@ -5157,8 +5156,18 @@
     return '';
   }
   function fx2Picked() {
-    /* v1966: measured - after an Instinct tap the gate reverted, because the pick was read back from
-       the app and the app had not recorded it yet. The member's own tap is remembered here first. */
+    /* v1967: measured on 1966 - two identical runs gave different outcomes, because the gate read the
+       pick from the app's record, which lands after the repaint. The page the member is looking at is the
+       truth now: the tile he has pressed carries .on, and that is what the gate reads first. */
+    try {
+      var on = document.querySelector('#bzFxPn .bz2t.on[data-tool]') || document.querySelector('#bzFxPn .bz2t.on');
+      if (on) {
+        var id = on.getAttribute('data-tool');
+        if (id) return String(id);
+        var nm = on.querySelector('.nm');
+        if (nm && (nm.textContent || '').trim()) return String(nm.textContent).trim().toLowerCase();
+      }
+    } catch (eOn) {}
     try { if (window.__bzPick) return String(window.__bzPick); } catch (eP) {}
     /* The tool the member chose: the card the app has marked, then the record the app keeps. */
     var c = fx2Card();

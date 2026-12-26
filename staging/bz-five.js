@@ -3323,11 +3323,19 @@ function bzSettle(fn) {
                 /* v1965: measured at 414 on 1964 - the auto-press picked the first foot button, which is
                    "I don't use an assistant yet", not Next. The press now finds the foot button whose
                    words are Next, so tapping Instinct opens the message box as his rule says. */
-                var mine = null;
-                Array.prototype.forEach.call(document.querySelectorAll('#bzFxFoot button'), function (b) {
-                  if (/^next$/i.test((b.textContent || '').trim())) mine = b;
-                });
-                if (mine && stepNow() === 2 && !mine.disabled) mine.click();
+                /* v1967: measured on 1966 - the auto-press ran once, before the repaint had enabled the
+                   button, and never tried again. It now waits for the foot's Next to open, up to 2s, then
+                   presses it, so the Instinct tap lands on page 3 by itself. */
+                var tries = 0;
+                (function push() {
+                  var mine = null;
+                  Array.prototype.forEach.call(document.querySelectorAll('#bzFxFoot button'), function (b) {
+                    if (/^next$/i.test((b.textContent || '').trim())) mine = b;
+                  });
+                  if (stepNow() !== 2 || tries++ > 12) return;
+                  if (mine && !mine.disabled) { mine.click(); return; }
+                  setTimeout(push, 160);
+                })();
               } catch (e) {}
             }, 220);
           }, true);
