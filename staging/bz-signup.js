@@ -226,15 +226,8 @@
     try { if (window.__bzSplashOff) window.__bzSplashOff(); } catch (e) {}
     /* a signed-out device has no step: drop any stored onboarding step so the gate cannot paint
        step 3 or 4 over the sign-in screen, and put the gate's own step state back to zero */
-    /* 1803: this wipe is for a device with nobody signed in. It used to run while auth was still resolving,
-       which erased the step the boot read had just seeded from the account - the pointer was right and this
-       deleted it. Gated on a known uid, not on auth having answered. */
-    var _su = false;
-    try { _su = !!(currentUser && currentUser()) || !!window.__bzAuthUser || !!(window.__bzAuthMeta && window.__bzAuthMeta.u) || !!window.__bzAcctUid; } catch (eSU) {}
-    if (!_su) {
-      try { localStorage.removeItem('femo-onb-step-v1'); localStorage.removeItem('femo-step4-v1'); } catch (e) {}
-      try { window.__bzOnbStep = 0; document.documentElement.setAttribute('data-onb', '0'); } catch (e) {}
-    }
+    try { localStorage.removeItem('femo-onb-step-v1'); localStorage.removeItem('femo-step4-v1'); } catch (e) {}
+    try { window.__bzOnbStep = 0; document.documentElement.setAttribute('data-onb', '0'); } catch (e) {}
     try { var _b5 = document.getElementById('bz5'); if (_b5) { _b5.remove(); document.body.classList.remove('bz5on'); } } catch (e) {}
     shell().innerHTML = '<div class="wrap top">' + logo() +
       '<h1>Your bot office</h1>' +
@@ -568,7 +561,6 @@
       note('public profile complete: office opens, account record follows');
       try { if (window.bzLog) window.bzLog('boot', 'split read: office opened on the public profile'); } catch (e) {}
       try { stampLocal(_h, _n, _f); } catch (e) {}
-      markDone(uid);
       status('Opening your office…');
       enterOffice();
       readProfile(uid).then(function (state) {
@@ -576,21 +568,11 @@
       }).catch(function () {});
     }).catch(function () {});
 
-    /* v1894: 1893 wrote the marker only in the retry branch, so the ordinary read - the one bz1887a
-       takes - still left it empty, and the boot still fell through to a blank gate. The write belongs
-       on every path that learns a handle from the account read: it is a cache, never the gate. */
-    function markDone(u) {
-      try {
-        var _u = String(u || '');
-        if (_u && localStorage.getItem('bz-onboard-done') !== _u) localStorage.setItem('bz-onboard-done', _u);
-      } catch (e) {}
-    }
     var _slow = slowMs();
     if (_slow) note('slow=' + _slow + ' before the profile read');
     var firstRead = _slow ? new Promise(function (res) { setTimeout(res, _slow); }).then(function () { return readProfile(uid); }) : readProfile(uid);
     firstRead.then(function (state) {
       note('state ' + JSON.stringify(state));
-      if (state && state.handle) markDone(uid);
       if (settled) return;
       settled = true;
       decidingFor = '';
@@ -614,20 +596,6 @@
         settled = true;
         clearTimeout(deadline);
         decided = true;
-        /* v1893: the switch behind every black page tonight is the device-local bz-onboard-done marker,
-           compared against the uid at boot. An account that finished onboarding on another device has
-           no marker here, so the boot falls through to the gate, and the gate's sheets are held at
-           opacity 0 unless the five-page panel owns them - a blank screen. Measured: bzofficetest has
-           the marker equal to its uid and reaches the office; bz1887a has no marker and goes blank,
-           with the same "complete:false, handle set, no name" state. The account read is the truth, so
-           the marker is written from it here, as a cache - never consulted as the gate. */
-        try {
-          if (state && state.handle) {
-            var _u3 = '';
-            try { _u3 = String((window.__bzUid && window.__bzUid()) || (localStorage.getItem('bzu-uid') || '') || uid || ''); } catch (eU3) { _u3 = String(uid || ''); }
-            if (_u3 && localStorage.getItem('bz-onboard-done') !== _u3) localStorage.setItem('bz-onboard-done', _u3);
-          }
-        } catch (eM3) {}
         if (state && state.complete) { stampLocal(state.handle, state.name, state.fig); enterOffice(); return; }
         draft.handle = state.handle || '';
         draft.name = state.name || '';
@@ -684,35 +652,8 @@
     try { var st = document.getElementById('bzS2css'); if (st && st.parentNode) st.parentNode.removeChild(st); } catch (e) {}
     try {
       window.gateOff = false; window.gForce = true;
-      /* v1875: the gate is painted but nothing could see it. Measured on 1874 with a new address:
-         the handoff ran at 11.4s and #gate was display:flex, visibility:hidden, opacity:0 with
-         pointer-events:none - the boot cover's classes were still on <html> and the body still
-         carried bzOut, so a brand new member got a black screen where their first page should be.
-         The gate is the destination, so the flight is over: drop its cover here. */
-      try {
-        var he = document.documentElement;
-        he.classList.remove('bzBoot');
-        he.classList.remove('bzFlight');
-        he.classList.remove('bzStepHold');
-      } catch (e) {}
-      /* v1876: an account that exists is not a signed-out visitor. The body was still carrying the
-         sign-in layer's own marks after the account was created, so the page the member should walk
-         was never the page the app said they were on. Cleared here, and the layer is asked to paint
-         page 1 instead of the raw gate being revealed. */
-      try {
-        if (document.body) {
-          document.body.classList.remove('bzOut');
-          document.body.classList.remove('bzAuth');
-        }
-      } catch (e) {}
-      try { if (typeof window.__bzStepsV2Sync === 'function') window.__bzStepsV2Sync(); } catch (e) {}
       var g = document.getElementById('gate');
-      if (g) {
-        g.style.setProperty('display', 'flex', 'important');
-        g.style.setProperty('visibility', 'visible', 'important');
-        g.style.removeProperty('opacity');
-        g.style.removeProperty('pointer-events');
-      }
+      if (g) { g.style.setProperty('display', 'flex', 'important'); g.style.visibility = 'visible'; }
       var m = document.getElementById('bzMaint'); if (m) m.style.display = 'none';
       if (typeof window.gateState === 'function') window.gateState();
       /* the gate's own Next on page 2 is the app's consent write; once it runs, the five pages

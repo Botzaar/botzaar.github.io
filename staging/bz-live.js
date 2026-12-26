@@ -253,9 +253,6 @@ const D1_NATIVE = /^(?:(?:follows|handles|users|posts)\/|(?:agents|inbox)\/[^/]+
    client keeps working and a revert to a Firestore-reading build loses nothing. Turning the window
    off is deleting posts from this pattern. */
 const D1_MIRROR = /^posts\//;
-/* 2052: with the switch on, nothing is mirrored to Firestore at all. The mirrors exist so a cached old
-   client or a revert loses nothing, and both of those are Firestore-side concerns; on D1 they only put a
-   Write/channel on the wire for every handle claim and every post. */
 /* v1425 STAGING: handles/ is D1-native, and the publicProjects rule decides whether the caller owns the
    name by reading handles/<handle> IN FIRESTORE. A handle claimed only in D1 left that document missing,
    and every project save was denied with "Missing or insufficient permissions". The rule is right; the
@@ -286,8 +283,8 @@ export async function setDoc(ref, data, opts) {
   if (D1ONLY || d1Native(pathOf(ref))) {
     const p = pathOf(ref);
     const r = await D.setDoc(D.doc(DB, ...p.split('/')), data, opts);
-    if (!D1ONLY && isHandle(p)) await handleMirror(p, data, opts);
-    if (!D1ONLY && D1_MIRROR.test(p)) mirror('set ' + p, () => F.setDoc(fDocFromPath(p), data, opts || {}));
+    if (isHandle(p)) await handleMirror(p, data, opts);
+    if (D1_MIRROR.test(p)) mirror('set ' + p, () => F.setDoc(fDocFromPath(p), data, opts || {}));
     return r;
   }
   const r = await F.setDoc(altOf(ref), data, opts);
@@ -299,8 +296,8 @@ export async function updateDoc(ref, data) {
   if (D1ONLY || d1Native(pathOf(ref))) {
     const p = pathOf(ref);
     const r = await D.updateDoc(D.doc(DB, ...p.split('/')), data);
-    if (!D1ONLY && isHandle(p)) await handleMirror(p, data, { merge: true });
-    if (!D1ONLY && D1_MIRROR.test(p)) mirror('update ' + p, () => F.updateDoc(fDocFromPath(p), data));
+    if (isHandle(p)) await handleMirror(p, data, { merge: true });
+    if (D1_MIRROR.test(p)) mirror('update ' + p, () => F.updateDoc(fDocFromPath(p), data));
     return r;
   }
   const r = await F.updateDoc(altOf(ref), data);
@@ -312,15 +309,8 @@ export async function deleteDoc(ref) {
   if (D1ONLY || d1Native(pathOf(ref))) {
     const p = pathOf(ref);
     const r = await D.deleteDoc(D.doc(DB, ...p.split('/')));
-    /* 2055: an assistant's updates live in Firestore (the agent posts them there) while everything else is
-       on D1, so deleting one on D1 alone left the update the member was looking at in place, and the office
-       - which listens to Firestore for that path - kept showing it. An update, or the inbox document a key
-       lives in, is deleted on both sides. */
-    if (/^inbox\/[^/]+(\/events\/[^/]+)?$/.test(p)) {
-      try { await F.deleteDoc(fDocFromPath(p)); } catch (e) { note('event delete ' + p, e); }
-    }
-    if (!D1ONLY && D1_MIRROR.test(p)) mirror('delete ' + p, () => F.deleteDoc(fDocFromPath(p)));
-    if (!D1ONLY && isHandle(p)) { handleSeen.delete(p); await handleMirrorDelete(p); }
+    if (D1_MIRROR.test(p)) mirror('delete ' + p, () => F.deleteDoc(fDocFromPath(p)));
+    if (isHandle(p)) { handleSeen.delete(p); await handleMirrorDelete(p); }
     return r;
   }
   const r = await F.deleteDoc(altOf(ref));

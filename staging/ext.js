@@ -939,7 +939,7 @@ css2.textContent+='.tlAc{margin-inline-start:auto;display:inline-flex;gap:6px}.t
 /* FOUNDER badge is kept but hidden; Femo asked for the small BOTZAAR wordmark in its place (2:53). Set window.__bzFounder=true to show it again. */
 window.__bzCeo=function(h){if(String(h||'').toLowerCase()!=='femo')return '';if(window.__bzFounder)return '<span class="ceoB">FOUNDER</span>';return '<span class="bzW" dir="ltr"><svg viewBox="0 0 6235 1280" style="height:1.2em;width:auto;display:inline-block;vertical-align:-0.18em" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></span>';};
 var head=document.createElement('div');head.id='xHead';
-head.innerHTML='<div class="xw" id="xW"></div><div class="nm" id="xNm"></div><div class="ln" id="xLn"></div><a class="eml" id="xEmL" dir="ltr" style="display:none"></a><div class="pv" id="xPvl">Private profile</div><div class="xcn" id="xCn"><div><b id="xCp">-</b><span>Projects</span></div><div><b id="xCr">-</b><span>Followers</span></div><div><b id="xCf">-</b><span>Following</span></div></div><div class="bio" id="xBio"></div>';
+head.innerHTML='<div class="xw" id="xW"></div><div class="nm" id="xNm"></div><div class="ln" id="xLn"></div><a class="eml" id="xEmL" dir="ltr" style="display:none"></a><div class="pv" id="xPvl">Private profile</div><div class="xcn" id="xCn"><div><b id="xCp">0</b><span>Projects</span></div><div><b id="xCr">-</b><span>Followers</span></div><div><b id="xCf">-</b><span>Following</span></div></div><div class="bio" id="xBio"></div>';
 box.insertBefore(head,card);try{var _cnD=head.querySelectorAll('#xCn > div');if(_cnD[1]){_cnD[1].style.cursor='pointer';_cnD[1].setAttribute('role','button');_cnD[1].onclick=function(){if(window.__bzOpenFl)window.__bzOpenFl('followers');};}if(_cnD[2]){_cnD[2].style.cursor='pointer';_cnD[2].setAttribute('role','button');_cnD[2].onclick=function(){if(window.__bzOpenFl)window.__bzOpenFl('following');};}}catch(e){}
 /* move the existing photo wrapper (canvas, uploaded photo, camera badge, file input) into the header */
 (function(){var f=$('ppFace');if(!f)return;var wr0=f.parentNode;if(wr0&&wr0.id!=='xW'){var xw=$('xW');xw.style.cssText='';while(wr0.firstChild)xw.appendChild(wr0.firstChild);}})();
@@ -1176,13 +1176,6 @@ try {
     } catch (e) { return false; }
   };
   try { window.__bzGisReturn(); } catch (e) {}
-  /* v1780: the layer's own sign-in falls back to this when the address has no account yet. It was lost in
-     the 1772 rewrite, and without it a new member's first press said "Signing in..." and then nothing. */
-  window.__bzCreateAccount = function (email, pw) {
-    return window.__bz.fb().then(function (X) {
-      return X.A.createUserWithEmailAndPassword(X.auth, String(email || ''), String(pw || ''));
-    });
-  };
   window.__bzSignInGoogle = function () {
     var FB = window.__bzFB;
     function attempt(FBx) {
@@ -1331,25 +1324,13 @@ try {
         return true;
       } catch (e) { return false; }
     },
-    /* v1780: Back used to press the page's own Next control, so it went forward. It now presses a real Back
-       control if the page has one, and otherwise steps the layer back one page. */
     backStep: function () {
       try {
         var st = Number(window.__bzOnbStep || 0);
-        if (st <= 2) return false;
-        var cands = ['bzFxBack', 'xGk'];
-        for (var i = 0; i < cands.length; i++) {
-          var b = document.getElementById(cands[i]);
-          if (b && b.getBoundingClientRect().height > 10) { b.click(); return true; }
-        }
-        var any = null;
-        document.querySelectorAll('button,[role="button"],a').forEach(function (e) {
-          if (any) return;
-          var t = String((e.textContent || '') + ' ' + (e.getAttribute('aria-label') || '')).toLowerCase();
-          if (/^\s*back\b|←\s*back/.test(t) && e.getBoundingClientRect().height > 10) any = e;
-        });
-        if (any) { any.click(); return true; }
-        window.__bzOnbStep = st - 1;
+        var b = (st === 5) ? document.getElementById('xGk') : document.getElementById('bz5knext');
+        if (!b) b = document.getElementById('xGk');
+        if (!b) return false;
+        b.click();
         return true;
       } catch (e) { return false; }
     },
@@ -1378,25 +1359,13 @@ try {
         set: function (v) {
           cur = v;
           try {
-            /* v1784: a boot that settles on 1 used to wipe the stored place, so a refresh on 4 came back on 3.
-               Only a sign-out (0) or a finished member (7) clears it now, and the place is written for every
-               page the member is actually on. */
-            if (v === 0 || v === 7) localStorage.removeItem(K);
+            if (v === 0 || v === 1 || v === 7) localStorage.removeItem(K);
             else if (v >= 2 && v <= 5) localStorage.setItem(K, String(v));
           } catch (e) {}
         }
       });
     } catch (e) {}
     function uid() { try { return String((window.__bz && window.__bz.user && window.__bz.user() || {}).uid || ''); } catch (e) { return ''; } }
-    /* v1784: the place is written once more as the page goes away, so a refresh can never lose it. */
-    try {
-      window.addEventListener('pagehide', function () {
-        try {
-          var v = Number(window.__bzOnbStep || 0);
-          if (v >= 2 && v <= 5) localStorage.setItem(K, String(v));
-        } catch (e) {}
-      });
-    } catch (e) {}
     function done() { try { var u = uid(); return !!u && localStorage.getItem('bz-onboard-done') === u; } catch (e) { return false; } }
     /* put the stored place back whenever the app settles on a lower one while the member is still onboarding */
     var n = 0;
@@ -1812,12 +1781,7 @@ try{var _cov=document.getElementById('bzPpNow');
   var _t0=Date.now(),_iv=setInterval(function(){try{var _d=document.getElementById('dash');var _ok=_d&&((_d.innerText||'').trim().length>80);
    if(_ok||Date.now()-_t0>15000){clearInterval(_iv);_cov.style.setProperty('display','none','important');}}catch(_e3){clearInterval(_iv);}},200);}
 }catch(_e2){}
- /* 1838: the claim path that reaches the app from the layer writes femo-handle-st-v1='claimed' but never writes the uid, so __bzStep6Done() refused and the office never opened. Write it here from the signed-in uid when it is missing. */
- try{var _hu0=localStorage.getItem('femo-handle-uid-v1')||'',_me0=localStorage.getItem('bzu-uid')||'';if(!_hu0&&_me0)localStorage.setItem('femo-handle-uid-v1',String(_me0));}catch(eHU){}
- try{/* 1834 DIAGNOSTIC: the office only opens from here when both of these answer true, and when one of them
-   does not the gate closes and nothing paints. The values are published so a walk can read which one refused. */
-  try{window.__bzDoneGate={owned:(window.__bzOnbOwned?window.__bzOnbOwned():null),s6:(window.__bzStep6Done?window.__bzStep6Done():null),st:(function(){try{return localStorage.getItem('femo-handle-st-v1')}catch(e){return 'e'}})(),hu:(function(){try{return localStorage.getItem('femo-handle-uid-v1')}catch(e){return 'e'}})(),me:(function(){try{return localStorage.getItem('bzu-uid')}catch(e){return 'e'}})()};}catch(eDG){}
- if(window.__bzOnbOwned&&window.__bzOnbOwned()===5&&window.__bzStep6Done&&window.__bzStep6Done()){
+ try{if(window.__bzOnbOwned&&window.__bzOnbOwned()===5&&window.__bzStep6Done&&window.__bzStep6Done()){
   var uid=(user()||{}).uid;if(!uid)return;
   /* 767 STAGING: the account copy comes before the office, not after it. The office's own sync was
      the only writer of users/<uid>.acct, and the office only opens for a member the server already
@@ -1963,7 +1927,8 @@ setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK
     if(!cu||!cu.getIdToken||!need())return;
     cu.getIdToken().then(function(tk){
      var pid=(FB.db&&FB.db.app&&FB.db.app.options&&FB.db.app.options.projectId)||'';
-     return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(sn){try{window.__bzAuthProfDone=String(u.uid);}catch(eD){}var _ok=!!(sn&&typeof sn.exists==='function'&&sn.exists());if(!_ok){try{(window.__bzPubMiss=window.__bzPubMiss||{})[String(u.uid)]=Date.now();}catch(eP2){}}return _ok?{fields:bzRestFields(sn.data()||{})}:null;}).then(function(j){
+     var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(pid)+'/databases/(default)/documents/publicProfiles/'+encodeURIComponent(u.uid)+'?mask.fieldPaths=name&mask.fieldPaths=photo&mask.fieldPaths=fcnt&mask.fieldPaths=wcnt&mask.fieldPaths=pc';
+     return fetch(url,{headers:{Authorization:'Bearer '+tk}}).then(function(r){try{window.__bzAuthProfDone=String(u.uid);}catch(eD){}if(!r.ok){try{(window.__bzPubMiss=window.__bzPubMiss||{})[String(u.uid)]=Date.now();}catch(eP2){}}return r.ok?r.json():null;}).then(function(j){
       var f=(j&&j.fields)||{},got=[];
       try{window.__bzProfCnt={fcnt:(f.fcnt&&f.fcnt.integerValue!=null)?Number(f.fcnt.integerValue):null,wcnt:(f.wcnt&&f.wcnt.integerValue!=null)?Number(f.wcnt.integerValue):null,pc:(f.pc&&f.pc.integerValue!=null)?Number(f.pc.integerValue):null};}catch(eC){}
       /* v1433: the profileCounts read is removed until its fields are proven. */
@@ -1974,9 +1939,11 @@ setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK
        var _c=window.__bzProfCnt||{};
        if(!(_c.fcnt>0)&&!window.__bzFolReadDone){
         window.__bzFolReadDone=1;
-        var one=function(field){return Promise.resolve(FB.F.getDocs(FB.F.query(FB.F.collection(FB.db,'follows'),FB.F.where(field,'==',u.uid),FB.F.limit(100)))).then(function(_s){
-          var _docs=(_s&&_s.docs)||[];var n=0,rows=0;
-          _docs.forEach(function(d){var f=(d&&d.data&&d.data())||{};rows++;if(f.status==='accepted')n++;});
+        var base='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(pid)+'/databases/(default)/documents:runQuery';
+        var qf=function(field){return JSON.stringify({structuredQuery:{from:[{collectionId:'follows'}],where:{fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:{stringValue:u.uid}}},limit:100}});};
+        var one=function(field){return fetch(base,{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:qf(field)}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+          if(!Array.isArray(j))return null;var n=0,rows=0;
+          j.forEach(function(x){var f=x&&x.document&&x.document.fields;if(!f)return;rows++;if(f.status&&f.status.stringValue==='accepted')n++;});
           /* v1438: the query is bounded at 100 rows. A page that hit the bound must not present a truncated
              number as the exact total, so the caller is told the count is capped. */
           return {n:n,capped:rows>=100};
@@ -2001,7 +1968,7 @@ setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK
        var _lp=[];try{_lp=JSON.parse(localStorage.getItem('femo-projects-v1')||'[]')||[];}catch(e0){}
        if(!_lp.length&&!window.__bzAcctRestDone){
         window.__bzAcctRestDone=1;
-        FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid)).then(function(sn){var _ok=!!(sn&&typeof sn.exists==='function'&&sn.exists());return _ok?{fields:bzRestFields(sn.data()||{})}:null;}).then(function(j3){
+        fetch('https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(pid)+'/databases/(default)/documents/users/'+encodeURIComponent(u.uid)+'?mask.fieldPaths=acct',{headers:{Authorization:'Bearer '+tk}}).then(function(r3){return r3.ok?r3.json():null;}).then(function(j3){
          var got='none';
          try{
           var af=(j3&&j3.fields&&j3.fields.acct&&j3.fields.acct.mapValue&&j3.fields.acct.mapValue.fields)||{};
@@ -2066,7 +2033,8 @@ setInterval(function(){if(infDone)return;var u=user();if(!u||!Z.fb)return;
      window.__bzAuthFetchDone=1;
      _cu.getIdToken().then(function(tk){
       var _pid=(FB.db&&FB.db.app&&FB.db.app.options&&FB.db.app.options.projectId)||'';
-      return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(sn){var _ok=!!(sn&&typeof sn.exists==='function'&&sn.exists());return _ok?{fields:bzRestFields(sn.data()||{})}:null;}).then(function(j){
+      var _u='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(_pid)+'/databases/(default)/documents/publicProfiles/'+encodeURIComponent(u.uid)+'?mask.fieldPaths=name&mask.fieldPaths=photo&mask.fieldPaths=fcnt&mask.fieldPaths=wcnt&mask.fieldPaths=pc';
+      return fetch(_u,{headers:{Authorization:'Bearer '+tk}}).then(function(r){return r.ok?r.json():null;}).then(function(j){
        if(!j||!j.fields)return null;
        var nm=j.fields.name&&j.fields.name.stringValue?String(j.fields.name.stringValue).trim():'';
        var ph=j.fields.photo&&j.fields.photo.stringValue?String(j.fields.photo.stringValue):'';
@@ -3191,9 +3159,9 @@ function open(uid,h,x){x=x||{};var u=me();
   var H0=$('xPvH');if(H0)H0.style.display='none';
   var N0=L0.nextElementSibling;if(N0&&N0.className==='note')N0.style.display='none';
   L0.innerHTML='<div style="text-align:center;margin-top:22px;color:#8fa0c8;line-height:1.6"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;margin:0 auto 8px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><b style="color:#c9d3ee">Private profile</b><div style="margin-top:6px;font-size:12.5px">This member keeps their profile private. Their name, bio and projects are hidden.</div></div>';}
- d1c(function(D){return D.getDoc(D.doc(null,'publicProfiles',uid));}).then(function(pd){var prof=pd&&pd.exists&&pd.exists()?pd.data():null;cur.pc=(prof&&typeof prof.pc==='number')?prof.pc:null;if(prof){var nm0=$('xPvNm');if(nm0&&!nm0.textContent&&prof.name)nm0.textContent=prof.name;var b0=$('xPvBio');if(b0&&prof.bio)b0.textContent=prof.bio;}_fillAv(prof);if(window.__bzPiPaintHeader){try{window.__bzPiPaintHeader(h,prof);}catch(e){}}(function(){function _keepN(el,v){if(!el)return;if(v==null){var t=String(el.textContent||'').trim();if(/^[0-9]+$/.test(t))return;el.textContent='-';return;}el.textContent=String(v);}function done(fi,fo,pc){if(!cur||cur.uid!==uid)return;var Cr=$('xPcR'),Cf2=$('xPcF'),Cp0=$('xPcP');/* A stored counter that is missing is not a zero, and it must not wipe a real number that has already
+ d1c(function(D){return D.getDoc(D.doc(null,'publicProfiles',uid));}).then(function(pd){var prof=pd&&pd.exists&&pd.exists()?pd.data():null;cur.pc=(prof&&typeof prof.pc==='number')?prof.pc:0;if(prof){var nm0=$('xPvNm');if(nm0&&!nm0.textContent&&prof.name)nm0.textContent=prof.name;var b0=$('xPvBio');if(b0&&prof.bio)b0.textContent=prof.bio;}_fillAv(prof);if(window.__bzPiPaintHeader){try{window.__bzPiPaintHeader(h,prof);}catch(e){}}(function(){function _keepN(el,v){if(!el)return;if(v==null){var t=String(el.textContent||'').trim();if(/^[0-9]+$/.test(t))return;el.textContent='-';return;}el.textContent=String(v);}function done(fi,fo,pc){if(!cur||cur.uid!==uid)return;var Cr=$('xPcR'),Cf2=$('xPcF'),Cp0=$('xPcP');/* A stored counter that is missing is not a zero, and it must not wipe a real number that has already
    been painted from the relationship rows. The dash is only a placeholder for 'not known yet'. */
-_keepN(Cr,fi);_keepN(Cf2,fo);if(Cp0)Cp0.textContent=(pc==null&&!((cur&&typeof cur.pc==='number')&&cur.pc>0))?'\u2014':String(Math.max(pc==null?0:pc,(cur&&cur.pc)||0));}
+_keepN(Cr,fi);_keepN(Cf2,fo);if(Cp0&&pc!=null)Cp0.textContent=String(Math.max(pc,(cur&&cur.pc)||0));}
  var my=null;try{my=window.__bz.user&&window.__bz.user();}catch(e){}
  if(my&&my.uid===uid&&window.__bzFolCnt){done(window.__bzFolCnt.followers,window.__bzFolCnt.following);return;}
  /* 714: profileCounts is owner-only. Reading it for anyone else was a request that could only be refused,
@@ -7304,7 +7272,7 @@ window.__bzKeyWire=function(k){
 var Z=window.__bz;if(!Z||!Z.fb)return;
 var ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',TTL=15*60*1000,MAXN=60;
 var S={busy:false,code:'',exp:0,done:false,timer:0};
-var LINK_ON=true; /* 2041 STAGING: switched on here so the Pi side can be tried in Pi Browser. The Google half generates the code; the Pi half claims it. Production is untouched and still has it off. */
+var LINK_ON=false; /* v735: hidden until the Pi side is proven; nothing else changed */
 var $=function(i){return document.getElementById(i);};
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function setMsg(t,er){var m=$('gLinkM');if(m){m.textContent=t||'';m.style.color=er?'#ff9c9c':'#7ee2a8';}}
@@ -7323,12 +7291,11 @@ function mount(){
  d.innerHTML='<div id="gLinkT" style="font-size:12px;color:#c9d3ee;line-height:1.5;margin-bottom:8px"></div>'
   +'<div id="gLinkA" style="display:none">'
   +'<button id="gLinkGen" style="width:100%;padding:11px;border-radius:10px;border:1px solid #5d3fd3;background:#2a1f52;color:#e7dcff;font:inherit;font-size:13px;font-weight:bold">Generate a code</button>'
-  +'<div id="gLinkBox" style="display:none;margin-top:8px;text-align:center"><div style="font-size:11px;color:#8fa0c8">Give this code to the Pi account. It works once and expires 15 minutes after it is made. If linking fails, nothing changes on either account - make a new code and try again.</div>'
+  +'<div id="gLinkBox" style="display:none;margin-top:8px;text-align:center"><div style="font-size:11px;color:#8fa0c8">Give this code to the Pi account</div>'
   +'<div id="gLinkCode" style="font:700 28px/1.2 Courier New,monospace;letter-spacing:7px;color:#5fd0c4;margin:6px 0"></div>'
   +'<div id="gLinkLeft" style="font-size:11px;color:#8fa0c8"></div></div></div>'
   +'<div id="gLinkB" style="display:none">'
   +'<input id="gLinkIn" maxlength="7" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="7-character code" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2b3560;background:#0b0e17;color:#fff;font:inherit;font-size:18px;letter-spacing:5px;text-align:center;text-transform:uppercase">'
-  +'<div style="font-size:11px;color:#8fa0c8;margin-top:6px;text-align:center">If it fails, nothing changes on either account.</div>'
   +'<button id="gLinkGo" style="width:100%;margin-top:8px;padding:11px;border-radius:10px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">Link Google Account</button></div>'
   +'<div id="gLinkM" style="font-size:12px;line-height:1.5;margin-top:8px;color:#c7d2ee"></div>';
  host.appendChild(d);
@@ -7399,8 +7366,6 @@ function tick(){
 
 function gen(){
  if(S.busy)return;S.busy=true;setMsg('Generating...',0);
- /* 2042: if Botzaar never answers, the button must say so instead of sitting there */
- var _w=setTimeout(function(){if(S.busy){S.busy=false;setMsg('Botzaar did not answer, so no code was made. Try again in a moment.',1);}},15000);
  Z.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;
   if(!u){S.busy=false;setMsg('Sign in first.',1);return;}
   if(piOnly(u)){S.busy=false;setMsg('This is a Pi account. The code is generated on the Google account.',1);return;}
@@ -7412,14 +7377,13 @@ function gen(){
   }).catch(function(err){S.busy=false;
    var c=(err&&(err.code||err.message))||'refused';
    setMsg(/permission|insufficient/i.test(String(c))?'The linking rules are not switched on yet, so no code was made. Nothing changed.':'Could not create the code ('+c+'). Nothing changed.',1);});
- }).catch(function(){S.busy=false;setMsg('Could not reach Botzaar. Try again.',1);}).then(function(){clearTimeout(_w);});
+ }).catch(function(){S.busy=false;setMsg('Could not reach Botzaar. Try again.',1);});
 }
 
 function claim(){
  var inp=$('gLinkIn');var c=String((inp&&inp.value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(c.length!==7){setMsg('The code is 7 characters. Check it and try again.',1);return;}
  if(S.busy)return;S.busy=true;setMsg('Checking the code...',0);
- var _w2=setTimeout(function(){if(S.busy){S.busy=false;setMsg('Botzaar did not answer, so nothing changed. Try again in a moment.',1);}},15000);
  Z.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;
   if(!u){S.busy=false;setMsg('Sign in first.',1);return;}
   if(!piOnly(u)){S.busy=false;setMsg('This account is not a Pi account.',1);return;}
@@ -7455,7 +7419,7 @@ function claim(){
   var b=$('gLinkB');if(b)b.style.display='none';
  }).catch(function(err){
   S.busy=false;setMsg((err&&err.message)||'That did not work. Nothing was changed.',1);
- }).then(function(){clearTimeout(_w2);});
+ });
 }
 
 /* The Pi account gives up its own records. Its posts and projects were copied into the claim first,
@@ -8249,99 +8213,3 @@ requestAnimationFrame(tick);
     };
   }
 }catch(e){}})();
-
-/* v1774: after a sign-in the member never sees a half-drawn office. A cover goes up the moment a session
-   arrives and comes down on the frame the office panels and the profile control are both drawn, once.
-   It is never shown again in this page's life, and never shown at all if the office is already up. */
-(function () {
-  try {
-    var gone = false, up = false, t0 = 0;
-    function officeDrawn() {
-      try {
-        var d = document.getElementById('dash');
-        var dh = d ? d.getBoundingClientRect().height : 0;
-        if (!(dh > 120)) return false;
-        /* the profile control is a button whose title is the member's name once the profile record is in,
-           and its box measures zero in this layout, so the record itself is the test. */
-        var p = document.getElementById('prof');
-        var prof = !!(p && String(p.getAttribute('title') || '').trim() && p.children.length > 0);
-        return prof;
-      } catch (e) { return false; }
-    }
-    function cover() {
-      var c = document.getElementById('bzReadyCov');
-      if (c) return c;
-      c = document.createElement('div');
-      c.id = 'bzReadyCov';
-      c.setAttribute('style', 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147483001;background:#0b0e17;' +
-        'display:flex;align-items:center;justify-content:center;pointer-events:none;' +
-        'font:400 13px/1.4 Inter,system-ui,-apple-system,sans-serif;color:#8fa0c8;letter-spacing:.02em');
-      c.textContent = 'Opening your office';
-      (document.body || document.documentElement).appendChild(c);
-      return c;
-    }
-    function down() {
-      var c = document.getElementById('bzReadyCov');
-      if (c) { c.parentNode.removeChild(c); }
-      up = false; gone = true;
-    }
-    function watch() {
-      var iv = setInterval(function () {
-        if (gone) { clearInterval(iv); return; }
-        if (officeDrawn()) { clearInterval(iv); down(); return; }
-        if (gateShowing()) { clearInterval(iv); down(); return; }
-        if (t0 && Date.now() - t0 > 6000) { clearInterval(iv); down(); }
-      }, 60);
-    }
-    function gateShowing() {
-      try {
-        var g = document.getElementById('bzFxGbtn');
-        if (g && g.getBoundingClientRect().height > 10) return true;
-        var gate = document.getElementById('gate');
-        if (gate && gate.getBoundingClientRect().height > 40 && getComputedStyle(gate).visibility !== 'hidden') return true;
-      } catch (e) {}
-      return false;
-    }
-    window.__bzReadyCover = function () {
-      if (gone) return;
-      /* v1776: the cover belongs to a sign-in that is heading for the office. On a sign-out, or while the
-         sign-in page is on screen, it must never appear - it covered page 1 for fifteen seconds. */
-      setTimeout(function () {
-        try {
-          if (gone || up) return;
-          if (gateShowing()) return;
-          if (!document.getElementById('dash')) return;
-          if (officeDrawn()) return;
-          cover(); up = true; t0 = Date.now(); watch();
-        } catch (e) {}
-      }, 120);
-    };
-    try {
-      window.__bz.fb().then(function (X) {
-        X.A.onAuthStateChanged(X.auth, function (u) {
-          if (u) { try { window.__bzReadyCover(); } catch (e) {} }
-        });
-      });
-    } catch (e) {}
-  } catch (e) {}
-})();
-
-/* 1839: a claim made through the layer writes femo-handle-st-v1='claimed' but not the uid, so on every later load
-   the four-key check refuses and the member lands on a blank page (layer 7, page 0, dash 0). Heal it once per load. */
-try{(function(){function hu0(){try{var st=String(localStorage.getItem('femo-handle-st-v1')||'').replace(/^"|"$/g,''),hu=localStorage.getItem('femo-handle-uid-v1')||'',me=localStorage.getItem('bzu-uid')||'';if(st==='claimed'&&!hu&&me)localStorage.setItem('femo-handle-uid-v1',String(me));}catch(e){}}hu0();[300,1200,2500,4000,6000,9000,13000].forEach(function(ms){setTimeout(hu0,ms)});})();}catch(eHU2){}
-
-/* D1 reads: a Firestore-shaped snapshot turned back into the REST field shape the call sites below
-   already parse, so moving a read off Firestore does not change how the answer is consumed. */
-function bzRestFields(d){
-  var f={};
-  Object.keys(d||{}).forEach(function(k){
-    var v=d[k];
-    if(v==null)return;
-    if(typeof v==='number')f[k]={integerValue:String(v)};
-    else if(typeof v==='boolean')f[k]={booleanValue:v};
-    else if(Object.prototype.toString.call(v)==='[object Array]')f[k]={arrayValue:{values:v.map(function(x){return {stringValue:String(x)};})}};
-    else if(typeof v==='object')f[k]={mapValue:{fields:bzRestFields(v)}};
-    else f[k]={stringValue:String(v)};
-  });
-  return f;
-}
