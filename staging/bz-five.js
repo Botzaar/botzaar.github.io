@@ -3098,3 +3098,30 @@ function bzSettle(fn) {
     setInterval(figure, 500);
   } catch (e) {}
 })();
+
+/* v1954: SIGN OUT leaves nothing of the old account behind. Measured by the member - signing out came
+   back with the old identity still around. The app's own sign-out is still what is pressed; what is
+   added here is the clearing of this layer's own cache: the account id, the failsafe flag, the report
+   log, the last-visit stamp, the office hold, and the in-memory flags the layer keeps (the avatar
+   pick, the consent-off flag, the onboarding step). Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    var prev = window.__bzFxSignOutNow;
+    if (typeof prev !== 'function' || prev.__bz1954) return;
+    var wrapped = function () {
+      try {
+        ['bzu-uid', 'bzFailsafe', 'bzRepLog', 'bz-lastvis', 'bzOfficeHold', 'bz-lastOffice'].forEach(function (k) {
+          try { localStorage.removeItem(k); } catch (e1) {}
+          try { sessionStorage.removeItem(k); } catch (e2) {}
+        });
+        try { window.__bzAv = null; } catch (e3) {}
+        try { window.__bzConsentOff = 0; } catch (e4) {}
+        try { window.__bzOnbStep = 0; } catch (e5) {}
+      } catch (e) {}
+      return prev.apply(this, arguments);
+    };
+    wrapped.__bz1954 = 1;
+    window.__bzFxSignOutNow = wrapped;
+  } catch (e) {}
+})();
