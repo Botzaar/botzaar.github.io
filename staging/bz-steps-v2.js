@@ -5668,12 +5668,32 @@
     }
     /* The one Next mirrors the app's own state: shut while the app's is shut. */
     if (mineN) {
-      var dis = fxPnGate(st) || !realN0 || !!realN0.disabled;
+      /* Step 5 needs all three: the username, the Botzaar name and a chosen avatar. The app's own
+         gate knows the first two; the avatar is the layer's own condition. */
+      var dis = fxPnGate(st) || !realN0 || !!realN0.disabled || (st === 5 && !fxAvPicked(box));
       if (dis !== mineN.disabled) mineN.disabled = dis;
       fxPin(mineN, dis ? P1_NEXTD : P1_NEXT);
     }
     fxLayout(box, st);
     fxPnStyle(st, box);
+  }
+
+  /* Whether a boss avatar has really been chosen on step 5: the layer's own pick, the app's own
+     flag, or a tile the app has marked as chosen. Never assumed from a default. */
+  function fxAvPicked(box) {
+    if (FX_PICK) return true;
+    try { if (window.__bzAv) return true; } catch (eAP) {}
+    var scope = box || document.getElementById('bzFxPn');
+    if (!scope) return false;
+    var ok = false;
+    Array.prototype.forEach.call(scope.querySelectorAll('button'), function (n) {
+      if (ok) return;
+      var im = n.querySelector('img');
+      var t = ((n.textContent || '') + ' ' + (im ? im.alt : '')).toLowerCase();
+      if (!/boy|girl/.test(t)) return;
+      if (/(^|\s)(on|sel|chosen|active)(\s|$)/.test(String(n.className || ''))) ok = true;
+    });
+    return ok;
   }
 
   function fxPnOff() {
