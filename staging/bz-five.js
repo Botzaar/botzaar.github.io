@@ -2701,28 +2701,3 @@ function bzSettle(fn) {
     }, 400);
   } catch (e) {}
 })();
-
-/* v1933: page 2's tool grid is four across, as the layer already intends, at every width. Measured on
-   1932 at 375x667: #p2m's eight tiles laid out TWO per row (eight 167-wide tiles in four 40px rows,
-   grid-template-rows "40px 40px 40px 40px"), so the grid took 178px, the card came to 425px in a
-   392px box, and the consent row was cut by the footer - the member had to scroll inside the card to
-   reach the thing he has to tick. Four columns put the same eight tiles in two rows of 40, the grid
-   drops to 86px, and the body measures 392/392: no scroll, consent row and both buttons on screen.
-   At 414x736 nothing changes - it already measured 736/736. Re-asserted on a timer because the app
-   rewrites this panel's style as it repaints. Staging path only. */
-(function () {
-  try {
-    if (!/\/staging\//.test(location.pathname)) return;
-    function fourUp() {
-      try {
-        var m = document.getElementById('p2m');
-        if (!m) return;
-        var cs = getComputedStyle(m);
-        if (cs.display !== 'grid') return;
-        var cols = String(cs.gridTemplateColumns || '').split(' ').length;
-        if (cols !== 4) m.style.setProperty('grid-template-columns', 'repeat(4,1fr)', 'important');
-      } catch (e) {}
-    }
-    setInterval(fourUp, 400);
-  } catch (e) {}
-})();
