@@ -182,12 +182,6 @@ function mergeEventSnaps(a, b) {
 }
 export function onSnapshot(ref, cb, err) {
   const path = pathOf(ref);
-  /* D1ONLY: the inbox feed is served by D1's own subscription, so no Firestore listener is opened at all.
-     Before this, the inbox branch below subscribed to both sides before the D1ONLY check, which put a
-     Firestore listen channel on every office open for every member. */
-  if (D1ONLY && /^inbox\/[^/]+\/events$/.test(path)) {
-    try { return D.onSnapshot(innerOf(ref), cb, err); } catch (e) { note('listen-d1 ' + path, e); return function () {}; }
-  }
   if (/^inbox\/[^/]+\/events$/.test(path)) {
     let d1 = null, fb = null, stopped = false;
     const emit = () => { if (stopped) return; try { if (typeof cb === 'function') cb(mergeEventSnaps(d1, fb)); } catch (e) { try { if (err) err(e); } catch (x) {} } };
