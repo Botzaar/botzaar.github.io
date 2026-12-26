@@ -3469,3 +3469,40 @@ function bzSettle(fn) {
     }, 400);
   } catch (e) {}
 })();
+
+/* v1971: the layer hands steps 2 to 5 back to the app. Measured by the member on 1970 - after eight builds
+   of the layer trying to drive those steps, a fresh account still could not get past step 2, while the
+   app's own pages were proven to work when left alone (a fresh account filled step 5 and Enter office
+   opened the office with HQ and profile painting on 1960). So the layer stops drawing and driving those
+   pages for this build: its own panel and foot are off the screen, and the app's own sheets are given
+   back - opacity and pointer-events cleared, not just overridden, because the layer writes them inline
+   with !important. What stays is visual only: the styling, the marks, the consent layout, the type and
+   the sizes. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzHandback1971) return;
+    window.__bzHandback1971 = 1;
+    var IDS = ['gate', 'bz5', 'xGate', 'gS2', 'xAs', 'gS1', 'bzS2', 'gCopy', 'bzFxPn', 'bzFxFoot'];
+    var st = document.createElement('style');
+    st.id = 'bzHandback1971';
+    st.textContent = '#bzFxPn,#bzFxFoot{display:none!important}';
+    try { document.head.appendChild(st); } catch (e) {}
+    function sweep() {
+      try {
+        ['gate', 'bz5', 'xGate', 'gS2', 'xAs', 'gS1', 'bzS2', 'gCopy'].forEach(function (id) {
+          var e = document.getElementById(id);
+          if (!e) return;
+          try { e.style.removeProperty('opacity'); } catch (e1) {}
+          try { e.style.removeProperty('pointer-events'); } catch (e2) {}
+        });
+        ['bzFxPn', 'bzFxFoot'].forEach(function (id) {
+          var e = document.getElementById(id);
+          if (e) e.style.setProperty('display', 'none', 'important');
+        });
+      } catch (e) {}
+    }
+    setInterval(sweep, 120);
+    sweep();
+  } catch (e) {}
+})();
