@@ -2626,7 +2626,11 @@ function bzSettle(fn) {
         if (!nb) return;
         var ready = true;
         if (st === 3) ready = copied3;
-        else if (st === 4) ready = copied4;
+        /* 2045: step 4 no longer waits for the key to be copied. The page's own sentence says the key
+           can be made now or later from Settings, and the newer step screen's gate agrees - but this
+           layer still painted the foot as disabled, so the member saw a dead Next that advanced when
+           pressed, and a screen reader heard "unavailable" on a control that works. ready stays true
+           on step 4, which is what the flow actually does. */
         else if (st === 5) ready = validUser() && validName() && pickedAvatar();
         /* v1927: written as !important, because the app rewrites this button's inline styles as it
            repaints and a plain inline write lost the race - measured on 1926, the button read opacity
