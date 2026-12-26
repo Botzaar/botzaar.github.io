@@ -4006,8 +4006,22 @@ function bzSettle(fn) {
     function pressHq() { var t = hq(); if (!t) return false; try { if (/\bon\b/.test(String(t.className || ''))) return false; t.click(); return true; } catch (e) { return false; } }
     /* One: the office is the landing page for a member who has one. */
     var i = 0, saw = false;
+    /* v1995: measured by the member on 1994 - tapping Profile from the office gave eighteen seconds of black
+       screen, because this loop kept pressing HQ the moment the office was not on screen, and the member's
+       own tab was never allowed to land. A tab the member taps wins: the first press on any bottom-nav tab
+       ends the landing for good, and it never runs again in this document. */
+    window.__bzTab1995 = 0;
+    document.addEventListener('pointerdown', function (ev) {
+      try {
+        var t = ev.target && ev.target.closest ? ev.target.closest('[aria-label]') : null;
+        if (!t) return;
+        var a = String(t.getAttribute('aria-label') || '');
+        if (/^(Timeline|HQ|Find|Alerts|Profile)$/.test(a)) window.__bzTab1995 = 1;
+      } catch (e) {}
+    }, true);
     var iv = setInterval(function () {
       i++;
+      if (window.__bzTab1995) { clearInterval(iv); return; }
       if (i > 60) { clearInterval(iv); return; }
       if (officeUp()) { saw = true; return; }
       if (!signedIn()) { clearInterval(iv); return; }
