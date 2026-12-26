@@ -5235,3 +5235,72 @@ function bzSettle(fn) {
     shape();
   } catch (e) {}
 })();
+
+/* v2036: measured on 2035 on a fresh account - the flow advances with the consent box unticked: I selected a
+   tile, cleared consent, pressed Next and landed on step 3 with femo-consent empty. The box could not be
+   ticked by thumb either, because the app writes pointer-events:none on its label and re-writes the label's
+   style on every tick, so a style fix loses the race. Both now work by geometry, which the app cannot
+   overwrite: a press anywhere in the consent label's row toggles the box, and a press on Next with no consent
+   recorded is stopped and answers with one line beside the button saying why. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzConsent2036) return;
+    window.__bzConsent2036 = 1;
+    var lastTap = 0;
+    function consent() { try { return !!localStorage.getItem('femo-consent'); } catch (e) { return false; } }
+    function labelBox() {
+      var c = document.getElementById('gChk');
+      if (!c) return null;
+      var lab = c.closest('label') || c.parentElement;
+      if (!lab) return null;
+      var r = lab.getBoundingClientRect();
+      if (r.width < 40) return null;
+      var pad = Math.max(0, (44 - r.height) / 2);
+      return { left: r.left, right: r.right, top: r.top - pad, bottom: r.bottom + pad, box: c };
+    }
+    function inside(b, x, y) { return b && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; }
+    function why(show) {
+      try {
+        var fx = document.getElementById('fxNext');
+        if (!fx) return;
+        var el = document.getElementById('bzWhy2036');
+        if (!show) { if (el) el.remove(); return; }
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'bzWhy2036';
+          el.style.cssText = 'font-size:12px;color:#ffd166;text-align:center;margin:6px 0 0';
+          el.textContent = 'Tick the consent box above to continue.';
+          fx.parentElement.insertBefore(el, fx);
+        }
+      } catch (e) {}
+    }
+    document.addEventListener('pointerup', function (ev) {
+      try {
+        var b = labelBox();
+        if (!b || !inside(b, ev.clientX, ev.clientY)) return;
+        var now = Date.now();
+        if (now - lastTap < 300) return;
+        lastTap = now;
+        b.box.checked = !b.box.checked;
+        b.box.dispatchEvent(new Event('change', { bubbles: true }));
+      } catch (e) {}
+    }, true);
+    function stopNext(ev) {
+      try {
+        var fx = document.getElementById('fxNext');
+        if (!fx) return;
+        var r = fx.getBoundingClientRect();
+        if (!inside({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }, ev.clientX, ev.clientY)) return;
+        if (consent()) { why(false); return; }
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+        why(true);
+      } catch (e) {}
+    }
+    document.addEventListener('pointerup', stopNext, true);
+    document.addEventListener('click', stopNext, true);
+    setInterval(function () { if (consent()) why(false); }, 500);
+  } catch (e) {}
+})();
