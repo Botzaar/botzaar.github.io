@@ -5613,7 +5613,13 @@
       var st = 0, busy = false;
       try { st = fxStep(); } catch (e) {}
       try { busy = (typeof window.__bzGateBusy === 'function') && !!window.__bzGateBusy(); } catch (e2) {}
-      if (st !== 5 && st !== 0) { clearInterval(iv); return; }
+      if (st !== 5 && st !== 0) {
+        clearInterval(iv);
+        /* The app has moved on: the loading screen comes down on the same pass instead of waiting
+           for a condition that may never arrive on this device. */
+        try { fxLoadOff(); sessionStorage.removeItem('bzOfficeHold'); } catch (eX1) {}
+        return;
+      }
       /* The loader stays up until the office is really ready. It used to come down after 2.5s,
          which on a slow phone dropped the member back on step 5 with the username the app had
          already cleared. */
@@ -6094,6 +6100,19 @@
       if (css) { var st = document.createElement('style'); st.id = 'bzLd2css'; st.textContent = css; (document.head || document.documentElement).appendChild(st); }
       (document.body || document.documentElement).appendChild(d);
       FXLd.on = 1; FXLd.t = Date.now();
+      /* Whatever else happens, this screen ends: if the office is not ready in twelve seconds it is
+         taken down anyway, because a stuck loader is worse than an office that draws a moment later. */
+      try {
+        setTimeout(function () {
+          try {
+            if (!FXLd.on) return;
+            var d2 = document.getElementById('bzLd2');
+            if (!d2) return;
+            fxLoadOff();
+            try { sessionStorage.removeItem('bzOfficeHold'); } catch (eW2) {}
+          } catch (eW1) {}
+        }, 12000);
+      } catch (eW) {}
       /* The live line: the same stages the app reports, read from the app's own state. */
       var say = function (line) {
         try {
@@ -6159,9 +6178,16 @@
   function fxOfficeReady() {
     try {
       if ((window.__bzOnbStep || 0) < 6) return false;
-      var im = document.images;
-      for (var i = 0; i < im.length; i++) { if (!im[i].complete) return false; }
-      if (Date.now() - (FXLd.t || 0) < 250) return false;
+      /* An image that never finishes must not hold the loading screen for ever: an image is only
+         waited on while it is young, and the office pane being painted counts as ready on its own. */
+      var im = document.images, waited = Date.now() - (FXLd.t || 0);
+      if (waited < 4000) {
+        for (var i = 0; i < im.length; i++) { if (!im[i].complete) return false; }
+      }
+      if (waited < 250) return false;
+      var dash = document.getElementById('dash');
+      if (dash && dash.getBoundingClientRect().height > 40) return true;
+      for (var j = 0; j < im.length; j++) { if (!im[j].complete) return false; }
       return true;
     } catch (e) { return false; }
   }
