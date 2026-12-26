@@ -2727,3 +2727,32 @@ function bzSettle(fn) {
     setInterval(tidy, 400);
   } catch (e) {}
 })();
+
+/* v1936: the robot is back at the bottom of page 2, as his design has it. Measured on 1935: page 2 had
+   no figure at all - #bzBothFigs, #bzRobotBadge893, #bot and #xW all measured 0x0 there - while page 1
+   draws the same robot from #bzFxRob1 (98x118, inline PNG). This puts that exact image at the bottom of
+   page 2, the same size, centred under the card, fixed so it takes no space in the layout and cannot
+   push the consent row or the buttons down. It is drawn only while step 2 is the page in front.
+   Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    var SRC = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==';
+    function paint() {
+      try {
+        var on2 = /Which AI assistant/.test(document.body.innerText || '');
+        var el = document.getElementById('bzFxRob2');
+        if (!on2) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
+        if (!el) {
+          el = document.createElement('img');
+          el.id = 'bzFxRob2';
+          el.alt = '';
+          el.src = SRC;
+          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:6px;width:98px;height:118px;pointer-events:none;z-index:5';
+          document.body.appendChild(el);
+        }
+      } catch (e) {}
+    }
+    setInterval(paint, 400);
+  } catch (e) {}
+})();
