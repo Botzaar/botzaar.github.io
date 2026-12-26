@@ -4651,7 +4651,9 @@ function bzSettle(fn) {
         x.type = 'button';
         x.textContent = '\u00d7';
         x.setAttribute('aria-label', 'Close');
-        x.style.cssText = 'position:absolute;top:6px;right:8px;width:30px;height:30px;border:0;border-radius:8px;background:#232c44;color:#fff;font:inherit;font-size:16px;line-height:1;z-index:2';
+        /* v2014: measured by the member on 2012 - the close control was 30x32, too small for a thumb on his phone. It is 44x44 now, and the title is padded so the two never overlap. */
+        x.style.cssText = 'position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;border-radius:10px;background:#232c44;color:#fff;font:inherit;font-size:20px;line-height:1;z-index:2';
+        try { var hh = box.querySelector('h2'); if (hh) hh.style.setProperty('padding-right', '52px', 'important'); } catch (eH) {}
         box.appendChild(x);
         x.onclick = function (ev) { if (ev) ev.stopPropagation(); hide(); };
         s.addEventListener('click', function (ev) { if (ev.target === s) hide(); }, true);
@@ -4671,12 +4673,12 @@ function bzSettle(fn) {
           b.onclick = function (ev) {
             pending = function () { conf.style.display = 'none'; if (orig) orig.call(b, ev); };
             var t = document.getElementById('bzStartT2011');
-            if (t) t.textContent = 'This replaces the office on screen with the ' + label + ' layout. Rooms and items you have not saved are lost. Your other saved layout is not touched.';
+            if (t) t.textContent = 'This opens the builder on the ' + label + ' layout. Your office on screen stays as it is. Anything you dragged but did not save is dropped.';
             conf.style.display = 'block';
           };
         }
-        guard('stDef', 'default');
-        guard('stOwn', 'own');
+        guard('stDef', 'standard');
+        guard('stOwn', 'your own');
         var go = document.getElementById('bzStartGo2011');
         if (go) go.onclick = function () { if (pending) pending(); };
         var no = document.getElementById('bzStartNo2011');
