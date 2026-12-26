@@ -2728,40 +2728,11 @@ function bzSettle(fn) {
   } catch (e) {}
 })();
 
-/* v1936: the robot is back at the bottom of page 2, as his design has it. Measured on 1935: page 2 had
-   no figure at all - #bzBothFigs, #bzRobotBadge893, #bot and #xW all measured 0x0 there - while page 1
-   draws the same robot from #bzFxRob1 (98x118, inline PNG). This puts that exact image at the bottom of
-   page 2, the same size, centred under the card, fixed so it takes no space in the layout and cannot
-   push the consent row or the buttons down. It is drawn only while step 2 is the page in front.
-   Staging path only. */
-(function () {
-  try {
-    if (!/\/staging\//.test(location.pathname)) return;
-    var SRC = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==';
-    function paint() {
-      try {
-        var on2 = /Which AI assistant/.test(document.body.innerText || '');
-        var el = document.getElementById('bzFxRob2');
-        if (!on2) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
-        if (!el) {
-          el = document.createElement('img');
-          el.id = 'bzFxRob2';
-          el.alt = '';
-          el.src = SRC;
-          el.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:6px;width:98px;height:118px;pointer-events:none;z-index:1';
-          /* v1940: measured on 1939 - the robot was in the page at 543..661 but never seen: it was a
-             child of body, and the layer's own panel (#bzFxPn) paints over it. It now lives INSIDE the
-             step-2 panel, absolutely positioned so it takes no room, above the panel's own background
-             and below its controls. */
-          var host = document.getElementById('bzFxPn') || document.getElementById('bzFxInner') || document.body;
-          try { if (getComputedStyle(host).position === 'static') host.style.setProperty('position', 'relative', 'important'); } catch (eH) {}
-          host.appendChild(el);
-        }
-      } catch (e) {}
-    }
-    setInterval(paint, 400);
-  } catch (e) {}
-})();
+/* v1952: the hand-made robot is gone for good. Measured on 1951 by the member at 414x736 - two
+   figures were still on page 2, and the white one was this build's own copy, created here and put
+   back every 400 ms whenever it was removed. Page 2 draws no figure of its own any more: the app's
+   own .bzFxRob, the one page 1 draws with its dim treatment, its black shadow and its crop, is the
+   only robot on the page, and the fit only gives it the id it positions. */
 
 /* v1937: every tool mark reads on the dark card, matched to his reference. Measured on 1936 at 375:
    Cursor and Devin drew as black shapes and effectively vanished; VS Code was dark too. His reference
@@ -3053,11 +3024,19 @@ function bzSettle(fn) {
            came down. The sentence is now found by its own text, the row is a flex row so the words take
            all the width the panel gave back, and the type comes down (with tighter tracking and leading)
            until the sentence sits on two lines. The tick is untouched - it is pinned above. */
-        var t = null, best = 0;
+        /* v1952: measured on 1951 - the node picked here was a hidden .bz5cons div (display:none, no
+           box), so the stepping loop measured zero and never touched the visible sentence. Hidden nodes
+           are skipped now: the sentence is the visible leaf that carries the words. */
+        var t = null;
         Array.prototype.forEach.call(c.querySelectorAll('*'), function (n) {
           if (t) return;
           var tx = (n.textContent || '').trim();
-          if (tx.length > 60 && n.children.length === 0) t = n;
+          if (tx.length <= 60 || n.children.length !== 0) return;
+          var cs2 = null;
+          try { cs2 = getComputedStyle(n); } catch (eS) { return; }
+          if (!cs2 || cs2.display === 'none' || cs2.visibility === 'hidden') return;
+          if (!n.getClientRects || n.getClientRects().length === 0) return;
+          t = n;
         });
         if (!t) t = c.querySelector('.bz5cons') || c;
         if (t && t !== c) {
