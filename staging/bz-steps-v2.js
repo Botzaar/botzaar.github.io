@@ -4846,6 +4846,11 @@
   var NAME_CHECK = '';
   var FX_AV = { name: '', state: 'idle', seq: 0, at: 0, freeFor: '', takenFor: '' };
   var FX_PICK = '';
+  /* A tap on Enter office: from that instant the loader is what the member sees, the panel never
+     paints over it, and the username the member typed is not lost when the app clears its own
+     field after taking the claim. */
+  var FX_ENTER = 0;
+  var FX_ENTER_U = '';
   var FX3copied = 0;
   /* The height the File draws its pages at (its own renders, and the app's sheet, are 736 tall).
      Up to that height the layer lays the page out exactly as drawn; above it the extra room is
@@ -5289,8 +5294,12 @@
     var fu = u.querySelector('#bzFxU'), fn = n.querySelector('#bzFxN');
     /* The app's values are the truth: when the app fills or clears them, the layer shows that. */
     try {
-      if (fu && appU && document.activeElement !== fu && appU.value !== fu.value) fu.value = appU.value;
+      /* Once Enter office has been pressed the app clears its own username field while it takes
+         the claim; that is not the member clearing it, so it is never mirrored into the field on
+         screen. */
+      if (!FX_ENTER && fu && appU && document.activeElement !== fu && appU.value !== fu.value) fu.value = appU.value;
       if (fn && appN && document.activeElement !== fn && appN.value !== fn.value) fn.value = appN.value;
+      if (FX_ENTER && fu && !fu.value && FX_ENTER_U) fu.value = FX_ENTER_U;
     } catch (e5) {}
     fxs(fu, F1_FIELD);
     fxs(fn, F1_FIELD);
@@ -5560,11 +5569,20 @@
       try { st = fxStep(); } catch (e) {}
       try { busy = (typeof window.__bzGateBusy === 'function') && !!window.__bzGateBusy(); } catch (e2) {}
       if (st !== 5 && st !== 0) { clearInterval(iv); return; }
-      if (busy) { if ((new Date()).getTime() - t0 > 20000) clearInterval(iv); return; }
-      if ((new Date()).getTime() - t0 < 2500) return;
+      /* The loader stays up until the office is really ready. It used to come down after 2.5s,
+         which on a slow phone dropped the member back on step 5 with the username the app had
+         already cleared. */
+      try { if (fxOfficeReady()) { clearInterval(iv); fxLoadOff(); sessionStorage.removeItem('bzOfficeHold'); return; } } catch (eR5) {}
+      /* Held until the office is really on screen. */
+      try { if (FXLd.on && !document.getElementById('bzLd2')) { fxLoadOn('Opening your office\u2026'); } } catch (eR6) {}
+      if (busy) { if ((new Date()).getTime() - t0 > 25000) clearInterval(iv); return; }
+      if ((new Date()).getTime() - t0 < 25000) return;
       clearInterval(iv);
       try { sessionStorage.removeItem('bzOfficeHold'); } catch (e3) {}
       try { fxLoadOff(); } catch (e4) {}
+      /* Only after a real wait: the panel comes back with the username still in it. */
+      FX_ENTER = 0;
+      try { if (FX_ENTER_U) { var ub5 = document.querySelector('#bzFxU'); if (ub5 && !ub5.value) ub5.value = FX_ENTER_U; } } catch (eU5) {}
     }, 300);
   }
   /* The figure the member chose on this page, from the app's own tile and its stored choice. */
@@ -5647,6 +5665,11 @@
         if (fxPnGate(st)) return;
         /* Enter office: the office is not shown until it is drawn. */
         if (st === 5) {
+          try {
+            var ub = document.querySelector('#bzFxU');
+            FX_ENTER = 1; FX_ENTER_U = ub ? String(ub.value || '') : '';
+            if (FX_ENTER_U) sessionStorage.setItem('bzEnterU', FX_ENTER_U);
+          } catch (eEU) {}
           fxLoadOn('Opening your office\u2026');
           /* The app reloads itself on the way to the office: the flag carries the loading screen
              into the new document, so the office is never seen half drawn on either side. */
@@ -5990,30 +6013,63 @@
   /* The layer's loading screen for the office. Pressing Enter office used to hand the member
      straight to the app's own office while it was still being drawn; this covers that moment and
      goes the instant the office is really ready - never after it. */
-  var FXLd = { on: 0, t: 0 };
+  var FXLd = { on: 0, t: 0, iv: 0 };
+  /* His loading page and only his: the app's own loader markup - robot, wordmark, the fill that
+     keeps step with the office being built - is copied out of #bzLd the instant Enter office is
+     pressed, with the app's own rules for it, and carries a live line under the wordmark. No
+     splash of ours exists any more. */
   function fxLoadOn(txt) {
     try {
-      if (document.getElementById('bzFxLoad')) { FXLd.on = 1; return; }
-      var wm = '';
-      try { wm = String((window.BZ && window.BZ.WORD) || ''); } catch (eW) {}
+      if (document.getElementById('bzLd2')) { FXLd.on = 1; return; }
+      var src = document.getElementById('bzLd');
       var d = document.createElement('div');
-      d.id = 'bzFxLoad';
-      d.setAttribute('style', 'position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;' +
-        'z-index:2147483000!important;background:#0b0f1a!important;overflow:hidden!important;' +
-        'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important');
-      d.innerHTML = '<div style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center">' +
-          (wm ? '<span style="display:block;width:150px;height:31px;margin:0 auto 10px">' +
-            wm.replace('<svg ', '<svg style="width:100%;height:100%;display:block" ') + '</span>' : '') +
-          '<div id="bzFxLoadTxt" style="font:400 11.5px Inter,system-ui,sans-serif;color:#5fd0c4">' + (txt || 'Opening your office\u2026') + '</div>' +
-        '</div>';
+      d.id = 'bzLd2';
+      d.setAttribute('style', 'position:fixed;inset:0;z-index:2147483646;background:#0b0e17;display:flex;' +
+        'pointer-events:none;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4');
+      if (src && src.innerHTML) d.innerHTML = src.innerHTML;
+      else return;
+      var css = '';
+      for (var i = 0; i < document.styleSheets.length; i++) {
+        var rules = null;
+        try { rules = document.styleSheets[i].cssRules; } catch (eS) { continue; }
+        for (var j = 0; j < rules.length; j++) {
+          var ru = rules[j];
+          if (!ru || !ru.selectorText || ru.selectorText.indexOf('#bzLd') < 0) continue;
+          if (ru.selectorText.indexOf('#bzLdEarlyT') >= 0) continue;
+          /* The layer's own suppression of the app loader (#bzLd#bzLd, html.bzBoot ..., .bzLdOff)
+             must not travel with the copy: it exists to hide the app's loader behind the panel. */
+          if (/#bzLd#bzLd|bzLdOff|bzBoot|bzHold/.test(ru.selectorText)) continue;
+          css += ru.cssText.replace(/#bzLd/g, '#bzLd2') + '\n';
+        }
+      }
+      if (css) { var st = document.createElement('style'); st.id = 'bzLd2css'; st.textContent = css; (document.head || document.documentElement).appendChild(st); }
       (document.body || document.documentElement).appendChild(d);
-      FXLd.on = 1;
-      FXLd.t = Date.now();
+      FXLd.on = 1; FXLd.t = Date.now();
+      /* The live line: the same stages the app reports, read from the app's own state. */
+      var say = function (line) {
+        try {
+          var t = d.querySelector('#bzLdT, .ms, .ldT');
+          if (t && t.textContent !== line) t.textContent = line;
+        } catch (eT) {}
+      };
+      say(txt || 'Opening your office\u2026');
+      if (FXLd.iv) clearInterval(FXLd.iv);
+      FXLd.iv = setInterval(function () {
+        try {
+          if (!document.getElementById('bzLd2')) { clearInterval(FXLd.iv); FXLd.iv = 0; return; }
+          var dash = document.getElementById('dash');
+          var mapCv = dash && dash.querySelector('canvas');
+          var line = 'Opening your office\u2026';
+          if (dash && dash.getBoundingClientRect().height > 40) line = mapCv ? 'Loading the map\u2026' : 'Loading the office\u2026';
+          if (mapCv && mapCv.width) line = 'Opening your office\u2026';
+          say(line);
+        } catch (eV) {}
+      }, 500);
     } catch (e) {}
   }
   function fxLoadOff() {
-    var d = document.getElementById('bzFxLoad');
-    if (d && d.parentNode) { try { d.parentNode.removeChild(d); } catch (e) {} }
+    try { if (FXLd.iv) { clearInterval(FXLd.iv); FXLd.iv = 0; } } catch (eI) {}
+    ['bzLd2', 'bzLd2css'].forEach(function (id) { var e = document.getElementById(id); if (e && e.parentNode) { try { e.parentNode.removeChild(e); } catch (e2) {} } });
     FXLd.on = 0;
   }
   /* Ready means the app says it is past onboarding, nothing on the page is still loading, and it
@@ -6049,7 +6105,11 @@
     } catch (eM) {}
     /* In the handoff the new document draws page 1 at its first frame, not after the app's own
        scripts have booted. */
-    try { if (sessionStorage.getItem('bzOfficeHold') === '1') fxLoadOn('Opening your office\u2026'); } catch (eOH3) {}
+    try {
+      if (sessionStorage.getItem('bzOfficeHold') === '1') fxLoadOn('Opening your office\u2026');
+      var eu = sessionStorage.getItem('bzEnterU');
+      if (eu) { FX_ENTER = 1; FX_ENTER_U = eu; }
+    } catch (eOH3) {}
     try {
       window.__bzEarly1 = 'flag=' + (sessionStorage.getItem('bzS1Hold') || '-') + ' body=' + (!!document.body);
       if (sessionStorage.getItem('bzS1Hold') === '1') { fxS1On(); window.__bzEarly1 += ' drew=' + (!!document.getElementById('bzFxS1')); }
