@@ -4151,7 +4151,7 @@ function bzSettle(fn) {
         if (!o) {
           o = document.createElement('div');
           o.id = 'bzOpen1993';
-          o.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147482000;background:rgba(8,11,20,.88);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;font:600 15px/1.4 Inter,system-ui,sans-serif;color:#e8ecf4;pointer-events:auto';
+          o.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147483600;background:rgba(8,11,20,.92);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;font:600 15px/1.4 Inter,system-ui,sans-serif;color:#e8ecf4;pointer-events:auto;isolation:isolate';
           var ring = document.createElement('div');
           ring.style.cssText = 'width:34px;height:34px;border-radius:50%;border:3px solid #2a3350;border-top-color:#5fd0c4;animation:bzSpin1993 .9s linear infinite';
           var word = document.createElement('div');
@@ -4163,6 +4163,12 @@ function bzSettle(fn) {
           document.body.appendChild(o);
         }
         o.style.display = 'flex';
+        /* v1994: measured by the member on 1993 - the overlay was in the DOM, 414x736 at the top of the
+           screen, and the app's own page still took the pointer at its centre: the app paints its own
+           layers at 2147483000. The overlay is mounted as the very last child of body and sits above
+           that, so the press can never look like nothing happened. */
+        try { if (o.parentNode !== document.body || document.body.lastElementChild !== o) document.body.appendChild(o); } catch (e3) {}
+        try { o.style.zIndex = '2147483600'; } catch (e4) {}
       } catch (e) {}
     }
     function sayIt(t) {
