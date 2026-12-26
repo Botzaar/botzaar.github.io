@@ -3318,9 +3318,14 @@ function bzSettle(fn) {
             if (!/instinct/i.test(nm)) return;
             setTimeout(function () {
               try {
-                var mine = document.querySelector('#bzFxFoot button[data-bz="mine"]') ||
-                  document.querySelector('#bzFxFoot button');
-                if (mine && stepNow() === 2) mine.click();
+                /* v1965: measured at 414 on 1964 - the auto-press picked the first foot button, which is
+                   "I don't use an assistant yet", not Next. The press now finds the foot button whose
+                   words are Next, so tapping Instinct opens the message box as his rule says. */
+                var mine = null;
+                Array.prototype.forEach.call(document.querySelectorAll('#bzFxFoot button'), function (b) {
+                  if (/^next$/i.test((b.textContent || '').trim())) mine = b;
+                });
+                if (mine && stepNow() === 2 && !mine.disabled) mine.click();
               } catch (e) {}
             }, 220);
           }, true);
