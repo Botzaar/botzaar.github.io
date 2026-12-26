@@ -5145,3 +5145,28 @@ function bzSettle(fn) {
     place();
   } catch (e) {}
 })();
+
+/* v2030: measured on 2029 on the resumed account - the consent box cannot be changed by thumb. Logging every
+   pointer event at #gChk shows pointerdown, mousedown, pointerup and mouseup all arriving on the input, and no
+   click event ever firing: the sheet is re-rendered between the press and the release, so the browser has no
+   element left to send a click to and the box never toggles. The layer now acts on pointerup, which does
+   arrive, toggles the box once and fires the change the app listens for. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzTickTap2030) return;
+    window.__bzTickTap2030 = 1;
+    var last = 0;
+    document.addEventListener('pointerup', function (ev) {
+      try {
+        var t = ev.target;
+        if (!t || t.id !== 'gChk') return;
+        var now = Date.now();
+        if (now - last < 250) return;
+        last = now;
+        t.checked = !t.checked;
+        t.dispatchEvent(new Event('change', { bubbles: true }));
+      } catch (e) {}
+    }, true);
+  } catch (e) {}
+})();
