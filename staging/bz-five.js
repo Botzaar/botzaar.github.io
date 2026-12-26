@@ -4437,7 +4437,9 @@ function bzSettle(fn) {
     function on() { try { return !!(typeof window.__bzConsentAt === 'function' && window.__bzConsentAt()); } catch (e) { return false; } }
     function draw() {
       try {
-        if (stepNow() !== 2) return;
+        /* v2003: measured on 2002 - the tick stayed on screen after page 2 was left. It is taken down the
+           moment page 2 is not the page in front. */
+        if (stepNow() !== 2) { var m0 = document.getElementById('bzTickMark2001'); if (m0) m0.style.display = 'none'; return; }
         var c = document.getElementById('gChk');
         if (!c) return;
         var r = c.getBoundingClientRect();
