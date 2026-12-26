@@ -4367,3 +4367,49 @@ function bzSettle(fn) {
     fix();
   } catch (e) {}
 })();
+
+/* v1999: measured on 1998 - the consent box is the app's own checkbox (#gChk, 18x18, moved into the layer's
+   page), it is drawn invisible and the tap at its centre lands on the page behind it, so it never flips. The
+   layer now answers the press itself: a press anywhere on the consent row - the box or the words beside it -
+   toggles the consent once, sets the app's own record when it turns on, and stops there so nothing toggles it
+   twice. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzTickTap1999) return;
+    window.__bzTickTap1999 = 1;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function row() {
+      try {
+        var c = document.getElementById('gChk');
+        if (!c) return null;
+        var r = c.getBoundingClientRect();
+        if (r.width < 6) return null;
+        /* the row is the smallest ancestor that also holds the words beside the box */
+        var e = c.parentElement;
+        for (var i = 0; i < 3 && e; i++) {
+          if ((e.textContent || '').replace(/\s+/g, ' ').trim().length > 20) return e;
+          e = e.parentElement;
+        }
+        return c.parentElement;
+      } catch (x) { return null; }
+    }
+    document.addEventListener('click', function (ev) {
+      try {
+        if (stepNow() !== 2) return;
+        var rw = row();
+        if (!rw) return;
+        var r = rw.getBoundingClientRect();
+        var x = ev.clientX, y = ev.clientY;
+        if (!(x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 4 && y <= r.bottom + 4)) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        var c = document.getElementById('gChk');
+        var on = !(c ? c.checked : false);
+        if (c) { c.checked = on; try { c.dispatchEvent(new Event('change', { bubbles: true })); } catch (e1) {} }
+        if (on) { try { if (typeof window.__bzConsentSet === 'function') window.__bzConsentSet(); } catch (e2) {} }
+      } catch (e) {}
+    }, true);
+  } catch (e) {}
+})();
