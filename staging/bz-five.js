@@ -4939,3 +4939,31 @@ function bzSettle(fn) {
     place();
   } catch (e) {}
 })();
+
+/* v2021: measured by the verifier on 2020 at 414 wide - every control on the sign-up path is shorter than a
+   thumb: the consent tick 18x18, "I don't use an assistant yet" 20 tall, the back chevron 36x36, Next and
+   Enter office 36 tall, Copy message 38, Generate API key 36, Generate a key 36, Copy the key 36, and on the
+   sign-in card Forgot password 25 tall, Privacy and How to connect 15 tall. Each one is now at least 44 tall,
+   and the consent tick keeps its 18px box inside a 44x44 hit area. Layout is unchanged otherwise: the extra
+   height comes from padding and hit areas, not from moving anything. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (document.getElementById('bzTap2021')) return;
+    var css = [
+      '#bzStepsV2 .btn{height:44px!important;min-height:44px!important}',
+      '#bzStepsV2 .back{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}',
+      '#bzStepsV2 .ghost{height:44px!important;min-height:44px!important}',
+      '#bzStepsV2 [data-skip]{display:flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;padding:0 6px!important;margin-top:4px!important}',
+      '.links a{display:inline-flex!important;align-items:center!important;min-height:44px!important;padding:0 8px!important;margin:0 -8px!important}',
+      '#bzStepsV2 .consent label{min-height:44px!important;align-items:center!important}',
+      '#bzStepsV2 .consent input{position:relative!important;width:18px!important;height:18px!important;margin:0!important}',
+      '#bzStepsV2 .consent input::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px}',
+      '#bzS2forgot{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important}'
+    ].join('');
+    var st = document.createElement('style');
+    st.id = 'bzTap2021';
+    st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+})();
