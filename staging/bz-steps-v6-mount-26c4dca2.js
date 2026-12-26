@@ -5157,6 +5157,9 @@
     return '';
   }
   function fx2Picked() {
+    /* v1966: measured - after an Instinct tap the gate reverted, because the pick was read back from
+       the app and the app had not recorded it yet. The member's own tap is remembered here first. */
+    try { if (window.__bzPick) return String(window.__bzPick); } catch (eP) {}
     /* The tool the member chose: the card the app has marked, then the record the app keeps. */
     var c = fx2Card();
     if (c) return c;
@@ -5236,50 +5239,18 @@
            member now stands: window.__bzConsentOff is set by his own change event and this line leaves
            the box alone while it is set. */
         try {
-          if (typeof window.__bzConsent === 'boolean') { if (chk.checked !== window.__bzConsent) chk.checked = window.__bzConsent; }
-          else if (!chk.checked && (apiCall('consentOn') === true || fxConsentRecord())) chk.checked = true;
+          if (typeof window.__bzConsent !== 'boolean' && !chk.checked && (apiCall('consentOn') === true || fxConsentRecord())) chk.checked = true;
         } catch (eT0) {}
         fxTickPin(chk);
         if (!chk.__fxWired) {
           chk.__fxWired = 1;
-          /* v1955: measured on 1954 by the member - the box still would not come off. The native
-             toggle was being put back by a repaint that followed the same press, so the state is now
-             decided on the press itself, in the capture phase, from what the box was before it: a box
-             that was on goes off and stays off (data-bz-off), a box that was off goes on. */
-          if (!chk.__bz1955) {
-            chk.__bz1955 = 1;
-            var lab5 = chk.closest ? chk.closest('label') : null;
-            var press5 = function (ev) {
-              try {
-                var cur = (typeof window.__bzConsent === 'boolean') ? window.__bzConsent : chk.checked;
-                var next = !cur;
-                window.__bzConsent = next;
-                chk.setAttribute('data-bz-off', next ? '0' : '1');
-                setTimeout(function () {
-                  try {
-                    chk.checked = next;
-                    chk.dispatchEvent(new Event('change', { bubbles: true }));
-                    fxPn(st2now());
-                  } catch (e5) {}
-                }, 0);
-              } catch (e6) {}
-            };
-            /* v1962: measured on 1961 at 414 - one press ran the handler twice, because it was bound to
-               both the label and the box, so the two toggles cancelled and the box never came off. One
-               binding, on the box, with a short debounce for the label's own forwarded press. */
-            chk.addEventListener('click', function (ev) {
-              var now = Date.now();
-              if (now - (chk.__bzLast || 0) < 80) return;
-              chk.__bzLast = now;
-              press5(ev);
-            }, true);
-          }
+          /* v1966: measured by the member - the first tap on the box was swallowed. The capture handler
+             and the browser's own toggle both flipped the box on the same press, so one tap did nothing.
+             The box is the truth now: the browser toggles it, and the change event records the new state
+             in window.__bzConsent. Nothing else writes the box except a repaint before any press. */
           chk.addEventListener('change', function () {
-            /* v1954: two-way tick. Unticking clears the flag that re-ticks the box and asks the app to
-               record the consent as off; ticking clears it again and lets the app record it on. */
-            try {
-              window.__bzConsentOff = chk.checked ? 0 : 1;
-            } catch (eT1) {}
+            /* v1966: the browser's own toggle is the member's decision, recorded once. */
+            try { window.__bzConsent = !!chk.checked; } catch (eT1) {}
             try { fxPn(st2now()); } catch (eT2) {}
             /* The member's own tick is the consent. The app writes its record from that tick; when
                the account read had not finished at that moment the write lands nowhere, so the

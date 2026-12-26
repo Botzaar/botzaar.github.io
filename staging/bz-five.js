@@ -3315,6 +3315,8 @@ function bzSettle(fn) {
           t.setAttribute('data-bz1957', '1');
           t.addEventListener('click', function () {
             var nm = ((t.querySelector('.nm') || {}).textContent || '').trim();
+            /* v1966: the member's own pick is remembered before anything else reads it. */
+            try { window.__bzPick = t.getAttribute('data-tool') || nm; } catch (eP6) {}
             if (!/instinct/i.test(nm)) return;
             setTimeout(function () {
               try {
