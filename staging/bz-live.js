@@ -312,6 +312,13 @@ export async function deleteDoc(ref) {
   if (D1ONLY || d1Native(pathOf(ref))) {
     const p = pathOf(ref);
     const r = await D.deleteDoc(D.doc(DB, ...p.split('/')));
+    /* 2055: an assistant's updates live in Firestore (the agent posts them there) while everything else is
+       on D1, so deleting one on D1 alone left the update the member was looking at in place, and the office
+       - which listens to Firestore for that path - kept showing it. An update, or the inbox document a key
+       lives in, is deleted on both sides. */
+    if (/^inbox\/[^/]+(\/events\/[^/]+)?$/.test(p)) {
+      try { await F.deleteDoc(fDocFromPath(p)); } catch (e) { note('event delete ' + p, e); }
+    }
     if (!D1ONLY && D1_MIRROR.test(p)) mirror('delete ' + p, () => F.deleteDoc(fDocFromPath(p)));
     if (!D1ONLY && isHandle(p)) { handleSeen.delete(p); await handleMirrorDelete(p); }
     return r;
