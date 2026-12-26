@@ -3887,7 +3887,12 @@
               'background:none;border:0;color:#7f8db0;font:400 11.5px Inter,system-ui,sans-serif;letter-spacing:.02em;' +
               'text-decoration:underline;padding:0;height:44px;cursor:pointer">' + fxT('Sign in with email') + '</button>' +
           '</div>' +
-          '<div id="bzFxForm" style="display:none;flex-direction:column;gap:8px;margin:10px 0 0">' +
+          /* v1941: measured on 1940 at 375 - the door press is caught and it does open the form, but a
+             press that lands while the layer is rebuilding page 1 is thrown away: the box is drawn
+             again from this template, which said display:none, so the member saw nothing and pressed
+             again. The open state now lives in FX1.open (set by every door handler since 1917) and the
+             template reads it back, so a rebuild draws the door open instead of closing it. */
+          '<div id="bzFxForm" style="display:' + (FX1.open ? 'flex' : 'none') + ';flex-direction:column;gap:8px;margin:10px 0 0">' +
             '<div><div id="bzFxESlot"><div id="bzFxELbl"></div></div></div>' +
             '<div><div id="bzFxPSlot"><div id="bzFxPLbl"></div></div></div>' +
             '<div id="bzFxGoSlot"></div>' +
