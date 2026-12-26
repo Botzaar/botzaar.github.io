@@ -3703,3 +3703,58 @@ function bzSettle(fn) {
     }, true);
   } catch (e) {}
 })();
+
+/* v1980: two faults from the member's run on 1979. One, the skip fired but landed on page 3 - the turn to 5
+   was issued once and the layer's own paint moved on from there, so it is now issued and confirmed, up to
+   three times, until page 5 is the page in front. Two, Back was still dead: the layer's own document-level
+   handler was registered before this one and can swallow the press, so the catch moves to window capture,
+   which runs ahead of every document listener. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzFix1980) return;
+    window.__bzFix1980 = 1;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function go(n) { try { if (typeof window.__bzGoStep === 'function') return window.__bzGoStep(n); } catch (e) {} return false; }
+    function words(n) { return ((n && n.textContent) || '').replace(/\s+/g, ' ').trim(); }
+    function chainText(t) { var out = '', e = t; for (var i = 0; i < 3 && e; i++) { out += ' ' + words(e); e = e.parentElement; } return out; }
+    function insist(n) {
+      var tries = 0;
+      (function push() {
+        if (stepNow() === n || tries++ > 3) return;
+        go(n);
+        setTimeout(push, 260);
+      })();
+    }
+    window.addEventListener('click', function (ev) {
+      try {
+        var t = ev.target;
+        if (!t) return;
+        if (/don.?t (use|have) an assistant/i.test(chainText(t))) {
+          window.__bzSkipped = 1;
+          setTimeout(function () { insist(5); }, 40);
+          return;
+        }
+        var foot = t.closest ? t.closest('#bzFxFoot') : null;
+        var inFootArea = foot || (function () {
+          var r = t.getBoundingClientRect ? t.getBoundingClientRect() : null;
+          if (!r) return false;
+          return r.width > 20 && r.height > 20 && r.top > (window.innerHeight - 130);
+        })();
+        if (!inFootArea) return;
+        var b = t.closest ? (t.closest('button') || t) : t;
+        var w = words(b).toLowerCase();
+        if (w.indexOf('next') === 0 || w.indexOf('enter office') === 0) {
+          var was = stepNow();
+          setTimeout(function () { if (stepNow() === was && was >= 2 && was <= 4) go(was + 1); }, 800);
+          return;
+        }
+        if (/back/.test(w) || w === '' || /^[\u2190-\u21ff]$/.test(w)) {
+          var st = stepNow();
+          if (st === 5 && window.__bzSkipped) { insist(2); return; }
+          if (st > 2) { insist(st - 1); }
+        }
+      } catch (e) {}
+    }, true);
+  } catch (e) {}
+})();
