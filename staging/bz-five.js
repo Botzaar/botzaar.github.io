@@ -3763,3 +3763,34 @@ function bzSettle(fn) {
     }, true);
   } catch (e) {}
 })();
+
+/* v1982: measured by the member on 1980 - three seconds after the HQ was drawn, and still at six, the page
+   text began "Opening your office..." above the HQ. The layer's own loading cover (#bzFxLoad) was left up
+   over an office that had already painted. It is taken down now as soon as the office is really on screen -
+   the same test the app's own loader uses, #dash visible and taller than 200px - and nothing else about it
+   changes. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzLoadFix1982) return;
+    window.__bzLoadFix1982 = 1;
+    function dashUp() {
+      try {
+        var d = document.getElementById('dash');
+        if (!d) return false;
+        if (getComputedStyle(d).display === 'none') return false;
+        return d.getBoundingClientRect().height > 200;
+      } catch (e) { return false; }
+    }
+    setInterval(function () {
+      try {
+        var l = document.getElementById('bzFxLoad');
+        if (l && dashUp()) {
+          l.style.setProperty('opacity', '0', 'important');
+          l.style.setProperty('pointer-events', 'none', 'important');
+          setTimeout(function () { try { if (l.parentNode) l.parentNode.removeChild(l); } catch (e) {} }, 300);
+        }
+      } catch (e) {}
+    }, 250);
+  } catch (e) {}
+})();
