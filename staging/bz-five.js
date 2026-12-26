@@ -2779,3 +2779,43 @@ function bzSettle(fn) {
     document.head.appendChild(st);
   } catch (e) {}
 })();
+
+/* v1939: the logo treatment, keyed on the tile's own name. Measured on 1938: the tiles on page 2 carry
+   no ids at all - each is a plain .bz2t with SPAN.ic (mark), SPAN.nm (name) and I.st (chip) - so the
+   1937 rules that keyed on #xAs_cursor and friends matched nothing and the filters read none on all
+   eight. This walks the tiles and reads the name: Cursor, Devin and VS Code go white, Muse light grey,
+   and Instinct gets the white rounded square behind its dark mark. The rest are left exactly as they
+   are - Claude orange, ChatGPT and Codex green, Gemini purple, Zed blue. Tile size, grid and names are
+   untouched. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    function paint() {
+      try {
+        var tiles = document.querySelectorAll('#p2m .bz2t');
+        for (var i = 0; i < tiles.length; i++) {
+          var t = tiles[i];
+          var nm = t.querySelector('.nm');
+          var ic = t.querySelector('.ic');
+          if (!nm || !ic) continue;
+          var name = String(nm.textContent || '').trim().toLowerCase();
+          var mark = ic.querySelector('svg,img') || ic;
+          var white = (name.indexOf('cursor') === 0 || name.indexOf('devin') === 0 || name.indexOf('vs code') === 0);
+          var grey = (name.indexOf('muse') === 0);
+          var inst = (name.indexOf('instinct') === 0);
+          if (white) mark.style.setProperty('filter', 'brightness(0) invert(1)', 'important');
+          else if (grey) mark.style.setProperty('filter', 'brightness(0) invert(0.85)', 'important');
+          else mark.style.removeProperty('filter');
+          if (inst) {
+            ic.style.setProperty('background', '#ffffff', 'important');
+            ic.style.setProperty('border-radius', '12px', 'important');
+          } else {
+            ic.style.removeProperty('background');
+            ic.style.removeProperty('border-radius');
+          }
+        }
+      } catch (e) {}
+    }
+    setInterval(paint, 400);
+  } catch (e) {}
+})();
