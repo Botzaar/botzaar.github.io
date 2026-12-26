@@ -3538,3 +3538,73 @@ function bzSettle(fn) {
     document.addEventListener('click', function () { setTimeout(sync, 80); }, true);
   } catch (e) {}
 })();
+
+/* v1977: three defects from the member's two runs on 1976. One, Enter office opened the office in two runs
+   of three; the press now calls the app's own enterOffice, waits for #dash, and calls it once more if the
+   office did not come up - and says so if it still does not. Two, the field pair on step 5 came back in one
+   run; the hiding is re-asserted while step 5 is the page in front, which is visual only and writes no
+   state. Three, a username with digits left Enter office disabled with no explanation: the rule is letters
+   only, 3 to 20, and that line is shown under the fields. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzStable1977) return;
+    window.__bzStable1977 = 1;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
+    function dashUp() {
+      try {
+        var d = document.getElementById('dash');
+        if (!d) return false;
+        if (getComputedStyle(d).display === 'none') return false;
+        return d.getBoundingClientRect().height > 200;
+      } catch (e) { return false; }
+    }
+    function onePair() {
+      try {
+        if (stepNow() !== 5) return;
+        ['xGi', 'xGnm'].forEach(function (id) {
+          var e = document.getElementById(id);
+          if (!e) return;
+          var wrap = e.closest('div') || e;
+          if (wrap.style.display !== 'none') wrap.style.setProperty('display', 'none', 'important');
+        });
+      } catch (e) {}
+    }
+    function whyLine() {
+      try {
+        if (stepNow() !== 5) return;
+        var u = document.getElementById('bzFxU');
+        if (!u) return;
+        var v = String(u.value || '');
+        var bad = v.length > 0 && !/^[A-Za-z]{3,20}$/.test(v);
+        var box = document.getElementById('bzWhy1977');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'bzWhy1977';
+          box.style.cssText = 'margin:6px 0 0;font:400 9.5px/1.4 Inter,system-ui,sans-serif;color:#ffb86b';
+          var host = document.getElementById('bzFxPn') || document.body;
+          host.appendChild(box);
+        }
+        box.textContent = bad ? 'The username is 3 to 20 letters, no digits or symbols.' : '';
+        box.style.display = bad ? 'block' : 'none';
+      } catch (e) {}
+    }
+    setInterval(function () { onePair(); whyLine(); }, 350);
+    document.addEventListener('click', function (ev) {
+      try {
+        var b = ev.target && ev.target.closest ? ev.target.closest('#bzFxFoot button') : null;
+        if (!b || !/enter office/i.test((b.textContent || ''))) return;
+        setTimeout(function () {
+          if (dashUp()) return;
+          try { if (window.__bzApi && typeof window.__bzApi.enterOffice === 'function') window.__bzApi.enterOffice(); } catch (e) {}
+          setTimeout(function () {
+            if (dashUp()) return;
+            var pn = document.getElementById('bzFxPn');
+            var say = document.getElementById('bzWhy1977');
+            if (say) { say.textContent = 'The office did not open. Press Enter office again.'; say.style.display = 'block'; }
+          }, 1600);
+        }, 1500);
+      } catch (e) {}
+    }, true);
+  } catch (e) {}
+})();
