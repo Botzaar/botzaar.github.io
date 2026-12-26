@@ -3784,6 +3784,15 @@ function bzSettle(fn) {
     }
     setInterval(function () {
       try {
+        /* v1984: measured by the member - #bzFxLoad was gone but the line was still on screen from
+           #bzLdOv / #bzLdOvMs. The same clear is applied to that overlay, which is also the one that says
+           "Reading your account..." and hangs in one run of two. */
+        var ov = document.getElementById('bzLdOv');
+        if (ov && dashUp()) {
+          ov.style.setProperty('opacity', '0', 'important');
+          ov.style.setProperty('pointer-events', 'none', 'important');
+          ov.style.setProperty('display', 'none', 'important');
+        }
         var l = document.getElementById('bzFxLoad');
         if (l && dashUp()) {
           l.style.setProperty('opacity', '0', 'important');
