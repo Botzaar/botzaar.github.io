@@ -4797,20 +4797,27 @@ function bzSettle(fn) {
         if (!main || !t) return;
         if (build) {
           var h = Math.round(t.getBoundingClientRect().height) || 84;
-          if (main.getAttribute('data-bzz2016') !== '1') {
-            main.setAttribute('data-bzz2016', '1');
-            main.style.setProperty('position', 'relative', 'important');
-            main.style.setProperty('z-index', '2147483000', 'important');
+          /* v2020: lifting #main put the whole map layer over the start dialog. Only the strip itself is
+             lifted now, so the app's own dialog keeps its place above the map. */
+          if (main.getAttribute('data-bzz2016') === '1') {
+            main.removeAttribute('data-bzz2016');
+            main.style.removeProperty('z-index');
+            main.style.removeProperty('position');
+          }
+          if (t.getAttribute('data-bzz2016') !== '1') {
+            t.setAttribute('data-bzz2016', '1');
+            t.style.setProperty('position', 'relative', 'important');
+            t.style.setProperty('z-index', '2147483000', 'important');
           }
           if (cnt && cnt.getAttribute('data-bzmt2016') !== String(h)) {
             cnt.setAttribute('data-bzmt2016', String(h));
             cnt.style.setProperty('margin-top', h + 'px', 'important');
           }
         } else {
-          if (main.getAttribute('data-bzz2016') === '1') {
-            main.removeAttribute('data-bzz2016');
-            main.style.removeProperty('z-index');
-            main.style.removeProperty('position');
+          if (t.getAttribute('data-bzz2016') === '1') {
+            t.removeAttribute('data-bzz2016');
+            t.style.removeProperty('z-index');
+            t.style.removeProperty('position');
           }
           if (cnt && cnt.getAttribute('data-bzmt2016')) {
             cnt.removeAttribute('data-bzmt2016');
@@ -4904,6 +4911,31 @@ function bzSettle(fn) {
       } catch (e) {}
     }
     setInterval(place, 400);
+    place();
+  } catch (e) {}
+})();
+
+/* v2020: measured by the member on 2019 - the start dialog (#start) is behind the app's own layers: with the
+   palette and the build bar lifted, elementFromPoint at the title, the X and both buttons answered #main, so
+   a member who pressed Start was stuck in a box nothing could press. The dialog is now above everything the
+   app and this layer draw, and only the tool strip is lifted (not the whole map layer) so the map stays under
+   the dialog. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzDlg2020) return;
+    window.__bzDlg2020 = 1;
+    function place() {
+      try {
+        var s = document.getElementById('start');
+        if (!s) return;
+        if (s.getAttribute('data-bzz2020') !== '1') {
+          s.setAttribute('data-bzz2020', '1');
+          s.style.setProperty('z-index', '2147483600', 'important');
+        }
+      } catch (e) {}
+    }
+    setInterval(place, 300);
     place();
   } catch (e) {}
 })();
