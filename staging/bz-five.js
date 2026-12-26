@@ -4505,3 +4505,39 @@ function bzSettle(fn) {
     }, true);
   } catch (e) {}
 })();
+
+/* v2006: measured on 2005 - the expanded office (the square control at the top right of the map) draws its
+   Close pill (#fsx, fixed, top 22, right 10) straight over the member's own avatar, which sits at x344 y12,
+   so the face is half covered and the status line is squeezed under it. While the expanded view is up the
+   avatar is hidden and the Close pill has the corner to itself; both come back the moment the view closes.
+   Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzFsx2006) return;
+    window.__bzFsx2006 = 1;
+    var hid = null;
+    function tick() {
+      try {
+        var x = document.getElementById('fsx');
+        var open = !!(x && x.getBoundingClientRect().width > 4 && getComputedStyle(x).display !== 'none');
+        if (open) {
+          if (hid) return;
+          var best = null;
+          var cs = document.querySelectorAll('canvas');
+          for (var i = 0; i < cs.length; i++) {
+            var r = cs[i].getBoundingClientRect();
+            if (r.width > 30 && r.width < 90 && r.top < 80 && r.left > 300) { best = cs[i]; break; }
+          }
+          if (best) { hid = best; best.style.setProperty('visibility', 'hidden', 'important'); }
+          try { x.style.setProperty('top', '22px', 'important'); } catch (e0) {}
+        } else if (hid) {
+          try { hid.style.removeProperty('visibility'); } catch (e1) {}
+          hid = null;
+        }
+      } catch (e) {}
+    }
+    setInterval(tick, 400);
+    tick();
+  } catch (e) {}
+})();
