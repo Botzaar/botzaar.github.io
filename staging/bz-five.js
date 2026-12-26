@@ -3030,8 +3030,23 @@ function bzSettle(fn) {
         /* v1955: measured on 1954 at 404 - the sentence is the label's own text, not a child element,
            so the leaf search found nothing and the stepping never ran. The label that carries the
            checkbox and the words is the node that is measured and stepped now. */
-        var lab5 = c.querySelector('label') || (c.tagName === 'LABEL' ? c : null);
-        var t = lab5 || null;
+        /* v1956: measured on 1955 - still three lines. The sentence is not inside #gxCons at all: the
+           tick is, and the words sit in the label or the row around it. The anchor is the checkbox
+           itself, which always exists, and the node that is measured and stepped is its label, or the
+           nearest ancestor that actually carries the words. */
+        var ck6 = document.getElementById('gChk');
+        var t = null;
+        if (ck6) {
+          t = ck6.closest ? ck6.closest('label') : null;
+          if (!t) {
+            var up = ck6.parentElement;
+            while (up && !t) {
+              if ((up.textContent || '').trim().length > 60) t = up;
+              up = up.parentElement;
+            }
+          }
+        }
+        if (!t) t = c.querySelector('label') || (c.tagName === 'LABEL' ? c : null);
         if (!t) Array.prototype.forEach.call(c.querySelectorAll('*'), function (n) {
           if (t) return;
           var tx = (n.textContent || '').trim();
@@ -3154,7 +3169,7 @@ function bzSettle(fn) {
       if (w && w.parentNode) return w;
       w = document.createElement('div');
       w.id = 'bzMsgWrap';
-      w.style.cssText = 'margin:10px 0 0;padding:10px;border:1px solid #223050;border-radius:12px;background:#0c1120';
+      w.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin:10px 0 0;padding:10px;border:1px solid #223050;border-radius:12px;background:#0c1120;position:relative;z-index:2';
       var b = document.createElement('div');
       b.id = 'bzMsg';
       b.style.cssText = 'font:400 10.5px/1.5 Inter,system-ui,sans-serif;color:#c9d4ea;white-space:pre-wrap;max-height:120px;overflow:auto';
@@ -3172,8 +3187,13 @@ function bzSettle(fn) {
       });
       w.appendChild(b);
       w.appendChild(c);
-      var host = pn || document.body;
-      host.appendChild(w);
+      /* v1956: measured on 1955 - the box existed with zero size. It is inserted into the column
+         itself, before the consent row, so it has the column's width and is inside the visible area
+         instead of hanging after the footer. */
+      var inner = document.getElementById('bzFxInner') || pn || document.body;
+      var cons = document.getElementById('gCons') || document.getElementById('gxCons');
+      if (cons && cons.parentNode === inner) inner.insertBefore(w, cons);
+      else inner.appendChild(w);
       return w;
     }
     function wire() {
@@ -3201,5 +3221,65 @@ function bzSettle(fn) {
       } catch (e) {}
     }
     setInterval(wire, 500);
+  } catch (e) {}
+})();
+
+/* v1956: the two page-2 routes he specified. "I don't have an assistant" goes straight to page 5, and
+   Back from page 5 returns to page 2 even when he arrived that way. The skip press marks the route;
+   the Back press walks the app's own back control until page 2 is the page in front, which is the same
+   control the member would press himself. Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    function stepNow() {
+      try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; }
+    }
+    function textOf(n) { return (n && (n.textContent || '')).replace(/\s+/g, ' ').trim(); }
+    function isSkip(n) { return /don.?t (use|have) an assistant/i.test(textOf(n)); }
+    function isBack(n) {
+      var t = textOf(n);
+      return t === '' && /back|previous|\\u2190/i.test(String(n.getAttribute && (n.getAttribute('aria-label') || '') || ''));
+    }
+    function wire() {
+      try {
+        Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button],span'), function (n) {
+          if (n.getAttribute('data-bz1956') === '1') return;
+          if (isSkip(n)) {
+            n.setAttribute('data-bz1956', '1');
+            n.addEventListener('click', function () {
+              window.__bzSkip5 = 1;
+              /* the app's own skip is pressed first, then, if the page did not move, the app's own
+                 Next is pressed until page 5 is in front - never a dead press. */
+              setTimeout(function () {
+                var tries = 0;
+                (function push() {
+                  if (stepNow() >= 5 || tries++ > 4) return;
+                  var nx = document.getElementById('xAx') || document.querySelector('#bzFxFoot button');
+                  try { if (nx) nx.click(); } catch (e) {}
+                  setTimeout(push, 350);
+                })();
+              }, 250);
+            }, true);
+          }
+        });
+        /* Back from page 5 goes to page 2 when the member came through the skip */
+        Array.prototype.forEach.call(document.querySelectorAll('#bzFxFoot button, [aria-label*="ack"]'), function (b) {
+          if (b.getAttribute('data-bz1956b') === '1') return;
+          b.setAttribute('data-bz1956b', '1');
+          b.addEventListener('click', function () {
+            if (!window.__bzSkip5) return;
+            if (stepNow() !== 5) return;
+            var n = 0;
+            (function back() {
+              if (stepNow() <= 2 || n++ > 4) return;
+              var bk = document.getElementById('xGk') || document.getElementById('xBk');
+              try { if (bk) bk.click(); } catch (e) {}
+              setTimeout(back, 300);
+            })();
+          }, true);
+        });
+      } catch (e) {}
+    }
+    setInterval(wire, 600);
   } catch (e) {}
 })();
