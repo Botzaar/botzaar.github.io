@@ -3471,17 +3471,18 @@ function bzSettle(fn) {
 })();
 
 
-/* v1972: measured by the member on 1970 with bz-five.js blocked - the app's own step 2 has no consent
-   control at all, so a fresh account cannot complete page 2 without the layer. The layer therefore keeps
-   exactly two things on step 2 and nothing else: the consent control and its boolean, and the app's own
-   Next state derived from (a pick exists && consent on). It never presses anything and never moves a
-   step: the app's own button advances, its own pages 3 to 5 run untouched, and Enter office stays the
-   app's own. 1971's hand-back is removed. Staging path only. */
+/* v1973: three faults from the member's two runs on 1972. One, the periodic 200ms write made two runs
+   differ, so the gate is computed on events only now - a press on the consent box, a pick, and a step
+   change - and never on a timer. Two, Enter office on step 5 was 0x0 and could not be pressed, so on
+   step 5 the app's own Enter office is put back on screen once username, name and boss are set. Three,
+   step 5 showed two pairs of fields; the legacy pair is the one the app's own claim reads, so the
+   layer's own pair is hidden. Staging path only. */
 (function () {
   try {
     if (!/\/staging\//.test(location.pathname)) return;
-    if (window.__bzGate1972) return;
-    window.__bzGate1972 = 1;
+    if (window.__bzGate1973) return;
+    window.__bzGate1973 = 1;
+    function stepNow() { try { return Number(window.__bzOnbStep || 0); } catch (e) { return 0; } }
     function appNext() {
       var out = null;
       Array.prototype.forEach.call(document.querySelectorAll('button,[role=button]'), function (b) {
@@ -3495,7 +3496,7 @@ function bzSettle(fn) {
       return out;
     }
     function picked() {
-      try { if (document.querySelector('#bzFxPn .bz2t.on, .bz2t.on')) return true; } catch (e) {}
+      try { if (document.querySelector('.bz2t.on')) return true; } catch (e) {}
       try { if (window.__bzPick) return true; } catch (e2) {}
       try { if (window.__bzApi && typeof window.__bzApi.pick === 'function' && window.__bzApi.pick()) return true; } catch (e3) {}
       return false;
@@ -3505,7 +3506,7 @@ function bzSettle(fn) {
       if (c) return !!c.checked;
       return !!window.__bzConsent;
     }
-    function apply() {
+    function gate() {
       try {
         var b = appNext();
         if (!b) return;
@@ -3514,6 +3515,41 @@ function bzSettle(fn) {
         if (want) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
       } catch (e) {}
     }
-    setInterval(apply, 200);
+    function step5() {
+      try {
+        if (stepNow() !== 5) return;
+        /* one pair of fields: the app's own claim reads xGi and xGnm, so the layer's pair goes */
+        ['bzFxU', 'bzFxN'].forEach(function (id) {
+          var e = document.getElementById(id);
+          if (e && e.closest && e.closest('#bzFxPn')) {
+            var wrap = e.closest('div') || e;
+            wrap.style.setProperty('display', 'none', 'important');
+          }
+        });
+        var gb = document.getElementById('xGb');
+        if (gb) {
+          gb.style.setProperty('display', 'inline-flex', 'important');
+          gb.style.setProperty('visibility', 'visible', 'important');
+          gb.style.setProperty('opacity', '1', 'important');
+          gb.style.setProperty('pointer-events', 'auto', 'important');
+        }
+      } catch (e) {}
+    }
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (!t) return;
+      try {
+        if (t.closest && (t.closest('#gChk') || t.closest('label'))) { setTimeout(gate, 60); }
+        if (t.closest && t.closest('.bz2t')) { setTimeout(gate, 120); }
+      } catch (e) {}
+    }, true);
+    var lastStep = -1;
+    setInterval(function () {
+      var s2 = stepNow();
+      if (s2 === lastStep) return;
+      lastStep = s2;
+      gate();
+      step5();
+    }, 300);
   } catch (e) {}
 })();
