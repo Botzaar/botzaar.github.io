@@ -3235,13 +3235,23 @@
       if (st >= 2 && st <= 5) {
         if (st !== FX_AT) { FX_AT = st; sessionStorage.setItem('bzAt', String(st)); }
       } else if (st >= 6) {
-        FX_AT = 0; sessionStorage.removeItem('bzAt');
+        FX_AT = 0;
+        sessionStorage.removeItem('bzAt');
+        sessionStorage.removeItem('bzSkipRoute');
       }
     } catch (e) {}
   }
   function fxAtRestore() {
     var want = 0;
     try { want = parseInt(sessionStorage.getItem('bzAt') || '0', 10) || 0; } catch (e) {}
+    /* The Assistant route: page 5 with no key. Its own flag is what lets the app paint 5 from 2. */
+    var from2 = false;
+    try { from2 = sessionStorage.getItem('bzFrom') === '2'; } catch (eF2) {}
+    if (from2 && want >= 5) {
+      var ok5 = false;
+      try { ok5 = (typeof window.__bzOnbPaint === 'function') ? !!window.__bzOnbPaint(5) : false; } catch (eF3) {}
+      if (ok5) { window.__bzAtReady = 1; return; }
+    }
     if (want < 3) { window.__bzAtReady = 1; return; }
     var t0 = (new Date()).getTime();
     var go = function () {
@@ -5867,7 +5877,17 @@
       var kb = document.createElement('button');
       kb.type = 'button'; kb.setAttribute('data-bz', 'mine');
       kb.textContent = fxT('I don’t use an assistant yet');
-      kb.addEventListener('click', function () { fxPress(el(pg.skip)); });
+      kb.addEventListener('click', function () {
+        /* 2079: the Assistant route - page 2 straight to page 5, no message copied and no key minted,
+           and Back from 5 comes back here rather than to page 4. */
+        try { sessionStorage.setItem('bzSkipRoute', '1'); sessionStorage.setItem('bzFrom', '2'); sessionStorage.setItem('bzAt', '5'); } catch (eSK1) {}
+        var ok = false;
+        try { ok = (typeof window.__bzOnbPaint === 'function') ? !!window.__bzOnbPaint(5) : false; } catch (eSK2) {}
+        if (!ok) {
+          try { sessionStorage.removeItem('bzSkipRoute'); sessionStorage.removeItem('bzFrom'); } catch (eSK3) {}
+          fxPress(el(pg.skip));
+        }
+      });
       fk.appendChild(kb);
     }
     /* The one Next mirrors the app's own state: shut while the app's is shut. */

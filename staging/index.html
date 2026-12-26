@@ -403,7 +403,11 @@ window.addEventListener('popstate',function(){
   /* v1330: Back is computed from the step the app is actually on, not from wherever the machine drifted to.
      The machine is moved to the state that comes before this one, and the app is asked to paint that step.
      A transition that ends on signed_out also paints the sign-in page, so Back never leaves a blank screen. */
-  var target=n-1;var tst=MAP[target];
+  var target=n-1;
+  /* 2079: he came to page 5 through the Assistant button on page 2, so Back returns him there to
+     finish his details, not to page 4. Set only by that button; cleared as soon as it is used. */
+  try { if (n===5 && sessionStorage.getItem('bzFrom')==='2') { target=2; try{sessionStorage.removeItem('bzFrom');}catch(eF79){} } } catch (eBF79) {}
+  var tst=MAP[target];
   var land=target;
   if(tst){
    try{if(F.current()!==tst)F.claim(tst,{step:target,from:'back'});}catch(e4){}
@@ -4788,6 +4792,12 @@ XX='مقفول';
  // Only the active sheet calls this on an explicit forward/back action, or on resume after the account read.
  window.__bzOnbPaint=function(n){
   var uid=flowAccount();if(!uid||n<2||n>5)return false;
+   /* 2079: THE ONE ROUTE THAT SKIPS PAGES 3 AND 4. The Assistant button on page 2 takes the member
+      straight to page 5, with no message copied and no API key minted. The layer asks for it with a
+      session flag that only that button sets, and only for a paint of 5 while the member is on 2.
+      Every other paint, from every other caller, meets the same guards as before. */
+   var _skip79=false;
+   try { if (n===5 && sessionStorage.getItem('bzSkipRoute')==='1' && (step()||0)===2) _skip79=true; } catch (eSK79) {}
   /* 656: the paint is a carrier of its own. page4() calls this directly (bz-five.js 560), so the 655 guard in
      step() never saw it and the sheet could paint step 4 for an account that owes step 2. The same rule, one
      layer down, so it does not matter which caller arrives: resume(), page4(), the history path, or a path we
@@ -4827,7 +4837,7 @@ XX='مقفول';
    }else{
     try{var _st666=step()+1;if(_st666>_ceil658)_ceil658=_st666;}catch(eS666){}
    }
-   if(n>_ceil658){
+   if(!_skip79 && n>_ceil658){
     var _L658=JSON.parse(localStorage.getItem('bzRepLog')||'[]');
     _L658.push({k:'err',m:'refused paint of step '+n+' - more than one step ahead of step '+(step()||'?')+', which is what this member is owed',t:new Date().toLocaleTimeString('en-GB'),b:(document.getElementById('bzVer')||{}).textContent||''});
     localStorage.setItem('bzRepLog',JSON.stringify(_L658.slice(-160)));
@@ -4841,8 +4851,8 @@ XX='مقفول';
    var L=JSON.parse(localStorage.getItem('bzRepLog')||'[]');
    L.push({k:'err',m:'refused paint of step '+n+' while step '+_ow+' was on screen',t:new Date().toLocaleTimeString('en-GB'),b:(document.getElementById('bzVer')||{}).textContent||''});
    localStorage.setItem('bzRepLog',JSON.stringify(L.slice(-120)));return false;} }catch(e){}
-  if(n>=3&&!(window.__bzConsentAt&&window.__bzConsentAt()))return false;
-  if(n>=4&&!(ls('femo-step4-v1')==='1'||ls('femo-msg-ack')==='1'))return false;
+  if(!_skip79 && n>=3&&!(window.__bzConsentAt&&window.__bzConsentAt()))return false;
+  if(!_skip79 && n>=4&&!(ls('femo-step4-v1')==='1'||ls('femo-msg-ack')==='1'))return false;
   /* v1423 STAGING: step 5 does not require a key. This line refused the paint that follows the key step,
      which is what emptied the screen after the press. */
   paintedUid=uid;paintedStep=n;try{window.__bzReached666=Math.max(window.__bzReached666||0,n);}catch(eR666){}
