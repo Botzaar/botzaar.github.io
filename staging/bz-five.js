@@ -3821,13 +3821,17 @@ function bzSettle(fn) {
     }
     function words(n) { return ((n && n.textContent) || '').replace(/\s+/g, ' ').trim(); }
     function near(t) { var out = '', e = t; for (var i = 0; i < 3 && e; i++) { out += ' ' + words(e); e = e.parentElement; } return out; }
+    window.__bzRouteLog = [];
+    function log(what) { try { window.__bzRouteLog.push(what + ' @' + (window.__bzOnbStep || 0)); if (window.__bzRouteLog.length > 40) window.__bzRouteLog.shift(); } catch (e) {} }
     window.addEventListener('click', function (ev) {
       try {
         var t = ev.target;
         if (!t) return;
+        log('press:' + String((t.textContent || '').slice(0, 24)));
         if (/don.?t (use|have) an assistant/i.test(near(t))) {
           window.__bzSkipped = 1;
-          force(5);
+          var ok = force(5);
+          log('skip->5 ok=' + ok + ' force=' + (typeof window.__bzForceStep));
           return;
         }
         var foot = t.closest ? t.closest('#bzFxFoot') : null;
@@ -3836,8 +3840,8 @@ function bzSettle(fn) {
         var w = words(b).toLowerCase();
         if (w.indexOf('next') === 0 || w.indexOf('enter office') === 0) return;
         var st = stepNow();
-        if (st === 5 && window.__bzSkipped) { force(2); return; }
-        if (st > 2) force(st - 1);
+        if (st === 5 && window.__bzSkipped) { log('back->2 ok=' + force(2)); return; }
+        if (st > 2) log('back->' + (st - 1) + ' ok=' + force(st - 1));
       } catch (e) {}
     }, true);
   } catch (e) {}
