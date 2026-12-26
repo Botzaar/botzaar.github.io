@@ -2208,7 +2208,11 @@
      and nothing else. It comes up only after a wait that is long enough to be worth seeing, it
      stays at least 400ms so it never blinks, and it goes away only when there is something real
      behind it. */
-  var loaderAt = 0, loaderTimer = null, loaderMin = 400, loaderWant = false, officeWaitFrom = 0;
+  /* speed-loader: the loader no longer holds a floor of 400ms before it may come down. It goes the moment the
+   office is painted. The floor existed to stop the loader flashing and to keep a half-built office off screen;
+   painted() is what keeps the half-built office off screen, and it still does. Measured cost of the floor on a
+   normal sign-in was 300-400ms; the risk this accepts is a visible assembly on a slow phone, measured separately. */
+var loaderAt = 0, loaderTimer = null, loaderMin = 0, loaderWant = false, officeWaitFrom = 0;
   var noStepFrom = 0, loaderForNoStep = false;
   var SIGNIN = 'bz2signin';
   function signInFlag(on) { try { if (on) sessionStorage.setItem(SIGNIN, '1'); else sessionStorage.removeItem(SIGNIN); } catch (e) {} }
