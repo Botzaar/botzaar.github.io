@@ -4852,6 +4852,8 @@
   function fxPnGate(st) {
     try {
       if (st === 2) {
+        /* v1954: an unticked box closes the foot again, even though the app still holds a record. */
+        if (window.__bzConsentOff) return true;
         var picked2 = !!fx2Picked();
         var cons = !!apiCall('consentOn') || fxConsentRecord();
         if (!cons) { var chk0 = document.getElementById('gChk'); cons = !!(chk0 && chk0.checked); }
@@ -5224,11 +5226,22 @@
       if (chk) {
         /* The app's own record decides a tick that is already stored for this account; it is never
            put back off under the member's finger. */
-        try { if (!chk.checked && (apiCall('consentOn') === true || fxConsentRecord())) chk.checked = true; } catch (eT0) {}
+        /* v1954: measured by the member - once the tick was on it could not be taken off, because this
+           line put it back on every repaint whenever the app had a consent record. An untick by the
+           member now stands: window.__bzConsentOff is set by his own change event and this line leaves
+           the box alone while it is set. */
+        try { if (!chk.checked && !window.__bzConsentOff && (apiCall('consentOn') === true || fxConsentRecord())) chk.checked = true; } catch (eT0) {}
         fxTickPin(chk);
         if (!chk.__fxWired) {
           chk.__fxWired = 1;
           chk.addEventListener('change', function () {
+            /* v1954: two-way tick. Unticking clears the flag that re-ticks the box and asks the app to
+               record the consent as off; ticking clears it again and lets the app record it on. */
+            try {
+              window.__bzConsentOff = chk.checked ? 0 : 1;
+              if (!chk.checked) apiCall('setConsent', false);
+            } catch (eT1) {}
+            try { fxPn(st2now()); } catch (eT2) {}
             /* The member's own tick is the consent. The app writes its record from that tick; when
                the account read had not finished at that moment the write lands nowhere, so the
                record is asked for again until the app answers that it is on. */
