@@ -5036,3 +5036,37 @@ function bzSettle(fn) {
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
+
+/* v2026: measured by the verifier on 2023 at 414x736 - the app's own screens are full of controls under a
+   thumb: Edit office 40x40, expand 38x38, EMPLOYEES Edit 41x26, History 66x28, Report and Today done 37 tall,
+   the Report sheet's Close 62x31, Settings 42x42, Set Botzaar name 36 tall, Add project 34x34, projects Edit
+   34 tall, the follow counters 43 tall, Settings Back 30x30, the Private/Public/Default/My office/language
+   controls 34 tall, the privacy toggles 26 tall, Pi Link and password Set 34 tall, Done in build mode 30 tall.
+   Every one of them is at least 44 tall now, and the icon buttons are 44x44. Heights only: no control is
+   restyled, nothing is moved, and the two text links get their 44 by padding, not by becoming buttons.
+   Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (document.getElementById('bzTargets2026')) return;
+    var icon = ['#vEd', '#dFs', '#xHam', '#xPlus', '#xSetX', '#hqDone', '.bzEye'];
+    var tall = ['#empEd', '#bzHistB', '#dRep', '#dHist', '#rpX', '#xSetNm', '#xPrivEdit', '#bzPiLink',
+      '#bzPwBtn', '#xPrivPh', '#xPrivEm', '#xSetX', '#hqDone', '#xHam'];
+    var seg = ['#xPrivPh', '#xPrivEm', '#setPriv', '#setPub', '#setDef', '#setMine', '#setLang'];
+    var css = [];
+    icon.forEach(function (s) {
+      css.push(s + '{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}');
+    });
+    tall.forEach(function (s) {
+      css.push(s + '{min-height:44px!important}');
+    });
+    seg.forEach(function (s) {
+      css.push(s + '{min-height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}');
+    });
+    css.push('#lkPriv,#lkConn{display:inline-flex!important;align-items:center!important;min-height:44px!important;padding:0 8px!important;margin:0 -8px!important}');
+    var st = document.createElement('style');
+    st.id = 'bzTargets2026';
+    st.textContent = css.join('');
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+})();
