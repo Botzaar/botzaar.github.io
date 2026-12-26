@@ -1086,6 +1086,26 @@ if(window.MutationObserver){var mo=new MutationObserver(ready);els.forEach(funct
 the office is drawn, and a loading page that stops refreshes itself instead of sitting there. This
 runs in the head so it is there in every document, whatever the app does to the rest of the page. */
 (function(){try{
+ /* A sign-out that reloaded into this document: page 1 is covered from the first frame, before the
+    layer's own script has run, and uncovered the moment page 1 is drawn. */
+ var ov=parseInt(sessionStorage.getItem('bzOutHold')||'0',10)||0;
+ if(ov&&Date.now()-ov<20000){
+  var cov=document.createElement('div');cov.id='bzOutCov';
+  cov.setAttribute('style','position:fixed;inset:0;z-index:2147483645;background:#0b0e17;color:#e8ecf4;display:flex;align-items:center;justify-content:center;font:600 13px Inter,system-ui,-apple-system,sans-serif');
+  cov.textContent='Signing you out\u2026';
+  try{(document.documentElement).appendChild(cov);}catch(e){}
+  var ot0=Date.now();
+  var oiv=setInterval(function(){try{
+   /* 2081: page 1 counts as drawn when any of its own controls is on screen - the card, the door, the
+      email field, the app's own card. Waiting only for one of them kept this cover over a page 1 that
+      was already there, which is the sign-out he described as slow. */
+   var s1=document.getElementById('bzFxS1'),dr=document.getElementById('bzFxDoor');
+   var em1=document.getElementById('bzFxE'),s2e=document.getElementById('bzS2e');
+   var hh=function(n){try{return n&&n.getBoundingClientRect().height||0;}catch(e){return 0;}};
+   var ok=hh(s1)>40||hh(dr)>10||hh(em1)>10||hh(s2e)>10;
+   if(ok||Date.now()-ot0>12000){clearInterval(oiv);if(cov.parentNode)cov.parentNode.removeChild(cov);try{sessionStorage.removeItem('bzOutHold');}catch(e){}}
+  }catch(e){}},150);
+ }
  var v=parseInt(sessionStorage.getItem('bzOfficeHold')||'0',10)||0;
  if(!v||Date.now()-v>25000)return;
  var t0=Date.now();
@@ -7145,6 +7165,14 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
  }
  function buildProfile(cb){
   if(pfDone){cb&&cb();return;} pfDone=1;
+  /* 2081: building the profile means opening it. On a sign-out that is exactly the page he should not
+     see - it opened over page 1 for nine seconds. A signed-out boot builds nothing. */
+  try{
+   var _so=0, _at=+(localStorage.getItem('femo-out-at')||0)||0;
+   if(_at&&Date.now()-_at<60000)_so=1;
+   if(document.documentElement.classList.contains('bzSignedOut'))_so=1;
+   if(_so){cb&&cb();return;}
+  }catch(e){}
   var t0=Date.now(),tries=0;
   try{var prev=window.__bzCntOff;window.__bzCntOff=1;
    window.__bzPpRestoreCnt=function(){try{window.__bzCntOff=prev||false;}catch(e){}window.__bzPpRestoreCnt=null;};}catch(e){}
@@ -7189,7 +7217,13 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
     this screen never starts. */
  var _signingOut=0;
  try{var _outAt2=+(localStorage.getItem('femo-out-at')||0)||0; if(_outAt2&&Date.now()-_outAt2<60000)_signingOut=1;}catch(e){}
- if(_signingOut){try{var _sn=document.createElement('style');_sn.id='bzOutNoCov';_sn.textContent='html.bzSignedOut #bzPpNow{display:none!important;visibility:hidden!important}';document.head.appendChild(_sn);}catch(e){}}
+ /* 2081: on a sign-out the landing cover has nothing left to say - page 1 is what he is going to.
+    Its visibility is set inline by the loader, so it is taken down directly, and kept down while the
+    app finishes whatever it is doing behind page 1. */
+ if(_signingOut){try{
+   var _hide=function(){var n=document.getElementById('bzPpNow');if(n){n.style.setProperty('display','none','important');n.style.setProperty('visibility','hidden','important');}};
+   _hide(); var _hv=setInterval(_hide,100); setTimeout(function(){clearInterval(_hv);},60000);
+ }catch(e){}}
  if(bootCov&&_signingOut){try{bootCov.parentNode.removeChild(bootCov);}catch(e){}bootCov=null;}
  if(bootCov){
   window.__bzPpBoot=1;cur='';line='Loading your account\u2026';
