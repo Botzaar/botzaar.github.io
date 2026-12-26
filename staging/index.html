@@ -3718,6 +3718,55 @@ function lcH(){try{return String(JSON.parse(localStorage.getItem('femo-handle-v1
 function hOwn(u,h){return FB.F.getDoc(FB.F.doc(FB.db,'handles',h)).then(function(sn){return sn.exists()?String((sn.data()||{}).uid||'')===u.uid:null;}).catch(function(){return null;});}
 function scrubRec(u){/* v540: never destroy profile or Pi-link data on a handle mismatch. Nothing is written here any more. */}
 window.__bzHOwn=hOwn;window.__bzScrub=scrubRec;
+/* speed-d1: the account read, answered by D1 as well as Firestore.
+   The rule this is built to: D1 can only ever make the read faster, never change what it says.
+   A missing row, an error, a 401 or anything slower than 1200ms is not an answer - it is silence,
+   and silence falls through to Firestore exactly as before. A missing D1 row can never mean
+   "not registered". Firestore keeps running in parallel and its answer corrects this one when it
+   lands. The writer that keeps D1's copy current is not verifiable from outside the worker, so the
+   correction is not optional. */
+window.__bzD1Acct=null;window.__bzD1Used=0;window.__bzD1Handle='';
+function bzD1Shim(path){
+  /* A Firestore DocumentSnapshot shape, so the read's own continuation runs unchanged. */
+  return function(r){var d=null;try{d=path==='pub'?r.pub:r.users;}catch(e){}
+    if(!d)return null;
+    return {__d1:1,exists:function(){return true;},data:function(){return d;}};};
+}
+function bzD1Start(uid){
+  if(!uid||window.__bzD1Acct)return window.__bzD1Acct;
+  var API=(window.__bzD1Api||'https://botzaar-api-stage.femotest2.workers.dev');
+  window.__bzD1Acct=Promise.resolve().then(function(){
+    return window.__bz.fb().then(function(FB){
+      var u=FB&&FB.auth&&FB.auth.currentUser;
+      if(!u||u.uid!==uid)return null;
+      return Promise.resolve(u.getIdToken()).then(function(t){
+        if(!t)return null;
+        var ctl=null,to=0;
+        try{ctl=new AbortController();to=setTimeout(function(){try{ctl.abort();}catch(e){}},1200);}catch(e){}
+        return fetch(API+'/v1/batch',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},
+          body:JSON.stringify({ops:[{op:'get',path:'users/'+uid},{op:'get',path:'publicProfiles/'+uid}]}),
+          signal:ctl?ctl.signal:undefined})
+          .then(function(r){return r&&r.ok?r.json().catch(function(){return null;}):null;})
+          .then(function(j){var a=j&&j.results&&j.results[0],b=j&&j.results&&j.results[1];
+            var out={users:(a&&a.exists)?a.data:null,pub:(b&&b.exists)?b.data:null};
+            try{window.__bzD1Log2=(window.__bzD1Log2||[]).concat([{at:Math.round(performance.now()),users:!!out.users,pub:!!out.pub}]);}catch(e){}
+            /* silence, not an answer: the caller must fall through to Firestore */
+            return (out.users||out.pub)?out:null;})
+          .catch(function(){return null;})
+          .then(function(v){if(to)clearTimeout(to);return v;});
+      });
+    });
+  }).catch(function(){return null;});
+  return window.__bzD1Acct;
+}
+function bzD1Race(fsPromise,path){
+  /* Whatever answers first, and only a real D1 document may win the race. */
+  var d1=window.__bzD1Acct;
+  if(!d1)return fsPromise;
+  var mine=Promise.resolve(d1).then(function(r){var sh=bzD1Shim(path)(r||{});return sh?sh:new Promise(function(){});}).catch(function(){return new Promise(function(){});});
+  return Promise.race([fsPromise,mine]);
+}
+window.__bzD1Start=bzD1Start;window.__bzD1Race=bzD1Race;
 function sanitize(u,cb){var h=lcH();if(!h){cb(false);return;}hOwn(u,h).then(function(ok){if(ok===false){stashTo('bad');try{localStorage.removeItem('femo-pi-v1');}catch(e){}scrubRec(u);cb(true);}else cb(false);});}
 function ownGate(u,cb){try{var ow=localStorage.getItem('femo-owner-uid');if(ow===u.uid){cb(false);return;}
 var done=function(rl){try{localStorage.setItem('femo-owner-uid',u.uid);}catch(e){}cb(rl);};
@@ -3831,7 +3880,7 @@ fix('agents');fix('inbox');}
 try{window.__bzApiLoad=apiLoad;}catch(e){}
 /* v952 STAGING: one read of the member's own account document, started at the auth answer so it overlaps the handle check. apiLoad takes the answer if it is there and only reads again when it is not. */function apiPrefetch(u){try{if(!FB||!u||!u.uid)return;if(window.__bzPrefetchUid===u.uid)return;window.__bzPrefetchUid=u.uid;FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid)).then(function(d){window.__bzPrefetched={uid:u.uid,doc:d};},function(){window.__bzPrefetched={uid:u.uid,doc:null};});}catch(e){}}
 function apiLoad(){if(!FB||!cUser)return;if(window.__bzApiLoadedFor===cUser.uid)return;window.__bzApiLoadedFor=cUser.uid;/* v833: the key comes from the member's own account document, a single-document read the published rules allow. Only a failed READ falls back to the inbox list query; a failure inside the connect steps must not, because that fallback clears the key it just found. */
-(function(){var _p=window.__bzPrefetched;window.__bzPrefetched=null;/* v996: wait for the ID token before the read. A token-less request is answered 401 and used to land as the generic "could not read your account", which is the same shape as a broken key. */var _tk=Promise.resolve();try{if(cUser&&cUser.getIdToken)_tk=cUser.getIdToken().catch(function(){return null;});}catch(e0){}return _tk.then(function(){return (_p&&_p.uid===cUser.uid&&_p.doc)?_p.doc:FB.F.getDoc(FB.F.doc(FB.db,'users',cUser.uid));});})().then(function(_d){var x=(_d&&_d.exists&&_d.exists())?_d.data():null;var k='';
+(function(){var _p=window.__bzPrefetched;window.__bzPrefetched=null;/* v996: wait for the ID token before the read. A token-less request is answered 401 and used to land as the generic "could not read your account", which is the same shape as a broken key. */var _tk=Promise.resolve();try{if(cUser&&cUser.getIdToken)_tk=cUser.getIdToken().catch(function(){return null;});}catch(e0){}return _tk.then(function(){return (_p&&_p.uid===cUser.uid&&_p.doc)?_p.doc:bzD1Race(FB.F.getDoc(FB.F.doc(FB.db,'users',cUser.uid)),'users');});})().then(function(_d){var x=(_d&&_d.exists&&_d.exists())?_d.data():null;var k='';
  try{k=(x&&x.apiKey)||'';}catch(e){}
  if(!k){try{k=(x&&x.acct&&x.acct['femo-apikey-v1'])||'';}catch(e){}}
  if(k&&String(k).length>=40){apiTok=window.__bzTok=String(k);apiErr='';apiChecked=true;
@@ -4627,7 +4676,11 @@ XX='مقفول';
    }catch(e){}},9000);}catch(e){}
    window.__bzAcctReadFailedRead=0;/* v907: an owner flag left on this device belongs to one account, not to the browser. A different account must not inherit the owner surface. */try{var _owuid=localStorage.getItem("femo-owner-uid")||"";if(uid!==_owuid){if(document.documentElement.getAttribute("data-owner")==="1")document.documentElement.removeAttribute("data-owner");}}catch(e){}
    window.__bz.fb().then(function(FB){RT.fb=Math.round(performance.now()-RT.t0);
-    return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid)).then(function(d){RT.pub=Math.round(performance.now()-RT.t0);
+    var _fsPub=FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid));
+      /* speed-d1: Firestore keeps running; D1 only wins if it is a real row and it is first. */
+      try{bzD1Start(uid);}catch(eD0){}
+      try{_fsPub.then(function(sn){var fh=sn&&sn.exists&&sn.exists()?String((sn.data()||{}).handle||'').trim():'';if(window.__bzD1Used&&fh&&fh!==window.__bzD1Handle){localStorage.setItem('femo-handle-v1',JSON.stringify(fh));window.__bzD1Used=0;window.__bzAcctReadStarted=0;window.__bzAcctReadOk=0;try{bzReadWhy('d1-correct','D1 said '+window.__bzD1Handle+', Firestore said '+fh);}catch(eC){}try{if(window.__bzAcctRun)window.__bzAcctRun();}catch(eR2){}}}).catch(function(){});}catch(eD1){}
+      return bzD1Race(_fsPub,'pub').then(function(d){if(d&&d.__d1){window.__bzD1Used=1;try{window.__bzD1Handle=String((d.data()||{}).handle||'').trim();}catch(e){}try{window.__bzD1Log2=(window.__bzD1Log2||[]).concat([{at:Math.round(performance.now()),won:'pub'}]);}catch(e){}}RT.pub=Math.round(performance.now()-RT.t0);
       var h0='';try{h0=d&&d.exists&&d.exists()?String((d.data()||{}).handle||'').trim():'';}catch(e){}
       if(h0)return h0;
       /* v915: the username can live in the account document, not only in the public record. */
