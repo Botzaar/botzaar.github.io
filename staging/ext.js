@@ -1974,11 +1974,9 @@ setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK
        var _c=window.__bzProfCnt||{};
        if(!(_c.fcnt>0)&&!window.__bzFolReadDone){
         window.__bzFolReadDone=1;
-        var base='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(pid)+'/databases/(default)/documents:runQuery';
-        var qf=function(field){return JSON.stringify({structuredQuery:{from:[{collectionId:'follows'}],where:{fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:{stringValue:u.uid}}},limit:100}});};
-        var one=function(field){return fetch(base,{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:qf(field)}).then(function(r){return r.ok?r.json():null;}).then(function(j){
-          if(!Array.isArray(j))return null;var n=0,rows=0;
-          j.forEach(function(x){var f=x&&x.document&&x.document.fields;if(!f)return;rows++;if(f.status&&f.status.stringValue==='accepted')n++;});
+        var one=function(field){return Promise.resolve(FB.F.getDocs(FB.F.query(FB.F.collection(FB.db,'follows'),FB.F.where(field,'==',u.uid),FB.F.limit(100)))).then(function(_s){
+          var _docs=(_s&&_s.docs)||[];var n=0,rows=0;
+          _docs.forEach(function(d){var f=(d&&d.data&&d.data())||{};rows++;if(f.status==='accepted')n++;});
           /* v1438: the query is bounded at 100 rows. A page that hit the bound must not present a truncated
              number as the exact total, so the caller is told the count is capped. */
           return {n:n,capped:rows>=100};
