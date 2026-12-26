@@ -4673,12 +4673,14 @@ function bzSettle(fn) {
           b.onclick = function (ev) {
             pending = function () { conf.style.display = 'none'; if (orig) orig.call(b, ev); };
             var t = document.getElementById('bzStartT2011');
-            if (t) t.textContent = 'This opens the builder on the ' + label + ' layout. Your office on screen stays as it is. Anything you dragged but did not save is dropped.';
+            /* v2015: measured by the member on 2014 - "your own" read "on the your own layout". The phrase now
+             carries its own article per button. */
+            if (t) t.textContent = 'This opens the builder ' + label + '. Your office on screen stays as it is. Anything you dragged but did not save is dropped.';
             conf.style.display = 'block';
           };
         }
-        guard('stDef', 'standard');
-        guard('stOwn', 'your own');
+        guard('stDef', 'on the standard layout');
+        guard('stOwn', 'on your own layout');
         var go = document.getElementById('bzStartGo2011');
         if (go) go.onclick = function () { if (pending) pending(); };
         var no = document.getElementById('bzStartNo2011');
@@ -4746,5 +4748,32 @@ function bzSettle(fn) {
         if (id === 'dbb' || id === 'dgOpen' || id === 'dgPlay') window.__bzEditing2013 = 0;
       } catch (e) {}
     }, true);
+  } catch (e) {}
+})();
+
+/* v2015: measured by the member on 2014 - in build mode the tool palette (#tools, 84px tall, the first child
+   of #main) sits at y21 and the BOTZAAR header is behind it: at 414x736 elementFromPoint at (200,40) answers
+   a palette button, not the header. The palette now starts below the dashboard header instead of over it.
+   Staging path only. */
+(function () {
+  try {
+    if (!/\/staging\//.test(location.pathname)) return;
+    if (window.__bzPal2015) return;
+    window.__bzPal2015 = 1;
+    function place() {
+      try {
+        var t = document.getElementById('tools');
+        if (!t) return;
+        var hdr = document.querySelector('#dash .sc .top');
+        var h = hdr ? Math.round(hdr.getBoundingClientRect().height) : 94;
+        if (!(h > 20 && h < 300)) h = 94;
+        if (t.getAttribute('data-bzmt2015') !== String(h)) {
+          t.setAttribute('data-bzmt2015', String(h));
+          t.style.setProperty('margin-top', h + 'px', 'important');
+        }
+      } catch (e) {}
+    }
+    setInterval(place, 400);
+    place();
   } catch (e) {}
 })();
