@@ -1123,19 +1123,6 @@
                    fields can be empty even though step 5 is filled on screen. */
                 if (!h) h = String(S.handle || '').trim();
                 if (!n) n = String(S.name || '').trim();
-                /* 2057: the name the member typed was sometimes lost at Enter office - the profile then asked
-                   for a name it had just been given. The claim read the app's fields and the layer's saved
-                   state, and both can lag the field on screen: the app's field is repainted, and the saved
-                   state only moves when an input event fired. The field on screen is the truth at the moment
-                   of the press, so it is read here, whichever instance is mounted. */
-                try {
-                  var _nEl = document.querySelector('#bzFxPn [data-f="name"], #bzFxPn #bzFxN');
-                  var _uEl = document.querySelector('#bzFxPn [data-f="user"], #bzFxPn #bzFxU');
-                  var _nv = _nEl ? String(_nEl.value || '').trim() : '';
-                  var _uv = _uEl ? String(_uEl.value || '').trim() : '';
-                  if (_nv) { n = _nv; S.name = _nv; }
-                  if (_uv) { h = _uv; S.handle = _uv; }
-                } catch (eF) {}
                 var ch = fn('__bzClaimHandle');
                 if (!ch) {
                   /* This build does not export the claim. Its own step-5 sheet does have the button
@@ -1192,25 +1179,30 @@
                   };
                   var CT = function (tag) { try { (window.__claimTrace = window.__claimTrace || []).push(tag + ' body=' + document.body.className.slice(0, 44) + ' step=' + appStep()); } catch (e) {} };
                   CT('start');
-                  /* 2059: one writer. This branch used to replay the app's own controls (xAx, gCopy, gGen, gGo,
-                     then xGb in a loop for six seconds) at the same time as the member's own press, so two
-                     writers drove step 5: the name was thrown away, the step sometimes did not advance, and a
-                     tab could stop answering. The app owns step 5 and writes the profile when its Enter office
-                     control is pressed, so the member's single press is forwarded to that control once, after
-                     the values are written. Nothing else is pressed here. */
-                  try { if (h) APP.setUser(h); if (n) APP.setName(n); } catch (eR3) {}
-                  setTimeout(function () {
-                    try { var gb3 = el('xGb'); if (gb3) { tapEl(gb3); CT('after xGb'); } } catch (e) {}
-                  }, 250);
-                  setTimeout(function () {
+                  setTimeout(function () { try { var b1 = el('xAx'); tapEl(b1); } catch (e) {} CT('after xAx'); }, 400);
+                  setTimeout(function () { try { var c1 = el('gCopy'); tapEl(c1); } catch (e) {} CT('after gCopy'); }, 1200);
+                  setTimeout(function () { try { var b2 = el('xAx'); tapEl(b2); } catch (e) {} CT('after xAx2'); }, 2000);
+                  setTimeout(function () { try { var g1 = el('gGen'); tapEl(g1); } catch (e) {} CT('after gGen'); }, 2800);
+                  setTimeout(function () { try { var g2 = el('gGo'); tapEl(g2); } catch (e) {} CT('after gGo'); }, 3600);
+                  var step = 0;
+                  var chain = setInterval(function () {
+                    step++;
                     try {
-                      if (appStep() >= 6 || document.querySelector('#bzHost,#main .office')) { return; }
-                      var gb4 = el('xGb');
-                      if (gb4) { tapEl(gb4); CT('after xGb retry'); }
-                    } catch (e) {}
-                  }, 2200);
-                  setTimeout(function () { finished = true; loaderSoon(); waitForOffice(); }, 6000);
-                  return true;
+                      /* The app's own Enter office control on its step-5 sheet. */
+                      var gb2 = el('xGb');
+                      if (gb2) { tapEl(gb2); CT('after xGb'); return; }
+                      if (step === 1 && el('bz5gen')) { el('bz5gen').click(); return; }
+                      if (step === 2 && el('bz5knext') && el('bz5knext').offsetHeight) { el('bz5knext').click(); return; }
+                      var b = el('bz5next');
+                      if (b) b.click();
+                    } catch (eX) {}
+                    if (step > 6) {
+                      clearInterval(chain);
+                      finished = true;
+                      loaderSoon();
+                      waitForOffice();
+                    }
+                  }, 900);
                   return true;
                   note('This build has no control that opens the office.');
                   return false;
