@@ -4380,7 +4380,7 @@
       next: 'bz5next', back: 'bz5back', nextLabel: 'Next' },
     4: { title: 'Your API key.', sub: 'Make the key your agent uses to reach this office.',
       body: '<div id="p4g"></div><div id="p4k" style="margin-top:9px"></div>' +
-            '<div id="p4c" style="margin-top:8px"></div><div id="p4h" style="margin-top:8px"></div>',
+            '<div id="p4c" style="margin-top:8px"></div><div id="p4h" style="margin-top:8px;font-size:10.5px;line-height:1.2"></div>',
       /* Step 4's Generate, key box, Copy and hint are the layer's own. */
       slots: {},
       next: 'bz5knext', back: 'bz5kback', nextLabel: 'Next' },
