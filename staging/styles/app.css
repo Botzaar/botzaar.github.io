@@ -9,6 +9,7 @@ html{background:#0b0e17;color-scheme:dark}*{scrollbar-width:none}*::-webkit-scro
 #top button,#top a{white-space:nowrap;touch-action:manipulation;background:#10141f;border:1px solid #232c44;color:#c9d4f2;border-radius:9px;padding:8px 9px;font-size:11px;font-family:inherit;text-decoration:none}
 #tBuild.on,#tEdit.on{background:#5fd0c4;color:#1a1208;border-color:#5fd0c4;font-weight:bold}
 #save.ok{color:#7dff8a;border-color:#2f7a45}
+#save.unsaved{color:#ffd166;border-color:#8a6d2f}
 #main{display:flex;flex-direction:column;height:calc(100% - 50px - 44px);width:100%;overflow:hidden}
 #tools{width:100%;height:84px;flex:none;display:flex;flex-direction:row;align-items:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;background:#05070c;border-bottom:1px solid #151a2e;padding:5px 6px;touch-action:pan-x;overscroll-behavior:contain}
 #tools h2{display:none}
