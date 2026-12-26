@@ -2,6 +2,9 @@ import { test, expect, Page, Locator } from '@playwright/test';
 
 // The owner's phone: 414x736 CSS pixels, real touch.
 test.use({ viewport: { width: 414, height: 736 }, hasTouch: true, isMobile: true });
+// Headless chromium refuses clipboard writes unless the context is granted them; that is the
+// harness, not the app, so it is granted here rather than turned into a failure.
+test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
 // 2044: this walks the flow the app actually ships today. The old spec drove ids from the
 // previous sign-up screens (#xAe, #xAp, #xAgo, #bz3box, #bz4box, #bz5go, #bzHost...) and waited
@@ -195,13 +198,17 @@ test('A: a fresh member signs up through all five steps at 414x736', async ({ pa
   // Step 4: a real key appears and Copy and Next are usable.
   await next3.click();
   // Step 4 does not make the key by itself any more: the member presses "Generate a key" here,
-  // or makes it later from Settings. The test presses it, then holds the screen to a real key.
-  const gen = page.getByRole('button', { name: /Generate a key|Generate again/i }).first();
+  // or makes it later from Settings. The key lands in #bz4key. The #bz5key card is a second, older
+  // copy in the DOM that paints nothing, so it is never asserted on.
+  const keybox = page.locator('#bz4key');
+  await expect(keybox, 'step 4 key card is on screen').toBeVisible({ timeout: 30000 });
+  await expect(keybox, 'step 4 starts with no key').toHaveText(/No key yet/i);
+  const gen = page.locator('#bz4gen');
   if (await gen.isVisible().catch(() => false)) await usable(page, gen, 'step 4 Generate a key').then((l) => l.click());
-  const keybox = await pick(page, ['#bz5key', '#bz5msgw'], 'step 4 key box');
-  await expect(keybox, 'step 4 shows a real key within 20 seconds').toContainText(/[A-Za-z0-9_-]{20,}/, {
+  await expect(keybox, 'step 4 shows a real key once Generate is pressed').toHaveText(/[0-9a-f]{20,}/i, {
     timeout: 20000,
   });
+  await expect(keybox, 'the key card no longer says No key yet').not.toHaveText(/No key yet/i);
   const copy = await usable(page, page.getByRole('button', { name: /Copy the key/i }).first(), 'step 4 Copy API key');
   await expect(copy, 'step 4 Copy API key is enabled').toBeEnabled();
   const next4 = await usable(page, page.getByRole('button', { name: /^Next$/ }).first(), 'step 4 Next');
@@ -274,7 +281,7 @@ test('B: a member who comes back lands in the office, not on the steps', async (
     .getByRole('button', { name: /^Next$/ })
     .first()
     .click();
-  await pick(page, ['#bz5key'], 'step 4 key box');
+  await pick(page, ['#bz4key', '#bz5key'], 'step 4 key box');
   await page
     .getByRole('button', { name: /^Next$/ })
     .first()
