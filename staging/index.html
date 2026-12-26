@@ -1089,6 +1089,21 @@ if(window.MutationObserver){var mo=new MutationObserver(ready);els.forEach(funct
 the office is drawn, and a loading page that stops refreshes itself instead of sitting there. This
 runs in the head so it is there in every document, whatever the app does to the rest of the page. */
 (function(){try{
+ /* A sign-out that reloaded into this document: page 1 is covered from the first frame, before the
+    layer's own script has run, and uncovered the moment page 1 is drawn. */
+ var ov=parseInt(sessionStorage.getItem('bzOutHold')||'0',10)||0;
+ if(ov&&Date.now()-ov<20000){
+  var cov=document.createElement('div');cov.id='bzOutCov';
+  cov.setAttribute('style','position:fixed;inset:0;z-index:2147483645;background:#0b0e17;color:#e8ecf4;display:flex;align-items:center;justify-content:center;font:600 13px Inter,system-ui,-apple-system,sans-serif');
+  cov.textContent='Signing you out\u2026';
+  try{(document.documentElement).appendChild(cov);}catch(e){}
+  var ot0=Date.now();
+  var oiv=setInterval(function(){try{
+   var s1=document.getElementById('bzFxS1'),dr=document.getElementById('bzFxDoor');
+   var ok=(s1&&s1.getBoundingClientRect().height>40)||(dr&&dr.getBoundingClientRect().height>10);
+   if(ok||Date.now()-ot0>12000){clearInterval(oiv);if(cov.parentNode)cov.parentNode.removeChild(cov);try{sessionStorage.removeItem('bzOutHold');}catch(e){}}
+  }catch(e){}},150);
+ }
  var v=parseInt(sessionStorage.getItem('bzOfficeHold')||'0',10)||0;
  if(!v||Date.now()-v>25000)return;
  var t0=Date.now();

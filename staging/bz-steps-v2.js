@@ -3425,6 +3425,9 @@
       so.addEventListener('click', function () {
         /* 2079: the app's own sign-out, called directly. Looking for a visible "Sign out" control
            found nothing on these pages, which is why this control did nothing at all. */
+        /* 2079: the app's own sign-out-and-reload, which is how it reaches its signed-out state and
+           page 1. Sign-out must never travel through Back at page 2. */
+        try { if (typeof window.__bzOutThenReload === 'function') { window.__bzOutThenReload(); return; } } catch (eSO7) {}
         try { if (APP && typeof APP.signOut === 'function') { APP.signOut(); return; } } catch (eSO3) {}
         try { if (typeof window.__bzSignOut === 'function') { window.__bzSignOut(); return; } } catch (eSO4) {}
         var b = null;
@@ -4660,6 +4663,7 @@
     var so = box.querySelector('#bzFxSignOut');
     if (so) so.addEventListener('click', function () {
       /* 2079: the app's own sign-out, called directly, as above. */
+      try { if (typeof window.__bzOutThenReload === 'function') { window.__bzOutThenReload(); return; } } catch (eSO8) {}
       try { if (APP && typeof APP.signOut === 'function') { APP.signOut(); return; } } catch (eSO5) {}
       try { if (typeof window.__bzSignOut === 'function') { window.__bzSignOut(); return; } } catch (eSO6) {}
       var b = null;
@@ -5592,7 +5596,7 @@
   /* The press's hold ends with the loading page: the flag and the budget go with it, so no later
      visit can be shown a loading page for a press that is long over. */
   function fxLoadEnd() {
-    try { sessionStorage.removeItem('bzOfficeHold'); sessionStorage.removeItem('bzLdTry'); } catch (eI2) {}
+    try { sessionStorage.removeItem('bzOfficeHold'); sessionStorage.removeItem('bzLdTry'); sessionStorage.removeItem('bzOutHold'); } catch (eI2) {}
     FXLd.on = 0;
     FXLd.watch = 0;
     FX_ENTERING = 0;
@@ -5600,7 +5604,14 @@
   /* 2079: signing out goes straight to page 1, and the loading screen covers the way there until
      page 1 is really drawn - never a blank or a half-built page on the way out. */
   function fxSignOutLoad() {
+    /* The app signs out and reloads, so the screen has to carry into the next document: the flag
+       is what keeps page 1 covered until page 1 is really drawn there. */
+    try { sessionStorage.setItem('bzOutHold', String(Date.now())); } catch (eOH9) {}
     try { fxLoadOn('Signing you out\u2026'); } catch (e0) {}
+    fxSignOutWatch();
+  }
+  /* Page 1 is drawn: the screen comes down. Nothing else ends it. */
+  function fxSignOutWatch() {
     var t0 = (new Date()).getTime();
     var tick = function () {
       try {
@@ -6274,6 +6285,11 @@
       /* A document that opened straight into the loading page is watched the same way: the office
          comes up, or the page refreshes itself, or the panel comes back with the username in it. */
       if (held) setTimeout(function () { try { fxLoadWatch(FX_LOAD_MAX2); } catch (eHW) {} }, 60);
+      /* A sign-out that reloaded into this document: page 1 is covered until it is drawn. */
+      var ohv = parseInt(sessionStorage.getItem('bzOutHold') || '0', 10) || 0;
+      if (ohv > 0 && (Date.now() - ohv) < 20000) setTimeout(function () {
+        try { fxLoadOn('Signing you out\u2026'); fxSignOutWatch(); } catch (eHW2) {}
+      }, 30);
     } catch (eOH3) {}
     try {
       window.__bzEarly1 = 'flag=' + (sessionStorage.getItem('bzS1Hold') || '-') + ' body=' + (!!document.body);
