@@ -3855,8 +3855,6 @@
         'border-top:5px solid #5fd0c4;display:inline-block"></i></button>' +
       '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:' + S1T + ';bottom:' + S1B + ';overflow-y:auto;overflow-x:hidden">' +
         '<div id="bzFxS1Inner" style="width:100%">' +
-        '<div id="bzFxLangPanel" style="display:none;width:200px;margin:0 0 0 auto;background:#0c1120;border:1px solid #223050;' +
-          'border-radius:12px;padding:6px;box-shadow:0 14px 30px rgba(0,0,0,.55)"></div>' +
         '<h1 style="font:800 16px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 3px;color:#e8ecf4">' + fxT('Sign in to open your office.') + '</h1>' +
         '<p class="sub" style="font:400 11.5px/1.4 Inter,system-ui,sans-serif;color:#8fa0c8;margin:0 0 2px">' + fxS1Sub() + '</p>' +
         '<div id="bzFxG2" style="margin:0"><div id="bzFxGSlot" style="margin:0"></div></div>' +
@@ -3880,6 +3878,14 @@
           '<a href="/connect.html" target="_blank" rel="noopener" style="color:#7f8db0;text-decoration:none">' + fxT('How to connect') + '</a>' +
         '</div>' +
       '</div></div>' +
+      /* 2123: the list is an overlay now, hung under the languages control and above the page, so
+         opening or closing it moves nothing at all - not the copy, not the scroll, nothing. Its top
+         is taken from the control's own box in fxS1Fit, so it sits right under it on any phone. */
+      '<div id="bzFxLangPanel" style="position:absolute;right:18px;top:132px;width:200px;z-index:30;display:none;' +
+        /* 2123: lightly see-through, so the page reads faintly behind it; the names stay opaque and
+           fully legible, and the border and the size are the ones it had. */
+        'background:rgba(12,17,32,.94);border:1px solid #223050;border-radius:12px;padding:6px;' +
+        'box-shadow:0 14px 30px rgba(0,0,0,.55);max-height:calc(100% - 300px);overflow-y:auto;overflow-x:hidden"></div>' +
       '<div class="bzBand" style="position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible">' +
         (wm ? '<span style="position:absolute;left:-24px;bottom:6px;width:240px;height:49.3px;opacity:.06;display:block">' +
           wm.replace('<svg ', '<svg style="width:100%;height:100%;display:block" ') + '</span>' : '') +
@@ -4038,6 +4044,15 @@
       b.style.setProperty('top', top + 'px', 'important');
       b.style.setProperty('bottom', bot + 'px', 'important');
     }
+    /* 2123: the list hangs under the languages control, measured from the control's own box. */
+    try {
+      var tb = box.querySelector('#bzFxLangTab'), lp = box.querySelector('#bzFxLangPanel');
+      if (tb && lp) {
+        var tr = tb.getBoundingClientRect(), br = box.getBoundingClientRect();
+        lp.style.setProperty('top', Math.round(tr.bottom - br.top + 2) + 'px', 'important');
+        lp.style.setProperty('right', '18px', 'important');
+      }
+    } catch (eLP) {}
     /* The small print is one line on a 414 page; on a narrower phone it wraps instead of running
        off the edge, and the fit below absorbs the extra line. */
     var note = box.querySelector('#bzFxS1 .note');
