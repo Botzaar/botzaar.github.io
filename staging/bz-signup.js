@@ -56,7 +56,7 @@
     window.__bzLastStatus = txt || '';
     try {
       var e = document.getElementById('bzS2st');
-      if (e) { e.textContent = txt || ''; e.style.display = txt ? 'block' : 'none'; }
+      if (e) { e.textContent = String(txt || '').replace(/[\u2026.\s]+$/,''); e.style.display = txt ? 'block' : 'none'; }
     } catch (e2) {}
     /* v1416: when the approved loading page is the screen, its line is the one that speaks */
     try { if (window.__bzLdUp && window.__bzLdUp() && window.__bzLdMsg && txt) window.__bzLdMsg(txt); } catch (e3) {}
@@ -205,7 +205,7 @@
       if (window.__bzLdOn) window.__bzLdOn();
       var _le = document.getElementById('bzLd');
       if (_le) { _le.__bzShownByRule = 1; _le.style.setProperty('display', 'flex', 'important'); }
-      if (window.__bzLdMsg) window.__bzLdMsg(msg || 'Opening your office…');
+      if (window.__bzLdMsg) window.__bzLdMsg(msg || 'Opening your office');
     } catch (e) {}
   }
 
