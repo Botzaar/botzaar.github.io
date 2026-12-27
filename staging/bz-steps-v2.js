@@ -497,10 +497,12 @@
     }
     var label = step === 5 ? 'Enter office' : 'Next';
     /* No Back on step 2: it is the first step after signing in, so there is nothing behind it. */
+    /* 2121: no Back on step 2 - it is the first page after signing in, so there is nothing behind it.
+       The arrow is out of the flow (absolute, left 18px), so taking it away moves nothing else. */
     var foot = step === 1 ? '' :
       '<div class="foot">' +
         '<div class="row">' +
-          '<button type="button" class="back2" data-nav="back" aria-label="Back">&#8249;</button>' +
+          (step === 2 ? '' : '<button type="button" class="back2" data-nav="back" aria-label="Back">&#8249;</button>') +
           '<button class="btn" data-nav="next" disabled>' + label + '</button>' +
         '</div>' +
         (step === 2 ? '<button type="button" class="skip" data-skip>I don’t use an assistant yet</button>' : '') +
@@ -4456,6 +4458,10 @@
       'font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:left;overflow:hidden;cursor:pointer}' +
     '#bzFxPn .bz2t:disabled{opacity:.5;cursor:default}' +
     '#bzFxPn .bz2t.on{border-color:#5fd0c4!important}' +
+    /* 2121: a tapped soon tile takes a light red frame and a light red label - its own state, not
+       the teal selection. Border and label only: no fill, no size, nothing moves. */
+    '#bzFxPn .bz2t.bzsoon{border-color:#ff8a8a!important}' +
+    '#bzFxPn .bz2t.bzsoon .nm,#bzFxPn .bz2t.bzsoon .st{color:#ff8a8a!important}' +
     '#bzFxPn .bz2t .ic{width:29.5px;height:29.5px;min-width:29.5px;flex:0 0 29.5px;display:flex;align-items:center;justify-content:center}' +
     '#bzFxPn .bz2t .ic svg,#bzFxPn .bz2t .ic img{width:100%;height:100%;display:block}' +
     '#bzFxPn .bz2t .nm{font-size:10.5px;line-height:1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
@@ -5019,6 +5025,17 @@
     var p = apiCall('pick');
     return p ? String(p) : '';
   }
+  /* 2121: the light red frame lives on the soon tile the member tapped. One tile at a time: tapping
+     the same tile again, tapping another soon tile, or choosing Instinct clears it. */
+  var FX_SOON = '';
+  function fxSoonMark(id) {
+    var box = document.getElementById('bzFxPn');
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.bz2t'), function (o) {
+      var mine = !!id && o.getAttribute('data-tool') === id;
+      if (mine !== o.classList.contains('bzsoon')) o.classList.toggle('bzsoon', mine);
+    });
+  }
   function fx2Tile(t) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -5038,6 +5055,13 @@
         apiCall('setPick', t.id);
         try { if (typeof window.__bzPickPaint === 'function') window.__bzPickPaint(); } catch (ePP) {}
         try { fx2Paint(document.getElementById('bzFxPn')); } catch (e2) {}
+        /* 2121: a tool the app still calls soon shows the light red frame when it is tapped, not the
+           teal selection - the tile is not ready, and the frame says so. A real pick (Instinct)
+           clears any soon frame: the two states are never on together. Nothing else about the press
+           changes: the pick itself is still made exactly as before. */
+        if (t.st && /^soon$/i.test(String(t.st))) FX_SOON = (FX_SOON === t.id) ? '' : t.id;
+        else FX_SOON = '';
+        try { fxSoonMark(FX_SOON); } catch (eS0) {}
       });
     } else {
       /* v2086: a tile that cannot be chosen answers the tap itself. Muse is not available yet, so
@@ -5045,6 +5069,9 @@
       b.addEventListener('click', function () {
         var st = b.querySelector('.st');
         if (st && st.textContent !== 'Unavailable') st.textContent = 'Unavailable';
+        /* 2121: the tapped soon tile takes a light red frame. Tapping it again takes the frame off. */
+        FX_SOON = (FX_SOON === t.id) ? '' : t.id;
+        try { fxSoonMark(FX_SOON); } catch (eS1) {}
       });
     }
     return b;
@@ -5118,6 +5145,7 @@
       if (mine && mine.checked !== on2) mine.checked = on2;
     } catch (eS) {}
     fx2Paint(box);
+    try { fxSoonMark(FX_SOON); } catch (eS2) {}
   }
   /* The app's own consent record, asked for again until the app says it is on. */
   function fxConsentRetry() {
@@ -5667,6 +5695,7 @@
     if (!pg) return;
     var box = fxPnBuild(st);
     if (!box) return;
+    if (st !== 2) { FX_SOON = ''; }
     /* Nothing of the app's own pages shows: they are made invisible, never removed, because
        the app reads its own markup to know where it is. */
     ['gate', 'bz5', 'xGate', 'gS2', 'xAs', 'gS1', 'bzS2'].forEach(function (id) {
@@ -5717,8 +5746,25 @@
       var bb = document.createElement('button');
       bb.type = 'button'; bb.className = 'back2'; bb.setAttribute('data-bz', 'mine');
       bb.setAttribute('aria-label', 'Back'); bb.innerHTML = '&#8249;';
-      bb.addEventListener('click', function () { fxPress(el(pg.back)); });
+      bb.addEventListener('click', function () { if (st === 2) return; fxPress(el(pg.back)); });
       fs.appendChild(bb);
+    }
+    /* 2121: step 2 has no Back - it is the first page after signing in, so there is nothing behind
+       it. The button keeps its box (visibility, not display) so the tick, the tiles, the note and
+       Next keep their exact place. */
+    var mineB = fs ? fs.querySelector('button[data-bz="mine"]') : null;
+    if (mineB) {
+      if (st === 2) {
+        mineB.style.visibility = 'hidden';
+        mineB.style.pointerEvents = 'none';
+        mineB.setAttribute('aria-hidden', 'true');
+        mineB.setAttribute('tabindex', '-1');
+      } else {
+        mineB.style.visibility = '';
+        mineB.style.pointerEvents = '';
+        mineB.removeAttribute('aria-hidden');
+        mineB.removeAttribute('tabindex');
+      }
     }
     var mineN = fn ? fn.querySelector('button[data-bz="mine"]') : null;
     if (fn && !mineN) {
