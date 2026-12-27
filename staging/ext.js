@@ -1804,26 +1804,28 @@ try{var _cov=document.getElementById('bzPpNow');
   try{if(window.__bzSave5){window.__bzSave5('',function(){_bzAfterOnb();},function(_e){try{window.__bzSave5Err=String(_e||'');}catch(_e2){}});}else{_bzAfterOnb();}}catch(_e1){}
   /* 1672: the office paints on boot only, so one reload after the account is saved gives the member the
      real loading screen and a finished office. Once per session, never a loop. */
-  /* v2088: this reload is the jump he feels after Enter office. It stays as the fallback, but only for a
-     page that cannot stand the office up itself: the office gets three seconds to prove it painted (a dash
-     with height and its content drawn, the same proof the app's own hand-off uses), and only a page that
-     never gets there reloads. Once per session, never a loop. */
+  /* v2089: the reload is the jump he feels after Enter office. The office is now built on the page that is
+     already open, with the same two calls the boot path makes: __bzOfficeReload loads the saved office into the
+     map, __bzDash draws the roster into #dIn. The reload stays, but only for a page that is still empty after
+     that. The proof is the roster's own rows, .task[data-n] inside #dIn: any other selector reads zero on a
+     finished office and would lie. Once per session, never a loop. */
   function _bzAfterOnb(){try{
     if(sessionStorage.getItem('bzOnbReloaded'))return;
     sessionStorage.setItem('bzOnbReloaded','1');
+    try{if(window.__bzOfficeBoot)window.__bzOfficeBoot();}catch(_eb){}
     var _t0=Date.now();
     (function _bzOnbWatch(){
-      var _h=0,_txt=0,_staff=0,_ok=false,_waited=Date.now()-_t0;
+      var _h=0,_rows=0,_txt=0,_ok=false,_waited=Date.now()-_t0;
       try{
         var _d=document.getElementById('dash');
         _h=_d?Math.round(_d.getBoundingClientRect().height):0;
         _txt=_d?String(_d.innerText||'').replace(/\s+/g,' ').trim().length:0;
-        _staff=_d?_d.querySelectorAll('.bot,.stf,.emp,.desk,[data-bot]').length:0;
-        _ok=!!window.__bzOfficeProven&&_h>40&&(_staff>0||_txt>80);
+        _rows=document.querySelectorAll('#dIn .task[data-n]').length;
+        _ok=_h>40&&_rows>0;
       }catch(_e0){}
-      try{console.log('[bz-afteronb] '+(_ok?'in place':'waiting')+' h='+_h+' staff='+_staff+' text='+_txt+' proven='+!!window.__bzOfficeProven+' waited='+_waited);}catch(_e1){}
+      try{console.log('[bz-afteronb] '+(_ok?'in place':'waiting')+' h='+_h+' rows='+_rows+' text='+_txt+' waited='+_waited);}catch(_e1){}
       if(_ok)return;
-      if(_waited<3000){setTimeout(_bzOnbWatch,250);return;}
+      if(_waited<2500){setTimeout(_bzOnbWatch,250);return;}
       try{location.reload();}catch(_er){}
     })();
   }catch(_es){}}
