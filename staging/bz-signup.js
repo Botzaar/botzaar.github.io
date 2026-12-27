@@ -823,7 +823,7 @@
       if (screen !== 'done') return;
       if (appIncomplete()) { toGate(); return; }
       try { document.body.classList.remove('bzOut'); document.body.classList.add('bzAuth', 'bzOk'); } catch (e) {}
-      /* v2088: Enter office must open in place, and the page must not reload to get there. This line is
+      /* v2089: Enter office must open in place, and the page must not reload to get there. This line is
          what the whole hand-off waits on, so it says out loud what it got: the open hook's return value,
          whether #dash exists and how tall it is, and whether the office's own builder put rows on it. */
       try {
@@ -834,10 +834,10 @@
             var _d = document.getElementById('dash');
             var _h = _d ? Math.round(_d.getBoundingClientRect().height) : -1;
             var _tx = _d ? String(_d.innerText || '').replace(/\s+/g, ' ').trim().length : 0;
-            var _st = _d ? _d.querySelectorAll('.bot,.stf,.emp,.desk,[data-bot]').length : 0;
-            var _ok = _h > 40 && (_st > 0 || _tx > 80);
+            var _st = document.querySelectorAll('#dIn .task[data-n]').length;
+            var _ok = _h > 40 && _st > 0;
             if (_ok) window.__bzOfficeProven = 1;
-            try { console.log('[bz-settle] open=' + _oa + ' dash=' + !!_d + ' h=' + _h + ' staff=' + _st + ' text=' + _tx + ' proven=' + !!window.__bzOfficeProven); } catch (_e1) {}
+            try { console.log('[bz-settle] open=' + _oa + ' dash=' + !!_d + ' h=' + _h + ' rows=' + _st + ' text=' + _tx + ' proven=' + !!window.__bzOfficeProven); } catch (_e1) {}
           } catch (_e0) {}
         })();
       } catch (e) {}
