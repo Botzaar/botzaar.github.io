@@ -4522,8 +4522,17 @@
 
   /* A press the layer forwards is a real pointer sequence on the app's own control, because the
      app listens for the pointer, not for a click. */
+  /* 2102: a press this layer forwards must not come back through the layer's own listeners.
+     The forwarding dispatches a full pointer sequence on the app's control, which the tile
+     listeners below and the document pointerup listener catch again, each round re-rendering
+     the sheet - about 990 rounds in one task on a mouse click. One flag, set for the duration
+     of the forward and cleared in the finally, stops the re-entry. What the press does is
+     unchanged. */
+  var FX_FWD = 0;
   function fxPress(t) {
     if (!t) return false;
+    if (FX_FWD) return false;
+    FX_FWD++;
     try {
       var opts = { bubbles: true, cancelable: true, composed: true, button: 0, buttons: 1, pointerId: 1, pointerType: 'touch', isPrimary: true };
       try { t.dispatchEvent(new PointerEvent('pointerdown', opts)); } catch (e1) {}
@@ -4534,6 +4543,7 @@
       try { t.click(); } catch (e6) {}
       return true;
     } catch (e) { return false; }
+    finally { FX_FWD = 0; }
   }
   function fxShown(n) {
     if (!n) return false;
@@ -5440,6 +5450,7 @@
            choose this boss. The press is forwarded to the app's own control, because it is the
            app's choice that has to change, not only the layer's mark. */
         n.addEventListener('click', function () {
+          if (FX_FWD) return;
           FX_PICK = row[1];
           try {
             var all = document.querySelectorAll('#' + n.id), app = null;
@@ -5449,7 +5460,7 @@
             if (app) fxPress(app); else fxPress(n);
           } catch (eT) {}
         }, true);
-        n.addEventListener('pointerup', function () { FX_PICK = row[1]; }, true);
+        n.addEventListener('pointerup', function () { if (FX_FWD) return; FX_PICK = row[1]; }, true);
       });
       var pick = FX_PICK;
       if (!pick) { try { pick = String(window.__bzAv || ''); } catch (eP) {} }
@@ -6199,6 +6210,7 @@
     fxShell();
     fxPreHide();
     document.addEventListener('pointerup', function (ev) {
+      if (FX_FWD) return;
       var t = ev.target;
       while (t && t !== document.body && !/^(BUTTON|A)$/.test(t.tagName)) t = t.parentElement;
       fxWatch(t);
