@@ -6146,11 +6146,16 @@
       if (d) { FXLd.on = 1; return; }
       d = fxLoadBuild();
       if (!d) return;
-      var _any0 = false; try { _any0 = !!(window.__bzLdAnyUp && window.__bzLdAnyUp()); } catch (eF9) {}
+      var _newRun = false; try { _newRun = !!(window.__bzLdNewRun && window.__bzLdNewRun()); } catch (eF9) {}
       (document.body || document.documentElement).appendChild(d);
-      /* 2119: the clone starts empty only when it is the first thing on screen. Taking over from another
-         robot continues that run - a reset there is the drain the verifier saw at the handover. */
-      try { if (window.__bzLdReset && !_any0) window.__bzLdReset(); } catch (eF0) {}
+      /* 2120: the clone starts empty only when this is a new run - the previous one finished, or nothing has
+         been on screen for a while. Taking over from a loader that is still climbing continues that climb.
+         The old test ("nothing else on screen") was true for a moment at the handover and reset it, which is
+         the 82 -> 20 drain the verifier measured. */
+      try { if (window.__bzLdReset && _newRun) window.__bzLdReset(); } catch (eF0) {}
+      /* 2120: and paint it in this frame, so the clone first drawn frame is the value it inherits, not the
+         stale clip copied out of #bzLd. */
+      try { if (window.__bzLdSync) window.__bzLdSync(); } catch (eF1) {}
       FXLd.on = 1; FXLd.t = Date.now();
       /* The live line: the same stages the app reports, read from the app's own state. */
       var say = function (line) {
