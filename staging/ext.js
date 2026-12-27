@@ -1804,11 +1804,10 @@ try{var _cov=document.getElementById('bzPpNow');
   try{if(window.__bzSave5){window.__bzSave5('',function(){_bzAfterOnb();},function(_e){try{window.__bzSave5Err=String(_e||'');}catch(_e2){}});}else{_bzAfterOnb();}}catch(_e1){}
   /* 1672: the office paints on boot only, so one reload after the account is saved gives the member the
      real loading screen and a finished office. Once per session, never a loop. */
-  /* v2091: the reload is the fallback again, not the path. The office is opened on the page that is already
-     open, and it counts as open only when the member can see it: #dash displayed and visible, tall, with rows
-     in #dIn and words in the office. Height and rows alone were satisfied by an office that was built and
-     hidden (html.bzSignedOut hides #dash), which is why 2089 reported rows=12 with text=0 and looked blank.
-     Six seconds is the fallback window, once per session, never a loop. */
+  /* v2094: the proof was lying. It said vis=false on an element the chain read as visible, because a computed
+     style tells you about the element, not about what is on top of it. It now asks the page what is actually at
+     the office's own centre: if that element is #dash or inside it, the member is looking at the office. The
+     reload stays as the fallback, six seconds, once per session. */
   function _bzAfterOnb(){try{
     if(sessionStorage.getItem('bzOnbReloaded'))return;
     sessionStorage.setItem('bzOnbReloaded','1');
@@ -1816,19 +1815,25 @@ try{var _cov=document.getElementById('bzPpNow');
     try{if(window.__bzDash)window.__bzDash();}catch(_ed1){}
     var _t0=Date.now();
     (function _bzOnbWatch(){
-      var _h=0,_rows=0,_txt=0,_vis=false,_ok=false,_waited=Date.now()-_t0;
+      var _h=0,_w=0,_rows=0,_txt=0,_vis=false,_top='',_topIn=false,_ok=false,_waited=Date.now()-_t0;
       try{
         var _d=document.getElementById('dash');
         if(_d){
           var _c=getComputedStyle(_d);
-          _h=Math.round(_d.getBoundingClientRect().height);
+          var _r=_d.getBoundingClientRect();
+          _h=Math.round(_r.height);_w=Math.round(_r.width);
           _vis=(_c.display!=='none'&&_c.visibility!=='hidden');
           _txt=String(_d.innerText||'').replace(/\s+/g,' ').trim().length;
+          try{
+            var _t2=document.elementFromPoint(Math.round(_r.left+_r.width/2),Math.round(_r.top+_r.height/2));
+            _topIn=!!(_t2&&(_t2===_d||_d.contains(_t2)));
+            _top=_t2?((_t2.tagName||'')+(_t2.id?'#'+_t2.id:'')+(typeof _t2.className==='string'&&_t2.className?'.'+String(_t2.className).trim().split(/\s+/).slice(0,2).join('.'):'')):'none';
+          }catch(_eT){}
         }
         _rows=document.querySelectorAll('#dIn .task[data-n]').length;
-        _ok=_vis&&_h>40&&_rows>0&&_txt>80;
+        _ok=_topIn&&_h>40&&_w>40&&_rows>0&&_txt>80;
       }catch(_e0){}
-      try{console.log('[bz-afteronb] '+(_ok?'in place':'waiting')+' vis='+_vis+' h='+_h+' rows='+_rows+' text='+_txt+' so='+((document.documentElement.classList&&document.documentElement.classList.contains('bzSignedOut'))?1:0)+' waited='+_waited);}catch(_e1){}
+      try{console.log('[bz-afteronb] '+(_ok?'in place':'waiting')+' top='+_top+' topIn='+(_topIn?1:0)+' vis='+_vis+' h='+_h+' rows='+_rows+' text='+_txt+' waited='+_waited);}catch(_e1){}
       if(_ok)return;
       if(_waited<6000){setTimeout(_bzOnbWatch,250);return;}
       try{location.reload();}catch(_er){}
