@@ -1268,8 +1268,7 @@
                 (html.bzBoot body>*:not(#bzLd)). The layer is a body child, so it takes its own
                 visibility back, or a slow boot would leave the design invisible. */
              '#bzStepsV2,#bzStepsV2 *{visibility:visible!important}' +
-             '#bzStepsV2{pointer-events:auto!important}' +
-             '#bzStepsV2 button,#bzStepsV2 input,#bzStepsV2 a,#bzStepsV2 select,#bzStepsV2 textarea,#bzStepsV2 label,#bzStepsV2 .on,#bzStepsV2 .tile,#bzStepsV2 .ti{pointer-events:auto!important}' +
+             '#bzStepsV2,#bzStepsV2 *{pointer-events:auto!important}' +
              '#bzStepsV2{touch-action:manipulation}' +
              '#bzStepsV2 .tick,#bzStepsV2 .tick *{cursor:pointer}' +
              '#bzStepsV2 .tick{padding:2px 0}' +
@@ -5013,25 +5012,27 @@
     b.type = 'button';
     b.className = 'bz2t';
     b.setAttribute('data-tool', t.id);
-    if (t.off) b.disabled = true;
     b.innerHTML = '<span class="ic">' + fx2Mark(t.id) + '</span><span class="nm">' + t.name + '</span>' +
       (t.st ? '<i class="st">' + t.st + '</i>' : '');
     if (!t.off) {
       b.addEventListener('click', function () {
-        /* The app's own card is what its step-2 Next reads, so it is pressed while the app has
-           not already marked this one. Read before anything is written: the record below would
-           otherwise answer for the card and the press would be skipped. */
+        /* v2086: the press lands on the tile the layer draws, and the layer makes the pick with
+           its own call (APP.pickTool, the app's own card underneath) while the app has not already
+           marked this one. Read before anything is written: the record below would otherwise
+           answer for the card and the press would be skipped. */
         var had = fx2Card();
-        try {
-          if (had !== t.id) {
-            var real = document.getElementById('xAs_' + t.id);
-            if (real) real.click();
-          }
-        } catch (eR) {}
+        try { if (had !== t.id) APP.pickTool(t.id); } catch (eR) {}
         /* The app's own record of the choice, through its published function. */
         apiCall('setPick', t.id);
         try { if (typeof window.__bzPickPaint === 'function') window.__bzPickPaint(); } catch (ePP) {}
         try { fx2Paint(document.getElementById('bzFxPn')); } catch (e2) {}
+      });
+    } else {
+      /* v2086: a tile that cannot be chosen answers the tap itself. Muse is not available yet, so
+         it says so where the member's finger is, instead of swallowing the press. */
+      b.addEventListener('click', function () {
+        var st = b.querySelector('.st');
+        if (st && st.textContent !== 'Unavailable') st.textContent = 'Unavailable';
       });
     }
     return b;
