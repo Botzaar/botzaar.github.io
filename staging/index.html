@@ -207,7 +207,7 @@ try{
 html:not(.bzdbg) #bzBug,html:not(.bzdbg) #bzRepPanel,html:not(.bzdbg) #bzVer,html:not(.bzdbg) #bzBuildBadge{display:none!important}
 html:not(.bzdbg) #bzBug{pointer-events:none!important}</style><style id="bzFirstPaint">/* v1402: the very first frame is Botzaar's own black page, never the browser's white blank. */
 html,body{background:#0b0e17;color:#e8eefc;margin:0}</style>
-<script src="bz-flow.js?v=2116"></script>
+<script src="bz-flow.js?v=2117"></script>
 <script>/* v1312: the loader is what shows whenever the app is not ready. If nothing is painted, the loader is
 put up and the reason is written to the log. A black screen cannot exist: no painted screen means the loader. */
 (function(){if(window.__bzLoaderRule)return;window.__bzLoaderRule=1;
@@ -500,12 +500,12 @@ html.bzBoot #bzLd{display:flex!important}
 #bzLd .wm{margin:14px 0 0;line-height:0}
 #bzLd .wm svg{height:26px;width:auto;display:block}
 /* a fixed box, so a longer line cannot push anything: 18px tall, one line, never wraps */
-#bzLd .ms{position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:18px;font-size:13px;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 24px}
+#bzLd .ms{position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:1.35;font-size:10.5px;letter-spacing:.01em;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 24px}
 /* 2116: the line's own ellipsis, moving. The three dots are the ellipsis glyph itself, in the line's own
    font, size, colour and baseline, so their size and spacing are the ones the line always had - nothing
    is drawn or sized by hand. Only a clip changes: one dot, then two, then three, 500 ms per step. The
    glyph's advance is unchanged, so the line's width and position are identical. CSS only, no timers. */
-#bzLd .ms::after,#bzLd2 .ms::after,#bzLdOvMs::after,#bzLdEarlyT::after,#bzLdT::after,#bzPpNow .ms .mt::after{content:'\2026';display:inline-block;vertical-align:baseline;animation:bzLdDots 1.5s steps(1,end) infinite}
+#bzLd .ms::after,#bzLd2 .ms::after,#bzLdOvMs::after,#bzLdEarlyT::after,#bzLdT::after,#bzPpNow .ms .mt::after{content:'\2026';display:inline-block;vertical-align:baseline;font-size:inherit;animation:bzLdDots 1.5s steps(1,end) infinite}
 @keyframes bzLdDots{0%{clip-path:inset(-.3em 66.6% -.3em 0)}33.33%{clip-path:inset(-.3em 33.3% -.3em 0)}66.66%,100%{clip-path:inset(-.3em 0 -.3em 0)}}
 #bzPpNow .ms .dts{display:none!important}
 @media (prefers-reduced-motion:reduce){#bzLd .ms::after,#bzLd2 .ms::after,#bzLdOvMs::after,#bzLdEarlyT::after,#bzLdT::after,#bzPpNow .ms .mt::after{animation:none;clip-path:none}}
@@ -1110,12 +1110,12 @@ runs in the head so it is there in every document, whatever the app does to the 
 </script>
 <meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Botzaar">
-<link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preconnect" href="https://apis.google.com" crossorigin><link rel="dns-prefetch" href="https://apis.google.com"><link rel="preconnect" href="https://agent-hq-a5d21.firebaseapp.com" crossorigin><link rel="dns-prefetch" href="https://agent-hq-a5d21.firebaseapp.com"><link rel="apple-touch-icon" href="img/icon180.png?v=2116"><link rel="manifest" href="manifest.json?v=2116">
-<link rel="icon" type="image/png" sizes="32x32" href="img/icon32.png?v=2116">
-<meta property="og:title" content="Botzaar"><meta property="og:description" content="Build your bot office."><meta property="og:type" content="website"><meta property="og:url" content="https://cokfemo.github.io/ai-office/build/"><meta property="og:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2116"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Botzaar"><meta name="twitter:description" content="Build your bot office."><meta name="twitter:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2116">
+<link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preconnect" href="https://apis.google.com" crossorigin><link rel="dns-prefetch" href="https://apis.google.com"><link rel="preconnect" href="https://agent-hq-a5d21.firebaseapp.com" crossorigin><link rel="dns-prefetch" href="https://agent-hq-a5d21.firebaseapp.com"><link rel="apple-touch-icon" href="img/icon180.png?v=2117"><link rel="manifest" href="manifest.json?v=2117">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icon32.png?v=2117">
+<meta property="og:title" content="Botzaar"><meta property="og:description" content="Build your bot office."><meta property="og:type" content="website"><meta property="og:url" content="https://cokfemo.github.io/ai-office/build/"><meta property="og:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2117"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Botzaar"><meta name="twitter:description" content="Build your bot office."><meta name="twitter:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2117">
 <title>Botzaar - Build your office</title>
 <link rel="stylesheet" href="styles/app.css">
-<style>button,.task,.chp,.mr,.ne{touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.22)}button:active,.task:active,.chp:active,.mr:active,.ne:active{opacity:.62}button{transition:opacity .05s linear}#dash .di{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;cursor:pointer}#dash .di .dm{color:#5d6a8c;font-size:10px;flex:none;margin-inline-start:auto}</style><link rel="stylesheet" href="fonts/fonts.css?v=2116">
+<style>button,.task,.chp,.mr,.ne{touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.22)}button:active,.task:active,.chp:active,.mr:active,.ne:active{opacity:.62}button{transition:opacity .05s linear}#dash .di{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;cursor:pointer}#dash .di .dm{color:#5d6a8c;font-size:10px;flex:none;margin-inline-start:auto}</style><link rel="stylesheet" href="fonts/fonts.css?v=2117">
 <style id="bzBootCss">body:not(.bzOk) #gate{display:flex!important}/* v?: a member who has just signed out is not onboarding. The gate's legacy "Step 1 of 5" card was
    painted first and then replaced by the sign-in card, which is the different login page that flashed
    after sign-out. In the signed-out state the gate is never shown. */
@@ -1354,7 +1354,7 @@ member owes has to be visible in the ladybug. Both live here: the office is pull
  }catch(e){}},120);})();</script>
 <style>
 /* v1322: the loader line was too large at phone width; smaller, still readable, same place and colour. */
-#bzLd .ms,#bzLdEarlyT{font-size:10.5px!important;line-height:1.35!important;letter-spacing:.01em!important}
+#bzLd .ms,#bzLd2 .ms,#bzLdOvMs,#bzLdEarlyT,#bzLdT,#bzBootMsg{font-size:10.5px!important;line-height:1.35!important;letter-spacing:.01em!important}
 html body #gate #gS2 #xAx:enabled{background:rgba(95,208,196,.16)!important;background-image:none!important;color:#eafffb!important;-webkit-text-fill-color:#eafffb!important;border:1px solid rgba(95,208,196,.62)!important;box-shadow:inset 0 0 0 1px rgba(95,208,196,.22),0 4px 16px rgba(95,208,196,.20)!important;cursor:pointer!important;opacity:1!important}
 html body #gate #gS2 #xAx:enabled:active{background:rgba(95,208,196,.26)!important;box-shadow:inset 0 0 0 1px rgba(95,208,196,.34),0 2px 10px rgba(95,208,196,.26)!important;transform:scale(.985)!important}
 /* v1305: each tool sits centred in its own card: icon, label and the beta/soon mark share one centred column. */
@@ -1563,7 +1563,7 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
 <div style="width:60px;height:60px;position:relative"><img alt="" style="position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated;opacity:.22" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="><img alt="" style="position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated;clip-path:inset(100% 0 0 0)" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="></div>
 <div style="margin-top:14px;line-height:0"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:block" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div>
 </div>
-<div id="bzLdOvMs" style="position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:18px;font-size:13px;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Checking your sign-in…</div>
+<div id="bzLdOvMs" style="position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:1.35;font-size:10.5px;letter-spacing:.01em;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Checking your sign-in…</div>
 </div><script id="bzSeamless1590">/* 1590 STAGING: the overlay is in the document, first thing in body, so the first painted frame is the
    app's own loader art. This only keeps it on top, keeps its line in step with the app's, and removes it
    once the office is complete: real counters and a filled employees list. Six seconds is the hard stop. */
@@ -1574,7 +1574,7 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
   var iv=setInterval(function(){try{
     var o=document.getElementById('bzLdOv');
     if(!o){clearInterval(iv);return;}
-    try{var m1=document.querySelector('#bzLd .ms'),m2=document.getElementById('bzLdOvMs');if(m1&&m2){var _t1=String(m1.textContent||'').replace(/[\u2026.\s]+$/,'');if(m2.textContent!==_t1)m2.textContent=_t1;}}catch(e){}
+    try{var m1=document.querySelector('#bzLd .ms'),m2=document.getElementById('bzLdOvMs');if(m1&&m2){var _t1=String(m1.textContent||'').replace(/[\u2026.\s]+$/,'');if(_t1&&m2.textContent!==_t1)m2.textContent=_t1;}}catch(e){}
     var el=Date.now()-t0;
     /* a visitor who is not signed in never gets an office: the card is the screen, so the overlay goes as
        soon as the sign-in card is up, rather than sitting on it for six seconds. */
@@ -1616,7 +1616,7 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
   setInterval(fix,400);
 }catch(e){}})();</script>
 <!-- v1313: the first paint is the loader, before any other markup is parsed, so a blank frame cannot happen. -->
-<script>setInterval(function(){try{var e=document.getElementById('bzLd');if(e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>40){;}}catch(err){}},120);</script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="bzLG"><g fill="#fff"><path transform="translate(0 1030) scale(1 -1)" d="M125 0V625H625V500H750V125H625V0ZM375 375H495V500H375ZM375 125H495V250H375Z"/><path transform="translate(935 1030) scale(1 -1)" d="M250 0V125H125V500H250V625H625V500H750V125H625V0ZM375 130H500V495H375Z"/><path transform="translate(1870 1030) scale(1 -1)" d="M250 0V500H125V625H625V500H500V0Z"/></g><g fill="#5fd0c4"><path transform="translate(2680 1030) scale(1 -1)" d="M125 0V250H250V375H375V500H125V625H625V375H500V250H375V125H625V0Z"/><path transform="translate(3490 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(4425 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(5360 1030) scale(1 -1)" d="M125 0V625H625V500H750V375H625V125H750V0H500V125H375V0ZM375 375H500V500H375Z"/></g></g></defs></svg><div id="bzLd" role="status" aria-live="polite"><div class="mark"><div class="rb"><img class="rbB" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="><img class="rbF" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="></div><div class="wm"><svg viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div></div><div class="ms"></div><div class="rt"><button type="button" id="bzBootRetry"></button></div></div><script>/* v1417: the ladybug is on screen from the first paint, not from the end of the document. He asked
+<script>setInterval(function(){try{var e=document.getElementById('bzLd');if(e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>40){;}}catch(err){}},120);</script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="bzLG"><g fill="#fff"><path transform="translate(0 1030) scale(1 -1)" d="M125 0V625H625V500H750V125H625V0ZM375 375H495V500H375ZM375 125H495V250H375Z"/><path transform="translate(935 1030) scale(1 -1)" d="M250 0V125H125V500H250V625H625V500H750V125H625V0ZM375 130H500V495H375Z"/><path transform="translate(1870 1030) scale(1 -1)" d="M250 0V500H125V625H625V500H500V0Z"/></g><g fill="#5fd0c4"><path transform="translate(2680 1030) scale(1 -1)" d="M125 0V250H250V375H375V500H125V625H625V375H500V250H375V125H625V0Z"/><path transform="translate(3490 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(4425 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(5360 1030) scale(1 -1)" d="M125 0V625H625V500H750V375H625V125H750V0H500V125H375V0ZM375 375H500V500H375Z"/></g></g></defs></svg><div id="bzLd" role="status" aria-live="polite"><div class="mark"><div class="rb"><img class="rbB" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="><img class="rbF" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="></div><div class="wm"><svg viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div></div><div class="ms">Starting Botzaar</div><div class="rt"><button type="button" id="bzBootRetry"></button></div></div><script>/* v1417: the ladybug is on screen from the first paint, not from the end of the document. He asked
 for it to work in every state, and during a slow parse the loading page was up with no way to report it. This
 creates the button early; the panel script later adopts this same element and draws its own artwork in it. */
 (function(){try{
@@ -1670,7 +1670,7 @@ creates the button early; the panel script later adopts this same element and dr
     at the bottom, not wherever the last appearance left it. */
  var _wasUp=false;
  setInterval(function(){try{var up=window.__bzLdUp?window.__bzLdUp():false;if(up&&!_wasUp){_floor=0;p=-1;var f2=fEl();if(f2){f2.style.clipPath='inset(100% 0 0 0)';f2.style.webkitClipPath=f2.style.clipPath;}}_wasUp=up;}catch(e){}},60);
- window.__bzLdMsg=function(t){try{if(t===mtxt)return;mtxt=t;var m=mEl();if(m)m.textContent=String(t==null?'':t).replace(/[\u2026.\s]+$/,'');}catch(e){}};
+ window.__bzLdMsg=function(t){try{/* 2117: the line never goes blank. A writer with nothing to say - an empty string, or dots alone - leaves the words that are already there. */var s=String(t==null?'':t).replace(/[\u2026.\s]+$/,'');if(!s)return;if(s===mtxt)return;mtxt=s;var m=mEl();if(m)m.textContent=s;}catch(e){}};
  window.__bzLdUp=function(){try{return !!(el&&el.style.display!=='none');}catch(e){return false;}};
  window.__bzLdOff=function(why){try{if(window.__bzLdWhy663)window.__bzLdWhy663('LdOff why='+String(why));if(!el)return;
   /* v1414: the loading page comes down onto a real screen, never onto an empty gate. The gate used to take it
@@ -3676,7 +3676,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=2116c6a59cf6d')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=2117c6a59cf6d')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 try{(function(){var orig=FB.F.onSnapshot;if(typeof orig!=='function')return;window.__bzSnapCalls=[];
@@ -4519,7 +4519,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
    caches deleted, and nothing is registered, so the bytes on staging are always the bytes on the server.
    Production keeps its worker. Every build also stamps itself: data-build carries the ext.js hash, so any
    screenshot can be tied to a build instead of a guess. */
-(function(){try{var m=(function(){var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var v=/ext\.js\?v=2116([0-9a-f]+)/.exec(a[i].src||'');if(v)return v[1];}return '';})();
+(function(){try{var m=(function(){var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var v=/ext\.js\?v=2117([0-9a-f]+)/.exec(a[i].src||'');if(v)return v[1];}return '';})();
  m='dbc3510e1411f4bc';if(m)document.documentElement.setAttribute('data-build',m);
  window.__bzBuild=m;/* v1267: the staging site lives at the root of its own host, so a path test alone left it
    registering the production service worker. The host counts too, and on a staging host no worker may stay. */
@@ -4530,14 +4530,14 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){try{
   try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){try{caches.delete(k);}catch(e){}});}).catch(function(){});}catch(e){}
   try{navigator.serviceWorker.register=function(){return Promise.reject(new Error('no worker on staging'));};}catch(e){}
   return;}
- navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){/* v765: browsers strip the ?v=2116 query from scriptURL, so match on the path only */if(!/sw\.js$/.test(String(r.active&&r.active.scriptURL||'').split('?')[0])){try{r.unregister();}catch(e){}}});}).catch(function(){});
- navigator.serviceWorker.register('sw.js?v=2116',{scope:'.'}).catch(function(){});
+ navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){/* v765: browsers strip the ?v=2117 query from scriptURL, so match on the path only */if(!/sw\.js$/.test(String(r.active&&r.active.scriptURL||'').split('?')[0])){try{r.unregister();}catch(e){}}});}).catch(function(){});
+ navigator.serviceWorker.register('sw.js?v=2117',{scope:'.'}).catch(function(){});
 }catch(e){}});}</script><style>html.bzpLock #ppCard{visibility:hidden!important}
 /* v730: the consent tick was a 0x0 input that focus() could not reach, so a keyboard or screen-reader
    member had no control to tick and Next stayed disabled. Real box, real focus ring, real name. */
 #gChk,#iaChk{position:static!important;display:inline-block!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;opacity:1!important;visibility:visible!important;appearance:auto!important;-webkit-appearance:checkbox!important;clip:auto!important;clip-path:none!important;transform:none!important;flex:none!important;margin:2px 0 0!important;accent-color:#5fd0c4;cursor:pointer}
 #gChk:focus-visible,#iaChk:focus-visible{outline:2px solid #5fd0c4;outline-offset:2px}</style>
-<script src="i18n.js?v=2116"></script>
+<script src="i18n.js?v=2117"></script>
 <script id="bz-i18n-extra">/* v590: strings for the HQ subscription card, merged into the same dictionary the app uses. */
 (function(){try{var D=window.__bzI18N&&window.__bzI18N.D;if(!D)return;var ar=D.ar||(D.ar={});
 ar['Subscription']='الاشتراك';
@@ -4550,7 +4550,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=2116"></script><script src="pi.js?v=2116"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=2117"></script><script src="pi.js?v=2117"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -5271,7 +5271,7 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   /* 776: long tasks are folded into the one digest row per page load instead of one row each. */try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++){try{window.bzLog&&window.bzLog("longtask","blocked "+(es[i].duration|0)+"ms");}catch(e){}}});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=2116"></script>
+<script src="bz-signup.js?v=2117"></script>
 <script id="bzTapGuard761">/* 761: a sheet left over from the five sign-up pages must not eat taps once the office is on screen.
    He signed in, landed on HQ and the Profile tab refused until the page finished building: the step-5
    sheet (#xGate) was still sitting over the bar. While the office is painted that leftover sheet takes no
@@ -5316,7 +5316,7 @@ XX='مقفول';
  document.addEventListener('click',relay,true);
 }catch(e){}})();</script>
 
-<script src="bz-gsi.js?v=2116"></script><script src="bz-five.js?v=2116"></script>
+<script src="bz-gsi.js?v=2117"></script><script src="bz-five.js?v=2117"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 /* -----------------------------------------------------------------------------------------------------------
    19 December 2026 - THE OFFICE HAS NO SINGLE DOOR. Read this before adding a guard around the office.
@@ -5387,7 +5387,7 @@ window.__bzOpenApp=function(){
       'html.bzProfLoad #bzLd{display:flex!important}'+
       'html.bzProfLoad body>*:not(#bzLd){visibility:hidden!important}';
     (document.head||document.documentElement).appendChild(s);}catch(e){}}
-  function msg(t){try{var m=document.querySelector('#bzLd .ms');if(m)m.textContent=String(t==null?'':t).replace(/[\u2026.\s]+$/,'');}catch(e){}}
+  function msg(t){try{var s=String(t==null?'':t).replace(/[\u2026.\s]+$/,'');if(!s)return;var m=document.querySelector('#bzLd .ms');if(m)m.textContent=s;}catch(e){}}
   function start(auto){
     try{
       var e=pp(); if(!e)return;
@@ -5406,7 +5406,7 @@ window.__bzOpenApp=function(){
     var d=Date.now()-st.t0, raised=st.raised, old=st.oldmsg;
     st.live=0;try{clearInterval(st.iv);clearTimeout(st.t);}catch(x){}
     try{h.classList.remove('bzProfWait');h.classList.remove('bzProfLoad');}catch(x){}
-    try{if(old!==null&&old!==undefined){var m=document.querySelector('#bzLd .ms');if(m)m.textContent=old;}}catch(x){}
+    try{if(old!==null&&old!==undefined&&String(old).replace(/\s+/g,'')){var m=document.querySelector('#bzLd .ms');if(m)m.textContent=old;}}catch(x){}
     try{if(window.bzLog)window.bzLog('boot','profile open: '+why+' after '+d+'ms, screen '+(raised?'shown':'not shown')+' name='+(nick()?1:0)+' face='+(faceDrawn()?1:0)+' counters='+(counters()?1:0)+' lock='+(h.classList.contains('bzpLock')?1:0));}catch(x){}
     st=null;
   }
@@ -6950,8 +6950,9 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
  function setLine(d,v){
   if(!d)return;var ms=d.querySelector('.ms');if(!ms)return;
   var mt=ms.querySelector('.mt');
-  if(!mt){ms.innerHTML='<span class="mt"></span><span class="dts"><i>.</i><i>.</i><i>.</i></span>';mt=ms.querySelector('.mt');}
-  var t=stripDots(v);if(mt.textContent!==t)mt.textContent=t;
+  if(!mt){ms.innerHTML='<span class="mt">Starting Botzaar</span><span class="dts"><i>.</i><i>.</i><i>.</i></span>';mt=ms.querySelector('.mt');}
+  /* 2117: nothing to say is not a reason to say nothing - the label keeps the words it had. */
+  var t=stripDots(v);if(t&&mt.textContent!==t)mt.textContent=t;
  }
  function say(t,pct){
   if(t!==null&&t!==undefined&&t!==''){line=String(t).replace(/[\u2026.\s]+$/,'');errLine='';}
@@ -7272,7 +7273,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
      again the moment the last sign-up step hands over to the office, and it closes as soon as the office has
      actually painted (header, stats and the employees list) and the profile tab exists - or after 20 seconds, so
      it can never leave a screen with nothing on it. It never covers the sign-in or the sign-up steps. -->
-<style>@keyframes bzSpin{to{transform:rotate(360deg)}}#bzLoadG{position:fixed;inset:0;z-index:2147483000;background:#0b0f1a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .25s}#bzLoadG .bzS{width:34px;height:34px;border:3px solid #223050;border-top-color:#5fd0c4;border-radius:50%;animation:bzSpin .9s linear infinite}#bzLoadG .bzT{color:#8fa0c8;font:14px/1.5 -apple-system,Inter,sans-serif;text-align:center;padding:0 24px}</style>
+<style>@keyframes bzSpin{to{transform:rotate(360deg)}}#bzLoadG{position:fixed;inset:0;z-index:2147483000;background:#0b0f1a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .25s}#bzLoadG .bzS{width:34px;height:34px;border:3px solid #223050;border-top-color:#5fd0c4;border-radius:50%;animation:bzSpin .9s linear infinite}#bzLoadG .bzT{color:#8fa0c8;font:10.5px/1.35 -apple-system,Inter,sans-serif;letter-spacing:.01em;text-align:center;padding:0 24px}</style>
 <script>(function(){var T0=0,timer=null,MAX=20000,shown=false;
 var KEY='Preparing your office\u2026';
 function label(){var lang='en';try{var v=localStorage.getItem('femo-lang-v1');if(v){lang=(JSON.parse(v)||'en');}}catch(e){}
@@ -7318,6 +7319,6 @@ var last=-1;setInterval(function(){try{var s=window.__bzOnbStep||0;if(s!==last){
  setInterval(keep,300);
 }catch(e){}})();
 </script>
-<script src="bz-steps-v2.js?v=2116" defer></script>
+<script src="bz-steps-v2.js?v=2117" defer></script>
 </body>
 </html>

@@ -56,7 +56,9 @@
     window.__bzLastStatus = txt || '';
     try {
       var e = document.getElementById('bzS2st');
-      if (e) { e.textContent = String(txt || '').replace(/[\u2026.\s]+$/,''); e.style.display = txt ? 'block' : 'none'; }
+      /* 2117: the strip belongs to the loading line only - __bzLdMsg does that itself. Here the
+         sheet's own status must keep its punctuation, so "Trying again…" still ends in dots. */
+      if (e) { e.textContent = txt || ''; e.style.display = txt ? 'block' : 'none'; }
     } catch (e2) {}
     /* v1416: when the approved loading page is the screen, its line is the one that speaks */
     try { if (window.__bzLdUp && window.__bzLdUp() && window.__bzLdMsg && txt) window.__bzLdMsg(txt); } catch (e3) {}
