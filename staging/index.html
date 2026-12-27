@@ -5340,6 +5340,10 @@ window.__bzOpenApp=function(){
  try{if(window.__bzHome)window.__bzHome();}catch(e){}
  try{var d=document.getElementById('dash');if(d){d.classList.remove('bzWait');d.style.setProperty('display','flex');d.style.setProperty('visibility','visible','important');}}catch(e){}
  try{var xb=document.getElementById('xbar');if(xb)xb.style.setProperty('visibility','visible','important');}catch(e){}
+ /* 2099: an open office is not a signed-out document. The boot loop writes html.bzSignedOut while the member is
+    still on the sign-in card and never recomputes it once the boot screen is down; that class hides #dash and
+    #xbar with !important, so an office opened in place stayed invisible until the page reloaded. */
+ try{if(localStorage.getItem('bzu-uid')||window.__bzAuthUser||window.__bzAcctOnbDone){document.documentElement.classList.remove('bzSignedOut');}}catch(e){}
  try{var t=document.getElementById('top');if(t&&getComputedStyle(t).display==='none')t.style.setProperty('display','block');}catch(e){}
  try{if(window.__bz&&window.__bz.show)window.__bz.show();}catch(e){}
  try{if(typeof dashRender==='function')dashRender();}catch(e){}
