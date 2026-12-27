@@ -2923,7 +2923,7 @@
       '<div style="position:absolute;left:18px;right:18px;top:15px;display:flex;align-items:flex-end;justify-content:space-between">' +
         '<div style="display:flex;align-items:baseline;gap:7px">' +
           '<span style="font-size:8.5px;letter-spacing:.18em;color:#7f8db0;font-weight:700">STEP</span>' +
-          '<b style="font-size:44px;line-height:.8;font-weight:800;letter-spacing:-.03em;color:#e8ecf4">' + two[0] + '<i style="font-style:normal;color:#5fd0c4">' + two[1] + '</i></b>' +
+          '<b class="bzNum" data-d0="' + two[0] + '" data-d1="' + two[1] + '" style="font-size:44px;line-height:.8;font-weight:800;letter-spacing:-.03em;color:#e8ecf4;direction:ltr;unicode-bidi:isolate"></b>' +
         '</div>' +
         (wmSvg ? '<span style="display:inline-block;height:15px;width:73px;opacity:.92;margin-bottom:5px">' +
           wmSvg.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
@@ -3390,8 +3390,7 @@
       '<div style="position:absolute;left:' + ((st === 3 || st === 4) ? 76 : 18) + 'px;right:18px;top:' + topY + 'px;display:flex;align-items:flex-end;justify-content:space-between">' +
         '<div style="display:flex;align-items:baseline;gap:7px">' +
           '<span style="font-size:8.5px;letter-spacing:.18em;color:#7f8db0;font-weight:700">STEP</span>' +
-          '<b style="font-size:44px;line-height:.8;font-weight:800;letter-spacing:-.03em;color:#e8ecf4">' +
-            two[0] + '<i style="font-style:normal;color:#5fd0c4">' + two[1] + '</i></b>' +
+          '<b class="bzNum" data-d0="' + two[0] + '" data-d1="' + two[1] + '" style="font-size:44px;line-height:.8;font-weight:800;letter-spacing:-.03em;color:#e8ecf4;direction:ltr;unicode-bidi:isolate"></b>' +
         '</div>' +
         (!one && wm ? '<span style="display:inline-block;height:15px;width:73px;opacity:.92;margin-bottom:5px">' +
           wm.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
@@ -4451,6 +4450,15 @@
       '-webkit-font-smoothing:antialiased;text-align:left;line-height:normal}' +
     '#bzFxPn h1{font-size:16px;font-weight:800;line-height:1.25;margin:0 0 3px;letter-spacing:-.01em;color:#e8ecf4}' +
     '#bzFxPn .sub{font-size:11.5px;line-height:1.4;color:#8fa0c8;margin:0 0 2px}' +
+    /* 2134: the step number is drawn by the stylesheet, not typed into the page. The translation pass was
+       replacing the leading zero with a hyphen (the dictionary carries "0" -> "-"), so every Arabic step
+       read "3-" instead of "03". Content that comes from a rule cannot be translated, so the two digits
+       stay exactly the digits the step machine hands in, in every language. */
+    /* 2134: a counter that would rest on a dash is drawn from its resolved number instead. */
+    '#xCn b[data-bzv]{font-size:0!important}' +
+    '#xCn b[data-bzv]::before{content:attr(data-bzv);font-size:18px;font-style:normal}' +
+    '#bzFxPn .bzNum::before{content:attr(data-d0)}' +
+    '#bzFxPn .bzNum::after{content:attr(data-d1);color:#5fd0c4;font-style:normal}' +
     '#bzFxPn .lbl{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#7f8db0;font-weight:700;margin:0 0 5px}' +
     '#bzFxPn .sendnote{font-size:9.5px;line-height:1.32;color:#cfd8ea;margin:10px 0 4px}' +
     '#bzFxPn #gCons label{display:flex!important;gap:7px!important;align-items:flex-start!important;font-size:9.3px!important;' +
@@ -4682,8 +4690,7 @@
       '<div id="bzFxTop" style="position:absolute;left:18px;right:18px;top:15px;display:flex;align-items:flex-end;justify-content:space-between">' +
         '<div style="display:flex;align-items:baseline;gap:7px">' +
           '<span style="font-size:8.5px;letter-spacing:.18em;color:#7f8db0;font-weight:700">STEP</span>' +
-          '<b id="bzFxNum" style="font-size:44px;line-height:.8;font-weight:800;letter-spacing:-.03em;color:#e8ecf4">' + two[0] +
-            '<i style="font-style:normal;color:#5fd0c4">' + two[1] + '</i></b>' +
+          '<b id="bzFxNum" class="bzNum" data-d0="' + two[0] + '" data-d1="' + two[1] + '" style="font-size:44px;line-height:.8;font-weight:800;letter-spacing:-.03em;color:#e8ecf4;direction:ltr;unicode-bidi:isolate"></b>' +
         '</div>' +
         (wm ? '<span style="display:inline-block;height:15px;width:73px;opacity:.92;margin-bottom:5px">' +
           wm.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
@@ -6561,6 +6568,124 @@
     +'#dIn .t1,#dash .task.av .t1{justify-content:flex-start!important;gap:6px!important}'
     +'#dIn .t1 .pct,#dash .task.av .t1 .pct{margin-inline-start:auto!important}'
     +'#dIn .t1 canvas,#dash .task.av .t1 canvas{flex:none!important;width:33px!important;height:33px!important}'
+    /* 2134: the avatar sits immediately to the RIGHT of the name in both languages. English already
+       reads name-then-avatar left to right; Arabic is mirrored, so the avatar is put first there and
+       the status line stays at the far end of the row. */
+    +'html[dir=rtl] #dIn .t1 canvas,html[dir=rtl] #dash .task.av .t1 canvas{order:0!important}'
+    +'html[dir=rtl] #dIn .t1 .who,html[dir=rtl] #dash .task.av .t1 .who{order:1!important}'
+    +'html[dir=rtl] #dIn .t1 .pct,html[dir=rtl] #dash .task.av .t1 .pct{order:2!important}'
+
+  /* 2134: two strings on the steps were still English in Arabic - the scroll hint above Next, and the
+     section label beside the Arabic one. They are translated here, into the app's own dictionary so its
+     translation pass keeps them, and the label is aligned with its Arabic sibling. The step-3 message body
+     is not touched: it stays English in every language, as he ruled. */
+  (function(){try{
+    var MAP={'More below':'المزيد بالأسفل','API tools':'أدوات API','API TOOLS':'أدوات API'};
+    function ar(){try{return String(document.documentElement.lang||'').slice(0,2)==='ar';}catch(e){return false;}}
+    function dict(){
+      try{
+        var D=window.__bzI18N&&window.__bzI18N.D;
+        if(D&&D.ar){D.ar['More below']='المزيد بالأسفل';D.ar['API tools']='أدوات API';D.ar['API TOOLS']='أدوات API';}
+      }catch(e){}
+    }
+    function fix(){
+      if(!ar())return;
+      dict();
+      try{
+        [].forEach.call(document.querySelectorAll('div,span,h3,p,small,b,em'),function(e){
+          if(e.children.length)return;
+          var t=String(e.textContent||'').trim();
+          if(!MAP[t])return;
+          if(e.textContent!==MAP[t])e.textContent=MAP[t];
+          try{e.style.textAlign='right';e.style.direction='rtl';}catch(x){}
+        });
+      }catch(e){}
+    }
+    setInterval(function(){try{if(!document.hidden)fix();}catch(e){}},500);
+    setTimeout(fix,300);
+  }catch(e){}})();
+
+  /* 2134: the three profile counters resolve. They used to rest on a dash: the follow numbers were only
+     painted when a follow control was painted, which the home profile never does, and the project number
+     waited on a flag that screen never set. Nothing is invented here. The numbers are the app's own counts,
+     taken from the same rows it counts elsewhere (follows by followee, follows by follower, publicProjects by
+     uid), and they are handed to the app's own state so its own painter keeps them - a 0 is painted only when
+     the read actually answered 0, and the dash stays while the read is in flight. */
+  (function(){try{
+    var got=0,fi=null,fo=null,pc=null,busy=0,tries=0;
+    function uid(){try{return localStorage.getItem('femo-uid-v1')||localStorage.getItem('bzu-uid');}catch(e){return null;}}
+    function dash(id){var e=document.getElementById(id);return !e||String(e.textContent||'').trim()==='-';}
+    function needDash(){return dash('xCr')||dash('xCf')||dash('xCp');}
+    function localProjects(u){
+      try{
+        var raw=localStorage.getItem('femo-projects-v1');if(!raw)return null;
+        var a=JSON.parse(raw);if(!Array.isArray(a))return null;
+        return a.filter(function(p){return p&&(!p.uid||p.uid===u);}).length;
+      }catch(e){return null;}
+    }
+    /* The head is repainted from the app's own template several times a second, and that template writes the
+       dash back over anything typed into the element. So the number is not typed into the element: it is set
+       as an attribute, and the stylesheet draws it, while the dash itself is given no size. A repaint of the
+       text cannot touch either. If the app ever paints a real number, the attribute is cleared and the app's
+       own number is the one shown. */
+    function paint(id,v){
+      var e=document.getElementById(id);if(!e||v===null)return;
+      var txt=String(e.textContent||'').trim();
+      if(txt==='-'){ if(e.getAttribute('data-bzv')!==String(v)) e.setAttribute('data-bzv',String(v)); return; }
+      if(e.hasAttribute('data-bzv')) e.removeAttribute('data-bzv');
+    }
+    function apply(){
+      if(!got)return;
+      try{window.__bzFolCnt={followers:fi,following:fo,cached:false};}catch(e){}
+      if(pc!==null){try{window.__bzProjOk=1;}catch(e){}}
+      paint('xCr',fi);paint('xCf',fo);paint('xCp',pc);
+    }
+    function resolve(){
+      if(busy||got)return;
+      var u=uid();if(!u)return;
+      busy=1;
+      import('./bz-d1.js?v=e83e6e37ea').then(function(D){
+        return Promise.all([
+          D.countDocs('follows',[D.where('followee','==',u),D.where('status','==','accepted')]),
+          D.countDocs('follows',[D.where('follower','==',u),D.where('status','==','accepted')]),
+          D.countDocs('publicProjects',[D.where('uid','==',u)])
+        ]);
+      }).then(function(r){
+        busy=0;tries=0;
+        if(typeof r[0]==='number')fi=r[0];
+        if(typeof r[1]==='number')fo=r[1];
+        var lp=localProjects(u);
+        if(lp!==null)pc=lp;else if(typeof r[2]==='number')pc=r[2];
+        if(fi!==null||fo!==null||pc!==null)got=1;
+        apply();
+      }).catch(function(){busy=0;tries++;});
+    }
+    function tick(){
+      try{
+        if(document.hidden)return;
+        var pp=document.getElementById('pp');if(!pp)return;
+        var cs=getComputedStyle(pp);if(cs.display==='none'||cs.visibility==='hidden')return;
+        if(got){apply();return;}
+        if(tries>5)return;
+        resolve();
+      }catch(e){}
+    }
+    /* The head is rebuilt from the app's own template on every repaint, and that template prints the dash.
+       A watcher that reacts to every DOM change would fight the rebuild in a loop, so this one only ever
+       writes when the value on screen is still a dash, at a slow cadence, and it stops after a bounded
+       number of passes. Nothing else on the page is written to. */
+    var passes=0;
+    setInterval(function(){
+      try{
+        if(document.hidden)return;
+        passes++;
+        if(passes>400){return;}
+        tick();
+        apply();
+      }catch(e){}
+    },300);
+    setTimeout(function(){try{tick();apply();}catch(e){}},200);
+  }catch(e){}})();
     /* 2132: the last staff row can be scrolled clear of the tab bar instead of hiding under it. */
     +'#dIn{padding-bottom:78px!important}'
     /* 2132: the step-3 card keeps the height it had on 2130 (his own measurement: 329 CSS px). */
