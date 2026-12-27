@@ -3612,7 +3612,9 @@
     /* 2125: the current language is the one row that must never read dark-on-dark. The tint stays
        exactly as it is; the label is pinned to the teal, in colour and in the fill colour the app's
        own button rules use, so no later rule can put dark ink back on it. */
-    '#bzFxS1 .lr.on span{color:#5fd0c4!important;-webkit-text-fill-color:#5fd0c4!important}' +
+    /* 2127: every child of the selected row, not just the name - the small caps label is an em and
+       was still painting dark. Both the colour and the fill colour, on whatever the row carries. */
+    '#bzFxS1 .lr.on span,#bzFxS1 .lr.on em,#bzFxS1 .lr.on *{color:#5fd0c4!important;-webkit-text-fill-color:#5fd0c4!important}' +
     '#bzFxS1.rtl .lr{direction:rtl;text-align:right}' +
     '#bzFxS1.rtl .lr em{letter-spacing:normal;text-transform:none}' +
     /* the one flaw the File says a new screen must fix: a field that has focus looks focused */
