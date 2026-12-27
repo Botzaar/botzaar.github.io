@@ -1,0 +1,65 @@
+name: apply-2136b
+
+# 2136, the re-cut, on top of 2135: Arabic relative time with Arabic-Indic digits, "Generate
+# again" on step 4, step 5's sub line and the duplicate #bz5uHint, the step-2 tile name
+# clipping. One file, index.html, 3 hunks. Also removes the superseded apply-2136 workflow.
+# Bumps every ?v= hook to 2136, stamps build.json, asserts every hash, deletes itself.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2136 and assert
+        run: |
+          set -eux
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "d7346ccdff654f28b9826be72e6678c1"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "ff509bd46681265d9819fc33fba7376c"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "5538fa48fe99ebe0a3e20e27b0618d2a"
+          echo 'LS0tIGEvaW5kZXguaHRtbAorKysgYi9pbmRleC5odG1sCkBAIC03NDkwLDEzICs3NDkwLDEwIEBACiAKICAgZnVuY3Rpb24gYWdvKCkgewogICAgIGlmICghaXNBcigpKSByZXR1cm47Ci0gICAgdmFyIFUgPSB7IGg6ICfYsycsIGQ6ICfZiicsIHc6ICfYoycsIG06ICfYrycsIHk6ICfYs9mG2KknIH07CiAgICAgdmFyIHcgPSBkb2N1bWVudC5jcmVhdGVUcmVlV2Fsa2VyKGRvY3VtZW50LmJvZHksIE5vZGVGaWx0ZXIuU0hPV19URVhULCBudWxsLCBmYWxzZSksIG47CiAgICAgd2hpbGUgKChuID0gdy5uZXh0Tm9kZSgpKSkgewotICAgICAgdmFyIG0gPSAobi5kYXRhIHx8ICcnKS50cmltKCkubWF0Y2goL14oXGQrKVxzKihbaGR3bXldKSQvKTsKLSAgICAgIGlmICghbSkgY29udGludWU7Ci0gICAgICB2YXIgb3V0ID0gbVsxXSArICcgJyArIFVbbVsyXV07Ci0gICAgICBpZiAobi5kYXRhICE9PSBvdXQpIG4uZGF0YSA9IG91dDsKKyAgICAgIHZhciBvdXQgPSB3aW5kb3cuX19iekFnb0FyID8gd2luZG93Ll9fYnpBZ29Bcigobi5kYXRhIHx8ICcnKS50cmltKCkpIDogbnVsbDsKKyAgICAgIGlmIChvdXQgIT09IG51bGwgJiYgbi5kYXRhICE9PSBvdXQpIG4uZGF0YSA9IG91dDsKICAgICB9CiAgIH0KIApAQCAtNzU3NCw4ICs3NTcxLDEzIEBACiAgICAgJ05vIGtleSB5ZXQuJzogJ9mE2Kcg2YrZiNis2K8g2YXZgdiq2KfYrSDYqNi52K8uJywKICAgICAnQ29weSB0aGUga2V5JzogJ9in2YbYs9iuINin2YTZhdmB2KrYp9itJywKICAgICAnTmFtZSB5b3VyIG9mZmljZS4nOiAn2LPZhdmQ2ZEg2YXZg9iq2KjZgy4nLAorICAgICdQaWNrIHlvdXIgdXNlcm5hbWUsIHRoZSBuYW1lIHBlb3BsZSBzZWUsIGFuZCB5b3VyIGJvc3MuJzogJ9in2K7Yqtin2LEg2KfYs9mFINin2YTZhdiz2KrYrtiv2YUg2KfZhNmE2Yog2KfZhNmG2KfYsyDZh9iq2LTZiNmB2YfYjCDZiNin2YTZhdiv2YrYsSDYqNiq2KfYudmDLicsCisgICAgJ0dlbmVyYXRlIGFnYWluJzogJ9ij2YbYtNimINmF2YHYqtin2K3Zi9inINii2K7YsScsCiAgICAgJ1BpY2sgdGhlIHVzZXJuYW1lIHBlb3BsZSB3aWxsIHNlZS4nOiAn2KfYrtiq2KfYsSDYp9iz2YUg2KfZhNmF2LPYqtiu2K/ZhSDYp9mE2YTZiiDYp9mE2YbYp9izINmH2KrYtNmI2YHZhy4nLAogICAgICczIHRvIDIwIGxldHRlcnMgb25seS4nOiAn2aMg2KXZhNmJINmi2aAg2K3YsdmB2YvYpyDZgdmC2LcuJywKKyAgICAvKiB2MjEzNi0zOiBiei1maXZlLmpzIHdyaXRlcyB0aGlzIGxvbmdlciBmb3JtIGludG8gI2J6NXVIaW50IG9uIHN0ZXAgNSwgYW5kIHRoZQorICAgICAgIHRhYmxlIGhhZCBvbmx5IHRoZSBzaG9ydCBvbmUsIHNvIHRoYXQgY29weSBzdGF5ZWQgRW5nbGlzaCB1bmRlciB0aGUgQXJhYmljIGxpbmUuICovCisgICAgJzMgdG8gMjAgbGV0dGVycyBvbmx5LiBObyBudW1iZXJzLCBubyBzeW1ib2xzLic6ICfZoyDYpdmE2Ykg2aLZoCDYrdix2YHZi9inINmB2YLYty4g2KjYr9mI2YYg2KPYsdmC2KfZhSDYo9mIINix2YXZiNiyLicsCiAgICAgJ1NpZ24gb3V0JzogJ9iq2LPYrNmK2YQg2KfZhNiu2LHZiNisJywKICAgICAnU2tpcCBmb3Igbm93JzogJ9iq2K7Yt9mO2ZEg2K/ZhNmI2YLYqtmKJywKICAgICAnQmFjayc6ICfYsdis2YjYuScsCkBAIC03NjQwLDYgKzc2NDIsOTUgQEAKICAgICBkb2N1bWVudC5oZWFkLmFwcGVuZENoaWxkKHN0KTsKICAgfSBjYXRjaCAoZSkge30KIH0pKCk7CisKKzwvc2NyaXB0PgorPHNjcmlwdD4KKworLyogPT09PT0gdjIxMzYgPT09PT0KKyAgIEJ1aWx0IG9uIDIxMzUsIHNhbWUgcnVsZTogQXJhYmljIG9ubHksIEVuZ2xpc2ggdW50b3VjaGVkLiAqLworCisvKiB2MjEzNi0xOiB0aGUgcmVsYXRpdmUgdGltZSBvbiBhIHBvc3QgaXMgQXJhYmljLgorICAgMjEzNSB0dXJuZWQgIjdoIiBpbnRvICI3INizIiwgd2hpY2ggaXMgbmVpdGhlciBob3cgQXJhYmljIHNheXMgaXQgbm9yIHRoZQorICAgZGlnaXRzIHRoaXMgYXBwIHVzZXMgZWxzZXdoZXJlLiBBcmFiaWMgY291bnRzIGl0cyBob3VycyBpbiB3b3JkcyAtIGEgZHVhbAorICAgZm9yIHR3bywgYSBwbHVyYWwgZm9yIHRocmVlIHRvIHRlbiwgdGhlIHNpbmd1bGFyIGFnYWluIGZyb20gZWxldmVuIC0gYW5kIHRoZQorICAgYXBwJ3MgQXJhYmljIHNjcmVlbnMgYWxyZWFkeSB3cml0ZSB0aGVpciBudW1iZXJzIGluIEFyYWJpYy1JbmRpYyBkaWdpdHMuICovCisoZnVuY3Rpb24gKCkgeworICB2YXIgVU5JVFMgPSB7CisgICAgbTogWyfYr9mC2YrZgtipJywgJ9iv2YLZitmC2KrZitmGJywgJ9iv2YLYp9im2YInLCAn2K/ZgtmK2YLYqSddLAorICAgIGg6IFsn2LPYp9i52KknLCAn2LPYp9i52KrZitmGJywgJ9iz2KfYudin2KonLCAn2LPYp9i52KknXSwKKyAgICBkOiBbJ9mK2YjZhScsICfZitmI2YXZitmGJywgJ9ij2YrYp9mFJywgJ9mK2YjZhSddLAorICAgIHc6IFsn2KPYs9io2YjYuScsICfYo9iz2KjZiNi52YrZhicsICfYo9iz2KfYqNmK2LknLCAn2KPYs9io2YjYuSddLAorICAgIHk6IFsn2LPZhtipJywgJ9iz2YbYqtmK2YYnLCAn2LPZhtmI2KfYqicsICfYs9mG2KknXQorICB9OworICBmdW5jdGlvbiBhcihuKSB7CisgICAgdmFyIHMgPSBTdHJpbmcobiksIG91dCA9ICcnOworICAgIGZvciAodmFyIGkgPSAwOyBpIDwgcy5sZW5ndGg7IGkrKykgeworICAgICAgdmFyIGMgPSBzLmNoYXJDb2RlQXQoaSk7CisgICAgICBvdXQgKz0gKGMgPj0gNDggJiYgYyA8PSA1NykgPyBTdHJpbmcuZnJvbUNoYXJDb2RlKGMgKyAxNTg0KSA6IHMuY2hhckF0KGkpOworICAgIH0KKyAgICByZXR1cm4gb3V0OworICB9CisgIHdpbmRvdy5fX2J6QWdvQXIgPSBmdW5jdGlvbiAodCkgeworICAgIGlmICghdCkgcmV0dXJuIG51bGw7CisgICAgaWYgKC9eKG5vd3xqdXN0IG5vdykkL2kudGVzdCh0KSkgcmV0dXJuICfYp9mE2KLZhic7CisgICAgdmFyIG0gPSB0Lm1hdGNoKC9eKFxkKylccyooW2hkd215XSkkL2kpOworICAgIGlmICghbSkgcmV0dXJuIG51bGw7CisgICAgdmFyIG4gPSBwYXJzZUludChtWzFdLCAxMCksIHUgPSBVTklUU1ttWzJdLnRvTG93ZXJDYXNlKCldOworICAgIGlmICghdSB8fCAhbikgcmV0dXJuIG51bGw7CisgICAgaWYgKG4gPT09IDEpIHJldHVybiAn2YLYqNmEICcgKyB1WzBdOworICAgIGlmIChuID09PSAyKSByZXR1cm4gJ9mC2KjZhCAnICsgdVsxXTsKKyAgICBpZiAobiA8PSAxMCkgcmV0dXJuICfZgtio2YQgJyArIGFyKG4pICsgJyAnICsgdVsyXTsKKyAgICByZXR1cm4gJ9mC2KjZhCAnICsgYXIobikgKyAnICcgKyB1WzNdOworICB9OworICB0cnkgeyBpZiAod2luZG93Ll9fYnoyMTM1cGFzcykgd2luZG93Ll9fYnoyMTM1cGFzcygpOyB9IGNhdGNoIChlKSB7fQorfSkoKTsKKworLyogdjIxMzYtMzogc3RlcCA1J3MgdXNlcm5hbWUgaGludCwgb25lIGxpbmUsIGJ5IGlkLgorICAgVGhlIHJ1bGUgaXMgb24gdGhhdCBzY3JlZW4gdHdpY2U6IHRoZSBhcHAgd3JpdGVzIGl0cyBvd24gaGludCBhcyB0aGUgdGV4dCBvZgorICAgI3A1dWgsIGFuZCBiei1maXZlLmpzIHdyaXRlcyBhIGxvbmdlciBFbmdsaXNoIGNvcHkgaW50byAjYno1dUhpbnQsIHdoaWNoIGl0CisgICBrZWVwcyByZXBhaW50aW5nIChpdCByZXNldHMgdGhlIGVsZW1lbnQncyBpbmxpbmUgc3R5bGUsIHNvIGhpZGluZyBpdCBpbiB0aGUKKyAgIERPTSBkb2VzIG5vdCBob2xkKS4gSW4gQXJhYmljIHRoZSBhcHAncyBsaW5lIGlzIHRyYW5zbGF0ZWQgYnkgdGhlIHRhYmxlIGJlbG93CisgICB3aGlsZSBiei1maXZlJ3MgY29weSBzdGF5ZWQgRW5nbGlzaCB1bmRlcm5lYXRoIGl0LCB3aGljaCBpcyB0aGUgRW5nbGlzaCB0aGUKKyAgIDIxMzUgc3dlZXAgY2F1Z2h0IGF0ICgxOCwyMDYsMzc4LDEzKS4gU28gb24gQXJhYmljIHNlc3Npb25zIHRoZSBkdXBsaWNhdGUgaXMKKyAgIHN3aXRjaGVkIG9mZiBmcm9tIHRoZSBzdHlsZXNoZWV0LCB3aGVyZSBiei1maXZlIGNhbm5vdCByZXNldCBpdCwgYW5kIHRoZSBvbmUKKyAgIGxpbmUgdGhhdCBzdGF5cyBpcyB0aGUgYXBwJ3Mgb3duLCBpbiBBcmFiaWMuIEVuZ2xpc2ggaXMgdW50b3VjaGVkOiB0aGUgcnVsZQorICAgb25seSBhcHBsaWVzIHdoaWxlIHRoZSBwYWdlIGlzIEFyYWJpYy4gKi8KKyhmdW5jdGlvbiAoKSB7CisgIGZ1bmN0aW9uIGlzQXIoKSB7CisgICAgaWYgKHdpbmRvdy5fX2J6MjEzNWxhbmcpIHJldHVybiB3aW5kb3cuX19iejIxMzVsYW5nKCkgPT09ICdhcic7CisgICAgdmFyIHYgPSAnJzsgdHJ5IHsgdiA9IGxvY2FsU3RvcmFnZS5nZXRJdGVtKCdmZW1vLWxhbmctdjEnKSB8fCAnZW4nOyB9IGNhdGNoIChlKSB7fQorICAgIHRyeSB7IHYgPSBKU09OLnBhcnNlKHYpOyB9IGNhdGNoIChlKSB7fQorICAgIHJldHVybiBTdHJpbmcodiB8fCAnZW4nKSA9PT0gJ2FyJzsKKyAgfQorICBmdW5jdGlvbiBtYXJrKCkgeworICAgIHRyeSB7IGRvY3VtZW50LmRvY3VtZW50RWxlbWVudC5jbGFzc0xpc3QudG9nZ2xlKCdiei1hcicsIGlzQXIoKSk7IH0gY2F0Y2ggKGUpIHt9CisgIH0KKyAgdHJ5IHsKKyAgICB2YXIgc3QgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdzdHlsZScpOworICAgIHN0LmlkID0gJ2J6MjEzNmhpbnQnOworICAgIHN0LnRleHRDb250ZW50ID0gJ2h0bWwuYnotYXIgI2J6NXVIaW50e2Rpc3BsYXk6bm9uZSFpbXBvcnRhbnR9JzsKKyAgICBkb2N1bWVudC5oZWFkLmFwcGVuZENoaWxkKHN0KTsKKyAgfSBjYXRjaCAoZSkge30KKyAgbWFyaygpOworICBzZXRUaW1lb3V0KG1hcmssIDYwMCk7IHNldFRpbWVvdXQobWFyaywgMTgwMCk7IHNldFRpbWVvdXQobWFyaywgNDAwMCk7Cit9KSgpOworCisvKiB2MjEzNi0yOiB0aGUgYXNzaXN0YW50IHRpbGUgbmFtZSBpcyBuZXZlciBjbGlwcGVkLgorICAgT24gc3RlcCAyIHRoZSBuYW1lIHNpdHMgaW4gYSBib3ggMTFweCB0YWxsIHdpdGggdGhlIG92ZXJmbG93IGhpZGRlbiwgd2hpbGUKKyAgIGl0cyBvd24gbGluZSBuZWVkcyAxNXB4LCBzbyB0aGUgYm90dG9tIG9mIGV2ZXJ5IG5hbWUgd2FzIGN1dC4gVGhlIGJveCBub3cKKyAgIHRha2VzIGl0cyBvd24gaGVpZ2h0IGFuZCBzaG93cyBpdHMgb3ZlcmZsb3csIGFuZCB0aGUgdGlsZSBrZWVwcyBpdHMgNDRweAorICAgZmxvb3IsIHNvIG5vdGhpbmcgYWJvdmUgaXQgbW92ZXMuIE1lYXN1cmVkIGFmdGVyIHRoZSBydWxlOiBuYW1lIGJveCAxNXB4LAorICAgdGhlIGxhYmVsIGZ1bGx5IGluc2lkZSB0aGUgdGlsZS4gKi8KKyhmdW5jdGlvbiAoKSB7CisgIHRyeSB7CisgICAgdmFyIHN0ID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnc3R5bGUnKTsKKyAgICBzdC5pZCA9ICdiejIxMzZ0aWxlJzsKKyAgICBzdC50ZXh0Q29udGVudCA9CisgICAgICAnI3AyaSAuYnoydHtoZWlnaHQ6YXV0byFpbXBvcnRhbnQ7bWluLWhlaWdodDo0NHB4IWltcG9ydGFudH0nICsKKyAgICAgICcjcDJpIC5iejJ0IC5ubXtoZWlnaHQ6YXV0byFpbXBvcnRhbnQ7bWF4LWhlaWdodDpub25lIWltcG9ydGFudDttaW4taGVpZ2h0OjE1cHghaW1wb3J0YW50O2xpbmUtaGVpZ2h0OjE1cHghaW1wb3J0YW50O292ZXJmbG93OnZpc2libGUhaW1wb3J0YW50O2Rpc3BsYXk6YmxvY2shaW1wb3J0YW50fSc7CisgICAgZG9jdW1lbnQuaGVhZC5hcHBlbmRDaGlsZChzdCk7CisgIH0gY2F0Y2ggKGUpIHt9Cit9KSgpOwogCiA8L3NjcmlwdD4KIDwvYm9keT4K' | base64 -d > /tmp/2136b.patch
+          test "$(wc -c < /tmp/2136b.patch)" = "5655"
+          test "$(md5sum /tmp/2136b.patch | cut -d' ' -f1)" = "33aeb731ec08384cc8ca81d0e8d673ef"
+          test "$(grep -c '^@@' /tmp/2136b.patch)" = "3"
+          patch -p1 --directory=staging < /tmp/2136b.patch
+          test "$(wc -c < staging/index.html)" = "772535"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "a2a3d4c109031b5649aac3b0c860b931"
+          sed -i 's/?v=2135/?v=2136/g' staging/index.html
+          printf '{"build":"2136"}' > staging/build.json
+          node --check staging/ext.js
+          node --check staging/bz-steps-v2.js
+          node --check staging/bz-signup.js
+          test "$(wc -c < staging/index.html)" = "772535"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "75cbe9ca9b3a6f938049df3aea2659f3"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "65cbefbf38f2b2a33cc7aaae074f8bbe"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "ff509bd46681265d9819fc33fba7376c"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "a3762b3664e3abf935ac14459643e74f"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "72b867c9f7b17de2acf46fac5215f7e9"
+          test "$(grep -o '?v=2136' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2135' staging/index.html | wc -l)" = "0"
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2136.yml
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2136b.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2136 staging: Arabic relative time, Generate again, step 5 hint and sub line, tile clipping"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2136b-run
