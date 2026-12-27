@@ -1102,12 +1102,12 @@ runs in the head so it is there in every document, whatever the app does to the 
 </script>
 <meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Botzaar">
-<link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preconnect" href="https://apis.google.com" crossorigin><link rel="dns-prefetch" href="https://apis.google.com"><link rel="preconnect" href="https://agent-hq-a5d21.firebaseapp.com" crossorigin><link rel="dns-prefetch" href="https://agent-hq-a5d21.firebaseapp.com"><link rel="apple-touch-icon" href="img/icon180.png?v=2084"><link rel="manifest" href="manifest.json?v=2084">
-<link rel="icon" type="image/png" sizes="32x32" href="img/icon32.png?v=2084">
-<meta property="og:title" content="Botzaar"><meta property="og:description" content="Build your bot office."><meta property="og:type" content="website"><meta property="og:url" content="https://cokfemo.github.io/ai-office/build/"><meta property="og:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2084"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Botzaar"><meta name="twitter:description" content="Build your bot office."><meta name="twitter:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2084">
+<link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preconnect" href="https://apis.google.com" crossorigin><link rel="dns-prefetch" href="https://apis.google.com"><link rel="preconnect" href="https://agent-hq-a5d21.firebaseapp.com" crossorigin><link rel="dns-prefetch" href="https://agent-hq-a5d21.firebaseapp.com"><link rel="apple-touch-icon" href="img/icon180.png?v=2081"><link rel="manifest" href="manifest.json?v=2081">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icon32.png?v=2081">
+<meta property="og:title" content="Botzaar"><meta property="og:description" content="Build your bot office."><meta property="og:type" content="website"><meta property="og:url" content="https://cokfemo.github.io/ai-office/build/"><meta property="og:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2081"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Botzaar"><meta name="twitter:description" content="Build your bot office."><meta name="twitter:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2081">
 <title>Botzaar - Build your office</title>
 <link rel="stylesheet" href="styles/app.css">
-<style>button,.task,.chp,.mr,.ne{touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.22)}button:active,.task:active,.chp:active,.mr:active,.ne:active{opacity:.62}button{transition:opacity .05s linear}#dash .di{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;cursor:pointer}#dash .di .dm{color:#5d6a8c;font-size:10px;flex:none;margin-inline-start:auto}</style><link rel="stylesheet" href="fonts/fonts.css?v=2084">
+<style>button,.task,.chp,.mr,.ne{touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.22)}button:active,.task:active,.chp:active,.mr:active,.ne:active{opacity:.62}button{transition:opacity .05s linear}#dash .di{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;cursor:pointer}#dash .di .dm{color:#5d6a8c;font-size:10px;flex:none;margin-inline-start:auto}</style><link rel="stylesheet" href="fonts/fonts.css?v=2081">
 <style id="bzBootCss">body:not(.bzOk) #gate{display:flex!important}/* v?: a member who has just signed out is not onboarding. The gate's legacy "Step 1 of 5" card was
    painted first and then replaced by the sign-in card, which is the different login page that flashed
    after sign-out. In the signed-out state the gate is never shown. */
@@ -3668,7 +3668,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=2084c6a59cf6d')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=2081c6a59cf6d')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 try{(function(){var orig=FB.F.onSnapshot;if(typeof orig!=='function')return;window.__bzSnapCalls=[];
@@ -4516,7 +4516,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){try{
   try{navigator.serviceWorker.register=function(){return Promise.reject(new Error('no worker on staging'));};}catch(e){}
   return;}
  navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){/* v765: browsers strip the ?v= query from scriptURL, so match on the path only */if(!/sw\.js$/.test(String(r.active&&r.active.scriptURL||'').split('?')[0])){try{r.unregister();}catch(e){}}});}).catch(function(){});
- navigator.serviceWorker.register('sw.js?v=2084',{scope:'.'}).catch(function(){});
+ navigator.serviceWorker.register('sw.js?v=2081',{scope:'.'}).catch(function(){});
 }catch(e){}});}</script><style>html.bzpLock #ppCard{visibility:hidden!important}
 /* v730: the consent tick was a 0x0 input that focus() could not reach, so a keyboard or screen-reader
    member had no control to tick and Next stayed disabled. Real box, real focus ring, real name. */
