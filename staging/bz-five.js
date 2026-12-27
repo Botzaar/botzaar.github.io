@@ -843,9 +843,12 @@ function bzSettle(fn) {
              that Enter office needs, so the sheet never closed. The app's own check still refuses an
              unfinished form. */
           /* 1661: if the form is complete, hand the tap to the app's own handler instead of swallowing it. */
-          var _picked = !!window.__bzAv;
-          if (!_picked) { try { _picked = !!(document.querySelector('#xGa button.on, #xFb.on, #xFg.on')); } catch (e) {} }
-          if (_picked) {
+          var _u5 = '', _n5 = '';
+          try { _u5 = String((document.getElementById('xGi') || {}).value || '').trim(); } catch (eU5) {}
+          try { _n5 = String((document.getElementById('xGnm') || {}).value || '').trim(); } catch (eN5) {}
+          var _picked = !!(window.__bzAv || (function () { try { return !!(document.querySelector('#xGate #xFb.on, #xGate #xFg.on')); } catch (e) { return false; } })());
+          var _ok5 = /^[a-z]{3,20}$/.test(_u5) && _n5.length > 0 && _picked;
+          if (_ok5) {
             try { gb6.classList.remove('bzOff'); gb6.classList.remove('bz5off'); } catch (e) {}
             try { if (typeof gb6.onclick === 'function') { gb6.onclick.call(gb6, ev); return; } } catch (e) {}
             try { gb6.click(); } catch (e) {}
