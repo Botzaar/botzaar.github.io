@@ -6237,19 +6237,4 @@
   if (document.body) fxStart(); else setTimeout(fxStart, 60);
 
   boot();
-
-  /* 2081: the landing cover (#bzPpNow) belongs to a member arriving, not to one who has just signed
-     out. On a sign-out it stayed over page 1 for about nine seconds in half the runs, with page 1
-     laid out and visible underneath. A signed-out page has nothing to land on, so it is removed. */
-  try {
-    var soTick = function () {
-      var signedOut = false;
-      try { signedOut = document.documentElement.classList.contains('bzSignedOut'); } catch (eSO1) {}
-      if (signedOut) {
-        var n = document.getElementById('bzPpNow');
-        if (n && n.parentNode) { try { n.parentNode.removeChild(n); } catch (eSO2) {} }
-      }
-    };
-    setInterval(soTick, 120); soTick();
-  } catch (eSO) {}
 })();
