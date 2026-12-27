@@ -5605,9 +5605,8 @@
        frozen screen for about five seconds and then the page jumping. It comes down the way the branch
        below already brings it down, so whatever has been drawn is what he is looking at. */
     if (n < FX_LOAD_TRIES) {
-      try { sessionStorage.setItem('bzLdTry', String(n + 1)); } catch (e2) {}
-      fxLoadDone();
-      return;
+      try { sessionStorage.setItem('bzLdTry', String(n + 1)); sessionStorage.setItem('bzOfficeHold', String(Date.now())); } catch (e2) {}
+      try { location.reload(); return; } catch (e3) {}
     }
     /* The refresh did not open it either: the panel comes back with the username still in it. */
     fxLoadDone();
