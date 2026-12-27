@@ -1268,7 +1268,8 @@
                 (html.bzBoot body>*:not(#bzLd)). The layer is a body child, so it takes its own
                 visibility back, or a slow boot would leave the design invisible. */
              '#bzStepsV2,#bzStepsV2 *{visibility:visible!important}' +
-             '#bzStepsV2,#bzStepsV2 *{pointer-events:auto!important}' +
+             '#bzStepsV2{pointer-events:auto!important}' +
+             '#bzStepsV2 button,#bzStepsV2 input,#bzStepsV2 a,#bzStepsV2 select,#bzStepsV2 textarea,#bzStepsV2 label,#bzStepsV2 .on,#bzStepsV2 .tile,#bzStepsV2 .ti{pointer-events:auto!important}' +
              '#bzStepsV2{touch-action:manipulation}' +
              '#bzStepsV2 .tick,#bzStepsV2 .tick *{cursor:pointer}' +
              '#bzStepsV2 .tick{padding:2px 0}' +
