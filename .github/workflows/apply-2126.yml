@@ -1,0 +1,62 @@
+name: apply-2126
+
+# 2126: the language list panel is fully opaque.
+# Applies the reviewed patch to the served 2125 tree, bumps every ?v= hook to 2126, stamps
+# build.json, asserts every hash, deletes itself in the same commit. Refuses to commit if
+# anything differs. The patch names the file root-relative, so it is applied with
+# --directory=staging, where the served copy lives.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2126 and assert
+        run: |
+          set -eux
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "5aa243e6d74b5c8e133d6f9072da4119"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "4c152800a9490ffc25806698db54e4ec"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "24cae9e33d98e7010dfc639f7f3bcaaa"
+          echo 'ZGlmZiAtLWdpdCBhL2J6LXN0ZXBzLXYyLmpzIGIvYnotc3RlcHMtdjIuanMKLS0tIGEvYnotc3RlcHMtdjIuanMKKysrIGIvYnotc3RlcHMtdjIuanMKQEAgLTM4ODUsOSArMzg4NSw5IEBACiAgICAgICAgICBvcGVuaW5nIG9yIGNsb3NpbmcgaXQgbW92ZXMgbm90aGluZyBhdCBhbGwgLSBub3QgdGhlIGNvcHksIG5vdCB0aGUgc2Nyb2xsLCBub3RoaW5nLiBJdHMgdG9wCiAgICAgICAgICBpcyB0YWtlbiBmcm9tIHRoZSBjb250cm9sJ3Mgb3duIGJveCBpbiBmeFMxRml0LCBzbyBpdCBzaXRzIHJpZ2h0IHVuZGVyIGl0IG9uIGFueSBwaG9uZS4gKi8KICAgICAgICc8ZGl2IGlkPSJiekZ4TGFuZ1BhbmVsIiBzdHlsZT0icG9zaXRpb246YWJzb2x1dGU7cmlnaHQ6MThweDt0b3A6MTMycHg7d2lkdGg6MjAwcHg7ei1pbmRleDozMDtkaXNwbGF5Om5vbmU7JyArCi0gICAgICAgIC8qIDIxMjM6IGxpZ2h0bHkgc2VlLXRocm91Z2gsIHNvIHRoZSBwYWdlIHJlYWRzIGZhaW50bHkgYmVoaW5kIGl0OyB0aGUgbmFtZXMgc3RheSBvcGFxdWUgYW5kCi0gICAgICAgICAgIGZ1bGx5IGxlZ2libGUsIGFuZCB0aGUgYm9yZGVyIGFuZCB0aGUgc2l6ZSBhcmUgdGhlIG9uZXMgaXQgaGFkLiAqLwotICAgICAgICAnYmFja2dyb3VuZDpyZ2JhKDEyLDE3LDMyLC45NCk7Ym9yZGVyOjFweCBzb2xpZCAjMjIzMDUwO2JvcmRlci1yYWRpdXM6MTJweDtwYWRkaW5nOjZweDsnICsKKyAgICAgICAgLyogMjEyNjogZnVsbHkgb3BhcXVlIC0gbm90aGluZyBmcm9tIHRoZSBwYWdlIGJlaGluZCBzaG93cyB0aHJvdWdoIHRoZSBsaXN0LiBUaGUgcm93cyBjYXJyeQorICAgICAgICAgICBvbmx5IHRoZWlyIG93biB0aW50LCBhbmQgdGhhdCB0aW50IG5vdyBjb21wb3NpdGVzIGFnYWluc3QgdGhpcyBzb2xpZCBwYW5lbCwgbm90IHRoZSBwYWdlLiAqLworICAgICAgICAnYmFja2dyb3VuZDojMGMxMTIwO2JvcmRlcjoxcHggc29saWQgIzIyMzA1MDtib3JkZXItcmFkaXVzOjEycHg7cGFkZGluZzo2cHg7JyArCiAgICAgICAgICdib3gtc2hhZG93OjAgMTRweCAzMHB4IHJnYmEoMCwwLDAsLjU1KTttYXgtaGVpZ2h0OmNhbGMoMTAwJSAtIDMwMHB4KTtvdmVyZmxvdy15OmF1dG87b3ZlcmZsb3cteDpoaWRkZW4iPjwvZGl2PicgKwogICAgICAgJzxkaXYgY2xhc3M9ImJ6QmFuZCIgc3R5bGU9InBvc2l0aW9uOmFic29sdXRlO2xlZnQ6MDtyaWdodDowO2JvdHRvbTowO2hlaWdodDoxMzBweDtwb2ludGVyLWV2ZW50czpub25lO292ZXJmbG93OnZpc2libGUiPicgKwogICAgICAgICAod20gPyAnPHNwYW4gc3R5bGU9InBvc2l0aW9uOmFic29sdXRlO2xlZnQ6LTI0cHg7Ym90dG9tOjZweDt3aWR0aDoyNDBweDtoZWlnaHQ6NDkuM3B4O29wYWNpdHk6LjA2O2Rpc3BsYXk6YmxvY2siPicgKwo=' | base64 -d > /tmp/2126.patch
+          test "$(sha256sum /tmp/2126.patch | cut -d' ' -f1)" = "760ca7671b53846b25e339f186ab57767dd9545f814ab1f69af334ba1110ae6f"
+          git apply -v --directory=staging /tmp/2126.patch
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "5aa243e6d74b5c8e133d6f9072da4119"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "10a7114538641127d7b8741ec0cf5067"
+          sed -i 's/?v=2125/?v=2126/g' staging/index.html
+          printf '{"build":"2126"}' > staging/build.json
+          node --check staging/bz-signup.js
+          node --check staging/bz-steps-v2.js
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "758cb42701f3456973cd70057759e33e"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "10a7114538641127d7b8741ec0cf5067"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "6fd6ce2a2499b04be06644ce55dace23"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "dcdf180b27ff43e03910b8089b5843b0"
+          test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "a3762b3664e3abf935ac14459643e74f"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "72b867c9f7b17de2acf46fac5215f7e9"
+          test "$(grep -o '?v=2126' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2125' staging/index.html | wc -l)" = "0"
+          git rm -q --ignore-unmatch .github/workflows/apply-2126.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2126 staging: language list panel fully opaque"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2126-run
