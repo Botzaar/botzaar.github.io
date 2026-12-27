@@ -4461,7 +4461,10 @@
     /* 2121: a tapped soon tile takes a light red frame and a light red label - its own state, not
        the teal selection. Border and label only: no fill, no size, nothing moves. */
     '#bzFxPn .bz2t.bzsoon{border-color:#ff8a8a!important}' +
-    '#bzFxPn .bz2t.bzsoon .nm,#bzFxPn .bz2t.bzsoon .st{color:#ff8a8a!important}' +
+    /* The message that takes the consent row's place while a soon tile is chosen. */
+    '#bzFxPn #bz2soonmsg{border:1px solid #ff8a8a!important;border-radius:10px!important;background:#0c1120!important;' +
+      'color:#ff8a8a!important;font:400 10px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;' +
+      'padding:8px 10px!important;margin-top:10px!important;text-align:left!important;display:none}' +
     '#bzFxPn .bz2t .ic{width:29.5px;height:29.5px;min-width:29.5px;flex:0 0 29.5px;display:flex;align-items:center;justify-content:center}' +
     '#bzFxPn .bz2t .ic svg,#bzFxPn .bz2t .ic img{width:100%;height:100%;display:block}' +
     '#bzFxPn .bz2t .nm{font-size:10.5px;line-height:1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
@@ -4734,6 +4737,9 @@
   function fxPnGate(st) {
     try {
       if (st === 2) {
+        /* A tool the app still calls soon is not a choice: while its red message is up the foot is
+           shut, so a soon tile cannot carry the member forward. */
+        if (typeof FX_SOON !== 'undefined' && FX_SOON) return true;
         var picked2 = !!fx2Picked();
         var cons = !!apiCall('consentOn');
         if (!cons) { var chk0 = document.getElementById('gChk'); cons = !!(chk0 && chk0.checked); }
@@ -5036,6 +5042,50 @@
       if (mine !== o.classList.contains('bzsoon')) o.classList.toggle('bzsoon', mine);
     });
   }
+  /* 2122: while a soon tile is chosen the consent row and the skip line give way to one red
+     message, and the foot stays shut. The consent row keeps its own node - it is hidden, not
+     thrown away - so the tick, the tiles and the foot never move. */
+  function fxSoonMsg() {
+    var box = document.getElementById('bzFxPn');
+    if (!box) return;
+    var ac = box.querySelector('#p2c'), on = !!FX_SOON;
+    var sm = box.querySelector('#bz2soonmsg');
+    if (ac && !sm) {
+      sm = document.createElement('div');
+      sm.id = 'bz2soonmsg';
+      sm.textContent = 'Coming soon. Choose another tool to carry on.';
+      ac.parentNode.insertBefore(sm, ac.nextSibling);
+    }
+    if (ac) ac.style.display = on ? 'none' : '';
+    if (sm) sm.style.display = on ? 'block' : 'none';
+    /* The skip line goes the same way as the consent row, and keeps its space so nothing moves.
+       Whatever it had before is put back when the message goes, so a value the page set itself is
+       never lost. */
+    var sk = box.querySelector('#fxSkip');
+    if (sk) {
+      if (on) { if (sk.__bzVis === undefined) sk.__bzVis = sk.style.visibility; sk.style.visibility = 'hidden'; }
+      else if (sk.__bzVis !== undefined) { sk.style.visibility = sk.__bzVis; sk.__bzVis = undefined; }
+    }
+    var nb = box.querySelector('#fxNext button[data-bz="mine"]');
+    if (nb) {
+      var dis = false;
+      try { dis = fxPnGate(2); } catch (eG) { dis = on; }
+      if (dis !== nb.disabled) nb.disabled = dis;
+    }
+  }
+  function fxSoonApply() {
+    /* 2122: a soon tile and a picked tool are never both marked. Tapping a soon tile clears the
+       app's own pick through the app's own function, so nothing looks chosen while the red message
+       is up. The reverse order is untouched: picking an available tool clears the frame and the
+       message. */
+    if (FX_SOON) {
+      try { if (fx2Card() && typeof window.pickTool === 'function') window.pickTool(''); } catch (eC) {}
+      try { if (typeof window.__bzPickPaint === 'function') window.__bzPickPaint(); } catch (eP) {}
+      try { fx2Paint(document.getElementById('bzFxPn')); } catch (eP2) {}
+    }
+    try { fxSoonMark(FX_SOON); } catch (eA1) {}
+    try { fxSoonMsg(); } catch (eA2) {}
+  }
   function fx2Tile(t) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -5049,19 +5099,23 @@
            its own call (APP.pickTool, the app's own card underneath) while the app has not already
            marked this one. Read before anything is written: the record below would otherwise
            answer for the card and the press would be skipped. */
-        var had = fx2Card();
-        try { if (had !== t.id) APP.pickTool(t.id); } catch (eR) {}
-        /* The app's own record of the choice, through its published function. */
-        apiCall('setPick', t.id);
-        try { if (typeof window.__bzPickPaint === 'function') window.__bzPickPaint(); } catch (ePP) {}
-        try { fx2Paint(document.getElementById('bzFxPn')); } catch (e2) {}
-        /* 2121: a tool the app still calls soon shows the light red frame when it is tapped, not the
-           teal selection - the tile is not ready, and the frame says so. A real pick (Instinct)
-           clears any soon frame: the two states are never on together. Nothing else about the press
-           changes: the pick itself is still made exactly as before. */
-        if (t.st && /^soon$/i.test(String(t.st))) FX_SOON = (FX_SOON === t.id) ? '' : t.id;
-        else FX_SOON = '';
-        try { fxSoonMark(FX_SOON); } catch (eS0) {}
+        /* 2121/2122: a tool the app still calls soon is not a choice. Its press shows the light red
+           frame and the red message, and it makes no pick at all - so a soon tile and a picked tool
+           are never both marked, in either order. Any pick already made is cleared by fxSoonApply
+           through the app's own pickTool. A real tool is picked exactly as before, and picking it
+           clears the frame and the message. */
+        if (t.st && /^soon$/i.test(String(t.st))) {
+          FX_SOON = (FX_SOON === t.id) ? '' : t.id;
+        } else {
+          var had = fx2Card();
+          try { if (had !== t.id) APP.pickTool(t.id); } catch (eR) {}
+          /* The app's own record of the choice, through its published function. */
+          apiCall('setPick', t.id);
+          try { if (typeof window.__bzPickPaint === 'function') window.__bzPickPaint(); } catch (ePP) {}
+          try { fx2Paint(document.getElementById('bzFxPn')); } catch (e2) {}
+          FX_SOON = '';
+        }
+        fxSoonApply();
       });
     } else {
       /* v2086: a tile that cannot be chosen answers the tap itself. Muse is not available yet, so
@@ -5071,14 +5125,16 @@
         if (st && st.textContent !== 'Unavailable') st.textContent = 'Unavailable';
         /* 2121: the tapped soon tile takes a light red frame. Tapping it again takes the frame off. */
         FX_SOON = (FX_SOON === t.id) ? '' : t.id;
-        try { fxSoonMark(FX_SOON); } catch (eS1) {}
+        fxSoonApply();
       });
     }
     return b;
   }
   function fx2Paint(box) {
     if (!box) return;
-    var cur = fx2Picked();
+    /* 2122: while a soon tile is chosen nothing looks picked. The app's own record is cleared in
+       fxSoonApply; this is the belt beside it, so a repaint can never mark a tool again. */
+    var cur = FX_SOON ? '' : fx2Picked();
     Array.prototype.forEach.call(box.querySelectorAll('.bz2t'), function (b) {
       var mine = b.getAttribute('data-tool') === cur;
       if (mine !== b.classList.contains('on')) b.classList.toggle('on', mine);
@@ -5145,7 +5201,7 @@
       if (mine && mine.checked !== on2) mine.checked = on2;
     } catch (eS) {}
     fx2Paint(box);
-    try { fxSoonMark(FX_SOON); } catch (eS2) {}
+    fxSoonApply();
   }
   /* The app's own consent record, asked for again until the app says it is on. */
   function fxConsentRetry() {
@@ -5749,18 +5805,21 @@
       bb.addEventListener('click', function () { if (st === 2) return; fxPress(el(pg.back)); });
       fs.appendChild(bb);
     }
-    /* 2121: step 2 has no Back - it is the first page after signing in, so there is nothing behind
-       it. The button keeps its box (visibility, not display) so the tick, the tiles, the note and
-       Next keep their exact place. */
+    /* 2121/2122: step 2 has no Back - it is the first page after signing in, so there is nothing
+       behind it - and with the arrow out of the row the Next button sits in the middle of the page
+       instead of a little to the right. Only the foot row changes; the tiles, the consent slot and
+       the foot's own place are untouched. */
     var mineB = fs ? fs.querySelector('button[data-bz="mine"]') : null;
     if (mineB) {
       if (st === 2) {
-        mineB.style.visibility = 'hidden';
+        /* The arrow's own rule in this sheet is display:flex!important, so the value has to be
+           written important too, or the button stays in the row. */
+        mineB.style.setProperty('display', 'none', 'important');
         mineB.style.pointerEvents = 'none';
         mineB.setAttribute('aria-hidden', 'true');
         mineB.setAttribute('tabindex', '-1');
       } else {
-        mineB.style.visibility = '';
+        mineB.style.removeProperty('display');
         mineB.style.pointerEvents = '';
         mineB.removeAttribute('aria-hidden');
         mineB.removeAttribute('tabindex');
