@@ -868,9 +868,16 @@ function bzSettle(fn) {
     function drawNameFigures(){
       if(!window.__bzOnbOwned||window.__bzOnbOwned()!==5)return;
       var draw=window.__bzDrawOnbAvatar,b=$('xFb'),g=$('xFg');
+      /* 2081: a tile is not shown until its figure is drawn on it. The sheet is made visible above,
+         before this runs, so the member used to see two empty boxes for as long as the draw took - the
+         blank boss tiles. The box now holds its space but stays invisible until the canvas has the
+         figure, and is shown regardless after the last attempt so nothing can stay hidden for ever. */
+      try{if(b&&!b.__bzFigShown)b.style.setProperty('visibility','hidden');if(g&&!g.__bzFigShown)g.style.setProperty('visibility','hidden');}catch(eF1){}
       var boy=!!(draw&&b&&draw(b.querySelector('canvas'),'boy'));
       var girl=!!(draw&&g&&draw(g.querySelector('canvas'),'girl'));
-      if(!(boy&&girl)&&++attempts<25)setTimeout(drawNameFigures,200);
+      if(boy&&girl){try{b.style.setProperty('visibility','visible');b.__bzFigShown=1;g.style.setProperty('visibility','visible');g.__bzFigShown=1;}catch(eF2){}}
+      if(!(boy&&girl)&&++attempts<25){setTimeout(drawNameFigures,200);return;}
+      if(!(boy&&girl)){try{b&&b.style.setProperty('visibility','visible');g&&g.style.setProperty('visibility','visible');}catch(eF3){}}
     }
     drawNameFigures();
     if(window.__bzLogStepPaint&&ownGate&&ownGate.getBoundingClientRect().height>0)window.__bzLogStepPaint(5);
