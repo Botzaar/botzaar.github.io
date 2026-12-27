@@ -1,0 +1,62 @@
+name: apply-2124
+
+# 2124: the languages list opens as an overlay at .94 without moving the page.
+# Applies the reviewed patch to the served 2123 tree, bumps every ?v= hook to 2124, stamps
+# build.json, asserts every hash, deletes itself in the same commit. Refuses to commit if
+# anything differs. The patch names the file root-relative, so it is applied with
+# --directory=staging, where the served copy lives.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2124 and assert
+        run: |
+          set -eux
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "a7783d88be545abe39835355b6fd4de5"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "bdad82ec2ee179fdb91559bb05340be1"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "c8ffcbc6f5b8d17929f781e063f3de51"
+          echo 'ZGlmZiAtLWdpdCBhL2J6LXN0ZXBzLXYyLmpzIGIvYnotc3RlcHMtdjIuanMKLS0tIGEvYnotc3RlcHMtdjIuanMKKysrIGIvYnotc3RlcHMtdjIuanMKQEAgLTM4NTUsOCArMzg1NSw2IEBACiAgICAgICAgICdib3JkZXItdG9wOjVweCBzb2xpZCAjNWZkMGM0O2Rpc3BsYXk6aW5saW5lLWJsb2NrIj48L2k+PC9idXR0b24+JyArCiAgICAgICAnPGRpdiBpZD0iYnpGeFMxQm9keSIgc3R5bGU9InBvc2l0aW9uOmFic29sdXRlO2xlZnQ6MThweDtyaWdodDoxOHB4O3RvcDonICsgUzFUICsgJztib3R0b206JyArIFMxQiArICc7b3ZlcmZsb3cteTphdXRvO292ZXJmbG93LXg6aGlkZGVuIj4nICsKICAgICAgICAgJzxkaXYgaWQ9ImJ6RnhTMUlubmVyIiBzdHlsZT0id2lkdGg6MTAwJSI+JyArCi0gICAgICAgICc8ZGl2IGlkPSJiekZ4TGFuZ1BhbmVsIiBzdHlsZT0iZGlzcGxheTpub25lO3dpZHRoOjIwMHB4O21hcmdpbjowIDAgMCBhdXRvO2JhY2tncm91bmQ6IzBjMTEyMDtib3JkZXI6MXB4IHNvbGlkICMyMjMwNTA7JyArCi0gICAgICAgICAgJ2JvcmRlci1yYWRpdXM6MTJweDtwYWRkaW5nOjZweDtib3gtc2hhZG93OjAgMTRweCAzMHB4IHJnYmEoMCwwLDAsLjU1KSI+PC9kaXY+JyArCiAgICAgICAgICc8aDEgc3R5bGU9ImZvbnQ6ODAwIDE2cHgvMS4yNSBJbnRlcixzeXN0ZW0tdWksc2Fucy1zZXJpZjtsZXR0ZXItc3BhY2luZzotLjAxZW07bWFyZ2luOjAgMCAzcHg7Y29sb3I6I2U4ZWNmNCI+JyArIGZ4VCgnU2lnbiBpbiB0byBvcGVuIHlvdXIgb2ZmaWNlLicpICsgJzwvaDE+JyArCiAgICAgICAgICc8cCBjbGFzcz0ic3ViIiBzdHlsZT0iZm9udDo0MDAgMTEuNXB4LzEuNCBJbnRlcixzeXN0ZW0tdWksc2Fucy1zZXJpZjtjb2xvcjojOGZhMGM4O21hcmdpbjowIDAgMnB4Ij4nICsgZnhTMVN1YigpICsgJzwvcD4nICsKICAgICAgICAgJzxkaXYgaWQ9ImJ6RnhHMiIgc3R5bGU9Im1hcmdpbjowIj48ZGl2IGlkPSJiekZ4R1Nsb3QiIHN0eWxlPSJtYXJnaW46MCI+PC9kaXY+PC9kaXY+JyArCkBAIC0zODgwLDYgKzM4NzgsMTQgQEAKICAgICAgICAgICAnPGEgaHJlZj0iL2Nvbm5lY3QuaHRtbCIgdGFyZ2V0PSJfYmxhbmsiIHJlbD0ibm9vcGVuZXIiIHN0eWxlPSJjb2xvcjojN2Y4ZGIwO3RleHQtZGVjb3JhdGlvbjpub25lIj4nICsgZnhUKCdIb3cgdG8gY29ubmVjdCcpICsgJzwvYT4nICsKICAgICAgICAgJzwvZGl2PicgKwogICAgICAgJzwvZGl2PjwvZGl2PicgKworICAgICAgLyogMjEyMzogdGhlIGxpc3QgaXMgYW4gb3ZlcmxheSBub3csIGh1bmcgdW5kZXIgdGhlIGxhbmd1YWdlcyBjb250cm9sIGFuZCBhYm92ZSB0aGUgcGFnZSwgc28KKyAgICAgICAgIG9wZW5pbmcgb3IgY2xvc2luZyBpdCBtb3ZlcyBub3RoaW5nIGF0IGFsbCAtIG5vdCB0aGUgY29weSwgbm90IHRoZSBzY3JvbGwsIG5vdGhpbmcuIEl0cyB0b3AKKyAgICAgICAgIGlzIHRha2VuIGZyb20gdGhlIGNvbnRyb2wncyBvd24gYm94IGluIGZ4UzFGaXQsIHNvIGl0IHNpdHMgcmlnaHQgdW5kZXIgaXQgb24gYW55IHBob25lLiAqLworICAgICAgJzxkaXYgaWQ9ImJ6RnhMYW5nUGFuZWwiIHN0eWxlPSJwb3NpdGlvbjphYnNvbHV0ZTtyaWdodDoxOHB4O3RvcDoxMzJweDt3aWR0aDoyMDBweDt6LWluZGV4OjMwO2Rpc3BsYXk6bm9uZTsnICsKKyAgICAgICAgLyogMjEyMzogbGlnaHRseSBzZWUtdGhyb3VnaCwgc28gdGhlIHBhZ2UgcmVhZHMgZmFpbnRseSBiZWhpbmQgaXQ7IHRoZSBuYW1lcyBzdGF5IG9wYXF1ZSBhbmQKKyAgICAgICAgICAgZnVsbHkgbGVnaWJsZSwgYW5kIHRoZSBib3JkZXIgYW5kIHRoZSBzaXplIGFyZSB0aGUgb25lcyBpdCBoYWQuICovCisgICAgICAgICdiYWNrZ3JvdW5kOnJnYmEoMTIsMTcsMzIsLjk0KTtib3JkZXI6MXB4IHNvbGlkICMyMjMwNTA7Ym9yZGVyLXJhZGl1czoxMnB4O3BhZGRpbmc6NnB4OycgKworICAgICAgICAnYm94LXNoYWRvdzowIDE0cHggMzBweCByZ2JhKDAsMCwwLC41NSk7bWF4LWhlaWdodDpjYWxjKDEwMCUgLSAzMDBweCk7b3ZlcmZsb3cteTphdXRvO292ZXJmbG93LXg6aGlkZGVuIj48L2Rpdj4nICsKICAgICAgICc8ZGl2IGNsYXNzPSJiekJhbmQiIHN0eWxlPSJwb3NpdGlvbjphYnNvbHV0ZTtsZWZ0OjA7cmlnaHQ6MDtib3R0b206MDtoZWlnaHQ6MTMwcHg7cG9pbnRlci1ldmVudHM6bm9uZTtvdmVyZmxvdzp2aXNpYmxlIj4nICsKICAgICAgICAgKHdtID8gJzxzcGFuIHN0eWxlPSJwb3NpdGlvbjphYnNvbHV0ZTtsZWZ0Oi0yNHB4O2JvdHRvbTo2cHg7d2lkdGg6MjQwcHg7aGVpZ2h0OjQ5LjNweDtvcGFjaXR5Oi4wNjtkaXNwbGF5OmJsb2NrIj4nICsKICAgICAgICAgICB3bS5yZXBsYWNlKCc8c3ZnICcsICc8c3ZnIHN0eWxlPSJ3aWR0aDoxMDAlO2hlaWdodDoxMDAlO2Rpc3BsYXk6YmxvY2siICcpICsgJzwvc3Bhbj4nIDogJycpICsKQEAgLTQwMzgsNiArNDA0NCwxNSBAQAogICAgICAgYi5zdHlsZS5zZXRQcm9wZXJ0eSgndG9wJywgdG9wICsgJ3B4JywgJ2ltcG9ydGFudCcpOwogICAgICAgYi5zdHlsZS5zZXRQcm9wZXJ0eSgnYm90dG9tJywgYm90ICsgJ3B4JywgJ2ltcG9ydGFudCcpOwogICAgIH0KKyAgICAvKiAyMTIzOiB0aGUgbGlzdCBoYW5ncyB1bmRlciB0aGUgbGFuZ3VhZ2VzIGNvbnRyb2wsIG1lYXN1cmVkIGZyb20gdGhlIGNvbnRyb2wncyBvd24gYm94LiAqLworICAgIHRyeSB7CisgICAgICB2YXIgdGIgPSBib3gucXVlcnlTZWxlY3RvcignI2J6RnhMYW5nVGFiJyksIGxwID0gYm94LnF1ZXJ5U2VsZWN0b3IoJyNiekZ4TGFuZ1BhbmVsJyk7CisgICAgICBpZiAodGIgJiYgbHApIHsKKyAgICAgICAgdmFyIHRyID0gdGIuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KCksIGJyID0gYm94LmdldEJvdW5kaW5nQ2xpZW50UmVjdCgpOworICAgICAgICBscC5zdHlsZS5zZXRQcm9wZXJ0eSgndG9wJywgTWF0aC5yb3VuZCh0ci5ib3R0b20gLSBici50b3AgKyAyKSArICdweCcsICdpbXBvcnRhbnQnKTsKKyAgICAgICAgbHAuc3R5bGUuc2V0UHJvcGVydHkoJ3JpZ2h0JywgJzE4cHgnLCAnaW1wb3J0YW50Jyk7CisgICAgICB9CisgICAgfSBjYXRjaCAoZUxQKSB7fQogICAgIC8qIFRoZSBzbWFsbCBwcmludCBpcyBvbmUgbGluZSBvbiBhIDQxNCBwYWdlOyBvbiBhIG5hcnJvd2VyIHBob25lIGl0IHdyYXBzIGluc3RlYWQgb2YgcnVubmluZwogICAgICAgIG9mZiB0aGUgZWRnZSwgYW5kIHRoZSBmaXQgYmVsb3cgYWJzb3JicyB0aGUgZXh0cmEgbGluZS4gKi8KICAgICB2YXIgbm90ZSA9IGJveC5xdWVyeVNlbGVjdG9yKCcjYnpGeFMxIC5ub3RlJyk7Cg==' | base64 -d > /tmp/2124.patch
+          test "$(sha256sum /tmp/2124.patch | cut -d' ' -f1)" = "8a1781a496b18578298ed2acdd3fcba55782bf38e68f977e8afb39a7b2c14285"
+          git apply -v --directory=staging /tmp/2124.patch
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "a7783d88be545abe39835355b6fd4de5"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "aa920cdb1414b2430fb19fff34a27529"
+          sed -i 's/?v=2123/?v=2124/g' staging/index.html
+          printf '{"build":"2124"}' > staging/build.json
+          node --check staging/bz-signup.js
+          node --check staging/bz-steps-v2.js
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "2e084acfca59ab90fcfe53d6b39672ea"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "aa920cdb1414b2430fb19fff34a27529"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "ec444bee3d7002493783c5eaa4848b45"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "dcdf180b27ff43e03910b8089b5843b0"
+          test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "a3762b3664e3abf935ac14459643e74f"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "72b867c9f7b17de2acf46fac5215f7e9"
+          test "$(grep -o '?v=2124' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2123' staging/index.html | wc -l)" = "0"
+          git rm -q --ignore-unmatch .github/workflows/apply-2124.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2124 staging: languages list opens as an overlay at .94"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2124-run
