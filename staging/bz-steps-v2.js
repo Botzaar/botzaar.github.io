@@ -3829,7 +3829,9 @@
     /* The File's own page: 18px margins, the body from 88 to 150, the heading and sub at its own
        gaps, the white Google button, the email door with its 44px tap, the note, the links, and the
        figure 92 by 90 at the bottom. Nothing here is my measurement. */
+    /* 2123: the body starts under the languages control now, not under the old corner tab. */
     var S1B = '150px';
+    var S1T = '138px';
     box.innerHTML =
       '<style>' + ROB_CSS + FX_CSS + '</style>' +
       '<div style="position:absolute;left:0;right:0;top:15px;padding:0 18px;display:flex;align-items:flex-end;justify-content:space-between">' +
@@ -3841,15 +3843,17 @@
           wm.replace('<svg ', '<svg style="height:15px;width:100%;display:block" ') + '</span>' : '') +
       '</div>' +
       '<div style="position:absolute;left:18px;right:84px;top:62px;display:flex;gap:5px">' + bars + '</div>' +
-      /* the File's .so[data-lang]: right 18, top 83, 9px, .04em, 600, #8fa0c8, with its teal triangle,
-         carried in a 44px tap so the target is the File's 44 minimum */
-      '<button type="button" id="bzFxLangTab" style="position:absolute;right:18px;top:34px;height:44px;display:inline-flex;' +
-        'align-items:center;gap:4px;background:none;border:0;padding:0;color:#8fa0c8;font:600 9px Inter,system-ui,sans-serif;' +
+      /* 2123: the languages control moves out of the corner to the right-hand end of the band under
+         the progress line, right-aligned with the wordmark, and the whole control grows with its
+         word: 9px becomes 11.5px, the triangle keeps its proportion, and the tap box grows from 44
+         to 48 so the target grows with what the eye sees. Same colour, same triangle. */
+      '<button type="button" id="bzFxLangTab" style="position:absolute;right:18px;top:82px;height:48px;display:inline-flex;' +
+        'align-items:center;gap:5px;background:none;border:0;padding:0;color:#8fa0c8;font:600 11.5px Inter,system-ui,sans-serif;' +
         'letter-spacing:.04em;cursor:pointer;z-index:10">' +
         '<span>' + (FX_L === 'ar' ? '\u0627\u0644\u0644\u063a\u0629' : 'languages') + '</span>' +
-        '<i style="width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;' +
-        'border-top:4px solid #5fd0c4;display:inline-block"></i></button>' +
-      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:100px;bottom:' + S1B + ';overflow-y:auto;overflow-x:hidden">' +
+        '<i style="width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;' +
+        'border-top:5px solid #5fd0c4;display:inline-block"></i></button>' +
+      '<div id="bzFxS1Body" style="position:absolute;left:18px;right:18px;top:' + S1T + ';bottom:' + S1B + ';overflow-y:auto;overflow-x:hidden">' +
         '<div id="bzFxS1Inner" style="width:100%">' +
         '<div id="bzFxLangPanel" style="display:none;width:200px;margin:0 0 0 auto;background:#0c1120;border:1px solid #223050;' +
           'border-radius:12px;padding:6px;box-shadow:0 14px 30px rgba(0,0,0,.55)"></div>' +
@@ -4027,7 +4031,7 @@
     var H = box.clientHeight || window.innerHeight || 736;
     var k = fxClamp(H / 736, 0.52, 1.2);
     /* The languages control has its own place above the title, so the body starts under it. */
-    var top = Math.max(80, Math.round(100 * k));
+    var top = Math.max(80, Math.round(138 * k));
     var bot = Math.round(150 * fxClamp(H / 736, 0.5, 1.06));
     var b = box.querySelector('#bzFxS1Body');
     if (b) {
