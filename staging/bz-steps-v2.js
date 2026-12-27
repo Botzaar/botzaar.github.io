@@ -6150,7 +6150,10 @@
       var say = function (line) {
         try {
           var t = d.querySelector('#bzLdT, .ms, .ldT');
-          if (t && t.textContent !== line) t.textContent = line;
+          /* 2115: the animated dots are the only dots on this line, so the trailing ellipsis the app
+             hands in is stripped here - the one writer every stage of this loader goes through. */
+          var _l2 = String(line == null ? '' : line).replace(/[\u2026.\s]+$/, '');
+          if (t && t.textContent !== _l2) t.textContent = _l2;
         } catch (eT) {}
       };
       say(txt || 'Opening your office\u2026');

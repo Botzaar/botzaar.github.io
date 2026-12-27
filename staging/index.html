@@ -207,7 +207,7 @@ try{
 html:not(.bzdbg) #bzBug,html:not(.bzdbg) #bzRepPanel,html:not(.bzdbg) #bzVer,html:not(.bzdbg) #bzBuildBadge{display:none!important}
 html:not(.bzdbg) #bzBug{pointer-events:none!important}</style><style id="bzFirstPaint">/* v1402: the very first frame is Botzaar's own black page, never the browser's white blank. */
 html,body{background:#0b0e17;color:#e8eefc;margin:0}</style>
-<script src="bz-flow.js?v=2102"></script>
+<script src="bz-flow.js?v=2116"></script>
 <script>/* v1312: the loader is what shows whenever the app is not ready. If nothing is painted, the loader is
 put up and the reason is written to the log. A black screen cannot exist: no painted screen means the loader. */
 (function(){if(window.__bzLoaderRule)return;window.__bzLoaderRule=1;
@@ -325,7 +325,7 @@ setInterval(function(){try{
     else stage='Checking your sign-in…';
    }catch(e){stage='Checking your sign-in…';}
    var line=(secs>=8?'Still opening your office.':stage);
-   if(t&&t.textContent!==line)t.textContent=line;
+   if(t&&t.textContent!==line)t.textContent=String(line).replace(/[\u2026.\s]+$/,'');
    else if(!t&&window.__bzLdNote)window.__bzLdNote(line);
   }catch(e){}
   var why='nothing was painted ('+(document.body.innerText.trim()?'text only':'blank page')+'), loader shown';
@@ -501,6 +501,14 @@ html.bzBoot #bzLd{display:flex!important}
 #bzLd .wm svg{height:26px;width:auto;display:block}
 /* a fixed box, so a longer line cannot push anything: 18px tall, one line, never wraps */
 #bzLd .ms{position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:18px;font-size:13px;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 24px}
+/* 2116: the line's own ellipsis, moving. The three dots are the ellipsis glyph itself, in the line's own
+   font, size, colour and baseline, so their size and spacing are the ones the line always had - nothing
+   is drawn or sized by hand. Only a clip changes: one dot, then two, then three, 500 ms per step. The
+   glyph's advance is unchanged, so the line's width and position are identical. CSS only, no timers. */
+#bzLd .ms::after,#bzLd2 .ms::after,#bzLdOvMs::after,#bzLdEarlyT::after,#bzLdT::after,#bzPpNow .ms .mt::after{content:'\2026';display:inline-block;vertical-align:baseline;animation:bzLdDots 1.5s steps(1,end) infinite}
+@keyframes bzLdDots{0%{clip-path:inset(-.3em 66.6% -.3em 0)}33.33%{clip-path:inset(-.3em 33.3% -.3em 0)}66.66%,100%{clip-path:inset(-.3em 0 -.3em 0)}}
+#bzPpNow .ms .dts{display:none!important}
+@media (prefers-reduced-motion:reduce){#bzLd .ms::after,#bzLd2 .ms::after,#bzLdOvMs::after,#bzLdEarlyT::after,#bzLdT::after,#bzPpNow .ms .mt::after{animation:none;clip-path:none}}
 #bzLd .rt{position:absolute;left:0;right:0;top:calc(50% + 96px);text-align:center;display:none}
 #bzLd .rt button{pointer-events:auto}
 /* v1327: the ladybug is reachable while the loader is up: the panel is how a stuck screen is reported. */
@@ -549,7 +557,7 @@ html.bzBoot #bzLd{display:flex!important}
     log('screen down: '+why);
     if(iv){clearInterval(iv);iv=null;}
   }
-  function msg(t){try{if(window.__bzLdNote){window.__bzLdNote(t);return;}}catch(e){}var e=document.getElementById('bzLd');if(!e)return;var m=e.querySelector('.ms');if(!m||shown===t)return;shown=t;m.textContent=t;}
+  function msg(t){try{if(window.__bzLdNote){window.__bzLdNote(t);return;}}catch(e){}var e=document.getElementById('bzLd');if(!e)return;var m=e.querySelector('.ms');if(!m||shown===t)return;shown=t;m.textContent=String(t==null?'':t).replace(/[\u2026.\s]+$/,'');}
   function vis(id){var d=document.getElementById(id);if(!d)return false;try{var cs=getComputedStyle(d);return cs.display!=='none'&&cs.visibility!=='hidden'&&d.getBoundingClientRect().height>0;}catch(e){return false;}}
   function authAnswered(){try{return !!(document.body&&document.body.classList.contains('bzAuth'));}catch(e){return false;}}
   function signedOut(){try{return !!(document.body&&document.body.classList.contains('bzOut'));}catch(e){return false;}}
@@ -1102,12 +1110,12 @@ runs in the head so it is there in every document, whatever the app does to the 
 </script>
 <meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Botzaar">
-<link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preconnect" href="https://apis.google.com" crossorigin><link rel="dns-prefetch" href="https://apis.google.com"><link rel="preconnect" href="https://agent-hq-a5d21.firebaseapp.com" crossorigin><link rel="dns-prefetch" href="https://agent-hq-a5d21.firebaseapp.com"><link rel="apple-touch-icon" href="img/icon180.png?v=2102"><link rel="manifest" href="manifest.json?v=2102">
-<link rel="icon" type="image/png" sizes="32x32" href="img/icon32.png?v=2102">
-<meta property="og:title" content="Botzaar"><meta property="og:description" content="Build your bot office."><meta property="og:type" content="website"><meta property="og:url" content="https://cokfemo.github.io/ai-office/build/"><meta property="og:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2102"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Botzaar"><meta name="twitter:description" content="Build your bot office."><meta name="twitter:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2102">
+<link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preconnect" href="https://apis.google.com" crossorigin><link rel="dns-prefetch" href="https://apis.google.com"><link rel="preconnect" href="https://agent-hq-a5d21.firebaseapp.com" crossorigin><link rel="dns-prefetch" href="https://agent-hq-a5d21.firebaseapp.com"><link rel="apple-touch-icon" href="img/icon180.png?v=2116"><link rel="manifest" href="manifest.json?v=2116">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icon32.png?v=2116">
+<meta property="og:title" content="Botzaar"><meta property="og:description" content="Build your bot office."><meta property="og:type" content="website"><meta property="og:url" content="https://cokfemo.github.io/ai-office/build/"><meta property="og:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2116"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Botzaar"><meta name="twitter:description" content="Build your bot office."><meta name="twitter:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2116">
 <title>Botzaar - Build your office</title>
 <link rel="stylesheet" href="styles/app.css">
-<style>button,.task,.chp,.mr,.ne{touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.22)}button:active,.task:active,.chp:active,.mr:active,.ne:active{opacity:.62}button{transition:opacity .05s linear}#dash .di{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;cursor:pointer}#dash .di .dm{color:#5d6a8c;font-size:10px;flex:none;margin-inline-start:auto}</style><link rel="stylesheet" href="fonts/fonts.css?v=2102">
+<style>button,.task,.chp,.mr,.ne{touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.22)}button:active,.task:active,.chp:active,.mr:active,.ne:active{opacity:.62}button{transition:opacity .05s linear}#dash .di{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;cursor:pointer}#dash .di .dm{color:#5d6a8c;font-size:10px;flex:none;margin-inline-start:auto}</style><link rel="stylesheet" href="fonts/fonts.css?v=2116">
 <style id="bzBootCss">body:not(.bzOk) #gate{display:flex!important}/* v?: a member who has just signed out is not onboarding. The gate's legacy "Step 1 of 5" card was
    painted first and then replaced by the sign-in card, which is the different login page that flashed
    after sign-out. In the signed-out state the gate is never shown. */
@@ -1566,7 +1574,7 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
   var iv=setInterval(function(){try{
     var o=document.getElementById('bzLdOv');
     if(!o){clearInterval(iv);return;}
-    try{var m1=document.querySelector('#bzLd .ms'),m2=document.getElementById('bzLdOvMs');if(m1&&m2&&m2.textContent!==m1.textContent)m2.textContent=m1.textContent;}catch(e){}
+    try{var m1=document.querySelector('#bzLd .ms'),m2=document.getElementById('bzLdOvMs');if(m1&&m2){var _t1=String(m1.textContent||'').replace(/[\u2026.\s]+$/,'');if(m2.textContent!==_t1)m2.textContent=_t1;}}catch(e){}
     var el=Date.now()-t0;
     /* a visitor who is not signed in never gets an office: the card is the screen, so the overlay goes as
        soon as the sign-in card is up, rather than sitting on it for six seconds. */
@@ -1619,7 +1627,7 @@ creates the button early; the panel script later adopts this same element and dr
  b.innerHTML='<svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true"><g stroke="#1a1a1a" stroke-width="1.1" stroke-linecap="round"><path d="M6 6L2.5 3.5"/><path d="M14 6L17.5 3.5"/><path d="M5 11H1.5"/><path d="M15 11H18.5"/><path d="M6 15L2.5 17.5"/><path d="M14 15L17.5 17.5"/></g><ellipse cx="10" cy="11.6" rx="6.2" ry="6.6" fill="#e23b3b" stroke="#1a1a1a" stroke-width="1"/><path d="M10 5.4V18" stroke="#1a1a1a" stroke-width="1"/><circle cx="7.2" cy="9.2" r="1.15" fill="#1a1a1a"/><circle cx="12.8" cy="9.2" r="1.15" fill="#1a1a1a"/><circle cx="6.8" cy="13.2" r="1.15" fill="#1a1a1a"/><circle cx="13.2" cy="13.2" r="1.15" fill="#1a1a1a"/><circle cx="10" cy="15.6" r="1.05" fill="#1a1a1a"/><circle cx="10" cy="4.2" r="3" fill="#1a1a1a"/><circle cx="9" cy="4" r="0.7" fill="#fff"/><circle cx="11" cy="4" r="0.7" fill="#fff"/></svg>';
  document.documentElement.appendChild(b);
  var m=document.querySelector('#bzLd .ms');
- if(m&&!m.textContent)m.textContent='Checking your sign-in\u2026';
+ if(m&&!m.textContent)m.textContent='Checking your sign-in';
 }catch(e){}})();</script><script>/* v1268 STAGING: the loading page is painted from the first byte (html carries bzBoot), so something
  has to take it down the moment a real screen is on the page - otherwise a cold visitor sits on the
  loader. This watchdog clears it as soon as the sign-in card or the office is actually painted, and
@@ -1662,7 +1670,7 @@ creates the button early; the panel script later adopts this same element and dr
     at the bottom, not wherever the last appearance left it. */
  var _wasUp=false;
  setInterval(function(){try{var up=window.__bzLdUp?window.__bzLdUp():false;if(up&&!_wasUp){_floor=0;p=-1;var f2=fEl();if(f2){f2.style.clipPath='inset(100% 0 0 0)';f2.style.webkitClipPath=f2.style.clipPath;}}_wasUp=up;}catch(e){}},60);
- window.__bzLdMsg=function(t){try{if(t===mtxt)return;mtxt=t;var m=mEl();if(m)m.textContent=t;}catch(e){}};
+ window.__bzLdMsg=function(t){try{if(t===mtxt)return;mtxt=t;var m=mEl();if(m)m.textContent=String(t==null?'':t).replace(/[\u2026.\s]+$/,'');}catch(e){}};
  window.__bzLdUp=function(){try{return !!(el&&el.style.display!=='none');}catch(e){return false;}};
  window.__bzLdOff=function(why){try{if(window.__bzLdWhy663)window.__bzLdWhy663('LdOff why='+String(why));if(!el)return;
   /* v1414: the loading page comes down onto a real screen, never onto an empty gate. The gate used to take it
@@ -3668,7 +3676,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=2102c6a59cf6d')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=2116c6a59cf6d')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 try{(function(){var orig=FB.F.onSnapshot;if(typeof orig!=='function')return;window.__bzSnapCalls=[];
@@ -4465,6 +4473,11 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
     waits for DOMContentLoaded, so every row the reporter sent before that said build "unknown". */
  var cur='776';
  try{window.__bzBuildNum=cur;}catch(e){}
+ /* 2114-d: data-build on <html> is rewritten further down the head with an ext.js hash, so the page's own
+    build number is captured here, at parse time, while the attribute still carries the number
+    build-stamp.mjs wrote. Reading it later yields a hash and parseInt on a hash is 0. Only the stamping
+    script below ever writes this attribute, and it runs after this line, so MINE cannot be rewritten. */
+ var MINE=(function(){try{var b=document.documentElement.getAttribute('data-build')||'';return /^\d+$/.test(b)?parseInt(b,10):0;}catch(e){return 0;}})();
  function go(){
   try{
    /* v1298 STAGING: this number is what members read as the build. It was hardcoded at 816 while the
@@ -4484,16 +4497,18 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
       query string it found, and runs once per page load, late, with a cheap revalidation instead of a
       no-store download of the whole document. A deploy used to bounce a member mid-tap back to the front door. */
    function busy(){try{return !!(window.__bzFlowBusy||document.body.classList.contains('bz5on')||(document.getElementById('bzS2')&&document.getElementById('bzS2').offsetHeight>0)||(document.getElementById('gate')&&getComputedStyle(document.getElementById('gate')).display!=='none'&&document.getElementById('bzS2')===null));}catch(e){return true;}}
-   function apply(){try{if(window.__bzVerDone)return;window.__bzVerDone=1;if(busy()){window.__bzVerPending=1;return;}
+   function apply(){try{if(window.__bzVerDone)return;window.__bzVerDone=1;if(busy()){try{window.__bzVerChk='skipped busy=1 at '+Date.now();sessionStorage.setItem('bzVerChk',window.__bzVerChk);}catch(e){}return;}
     fetch('index.html?ts='+Date.now(),{cache:'no-cache'}).then(function(r){return r.text();}).then(function(t){
-     var x=/var cur='(\d+)'/.exec(t);if(!x)return;
-     var want=x[1];if(want===cur)return;
-     if(busy()){window.__bzVerPending=want;return;}
-     var k='bzv-'+want;
-     try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}
-     var q=String(location.search||'').replace(/([?&])(v|t)=[^&]*/g,'').replace(/^&/,'').replace(/\?$/,'');
-     var sep=q?((q.charAt(0)==='?')?'&':'?'):'?';
-     location.replace(location.pathname+q+sep+'v='+want+'&t='+Date.now());
+     /* 2114-d: both sides of this compare are the same stamp, taken the same way - the fetched file's
+        data-build number against the page's own, captured at parse time. It used to compare the file's
+        hardcoded literal (var cur='776') with the live number, and those could never agree: five seconds
+        after load the page navigated itself to ?v=776 and threw away the office in use. Forward only, and
+        it moves nothing: no navigation, no prompt, no pending value. A newer build is recorded here and the
+        member picks it up the next time they open the app, as they do today. */
+     var _x=/data-build="(\d+)"/.exec(t);var want=_x?parseInt(_x[1],10)||0:0;
+     var _msg='declined want='+want+' mine='+MINE;
+     if(want&&MINE&&want>MINE)_msg='newer want='+want+' mine='+MINE;
+     try{window.__bzVerChk=_msg+' busy='+(busy()?1:0)+' at '+Date.now();sessionStorage.setItem('bzVerChk',window.__bzVerChk);}catch(e){}
     }).catch(function(){});}catch(e){}}
    setTimeout(apply,5000);
   }catch(e){}
@@ -4504,7 +4519,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
    caches deleted, and nothing is registered, so the bytes on staging are always the bytes on the server.
    Production keeps its worker. Every build also stamps itself: data-build carries the ext.js hash, so any
    screenshot can be tied to a build instead of a guess. */
-(function(){try{var m=(function(){var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var v=/ext\.js\?v=2102([0-9a-f]+)/.exec(a[i].src||'');if(v)return v[1];}return '';})();
+(function(){try{var m=(function(){var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var v=/ext\.js\?v=2116([0-9a-f]+)/.exec(a[i].src||'');if(v)return v[1];}return '';})();
  m='dbc3510e1411f4bc';if(m)document.documentElement.setAttribute('data-build',m);
  window.__bzBuild=m;/* v1267: the staging site lives at the root of its own host, so a path test alone left it
    registering the production service worker. The host counts too, and on a staging host no worker may stay. */
@@ -4515,14 +4530,14 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){try{
   try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){try{caches.delete(k);}catch(e){}});}).catch(function(){});}catch(e){}
   try{navigator.serviceWorker.register=function(){return Promise.reject(new Error('no worker on staging'));};}catch(e){}
   return;}
- navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){/* v765: browsers strip the ?v=2102 query from scriptURL, so match on the path only */if(!/sw\.js$/.test(String(r.active&&r.active.scriptURL||'').split('?')[0])){try{r.unregister();}catch(e){}}});}).catch(function(){});
- navigator.serviceWorker.register('sw.js?v=2102',{scope:'.'}).catch(function(){});
+ navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){/* v765: browsers strip the ?v=2116 query from scriptURL, so match on the path only */if(!/sw\.js$/.test(String(r.active&&r.active.scriptURL||'').split('?')[0])){try{r.unregister();}catch(e){}}});}).catch(function(){});
+ navigator.serviceWorker.register('sw.js?v=2116',{scope:'.'}).catch(function(){});
 }catch(e){}});}</script><style>html.bzpLock #ppCard{visibility:hidden!important}
 /* v730: the consent tick was a 0x0 input that focus() could not reach, so a keyboard or screen-reader
    member had no control to tick and Next stayed disabled. Real box, real focus ring, real name. */
 #gChk,#iaChk{position:static!important;display:inline-block!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;opacity:1!important;visibility:visible!important;appearance:auto!important;-webkit-appearance:checkbox!important;clip:auto!important;clip-path:none!important;transform:none!important;flex:none!important;margin:2px 0 0!important;accent-color:#5fd0c4;cursor:pointer}
 #gChk:focus-visible,#iaChk:focus-visible{outline:2px solid #5fd0c4;outline-offset:2px}</style>
-<script src="i18n.js?v=2102"></script>
+<script src="i18n.js?v=2116"></script>
 <script id="bz-i18n-extra">/* v590: strings for the HQ subscription card, merged into the same dictionary the app uses. */
 (function(){try{var D=window.__bzI18N&&window.__bzI18N.D;if(!D)return;var ar=D.ar||(D.ar={});
 ar['Subscription']='الاشتراك';
@@ -4535,7 +4550,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=2102"></script><script src="pi.js?v=2102"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=2116"></script><script src="pi.js?v=2116"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -5256,7 +5271,7 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   /* 776: long tasks are folded into the one digest row per page load instead of one row each. */try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++){try{window.bzLog&&window.bzLog("longtask","blocked "+(es[i].duration|0)+"ms");}catch(e){}}});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=2102"></script>
+<script src="bz-signup.js?v=2116"></script>
 <script id="bzTapGuard761">/* 761: a sheet left over from the five sign-up pages must not eat taps once the office is on screen.
    He signed in, landed on HQ and the Profile tab refused until the page finished building: the step-5
    sheet (#xGate) was still sitting over the bar. While the office is painted that leftover sheet takes no
@@ -5301,7 +5316,7 @@ XX='مقفول';
  document.addEventListener('click',relay,true);
 }catch(e){}})();</script>
 
-<script src="bz-gsi.js?v=2102"></script><script src="bz-five.js?v=2102"></script>
+<script src="bz-gsi.js?v=2116"></script><script src="bz-five.js?v=2116"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 /* -----------------------------------------------------------------------------------------------------------
    19 December 2026 - THE OFFICE HAS NO SINGLE DOOR. Read this before adding a guard around the office.
@@ -5372,7 +5387,7 @@ window.__bzOpenApp=function(){
       'html.bzProfLoad #bzLd{display:flex!important}'+
       'html.bzProfLoad body>*:not(#bzLd){visibility:hidden!important}';
     (document.head||document.documentElement).appendChild(s);}catch(e){}}
-  function msg(t){try{var m=document.querySelector('#bzLd .ms');if(m)m.textContent=t;}catch(e){}}
+  function msg(t){try{var m=document.querySelector('#bzLd .ms');if(m)m.textContent=String(t==null?'':t).replace(/[\u2026.\s]+$/,'');}catch(e){}}
   function start(auto){
     try{
       var e=pp(); if(!e)return;
@@ -5633,7 +5648,7 @@ actually recorded. My placeholder grip is gone: one control only. */
        blank page with a word and a Retry. It now raises the approved loader, the same robot screen, and the
        real failure is still recorded and still reported. */
     var _ld2=bzApprovedLoader();
-    if(_ld2){try{_ld2.style.setProperty('display','flex','important');var _m2=_ld2.querySelector('.ms');if(_m2)_m2.textContent='Opening your office…';}catch(e){}
+    if(_ld2){try{_ld2.style.setProperty('display','flex','important');var _m2=_ld2.querySelector('.ms');if(_m2)_m2.textContent='Opening your office';}catch(e){}
       _recovery=_ld2;}
     rec({k:'err',m:'signup screen not ready; the approved loader was raised again'});
    }
@@ -6939,7 +6954,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
   var t=stripDots(v);if(mt.textContent!==t)mt.textContent=t;
  }
  function say(t,pct){
-  if(t!==null&&t!==undefined&&t!==''){line=String(t);errLine='';}
+  if(t!==null&&t!==undefined&&t!==''){line=String(t).replace(/[\u2026.\s]+$/,'');errLine='';}
   var d=document.getElementById('bzPpNow');if(!d)return;
   setLine(d,errLine||line);
   /* 1730: the fill starts empty at the bottom on the first painted frame and only ever grows. It used to be
@@ -7303,6 +7318,6 @@ var last=-1;setInterval(function(){try{var s=window.__bzOnbStep||0;if(s!==last){
  setInterval(keep,300);
 }catch(e){}})();
 </script>
-<script src="bz-steps-v2.js?v=2102" defer></script>
+<script src="bz-steps-v2.js?v=2116" defer></script>
 </body>
 </html>
