@@ -3609,7 +3609,10 @@
       'padding:9px 10px;border-radius:8px;color:#cfd8ea;font:400 11.5px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}' +
     '#bzFxS1 .lr em{font-style:normal;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#6f7c9e}' +
     '#bzFxS1 .lr.on{background:rgba(95,208,196,.12)}' +
-    '#bzFxS1 .lr.on span{color:#5fd0c4}' +
+    /* 2125: the current language is the one row that must never read dark-on-dark. The tint stays
+       exactly as it is; the label is pinned to the teal, in colour and in the fill colour the app's
+       own button rules use, so no later rule can put dark ink back on it. */
+    '#bzFxS1 .lr.on span{color:#5fd0c4!important;-webkit-text-fill-color:#5fd0c4!important}' +
     '#bzFxS1.rtl .lr{direction:rtl;text-align:right}' +
     '#bzFxS1.rtl .lr em{letter-spacing:normal;text-transform:none}' +
     /* the one flaw the File says a new screen must fix: a field that has focus looks focused */
