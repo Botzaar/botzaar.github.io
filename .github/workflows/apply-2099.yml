@@ -18,18 +18,28 @@ jobs:
       - name: Assemble the 2099 staging files
         run: |
           set -eux
-          cp "staging/ext (2).js" staging/ext.js
-          cp "staging/index (4).html" staging/index.html
-          cp "staging/bz-steps-v2 (2).js" staging/bz-steps-v2.js
-          printf '{"build":"2099"}' > staging/build.json
-          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "13de4b675b81b45ff1e4945aea0a79e5"
-          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "fc6900d7c46f74bd1f113bb16f25af39"
-          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "d8d42651279ef31b3b1ba3ec051a42d0"
-          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "542f93b3041314aa4490f61d75966f06"
-          git rm -q --ignore-unmatch "staging/ext (2).js" "staging/ext (3).js" "staging/index (4).html" "staging/index (5).html" "staging/bz-steps-v2 (2).js"
+          cd staging
+          ls -la | head -40
+          for f in *; do
+            [ -f "$f" ] || continue
+            h=$(md5sum "$f" | cut -d' ' -f1)
+            case "$h" in
+              13de4b675b81b45ff1e4945aea0a79e5) echo "ext.js <- $f"; cp "$f" ext.js;;
+              fc6900d7c46f74bd1f113bb16f25af39) echo "index.html <- $f"; cp "$f" index.html;;
+              d8d42651279ef31b3b1ba3ec051a42d0) echo "bz-steps-v2.js <- $f"; cp "$f" bz-steps-v2.js;;
+            esac
+          done
+          printf '{"build":"2099"}' > build.json
+          test "$(md5sum ext.js | cut -d' ' -f1)" = "13de4b675b81b45ff1e4945aea0a79e5"
+          test "$(md5sum index.html | cut -d' ' -f1)" = "fc6900d7c46f74bd1f113bb16f25af39"
+          test "$(md5sum bz-steps-v2.js | cut -d' ' -f1)" = "d8d42651279ef31b3b1ba3ec051a42d0"
+          test "$(md5sum build.json | cut -d' ' -f1)" = "542f93b3041314aa4490f61d75966f06"
+          rm -f "ext ("*.js "index ("*.html "bz-steps-v2 ("*.js
+          cd ..
           rm -f .github/workflows/apply-2099.yml
           git add -A
           git status --short
+          ls -l staging/ext.js staging/index.html staging/bz-steps-v2.js staging/build.json
 
       - name: Commit
         run: |
