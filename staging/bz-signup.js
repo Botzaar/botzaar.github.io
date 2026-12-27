@@ -823,7 +823,23 @@
       if (screen !== 'done') return;
       if (appIncomplete()) { toGate(); return; }
       try { document.body.classList.remove('bzOut'); document.body.classList.add('bzAuth', 'bzOk'); } catch (e) {}
-      try { if (window.__bzOpenApp) window.__bzOpenApp(); } catch (e) {}
+      /* v2087: what this call was waiting on, said out loud. __bzOpenApp is wrapped by bz-five, which
+         runs __bzSave5 first, so the office only stands up after the account save answers; the
+         reload that follows the save is what he feels as five seconds. These three facts decide
+         whether the in-place office paints: the call's answer, whether #dash has height, and
+         whether anything is drawn in it. */
+      var _bzOa = null;
+      try { if (window.__bzOpenApp) _bzOa = window.__bzOpenApp(); } catch (e) {}
+      try {
+        var _bzD0 = el('dash');
+        var _bzH0 = _bzD0 ? Math.round(_bzD0.getBoundingClientRect().height) : -1;
+        var _bzTxt = _bzD0 ? String(_bzD0.innerText || '').replace(/\s+/g, ' ').trim().length : 0;
+        var _bzStaff = _bzD0 ? _bzD0.querySelectorAll('.bot,.stf,.emp,.desk,[data-bot]').length : 0;
+        try { console.log('[bz-settle] open=' + String(_bzOa) + ' dash=' + !!_bzD0 + ' h=' + _bzH0 + ' staff=' + _bzStaff + ' text=' + _bzTxt); } catch (_eL) {}
+        /* v2087: the office is the app's own paint, so its own proof is used - a dash with height and
+           content. Once it holds, the reload after the save is not needed and must not fire. */
+        if (_bzD0 && _bzH0 > 40 && (_bzStaff > 0 || _bzTxt > 80)) { try { window.__bzOfficeProven = 1; } catch (_eP) {} }
+      } catch (_eI) {}
       try {
         var d = el('dash');
         if (d) { d.classList.remove('bzWait'); d.style.setProperty('display', 'flex'); d.style.setProperty('visibility', 'visible', 'important'); }
