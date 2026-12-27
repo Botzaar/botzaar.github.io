@@ -2298,7 +2298,9 @@
     loaderOn();
     loaderErrShown = true;
     try {
-      var ms = e.querySelector('.ms'); if (ms) ms.textContent = msg;
+      /* 2117: an error line is words or nothing at all - never a blank line and never dots alone. */
+      var _em = String(msg == null ? '' : msg).replace(/[\u2026.\s]+$/, '');
+      var ms = e.querySelector('.ms'); if (ms && _em) ms.textContent = _em;
       var rt = e.querySelector('.rt'); if (rt) rt.style.display = 'block';
       var b = el('bzBootRetry');
       if (b) {
@@ -2312,7 +2314,7 @@
         } catch (x) {}
         b.onclick = function (ev) {
           try { if (ev && ev.preventDefault) ev.preventDefault(); } catch (x) {}
-          var m2 = e.querySelector('.ms'); if (m2) m2.textContent = '';
+          var m2 = e.querySelector('.ms'); if (m2) m2.textContent = 'Trying again';
           var r2 = e.querySelector('.rt'); if (r2) r2.style.display = 'none';
           loaderErrShown = false;
           officeWaitFrom = 0;
@@ -2329,7 +2331,7 @@
     loaderErrShown = false;
     var e = el('bzLd'); if (!e) return;
     try {
-      var ms = e.querySelector('.ms'); if (ms) ms.textContent = '';
+      /* 2117: the error is over; the line keeps its words instead of going blank. */
       var rt = e.querySelector('.rt'); if (rt) rt.style.display = 'none';
       e.style.setProperty('pointer-events', 'none', 'important');
     } catch (x) {}
@@ -6153,7 +6155,8 @@
           /* 2115: the animated dots are the only dots on this line, so the trailing ellipsis the app
              hands in is stripped here - the one writer every stage of this loader goes through. */
           var _l2 = String(line == null ? '' : line).replace(/[\u2026.\s]+$/, '');
-          if (t && t.textContent !== _l2) t.textContent = _l2;
+          /* 2117: never leave the line blank or holding dots alone - the words already there stay. */
+          if (t && _l2 && t.textContent !== _l2) t.textContent = _l2;
         } catch (eT) {}
       };
       say(txt || 'Opening your office\u2026');
