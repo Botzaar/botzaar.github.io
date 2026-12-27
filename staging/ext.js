@@ -1804,31 +1804,10 @@ try{var _cov=document.getElementById('bzPpNow');
   try{if(window.__bzSave5){window.__bzSave5('',function(){_bzAfterOnb();},function(_e){try{window.__bzSave5Err=String(_e||'');}catch(_e2){}});}else{_bzAfterOnb();}}catch(_e1){}
   /* 1672: the office paints on boot only, so one reload after the account is saved gives the member the
      real loading screen and a finished office. Once per session, never a loop. */
-  /* v2089: the reload is the jump he feels after Enter office. The office is now built on the page that is
-     already open, with the same two calls the boot path makes: __bzOfficeReload loads the saved office into the
-     map, __bzDash draws the roster into #dIn. The reload stays, but only for a page that is still empty after
-     that. The proof is the roster's own rows, .task[data-n] inside #dIn: any other selector reads zero on a
-     finished office and would lie. Once per session, never a loop. */
-  function _bzAfterOnb(){try{
-    if(sessionStorage.getItem('bzOnbReloaded'))return;
-    sessionStorage.setItem('bzOnbReloaded','1');
-    try{if(window.__bzOfficeBoot)window.__bzOfficeBoot();}catch(_eb){}
-    var _t0=Date.now();
-    (function _bzOnbWatch(){
-      var _h=0,_rows=0,_txt=0,_ok=false,_waited=Date.now()-_t0;
-      try{
-        var _d=document.getElementById('dash');
-        _h=_d?Math.round(_d.getBoundingClientRect().height):0;
-        _txt=_d?String(_d.innerText||'').replace(/\s+/g,' ').trim().length:0;
-        _rows=document.querySelectorAll('#dIn .task[data-n]').length;
-        _ok=_h>40&&_rows>0;
-      }catch(_e0){}
-      try{console.log('[bz-afteronb] '+(_ok?'in place':'waiting')+' h='+_h+' rows='+_rows+' text='+_txt+' waited='+_waited);}catch(_e1){}
-      if(_ok)return;
-      if(_waited<2500){setTimeout(_bzOnbWatch,250);return;}
-      try{location.reload();}catch(_er){}
-    })();
-  }catch(_es){}}
+  /* v2090: back to the 2086 behaviour. The in-place boot is out of this path: on staging it stalled the
+     hand-off for 13 seconds and painted nothing that stayed, which is worse than the reload it replaced.
+     What is kept is one console line with the two numbers the next look needs, and it costs nothing. */
+  function _bzAfterOnb(){try{if(sessionStorage.getItem('bzOnbReloaded'))return;sessionStorage.setItem('bzOnbReloaded','1');try{var _d=document.getElementById('dash');console.log('[bz-afteronb] reload h='+(_d?Math.round(_d.getBoundingClientRect().height):-1)+' rows='+document.querySelectorAll('#dIn .task[data-n]').length+' text='+(_d?String(_d.innerText||'').replace(/\s+/g,' ').trim().length:0));}catch(_e0){}setTimeout(function(){try{location.reload();}catch(_er){}},600);}catch(_es){}}
  }}catch(e){}}
 /* v1024 STAGING: the five-page overlay draws its own step 5 and needs to run this same claim and save
    without driving hidden inputs. Expose the entry point and the avatar picker instead. */
