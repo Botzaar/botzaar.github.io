@@ -6147,6 +6147,9 @@
       d = fxLoadBuild();
       if (!d) return;
       (document.body || document.documentElement).appendChild(d);
+      /* 2118: the clone is a new run. It starts empty and the page's fill clock drives it from there, so it
+         never inherits the constant the loader happened to be at when it was copied. */
+      try { var _ld0 = document.getElementById('bzLd'); var _ld0up = !!(_ld0 && getComputedStyle(_ld0).display !== 'none'); if (window.__bzLdReset && !_ld0up) window.__bzLdReset(); } catch (eF0) {}
       FXLd.on = 1; FXLd.t = Date.now();
       /* The live line: the same stages the app reports, read from the app's own state. */
       var say = function (line) {
@@ -6178,7 +6181,10 @@
   }
   function fxLoadOff() {
     try { if (FXLd.iv) { clearInterval(FXLd.iv); FXLd.iv = 0; } } catch (eI) {}
-    ['bzLd2', 'bzLd2css'].forEach(function (id) { var e = document.getElementById(id); if (e && e.parentNode) { try { e.parentNode.removeChild(e); } catch (e2) {} } });
+    /* 2118: the clone's fill lands on 100 before the clone leaves, not on a rect that is already gone. */
+    var _fin = 0; try { if (window.__bzLdFinish) { window.__bzLdFinish(); _fin = 1; } } catch (eF1) {}
+    var _rm = function () { ['bzLd2', 'bzLd2css'].forEach(function (id) { var e = document.getElementById(id); if (e && e.parentNode) { try { e.parentNode.removeChild(e); } catch (e2) {} } }); };
+    if (_fin) { var _n = document.getElementById('bzLd2'); setTimeout(function () { try { if (_n && document.getElementById('bzLd2') !== _n) return; } catch (e3) {} _rm(); }, 140); } else { _rm(); }
     FXLd.on = 0;
     /* It is built again for the next press, off the page, so that press is instant too. */
     FXLd.node = null;
