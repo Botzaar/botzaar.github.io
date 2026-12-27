@@ -207,7 +207,7 @@ try{
 html:not(.bzdbg) #bzBug,html:not(.bzdbg) #bzRepPanel,html:not(.bzdbg) #bzVer,html:not(.bzdbg) #bzBuildBadge{display:none!important}
 html:not(.bzdbg) #bzBug{pointer-events:none!important}</style><style id="bzFirstPaint">/* v1402: the very first frame is Botzaar's own black page, never the browser's white blank. */
 html,body{background:#0b0e17;color:#e8eefc;margin:0}</style>
-<script src="bz-flow.js?v=2094"></script>
+<script src="bz-flow.js?v=2095"></script>
 <script>/* v1312: the loader is what shows whenever the app is not ready. If nothing is painted, the loader is
 put up and the reason is written to the log. A black screen cannot exist: no painted screen means the loader. */
 (function(){if(window.__bzLoaderRule)return;window.__bzLoaderRule=1;
@@ -4522,7 +4522,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){try{
    member had no control to tick and Next stayed disabled. Real box, real focus ring, real name. */
 #gChk,#iaChk{position:static!important;display:inline-block!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;opacity:1!important;visibility:visible!important;appearance:auto!important;-webkit-appearance:checkbox!important;clip:auto!important;clip-path:none!important;transform:none!important;flex:none!important;margin:2px 0 0!important;accent-color:#5fd0c4;cursor:pointer}
 #gChk:focus-visible,#iaChk:focus-visible{outline:2px solid #5fd0c4;outline-offset:2px}</style>
-<script src="i18n.js?v=2094"></script>
+<script src="i18n.js?v=2095"></script>
 <script id="bz-i18n-extra">/* v590: strings for the HQ subscription card, merged into the same dictionary the app uses. */
 (function(){try{var D=window.__bzI18N&&window.__bzI18N.D;if(!D)return;var ar=D.ar||(D.ar={});
 ar['Subscription']='الاشتراك';
@@ -4535,7 +4535,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=2094"></script><script src="pi.js?v=2094"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=2095"></script><script src="pi.js?v=2095"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -5256,7 +5256,7 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   /* 776: long tasks are folded into the one digest row per page load instead of one row each. */try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++){try{window.bzLog&&window.bzLog("longtask","blocked "+(es[i].duration|0)+"ms");}catch(e){}}});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=2094"></script>
+<script src="bz-signup.js?v=2095"></script>
 <script id="bzTapGuard761">/* 761: a sheet left over from the five sign-up pages must not eat taps once the office is on screen.
    He signed in, landed on HQ and the Profile tab refused until the page finished building: the step-5
    sheet (#xGate) was still sitting over the bar. While the office is painted that leftover sheet takes no
@@ -5301,7 +5301,7 @@ XX='مقفول';
  document.addEventListener('click',relay,true);
 }catch(e){}})();</script>
 
-<script src="bz-gsi.js?v=2094"></script><script src="bz-five.js?v=2094"></script>
+<script src="bz-gsi.js?v=2095"></script><script src="bz-five.js?v=2095"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 /* -----------------------------------------------------------------------------------------------------------
    19 December 2026 - THE OFFICE HAS NO SINGLE DOOR. Read this before adding a guard around the office.
@@ -5355,6 +5355,23 @@ window.__bzOpenApp=function(){
  try{var _lv=document.getElementById('bzStepsV2');if(_lv)_lv.style.setProperty('display','none','important');}catch(_eL1){}
  try{document.body.classList.remove('bz5on','bzStep5');}catch(_eL2){}
  try{var _ld=document.getElementById('bzLd');if(_ld)_ld.style.setProperty('display','none','important');}catch(_eL3){}
+ /* 2095: the layer's pages are p1f..p5f and p5f sat over the office for the whole hand-off - hiding #bzStepsV2
+    never touched them. So after the office is up this names the family, and then, instead of guessing again,
+    takes whatever is on top at the office's own centre that is not #dash or inside it and hides that too.
+    That closes the class of bug, not this one instance. */
+ try{(function(){
+   var _d2=document.getElementById('dash');if(!_d2)return;
+   ['p1f','p2f','p3f','p4f','p5f'].forEach(function(_id){try{var _e=document.getElementById(_id);if(_e)_e.style.setProperty('display','none','important');}catch(_h0){}});
+   var _r2=_d2.getBoundingClientRect();if(!(_r2.width>0&&_r2.height>0))return;
+   var _x=Math.round(_r2.left+_r2.width/2),_y=Math.round(_r2.top+_r2.height/2),_hid=[];
+   for(var _i=0;_i<6;_i++){
+     var _t3=null;try{_t3=document.elementFromPoint(_x,_y);}catch(_p0){}
+     if(!_t3||_t3===_d2||_d2.contains(_t3))break;
+     _hid.push((_t3.tagName||'')+(_t3.id?'#'+_t3.id:'')+(typeof _t3.className==='string'&&_t3.className?'.'+String(_t3.className).trim().split(/\s+/).slice(0,2).join('.'):''));
+     try{_t3.style.setProperty('display','none','important');}catch(_h1){}
+   }
+   try{console.log('[bz-openapp] covered='+(_hid.join(',')||'none'));}catch(_h3){}
+ })();}catch(_eC2){}
  /* 2093: the office can be fully built and still invisible, and bzSignedOut is ruled out. This walks from
     #dash up to <html> and logs, for each ancestor, its computed visibility, display, opacity and inline style,
     plus whether the #dash being measured is the element that is in the document. Instrumentation only. */
@@ -7321,6 +7338,6 @@ var last=-1;setInterval(function(){try{var s=window.__bzOnbStep||0;if(s!==last){
  setInterval(keep,300);
 }catch(e){}})();
 </script>
-<script src="bz-steps-v2.js?v=2094" defer></script>
+<script src="bz-steps-v2.js?v=2095" defer></script>
 </body>
 </html>
