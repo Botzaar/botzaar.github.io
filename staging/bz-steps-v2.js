@@ -6170,20 +6170,6 @@
      has had a moment to settle - the office is shown once, whole. */
   function fxOfficeReady() {
     try {
-      /* 2099: ready means the member can SEE the office. The old test was #dash height, which is true on an
-         office the document has hidden (html.bzSignedOut hides #dash and #xbar), so the loading page came down
-         on a black screen and the tap looked like it had done nothing. The office on screen with its roster is
-         the fact; the step number and the height are only proxies for it. */
-      var _d0 = document.getElementById('dash'), _seen = false;
-      try {
-        if (_d0) {
-          var _c0 = getComputedStyle(_d0), _r0 = _d0.getBoundingClientRect();
-          var _rows0 = document.querySelectorAll('#dIn .task[data-n]').length;
-          var _tx0 = String(_d0.innerText || '').replace(/\s+/g, ' ').trim().length;
-          _seen = (_c0.display !== 'none' && _c0.visibility !== 'hidden' && _r0.height > 40 && _rows0 > 0 && _tx0 > 80);
-        }
-      } catch (eV0) {}
-      if (_seen && (Date.now() - (FXLd.t || 0)) >= 250) return true;
       if ((window.__bzOnbStep || 0) < 6) return false;
       /* The office itself has to be drawn, not only announced by the app's step. */
       var dash = document.getElementById('dash');
