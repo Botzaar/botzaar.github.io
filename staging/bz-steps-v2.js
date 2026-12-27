@@ -6146,10 +6146,11 @@
       if (d) { FXLd.on = 1; return; }
       d = fxLoadBuild();
       if (!d) return;
+      var _any0 = false; try { _any0 = !!(window.__bzLdAnyUp && window.__bzLdAnyUp()); } catch (eF9) {}
       (document.body || document.documentElement).appendChild(d);
-      /* 2118: the clone is a new run. It starts empty and the page's fill clock drives it from there, so it
-         never inherits the constant the loader happened to be at when it was copied. */
-      try { var _ld0 = document.getElementById('bzLd'); var _ld0up = !!(_ld0 && getComputedStyle(_ld0).display !== 'none'); if (window.__bzLdReset && !_ld0up) window.__bzLdReset(); } catch (eF0) {}
+      /* 2119: the clone starts empty only when it is the first thing on screen. Taking over from another
+         robot continues that run - a reset there is the drain the verifier saw at the handover. */
+      try { if (window.__bzLdReset && !_any0) window.__bzLdReset(); } catch (eF0) {}
       FXLd.on = 1; FXLd.t = Date.now();
       /* The live line: the same stages the app reports, read from the app's own state. */
       var say = function (line) {
