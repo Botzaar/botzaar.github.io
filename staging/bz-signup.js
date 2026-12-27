@@ -1119,3 +1119,32 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
+/* v2083: the create the page-1 button needs when the address is new. Page 1's submit calls
+   __bzApi.signIn (ext.js __bzSignInEmail), and when the service refuses the pair the layer asks for
+   the create through this hook (bz-steps-v2.js fxSignInGo). The hook was never defined anywhere in
+   the tree, so a fresh address only ever reached sign-in, got invalid-credential, and stopped with
+   "that email and password do not match an account". This is the same create the app's own gate does
+   in emailSignIn above (sign-in, then create on invalid-credential / user-not-found / wrong-password /
+   invalid-login-credentials, bz-signup.js:888-910), with the same email and password; the app's own
+   auth listener takes it on to step 2. email-already-in-use is reported only when the create itself
+   is refused because the address exists. */
+window.__bzCreateAccount = function (email, pw) {
+  if (!email || !pw) return Promise.reject(new Error('email and password are required'));
+  return window.__bz.fb().then(function (FB) {
+    return FB.A.createUserWithEmailAndPassword(FB.auth, String(email).trim(), String(pw)).catch(function (e) {
+      var c = (e && (e.code || e.message)) || '';
+      if (/email-already-in-use/.test(c)) {
+        var z = new Error('email-already-in-use');
+        z.code = 'auth/email-already-in-use';
+        throw z;
+      }
+      throw e;
+    }).then(function (cred) {
+      /* v1375: a successful create is the member choosing a method, so the sign-out flag from an
+         earlier sign-out must go; left set it signs out the session this call just made. */
+      try { if (window.__bzManualOutClear) window.__bzManualOutClear(); } catch (e2) {}
+      return cred;
+    });
+  });
+};
