@@ -6451,7 +6451,26 @@
     'html[data-bzhqrtl] #dash h3,html[data-bzhqrtl] #dash h4,html[data-bzhqrtl] #dash .sec{direction:rtl;text-align:right}' +
     'html[data-bzhqrtl] #dash .tabs,html[data-bzhqrtl] #dash nav{direction:rtl}' +
     /* Cairo sits taller than the fallback: give the Arabic runs the room they need so nothing clips */
-    '[data-bzcairo]{line-height:1.45}';
+    '[data-bzcairo]{line-height:1.45}' +
+    /* his frame, 27 Dec: the heading centred under the wordmark, and each counter a centred pair
+       with the same spacing in all three - deliberate alignment, not what the English left behind */
+    'html[data-bzhqrtl] #dash .brand{display:flex!important;flex-direction:column!important;'
+    +'align-items:center!important;justify-content:center!important;text-align:center!important}' +
+    'html[data-bzhqrtl] #dash .brand small{display:block!important;text-align:center!important;'
+    +'width:100%!important;margin:2px 0 0!important}' +
+    'html[data-bzhqrtl] #dash #cntRow .cnt{display:flex!important;flex-direction:column!important;'
+    +'align-items:center!important;justify-content:center!important;gap:6px!important;'
+    +'text-align:center!important;min-height:78px!important;box-sizing:border-box!important}' +
+    'html[data-bzhqrtl] #dash #cntRow .cnt b,html[data-bzhqrtl] #dash #cntRow .cnt span{'
+    +'display:block!important;text-align:center!important;line-height:1.2!important;width:100%!important}' +
+    'html[data-bzhqrtl] #dash .erow,html[data-bzhqrtl] #dash .emp{text-align:right!important}' +
+    /* the connection message is English in every language: it reads left to right, keeps its
+       padding, and grows to its own text instead of being cut */
+    '#bzFxPn #p3m>div,#bzStepsV2 .msg,#bz5 .msg,#bz5 [data-msgbox]{direction:ltr!important;'
+    +'text-align:left!important;unicode-bidi:plaintext!important;padding:10px 12px!important;'
+    +'box-sizing:border-box!important;overflow-wrap:anywhere!important;height:auto!important;'
+    +'max-height:none!important;overflow:visible!important}' +
+    '#bzFxPn #p3m{height:auto!important}';
 
   function style() {
     if (document.getElementById('bzAr29Css')) return;
@@ -6493,6 +6512,72 @@
     try { if (typeof window.__bzApplyLang === 'function') window.__bzApplyLang(code); } catch (e) {}
   }
 
+  /* The sign-up layer paints its own pages for steps 2 to 5 in English. This translates those pages
+     from the app's own dictionary, plus the few lines the layer words differently - one place, the
+     same words as the rest of the app, and no second translator. */
+  var ARX = {
+    'Pick the agent that runs your office.': 'اختر الأداة التي تدير مكتبك.',
+    'works with API': 'يعمل عبر API',
+    'soon': 'قريبًا',
+    'Copy message for my AI agent': 'انسخ الرسالة لوكيلي الذكي',
+    'Generate API key': 'أنشئ مفتاح API',
+    'Generate again': 'أنشئ مفتاحًا آخر',
+    'Copy the key': 'انسخ المفتاح',
+    '3 to 20 letters only.': '٣ إلى ٢٠ حرفًا فقط.',
+    'Enter office': 'ادخل المكتب',
+    'Sign out': 'تسجيل الخروج',
+    'STEP': 'الخطوة',
+    'Next': 'التالي',
+    'Back': 'رجوع',
+    'I don\u2019t use an assistant yet': 'لا أستخدم مساعدًا بعد',
+    'Name your office.': 'سمِّ مكتبك.',
+    'Your API key.': 'مفتاح API الخاص بك.',
+    'Copy this message.': 'انسخ هذه الرسالة.',
+    'Make the key your agent uses to reach this office.': 'أنشئ المفتاح الذي يستخدمه وكيلك للوصول إلى هذا المكتب.',
+    'Pick your username, the name people see, and your boss.': 'اختر اسم المستخدم، والاسم الذي يراه الناس، ورئيسك.',
+    'Send it to your AI agent, then press Next.': 'أرسلها إلى وكيلك الذكي، ثم اضغط التالي.',
+    'Choose your AI assistant.': 'اختر مساعدك الذكي.'
+  };
+  function norm(s) { return String(s).replace(/\s+/g, ' ').trim(); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function look(D, t) {
+    if (!t) return null;
+    return D[t] || D[cap(t)] || D[t.toUpperCase()] || D[t.toLowerCase()] || null;
+  }
+  function layerTranslate(on) {
+    var host = document.body;
+    if (!host) return;
+    var D = null;
+    if (on) {
+      D = {};
+      try { var a = window.__bzI18N && window.__bzI18N.D && window.__bzI18N.D.ar; if (a) for (var k in a) D[k] = a[k]; } catch (e) {}
+      for (var k2 in ARX) D[k2] = ARX[k2];
+    }
+    var w = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      var e = n.parentElement; if (!e) return NodeFilter.FILTER_REJECT;
+      var tag = e.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT') return NodeFilter.FILTER_REJECT;
+      return n.nodeValue && n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    } });
+    var jobs = [], n;
+    while ((n = w.nextNode())) {
+      var raw = n.nodeValue, t = norm(raw);
+      if (!on) { if (n.__bzL0 !== undefined && raw !== n.__bzL0) n.nodeValue = n.__bzL0; continue; }
+      var v = look(D, t);
+      if (v && v !== t) {
+        if (n.__bzL0 === undefined) n.__bzL0 = raw;
+        var out = raw.replace(t, v);
+        /* a trailing full stop that bidi flipped to the front belongs at the end of the line */
+        if (/^[.\u2026]+/.test(out) && /[\u0600-\u06FF]/.test(out)) {
+          var lead = out.match(/^[.\u2026]+/)[0];
+          out = out.slice(lead.length) + lead;
+        }
+        jobs.push([n, out]);
+      }
+    }
+    for (var i = 0; i < jobs.length; i++) jobs[i][0].nodeValue = jobs[i][1];
+  }
+
   function apply() {
     var code = L(), on = code === 'ar';
     face(); words(); style();
@@ -6500,7 +6585,8 @@
     else document.documentElement.removeAttribute('data-bzhqrtl');
     var dash = document.getElementById('dash');
     if (dash && dash.getAttribute('dir') !== (on ? 'rtl' : 'ltr')) dash.setAttribute('dir', on ? 'rtl' : 'ltr');
-    /* every Arabic run on any screen, the five steps and Settings included */
+    /* the sign-up layer's own pages, then every Arabic run on any screen in Cairo */
+    layerTranslate(on);
     cairo(document.body || document.documentElement, on);
     engine(code);
   }
