@@ -3885,9 +3885,9 @@
          opening or closing it moves nothing at all - not the copy, not the scroll, nothing. Its top
          is taken from the control's own box in fxS1Fit, so it sits right under it on any phone. */
       '<div id="bzFxLangPanel" style="position:absolute;right:18px;top:132px;width:200px;z-index:30;display:none;' +
-        /* 2123: lightly see-through, so the page reads faintly behind it; the names stay opaque and
-           fully legible, and the border and the size are the ones it had. */
-        'background:rgba(12,17,32,.94);border:1px solid #223050;border-radius:12px;padding:6px;' +
+        /* 2126: fully opaque - nothing from the page behind shows through the list. The rows carry
+           only their own tint, and that tint now composites against this solid panel, not the page. */
+        'background:#0c1120;border:1px solid #223050;border-radius:12px;padding:6px;' +
         'box-shadow:0 14px 30px rgba(0,0,0,.55);max-height:calc(100% - 300px);overflow-y:auto;overflow-x:hidden"></div>' +
       '<div class="bzBand" style="position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;overflow:visible">' +
         (wm ? '<span style="position:absolute;left:-24px;bottom:6px;width:240px;height:49.3px;opacity:.06;display:block">' +
