@@ -207,7 +207,7 @@ try{
 html:not(.bzdbg) #bzBug,html:not(.bzdbg) #bzRepPanel,html:not(.bzdbg) #bzVer,html:not(.bzdbg) #bzBuildBadge{display:none!important}
 html:not(.bzdbg) #bzBug{pointer-events:none!important}</style><style id="bzFirstPaint">/* v1402: the very first frame is Botzaar's own black page, never the browser's white blank. */
 html,body{background:#0b0e17;color:#e8eefc;margin:0}</style>
-<script src="bz-flow.js?v=2089"></script>
+<script src="bz-flow.js?v=2090"></script>
 <script>/* v1312: the loader is what shows whenever the app is not ready. If nothing is painted, the loader is
 put up and the reason is written to the log. A black screen cannot exist: no painted screen means the loader. */
 (function(){if(window.__bzLoaderRule)return;window.__bzLoaderRule=1;
@@ -3886,9 +3886,7 @@ for(var i=0;i<POOL.length;i++){if(!usedT[POOL[i]]){pick=POOL[i];break;}}
 if(!pick){var best=1e9;POOL.forEach(function(c){var l=load[c]||0;if(l<best){best=l;pick=c;}});}
 if(!pick)return n;TM[k]=pick;try{var keep={};Object.keys(lastK).forEach(function(z){if(TM[z])keep[z]=TM[z];});keep[k]=pick;TM=keep;localStorage.setItem('femo-taskmap',JSON.stringify(TM));}catch(x){}return pick;}
 ev.forEach(function(e){var b=botFor(e.bot,e.task),al=String(e.bot).toLowerCase();if(!a[b])a[b]={ts:validTs(e.ts),status:(e.done?'standby':(MS[e.state]||'working')),conn:e.done?1:undefined,task:(e.done?(clnT(e.task,e.bot,b)||'Stand by'):clnT(e.task,e.bot,b)+(window.__bzAttr?window.__bzAttr(e.from,e.assignedBy):'')),progress:(typeof e.progress==='number'&&isFinite(e.progress)?Math.max(0,Math.min(100,e.progress))/100:undefined)};if(e.done){var _tv=(window.bzAnyTs?window.bzAnyTs(e.ts):validTs(e.ts)),_ob={title:clnT(e.task,e.bot,b),who:b,ts:_tv};if(_tv&&_tv>=t0.getTime()){done.push(dispN(b)+': '+clnT(e.task,e.bot,b)+(hhmm(e.ts)?' \u00b7 '+hhmm(e.ts):' \u00b7 no time'));doneT.push(_ob);}else if(_tv)doneO.push(_ob);}});
-/* v796: expose the repaint so a tap in ext.js can redraw the panels at once instead of waiting for the next tick. */try{window.__bzDash=function(){try{if(dashOn)dashRender();}catch(e){}};}catch(e){}/* 2089: the Enter-office hand-off needs to stand the office up on the page it already has, so it gets one
-   name for the boot the app itself uses: the saved office into the map, then the roster into #dIn. */
-try{window.__bzOfficeBoot=function(){var n=0;try{dashOn=true;}catch(e0){}try{if(window.__bzOfficeReload){window.__bzOfficeReload();n++;}}catch(e){}try{dashRender();n++;}catch(e2){}try{if(window.__bzAvRefresh)window.__bzAvRefresh();}catch(e3){}return n;};}catch(e){}if(apiTok&&!ev.length){var db0=BN.indexOf('hazel')>=0?'hazel':botFor('api');if(BN.indexOf(db0)>=0)a[db0]={ts:Date.now(),status:'standby',conn:1,task:'Stand by'};}try{var _sn3=window.__bzSnooze||{};Object.keys(_sn3).forEach(function(k){var r=_sn3[k];if(!r||!r.until||r.until<=Date.now())return;var bb=r.b;if(a[bb]){a[bb].status='working';a[bb].task=r.t;}else{a[bb]={ts:+r.ts||Date.now(),status:'working',conn:1,task:r.t};}});}catch(x){}BN.forEach(function(c){var dn=String(dispN(c)).toLowerCase();if((c==='hazel'||dn.indexOf('tamer')>=0)&&(!a[c]||a[c].status==='sleep'))a[c]={ts:(a[c]&&a[c].ts)||Date.now(),status:'standby',conn:1,task:'Stand by'};});
+/* v796: expose the repaint so a tap in ext.js can redraw the panels at once instead of waiting for the next tick. */try{window.__bzDash=function(){try{if(dashOn)dashRender();}catch(e){}};}catch(e){}if(apiTok&&!ev.length){var db0=BN.indexOf('hazel')>=0?'hazel':botFor('api');if(BN.indexOf(db0)>=0)a[db0]={ts:Date.now(),status:'standby',conn:1,task:'Stand by'};}try{var _sn3=window.__bzSnooze||{};Object.keys(_sn3).forEach(function(k){var r=_sn3[k];if(!r||!r.until||r.until<=Date.now())return;var bb=r.b;if(a[bb]){a[bb].status='working';a[bb].task=r.t;}else{a[bb]={ts:+r.ts||Date.now(),status:'working',conn:1,task:r.t};}});}catch(x){}BN.forEach(function(c){var dn=String(dispN(c)).toLowerCase();if((c==='hazel'||dn.indexOf('tamer')>=0)&&(!a[c]||a[c].status==='sleep'))a[c]={ts:(a[c]&&a[c].ts)||Date.now(),status:'standby',conn:1,task:'Stand by'};});
 var waits=[];try{var _cl={},_sw={},_n0=Date.now();ev.forEach(function(e){var b=botFor(e.bot,e.task),tx=String(clnT(e.task,e.bot,b)||e.task||'').trim(),tk=b+'|'+tx.toLowerCase().replace(/\s+/g,' ');if(e.state==='waiting'&&!e.done){if(_cl[tk]||_sw[tk])return;_sw[tk]=1;/* v788: a wait is only real while that bot's newest event still says waiting. A finished task whose wording changed by a word kept its row here for up to two days, so the count and the list showed work that was already done. *//* v794: a row the member tapped Later on stays hidden until its snooze expires. */var _sr=(window.__bzSnooze||{})[tk];if(_sr&&_sr.until>_n0)return;var _bs=a[b];if(_bs&&_bs.status!=='waiting')return;var tt=validTs(e.ts)||((typeof e.ts==='number'&&isFinite(e.ts))?e.ts:0);if(tt&&_n0-tt>172800000)return;if(tx)waits.push({b:b,task:tx,ts:tt});}else{_cl[tk]=1;}});}catch(x){}
 /* v794: a snooze that has expired comes back even if the feed has moved past that event, with its original task text and time. */try{var _sn2=window.__bzSnooze||{};Object.keys(_sn2).forEach(function(k){var r=_sn2[k];if(!r||!r.until||r.until>_n0)return;var dup=false;waits.forEach(function(w){if(w.b===r.b&&String(w.task)===String(r.t))dup=true;});if(!dup)waits.push({b:r.b,task:r.t,ts:+r.ts||0});});}catch(x){}LIVE.waits=waits;LIVE.a=a;LIVE.done=done;/* v798: now that the feed is live, bring in the snoozes stored on the account. */try{if(window.__bzSnoozeLoad)window.__bzSnoozeLoad();}catch(e){}/* v791: record every finished and needs-you event on the account itself, so history is not tied to this phone. */try{if(window.__bzHist)window.__bzHist(_hd);}catch(e){}LIVE.doneObj=doneT.concat(doneO);LIVE.ev=ev;try{bzDoneCel(ev,botFor);}catch(x){}try{window.__bzDoneEv=ev.filter(function(e){return e&&e.done;}).map(function(e){var b=botFor(e.bot,e.task);return {b:b,task:clnT(e.task,e.bot,b),ts:validTs(e.ts)};});}catch(x){}try{hqScan(hqE);}catch(x){}try{liveFix();}catch(x){}try{connPaint();}catch(x){}if(dashOn)dashRender();try{var rpE=document.getElementById('rp');if(rpE&&rpE.style.display==='block'){var tt=document.getElementById('rpT').textContent;if(tt==='Report')rpOpen(1);else if(tt==='Done by day')histFill();}}catch(x){}},function(e){LIVE.ok=false;try{window.__bzLiveErr={code:(e&&e.code)||'',msg:String((e&&e.message)||'').slice(0,120),at:Date.now()};}catch(x){}apiErr='Live feed error: '+(e&&e.code||'error');apiPaint();if(dashOn)dashRender();apiRetry();});}
 var apiBack=0,apiRT=0,apiHid=0;function apiRelisten(){if(!apiTok||!FB)return;var a=LIVE.a,d=LIVE.done,v=LIVE.ev,ok=LIVE.ok;apiListen();if(ok&&v&&v.length){LIVE.a=a;LIVE.done=d;LIVE.ev=v;LIVE.ok=true;}}
@@ -4524,7 +4522,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){try{
    member had no control to tick and Next stayed disabled. Real box, real focus ring, real name. */
 #gChk,#iaChk{position:static!important;display:inline-block!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;opacity:1!important;visibility:visible!important;appearance:auto!important;-webkit-appearance:checkbox!important;clip:auto!important;clip-path:none!important;transform:none!important;flex:none!important;margin:2px 0 0!important;accent-color:#5fd0c4;cursor:pointer}
 #gChk:focus-visible,#iaChk:focus-visible{outline:2px solid #5fd0c4;outline-offset:2px}</style>
-<script src="i18n.js?v=2089"></script>
+<script src="i18n.js?v=2090"></script>
 <script id="bz-i18n-extra">/* v590: strings for the HQ subscription card, merged into the same dictionary the app uses. */
 (function(){try{var D=window.__bzI18N&&window.__bzI18N.D;if(!D)return;var ar=D.ar||(D.ar={});
 ar['Subscription']='الاشتراك';
@@ -4537,7 +4535,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=2089"></script><script src="pi.js?v=2089"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=2090"></script><script src="pi.js?v=2090"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -5258,7 +5256,7 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   /* 776: long tasks are folded into the one digest row per page load instead of one row each. */try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++){try{window.bzLog&&window.bzLog("longtask","blocked "+(es[i].duration|0)+"ms");}catch(e){}}});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=2089"></script>
+<script src="bz-signup.js?v=2090"></script>
 <script id="bzTapGuard761">/* 761: a sheet left over from the five sign-up pages must not eat taps once the office is on screen.
    He signed in, landed on HQ and the Profile tab refused until the page finished building: the step-5
    sheet (#xGate) was still sitting over the bar. While the office is painted that leftover sheet takes no
@@ -5303,7 +5301,7 @@ XX='مقفول';
  document.addEventListener('click',relay,true);
 }catch(e){}})();</script>
 
-<script src="bz-gsi.js?v=2089"></script><script src="bz-five.js?v=2089"></script>
+<script src="bz-gsi.js?v=2090"></script><script src="bz-five.js?v=2090"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 /* -----------------------------------------------------------------------------------------------------------
    19 December 2026 - THE OFFICE HAS NO SINGLE DOOR. Read this before adding a guard around the office.
@@ -7305,6 +7303,6 @@ var last=-1;setInterval(function(){try{var s=window.__bzOnbStep||0;if(s!==last){
  setInterval(keep,300);
 }catch(e){}})();
 </script>
-<script src="bz-steps-v2.js?v=2089" defer></script>
+<script src="bz-steps-v2.js?v=2090" defer></script>
 </body>
 </html>
