@@ -1828,7 +1828,7 @@ try{var _cov=document.getElementById('bzPpNow');
         _rows=document.querySelectorAll('#dIn .task[data-n]').length;
         _ok=_vis&&_h>40&&_rows>0&&_txt>80;
       }catch(_e0){}
-      try{console.log('[bz-afteronb] '+(_ok?'in place':'waiting')+' vis='+_vis+' h='+_h+' rows='+_rows+' text='+_txt+' waited='+_waited);}catch(_e1){}
+      try{console.log('[bz-afteronb] '+(_ok?'in place':'waiting')+' vis='+_vis+' h='+_h+' rows='+_rows+' text='+_txt+' so='+((document.documentElement.classList&&document.documentElement.classList.contains('bzSignedOut'))?1:0)+' waited='+_waited);}catch(_e1){}
       if(_ok)return;
       if(_waited<6000){setTimeout(_bzOnbWatch,250);return;}
       try{location.reload();}catch(_er){}
