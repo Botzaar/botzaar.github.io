@@ -1804,7 +1804,29 @@ try{var _cov=document.getElementById('bzPpNow');
   try{if(window.__bzSave5){window.__bzSave5('',function(){_bzAfterOnb();},function(_e){try{window.__bzSave5Err=String(_e||'');}catch(_e2){}});}else{_bzAfterOnb();}}catch(_e1){}
   /* 1672: the office paints on boot only, so one reload after the account is saved gives the member the
      real loading screen and a finished office. Once per session, never a loop. */
-  function _bzAfterOnb(){try{if(sessionStorage.getItem('bzOnbReloaded'))return;sessionStorage.setItem('bzOnbReloaded','1');setTimeout(function(){try{location.reload();}catch(_er){}},600);}catch(_es){}}
+  /* v2088: this reload is the jump he feels after Enter office. It stays as the fallback, but only for a
+     page that cannot stand the office up itself: the office gets three seconds to prove it painted (a dash
+     with height and its content drawn, the same proof the app's own hand-off uses), and only a page that
+     never gets there reloads. Once per session, never a loop. */
+  function _bzAfterOnb(){try{
+    if(sessionStorage.getItem('bzOnbReloaded'))return;
+    sessionStorage.setItem('bzOnbReloaded','1');
+    var _t0=Date.now();
+    (function _bzOnbWatch(){
+      var _h=0,_txt=0,_staff=0,_ok=false,_waited=Date.now()-_t0;
+      try{
+        var _d=document.getElementById('dash');
+        _h=_d?Math.round(_d.getBoundingClientRect().height):0;
+        _txt=_d?String(_d.innerText||'').replace(/\s+/g,' ').trim().length:0;
+        _staff=_d?_d.querySelectorAll('.bot,.stf,.emp,.desk,[data-bot]').length:0;
+        _ok=!!window.__bzOfficeProven&&_h>40&&(_staff>0||_txt>80);
+      }catch(_e0){}
+      try{console.log('[bz-afteronb] '+(_ok?'in place':'waiting')+' h='+_h+' staff='+_staff+' text='+_txt+' proven='+!!window.__bzOfficeProven+' waited='+_waited);}catch(_e1){}
+      if(_ok)return;
+      if(_waited<3000){setTimeout(_bzOnbWatch,250);return;}
+      try{location.reload();}catch(_er){}
+    })();
+  }catch(_es){}}
  }}catch(e){}}
 /* v1024 STAGING: the five-page overlay draws its own step 5 and needs to run this same claim and save
    without driving hidden inputs. Expose the entry point and the avatar picker instead. */
