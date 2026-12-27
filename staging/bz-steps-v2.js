@@ -3944,6 +3944,8 @@
         it.addEventListener('click', function () {
           var code = it.getAttribute('data-lang');
           try { if (typeof window.__bzApplyLang === 'function') window.__bzApplyLang(code); } catch (eL) {}
+          /* 2128: a choice made here is the same choice the office reads - one store, bz2lang. */
+          try { setLang(code); } catch (eSL) {}
           FX_L = code;
           try { var b0 = document.getElementById('bzFxS1'); if (b0 && b0.parentNode) { fxS1Restore(); b0.parentNode.removeChild(b0); } } catch (eB) {}
           fxTick();
@@ -6399,6 +6401,145 @@
   var fxS1Up = 0;
 
   if (document.body) fxStart(); else setTimeout(fxStart, 60);
+
+/* 2129: Arabic for the office, with no control of its own. The language is chosen where he put it -
+   the sign-up's first page, or the list that already sits in Settings - and both write the one
+   store, bz2lang. This module reads that store, keeps the app's own translation engine in step with
+   it, turns the office round, and sets every Arabic run in Cairo, the face the app already embeds.
+   Nothing is added to the office header. */
+(function () {
+  if (window.__bzAr29) return;
+  window.__bzAr29 = 1;
+
+  var ARRX = /[\u0600-\u06FF]/;
+
+  function L() { try { var v = localStorage.getItem('bz2lang'); if (v) return v; } catch (e) {} return 'en'; }
+  function save(c) { try { localStorage.setItem('bz2lang', c); } catch (e) {} }
+
+  /* Cairo: the same bytes the sign-up layer already embeds, weight 400 to 800, put in the document
+     once so Arabic on any screen can use it. No new font, no new weight, nothing fetched. */
+  function face() {
+    if (document.getElementById('bzCairoFace')) return;
+    try {
+      if (typeof FX_CAIRO !== 'string' || !FX_CAIRO) return;
+      var s = document.createElement('style');
+      s.id = 'bzCairoFace';
+      s.textContent = '@font-face{font-family:Cairo;font-style:normal;font-weight:400 800;' +
+        'font-display:swap;src:url(' + FX_CAIRO + ') format("woff2")}';
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) {}
+  }
+
+  /* Two strings the engine already translates, in wording that reads wrong in the office: the
+     heading loses its "Headquarter" and the pill mixes scripts. Same dictionary, better words. */
+  function words() {
+    try {
+      var D = window.__bzI18N && window.__bzI18N.D && window.__bzI18N.D.ar;
+      if (!D) return;
+      D['Headquarter (HQ)'] = 'المقر الرئيسي';
+      D['Headquarter'] = 'المقر';
+      D['Waiting for Instinct'] = 'بانتظار المساعد';
+    } catch (e) {}
+  }
+
+  var CSS = 'html[data-bzhqrtl] #dash{direction:rtl}' +
+    'html[data-bzhqrtl] #dash header.top{direction:rtl}' +
+    'html[data-bzhqrtl] #dash .brand{direction:ltr}' +
+    'html[data-bzhqrtl] #dash #cntRow{direction:rtl}' +
+    'html[data-bzhqrtl] #dash .cnt,html[data-bzhqrtl] #dash .pi-g{direction:rtl;text-align:right}' +
+    'html[data-bzhqrtl] #dash .emp,html[data-bzhqrtl] #dash .erow{direction:rtl;text-align:right}' +
+    'html[data-bzhqrtl] #dash h3,html[data-bzhqrtl] #dash h4,html[data-bzhqrtl] #dash .sec{direction:rtl;text-align:right}' +
+    'html[data-bzhqrtl] #dash .tabs,html[data-bzhqrtl] #dash nav{direction:rtl}' +
+    /* Cairo sits taller than the fallback: give the Arabic runs the room they need so nothing clips */
+    '[data-bzcairo]{line-height:1.45}';
+
+  function style() {
+    if (document.getElementById('bzAr29Css')) return;
+    var s = document.createElement('style'); s.id = 'bzAr29Css'; s.textContent = CSS;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  /* Cairo only where Arabic actually is: an element whose own text carries Arabic letters gets the
+     face; bot names, the pixel wordmark, "STEP", the build number keep the font they had. */
+  function cairo(root, on) {
+    if (!root) return;
+    var els = root.querySelectorAll('*');
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i], has = false;
+      for (var c = e.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 3 && ARRX.test(c.nodeValue)) { has = true; break; }
+      }
+      if (has && on) {
+        if (e.getAttribute('data-bzcairo') !== '1') {
+          e.__bzF0 = e.style.fontFamily || '';
+          e.setAttribute('data-bzcairo', '1');
+        }
+        e.style.fontFamily = 'Cairo,system-ui,sans-serif';
+      } else if (e.getAttribute('data-bzcairo') === '1') {
+        e.style.fontFamily = e.__bzF0 || '';
+        e.removeAttribute('data-bzcairo');
+      }
+    }
+  }
+
+  /* The engine reads femo-lang-v1, a store nothing ever wrote. bz2lang is the one store, so this
+     keeps the mirror in step - which is also what makes the Settings list highlight the language
+     that is actually on - and asks the engine to walk the app when the choice changes. */
+  var said = null;
+  function engine(code) {
+    try { localStorage.setItem('femo-lang-v1', JSON.stringify(code)); } catch (e) {}
+    if (said === code) return;
+    said = code;
+    try { if (typeof window.__bzApplyLang === 'function') window.__bzApplyLang(code); } catch (e) {}
+  }
+
+  function apply() {
+    var code = L(), on = code === 'ar';
+    face(); words(); style();
+    if (on) document.documentElement.setAttribute('data-bzhqrtl', '1');
+    else document.documentElement.removeAttribute('data-bzhqrtl');
+    var dash = document.getElementById('dash');
+    if (dash && dash.getAttribute('dir') !== (on ? 'rtl' : 'ltr')) dash.setAttribute('dir', on ? 'rtl' : 'ltr');
+    /* every Arabic run on any screen, the five steps and Settings included */
+    cairo(document.body || document.documentElement, on);
+    engine(code);
+  }
+
+  /* Where he put it: the list that is already in Settings. It is left exactly as it looks - same
+     rows, same order, same highlight - but a tap now writes the one store and switches the whole
+     app, office included, the way the first page's picker does. */
+  var NAMES = { 'English': 'en', 'العربية': 'ar', 'Italiano': 'it', 'Français': 'fr', '中文': 'zh',
+    'Korean': 'ko', '한국어': 'ko', 'हिन्दी': 'hi', 'Русский': 'ru', 'Português': 'pt', 'Español': 'es' };
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('#xLgG button[data-l], #xLangL button, #xLang button') : null;
+    if (!b) return;
+    var code = b.getAttribute('data-l') || NAMES[(b.textContent || '').trim()];
+    if (!code) return;
+    save(code);
+    said = null;
+    setTimeout(apply, 0);
+  }, true);
+
+  (function early() {
+    try {
+      var code = L();
+      document.documentElement.lang = code;
+      if (code === 'ar') document.documentElement.setAttribute('data-bzhqrtl', '1');
+      face(); words();
+    } catch (e) {}
+    try {
+      var mo = new MutationObserver(function () { try { apply(); } catch (e) {} });
+      var start = function () {
+        try { mo.observe(document.body || document.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+        try { apply(); } catch (e) {}
+      };
+      if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+    } catch (e) {}
+  })();
+
+  setInterval(function () { try { apply(); } catch (e) {} }, 400);
+  try { window.__bzArApply = apply; } catch (e) {}
+})();
 
   boot();
 })();
