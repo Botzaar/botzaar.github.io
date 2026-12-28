@@ -3519,31 +3519,17 @@
     return null;
   }
 
-  /* One line, under the Next the app has shut, saying what it is waiting for. Nothing when the
-     app's own Next is open: a hint under a button that already works is noise. */
+  /* 2182: the note under the Next is gone, at his word - he circled the username line on his own screen
+     and said he does not want it. The pages already say what they need in their own words: page 5 prints
+     the 3-to-20 rule under the field, page 3 prints "Send it to your AI agent, then press Next." The note
+     only repeated them. Nothing is left hidden and no empty element stays behind: an element an older
+     build made is removed, and nothing new is ever drawn. */
   function fxNeed(st) {
-    /* 2178: the note belongs under the button the member is looking at. The app's own control can be shut
-       for a page it is not on, so a note keyed to it would stay silent while the visible Next sits greyed. */
-    var mineN0 = document.querySelector('#fxNext button[data-bz="mine"]');
-    var btn = mineN0 || fxNextBtn(st);
-    var msg = '';
-    /* 2179: the line is drawn in the member's language. fxMissing answers in English, so it goes
-       through the layer's own tables before it is painted - an Arabic page with an English reason
-       under a dead button is the same fault as no reason at all. */
-    if (btn && btn.disabled) msg = fxT(fxMissing(st));
-    var n = FX.need;
-    if (!msg) {
-      if (n) { n.style.display = 'none'; n.textContent = ''; }
-      return;
-    }
-    if (!n) {
-      n = fxNode('div', 'bzFxNeed', 'position:fixed;left:50%;transform:translateX(-50%);max-width:378px;padding:6px 10px;border-radius:9px;background:#151d30;border:1px solid #39435a;color:#e8ecf4;font:600 10.5px/1.35 Inter,system-ui,sans-serif;text-align:center;pointer-events:none;z-index:2147483003;display:none');
-      FX.need = n;
-    }
-    var r = btn.getBoundingClientRect();
-    n.style.top = Math.round(r.bottom + 9) + 'px';
-    n.style.display = 'block';
-    if (n.textContent !== msg) n.textContent = msg;
+    try {
+      var oldN = document.getElementById('bzFxNeed');
+      if (oldN && oldN.parentNode) oldN.parentNode.removeChild(oldN);
+    } catch (eN0) {}
+    FX.need = null;
   }
 
   /* A press that moves nothing is said out loud, once, for 2.6s. This is the step machine:
@@ -5931,7 +5917,15 @@
     if (fn) { fxPnOwn(realN0, fn); if (realN0) fxPin(realN0, 'display:none!important'); }
     if (fk) {
       if (!pg.skip) fk.style.display = 'none';
-      else { fxPnOwn(realK, fk); if (realK) fxPin(realK, 'display:none!important'); }
+      else if (realK) {
+        /* 2181: the app's own skip control is NOT carried into the foot. It used to be, and the styling pass
+           then put it back on screen beside the layer's own button, so page 2 printed the line twice - once
+           in English on an Arabic page. Measured on 2179: with the app's node out of the foot the line shows
+           once, translated, and it does not return. The press does not need it: the layer's own button drives
+           the app's own paint itself. */
+        try { if (realK.parentNode === fk) fk.removeChild(realK); } catch (eK82) {}
+        fxPin(realK, 'display:none!important');
+      }
     }
     if (fs && !fs.querySelector('button[data-bz="mine"]')) {
       var bb = document.createElement('button');
@@ -6077,6 +6071,20 @@
     if (st === 5) { try { fxLoadBuild(); } catch (eLB) {} }
     fxLayout(box, st);
     fxPnStyle(st, box);
+    /* 2181: the layer's own skip label is refreshed from the translation table on every paint, so a language
+       change cannot leave the English word behind, and the app's control is kept out of the foot if a later
+       pass ever carries it back in. */
+    try {
+      var kbNow = fk ? fk.querySelector('button[data-bz="mine"]') : null;
+      if (kbNow) {
+        var wantK = fxT('I don’t use an assistant yet');
+        if ((kbNow.textContent || '') !== wantK) kbNow.textContent = wantK;
+      }
+      if (realK) {
+        if (realK.parentNode === fk) fk.removeChild(realK);
+        fxPin(realK, 'display:none!important');
+      }
+    } catch (eK81) {}
   }
 
   /* Whether a boss avatar has really been chosen on step 5: the layer's own pick, the app's own
