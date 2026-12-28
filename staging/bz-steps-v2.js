@@ -6468,6 +6468,54 @@
    store, bz2lang. This module reads that store, keeps the app's own translation engine in step with
    it, turns the office round, and sets every Arabic run in Cairo, the face the app already embeds.
    Nothing is added to the office header. */
+  /* 2149: the app's own dictionary is the single writer every step's words go through, and it is missing
+     the strings the sign-up layer draws - 'Generate again' and 'Copy the key' among them. fxT() falls
+     back to English for a missing key, the app's own pass paints Arabic from its table, and the two
+     alternate: the step-4 buttons he filmed shaking. The missing words are merged into the app's
+     dictionary here, in a live block, so both writers produce the same Arabic. The module that used to
+     carry this table is switched off (AR29_ON) and stays off - nothing here touches the office. */
+  (function () {
+    if (window.__bzDict2149) return;
+    window.__bzDict2149 = 1;
+    var ARX2149 = {
+    'Pick the agent that runs your office.': 'اختر الأداة التي تدير مكتبك.',
+    'works with API': 'يعمل عبر API',
+    'soon': 'قريبًا',
+    'Copy message for my AI agent': 'انسخ الرسالة لوكيلي الذكي',
+    'Generate API key': 'أنشئ مفتاح API',
+    'Generate again': 'أنشئ مفتاحًا آخر',
+    'Copy the key': 'انسخ المفتاح',
+    '3 to 20 letters only.': '٣ إلى ٢٠ حرفًا فقط.',
+    'Enter office': 'ادخل المكتب',
+    'Sign out': 'تسجيل الخروج',
+    'STEP': 'الخطوة',
+    'Next': 'التالي',
+    'Back': 'رجوع',
+    'I don\u2019t use an assistant yet': 'لا أستخدم مساعدًا بعد',
+    'Name your office.': 'سمِّ مكتبك.',
+    'Your API key.': 'مفتاح API الخاص بك.',
+    'Copy this message.': 'انسخ هذه الرسالة.',
+    'Make the key your agent uses to reach this office.': 'أنشئ المفتاح الذي يستخدمه وكيلك للوصول إلى هذا المكتب.',
+    'Pick your username, the name people see, and your boss.': 'اختر اسم المستخدم، والاسم الذي يراه الناس، ورئيسك.',
+    'Send it to your AI agent, then press Next.': 'أرسلها إلى وكيلك الذكي، ثم اضغط التالي.',
+    'Choose your AI assistant.': 'اختر مساعدك الذكي.',
+    };
+    function feed() {
+      try {
+        var D = window.__bzI18N && window.__bzI18N.D && window.__bzI18N.D.ar;
+        if (!D) return false;
+        for (var k in ARX2149) {
+          if (Object.prototype.hasOwnProperty.call(ARX2149, k) && D[k] === undefined) D[k] = ARX2149[k];
+        }
+        return true;
+      } catch (e) { return false; }
+    }
+    if (!feed()) {
+      var n49 = 0;
+      var iv49 = setInterval(function () { if (feed() || ++n49 > 60) { clearInterval(iv49); } }, 250);
+    }
+  })();
+
 (function () {
   if (window.__bzAr29) return;
   window.__bzAr29 = 1;
