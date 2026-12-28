@@ -1,0 +1,65 @@
+name: apply-2160
+
+# 2160, on the served 2159: the loader flip. One guard on the boot cover's write in index.html, so the
+# cover stands down once the stage machine has put its own line up. Base index 789,014 32ae8941,
+# patched 789,052, then the hooks move to 2160. Every hash asserted, self-deleting.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2160 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "789014"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "32ae8941375cadc8decac022d8a4c250"
+          test "$(wc -c < staging/i18n.js)" = "571251"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "45410c939816b1eda25fcded89c96a41"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "9416e6f939d63a5bd7451043b99b10a3"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "57bbec11c503794677d7626429504942"
+          rm -f /tmp/2160.b64
+          echo 'LS0tIGEvaW5kZXguaHRtbAorKysgYi9pbmRleC5odG1sCkBAIC03MzAwLDcgKzczMDAsNyBAQAogICAgICB2YXIgb25Qcm9mPTA7dHJ5e3ZhciBwZT1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgncHAnKTtvblByb2Y9ISEocGUmJmdldENvbXB1dGVkU3R5bGUocGUpLmRpc3BsYXkhPT0nbm9uZScpO31jYXRjaChlKXt9CiAgICAgIGlmKCFscil7CiAgICAgICBpZihvblByb2YmJmxpbmUuaW5kZXhPZignT3BlbmluZyB5b3VyIHByb2ZpbGUnKTwwKXNheSgnT3BlbmluZyB5b3VyIHByb2ZpbGVcdTIwMjYnKTsKLSAgICAgIGVsc2UgaWYoIW9uUHJvZiYmYWdlPjYwMCYmbGluZS5pbmRleE9mKCdMb2FkaW5nIHlvdXIgb2ZmaWNlJyk8MClzYXkoJ0xvYWRpbmcgeW91ciBvZmZpY2VcdTIwMjYnKTsKKyAgICAgIGVsc2UgaWYoIW9uUHJvZiYmYWdlPjYwMCYmbGluZS5pbmRleE9mKCdMb2FkaW5nIHlvdXIgb2ZmaWNlJyk8MCYmbGluZS5pbmRleE9mKCdMb2FkaW5nIHRoZSBvZmZpY2UnKTwwKXNheSgnTG9hZGluZyB5b3VyIG9mZmljZVx1MjAyNicpOwogICAgICB9ZWxzZSBpZihsaW5lLmluZGV4T2YoJ09wZW5pbmcgeW91ciBvZmZpY2UnKTwwKXNheSgnT3Blbmlu' >> /tmp/2160.b64
+          echo 'ZyB5b3VyIG9mZmljZVx1MjAyNicpOwogICAgICByZXR1cm47CiAgICAgfQo=' >> /tmp/2160.b64
+          tr -d '\n' < /tmp/2160.b64 | base64 -d > /tmp/2160.patch
+          test "$(wc -c < /tmp/2160.patch)" = "644"
+          test "$(md5sum /tmp/2160.patch | cut -d' ' -f1)" = "de0456f0ff9552b838e6081332f245d4"
+          test "$(grep -c '^@@' /tmp/2160.patch)" = "1"
+          patch -p1 -F0 --directory=staging --dry-run < /tmp/2160.patch
+          patch -p1 -F0 --directory=staging < /tmp/2160.patch
+          test "$(wc -c < staging/index.html)" = "789052"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "b0ef35f29b959cb8ffdcf309a5c1c16c"
+          test "$(grep -c "line.indexOf('Loading the office')<0" staging/index.html)" = "1"
+          sed -i 's/?v=2159/?v=2160/g' staging/index.html
+          printf '{"build":"2160"}' > staging/build.json
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "c5518e8f3b0f61e9e59ebd31a986c85f"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "cc93ce1333fe4cdec9a4709bbe71c23e"
+          test "$(grep -o '?v=2160' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2159' staging/index.html | wc -l)" = "0"
+          test "$(grep -o '?v=776' staging/index.html | wc -l)" = "1"
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2160.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2160 staging: the loader flip"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2160-run --force
