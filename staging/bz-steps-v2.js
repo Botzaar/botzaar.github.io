@@ -6474,6 +6474,24 @@
      alternate: the step-4 buttons he filmed shaking. The missing words are merged into the app's
      dictionary here, in a live block, so both writers produce the same Arabic. The module that used to
      carry this table is switched off (AR29_ON) and stays off - nothing here touches the office. */
+  /* 2152: the chosen boss shows as chosen. The approved rule for the step-5 cards - the teal border, the
+     inset ring and the check in the corner - was written into the CSS string inside the Arabic-office
+     module, and that module is switched off, so the string is never injected and a tap changes nothing
+     on screen. The same three rules are injected here, live, scoped to the layer's own step-5 panel.
+     Measured before this: #xFb carries class "xfg on" after the tap and its border stays rgb(34,48,80). */
+  (function () {
+    if (document.getElementById('bzSel2152')) return;
+    try {
+      var st = document.createElement('style');
+      st.id = 'bzSel2152';
+      st.textContent = '#bzFxPn .xfg.on{border-color:#2ee6c8!important;box-shadow:inset 0 0 0 1px #2ee6c8!important;position:relative!important}' +
+        '#bzFxPn .xfg.on img{opacity:1!important}' +
+        '#bzFxPn .xfg.on::after{content:""!important;position:absolute!important;top:6px!important;inset-inline-end:6px!important;width:20px!important;height:20px!important;border-radius:50%!important;' +
+        'background:#2ee6c8 url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><path d=\'M5 13l4 4 10-10\' fill=\'none\' stroke=\'%23061212\' stroke-width=\'3.2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/></svg>") center/14px 14px no-repeat!important;pointer-events:none!important}';
+      (document.head || document.documentElement).appendChild(st);
+    } catch (e) {}
+  })();
+
   (function () {
     if (window.__bzDict2149) return;
     window.__bzDict2149 = 1;
