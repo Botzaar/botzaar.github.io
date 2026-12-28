@@ -1,0 +1,80 @@
+name: apply-2149
+
+# 2149, on the served 2148: the app's own Arabic dictionary is missing exactly 'Generate again',
+# 'Copy the key', 'Generate a key', 'Your API key' and 'Step 4 of 5.', so our rebuild painted the
+# English key while the app's pass painted Arabic and the two step-4 buttons shook between them.
+# A live IIFE, before the dead module and outside it, merges those strings into
+# window.__bzI18N.D.ar where they are undefined, so both writers produce the same Arabic.
+# Nothing repaints the office; the dead module stays off. One hunk, one file. Bumps every ?v=
+# hook to 2149, stamps build.json, asserts every hash, deletes itself.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2149 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "787925"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "0f2eb235aa224fd592ff8e009ce8ee41"
+          test "$(wc -c < staging/bz-steps-v2.js)" = "592328"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "907a9d3c7de9f1a5b7858ef03a1012a3"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "04aa56bf73f36455097555afdc6a74c8"
+          rm -f /tmp/2149.b64
+          echo 'LS0tIGEvYnotc3RlcHMtdjIuanMKKysrIGIvYnotc3RlcHMtdjIuanMKQEAgLTY0NjUsNiArNjQ2NSw1NCBAQAogICAgc3RvcmUsIGJ6MmxhbmcuIFRoaXMgbW9kdWxlIHJlYWRzIHRoYXQgc3RvcmUsIGtlZXBzIHRoZSBhcHAncyBvd24gdHJhbnNsYXRpb24gZW5naW5lIGluIHN0ZXAgd2l0aAogICAgaXQsIHR1cm5zIHRoZSBvZmZpY2Ugcm91bmQsIGFuZCBzZXRzIGV2ZXJ5IEFyYWJpYyBydW4gaW4gQ2Fpcm8sIHRoZSBmYWNlIHRoZSBhcHAgYWxyZWFkeSBlbWJlZHMuCiAgICBOb3RoaW5nIGlzIGFkZGVkIHRvIHRoZSBvZmZpY2UgaGVhZGVyLiAqLworICAvKiAyMTQ5OiB0aGUgYXBwJ3Mgb3duIGRpY3Rpb25hcnkgaXMgdGhlIHNpbmdsZSB3cml0ZXIgZXZlcnkgc3RlcCdzIHdvcmRzIGdvIHRocm91Z2gsIGFuZCBpdCBpcyBtaXNzaW5nCisgICAgIHRoZSBzdHJpbmdzIHRoZSBzaWduLXVwIGxheWVyIGRyYXdzIC0gJ0dlbmVyYXRlIGFnYWluJyBhbmQgJ0NvcHkgdGhlIGtleScgYW1vbmcgdGhlbS4gZnhUKCkgZmFsbHMKKyAgICAgYmFjayB0byBFbmdsaXNoIGZvciBhIG1pc3Npbmcga2V5LCB0aGUgYXBwJ3Mgb3duIHBhc3MgcGFpbnRzIEFyYWJpYyBm' >> /tmp/2149.b64
+          echo 'cm9tIGl0cyB0YWJsZSwgYW5kIHRoZSB0d28KKyAgICAgYWx0ZXJuYXRlOiB0aGUgc3RlcC00IGJ1dHRvbnMgaGUgZmlsbWVkIHNoYWtpbmcuIFRoZSBtaXNzaW5nIHdvcmRzIGFyZSBtZXJnZWQgaW50byB0aGUgYXBwJ3MKKyAgICAgZGljdGlvbmFyeSBoZXJlLCBpbiBhIGxpdmUgYmxvY2ssIHNvIGJvdGggd3JpdGVycyBwcm9kdWNlIHRoZSBzYW1lIEFyYWJpYy4gVGhlIG1vZHVsZSB0aGF0IHVzZWQgdG8KKyAgICAgY2FycnkgdGhpcyB0YWJsZSBpcyBzd2l0Y2hlZCBvZmYgKEFSMjlfT04pIGFuZCBzdGF5cyBvZmYgLSBub3RoaW5nIGhlcmUgdG91Y2hlcyB0aGUgb2ZmaWNlLiAqLworICAoZnVuY3Rpb24gKCkgeworICAgIGlmICh3aW5kb3cuX19iekRpY3QyMTQ5KSByZXR1cm47CisgICAgd2luZG93Ll9fYnpEaWN0MjE0OSA9IDE7CisgICAgdmFyIEFSWDIxNDkgPSB7CisgICAgJ1BpY2sgdGhlIGFnZW50IHRoYXQgcnVucyB5b3VyIG9mZmljZS4nOiAn2KfYrtiq2LEg2KfZhNij2K/Yp9ipINin2YTYqtmKINiq2K/ZitixINmF2YPYqtio2YMuJywKKyAgICAnd29ya3Mgd2l0aCBBUEknOiAn2YrYudmF2YQg2LnYqNixIEFQSScsCisgICAgJ3Nvb24nOiAn' >> /tmp/2149.b64
+          echo '2YLYsdmK2KjZi9inJywKKyAgICAnQ29weSBtZXNzYWdlIGZvciBteSBBSSBhZ2VudCc6ICfYp9mG2LPYriDYp9mE2LHYs9in2YTYqSDZhNmI2YPZitmE2Yog2KfZhNiw2YPZiicsCisgICAgJ0dlbmVyYXRlIEFQSSBrZXknOiAn2KPZhti02KYg2YXZgdiq2KfYrSBBUEknLAorICAgICdHZW5lcmF0ZSBhZ2Fpbic6ICfYo9mG2LTYpiDZhdmB2KrYp9it2YvYpyDYotiu2LEnLAorICAgICdDb3B5IHRoZSBrZXknOiAn2KfZhtiz2K4g2KfZhNmF2YHYqtin2K0nLAorICAgICczIHRvIDIwIGxldHRlcnMgb25seS4nOiAn2aMg2KXZhNmJINmi2aAg2K3YsdmB2YvYpyDZgdmC2LcuJywKKyAgICAnRW50ZXIgb2ZmaWNlJzogJ9in2K/YrtmEINin2YTZhdmD2KrYqCcsCisgICAgJ1NpZ24gb3V0JzogJ9iq2LPYrNmK2YQg2KfZhNiu2LHZiNisJywKKyAgICAnU1RFUCc6ICfYp9mE2K7Yt9mI2KknLAorICAgICdOZXh0JzogJ9in2YTYqtin2YTZiicsCisgICAgJ0JhY2snOiAn2LHYrNmI2LknLAorICAgICdJIGRvblx1MjAxOXQgdXNlIGFuIGFzc2lzdGFudCB5ZXQnOiAn2YTYpyDYo9iz2KrYrtiv2YUg2YXYs9in2LnYr9mL2Kcg2KjYudivJywKKyAgICAnTmFtZSB5b3Vy' >> /tmp/2149.b64
+          echo 'IG9mZmljZS4nOiAn2LPZhdmQ2ZEg2YXZg9iq2KjZgy4nLAorICAgICdZb3VyIEFQSSBrZXkuJzogJ9mF2YHYqtin2K0gQVBJINin2YTYrtin2LUg2KjZgy4nLAorICAgICdDb3B5IHRoaXMgbWVzc2FnZS4nOiAn2KfZhtiz2K4g2YfYsNmHINin2YTYsdiz2KfZhNipLicsCisgICAgJ01ha2UgdGhlIGtleSB5b3VyIGFnZW50IHVzZXMgdG8gcmVhY2ggdGhpcyBvZmZpY2UuJzogJ9ij2YbYtNimINin2YTZhdmB2KrYp9itINin2YTYsNmKINmK2LPYqtiu2K/ZhdmHINmI2YPZitmE2YMg2YTZhNmI2LXZiNmEINil2YTZiSDZh9iw2Kcg2KfZhNmF2YPYqtioLicsCisgICAgJ1BpY2sgeW91ciB1c2VybmFtZSwgdGhlIG5hbWUgcGVvcGxlIHNlZSwgYW5kIHlvdXIgYm9zcy4nOiAn2KfYrtiq2LEg2KfYs9mFINin2YTZhdiz2KrYrtiv2YXYjCDZiNin2YTYp9iz2YUg2KfZhNiw2Yog2YrYsdin2Ycg2KfZhNmG2KfYs9iMINmI2LHYptmK2LPZgy4nLAorICAgICdTZW5kIGl0IHRvIHlvdXIgQUkgYWdlbnQsIHRoZW4gcHJlc3MgTmV4dC4nOiAn2KPYsdiz2YTZh9inINil2YTZiSDZiNmD2YrZhNmDINin2YTYsNmD2YrYjCDYq9mFINin2LbYuti3INin2YTYqtin2YTZii4n' >> /tmp/2149.b64
+          echo 'LAorICAgICdDaG9vc2UgeW91ciBBSSBhc3Npc3RhbnQuJzogJ9in2K7YqtixINmF2LPYp9i52K/ZgyDYp9mE2LDZg9mKLicsCisgICAgfTsKKyAgICBmdW5jdGlvbiBmZWVkKCkgeworICAgICAgdHJ5IHsKKyAgICAgICAgdmFyIEQgPSB3aW5kb3cuX19iekkxOE4gJiYgd2luZG93Ll9fYnpJMThOLkQgJiYgd2luZG93Ll9fYnpJMThOLkQuYXI7CisgICAgICAgIGlmICghRCkgcmV0dXJuIGZhbHNlOworICAgICAgICBmb3IgKHZhciBrIGluIEFSWDIxNDkpIHsKKyAgICAgICAgICBpZiAoT2JqZWN0LnByb3RvdHlwZS5oYXNPd25Qcm9wZXJ0eS5jYWxsKEFSWDIxNDksIGspICYmIERba10gPT09IHVuZGVmaW5lZCkgRFtrXSA9IEFSWDIxNDlba107CisgICAgICAgIH0KKyAgICAgICAgcmV0dXJuIHRydWU7CisgICAgICB9IGNhdGNoIChlKSB7IHJldHVybiBmYWxzZTsgfQorICAgIH0KKyAgICBpZiAoIWZlZWQoKSkgeworICAgICAgdmFyIG40OSA9IDA7CisgICAgICB2YXIgaXY0OSA9IHNldEludGVydmFsKGZ1bmN0aW9uICgpIHsgaWYgKGZlZWQoKSB8fCArK240OSA+IDYwKSB7IGNsZWFySW50ZXJ2YWwoaXY0OSk7IH0gfSwgMjUwKTsKKyAgICB9CisgIH0p' >> /tmp/2149.b64
+          echo 'KCk7CisKIChmdW5jdGlvbiAoKSB7CiAgIGlmICh3aW5kb3cuX19iekFyMjkpIHJldHVybjsKICAgd2luZG93Ll9fYnpBcjI5ID0gMTsK' >> /tmp/2149.b64
+          tr -d '\n' < /tmp/2149.b64 | base64 -d > /tmp/2149.patch
+          test "$(wc -c < /tmp/2149.patch)" = "3078"
+          test "$(md5sum /tmp/2149.patch | cut -d' ' -f1)" = "9c4cd27cce8899c5f337d5abf927ecf3"
+          test "$(sha256sum /tmp/2149.patch | cut -d' ' -f1)" = "e1eeb8131b94ea666d9d390cb29fe5a218b42a35c1b5571ddd681bee3d7e13bc"
+          test "$(grep -c '^@@' /tmp/2149.patch)" = "1"
+          patch -p1 --directory=staging < /tmp/2149.patch
+          test "$(wc -c < staging/bz-steps-v2.js)" = "594972"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "858c572efe0f80db5ff16bce2eb69eb9"
+          node --check staging/bz-steps-v2.js
+          node --check staging/bz-five.js
+          node --check staging/ext.js
+          node --check staging/bz-signup.js
+          sed -i 's/?v=2148/?v=2149/g' staging/index.html
+          printf '{"build":"2149"}' > staging/build.json
+          test "$(wc -c < staging/index.html)" = "787925"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "81271e183ff7c1ce6712f9adf5336f76"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "58f80b35f92948d7b29cf02dad6fbf5e"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "858c572efe0f80db5ff16bce2eb69eb9"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(grep -o '?v=2149' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2148' staging/index.html | wc -l)" = "0"
+          test "$(grep -c 'bz-steps-v2.js?v=2149' staging/index.html)" -ge 1
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2149.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2149 staging: the dictionary gets the words the step-4 buttons need"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2149-run
