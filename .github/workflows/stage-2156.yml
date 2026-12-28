@@ -1,0 +1,74 @@
+name: apply-2156
+
+# 2156, on the served 2155: the sign-out control, cut again. The block the builder shipped on 2154
+# sits at the end of bz-steps-v2.js, and that stretch of the file does not execute - measured on the
+# served page, __bzSoBtn2153 is 0 and __bzArApply is undefined while __bzDict2149 is 1. This cut is
+# one hunk that lands in the gap between the boss-mark block and the dictionary block, the stretch
+# the dictionary proves runs, and it carries its own marker __bzSoBtn2156. One file, no markup
+# change. Bumps every ?v= hook to 2156, stamps build.json, asserts every hash, deletes itself.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2156 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "789018"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "133291e061c14ee0728d80092598b418"
+          test "$(wc -c < staging/bz-steps-v2.js)" = "599712"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "e7de7a851065112ac934e4acc4fadf07"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "2ac68ad5f75ab1ebc39bf9ec5119f972"
+          rm -f /tmp/2156.b64
+          echo 'LS0tIGEvYnotc3RlcHMtdjIuanMKKysrIGIvYnotc3RlcHMtdjIuanMKQEAgLTY0OTIsNiArNjQ5Miw1OSBAQAogICAgIH0gY2F0Y2ggKGUpIHt9CiAgIH0pKCk7CiAKKyAgLyogMjE1NjogdGhlIGxheWVyJ3Mgc2lnbi1vdXQgaXMgYSBESVYgd2l0aCBjdXJzb3I6cG9pbnRlciBhbmQgbm8gcm9sZSBvciB0YWJpbmRleCwgc28gYSBrZXlib2FyZCBvcgorICAgICBzY3JlZW4tcmVhZGVyIG1lbWJlciBjYW5ub3QgcmVhY2ggaXQsIGFuZCBpdHMgY2xpY2sgaGFuZGxlciBwaWNrcyB0aGUgZmlyc3QgbWF0Y2hpbmcgbm9kZSBpbiB0aGUKKyAgICAgZG9jdW1lbnQgLSAjYWNCdG4sIGEgZGlzcGxheTpub25lIGxlZ2FjeSBidXR0b24gLSBzbyBhIHRhcCBkaWQgbm90aGluZy4gTWVhc3VyZWQgb24gdGhlIHNlcnZlZCBidWlsZDoKKyAgICAgZXhhY3RseSB0d28gY2FuZGlkYXRlcywgYWNCdG4gKGRpc3BsYXk6bm9uZSkgZmlyc3QgYW5kIGJ6U2V0T3V0IHNlY29uZCwgYm90aCAweDAgd2hpbGUgdGhlIHNldHRpbmdzCisgICAgIHNlY3Rpb24gaXMgY2xvc2VkLiBUaGUgbm9kZSBpcyByZXBsYWNlZCBieSBhIHJlYWwgYnV0dG9uIHdpdGggb25lIGhhbmRsZXIgb2Yg' >> /tmp/2156.b64
+          echo 'aXRzIG93bjogaXQgcHJlZmVycyBhCisgICAgIGNhbmRpZGF0ZSB0aGF0IGlzIGFjdHVhbGx5IG9uIHNjcmVlbiwgYW5kIHdoZW4gdGhlcmUgaXMgbm9uZSBpdCBjYWxscyB0aGUgYXBwJ3Mgb3duIF9fYnpPdXRUaGVuUmVsb2FkLgorICAgICBUaGUgb2xkIG5vZGUgaXMgcmVwbGFjZWQgcmF0aGVyIHRoYW4gYWRkZWQgdG8sIHNvIHRoZSBidWlsZGVyJ3MgbGlzdGVuZXIgZ29lcyB3aXRoIGl0IGFuZCBubyBzZWNvbmQKKyAgICAgc2lnbi1vdXQgY2FuIGZpcmU7IGEgMTUwMG1zIGd1YXJkIGNvdmVycyB0aGUgb25lIHRpY2sgd2hlcmUgdGhlIGJ1aWxkZXIgY291bGQgcmUtYXR0YWNoLiBUaGlzIGJsb2NrCisgICAgIHNpdHMgZGlyZWN0bHkgYWZ0ZXIgdGhlIGJvc3MtbWFyayBibG9jayBhbmQgZGlyZWN0bHkgYmVmb3JlIHRoZSBkaWN0aW9uYXJ5IGJsb2NrLCBpbiB0aGUgc3RyZXRjaCBvZgorICAgICB0aGUgZmlsZSB0aGUgZGljdGlvbmFyeSBpdHNlbGYgcHJvdmVzIGV4ZWN1dGVzIC0gdGhlIHRhaWwgb2YgdGhpcyBmaWxlIGRvZXMgbm90IHJ1bi4gKi8KKyAgKGZ1bmN0aW9uICgpIHsKKyAgICBpZiAod2luZG93Ll9fYnpTb0J0bjIxNTYpIHJldHVybjsK' >> /tmp/2156.b64
+          echo 'KyAgICB3aW5kb3cuX19ielNvQnRuMjE1NiA9IDE7CisgICAgdmFyIGxhc3QgPSAwOworICAgIGZ1bmN0aW9uIGdvKCkgeworICAgICAgdmFyIHQgPSBEYXRlLm5vdygpOworICAgICAgaWYgKHQgLSBsYXN0IDwgMTUwMCkgcmV0dXJuOworICAgICAgbGFzdCA9IHQ7CisgICAgICB2YXIgcGljayA9IG51bGw7CisgICAgICBBcnJheS5wcm90b3R5cGUuZm9yRWFjaC5jYWxsKGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJ2J1dHRvbixhLFtyb2xlPWJ1dHRvbl0nKSwgZnVuY3Rpb24gKG4pIHsKKyAgICAgICAgaWYgKHBpY2sgfHwgbi5pZCA9PT0gJ2J6RnhTaWduT3V0JykgcmV0dXJuOworICAgICAgICBpZiAoIS9eKHNpZ24gb3V0fNiq2LPYrNmK2YQg2KfZhNiu2LHZiNisKSQvaS50ZXN0KChuLnRleHRDb250ZW50IHx8ICcnKS50cmltKCkpKSByZXR1cm47CisgICAgICAgIHZhciByID0gbi5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKTsKKyAgICAgICAgaWYgKHIud2lkdGggPiAwICYmIHIuaGVpZ2h0ID4gMCkgcGljayA9IG47CisgICAgICB9KTsKKyAgICAgIGlmIChwaWNrKSB7IHdpbmRvdy5fX2J6U29QYXRoID0gJ3Zpc2libGUnOyB0cnkgeyBwaWNrLmNs' >> /tmp/2156.b64
+          echo 'aWNrKCk7IH0gY2F0Y2ggKGUpIHt9IHJldHVybjsgfQorICAgICAgaWYgKHR5cGVvZiB3aW5kb3cuX19iek91dFRoZW5SZWxvYWQgPT09ICdmdW5jdGlvbicpIHsgd2luZG93Ll9fYnpTb1BhdGggPSAncmVsb2FkJzsgdHJ5IHsgd2luZG93Ll9fYnpPdXRUaGVuUmVsb2FkKCk7IH0gY2F0Y2ggKGUpIHt9IHJldHVybjsgfQorICAgICAgdmFyIHN0ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2J6U2V0T3V0Jyk7CisgICAgICBpZiAoc3QpIHsgd2luZG93Ll9fYnpTb1BhdGggPSAnc2V0dGluZ3MnOyB0cnkgeyBzdC5jbGljaygpOyB9IGNhdGNoIChlKSB7fSB9CisgICAgfQorICAgIGZ1bmN0aW9uIHVwKCkgeworICAgICAgdmFyIGVsID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2J6RnhTaWduT3V0Jyk7CisgICAgICBpZiAoIWVsIHx8IGVsLmdldEF0dHJpYnV0ZSgnZGF0YS1ienNvJykgPT09ICcxJykgcmV0dXJuOworICAgICAgdmFyIGIgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdidXR0b24nKTsKKyAgICAgIGIuaWQgPSAnYnpGeFNpZ25PdXQnOworICAgICAgYi50eXBlID0gJ2J1dHRvbic7CisgICAgICBiLnNldEF0dHJpYnV0ZSgnZGF0YS1i' >> /tmp/2156.b64
+          echo 'enNvJywgJzEnKTsKKyAgICAgIGIuc2V0QXR0cmlidXRlKCdyb2xlJywgJ2J1dHRvbicpOworICAgICAgYi5zZXRBdHRyaWJ1dGUoJ3RhYmluZGV4JywgJzAnKTsKKyAgICAgIGIuc2V0QXR0cmlidXRlKCdhcmlhLWxhYmVsJywgJ9iq2LPYrNmK2YQg2KfZhNiu2LHZiNisJyk7CisgICAgICBiLnRleHRDb250ZW50ID0gKGVsLnRleHRDb250ZW50IHx8ICcnKS50cmltKCk7CisgICAgICBiLnN0eWxlLmNzc1RleHQgPSAoZWwuZ2V0QXR0cmlidXRlKCdzdHlsZScpIHx8ICcnKSArCisgICAgICAgICc7YmFja2dyb3VuZDpub25lO2JvcmRlcjowO3BhZGRpbmc6MDttYXJnaW46MDtmb250OmluaGVyaXQ7Zm9udC1zaXplOjlweDtsZXR0ZXItc3BhY2luZzouMTRlbTtmb250LXdlaWdodDo3MDA7Y29sb3I6IzhmYTBjODtjdXJzb3I6cG9pbnRlcjtwb2ludGVyLWV2ZW50czphdXRvJzsKKyAgICAgIGIuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBnbyk7CisgICAgICBiLmFkZEV2ZW50TGlzdGVuZXIoJ2tleWRvd24nLCBmdW5jdGlvbiAoZSkgeworICAgICAgICBpZiAoZS5rZXkgPT09ICdFbnRlcicgfHwgZS5rZXkgPT09ICcgJyB8fCBlLmtleSA9PT0gJ1NwYWNl' >> /tmp/2156.b64
+          echo 'YmFyJykgeyBlLnByZXZlbnREZWZhdWx0KCk7IGdvKCk7IH0KKyAgICAgIH0pOworICAgICAgdHJ5IHsgZWwucGFyZW50Tm9kZS5yZXBsYWNlQ2hpbGQoYiwgZWwpOyB9IGNhdGNoIChlKSB7fQorICAgIH0KKyAgICB1cCgpOworICAgIHNldEludGVydmFsKHVwLCA0MDApOworICB9KSgpOworCiAgIChmdW5jdGlvbiAoKSB7CiAgICAgaWYgKHdpbmRvdy5fX2J6RGljdDIxNDkpIHJldHVybjsKICAgICB3aW5kb3cuX19iekRpY3QyMTQ5ID0gMTsK' >> /tmp/2156.b64
+          base64 -d /tmp/2156.b64 > /tmp/2156.patch
+          test "$(wc -c < /tmp/2156.patch)" = "3252"
+          test "$(md5sum /tmp/2156.patch | cut -d' ' -f1)" = "d6dfb9e8f8dae2822ece15e07568d89d"
+          patch -p1 -F0 --dry-run < /tmp/2156.patch
+          patch -p1 -F0 < /tmp/2156.patch
+          test "$(wc -c < staging/bz-steps-v2.js)" = "602729"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "9416e6f939d63a5bd7451043b99b10a3"
+          test "$(sha256sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "4d7c3386b883cbdecfd68bf635b8013c0120778513a5e705cad78ddd1b4bc8af"
+          node --check staging/bz-steps-v2.js
+          test "$(grep -c '__bzSoBtn2156' staging/bz-steps-v2.js)" -ge 1
+          sed -i 's/?v=2155/?v=2156/g' staging/index.html
+          printf '{"build":"2156"}' > staging/build.json
+          test "$(wc -c < staging/index.html)" = "789018"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "fc9f435ef7c39af49a29c32b750d069c"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "9f3d4032f17878e730d27017ebb50297"
+          test "$(grep -o '?v=2156' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2155' staging/index.html | wc -l)" = "0"
+          test "$(grep -o '?v=776' staging/index.html | wc -l)" = "1"
+          test "$(grep -c 'bz-steps-v2.js?v=2156' staging/index.html)" -ge 1
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2156.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2156 staging: the sign-out control, anchored where the file runs"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2156-run
