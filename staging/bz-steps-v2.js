@@ -5417,6 +5417,24 @@
       return v.replace(/\s+/g, ' ').trim();
     } catch (e) { return ''; }
   }
+  /* 2183: whether page 4 has a key is decided by the key, not by an English sentence. The old test compared
+     the box's text with "no key yet", so on an Arabic page the localised placeholder counted as a real key:
+     Copy stayed live and copied the placeholder, and Generate said "create another". Three language-neutral
+     facts decide it now: the app's own answer when it gives one, the box being empty, and the box holding
+     the layer's own placeholder for this language. A real key is a single unbroken token of 20 or more
+     characters, which no placeholder in any language is. */
+  function fx4HasKey() {
+    try {
+      if (window.__bzApi && typeof window.__bzApi.key === 'function') {
+        if (String(window.__bzApi.key() || '').trim()) return true;
+      }
+    } catch (eHK) {}
+    var v = String(fx4Key() || '').trim();
+    if (!v) return false;
+    try { if (v === String(fxT('No key yet.') || '').trim()) return false; } catch (eHK2) {}
+    return !/\s/.test(v) && v.length >= 20;
+  }
+
   function fxS4UI(box) {
     var g = box.querySelector('#p4g'), k = box.querySelector('#p4k'), c = box.querySelector('#p4c'), h = box.querySelector('#p4h');
     if (!g || !k) return;
@@ -5437,7 +5455,7 @@
     if (!k.__built) { k.__built = 1; k.innerHTML = '<div id="bz4key"></div>'; }
     var kb = k.querySelector('#bz4key');
     var key = fx4Key();
-    var noKey = !key || /no key yet/i.test(key);
+    var noKey = !fx4HasKey();
     var shown = noKey ? fxT('No key yet.') : key;
     if (kb && (kb.textContent || '') !== shown) kb.textContent = shown;
     if (kb && noKey !== kb.classList.contains('empty')) kb.classList.toggle('empty', noKey);
@@ -5456,9 +5474,8 @@
         /* 2180: no key, no copy. Until this, a press with no key handed the words "No key yet." to the
            clipboard and told the member it had copied the key. The key is read at press time, not from
            the render, so a key made in the same session is copied. */
-        var k4n = fx4Key();
-        if (!k4n || /no key yet/i.test(k4n)) return;
-        var ok4 = fx3Copy(k4n);
+        if (!fx4HasKey()) return;
+        var ok4 = fx3Copy(fx4Key());
         try { c.__done4 = !!ok4; } catch (eD4) {}
         try { fxPn(st2now()); } catch (eP) {}
       });
