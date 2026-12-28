@@ -1,0 +1,96 @@
+name: apply-2170
+
+# 2170, on the served 2169: three fixes to index.html only, applied in order - sdk ready, link failure,
+# one mint. Base 793,628 e7f77ca1, after all three 795,811 47731b5b, then the hooks move to 2170.
+# Nothing else on staging changes. Every hash asserted, self-deleting.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2170 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "793628"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "e7f77ca1a4dfa6f49e76fee0ec09cdae"
+          test "$(wc -c < staging/ext.js)" = "808198"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "c628ab172a6bb91f04dc2e1bdb4060f2"
+          test "$(wc -c < staging/i18n.js)" = "572240"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "2152e44b6fb2464a8e441b257b288c5d"
+          test "$(wc -c < staging/bz-steps-v2.js)" = "604536"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "49e11a734483df9f4970bef58220e63c"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "33fc25e688a698eeb3b0500123d194f6"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "a3762b3664e3abf935ac14459643e74f"
+          test "$(md5sum staging/connect.html | cut -d' ' -f1)" = "d8ef746546f376cc48e479be402a0678"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "ec885a22af523f76a7cbc9de1f3d35bd"
+          rm -f /tmp/2170-1.b64 /tmp/2170-2.b64 /tmp/2170-3.b64
+          echo 'LS0tIGEvaW5kZXguaHRtbAorKysgYi9pbmRleC5odG1sCkBAIC00MjkyLDcgKzQyOTIsMjAgQEAKIGZ1bmN0aW9uIGxpbmtBZ2VudHModG9rKXtyZXR1cm4gbGlua0FnZW50c1Jhdyh0b2spLnRoZW4oZnVuY3Rpb24ob2spe2lmKG9rKWJ6TGlua01hcmsodG9rKTtyZXR1cm4gb2s7fSkuY2F0Y2goZnVuY3Rpb24oKXtyZXR1cm4gZmFsc2U7fSk7fQogLyogdjczNDogdGhlIG1pbnQgaXMgYSBmdW5jdGlvbiBzbyBpdCBjYW4gcnVuIGl0c2VsZiB0aGUgbW9tZW50IHRoZSBhY2NvdW50IGlzIGFkb3B0ZWQuIFByZXNzaW5nIEdlbmVyYXRlCiAgICBkdXJpbmcgdGhlIHNpZ24taW4gaGFuZG9mZiB1c2VkIHRvIGRvIG5vdGhpbmcgYW5kIHRoZSBtZW1iZXIgaGFkIHRvIHByZXNzIGFnYWluLiAqLwotZnVuY3Rpb24gYXBpTWludCgpey8qIHY3MzA6IG5ldmVyIGEgc2lsZW50IG5vLW9wLiBJZiB0aGUgYWNjb3VudCBpcyBub3QgYWRvcHRlZCB5ZXQsCitmdW5jdGlvbiBhcGlNaW50KCl7CisvKiB2MjE3MDogbm8ga2V5IGlzIG1hZGUgYmVmb3JlIHRoZSBzaWduLWluIHNlcnZpY2UgaXMgcmVhbGx5IHVwLiBXaGVuIHRoZSBTREsgZG93bmxvYWQgc3RhbGxzIHRoZSBh' >> /tmp/2170-1.b64
+          echo 'cHAKKyAgIHVzZWQgdG8gZ28gb24gYW55d2F5OiB0aGUgcGFuZWwgY291bGQgc2hvdyBhIGtleSB0aGF0IG5vIHJvdyB3YXMgZXZlciB3cml0dGVuIGZvciwgYW5kIHRoZSBtZW1iZXIncworICAgYXNzaXN0YW50IHRoZW4gZ290IDQwMyBmcm9tIHRoZSBhZGRyZXNzIGl0IHdhcyBnaXZlbi4gZmJMb2FkKCkgaXMgdGhlIGFwcCdzIG93biByZWFkaW5lc3MgcHJvbWlzZS4gKi8KK2lmKCF3aW5kb3cuX19iekZiUmVhZHkpeworIHRyeXt3aW5kb3cuX19iekFwaUVycj0nT3BlbmluZyB0aGUgc2lnbi1pbiBzZXJ2aWNlLi4uJzthcGlFcnI9d2luZG93Ll9fYnpBcGlFcnI7YXBpUGFpbnQoKTt9Y2F0Y2goZSl7fQorIHRyeXsKKyAgZmJMb2FkKCkudGhlbihmdW5jdGlvbigpe3RyeXthcGlNaW50KCk7fWNhdGNoKGUpe319LAorICAgZnVuY3Rpb24oKXt0cnl7d2luZG93Ll9fYnpBcGlFcnI9J1RoZSBzaWduLWluIHNlcnZpY2UgZGlkIG5vdCBsb2FkLCBzbyBubyBrZXkgd2FzIG1hZGUuIENoZWNrIHlvdXIgY29ubmVjdGlvbiwgdGhlbiByZWxvYWQgdGhlIHBhZ2UgYW5kIHRyeSBhZ2Fpbi4nO2FwaUVycj13aW5kb3cuX19iekFwaUVycjthcGlQYWludCgpO31jYXRj' >> /tmp/2170-1.b64
+          echo 'aChlKXt9CisgICAgdHJ5e2lmKHdpbmRvdy5iekxvZyl3aW5kb3cuYnpMb2coJ21pbnQnLCdzZGstbm90LXJlYWR5Jyk7fWNhdGNoKGUpe319KTsKKyB9Y2F0Y2goZSl7fQorIHJldHVybjsKK30KKy8qIHY3MzA6IG5ldmVyIGEgc2lsZW50IG5vLW9wLiBJZiB0aGUgYWNjb3VudCBpcyBub3QgYWRvcHRlZCB5ZXQsCiAgICBzYXkgc28gaW4gdGhlIHBhbmVsLCBiZWNhdXNlIGEgc2lsZW50IHJldHVybiBpcyB3aGF0IG1hZGUgdGhlIGdhdGUgcHJpbnQgInRyeSBhZ2FpbiIgZm9yZXZlci4gKi8KIGlmKCFjVXNlcil7dHJ5e2NVc2VyPSh3aW5kb3cuRkImJkZCLmF1dGgmJkZCLmF1dGguY3VycmVudFVzZXIpfHxudWxsO31jYXRjaChlKXt9fQogaWYoIWNVc2VyKXt0cnl7d2luZG93Ll9fYnpBcGlFcnI9J1lvdSBhcmUgc3RpbGwgc2lnbmluZyBpbi4gVGhlIGtleSB3aWxsIGJlIG1hZGUgYXMgc29vbiBhcyB5b3VyIGFjY291bnQgaXMgcmVhZHkuJzthcGlFcnI9d2luZG93Ll9fYnpBcGlFcnI7YXBpUGFpbnQoKTt9Y2F0Y2goZSl7fQo=' >> /tmp/2170-1.b64
+          echo 'LS0tIGEvaW5kZXguaHRtbAorKysgYi9pbmRleC5odG1sCkBAIC00MzEzLDcgKzQzMTMsMTkgQEAKICAgLyogdGhlIGFnZW50IGxpbmsgaXMgdGhlIGtleSBpdHNlbGYsIHNvIHRoaXMgb25lIGlzIHJldHJpZWQ6IGEgcXVvdGEgYW5zd2VyIGlzIG9mdGVuIG1vbWVudGFyeSAqLwogICB2YXIgX3RyaWVzPTA7CiAgIGZ1bmN0aW9uIGxpbmsoKXtyZXR1cm4gbGlua0FnZW50cyh0KS5jYXRjaChmdW5jdGlvbihlKXtfdHJpZXMrKztpZihfdHJpZXM8Myl7X21pbnRMb2coJ2xpbmstYWdlbnRzLXJldHJ5JywoZSYmZS5jb2RlKXx8J2Vycm9yJywoZSYmZS5tZXNzYWdlKXx8JycpO3JldHVybiBuZXcgUHJvbWlzZShmdW5jdGlvbihyKXtzZXRUaW1lb3V0KHIsNzAwKl90cmllcyk7fSkudGhlbihsaW5rKTt9dGhyb3cgZTt9KTt9Ci0gIHJldHVybiBsaW5rKCk7fSkudGhlbihmdW5jdGlvbigpe2FwaVBhaW50KCk7YXBpTGlzdGVuKCk7fSkuY2F0Y2goZnVuY3Rpb24oZSl7dmFyIF9jPShlJiZlLmNvZGUpfHwnZXJyb3InO2FwaUVycj0nQ291bGQgbm90IGNyZWF0ZSB0aGUga2V5IC0gZmFpbGVkIGF0ICcrX21pbnRTdGVwKycgKCcrX2MrJykuJzt0cnl7d2luZG93Ll9f' >> /tmp/2170-2.b64
+          echo 'YnpBcGlFcnI9YXBpRXJyO31jYXRjaCh4KXt9X21pbnRMb2coX21pbnRTdGVwLF9jLChlJiZlLm1lc3NhZ2UpfHwnJyk7YXBpTmV3PW51bGw7YXBpUGFpbnQoKTt9KTt9CisgIHJldHVybiBsaW5rKCkudGhlbihmdW5jdGlvbihvayl7CisgIC8qIHYyMTcwOiBsaW5rQWdlbnRzIGFuc3dlcnMgZmFsc2Ugd2hlbiB0aGUgd3JpdGUgd2FzIHJlZnVzZWQuIFRoYXQgd2FzIGJlaW5nIHJlYWQgYXMgc3VjY2Vzcywgc28gdGhlCisgICAgIHBhbmVsIHNhaWQgY29ubmVjdGVkIHdoaWxlIG5vIHJvdyBleGlzdGVkLiBBIGZhbHNlIGlzIG5vdyBhIGZhaWx1cmUsIGFuZCBib3RoIHJvd3MgYXJlIHJlYWQgYmFjaworICAgICBmcm9tIHRoZSBzZXJ2ZXIgYmVmb3JlIGFueXRoaW5nIGlzIGNhbGxlZCBjb25uZWN0ZWQuICovCisgIGlmKG9rPT09ZmFsc2Upe3ZhciBlMD1uZXcgRXJyb3IoJ3RoZSBsaW5rIHdhcyByZWZ1c2VkJyk7ZTAuY29kZT0nbGluay1yZWZ1c2VkJzt0aHJvdyBlMDt9CisgIF9taW50U3RlcD0nY29uZmlybS1yb3dzJzsKKyAgcmV0dXJuIEZCLkYuZ2V0RG9jRnJvbVNlcnZlcihGQi5GLmRvYyhGQi5kYiwnYWdlbnRzJyx0KSkudGhlbihmdW5jdGlvbihk' >> /tmp/2170-2.b64
+          echo 'MSl7CisgICByZXR1cm4gRkIuRi5nZXREb2NGcm9tU2VydmVyKEZCLkYuZG9jKEZCLmRiLCdpbmJveCcsdCkpLnRoZW4oZnVuY3Rpb24oZDIpeworICAgIHZhciByMT0hIShkMSYmZDEuZXhpc3RzJiZkMS5leGlzdHMoKSkscjI9ISEoZDImJmQyLmV4aXN0cyYmZDIuZXhpc3RzKCkpOworICAgIGlmKCFyMXx8IXIyKXt2YXIgZTE9bmV3IEVycm9yKCd0aGUga2V5IHJvd3MgYXJlIG5vdCBvbiB0aGUgc2VydmVyJyk7ZTEuY29kZT0ncm93cy1taXNzaW5nJzt0aHJvdyBlMTt9CisgICAgcmV0dXJuIHRydWU7CisgICB9KTsKKyAgfSk7fSk7fSkudGhlbihmdW5jdGlvbigpe2FwaVBhaW50KCk7YXBpTGlzdGVuKCk7fSkuY2F0Y2goZnVuY3Rpb24oZSl7dmFyIF9jPShlJiZlLmNvZGUpfHwnZXJyb3InO2FwaUVycj0nQ291bGQgbm90IGNyZWF0ZSB0aGUga2V5IC0gZmFpbGVkIGF0ICcrX21pbnRTdGVwKycgKCcrX2MrJykuJzt0cnl7d2luZG93Ll9fYnpBcGlFcnI9YXBpRXJyO31jYXRjaCh4KXt9X21pbnRMb2coX21pbnRTdGVwLF9jLChlJiZlLm1lc3NhZ2UpfHwnJyk7YXBpTmV3PW51bGw7LyogdjIxNzA6IGEga2V5IHRoYXQgd2FzIG5vdCBjb25maXJtZWQgaXMg' >> /tmp/2170-2.b64
+          echo 'bm90IGxlZnQgb24gc2NyZWVuIG9yIGluIHRoZSBzZXNzaW9uICovYXBpVG9rPXdpbmRvdy5fX2J6VG9rPW51bGw7YXBpUGFpbnQoKTt9KTt9CiBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnaWFHZW4nKS5vbmNsaWNrPWZ1bmN0aW9uKCl7YXBpTWludCgpO307CiB0cnl7d2luZG93Ll9fYnpBcGlNaW50PWFwaU1pbnQ7fWNhdGNoKGUpe30KIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdpYVJldicpLm9uY2xpY2s9ZnVuY3Rpb24oKXtpZighY1VzZXJ8fCFhcGlUb2spcmV0dXJuO3ZhciBfcms9YXBpVG9rO2FwaURlbCgpLnRoZW4oZnVuY3Rpb24oKXt0cnl7aWYoRkImJl9yaylyZXR1cm4gRkIuRi5kZWxldGVEb2MoRkIuRi5kb2MoRkIuZGIsJ2FnZW50cycsX3JrKSk7fWNhdGNoKGUpe31yZXR1cm4gbnVsbDt9KS50aGVuKGZ1bmN0aW9uKCl7YXBpVG9rPXdpbmRvdy5fX2J6VG9rPW51bGw7YXBpTmV3PW51bGw7YXBpRXJyPScnO2FwaVBhaW50KCk7YXBpTGlzdGVuKCk7fSkuY2F0Y2goZnVuY3Rpb24oZSl7YXBpRXJyPSdDb3VsZCBub3QgcmV2b2tlICgnKyhlJiZlLmNvZGV8fCdlcnJvcicpKycpJzthcGlQYWludCgpO30pO307Cg==' >> /tmp/2170-2.b64
+          echo 'LS0tIGEvaW5kZXguaHRtbAorKysgYi9pbmRleC5odG1sCkBAIC00Mjk4LDcgKzQyOTgsMTQgQEAKIGlmKCFjVXNlcil7dHJ5e3dpbmRvdy5fX2J6QXBpRXJyPSdZb3UgYXJlIHN0aWxsIHNpZ25pbmcgaW4uIFRoZSBrZXkgd2lsbCBiZSBtYWRlIGFzIHNvb24gYXMgeW91ciBhY2NvdW50IGlzIHJlYWR5Lic7YXBpRXJyPXdpbmRvdy5fX2J6QXBpRXJyO2FwaVBhaW50KCk7fWNhdGNoKGUpe30KICB0cnl7aWYoIXdpbmRvdy5fX2J6QXBpV2FpdCl7dmFyIF9uPTA7d2luZG93Ll9fYnpBcGlXYWl0PXNldEludGVydmFsKGZ1bmN0aW9uKCl7X24rKzt0cnl7Y1VzZXI9KHdpbmRvdy5GQiYmd2luZG93LkZCLmF1dGgmJndpbmRvdy5GQi5hdXRoLmN1cnJlbnRVc2VyKXx8bnVsbDt9Y2F0Y2goZSl7fQogICBpZihjVXNlcil7Y2xlYXJJbnRlcnZhbCh3aW5kb3cuX19iekFwaVdhaXQpO3dpbmRvdy5fX2J6QXBpV2FpdD1udWxsO3RyeXt3aW5kb3cuX19iekFwaUVycj0nJzthcGlFcnI9Jyc7fWNhdGNoKGUpe31hcGlNaW50KCk7fQotICBlbHNlIGlmKF9uPjUwKXtjbGVhckludGVydmFsKHdpbmRvdy5fX2J6QXBpV2FpdCk7d2luZG93Ll9fYnpBcGlXYWl0PW51bGw7fX0s' >> /tmp/2170-3.b64
+          echo 'MzAwKTt9fWNhdGNoKGUpe31yZXR1cm47fWlmKCFjb25zZW50QXQoKSl7dmFyIF9jaz1mYWxzZTt0cnl7X2NrPSEhKChkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnaWFDaGsnKXx8e30pLmNoZWNrZWQpO31jYXRjaChlKXt9aWYoIV9jayl7dHJ5e3dpbmRvdy5fX2J6QXBpRXJyPSdUaWNrIHRoZSBjb25zZW50IGJveCBvbiB0aGUgcHJldmlvdXMgc3RlcCBmaXJzdCwgdGhlbiBwcmVzcyBHZW5lcmF0ZSBhZ2Fpbi4nO2FwaUVycj13aW5kb3cuX19iekFwaUVycjthcGlQYWludCgpO31jYXRjaChlKXt9cmV0dXJuO310cnl7Y29uc2VudFNldCgpO31jYXRjaChlKXt9dHJ5e2NQdXNoVCYmY2xlYXJUaW1lb3V0KGNQdXNoVCk7fWNhdGNoKGUpe319dmFyIGc9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2lhR2VuJyk7Zy5kaXNhYmxlZD10cnVlO3ZhciB0PWFwaVJhbmQoKTsKKyAgZWxzZSBpZihfbj41MCl7Y2xlYXJJbnRlcnZhbCh3aW5kb3cuX19iekFwaVdhaXQpO3dpbmRvdy5fX2J6QXBpV2FpdD1udWxsO319LDMwMCk7fX1jYXRjaChlKXt9cmV0dXJuO31pZighY29uc2VudEF0KCkpe3ZhciBfY2s9ZmFsc2U7dHJ5e19jaz0hISgoZG9jdW1lbnQuZ2V0RWxlbWVu' >> /tmp/2170-3.b64
+          echo 'dEJ5SWQoJ2lhQ2hrJyl8fHt9KS5jaGVja2VkKTt9Y2F0Y2goZSl7fWlmKCFfY2spe3RyeXt3aW5kb3cuX19iekFwaUVycj0nVGljayB0aGUgY29uc2VudCBib3ggb24gdGhlIHByZXZpb3VzIHN0ZXAgZmlyc3QsIHRoZW4gcHJlc3MgR2VuZXJhdGUgYWdhaW4uJzthcGlFcnI9d2luZG93Ll9fYnpBcGlFcnI7YXBpUGFpbnQoKTt9Y2F0Y2goZSl7fXJldHVybjt9dHJ5e2NvbnNlbnRTZXQoKTt9Y2F0Y2goZSl7fXRyeXtjUHVzaFQmJmNsZWFyVGltZW91dChjUHVzaFQpO31jYXRjaChlKXt9fS8qIHYyMTcwOiBvbmUgbWludCBhdCBhIHRpbWUuIEEgc2Vjb25kIHByZXNzIHdoaWxlIGEgbWludCB3YXMgaW4gZmxpZ2h0IHN0YXJ0ZWQgYSBzZWNvbmQga2V5LCBhbmQgdGhlCisgICBzZWNvbmQgbWludCdzIGZpcnN0IHN0ZXAgZGVsZXRlcyB0aGUgaW5ib3ggcm93IG9mIHRoZSBrZXkgYWxyZWFkeSBzaG93biAtIHRoZSBtZW1iZXIgaXMgaGFuZGVkIGEgZGVhZAorICAga2V5LiBUaGUgbWFyayBleHBpcmVzIG9uIGl0cyBvd24gYWZ0ZXIgMjAgc2Vjb25kcywgc28gYSBjaGFpbiB0aGF0IG5ldmVyIHNldHRsZXMgY2Fubm90IHdlZGdlIHRoZQorICAgYnV0dG9uLCBh' >> /tmp/2170-3.b64
+          echo 'bmQgbm90aGluZyBoYXMgdG8gYmUgY2xlYXJlZCBpbiB0aGUgdGhlbiBvciB0aGUgY2F0Y2guICovCit2YXIgX25vd01pbnQ9RGF0ZS5ub3coKTsKK2lmKHdpbmRvdy5fX2J6TWludGluZyYmX25vd01pbnQtd2luZG93Ll9fYnpNaW50aW5nPDIwMDAwKXJldHVybjsKK3dpbmRvdy5fX2J6TWludGluZz1fbm93TWludDsKK3ZhciBnPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdpYUdlbicpO2cuZGlzYWJsZWQ9dHJ1ZTt2YXIgdD1hcGlSYW5kKCk7CiAvKiBESUFHTk9TVElDOiB0aGlzIGNoYWluIHVzZWQgdG8gcmVwb3J0IG9uZSBnZW5lcmljICJDb3VsZCBub3QgY3JlYXRlIHRoZSBrZXkiIGZvciB0aHJlZSBkaWZmZXJlbnQKICAgIGNhbGxzLiBFYWNoIHN0ZXAgbm93IG5hbWVzIGl0c2VsZiBpbiB0aGUgcGFuZWwgbWVzc2FnZSBhbmQgaW4gdGhlIGVycm9yIGxvZywgc28gb25lIHJlbG9hZCBzYXlzCiAgICB3aGljaCBjYWxsIGlzIHJlZnVzZWQuIFRoZSBvcmRlciBpcyB1bmNoYW5nZWQ6IGRlbGV0ZSB0aGUgcHJldmlvdXMga2V5LCBjcmVhdGUgdGhlIGluYm94IGRvYywK' >> /tmp/2170-3.b64
+          tr -d '\n' < /tmp/2170-1.b64 | base64 -d > /tmp/2170-1.patch
+          tr -d '\n' < /tmp/2170-2.b64 | base64 -d > /tmp/2170-2.patch
+          tr -d '\n' < /tmp/2170-3.b64 | base64 -d > /tmp/2170-3.patch
+          test "$(wc -c < /tmp/2170-1.patch)" = "1727"
+          test "$(md5sum /tmp/2170-1.patch | cut -d' ' -f1)" = "165947f5609a365b44ffa97eab48acd7"
+          test "$(wc -c < /tmp/2170-2.patch)" = "2383"
+          test "$(md5sum /tmp/2170-2.patch | cut -d' ' -f1)" = "09965018854dc7d0cefb147d057165b7"
+          test "$(wc -c < /tmp/2170-3.patch)" = "2352"
+          test "$(md5sum /tmp/2170-3.patch | cut -d' ' -f1)" = "67bc1a73adb411bbb614f65ecbb96b1a"
+          cd staging
+          patch -F0 --dry-run index.html < /tmp/2170-1.patch
+          patch -F0 index.html < /tmp/2170-1.patch
+          patch -F0 --dry-run index.html < /tmp/2170-2.patch
+          patch -F0 index.html < /tmp/2170-2.patch
+          patch -F0 --dry-run index.html < /tmp/2170-3.patch
+          patch -F0 index.html < /tmp/2170-3.patch
+          cd ..
+          test "$(wc -c < staging/index.html)" = "795811"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "47731b5be6b8af71ee7eba464419b917"
+          sed -i 's/?v=2169/?v=2170/g' staging/index.html
+          printf '{"build":"2170"}' > staging/build.json
+          test "$(wc -c < staging/index.html)" = "795811"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "489004e85b3154ebd51dfa4ccddd6c28"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "f12777845244392f3249063f2b89bb5d"
+          test "$(grep -o '?v=2170' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2169' staging/index.html | wc -l)" = "0"
+          test "$(grep -o '?v=776' staging/index.html | wc -l)" = "1"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "c628ab172a6bb91f04dc2e1bdb4060f2"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "2152e44b6fb2464a8e441b257b288c5d"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "49e11a734483df9f4970bef58220e63c"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "33fc25e688a698eeb3b0500123d194f6"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "a3762b3664e3abf935ac14459643e74f"
+          test "$(md5sum staging/connect.html | cut -d' ' -f1)" = "d8ef746546f376cc48e479be402a0678"
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2170.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2170 staging: sdk ready, link failure, one mint"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2170-run --force
