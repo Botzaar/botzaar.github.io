@@ -2941,7 +2941,7 @@
           var cand = null;
           Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (b) {
             var t = (b.textContent || '').trim();
-            if (!cand && /^sign out$/i.test(t)) cand = b;
+            if (!cand && /^(sign out|تسجيل الخروج)$/i.test(t)) cand = b;
           });
           if (cand) { cand.click(); return; }
           if (window.bzFlow && typeof window.bzFlow.move === 'function') { window.bzFlow.move('sign_out'); }
@@ -3438,12 +3438,15 @@
         });
       });
     }
+    /* 2150: the app's own sign-out control reads "Sign out" in English and تسجيل الخروج in Arabic, and all three of these
+       proxies only ever matched the English words. On an Arabic page they found nothing, so the tap did
+       nothing at all - the dead sign-out. Both labels are matched now, in all three places. */
     var so = document.getElementById('bzFxSignOut');
     if (so) {
       so.addEventListener('click', function () {
         var b = null;
         Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (n) {
-          if (!b && /^sign out$/i.test((n.textContent || '').trim())) b = n;
+          if (!b && /^(sign out|تسجيل الخروج)$/i.test((n.textContent || '').trim())) b = n;
         });
         if (b) b.click();
         /* Signing out puts the member back on page 1, and page 1 carries the app's own Google
@@ -4739,7 +4742,7 @@
     if (so) so.addEventListener('click', function () {
       var b = null;
       Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (n) {
-        if (!b && /^sign out$/i.test((n.textContent || '').trim())) b = n;
+        if (!b && /^(sign out|تسجيل الخروج)$/i.test((n.textContent || '').trim())) b = n;
       });
       if (b) b.click();
     });
