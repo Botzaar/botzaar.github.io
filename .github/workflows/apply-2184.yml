@@ -1,0 +1,85 @@
+name: apply-2184
+
+# 2184, on the served 2183: p21-index, index.html only. 794,195 422acf0e -> 794,225 e21c1a83.
+# Both playTick draw sites require bzStageOn() and the signature only advances when the draw happens,
+# so the simulation ticker stops rendering where there is no office. Self-deleting.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2184 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "794195"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "422acf0ea00a92f14d5ef296d8026679"
+          test "$(cat staging/build.json)" = '{"build":"2183"}'
+          test "$(wc -c < staging/bz-steps-v2.js)" = "613928"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "265548e5598eb55442dbadd436317d29"
+          test "$(wc -c < staging/bz-live.js)" = "19869"
+          test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "09f9a298e777a8070a73a29dbbc2ed1a"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "33fc25e688a698eeb3b0500123d194f6"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "c628ab172a6bb91f04dc2e1bdb4060f2"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "2152e44b6fb2464a8e441b257b288c5d"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/connect.html | cut -d' ' -f1)" = "d8ef746546f376cc48e479be402a0678"
+          rm -f /tmp/p21.b64
+          echo 'ZGlmZiAtLWdpdCBhL2kyMTgzLmh0bWwgYi9pMjE4NC5odG1sCmluZGV4IGY2MTVkYzkuLjEwMjU5Y2IgMTAwNjQ0Ci0tLSBhL2kyMTgzLmh0bWwKKysrIGIvaTIxODQuaHRtbApAQCAtMzAyNyw5ICszMDI3LDkgQEAgdmFyIGJlZHNfZnJlZT1udWxsOwogZnVuY3Rpb24gcGxheVRpY2soKXsKIGlmKCFwbGF5aW5nKXJldHVybjsKIGlmKCFiekRhc2hWaXMoKSl7cGxheVRpbWVyPXNldFRpbWVvdXQocGxheVRpY2ssNTAwKTtyZXR1cm47fQotaWYoIW9yYlRpbWVyJiYoYnpBbmltTm93KCl8fGJ6Wnp6KCkpKXtielBhaW50V2h5PSd0aWNrJztkcmF3KCk7fS8qIDYxOTogdGhlIHNhbWUgcHJlZGljYXRlIGdhdGVzIHRoaXMgZHJhdy4gQSBzaWduYXR1cmUgY2hhbmdlIGJlbG93IHN0aWxsIGRyYXdzIG9uIGl0cyBvd24sIHNvIGEgYm90IHRoYXQgYXJyaXZlcywgc2l0cyBvciBjaGFuZ2VzIHN0YXRlIHBhaW50cyBpbW1lZGlhdGVseS4gKi8KK2lmKGJ6U3RhZ2VPbigpJiYhb3JiVGltZXImJihiekFuaW1Ob3coKXx8YnpaenooKSkpe2J6UGFpbnRXaHk9J3RpY2snO2RyYXcoKTt9LyogNjE5OiB0aGUgc2FtZSBwcmVkaWNhdGUgZ2F0ZXMgdGhpcyBkcmF3LiBBIHNpZ25hdHVyZSBjaGFuZ2UgYmVsb3cgc3RpbGwgZHJhd3Mgb24gaXRzIG93biwgc28gYSBib3QgdGhhdCBhcnJpdmVzLCBzaXRzIG9y' >> /tmp/p21.b64
+          echo 'IGNoYW5nZXMgc3RhdGUgcGFpbnRzIGltbWVkaWF0ZWx5LiAqLwogdmFyIG5vdz1wZXJmb3JtYW5jZS5ub3coKSxkdD1NYXRoLm1pbigwLjEsKG5vdy1sYXN0VCkvMTAwMCk7bGFzdFQ9bm93O2NhcE1hcD1zdEFnKCk7aWYoY2VsUGVuZC5sZW5ndGgpY2VsRmx1c2goKTsKLXRyeXt2YXIgX3NnPTA7c2ltLmZvckVhY2goZnVuY3Rpb24oYSl7dHJ5e3N0ZXBBZ2VudChhLGR0KTt9Y2F0Y2goZSl7YS5wYXRoPVtdO2Euc3Q9J3dvcmsnO31fc2crPWEueCo3LjErYS55KjEzLjMrKGEuc2l0fHwwKSozKyhhLnN0PT09J3dvcmsnPzE6MCkqNSsoYS5zdD09PSdzbGVlcGJlZCc/MjowKSsoYS5zdD09PSdzbGVlcGRlc2snPzM6MCkrYS5kaXIqMC41O30pO2lmKF9zZyE9PXBsYXlTaWcpe3BsYXlTaWc9X3NnO2J6UGFpbnRXaHk9J3RpY2snO2RyYXcoKTt9fWNhdGNoKGUpe30KK3RyeXt2YXIgX3NnPTA7c2ltLmZvckVhY2goZnVuY3Rpb24oYSl7dHJ5e3N0ZXBBZ2VudChhLGR0KTt9Y2F0Y2goZSl7YS5wYXRoPVtdO2Euc3Q9J3dvcmsnO31fc2crPWEueCo3LjErYS55KjEzLjMrKGEuc2l0fHwwKSozKyhhLnN0PT09J3dvcmsnPzE6MCkqNSsoYS5zdD09PSdzbGVlcGJlZCc/MjowKSsoYS5zdD09PSdzbGVlcGRlc2snPzM6MCkrYS5kaXIqMC41O30pO2lmKF9zZyE9PXBsYXlTaWcpe2lmKGJ6U3RhZ2VPbigp' >> /tmp/p21.b64
+          echo 'KXtwbGF5U2lnPV9zZztielBhaW50V2h5PSd0aWNrJztkcmF3KCk7fX19Y2F0Y2goZSl7fQogdmFyIGFzbGVlcD0wO3NpbS5mb3JFYWNoKGZ1bmN0aW9uKGEpe2lmKGEuc3Q9PT0nc2xlZXBiZWQnfHxhLnN0PT09J3NsZWVwZGVzaycpYXNsZWVwKys7fSk7CiB2YXIgZGw9TWF0aC5tYXgoYXNsZWVwPnNpbS5sZW5ndGgvMj85MDo1MCxsYXN0UmVuZGVyTXMqMi41KTtkbD1NYXRoLm1pbihkbCw0MDApOwogcGxheVRpbWVyPXNldFRpbWVvdXQocGxheVRpY2ssZGwpOwo=' >> /tmp/p21.b64
+          tr -d '\n' < /tmp/p21.b64 | base64 -d > /tmp/p21.patch
+          test "$(wc -c < /tmp/p21.patch)" = "1613"
+          test "$(md5sum /tmp/p21.patch | cut -d' ' -f1)" = "702eab1b9de5aae19f6ab82676cbd353"
+          test "$(grep -c '^@@' /tmp/p21.patch)" = "1"
+          cp staging/index.html /tmp/before-index.html
+          cd staging
+          patch -F0 index.html < /tmp/p21.patch
+          cd ..
+          test "$(wc -c < staging/index.html)" = "794225"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "e21c1a83dba5333a313a141844207a98"
+          cp staging/index.html /tmp/after-index.html
+          patch -R -F0 /tmp/after-index.html < /tmp/p21.patch
+          cmp /tmp/after-index.html /tmp/before-index.html
+          sed -i 's/?v=2183/?v=2184/g' staging/index.html
+          printf '{"build":"2184"}' > staging/build.json
+          test "$(wc -c < staging/index.html)" = "794225"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "6d95d87792fac6efc6630dc8233be355"
+          test "$(wc -c < staging/build.json)" = "16"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "f59bbc8b18e5ad0569f80174e99050b3"
+          test "$(cat staging/build.json)" = '{"build":"2184"}'
+          test "$(grep -o '?v=2184' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2184c6a59cf6d' staging/index.html | wc -l)" = "1"
+          test "$(grep -o '?v=2183' staging/index.html | wc -l)" = "0"
+          test "$(grep -o '?v=776' staging/index.html | wc -l)" = "1"
+          test "$(grep -c 'bzStageOn' staging/index.html)" -ge "2"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "265548e5598eb55442dbadd436317d29"
+          test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "09f9a298e777a8070a73a29dbbc2ed1a"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "33fc25e688a698eeb3b0500123d194f6"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "c628ab172a6bb91f04dc2e1bdb4060f2"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "2152e44b6fb2464a8e441b257b288c5d"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/connect.html | cut -d' ' -f1)" = "d8ef746546f376cc48e479be402a0678"
+          git rm -q -f --ignore-unmatch .github/workflows/apply-2184.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2184 staging: p21 ticker draws only where the office is"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2184-run --force
