@@ -26,6 +26,10 @@ function bzSettle(fn) {
     var st = document.createElement('style');
     st.id = 'bz5css';
     st.textContent = [
+      /* v2173: the Generate button's own loading sign. It is the page's existing ellipsis, the
+         same bzLdDots clip animation the loader lines use, so nothing new is drawn. */
+      '#bz5gen.bzBusy::after{content:"\\2026";display:inline-block;vertical-align:baseline;font-size:inherit;animation:bzLdDots 1.5s steps(1,end) infinite}',
+      '@media (prefers-reduced-motion:reduce){#bz5gen.bzBusy::after{animation:none;clip-path:none}}',
       /* page 2, the app's tool picker, brought onto page 1's system */
       '#gS2{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0b0f1a!important;color:#e8ecf4;padding-bottom:104px!important;box-sizing:border-box!important}',
       /* v1005 STAGING: step 2 is taller than the phone (922px of content in 736px of screen) and the page
@@ -635,7 +639,7 @@ function bzSettle(fn) {
       try { localStorage.setItem('femo-key-v1','1'); } catch (e) {}
       try { localStorage.setItem('bz5-key-shown', k); localStorage.setItem('bz5-key-uid', _uid); } catch (e) {}
       if (box) { box.textContent = k; box.classList.remove('empty'); }
-      if (gen) { gen.textContent = 'Generate again'; gen.disabled = false; }
+      if (gen) { gen.textContent = 'Generate again'; gen.disabled = false; try { gen.classList.remove('bzBusy'); } catch (e) {} }
       if (cp) { cp.disabled = false; cp.classList.remove('dim'); }
       if (nx) { nx.disabled = false; nx.textContent = 'Next'; }
       say('');
@@ -644,36 +648,63 @@ function bzSettle(fn) {
       if (gen.disabled && gen.getAttribute('data-busy') !== '1') return;
       var before = KEY || '';
       gen.setAttribute('data-busy', '1');
-      gen.textContent = 'Generating…';
-      say('');
+      gen.disabled = true;
+      gen.classList.add('bzBusy');
+      gen.textContent = 'Generating';
+      function busyOff() { try { gen.classList.remove('bzBusy'); gen.removeAttribute('data-busy'); } catch (e) {} }
+      var _pressAt = Date.now();
+      say('Generating your key…');
       try { if (window.__bzApiMint) window.__bzApiMint(); else { var g = $('gGen'); if (g) g.click(); } } catch (e) {}
       var tries = 0;
       var iv = setInterval(function () {
         tries++;
-        var k = '';
-        try { k = readKey(); } catch (e) {}
-        if (k && k !== before) {
+        var _ms = null;
+        try { _ms = (window.__bzMint && window.__bzMint.at >= _pressAt) ? window.__bzMint : null; } catch (e) {}
+        /* v2173: this sheet waits for the mint to say it is done. The key only reaches window.__bzTok
+           after the mint has read both rows back from the server, so nothing here can show a key that
+           is about to be refused. While it runs, the sheet says so; if it fails, its reason is printed
+           here, not only in Settings where the member is not looking. */
+        if (_ms && _ms.done) {
           clearInterval(iv);
-          gen.removeAttribute('data-busy');
-          gen.disabled = false;
-          openUp(k);
-          gen.textContent = 'Generate again';
-          return;
-        }
-        /* v1275: silence is the defect. After about three seconds without a key, the reason the app
-           recorded is shown on the screen, not only a generic line, and the same line goes to the log. */
-        if (tries === 8) {
-          var _ae = '';
-          try { _ae = String(window.__bzApiErr || ''); } catch (e) {}
-          say(_ae || 'The key did not arrive yet. Press Generate again.');
-          try { if (window.bzLog) window.bzLog('key', 'no key after ' + tries + ' tries; reason=' + (_ae || 'none recorded')); } catch (e) {}
-        }
-        if (tries > 45) {
-          clearInterval(iv);
-          gen.removeAttribute('data-busy');
+          busyOff();
           gen.disabled = false;
           gen.textContent = before ? 'Generate again' : 'Generate API key';
-          say('The key did not arrive. Press Generate again.');
+          if (_ms.err) { say(String(_ms.err)); return; }
+          var k2 = '';
+          try { k2 = readKey(); } catch (e) {}
+          if (k2) { openUp(k2); return; }
+          say('The key was made but did not reach this page. Open Settings to see it.');
+          return;
+        }
+        if (_ms && !_ms.done && _ms.step && _ms.step !== 'starting' && box && !box.classList.contains('empty')) {
+          /* the mint deletes the old inbox row before it writes the new one, so from that step the key
+             on this screen is already dead: it must not stay copyable */
+          box.textContent = 'Making a new key\u2026';
+          box.classList.add('empty');
+          if (cp) { cp.disabled = true; cp.classList.add('dim'); }
+        }
+        if (!_ms) {
+          /* an app that publishes no mint state: keep the older rule, a new key that appeared */
+          var k0 = '';
+          try { k0 = readKey(); } catch (e) {}
+          if (k0 && k0 !== before) {
+            clearInterval(iv);
+            busyOff();
+            gen.disabled = false;
+            openUp(k0);
+            gen.textContent = 'Generate again';
+            return;
+          }
+        }
+        if (tries === 6) say('Generating your key, then checking it with the server\u2026');
+        if (tries > 75) {
+          clearInterval(iv);
+          busyOff();
+          gen.disabled = false;
+          gen.textContent = before ? 'Generate again' : 'Generate API key';
+          var _ae2 = '';
+          try { _ae2 = String(window.__bzApiErr || ''); } catch (e) {}
+          say(_ae2 || 'The key did not arrive. Press Generate again.');
         }
       }, 400);
     };
