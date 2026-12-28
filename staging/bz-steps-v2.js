@@ -6492,6 +6492,59 @@
     } catch (e) {}
   })();
 
+  /* 2156: the layer's sign-out is a DIV with cursor:pointer and no role or tabindex, so a keyboard or
+     screen-reader member cannot reach it, and its click handler picks the first matching node in the
+     document - #acBtn, a display:none legacy button - so a tap did nothing. Measured on the served build:
+     exactly two candidates, acBtn (display:none) first and bzSetOut second, both 0x0 while the settings
+     section is closed. The node is replaced by a real button with one handler of its own: it prefers a
+     candidate that is actually on screen, and when there is none it calls the app's own __bzOutThenReload.
+     The old node is replaced rather than added to, so the builder's listener goes with it and no second
+     sign-out can fire; a 1500ms guard covers the one tick where the builder could re-attach. This block
+     sits directly after the boss-mark block and directly before the dictionary block, in the stretch of
+     the file the dictionary itself proves executes - the tail of this file does not run. */
+  (function () {
+    if (window.__bzSoBtn2156) return;
+    window.__bzSoBtn2156 = 1;
+    var last = 0;
+    function go() {
+      var t = Date.now();
+      if (t - last < 1500) return;
+      last = t;
+      var pick = null;
+      Array.prototype.forEach.call(document.querySelectorAll('button,a,[role=button]'), function (n) {
+        if (pick || n.id === 'bzFxSignOut') return;
+        if (!/^(sign out|تسجيل الخروج)$/i.test((n.textContent || '').trim())) return;
+        var r = n.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) pick = n;
+      });
+      if (pick) { window.__bzSoPath = 'visible'; try { pick.click(); } catch (e) {} return; }
+      if (typeof window.__bzOutThenReload === 'function') { window.__bzSoPath = 'reload'; try { window.__bzOutThenReload(); } catch (e) {} return; }
+      var st = document.getElementById('bzSetOut');
+      if (st) { window.__bzSoPath = 'settings'; try { st.click(); } catch (e) {} }
+    }
+    function up() {
+      var el = document.getElementById('bzFxSignOut');
+      if (!el || el.getAttribute('data-bzso') === '1') return;
+      var b = document.createElement('button');
+      b.id = 'bzFxSignOut';
+      b.type = 'button';
+      b.setAttribute('data-bzso', '1');
+      b.setAttribute('role', 'button');
+      b.setAttribute('tabindex', '0');
+      b.setAttribute('aria-label', 'تسجيل الخروج');
+      b.textContent = (el.textContent || '').trim();
+      b.style.cssText = (el.getAttribute('style') || '') +
+        ';background:none;border:0;padding:0;margin:0;font:inherit;font-size:9px;letter-spacing:.14em;font-weight:700;color:#8fa0c8;cursor:pointer;pointer-events:auto';
+      b.addEventListener('click', go);
+      b.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); go(); }
+      });
+      try { el.parentNode.replaceChild(b, el); } catch (e) {}
+    }
+    up();
+    setInterval(up, 400);
+  })();
+
   (function () {
     if (window.__bzDict2149) return;
     window.__bzDict2149 = 1;
