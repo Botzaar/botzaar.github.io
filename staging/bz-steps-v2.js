@@ -3619,7 +3619,9 @@
     'We cannot check that username right now. Try again in a moment.': {'ar': 'لا يمكننا التحقق من اسم المستخدم الآن. حاول بعد قليل.', 'it': 'Non possiamo controllare quel nome utente adesso. Riprova tra poco.', 'fr': "Impossible de vérifier ce nom d'utilisateur maintenant. Réessayez dans un instant.", 'zh': '现在无法检查该用户名。请稍后再试。', 'ko': '지금은 사용자 이름을 확인할 수 없습니다. 잠시 후 다시 시도하세요.', 'hi': 'अभी यह उपयोगकर्ता नाम जाँचा नहीं जा सकता। थोड़ी देर बाद फिर कोशिश करें।', 'ru': 'Сейчас не удаётся проверить это имя пользователя. Попробуйте через минуту.', 'pt': 'Não é possível verificar esse nome de usuário agora. Tente de novo em instantes.', 'es': 'No podemos comprobar ese nombre de usuario ahora. Inténtalo en un momento.'}
   };
   for (var _fa in FX_AVAIL) FX_DICT[_fa] = FX_AVAIL[_fa];
-  var FX_MINE = {"Pick the assistant you use to continue.": {"ar": "اختر المساعد الذي تستخدمه للمتابعة.", "it": "Scegli l'assistente che usi per continuare.", "fr": "Choisissez l'assistant que vous utilisez pour continuer.", "zh": "选择你使用的助手以继续。", "ko": "계속하려면 사용하는 어시스턴트를 고르세요.", "hi": "जारी रखने के लिए अपना असिस्टेंट चुनें।", "ru": "Выберите ассистента, которым пользуетесь, чтобы продолжить.", "pt": "Escolha o assistente que você usa para continuar.", "es": "Elige el asistente que usas para continuar."},
+  var FX_MINE = {"Generate a key": {"ar": "أنشئ مفتاحًا", "it": "Genera una chiave", "fr": "Générer une clé", "zh": "生成密钥", "ko": "키 생성하기", "hi": "कुंजी बनाएँ", "ru": "Создать ключ", "pt": "Gerar uma chave", "es": "Generar una clave"},
+    "Generate again": {"ar": "أنشئ مفتاحًا آخر", "it": "Genera di nuovo", "fr": "Générer à nouveau", "zh": "重新生成", "ko": "다시 생성", "hi": "फिर से बनाएँ", "ru": "Создать снова", "pt": "Gerar de novo", "es": "Generar de nuevo"},
+    "Pick the assistant you use to continue.": {"ar": "اختر المساعد الذي تستخدمه للمتابعة.", "it": "Scegli l'assistente che usi per continuare.", "fr": "Choisissez l'assistant que vous utilisez pour continuer.", "zh": "选择你使用的助手以继续。", "ko": "계속하려면 사용하는 어시스턴트를 고르세요.", "hi": "जारी रखने के लिए अपना असिस्टेंट चुनें।", "ru": "Выберите ассистента, которым пользуетесь, чтобы продолжить.", "pt": "Escolha o assistente que você usa para continuar.", "es": "Elige el asistente que usas para continuar."},
     "Tick the box to continue.": {"ar": "ضع علامة في المربع للمتابعة.", "it": "Spunta la casella per continuare.", "fr": "Cochez la case pour continuer.", "zh": "勾选方框以继续。", "ko": "계속하려면 체크박스를 선택하세요.", "hi": "जारी रखने के लिए बॉक्स पर टिक करें।", "ru": "Отметьте поле, чтобы продолжить.", "pt": "Marque a caixa para continuar.", "es": "Marca la casilla para continuar."},
     "Copy the message to continue.": {"ar": "انسخ الرسالة للمتابعة.", "it": "Copia il messaggio per continuare.", "fr": "Copiez le message pour continuer.", "zh": "复制消息以继续。", "ko": "계속하려면 메시지를 복사하세요.", "hi": "जारी रखने के लिए संदेश कॉपी करें।", "ru": "Скопируйте сообщение, чтобы продолжить.", "pt": "Copie a mensagem para continuar.", "es": "Copia el mensaje para continuar."},
     "A username, 3 to 20 letters.": {"ar": "اسم مستخدم من ٣ إلى ٢٠ حرفًا.", "it": "Un nome utente, da 3 a 20 lettere.", "fr": "Un nom d'utilisateur, de 3 à 20 lettres.", "zh": "用户名，3 到 20 个字母。", "ko": "사용자 이름, 3~20자.", "hi": "उपयोगकर्ता नाम, 3 से 20 अक्षर।", "ru": "Имя пользователя, от 3 до 20 букв.", "pt": "Um nome de usuário, de 3 a 20 letras.", "es": "Un nombre de usuario, de 3 a 20 letras."},
@@ -5451,7 +5453,12 @@
       cb.id = 'bz4copy';
       cb.textContent = fxT('Copy the key');
       cb.addEventListener('click', function () {
-        var ok4 = fx3Copy(fx4Key());
+        /* 2180: no key, no copy. Until this, a press with no key handed the words "No key yet." to the
+           clipboard and told the member it had copied the key. The key is read at press time, not from
+           the render, so a key made in the same session is copied. */
+        var k4n = fx4Key();
+        if (!k4n || /no key yet/i.test(k4n)) return;
+        var ok4 = fx3Copy(k4n);
         try { c.__done4 = !!ok4; } catch (eD4) {}
         try { fxPn(st2now()); } catch (eP) {}
       });
@@ -5459,7 +5466,13 @@
     }
     if (c) {
       var cb2 = c.querySelector('#bz4copy');
-      var copied4 = !!apiCall('keyCopied') || !!c.__done4;
+      if (cb2) {
+        /* 2180: with no key the button is shut and greyed, and it cannot show Copied for a copy that
+           never happened. */
+        if (cb2.disabled !== noKey) cb2.disabled = noKey;
+        fxPin(cb2, noKey ? 'opacity:.45!important;cursor:default!important' : 'opacity:1!important;cursor:pointer!important');
+      }
+      var copied4 = !noKey && (!!apiCall('keyCopied') || !!c.__done4);
       if (cb2) {
         var want4 = copied4 ? fxT('Copied') : fxT('Copy the key');
         if ((cb2.textContent || '') !== want4) cb2.textContent = want4;
