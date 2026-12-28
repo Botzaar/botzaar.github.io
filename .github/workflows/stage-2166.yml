@@ -1,0 +1,71 @@
+name: apply-2166
+
+# 2166, on the served 2165: the page-5 routine's own re-entrant paint is let through under a flag that
+# lives only for the length of the routine, with a re-entry guard, and the stale sign-out marker comes
+# off the body. Two hunks in index.html, base 792,057 cdaeef1d -> 793,426. Hooks move to 2166,
+# build.json stamps 2166. Every hash asserted, self-deleting.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2166 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "792057"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "cdaeef1df4201678c1881d47564f964f"
+          test "$(wc -c < staging/bz-five.js)" = "159726"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "33fc25e688a698eeb3b0500123d194f6"
+          test "$(wc -c < staging/bz-steps-v2.js)" = "604741"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "b814ba85c887fdccfa10df5c094b3e7d"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "45410c939816b1eda25fcded89c96a41"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "52463add9a21284081f8f62d8c7c96bc"
+          rm -f /tmp/2166.b64
+          echo 'LS0tIHA3LWluZGV4Lmh0bWwJMjAyNi0xMi0yOCAxNDo1MToxNi45NzI0MTM4NTMgKzAyMDAKKysrIHA4LWluZGV4Lmh0bWwJMjAyNi0xMi0yOCAxNTowMjoyNi4zNDU1NDk3NDkgKzAyMDAKQEAgLTQ4OTAsNiArNDg5MCwxMSBAQAogICAgICBieSB0aGUgc2FtZSB0aHJlZSBsaW5lcyBpdCB3YXMgcmVmdXNlZCBieSBiZWZvcmUuICovCiAgIHZhciBfc2tpcDY1PWZhbHNlOwogICB0cnl7X3NraXA2NT0hIShuPT09NSYmd2luZG93Ll9fYnpTa2lwNjUmJigodHlwZW9mIHdpbmRvdy5fX2J6T25iU3RlcD09PSdudW1iZXInJiZ3aW5kb3cuX19iek9uYlN0ZXA9PT0yKXx8c3RlcCgpPT09MikpO31jYXRjaChlSzY1KXtfc2tpcDY1PWZhbHNlO30KKyAgLyogMjE2NjogdGhlIGFwcCdzIG93biBwYWdlLTUgcm91dGluZSBhc2tzIGZvciB0aGlzIHNhbWUgcGFpbnQgb24gaXRzIHdheSBpbiAoYnotZml2ZS5qcyBwYWdlNSAtPiBfX2J6T25iUGFpbnQoNSkpLAorICAgICBhbmQgaXQgd291bGQgYmUgcmVmdXNlZCBoZXJlIGZvciB0aGUgY29uc2VudCB0aWNrIGFuZCB0aGUgc3RlcC00IG1hcmtlciB0aGF0IGEgc2tpcCBtZW1iZXIgbmV2ZXIgZ2F2ZS4gVGhhdAorICAg' >> /tmp/2166.b64
+          echo 'ICBzZWNvbmQgY2FsbCBpcyB0aGUgb25lIHRoYXQgZHJhd3MgdGhlIGJvc3MgZmlndXJlcywgc28gaXQgaXMgYWxsb3dlZCB0aHJvdWdoIHVuZGVyIGEgZmxhZyB0aGUgc2tpcCBsYW5kaW5nCisgICAgIHNldHMgZm9yIHRoZSBsZW5ndGggb2YgdGhhdCBvbmUgY2FsbCBvbmx5IC0gbmV2ZXIgZnJvbSB0aGUgcGFnZSwgbmV2ZXIgYnkgYW55dGhpbmcgZWxzZS4gKi8KKyAgaWYoIV9za2lwNjUpe3RyeXtfc2tpcDY1PSEhKG49PT01JiZ3aW5kb3cuX19ielNraXA2NXdhcm0mJih3aW5kb3cuX19iek9uYlN0ZXA9PT01fHwod2luZG93Ll9fYnpPbmJPd25lZCYmd2luZG93Ll9fYnpPbmJPd25lZCgpPT09NSkpKTt9Y2F0Y2goZUs3OSl7X3NraXA2NT1mYWxzZTt9fQogICBpZihfc2tpcDY1KXt0cnl7d2luZG93Ll9fYnpTa2lwNjU9MDt9Y2F0Y2goZUs2Nil7fX0KICAgLyogNjU2OiB0aGUgcGFpbnQgaXMgYSBjYXJyaWVyIG9mIGl0cyBvd24uIHBhZ2U0KCkgY2FsbHMgdGhpcyBkaXJlY3RseSAoYnotZml2ZS5qcyA1NjApLCBzbyB0aGUgNjU1IGd1YXJkIGluCiAgICAgIHN0ZXAoKSBuZXZlciBzYXcgaXQgYW5kIHRoZSBzaGVldCBjb3VsZCBwYWludCBzdGVwIDQg' >> /tmp/2166.b64
+          echo 'Zm9yIGFuIGFjY291bnQgdGhhdCBvd2VzIHN0ZXAgMi4gVGhlIHNhbWUgcnVsZSwgb25lCkBAIC00OTQ5LDcgKzQ5NTQsMTYgQEAKICAgLyogdjE0MjMgU1RBR0lORzogc3RlcCA1IGRvZXMgbm90IHJlcXVpcmUgYSBrZXkuIFRoaXMgbGluZSByZWZ1c2VkIHRoZSBwYWludCB0aGF0IGZvbGxvd3MgdGhlIGtleSBzdGVwLAogICAgICB3aGljaCBpcyB3aGF0IGVtcHRpZWQgdGhlIHNjcmVlbiBhZnRlciB0aGUgcHJlc3MuICovCiAgIC8qIDIxNjQ6IGEgc2tpcCBwYWludCB0aGF0IGxhbmRzIGxlYXZlcyB0aGUgbWFyayBwYWdlIDUncyBiYWNrIHJlYWRzLCBzbyBiYWNrIHJldHVybnMgdG8gcGFnZSAyLiAqLwotICBpZihfc2tpcDY1KXt0cnl7d2luZG93Ll9fYnpTa2lwNjViYWNrPTE7fWNhdGNoKGVLNjcpe319CisgIGlmKF9za2lwNjUpe3RyeXt3aW5kb3cuX19ielNraXA2NWJhY2s9MTt9Y2F0Y2goZUs2Nyl7fQorICAgLyogMjE2NjogdGhlIHNpZ24tb3V0IG1hcmtlciB0aGUgc2lnbi1pbiBwYWdlIGxlZnQgb24gdGhlIGJvZHkgaXMgbm90IHBhcnQgb2YgcGFnZSA1LCBhbmQgYSBtZW1iZXIgd2hvIHdhbGtlZAorICAgICAgaGVyZSBkb2VzIG5vdCBjYXJy' >> /tmp/2166.b64
+          echo 'eSBpdC4gVGFrZSBpdCBvZmYgc28gdGhlIHNraXAgcGFnZSBhbmQgdGhlIHdhbGtlZCBwYWdlIGFyZSB0aGUgc2FtZSBwYWdlLiAqLworICAgdHJ5e2RvY3VtZW50LmJvZHkuY2xhc3NMaXN0LnJlbW92ZSgnYnpPdXQnKTt9Y2F0Y2goZUs4MCl7fQorICAgLyogMjE2NjogYW5kIHJ1biB0aGUgYXBwJ3MgcGFnZS01IHJvdXRpbmUgb25jZSwgc28gdGhlIHR3byBib3NzIGZpZ3VyZXMgYXJlIGRyYXduIGFuZCB0aGUgcGFnZSBpcyBzZXQgdXAKKyAgICAgIGV4YWN0bHkgYXMgaXQgaXMgZm9yIGEgbWVtYmVyIHdobyBjYW1lIHRocm91Z2ggdGhlIGtleSBzdGVwLiBUaGUgd2FybSBmbGFnIGxldHMgdGhhdCByb3V0aW5lJ3Mgb3duIHBhaW50CisgICAgICB0aHJvdWdoOyB0aGUgcmUtZW50cnkgZ3VhcmQgc3RvcHMgaXQgY2FsbGluZyBpdHNlbGYgYWdhaW4uICovCisgICB0cnl7aWYod2luZG93Ll9fYnpQYWdlNSYmIXdpbmRvdy5fX2J6UGFnZTVSdW4pe3dpbmRvdy5fX2J6UGFnZTVSdW49MTt3aW5kb3cuX19ielNraXA2NXdhcm09MTsKKyAgICAgdHJ5e3dpbmRvdy5fX2J6UGFnZTUoKTt9ZmluYWxseXt3aW5kb3cuX19ielNraXA2NXdhcm09MDt3aW5kb3cuX19i' >> /tmp/2166.b64
+          echo 'elBhZ2U1UnVuPTA7fX19Y2F0Y2goZUs3OCl7fQorICB9CiAgIHBhaW50ZWRVaWQ9dWlkO3BhaW50ZWRTdGVwPW47dHJ5e3dpbmRvdy5fX2J6UmVhY2hlZDY2Nj1NYXRoLm1heCh3aW5kb3cuX19ielJlYWNoZWQ2NjZ8fDAsbik7fWNhdGNoKGVSNjY2KXt9CiAgIGRvY3VtZW50LmRvY3VtZW50RWxlbWVudC5zZXRBdHRyaWJ1dGUoJ2RhdGEtYnotb25iLW93bmVyJyxTdHJpbmcobikpOwogICAvKiA2NjI6IHRoZSBzdGVwLTIgcGFuZWwgaXMgbm90IGFsbG93ZWQgdG8gb3V0bGl2ZSBzdGVwIDIuIEl0cyBjb25zZW50IHRpY2sgI2dDaGsgd2FzIHBob3RvZ3JhcGhlZCBzaXR0aW5nIG92ZXIgdGhlCg==' >> /tmp/2166.b64
+          tr -d '\n' < /tmp/2166.b64 | base64 -d > /tmp/2166.patch
+          test "$(wc -c < /tmp/2166.patch)" = "2737"
+          test "$(md5sum /tmp/2166.patch | cut -d' ' -f1)" = "75598944a1bcea7c05a9656d37eb2d4f"
+          test "$(grep -c '^@@' /tmp/2166.patch)" = "2"
+          cd staging
+          patch -F0 --dry-run index.html < /tmp/2166.patch
+          patch -F0 index.html < /tmp/2166.patch
+          cd ..
+          test "$(wc -c < staging/index.html)" = "793426"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "47c1904aafbc2c9ca93276626c40d43e"
+          sed -i 's/?v=2165/?v=2166/g' staging/index.html
+          printf '{"build":"2166"}' > staging/build.json
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "10f44b64b44808a9d1f1a9e334c9833e"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "1e8c29e626678d989f92ae46fddd6461"
+          test "$(grep -o '?v=2166' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2165' staging/index.html | wc -l)" = "0"
+          test "$(grep -o '?v=776' staging/index.html | wc -l)" = "1"
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2166.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2166 staging: the skip paint lets the routine repaint"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2166-run --force
