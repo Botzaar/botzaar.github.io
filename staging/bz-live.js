@@ -87,6 +87,8 @@ async function readD(name, dCall, fCall) {
 }
 
 export function getDoc(ref) {
+  /* v2172: the same two connect documents, read from Firestore first. Nothing else changes store. */
+  if (FIRE_FIRST_DOC.test(pathOf(ref))) return F.getDoc(altOf(ref)).catch(() => D.getDoc(innerOf(ref)));
   // A document D1 does not hold is not an error there, but today's app would still find it in
   // Firestore (the directory's RTDB copy can lag), so a miss asks Firestore the same way a failure does.
   return readD('get ' + pathOf(ref), async () => {
@@ -100,7 +102,10 @@ export function getDoc(ref) {
 }
 
 export function getDocFromServer(ref) {
-  return readD('get ' + pathOf(ref), () => (D.getDocFromServer ? D.getDocFromServer(innerOf(ref)) : D.getDoc(innerOf(ref))), () => F.getDocFromServer(altOf(ref)));
+  const p = pathOf(ref);
+  /* v2172: Firestore first for the two connect documents, D1 only if Firestore itself fails. */
+  if (FIRE_FIRST_DOC.test(p)) return F.getDocFromServer(altOf(ref)).catch(() => (D.getDocFromServer ? D.getDocFromServer(innerOf(ref)) : D.getDoc(innerOf(ref))));
+  return readD('get ' + p, () => (D.getDocFromServer ? D.getDocFromServer(innerOf(ref)) : D.getDoc(innerOf(ref))), () => F.getDocFromServer(altOf(ref)));
 }
 
 /* v681 STAGING: the app asks for its counts with getCountFromServer, and this module never exported it,
@@ -247,7 +252,17 @@ function mirror(name, fn) {
 /* 1692: agents/ and inbox/ are matched as DOCUMENTS only. 1691 matched the prefix, so the subcollection
    inbox/<key>/events - the path agents post their updates to - became D1-native too, and the office read
    D1 for events that only exist in Firestore. The two documents are native; their events are not. */
-const D1_NATIVE = /^(?:(?:follows|handles|users|posts)\/|(?:agents|inbox)\/[^/]+$)/;
+/* v2172: agents/<key> and inbox/<key> are the two documents the connect flow needs, and connect.html's
+   documented endpoint reads them from Firestore. While they were D1-native (1691) the app wrote them to
+   D1 only, so every member's key was refused at that endpoint. They are Firestore-first again, and the
+   non-native branch of setDoc/updateDoc/deleteDoc still mirrors them into D1, so the office's own
+   queries keep seeing them. */
+const D1_NATIVE = /^(?:(?:follows|handles|users|posts)\/)/;
+/* v2172: and their READS go to Firestore first. readD asks D1 first and falls back only when the D1 call
+   throws, and a D1 "no such document" is an answer, not a throw, so removing them from D1_NATIVE above
+   would still have left every read - including the mint's own confirmation - answered by D1. This list is
+   exactly the two connect documents and nothing else. */
+const FIRE_FIRST_DOC = /^(?:agents|inbox)\/[^/]+$/;
 /* S4 cutover: posts, comments, likes and shares are written to D1 first, and every such write is
    still mirrored into Firestore for the length of the cutover window, so a member on a cached old
    client keeps working and a revert to a Firestore-reading build loses nothing. Turning the window
@@ -306,7 +321,28 @@ export async function updateDoc(ref, data) {
 }
 
 export async function deleteDoc(ref) {
-  if (D1ONLY || d1Native(pathOf(ref))) {
+  /* v2174: the two connect documents are deleted from BOTH stores, always. Firestore first, because that is
+     the store the documented endpoint and the rules read, and a Firestore refusal that only means the
+     document is not there (permission-denied is what the rules answer for a missing document, not-found
+     is the SDK's own) is treated as already gone, not as a failure. D1 is deleted as well and is not
+     optional: a leftover D1 row for a dead key would be returned by the load path's inbox query, and the
+     member would be shown a key that no longer works. If either store cannot be cleared, this throws, so
+     the mint stops at delete-previous-key and says so instead of leaving a dead key behind. */
+  const _fp = pathOf(ref);
+  if (FIRE_FIRST_DOC.test(_fp)) {
+    const _gone = (e) => { const c = (e && e.code) || ''; return c === 'permission-denied' || c === 'not-found'; };
+    let _fsOk = false, _fsErr = null;
+    try { await F.deleteDoc(altOf(ref)); _fsOk = true; }
+    catch (e) { _fsErr = e; if (_gone(e)) _fsOk = true; else note('delete firestore ' + _fp, e); }
+    let _d1Ok = false, _d1Err = null;
+    for (let _i = 0; _i < 2 && !_d1Ok; _i++) {
+      try { await D.deleteDoc(D.doc(DB, ..._fp.split('/'))); _d1Ok = true; }
+      catch (e) { _d1Err = e; note('delete d1 ' + _fp, e); }
+    }
+    if (_fsOk && _d1Ok) return;
+    throw (_d1Ok ? _fsErr : _d1Err) || new Error('delete failed');
+  }
+  if (D1ONLY || d1Native(_fp)) {
     const p = pathOf(ref);
     const r = await D.deleteDoc(D.doc(DB, ...p.split('/')));
     if (D1_MIRROR.test(p)) mirror('delete ' + p, () => F.deleteDoc(fDocFromPath(p)));
