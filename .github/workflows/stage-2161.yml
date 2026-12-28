@@ -1,0 +1,68 @@
+name: apply-2161
+
+# 2161, on the served 2160: step 4 no longer requires the API key. Two hunks in bz-steps-v2.js
+# (3493 the missing-line function, 4827 the foot gate), base 602,729 9416e6f9, result 602,648
+# 8b8f3f8e. index.html untouched by the patch; hooks move to 2161, build.json stamps 2161.
+# Every hash asserted, self-deleting.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2161 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "789052"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "c5518e8f3b0f61e9e59ebd31a986c85f"
+          test "$(wc -c < staging/bz-steps-v2.js)" = "602729"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "9416e6f939d63a5bd7451043b99b10a3"
+          test "$(wc -c < staging/i18n.js)" = "571251"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "45410c939816b1eda25fcded89c96a41"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "cc93ce1333fe4cdec9a4709bbe71c23e"
+          rm -f /tmp/2161.b64
+          echo 'LS0tIGEvYnotc3RlcHMtdjIuanMJMjAyNi0xMi0yOCAxMDoxOTo1OC41OTQzMTc1MzEgKzAyMDAKKysrIGIvYnotc3RlcHMtdjIuanMJMjAyNi0xMi0yOCAxMDoxOTo1OC42MTI5NTg5MDAgKzAyMDAKQEAgLTM0OTMsOCArMzQ5Myw3IEBACiAgICAgICAgIHJldHVybiAnJzsKICAgICAgIH0KICAgICAgIGlmIChzdCA9PT0gNCkgewotICAgICAgICB2YXIga3QgPSBTdHJpbmcoYXBpQ2FsbCgna2V5JykgfHwgJycpOwotICAgICAgICBpZiAoIWt0LnRyaW0oKSB8fCAvbm8ga2V5IHlldC9pLnRlc3Qoa3QpKSByZXR1cm4gJ01ha2UgYSBrZXkgdG8gY29udGludWUuJzsKKyAgICAgICAgLyogMjE2MTogbm90aGluZyBpcyBvd2VkIG9uIHRoaXMgc3RlcCBhbnkgbW9yZS4gKi8KICAgICAgICAgcmV0dXJuICcnOwogICAgICAgfQogICAgICAgaWYgKHN0ID09PSA1KSB7CkBAIC00ODI3LDkgKzQ4MjYsOSBAQAogICAgICAgICByZXR1cm4gIShGWDNjb3BpZWQgfHwgYzMpOwogICAgICAgfQogICAgICAgaWYgKHN0ID09PSA0KSB7Ci0gICAgICAgIHZhciBrdCA9IFN0cmluZyhhcGlDYWxsKCdrZXknKSB8fCAnJyk7Ci0gICAgICAgIGlmICgha3QpIHsgdmFyIGtiID0g' >> /tmp/2161.b64
+          echo 'ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2J6NWtleScpOyBrdCA9IGtiID8gU3RyaW5nKGtiLnRleHRDb250ZW50IHx8ICcnKSA6ICcnOyB9Ci0gICAgICAgIHJldHVybiAha3QudHJpbSgpIHx8IC9ubyBrZXkgeWV0L2kudGVzdChrdCk7CisgICAgICAgIC8qIDIxNjE6IHRoZSBrZXkgaXMgb3B0aW9uYWwgLSB0aGUgcGFnZSBzYXlzIHNvLCBhbmQgdGhlIGFwcCdzIG93biBOZXh0IGFscmVhZHkgcGFzc2VzCisgICAgICAgICAgIHdpdGhvdXQgb25lIChiei1maXZlIHYxNDIyKS4gVGhlIGZvb3Qgd2FpdHMgZm9yIG5vdGhpbmcgb24gdGhpcyBzdGVwLiAqLworICAgICAgICByZXR1cm4gZmFsc2U7CiAgICAgICB9CiAgICAgICBpZiAoc3QgPT09IDUpIHsKICAgICAgICAgLyogUmVhZCBmcm9tIHRoZSBsYXllcidzIG93biB0d28gZmllbGRzOiB0aGUgYXBwJ3MgZmllbGRzIGFyZSBvbmx5IHdyaXR0ZW4gc28gdGhlIGFwcCdzIG93bgo=' >> /tmp/2161.b64
+          tr -d '\n' < /tmp/2161.b64 | base64 -d > /tmp/2161.patch
+          test "$(wc -c < /tmp/2161.patch)" = "1073"
+          test "$(md5sum /tmp/2161.patch | cut -d' ' -f1)" = "2452bf5aaaf88a379cd785bf3cf9f6ea"
+          test "$(grep -c '^@@' /tmp/2161.patch)" = "2"
+          patch -p1 -F0 --directory=staging --dry-run < /tmp/2161.patch
+          patch -p1 -F0 --directory=staging < /tmp/2161.patch
+          test "$(wc -c < staging/bz-steps-v2.js)" = "602648"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "8b8f3f8ee5175d970e1e93c5ec6d78a2"
+          node --check staging/bz-steps-v2.js
+          sed -i 's/?v=2160/?v=2161/g' staging/index.html
+          printf '{"build":"2161"}' > staging/build.json
+          test "$(wc -c < staging/index.html)" = "789052"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "fca1c7046da823b6d69ed0cdf61849b1"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "252ee9517c8b5423a658fc29cae65271"
+          test "$(grep -o '?v=2161' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2160' staging/index.html | wc -l)" = "0"
+          test "$(grep -o '?v=776' staging/index.html | wc -l)" = "1"
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2161.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2161 staging: the key is optional on step 4"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2161-run --force
