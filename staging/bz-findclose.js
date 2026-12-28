@@ -1,13 +1,13 @@
-/* Botzaar - the Find screen, tied to the keyboard rather than to the panel.
-   Keyboard up on Find: no bottom tab bar, and the results run to the bottom edge.
-   Close: the keyboard goes and the bar comes back at the bottom. The panel, the query and the
-   results stay exactly where they are - Close never closes the panel and never navigates.
+/* Botzaar - the Find screen: field at the top, results below, no Close button, and no bottom tab
+   bar while he is typing. The bar comes back by every route the keyboard can leave - the accessory
+   Done, tapping a result, the app blurring the field, the viewport growing - because its visibility
+   is tied to both conditions at once: the field is not focused AND the visual viewport is at full
+   height. Show it only when both hold; hide it when either says the keyboard is there.
    The app itself forces the bar back to display:flex on every tick (want = ... || find-open ||
    signed ? "flex" : "none", and a signed-in user is always "flex"), so an inline hide loses within
    about 400ms. A stylesheet rule with !important beats the inline style it writes, and the class on
-   <html> is the switch.
-   A click the app fires itself (a tab switch closes Find by calling xTlSPX.click()) is not trusted
-   and is left alone. */
+   <html> is the switch. The Close button is hidden the same way; with the bar as the exit it had
+   nothing left to do. */
 (function () {
   function q(id) { return document.getElementById(id); }
   function shown(e) { return !!e && getComputedStyle(e).display !== "none"; }
@@ -20,50 +20,53 @@
       return t === "INPUT" || t === "TEXTAREA" || a.isContentEditable === true;
     } catch (e) { return false; }
   }
-  function kbUp() {
+  function vvGap() {
     try {
       var vv = window.visualViewport;
-      if (!vv) return false;
-      return (window.innerHeight - vv.height - vv.offsetTop) > 80;
-    } catch (e) { return false; }
+      if (!vv) return 0;
+      return window.innerHeight - vv.height - vv.offsetTop;
+    } catch (e) { return 0; }
   }
-  function blurAll() {
+  function vvFull() { return vvGap() <= 80; }
+  /* On iOS the field keeps focus when the keyboard leaves - the accessory Done does not blur it -
+     so focus alone cannot decide this or the bar would stay hidden on the route he uses most. The
+     viewport is the authority once it has been seen to move; focus is the fallback for a browser
+     where it never does. */
+  var vvBase = null, vvMoved = false;
+  function noteVV() {
     try {
-      var f = q("xTlSIn"); if (f && f.blur) f.blur();
-      var a = document.activeElement; if (a && a !== document.body && a.blur) a.blur();
+      var vv = window.visualViewport;
+      if (!vv) return;
+      if (vvBase === null) vvBase = vv.height;
+      else if (Math.abs(vv.height - vvBase) > 40) vvMoved = true;
     } catch (e) {}
   }
+  var CSS = "html.bzFindKb #xbar{display:none!important}html.bzFindKb #xTlSP{padding-bottom:16px!important}#xTlSPX{display:none!important}";
   function styleOnce() {
-    if (document.getElementById("bzFindCss")) return;
-    var st = document.createElement("style");
-    st.id = "bzFindCss";
-    st.textContent = "html.bzFindKb #xbar{display:none!important}html.bzFindKb #xTlSP{padding-bottom:16px!important}";
-    document.head.appendChild(st);
+    var st = document.getElementById("bzFindCss");
+    if (!st) { st = document.createElement("style"); st.id = "bzFindCss"; document.head.appendChild(st); }
+    if (st.textContent !== CSS) st.textContent = CSS;
   }
   function apply() {
     try {
       styleOnce();
-      var want = findOn() && (typing() || kbUp());
+      noteVV();
+      var hide = findOn() && (!vvFull() || (typing() && !vvMoved));
       var root = document.documentElement;
-      if (want !== root.classList.contains("bzFindKb")) root.classList.toggle("bzFindKb", want);
+      if (hide !== root.classList.contains("bzFindKb")) root.classList.toggle("bzFindKb", hide);
     } catch (e) {}
   }
+  /* Every handler above applies synchronously, so the bar is back in the same frame the keyboard
+     leaves. The interval is a safety net only: it can re-hide or re-show, but the show never waits
+     on it. */
   setInterval(apply, 100);
   document.addEventListener("focusin", apply, true);
-  document.addEventListener("focusout", function () { setTimeout(apply, 60); setTimeout(apply, 320); }, true);
+  document.addEventListener("focusout", apply, true);
   document.addEventListener("input", apply, true);
-
-  /* Chromium gives the button focus on a real press; iOS does not. Either way the press itself means
-     "drop the keyboard", so the handler does not need to read the state first. */
-  document.addEventListener("click", function (e) {
-    var b = e.target && e.target.closest ? e.target.closest("#xTlSPX") : null;
-    if (!b) return;
-    if (e.isTrusted === false) return;
-    e.preventDefault();
-    e.stopPropagation();
-    blurAll();
-    apply();
-    setTimeout(apply, 60);
-    setTimeout(apply, 320);
-  }, true);
+  try {
+    var vv = window.visualViewport;
+    if (vv) { vv.addEventListener("resize", apply); vv.addEventListener("scroll", apply); }
+  } catch (e) {}
+  window.addEventListener("resize", apply);
+  apply();
 })();
