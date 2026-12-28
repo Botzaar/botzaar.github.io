@@ -1,0 +1,78 @@
+name: apply-2174
+
+# 2174, on the served 2173: fix 9, bz-live.js only. 18,447 655ad208 -> 19,869 09f9a298. index.html only
+# gets the hook bump; build.json stamps 2174. Every hash asserted, self-deleting.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2174 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "798523"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "794ab30be7d01b4d1abb8230d2077d82"
+          test "$(wc -c < staging/bz-live.js)" = "18447"
+          test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "655ad20843a6b0fd9ca70badab96c335"
+          test "$(wc -c < staging/bz-five.js)" = "161964"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "236f049e3ea587def421928544ab0e2f"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "c628ab172a6bb91f04dc2e1bdb4060f2"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "2152e44b6fb2464a8e441b257b288c5d"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "49e11a734483df9f4970bef58220e63c"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/connect.html | cut -d' ' -f1)" = "d8ef746546f376cc48e479be402a0678"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "8333741450c4dd6cc9a47166dabf5c67"
+          rm -f /tmp/2174.b64
+          echo 'LS0tIGEvYnotbGl2ZS5qcworKysgYi9iei1saXZlLmpzCkBAIC0zMjEsNyArMzIxLDI4IEBACiB9CiAKIGV4cG9ydCBhc3luYyBmdW5jdGlvbiBkZWxldGVEb2MocmVmKSB7Ci0gIGlmIChEMU9OTFkgfHwgZDFOYXRpdmUocGF0aE9mKHJlZikpKSB7CisgIC8qIHYyMTc0OiB0aGUgdHdvIGNvbm5lY3QgZG9jdW1lbnRzIGFyZSBkZWxldGVkIGZyb20gQk9USCBzdG9yZXMsIGFsd2F5cy4gRmlyZXN0b3JlIGZpcnN0LCBiZWNhdXNlIHRoYXQgaXMKKyAgICAgdGhlIHN0b3JlIHRoZSBkb2N1bWVudGVkIGVuZHBvaW50IGFuZCB0aGUgcnVsZXMgcmVhZCwgYW5kIGEgRmlyZXN0b3JlIHJlZnVzYWwgdGhhdCBvbmx5IG1lYW5zIHRoZQorICAgICBkb2N1bWVudCBpcyBub3QgdGhlcmUgKHBlcm1pc3Npb24tZGVuaWVkIGlzIHdoYXQgdGhlIHJ1bGVzIGFuc3dlciBmb3IgYSBtaXNzaW5nIGRvY3VtZW50LCBub3QtZm91bmQKKyAgICAgaXMgdGhlIFNESydzIG93bikgaXMgdHJlYXRlZCBhcyBhbHJlYWR5IGdvbmUsIG5vdCBhcyBhIGZhaWx1cmUuIEQxIGlzIGRlbGV0ZWQgYXMgd2VsbCBhbmQgaXMgbm90CisgICAgIG9wdGlvbmFsOiBhIGxlZnRvdmVyIEQxIHJvdyBm' >> /tmp/2174.b64
+          echo 'b3IgYSBkZWFkIGtleSB3b3VsZCBiZSByZXR1cm5lZCBieSB0aGUgbG9hZCBwYXRoJ3MgaW5ib3ggcXVlcnksIGFuZCB0aGUKKyAgICAgbWVtYmVyIHdvdWxkIGJlIHNob3duIGEga2V5IHRoYXQgbm8gbG9uZ2VyIHdvcmtzLiBJZiBlaXRoZXIgc3RvcmUgY2Fubm90IGJlIGNsZWFyZWQsIHRoaXMgdGhyb3dzLCBzbworICAgICB0aGUgbWludCBzdG9wcyBhdCBkZWxldGUtcHJldmlvdXMta2V5IGFuZCBzYXlzIHNvIGluc3RlYWQgb2YgbGVhdmluZyBhIGRlYWQga2V5IGJlaGluZC4gKi8KKyAgY29uc3QgX2ZwID0gcGF0aE9mKHJlZik7CisgIGlmIChGSVJFX0ZJUlNUX0RPQy50ZXN0KF9mcCkpIHsKKyAgICBjb25zdCBfZ29uZSA9IChlKSA9PiB7IGNvbnN0IGMgPSAoZSAmJiBlLmNvZGUpIHx8ICcnOyByZXR1cm4gYyA9PT0gJ3Blcm1pc3Npb24tZGVuaWVkJyB8fCBjID09PSAnbm90LWZvdW5kJzsgfTsKKyAgICBsZXQgX2ZzT2sgPSBmYWxzZSwgX2ZzRXJyID0gbnVsbDsKKyAgICB0cnkgeyBhd2FpdCBGLmRlbGV0ZURvYyhhbHRPZihyZWYpKTsgX2ZzT2sgPSB0cnVlOyB9CisgICAgY2F0Y2ggKGUpIHsgX2ZzRXJyID0gZTsgaWYgKF9nb25lKGUpKSBfZnNP' >> /tmp/2174.b64
+          echo 'ayA9IHRydWU7IGVsc2Ugbm90ZSgnZGVsZXRlIGZpcmVzdG9yZSAnICsgX2ZwLCBlKTsgfQorICAgIGxldCBfZDFPayA9IGZhbHNlLCBfZDFFcnIgPSBudWxsOworICAgIGZvciAobGV0IF9pID0gMDsgX2kgPCAyICYmICFfZDFPazsgX2krKykgeworICAgICAgdHJ5IHsgYXdhaXQgRC5kZWxldGVEb2MoRC5kb2MoREIsIC4uLl9mcC5zcGxpdCgnLycpKSk7IF9kMU9rID0gdHJ1ZTsgfQorICAgICAgY2F0Y2ggKGUpIHsgX2QxRXJyID0gZTsgbm90ZSgnZGVsZXRlIGQxICcgKyBfZnAsIGUpOyB9CisgICAgfQorICAgIGlmIChfZnNPayAmJiBfZDFPaykgcmV0dXJuOworICAgIHRocm93IChfZDFPayA/IF9mc0VyciA6IF9kMUVycikgfHwgbmV3IEVycm9yKCdkZWxldGUgZmFpbGVkJyk7CisgIH0KKyAgaWYgKEQxT05MWSB8fCBkMU5hdGl2ZShfZnApKSB7CiAgICAgY29uc3QgcCA9IHBhdGhPZihyZWYpOwogICAgIGNvbnN0IHIgPSBhd2FpdCBELmRlbGV0ZURvYyhELmRvYyhEQiwgLi4ucC5zcGxpdCgnLycpKSk7CiAgICAgaWYgKEQxX01JUlJPUi50ZXN0KHApKSBtaXJyb3IoJ2RlbGV0ZSAnICsgcCwgKCkgPT4gRi5kZWxldGVEb2MoZkRvY0Zyb21QYXRoKHAp' >> /tmp/2174.b64
+          echo 'KSk7Cg==' >> /tmp/2174.b64
+          tr -d '\n' < /tmp/2174.b64 | base64 -d > /tmp/2174.patch
+          test "$(wc -c < /tmp/2174.patch)" = "1804"
+          test "$(md5sum /tmp/2174.patch | cut -d' ' -f1)" = "304e9f35bc7493258f73ca89757325ed"
+          test "$(grep -c '^@@' /tmp/2174.patch)" = "1"
+          cd staging
+          patch -p1 -F0 --dry-run < /tmp/2174.patch
+          patch -p1 -F0 < /tmp/2174.patch
+          cd ..
+          test "$(wc -c < staging/bz-live.js)" = "19869"
+          test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "09f9a298e777a8070a73a29dbbc2ed1a"
+          node --check staging/bz-live.js
+          sed -i 's/?v=2173/?v=2174/g' staging/index.html
+          printf '{"build":"2174"}' > staging/build.json
+          test "$(wc -c < staging/index.html)" = "798523"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "792d241ffe5f2cae48f25a09a85be086"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "4ac64c7e4a1c022341bede2fada87fa0"
+          test "$(grep -o '?v=2174' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2173' staging/index.html | wc -l)" = "0"
+          test "$(grep -o '?v=776' staging/index.html | wc -l)" = "1"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "236f049e3ea587def421928544ab0e2f"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "c628ab172a6bb91f04dc2e1bdb4060f2"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "2152e44b6fb2464a8e441b257b288c5d"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "49e11a734483df9f4970bef58220e63c"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/connect.html | cut -d' ' -f1)" = "d8ef746546f376cc48e479be402a0678"
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2174.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2174 staging: fix 9"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2174-run --force
