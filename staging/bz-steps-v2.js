@@ -5892,7 +5892,13 @@
            had, which is why the arrow did nothing). With the skip mark set that handler returns to page 2;
            without it, page 4 - exactly as the browser's own back does. If the event cannot be dispatched,
            the app's own step-5 back control is pressed instead. */
-        if (st === 5) {
+        /* 2176: every sign-up page's arrow does what browser back does, not just page 5's. The page table's
+           back targets for 3 and 4 are wrappers the app does not render - measured on 2175 at step 4:
+           #bz5kback exists but is display:none at 0x0 (class backhdr), and #bz5back is not in the DOM at
+           all - so pressing them moved nothing: the panel stayed on 4 and data-step stayed 4. The app's own
+           back, which is what a browser back runs, is measured to repaint the panel on 3, 4 and 5, so the
+           arrow hands it the same event here. */
+        if (st >= 3) {
           var done5 = false;
           try { window.dispatchEvent(new PopStateEvent('popstate', { state: null })); done5 = true; } catch (e5b) {}
           if (!done5) fxPress(el('bz5back'));
