@@ -1767,7 +1767,12 @@ function bzSettle(fn) {
               _h2.style.cssText = 'font-size:11px;color:#8fa0c8;margin:4px 0 2px';
               _u.parentNode.insertBefore(_h2, _u.nextSibling);
             }
-            if (_h2.textContent !== '3 to 20 letters only. No numbers, no symbols.') _h2.textContent = '3 to 20 letters only. No numbers, no symbols.';
+            /* v2141-1: this writer kept repainting the username rule in English. On an Arabic
+               session it now writes the same Arabic line the app's own slot writes, so both
+               writers produce the same string and the flip is no longer visible. */
+            var _h5ar = (function () { try { var v = localStorage.getItem('femo-lang-v1') || ''; try { v = JSON.parse(v); } catch (e2) {} return String(v) === 'ar'; } catch (e3) { return false; } })();
+            var _h5t = _h5ar ? '\u0663 \u0625\u0644\u0649 \u0662\u0660 \u062d\u0631\u0641\u064b\u0627 \u0641\u0642\u0637.' : '3 to 20 letters only. No numbers, no symbols.';
+            if (_h2.textContent !== _h5t) _h2.textContent = _h5t;
           }
         } catch (e) {}
         /* the step line and the note at the bottom, as on the approved page */
