@@ -5312,10 +5312,21 @@
     } catch (eM3) {}
     try {
       var n = document.getElementById('bz5msgw');
-      if (!n) return '';
-      var v = (n.value !== undefined && n.tagName !== 'DIV') ? String(n.value || '') : String(n.textContent || '');
-      return v.replace(/\s+\n/g, '\n').trim();
-    } catch (e) { return ''; }
+      var v = '';
+      if (n) v = (n.value !== undefined && n.tagName !== 'DIV') ? String(n.value || '') : String(n.textContent || '');
+      v = v.replace(/\s+\n/g, '\n').trim();
+      if (v) return v;
+    } catch (e) {}
+    /* 2177: the app's own box can be empty at the moment the panel paints page 3 from a back - measured on
+       2176, English, 414x736: with #bz5msgw empty the panel drew an empty box and a "Copied" button, and it
+       never filled itself, because this function returned '' and fxS3UI only writes non-empty text. The app's
+       own message text sits on window.__bzMsgText, the same 1,656 characters it puts in that box on the way
+       forward, so the box is filled from it and the member can always copy the message. */
+    try {
+      var mt = String(window.__bzMsgText || '').replace(/\s+\n/g, '\n').trim();
+      if (mt) return mt;
+    } catch (eM4) {}
+    return '';
   }
   /* Whether the app has recorded that the message was copied, from its own answer. */
   function fx3Copied() {
