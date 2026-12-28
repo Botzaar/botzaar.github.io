@@ -1,0 +1,77 @@
+name: apply-2146
+
+# 2146, on the served 2145: one line in the loader rule's painted() list, so the app recognises
+# the layer's page 1 (#bzFxS1) as a real screen and stops raising its robot over it. That is the
+# flash on page 1 - the loader and page 1 were taking turns. One hunk, index.html only.
+# Bumps every ?v= hook to 2146, stamps build.json, asserts every hash, deletes itself.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2146 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "786377"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "3a43101d5ab825c9bb98141ab54ebc67"
+          test "$(wc -c < staging/bz-steps-v2.js)" = "592328"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "907a9d3c7de9f1a5b7858ef03a1012a3"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "052e8a6c0ad2b9eec50969ea7d64e888"
+          sed -i 's/?v=2145/?v=2143/g' staging/index.html
+          test "$(wc -c < staging/index.html)" = "786377"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "ebbe518c5a3a6895cfbb10334429f66a"
+          rm -f /tmp/2146.b64
+          echo 'LS0tIGEvaW5kZXguaHRtbAorKysgYi9pbmRleC5odG1sCkBAIC0yMzksNiArMjM5LDEwIEBACiAgICBpZihfcmR5KXJldHVybiAnb2ZmaWNlJzsKICAgfWNhdGNoKGUpe3JldHVybiAnb2ZmaWNlJzt9CiAgfQorIC8qIDIxNDY6IHRoZSBsYXllcidzIHBhZ2UgMSBpcyBhIHBhaW50ZWQgc2NyZWVuLiBUaGUgc2lnbi11cCBsYXllciBkcmF3cyBpdHMgb3duIHBhZ2UgMSBvdmVyIHRoZSBhcHAncworICAgIGNhcmQsIGFuZCB0aGlzIGxpc3Qgb25seSBrbmV3IHRoZSBhcHAncyBvd24gbm9kZXMsIHNvIHRoZSBydWxlIHNhdyBub3RoaW5nIHBhaW50ZWQgYW5kIHJhaXNlZCB0aGUKKyAgICBsb2FkZXIgb3ZlciBhIHBhZ2UgdGhhdCB3YXMgYWxyZWFkeSB0aGVyZSAtIHRoZSByb2JvdCB0aGF0IGFwcGVhcnMgYW5kIGRpc2FwcGVhcnMgYmVoaW5kIHN0ZXAgMS4gKi8KKyBpZih2aXMoZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2J6RnhTMScpKSlyZXR1cm4gJ3NpZ25pbic7CiAgaWYodmlzKGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdielMyZScpKXx8dmlzKGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdielMyJykpKXJldHVybiAnc2lnbmluJzsKICBpZih2aXMo' >> /tmp/2146.b64
+          echo 'ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3hHYXRlJykpKXJldHVybiAnZ2F0ZSc7CiAgLyogdjE0MTM6IGEgZ2F0ZSB0aGF0IGlzIG9ubHkgd2FpdGluZyBpcyBub3QgYSBwYWludGVkIHNjcmVlbi4gSXQgY291bnRzIGFzIG9uZSBvbmx5IHdoZW4gaXQgc2hvd3MgYSByZWFsCg==' >> /tmp/2146.b64
+          tr -d '\n' < /tmp/2146.b64 | base64 -d > /tmp/2146.patch
+          test "$(wc -c < /tmp/2146.patch)" = "757"
+          test "$(md5sum /tmp/2146.patch | cut -d' ' -f1)" = "2bb323b0829e14ec953c3a544136a3c5"
+          test "$(sha256sum /tmp/2146.patch | cut -d' ' -f1)" = "15294b85b15986f2365d256de0ded89b03bf21cd633d095fc7b13eec208e181e"
+          test "$(grep -c '^@@' /tmp/2146.patch)" = "1"
+          patch -p1 --directory=staging < /tmp/2146.patch
+          test "$(wc -c < staging/index.html)" = "786747"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "fe9db8ba65fd438e147ec437ce34c46b"
+          node --check staging/bz-steps-v2.js
+          node --check staging/bz-five.js
+          node --check staging/ext.js
+          node --check staging/bz-signup.js
+          sed -i 's/?v=2143/?v=2146/g' staging/index.html
+          printf '{"build":"2146"}' > staging/build.json
+          test "$(wc -c < staging/index.html)" = "786747"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "181b3043003ba00581f9c098472e2eff"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "08999e968e577e5d8da72fb05fcfbd93"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "907a9d3c7de9f1a5b7858ef03a1012a3"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(grep -o '?v=2146' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2145' staging/index.html | wc -l)" = "0"
+          test "$(grep -c 'bz-steps-v2.js?v=2146' staging/index.html)" -ge 1
+          test "$(grep -c 'bzFxS1' staging/index.html)" -ge 1
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2146.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2146 staging: the loader recognises the layer's page 1"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2146-run
