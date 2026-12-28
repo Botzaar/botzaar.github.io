@@ -1,0 +1,78 @@
+name: apply-2152
+
+# 2152, on the served 2151: bz2lang joins the app's keep table at level 3, beside femo-lang-v1.
+# The layer's page 1 reads its language from bz2lang and that key was in no keep table, so a
+# sign-out wipe took it and page 1 fell back to English. This is a correctness line for any member
+# whose device language is Arabic; it is not the fix for the slow sign-out. One hunk, index.html.
+# Bumps every ?v= hook to 2152, stamps build.json, asserts every hash, deletes itself.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2152 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "787925"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "3e1c56707f4ceea220f50e245a7ff745"
+          test "$(wc -c < staging/bz-steps-v2.js)" = "595385"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "1d5a5ecb2f34a7111a7110b1d9a5dea5"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "f67968088e07757f61e246059af8c92d"
+          sed -i 's/?v=2151/?v=2148/g' staging/index.html
+          test "$(wc -c < staging/index.html)" = "787925"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "0f2eb235aa224fd592ff8e009ce8ee41"
+          rm -f /tmp/2152.b64
+          echo 'LS0tIGEvaW5kZXguaHRtbAorKysgYi9pbmRleC5odG1sCkBAIC0zNjk1LDcgKzM2OTUsMTEgQEAKICAgICAgICAgIG11c3Qgbm90IGNyb3NzIGFjY291bnRzLCBzbyBpdCBpcyBub3QgbGV2ZWwgMikKICAgIGZlbW8tYmFrLSogaXMga2VwdCBmcm9tIGEgc3Rhc2ggb25seSwgbmV2ZXIgZnJvbSB0aGUgd2lwZTogYSBjb3B5IG9mIGFub3RoZXIgbWVtYmVyJ3MgaWRlbnRpdHkgaXMgdGhlIG9uZQogICAgdGhpbmcgdGhhdCBtdXN0IG5vdCBzaXQgb24gYSBzaGFyZWQgZGV2aWNlICh2NzI1KS4gKi8KLXZhciBCWktFRVA9eydmZW1vLWxhbmctdjEnOjMsJ2ZlbW8tcHJvai1kZWwtdjEnOjMsJ2ZlbW8tY2xvdWQnOjIsCit2YXIgLyogMjE1MzogYnoybGFuZyBpcyB0aGUga2V5IHRoZSBsYXllcidzIHBhZ2UgMSByZWFkcyAobGFuZ05vdygpIGluIGJ6LXN0ZXBzLXYyLmpzKSBhbmQgdGhlIGtleSB0aGUgbGFuZ3VhZ2UKKyAgIHJvdyB3cml0ZXMuIEl0IHdhcyBpbiBubyBrZWVwIHRhYmxlLCBzbyBhIHNpZ24tb3V0J3Mgd2lwZSByZW1vdmVkIGl0IGFuZCBwYWdlIDEgY2FtZSBiYWNrIEVuZ2xpc2ggb24gYW4KKyAgIEFyYWJpYyBwaG9uZSAtIGFuZCB3aGlsZSBf' >> /tmp/2152.b64
+          echo 'X2J6SG9sZCBpcyBzZXQgaXRzIHdyaXRlcyB3ZXJlIGRyb3BwZWQgdG9vLiBJdCBpcyBhIGRldmljZSBmYWN0IGxpa2UKKyAgIGZlbW8tbGFuZy12MSwgYW5kIGl0IGlzIGtlcHQgYXQgdGhlIHNhbWUgbGV2ZWwuICovCitCWktFRVA9eydiejJsYW5nJzozLCdmZW1vLWxhbmctdjEnOjMsJ2ZlbW8tcHJvai1kZWwtdjEnOjMsJ2ZlbW8tY2xvdWQnOjIsCiAgJ2ZlbW8tY29uc2VudCc6MSwnZmVtby1waS12MSc6MSwnZmVtby1yZWNvbm4nOjEsJ2ZlbW8tZW50ZXJlZCc6MSwnZmVtby1kYmcnOjEsJ2ZlbW8tb3duZXItdWlkJzoxLAogICdmZW1vLWVtcG4tdjEnOjEsJ2ZlbW8tZW1wby12MSc6MSwnZmVtby1lbXB0cy12MSc6MX07CiBmdW5jdGlvbiBiektlZXAoayxsdil7aWYoIWspcmV0dXJuIGZhbHNlO2x2PWx2fHwxO2lmKGx2PDIpe3RyeXtpZihrLmluZGV4T2YoJ2ZlbW8tYmFrLScpPT09MClyZXR1cm4gdHJ1ZTt9Y2F0Y2goZSl7fX1yZXR1cm4gKEJaS0VFUFtrXXx8MCk+PWx2O30K' >> /tmp/2152.b64
+          tr -d '\n' < /tmp/2152.b64 | base64 -d > /tmp/2152.patch
+          test "$(wc -c < /tmp/2152.patch)" = "1101"
+          test "$(md5sum /tmp/2152.patch | cut -d' ' -f1)" = "3aa156a26cacdd6ea88ed97aaaff6f25"
+          test "$(sha256sum /tmp/2152.patch | cut -d' ' -f1)" = "a121fe5d4720e61cd34072ff10861a9719821b0e7f592ad7da26b96706076138"
+          test "$(grep -c '^@@' /tmp/2152.patch)" = "1"
+          patch -p1 --directory=staging < /tmp/2152.patch
+          test "$(wc -c < staging/index.html)" = "788304"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "400c736bdbf8e554ec7be7576ee16d74"
+          node --check staging/bz-steps-v2.js
+          node --check staging/bz-five.js
+          node --check staging/ext.js
+          node --check staging/bz-signup.js
+          sed -i 's/?v=2148/?v=2152/g' staging/index.html
+          printf '{"build":"2152"}' > staging/build.json
+          test "$(wc -c < staging/index.html)" = "788304"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "10d440e876d4f1e2300d3ea1342a3ae4"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "23f224c6b00e54304d57139de2add44d"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "1d5a5ecb2f34a7111a7110b1d9a5dea5"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(grep -o '?v=2152' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2148' staging/index.html | wc -l)" = "0"
+          test "$(grep -c 'bz-steps-v2.js?v=2152' staging/index.html)" -ge 1
+          test "$(grep -c "bz2lang':3" staging/index.html)" -ge 1
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2152.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2152 staging: bz2lang survives the sign-out wipe"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2152-run
