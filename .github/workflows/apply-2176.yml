@@ -1,0 +1,82 @@
+name: apply-2176
+
+# 2176, on the served 2175: p11-steps, bz-steps-v2.js only. 604,536 49e11a73 -> 605,119 399f62e8.
+# The layer's back arrow now runs the app's own back on every page from 3 up, not only page 5.
+# index.html only gets the version stamps (?v=2175 -> ?v=2176, 17 hooks + the bz-live import token);
+# build.json stamps 2176. Every hash asserted, self-deleting.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2176 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "793628"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "9607329865b342b32a4e4273d628d3d6"
+          test "$(cat staging/build.json)" = '{"build":"2175"}'
+          test "$(wc -c < staging/bz-steps-v2.js)" = "604536"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "49e11a734483df9f4970bef58220e63c"
+          test "$(wc -c < staging/bz-live.js)" = "19869"
+          test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "09f9a298e777a8070a73a29dbbc2ed1a"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "33fc25e688a698eeb3b0500123d194f6"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "c628ab172a6bb91f04dc2e1bdb4060f2"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "2152e44b6fb2464a8e441b257b288c5d"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/connect.html | cut -d' ' -f1)" = "d8ef746546f376cc48e479be402a0678"
+          rm -f /tmp/p11.b64
+          echo 'LS0tIHAxMC1zdGVwcy5qcwkyMDI2LTEyLTI4IDE1OjU3OjA3LjAxOTIyODAzNyArMDIwMAorKysgcDExLXN0ZXBzLmpzCTIwMjYtMTItMjggMjA6MTE6MDYuMjMyMDQyMDY2ICswMjAwCkBAIC01ODkyLDcgKzU4OTIsMTMgQEAKICAgICAgICAgICAgaGFkLCB3aGljaCBpcyB3aHkgdGhlIGFycm93IGRpZCBub3RoaW5nKS4gV2l0aCB0aGUgc2tpcCBtYXJrIHNldCB0aGF0IGhhbmRsZXIgcmV0dXJucyB0byBwYWdlIDI7CiAgICAgICAgICAgIHdpdGhvdXQgaXQsIHBhZ2UgNCAtIGV4YWN0bHkgYXMgdGhlIGJyb3dzZXIncyBvd24gYmFjayBkb2VzLiBJZiB0aGUgZXZlbnQgY2Fubm90IGJlIGRpc3BhdGNoZWQsCiAgICAgICAgICAgIHRoZSBhcHAncyBvd24gc3RlcC01IGJhY2sgY29udHJvbCBpcyBwcmVzc2VkIGluc3RlYWQuICovCi0gICAgICAgIGlmIChzdCA9PT0gNSkgeworICAgICAgICAvKiAyMTc2OiBldmVyeSBzaWduLXVwIHBhZ2UncyBhcnJvdyBkb2VzIHdoYXQgYnJvd3NlciBiYWNrIGRvZXMsIG5vdCBqdXN0IHBhZ2UgNSdzLiBUaGUgcGFnZSB0YWJsZSdzCisgICAgICAgICAgIGJhY2sgdGFyZ2V0cyBmb3IgMyBhbmQgNCBhcmUgd3JhcHBlcnMgdGhlIGFwcCBkb2VzIG5vdCByZW5kZXIgLSBtZWFzdXJlZCBvbiAyMTc1IGF0IHN0ZXAgNDoKKyAgICAgICAgICAgI2J6NWtiYWNr' >> /tmp/p11.b64
+          echo 'IGV4aXN0cyBidXQgaXMgZGlzcGxheTpub25lIGF0IDB4MCAoY2xhc3MgYmFja2hkciksIGFuZCAjYno1YmFjayBpcyBub3QgaW4gdGhlIERPTSBhdAorICAgICAgICAgICBhbGwgLSBzbyBwcmVzc2luZyB0aGVtIG1vdmVkIG5vdGhpbmc6IHRoZSBwYW5lbCBzdGF5ZWQgb24gNCBhbmQgZGF0YS1zdGVwIHN0YXllZCA0LiBUaGUgYXBwJ3Mgb3duCisgICAgICAgICAgIGJhY2ssIHdoaWNoIGlzIHdoYXQgYSBicm93c2VyIGJhY2sgcnVucywgaXMgbWVhc3VyZWQgdG8gcmVwYWludCB0aGUgcGFuZWwgb24gMywgNCBhbmQgNSwgc28gdGhlCisgICAgICAgICAgIGFycm93IGhhbmRzIGl0IHRoZSBzYW1lIGV2ZW50IGhlcmUuICovCisgICAgICAgIGlmIChzdCA+PSAzKSB7CiAgICAgICAgICAgdmFyIGRvbmU1ID0gZmFsc2U7CiAgICAgICAgICAgdHJ5IHsgd2luZG93LmRpc3BhdGNoRXZlbnQobmV3IFBvcFN0YXRlRXZlbnQoJ3BvcHN0YXRlJywgeyBzdGF0ZTogbnVsbCB9KSk7IGRvbmU1ID0gdHJ1ZTsgfSBjYXRjaCAoZTViKSB7fQogICAgICAgICAgIGlmICghZG9uZTUpIGZ4UHJlc3MoZWwoJ2J6NWJhY2snKSk7Cg==' >> /tmp/p11.b64
+          tr -d '\n' < /tmp/p11.b64 | base64 -d > /tmp/p11.patch
+          test "$(wc -c < /tmp/p11.patch)" = "1249"
+          test "$(md5sum /tmp/p11.patch | cut -d' ' -f1)" = "2b4096ea5db3f4e6525a38fde0ec3003"
+          test "$(grep -c '^@@' /tmp/p11.patch)" = "1"
+          cp staging/bz-steps-v2.js /tmp/before-steps.js
+          cd staging
+          patch -F0 bz-steps-v2.js < /tmp/p11.patch
+          cd ..
+          test "$(wc -c < staging/bz-steps-v2.js)" = "605119"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "399f62e8202c5991bc93fbab854b625c"
+          node --check staging/bz-steps-v2.js
+          test "$(diff /tmp/before-steps.js staging/bz-steps-v2.js | grep -c '^[<>]')" = "7"
+          sed -i 's/?v=2175/?v=2176/g' staging/index.html
+          printf '{"build":"2176"}' > staging/build.json
+          test "$(wc -c < staging/index.html)" = "793628"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "a3c0b0fc788fabf425dc81542eb5ee40"
+          test "$(wc -c < staging/build.json)" = "16"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "852d9bf3442206a5be95b48a51fd709c"
+          test "$(cat staging/build.json)" = '{"build":"2176"}'
+          test "$(grep -o '?v=2176' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2176c6a59cf6d' staging/index.html | wc -l)" = "1"
+          test "$(grep -o '?v=2175' staging/index.html | wc -l)" = "0"
+          test "$(grep -o '?v=776' staging/index.html | wc -l)" = "1"
+          test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "09f9a298e777a8070a73a29dbbc2ed1a"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "33fc25e688a698eeb3b0500123d194f6"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "c628ab172a6bb91f04dc2e1bdb4060f2"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "2152e44b6fb2464a8e441b257b288c5d"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/connect.html | cut -d' ' -f1)" = "d8ef746546f376cc48e479be402a0678"
+          git rm -q -f --ignore-unmatch .github/workflows/apply-2176.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2176 staging: p11 steps back arrow on every page from 3 up"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2176-run --force
