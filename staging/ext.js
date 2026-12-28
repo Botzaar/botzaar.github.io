@@ -8213,3 +8213,164 @@ requestAnimationFrame(tick);
     };
   }
 }catch(e){}})();
+
+/* v2169: remove one update. A small x at the end of each Waiting for you row, and one on each Done
+   today row. One tap arms it, the second tap deletes the document that update came from, so the row
+   goes from this phone and from every other one. Nothing else on the row changes. */
+(function(){try{
+ var W=window;
+ var ASK='Remove this?';
+ var NOPE='Not removed';
+ var XC='\u00d7';
+ /* ---------- 2. remove one update ---------- */
+ function tok(){try{return String(W.__bzTok||'');}catch(e){return '';}}
+ function live(){try{return W.__bz.live();}catch(e){return null;}}
+ function repaint(){try{if(W.__bzDash)W.__bzDash();else if(W.dashRender)W.dashRender();}catch(e){}}
+ /* deletes the event document(s) behind one row. The row is matched by its own ts, which is the
+    only value a row and its document share: the bot name on a row is the office's own sprite id,
+    not the name the assistant sent. kind narrows the match when two documents share a ts. */
+ function del(ts,kind,cb){
+  var t=tok();if(!t){cb('nokey');return;}
+  if(!W.__bz||!W.__bz.fb){cb('nofb');return;}
+  var n=+ts||0;if(!n){cb('nots');return;}
+  W.__bz.fb().then(function(FB){
+   var F=FB.F,db=FB.db,ref=F.collection(db,'inbox',t,'events');
+   return F.getDocs(F.query(ref,F.where('ts','==',n))).then(function(sn){
+    if(sn&&!sn.empty)return sn;
+    /* an assistant that sent the time as a string lands here */
+    return F.getDocs(F.query(ref,F.where('ts','==',String(n))));
+   }).then(function(sn){
+    var docs=[];try{sn.forEach(function(d){docs.push(d);});}catch(e){}
+    var pick=[];
+    for(var i=0;i<docs.length;i++){
+     var x={};try{x=docs[i].data()||{};}catch(e){}
+     var ok=true;
+     if(docs.length>1&&kind==='wait')ok=!x.done&&x.state==='waiting';
+     else if(docs.length>1&&kind==='done')ok=!!x.done;
+     if(ok)pick.push(docs[i].ref);
+    }
+    if(!pick.length)for(var j=0;j<docs.length;j++)pick.push(docs[j].ref);
+    var jobs=pick.map(function(r){return F.deleteDoc(r).catch(function(){});});
+    return Promise.all(jobs).then(function(){
+     /* the day-history copy on the account is keyed by the event's own document id
+        (window.__bzHistKey(id) in ext.js), so the match is the id itself, not a guess. */
+     var ids=pick.map(function(r){return r.id;});
+     var u=null;try{u=W.__bz.user();}catch(e){}
+     if(!u||!u.uid||!ids.length){cb(null,pick.length);return;}
+     var upd={};
+     ids.forEach(function(id){var k=(W.__bzHistKey?W.__bzHistKey(id):String(id));if(k)upd['hist.'+k]=F.deleteField();});
+     if(!Object.keys(upd).length){cb(null,pick.length);return;}
+     F.updateDoc(F.doc(db,'users',u.uid),upd).then(function(){cb(null,pick.length);})
+      .catch(function(){try{W.__bzHistCache=null;}catch(e){}cb(null,pick.length);});
+    });
+   });
+  }).catch(function(e){cb(String((e&&(e.code||e.message))||'error'));});
+ }
+ function mkBtn(ts,kind,small){
+  var b=document.createElement('button');
+  b.type='button';b.className='bzDel';
+  b.setAttribute('data-ts',String(+ts||0));
+  b.setAttribute('data-k',kind||'');
+  b.setAttribute('aria-label','Remove');
+  b.textContent=XC;
+  b.style.cssText=small
+   ?'margin:0 0 0 7px;padding:2px 7px;border:0;border-radius:7px;background:transparent;color:#7d8bb0;font:inherit;font-size:14px;font-weight:bold;line-height:1;vertical-align:middle;touch-action:manipulation;cursor:pointer'
+   :'float:right;margin:0 0 0 8px;padding:4px 10px;border-radius:8px;border:1px solid #2b3560;background:#131a2c;color:#c9d3ee;font:inherit;font-size:12px;font-weight:bold;line-height:1.1;touch-action:manipulation;cursor:pointer';
+  return b;
+ }
+ /* the rows in the Waiting for you panel: a small x at the end of the sentence, so the row keeps its
+    two-column shape and the two buttons it already had */
+ function addWait(){
+  try{
+   var w=document.getElementById('dWait');if(!w)return;
+   var lat=w.querySelectorAll('.wa .bzLater');
+   for(var i=0;i<lat.length;i++){
+    var L=lat[i];
+    var row=L;while(row&&!(row.classList&&row.classList.contains('wi')))row=row.parentNode;
+    var txt=row?row.querySelector('.wt'):null;
+    if(!txt||txt.querySelector('.bzDel'))continue;
+    var ts=+L.getAttribute('data-ts')||0;if(!ts)continue;
+    txt.appendChild(mkBtn(ts,'wait',1));
+   }
+  }catch(e){}
+ }
+ /* the rows in Done today */
+ function addDone(){
+  try{
+   var d=document.getElementById('dDone');if(!d)return;
+   var items=W.__bzDoneItems||[];
+   var rows=d.querySelectorAll('.di');
+   for(var i=0;i<rows.length;i++){
+    var r=rows[i];if(r.querySelector('.bzDel'))continue;
+    var ix=+r.getAttribute('data-i');var o=items[ix]||null;
+    var ts=o?(+o.ts||0):0;if(!ts)continue;
+    r.appendChild(mkBtn(ts,'done',0));
+   }
+  }catch(e){}
+ }
+ function sweep(){addWait();addDone();}
+ try{
+  var mo=new MutationObserver(function(){sweep();});
+  var attach=function(){
+   var w=document.getElementById('dWait'),d=document.getElementById('dDone');
+   try{if(w&&!w.__bzDelObs){w.__bzDelObs=1;mo.observe(w,{childList:true,subtree:true});}}catch(e){}
+   try{if(d&&!d.__bzDelObs){d.__bzDelObs=1;mo.observe(d,{childList:true,subtree:true});}}catch(e){}
+  };
+  attach();setInterval(attach,1500);
+ }catch(e){}
+ setInterval(sweep,1200);
+ /* the full list behind More */
+ try{
+  var ow=W.__bzWaitAll;
+  if(typeof ow==='function'&&!ow.__bzDelWrap){
+   var nw=function(){
+    try{ow.apply(W,arguments);}catch(e){}
+    try{
+     var L=document.getElementById('bzWaitAllL');if(!L)return;
+     var lat=L.querySelectorAll('.bzLater');
+     for(var i=0;i<lat.length;i++){
+      var lb=lat[i],row=lb.parentNode;
+      if(!row||row.querySelector('.bzDel'))continue;
+      var ts=+lb.getAttribute('data-ts')||0;if(!ts)continue;
+      row.appendChild(mkBtn(ts,'wait',0));
+     }
+    }catch(e){}
+   };
+   nw.__bzDelWrap=1;
+   W.__bzWaitAll=nw;
+  }
+ }catch(e){}
+ /* one tap asks, the second tap removes */
+ document.addEventListener('click',function(ev){
+  try{
+   var t=ev.target;
+   while(t&&t!==document){
+    if(t.classList&&t.classList.contains('bzDel')){
+     ev.preventDefault();ev.stopPropagation();
+     if(!t.__bzArmed){
+      t.__bzArmed=1;
+      if(!t.__bzWas){t.__bzWas=t.textContent;t.__bzCol=t.style.color||'';}
+      t.textContent=ASK;t.style.color='#ff9a9a';
+      setTimeout(function(){if(t.__bzArmed){t.__bzArmed=0;t.textContent=t.__bzWas||XC;t.style.color=t.__bzCol||'';}},4000);
+      return;
+     }
+     t.__bzArmed=0;
+     var ts=+t.getAttribute('data-ts')||0,kind=t.getAttribute('data-k')||'';
+     t.textContent='\u2026';t.style.color='#8fa0c8';
+     del(ts,kind,function(err){
+      if(err){t.textContent=NOPE;t.style.color='#ff9a9a';setTimeout(function(){t.textContent=XC;t.style.color=t.__bzCol||'';},2200);return;}
+      try{var L=live();if(L&&L.waits){for(var i=L.waits.length-1;i>=0;i--){if((+L.waits[i].ts||0)===ts)L.waits.splice(i,1);}}}catch(e){}
+      try{W.__bzHistCache=null;}catch(e){}
+      repaint();
+      try{var hb=document.getElementById('bzHist');if(hb&&getComputedStyle(hb).display!=='none'&&W.__bzHistory)W.__bzHistory(20,1);}catch(e){}
+      var bx=document.getElementById('bzWaitAll');
+      if(bx&&getComputedStyle(bx).display!=='none'&&W.__bzWaitAll)W.__bzWaitAll();
+      if(kind==='done')setTimeout(repaint,900);
+     });
+     return;
+    }
+    t=t.parentNode;
+   }
+  }catch(e){}
+ },true);
+}catch(e){}})();
