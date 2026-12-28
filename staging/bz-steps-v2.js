@@ -3522,7 +3522,10 @@
   /* One line, under the Next the app has shut, saying what it is waiting for. Nothing when the
      app's own Next is open: a hint under a button that already works is noise. */
   function fxNeed(st) {
-    var btn = fxNextBtn(st);
+    /* 2178: the note belongs under the button the member is looking at. The app's own control can be shut
+       for a page it is not on, so a note keyed to it would stay silent while the visible Next sits greyed. */
+    var mineN0 = document.querySelector('#fxNext button[data-bz="mine"]');
+    var btn = mineN0 || fxNextBtn(st);
     var msg = '';
     if (btn && btn.disabled) msg = fxMissing(st);
     var n = FX.need;
@@ -5982,8 +5985,20 @@
           try { requestAnimationFrame(function () { setTimeout(goOffice, 0); }); } catch (eFr) { goOffice(); }
           return;
         }
-        var t = el(pg.next);
-        if (t && !t.disabled) { fxPress(t); fxWatch(t); }
+        var stNow = st2now();
+        var pgNow = PN[stNow] || pg;
+        var t = el(pgNow.next);
+        if (t && !t.disabled) { fxPress(t); fxWatch(t); return; }
+        /* 2178: the app's own Next is shut, so there is nothing to press. The layer's gate for this page has
+           already passed - that is why this press ran at all - so the layer drives the same forward step the
+           app's own control would: move the machine, then ask the app to paint the next page, exactly the way
+           the arrow drives the back. Nothing is written that the member did not do: no consent record, no
+           message-acknowledged mark. If the app refuses the paint the page stays where it is and the note
+           under the button says what is still owed. */
+        var okN = false;
+        try { if (window.__bzOnbMove) window.__bzOnbMove(stNow + 1); } catch (eN1) {}
+        try { if (window.__bzOnbPaint) okN = window.__bzOnbPaint(stNow + 1) !== false; } catch (eN2) {}
+        if (!okN) { try { fxPn(stNow); } catch (eN3) {} }
       });
       fn.appendChild(mineN);
     }
@@ -6008,7 +6023,13 @@
     if (mineN) {
       /* Step 5 needs all three: the username, the Botzaar name and a chosen avatar. The app's own
          gate knows the first two; the avatar is the layer's own condition. */
-      var dis = fxPnGate(st) || !realN0 || !!realN0.disabled || (st === 5 && !fxAvPicked(box));
+      /* 2178: the app's own Next belongs to the page its machine is on. After a back that is a later page,
+         so it is shut on the page the member is looking at, and mirroring it made every page reached by
+         back a page you could not leave forwards - measured on 2177: step 4 with the key copied, Next
+         disabled, press it and the step stays 4. The layer's own gate for THIS page is the rule: it is
+         the same condition the member has to satisfy to walk forward, so it decides, and the app's
+         control only decides when the layer has no gate for the page. */
+      var dis = fxPnGate(st) || (st === 5 && !fxAvPicked(box));
       if (dis !== mineN.disabled) mineN.disabled = dis;
       fxPin(mineN, dis ? P1_NEXTD : P1_NEXT);
     }
