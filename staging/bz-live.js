@@ -321,7 +321,28 @@ export async function updateDoc(ref, data) {
 }
 
 export async function deleteDoc(ref) {
-  if (D1ONLY || d1Native(pathOf(ref))) {
+  /* v2174: the two connect documents are deleted from BOTH stores, always. Firestore first, because that is
+     the store the documented endpoint and the rules read, and a Firestore refusal that only means the
+     document is not there (permission-denied is what the rules answer for a missing document, not-found
+     is the SDK's own) is treated as already gone, not as a failure. D1 is deleted as well and is not
+     optional: a leftover D1 row for a dead key would be returned by the load path's inbox query, and the
+     member would be shown a key that no longer works. If either store cannot be cleared, this throws, so
+     the mint stops at delete-previous-key and says so instead of leaving a dead key behind. */
+  const _fp = pathOf(ref);
+  if (FIRE_FIRST_DOC.test(_fp)) {
+    const _gone = (e) => { const c = (e && e.code) || ''; return c === 'permission-denied' || c === 'not-found'; };
+    let _fsOk = false, _fsErr = null;
+    try { await F.deleteDoc(altOf(ref)); _fsOk = true; }
+    catch (e) { _fsErr = e; if (_gone(e)) _fsOk = true; else note('delete firestore ' + _fp, e); }
+    let _d1Ok = false, _d1Err = null;
+    for (let _i = 0; _i < 2 && !_d1Ok; _i++) {
+      try { await D.deleteDoc(D.doc(DB, ..._fp.split('/'))); _d1Ok = true; }
+      catch (e) { _d1Err = e; note('delete d1 ' + _fp, e); }
+    }
+    if (_fsOk && _d1Ok) return;
+    throw (_d1Ok ? _fsErr : _d1Err) || new Error('delete failed');
+  }
+  if (D1ONLY || d1Native(_fp)) {
     const p = pathOf(ref);
     const r = await D.deleteDoc(D.doc(DB, ...p.split('/')));
     if (D1_MIRROR.test(p)) mirror('delete ' + p, () => F.deleteDoc(fDocFromPath(p)));
