@@ -5653,23 +5653,20 @@
            so while a boss is chosen it is taken out of the page altogether. */
         if (pick && ah5.parentNode) { try { ah5.parentNode.removeChild(ah5); } catch (eAH) {} }
       }
-      /* One tick, on the chosen tile's own corner, placed from the tile's real box. */
-      var badge5 = document.querySelector('.bz5chk');
+      /* 2168: one tick, not two. This block drew a .bz5chk badge of its own here, and the stylesheet
+         already draws a ::after badge on the same corner of the same tile, so a picked boss showed two
+         teal checks stacked on each other - his words: "there should be one tick, not two". The
+         stylesheet's badge is the one that stays: it is a pseudo-element of the tile, positioned from
+         the tile itself, so it cannot drift off the tile it marks and it needs no measuring. Only the
+         frame below is still drawn from the tile's real box. */
+      var stray5 = document.querySelector('.bz5chk');
+      if (stray5 && stray5.parentNode) stray5.parentNode.removeChild(stray5);
       var tile5 = pick === 'boy' ? b5 : (pick === 'girl' ? g5 : null);
       if (!tile5) {
-        if (badge5 && badge5.parentNode) badge5.parentNode.removeChild(badge5);
         var frOld = document.getElementById('bzPickFrame');
         if (frOld) frOld.style.display = 'none';
       }
       else {
-        if (!badge5) {
-          badge5 = document.createElement('span');
-          badge5.className = 'bz5chk';
-          badge5.textContent = '\u2713';
-          badge5.setAttribute('style', 'position:fixed;width:14px;height:14px;border-radius:50%;z-index:9;' +
-            'background:#5fd0c4;color:#04120f;font:700 9px/14px Inter,system-ui,sans-serif;text-align:center;pointer-events:none');
-          (document.getElementById('bzFxPn') || document.body).appendChild(badge5);
-        }
         var tr5 = tile5.getBoundingClientRect();
         /* The app writes its own inline !important styles on these tiles, so a frame drawn by the
            layer is the only mark that cannot be wiped: it is positioned from the tile's own box
@@ -5683,15 +5680,12 @@
           (document.getElementById('bzFxPn') || document.body).appendChild(fr5);
         }
         if (tr5.width > 1) {
-          badge5.style.left = Math.round(tr5.right - 18) + 'px';
-          badge5.style.top = Math.round(tr5.top + 4) + 'px';
-          badge5.style.display = 'block';
           fr5.style.left = Math.round(tr5.left) + 'px';
           fr5.style.top = Math.round(tr5.top) + 'px';
           fr5.style.width = Math.round(tr5.width) + 'px';
           fr5.style.height = Math.round(tr5.height) + 'px';
           fr5.style.display = 'block';
-        } else { badge5.style.display = 'none'; fr5.style.display = 'none'; }
+        } else { fr5.style.display = 'none'; }
       }
     }
     /* The app's own scroll cue is not in the File. */
