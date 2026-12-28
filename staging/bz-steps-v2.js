@@ -4438,7 +4438,11 @@
       /* Step 5's two fields are the layer's own; the app's stay behind the layer and are kept in
          step with them, so the app's own check and claim still run on what was typed. The boss
          figures are still the app's canvases - its own artwork - and are listed as such. */
-      slots: { p5uh: ['#bz5uHint'], p5nh: ['#bzNameHint'],
+      /* v2142-1: '#bz5uHint' is out of the p5uh slot list. The app was copying its own
+         hint string into that element before the engine translated the parent, which is
+         where the English kept coming from; bz-five.js writes the Arabic there itself
+         (v2141-1), so one writer is enough. */
+      slots: { p5uh: [], p5nh: ['#bzNameHint'],
                p5e: ['#bzNameErr'], p5f: ['#xFb', '#xFg'], p5g: ['#xGah'], p5h: ['#xGn'] },
       next: 'xGb', back: 'xGk', nextLabel: 'Enter office' }
   };
