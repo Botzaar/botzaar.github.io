@@ -809,6 +809,10 @@ try{
  var K2={"More below":{"it":"Altro sotto","fr":"Plus bas","es":"Más abajo","pt":"Mais abaixo","ru":"Подробнее ниже","zh":"更多内容在下方","ko":"아래에 더 있음","hi":"और नीचे"},
   "API tools":{"it":"Strumenti API","fr":"Outils API","es":"Herramientas API","pt":"Ferramentas API","ru":"Инструменты API","zh":"API 工具","ko":"API 도구","hi":"API टूल"},
   "API TOOLS":{"it":"STRUMENTI API","fr":"OUTILS API","es":"HERRAMIENTAS API","pt":"FERRAMENTAS API","ru":"ИНСТРУМЕНТЫ API","zh":"API 工具","ko":"API 도구","hi":"API टूल"}};
+ var K4={"Remove this?": {"ar": "حذف هذا؟", "it": "Rimuovere?", "fr": "Supprimer ?", "es": "¿Quitar?", "pt": "Remover?", "ru": "Удалить?", "zh": "删除这条？", "ko": "삭제할까요?", "hi": "इसे हटाएँ?"}, "Not removed": {"ar": "لم يُحذف", "it": "Non rimosso", "fr": "Non supprimé", "es": "No se quitó", "pt": "Não removido", "ru": "Не удалено", "zh": "未删除", "ko": "삭제되지 않음", "hi": "नहीं हटाया"}, "Remove": {"ar": "حذف", "it": "Rimuovi", "fr": "Supprimer", "es": "Quitar", "pt": "Remover", "ru": "Удалить", "zh": "删除", "ko": "삭제", "hi": "हटाएँ"}};
+ for(var k4 in K4){ if(Object.prototype.hasOwnProperty.call(K4,k4)) K2[k4]=K4[k4]; }
+ try{ var AR4={"Remove this?": "حذف هذا؟", "Not removed": "لم يُحذف", "Remove": "حذف"};
+  for(var ka4 in AR4){ if(Object.prototype.hasOwnProperty.call(AR4,ka4) && !(ka4 in I.D.ar)) I.D.ar[ka4]=AR4[ka4]; } }catch(eAR4){}
  var OV={"it":{"Username":"Nome utente"}};
  for(var i=0;i<L.length;i++){
   var l=L[i]; I.P[l]=I.P[l]||[];
