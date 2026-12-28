@@ -1,0 +1,76 @@
+name: apply-2147
+
+# 2147, on the served 2146: the account-deletion path called localStorage.clear() and took
+# femo-lang-v1 with it, so page 1 came back in English. This reads the language before the wipe,
+# clears exactly as before, writes it back, and clears sessionStorage so the press hold cannot
+# survive into the landing page. One hunk, index.html only. Bumps every ?v= hook to 2147,
+# stamps build.json, asserts every hash, deletes itself.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2147 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "786747"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "181b3043003ba00581f9c098472e2eff"
+          test "$(wc -c < staging/bz-steps-v2.js)" = "592328"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "907a9d3c7de9f1a5b7858ef03a1012a3"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "08999e968e577e5d8da72fb05fcfbd93"
+          rm -f /tmp/2147.b64
+          echo 'LS0tIGEvaW5kZXguaHRtbAorKysgYi9pbmRleC5odG1sCkBAIC05NTMsNyArOTUzLDcgQEAKICAgICAgd2luZG93Ll9fYnpHYXRlRW1haWw9djsKICAgICAgZWwoJ2J6R3RHbycpLmRpc2FibGVkPXRydWU7ZWwoJ2J6R3RNJykuc3R5bGUuY29sb3I9JyNjN2QyZWUnO2VsKCdiekd0TScpLnRleHRDb250ZW50PSdEZWxldGluZy4uLic7CiAgICAgIHdpbmRvdy5fX2J6V2lwZSgnZGVsZXRlJykudGhlbihmdW5jdGlvbihyKXsKLSAgICAgIGlmKHImJnIub2spe3NodXQoJ2J6R3RXJyk7dHJ5e2xvY2FsU3RvcmFnZS5jbGVhcigpO31jYXRjaChlKXt9Lyogdjk1MyBTVEFHSU5HOiB0aGUgZGVsZXRlZCBtZW1iZXIgaXMgc2lnbmVkIG91dCBhbmQgdGhhdCBzaWduLW91dCBzZXR0bGVzIGJlZm9yZSB0aGUgcmVsb2FkLCBzbyB0aGUgbmV4dCBkb2N1bWVudCBjYW5ub3QgbGFuZCB3aXRob3V0IGFuIGFuc3dlciBhYm91dCB3aG8gaXMgc2lnbmVkIGluLiAqL3NldFRpbWVvdXQoZnVuY3Rpb24oKXt0cnl7aWYod2luZG93Ll9fYnpPdXRUaGVuUmVsb2FkKXdpbmRvdy5fX2J6T3V0VGhlblJlbG9hZCgyNTAwKTtlbHNlIGxvY2F0aW9uLnJlbG9hZCgpO31jYXRjaChlKXt0' >> /tmp/2147.b64
+          echo 'cnl7bG9jYXRpb24ucmVsb2FkKCk7fWNhdGNoKGUyKXt9fX0sNjAwKTtyZXR1cm47fQorICAgICAgaWYociYmci5vayl7c2h1dCgnYnpHdFcnKTsvKiAyMTQ3OiB0aGUgZGV2aWNlIGxhbmd1YWdlIGlzIGEgZGV2aWNlIGZhY3QsIG5vdCBhY2NvdW50IGRhdGEsIGFuZCB0aGUgZGVsZXRpb24gdXNlZCB0byB0YWtlIGl0IHdpdGggdGhlIGFjY291bnQ6IGxvY2FsU3RvcmFnZS5jbGVhcigpIHJlbW92ZWQgZmVtby1sYW5nLXYxLCBzbyB0aGUgbmV4dCBkb2N1bWVudCBidWlsdCBwYWdlIDEgaW4gRW5nbGlzaCBvbiBhbiBBcmFiaWMgcGhvbmUuIFRoZSBsYW5ndWFnZSBpcyBjYXJyaWVkIGFjcm9zcyB0aGUgd2lwZSwgYW5kIHRoZSBwcmVzcyBob2xkIGlzIGNsZWFyZWQgd2l0aCBpdCBzbyB0aGUgaGVhZCBndWFyZCBjYW5ub3QgcmFpc2UgdGhlIHJvYm90IG9uIHRoZSBsYW5kaW5nIHBhZ2UuICovdmFyIF9sZzQ3PW51bGw7dHJ5e19sZzQ3PWxvY2FsU3RvcmFnZS5nZXRJdGVtKCdmZW1vLWxhbmctdjEnKTt9Y2F0Y2goZTQ3YSl7fXRyeXtsb2NhbFN0b3JhZ2UuY2xlYXIoKTt9Y2F0Y2goZTQ3Yil7fXRyeXtpZihfbGc0NyE9PW51bGwpbG9jYWxTdG9yYWdlLnNl' >> /tmp/2147.b64
+          echo 'dEl0ZW0oJ2ZlbW8tbGFuZy12MScsX2xnNDcpO31jYXRjaChlNDdjKXt9dHJ5e3Nlc3Npb25TdG9yYWdlLmNsZWFyKCk7fWNhdGNoKGU0N2Qpe30vKiB2OTUzIFNUQUdJTkc6IHRoZSBkZWxldGVkIG1lbWJlciBpcyBzaWduZWQgb3V0IGFuZCB0aGF0IHNpZ24tb3V0IHNldHRsZXMgYmVmb3JlIHRoZSByZWxvYWQsIHNvIHRoZSBuZXh0IGRvY3VtZW50IGNhbm5vdCBsYW5kIHdpdGhvdXQgYW4gYW5zd2VyIGFib3V0IHdobyBpcyBzaWduZWQgaW4uICovc2V0VGltZW91dChmdW5jdGlvbigpe3RyeXtpZih3aW5kb3cuX19iek91dFRoZW5SZWxvYWQpd2luZG93Ll9fYnpPdXRUaGVuUmVsb2FkKDI1MDApO2Vsc2UgbG9jYXRpb24ucmVsb2FkKCk7fWNhdGNoKGUpe3RyeXtsb2NhdGlvbi5yZWxvYWQoKTt9Y2F0Y2goZTIpe319fSw2MDApO3JldHVybjt9CiAgICAgICBpZih3aW5kb3cuX19iekRlbFBlbmRpbmcpe2VsKCdiekd0TScpLnN0eWxlLmNvbG9yPScjYzdkMmVlJztlbCgnYnpHdE0nKS50ZXh0Q29udGVudD0oKHImJnIuZmFpbGVkJiZyLmZhaWxlZC5sZW5ndGgpPygnWW91ciBhY2NvdW50IGlzIGNsb3NlZCwgYnV0IHRoZXNlIHBhcnRzIGNvdWxkIG5vdCBi' >> /tmp/2147.b64
+          echo 'ZSByZW1vdmVkOiAnK3IuZmFpbGVkLmpvaW4oJywgJykrJy4nKTonWW91ciBhY2NvdW50IGlzIGNsb3NlZCBhbmQgeW91ciBkYXRhIGlzIHN0aWxsIGJlaW5nIHJlbW92ZWQuIEtlZXAgdGhlIGFwcCBvcGVuIGZvciBhIG1vbWVudC4nKTt9ZWxzZXtlbCgnYnpHdE0nKS5zdHlsZS5jb2xvcj0nI2ZmOWE5YSc7ZWwoJ2J6R3RNJykudGV4dENvbnRlbnQ9KHdpbmRvdy5fX2J6RGVsV29yZHM/d2luZG93Ll9fYnpEZWxXb3JkcyhyKTonTm90IGRlbGV0ZWQuIFRyeSBhZ2Fpbi4nKTt9CiAgICAgICBlbCgnYnpHdEdvJykuZGlzYWJsZWQ9ZmFsc2U7CiAgICAgIH0pOwo=' >> /tmp/2147.b64
+          tr -d '\n' < /tmp/2147.b64 | base64 -d > /tmp/2147.patch
+          test "$(wc -c < /tmp/2147.patch)" = "2117"
+          test "$(md5sum /tmp/2147.patch | cut -d' ' -f1)" = "1ce8aa7ccecceeddcc3203799ffd13fa"
+          test "$(sha256sum /tmp/2147.patch | cut -d' ' -f1)" = "4070d527e1d214dc6880a7c2261ef2abe93e224f67a9d1d3285af8babe0ff41f"
+          test "$(grep -c '^@@' /tmp/2147.patch)" = "1"
+          patch -p1 --directory=staging < /tmp/2147.patch
+          test "$(wc -c < staging/index.html)" = "787311"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "7a40e7dbccc415245ee539c6f333b0d8"
+          node --check staging/bz-steps-v2.js
+          node --check staging/bz-five.js
+          node --check staging/ext.js
+          node --check staging/bz-signup.js
+          sed -i 's/?v=2146/?v=2147/g' staging/index.html
+          printf '{"build":"2147"}' > staging/build.json
+          test "$(wc -c < staging/index.html)" = "787311"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "8d19d1e1019fed5172998e4dc119ead1"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "0d4980840a0515063357179a1dc65b3b"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "907a9d3c7de9f1a5b7858ef03a1012a3"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(grep -o '?v=2147' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2146' staging/index.html | wc -l)" = "0"
+          test "$(grep -c 'bz-steps-v2.js?v=2147' staging/index.html)" -ge 1
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2147.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2147 staging: the language survives an account deletion"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2147-run
