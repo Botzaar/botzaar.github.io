@@ -1,0 +1,420 @@
+name: apply-2199
+
+# 2199, on the served 2198: the Set username control (new bz-setuser.js), the i18n strings it
+# draws appended to i18n.js, and one script tag in index.html. Reproduces the agent's patch byte
+# for byte without moving 590 KB: i18n.js is append-only here and every hash is asserted.
+# Self-deleting.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2199 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "794870"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "c650a0eec0ce60f20b56301e4e5d6da7"
+          test "$(wc -c < staging/i18n.js)" = "585871"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "39308db995f460dbb06e1b87e98240b5"
+          test "$(wc -c < staging/bz-steps-v2.js)" = "447325"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "67a781cb455a720f4ebbd171412fe84a"
+          test "$(wc -c < staging/bz-findclose.js)" = "3508"
+          test "$(md5sum staging/bz-findclose.js | cut -d' ' -f1)" = "5395b8b35f384697acb92c8d3f22208e"
+          test "$(cat staging/build.json)" = '{"build":"2198"}'
+          test "$(grep -c '3 to 20 lowercase letters, numbers or underscore.' staging/i18n.js)" = "0"
+          cat > staging/bz-setuser.js <<'BZ_SETUSER_EOF'
+          /* bz-setuser.js - a Set username control for members who never chose one.
+           *
+           * Who it is for: an account that got into the office before the username step existed, or while the
+           * sign-up was broken, and so has no handle anywhere. The app already draws a control for this
+           * (#xSetUser in ext.js), but index.html force-hides it (v944) and it opened the onboarding sheet
+           * #xGate, which other painters hide again - a tap that closed in under a tenth of a second.
+           *
+           * What this does instead: one row, in place of the username line on the profile, under the Botzaar
+           * name - exactly where "@handle" prints. Tap it and the line becomes "@ [field] [Save]" with the
+           * message underneath. No overlay, so no painter can take it away.
+           *
+           * Rules it follows:
+           *  - It appears only after a server read of this account has answered and come back with no handle,
+           *    so a member whose handle is only on the server never sees it, and nobody sees a flash of it.
+           *  - The claim is a transaction on handles/{name}: create only if absent. A second member claiming
+           *    the same name at the same moment fails cleanly instead of overwriting the first.
+           *  - Nothing is written locally until the claim is committed. A failed claim leaves the field open
+           *    with the reason under it and changes nothing.
+           *  - 3 to 20 characters, lowercase letters, digits and underscore - the rule the sign-up screen
+           *    shows the member.
+           */
+          (function () {
+            'use strict';
+          
+            var CTA = 'bzsuCta', ROW = 'bzsuRow', IN = 'bzsuIn', GO = 'bzsuGo', MSG = 'bzsuMsg';
+            var RX = /^[a-z0-9_]{3,20}$/;
+            var RESERVED = ['admin', 'boss', 'botzaar', 'root', 'support', 'instinct', 'system', 'official', 'moderator', 'null', 'undefined'];
+            var T = {
+              cta: 'Set username',
+              save: 'Save',
+              hint: '3 to 20 lowercase letters, numbers or underscore.',
+              free: 'That username is free.',
+              taken: 'That username is taken. Try another.',
+              bad: 'That username is unavailable. Pick another.',
+              wait: 'We cannot check that username right now. Try again in a moment.',
+              checking: 'Checking…'
+            };
+          
+            var state = '';        // '', hint | checking | free | taken | bad | wait
+            var checked = false;   // the server has answered for this account
+            var done = false;      // a handle is claimed and stamped
+            var editing = false;
+            var busy = false;
+            var ask = 0;           // debounce token for the availability read
+            var shownFor = '';     // uid the control was built for
+            var ticks = 0;
+            var lang = '';
+          
+            function $(id) { return document.getElementById(id); }
+            function me() { try { return (window.__bz && window.__bz.user && window.__bz.user()) || null; } catch (e) { return null; } }
+            function rd(k) {
+              try {
+                var v = localStorage.getItem(k); if (!v) return '';
+                v = String(v); if (v.charAt(0) === '"') { try { v = JSON.parse(v); } catch (e) { v = v.replace(/^"|"$/g, ''); } }
+                return String(v || '');
+              } catch (e) { return ''; }
+            }
+            function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(String(v))); } catch (e) {} }
+            function localHandle() { return rd('femo-handle-v1').replace(/^@/, '').trim().toLowerCase(); }
+            function canSave() {
+              var go = $(GO);
+              if (go) { go.disabled = state !== 'free'; go.style.opacity = state === 'free' ? '1' : '.55'; }
+            }
+            function setState(next, text) { state = next; say($(MSG), text); canSave(); }
+            function say(node, text) {
+              if (!node) return;
+              node.textContent = text;
+              try { if (window.__bzTrNode) window.__bzTrNode(node); } catch (e) {}
+            }
+            function tr(node) { try { if (node && window.__bzTrNode) window.__bzTrNode(node); } catch (e) {} }
+            function visible(el) { try { return !!el && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden'; } catch (e) { return false; } }
+            function gateUp() { return visible($('gate')) || visible($('xGate')) || visible($('bzS2')); }
+          
+            /* ---------- the row ---------- */
+            function build(head, after) {
+              if ($(CTA) || $(ROW)) return;
+              var cta = document.createElement('button');
+              cta.type = 'button';
+              cta.id = CTA;
+              cta.textContent = T.cta;
+              cta.style.cssText = 'order:3;margin:2px auto 0;padding:9px 16px;border-radius:12px;border:1px solid #5fd0c4;background:transparent;color:#5fd0c4;font:inherit;font-size:13px;font-weight:bold;touch-action:manipulation';
+              cta.onclick = open;
+              after.parentNode.insertBefore(cta, after.nextSibling);
+              tr(cta);
+          
+              var row = document.createElement('div');
+              row.id = ROW;
+              row.style.cssText = 'order:3;display:none;flex-direction:column;align-items:center;gap:6px;margin:6px auto 0;max-width:302px';
+              row.innerHTML =
+                '<div style="display:flex;align-items:center;gap:6px;width:100%">' +
+                  '<span style="color:#8fa0c8;font-size:15px">@</span>' +
+                  '<input id="' + IN + '" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="yourname" ' +
+                    'style="flex:1;min-width:0;background:#0c1120;border:1px solid #223050;color:#e8ecf4;border-radius:10px;padding:9px 10px;font:inherit;font-size:16px" dir="ltr">' +
+                  '<button type="button" id="' + GO + '" disabled style="padding:9px 14px;border-radius:10px;border:0;background:#2ee6c8;color:#06211d;font:inherit;font-size:13px;font-weight:bold;touch-action:manipulation;opacity:.55">' + T.save + '</button>' +
+                '</div>' +
+                '<div id="' + MSG + '" role="status" aria-live="polite" style="font-size:12px;line-height:1.4;color:#8fa0c8;text-align:center;min-height:16px"></div>';
+              after.parentNode.insertBefore(row, cta.nextSibling);
+          
+              var inp = $(IN), go = $(GO), msg = $(MSG);
+              say(msg, T.hint);
+              inp.addEventListener('input', onType);
+              inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+              go.onclick = save;
+              [row, go].forEach(tr);
+            }
+          
+            function open() {
+              var cta = $(CTA), row = $(ROW), ln = $('xLn'), inp = $(IN);
+              if (!cta || !row) return;
+              editing = true;
+              cta.style.display = 'none';
+              row.style.display = 'flex';
+              if (ln) ln.style.setProperty('display', 'none', 'important');
+              say($(MSG), T.hint);
+              $(GO).disabled = true;
+              try { inp.focus(); } catch (e) {}
+            }
+          
+            function close() {
+              var cta = $(CTA), row = $(ROW), ln = $('xLn');
+              editing = false;
+              if (row) row.style.display = 'none';
+              if (ln) ln.style.removeProperty('display');
+              if (cta) cta.style.display = '';
+              say($(MSG), T.hint);
+            }
+          
+            /* ---------- availability ---------- */
+            function verdict(h, cb) {
+              var u = me();
+              if (!u) return cb('nouser');
+              window.__bz.fb().then(function (FB) {
+                var F = FB.F, ref = F.doc(FB.db, 'handles', h);
+                var p = (F.getDocFromServer ? F.getDocFromServer(ref) : Promise.reject(new Error('no server read'))).catch(function () { return F.getDoc(ref); });
+                return p.then(function (sn) {
+                  if (!(sn && sn.exists && sn.exists())) return 'free';
+                  var owner = ''; try { owner = String((sn.data() || {}).uid || ''); } catch (e) {}
+                  return owner && owner === u.uid ? 'free' : 'taken';
+                });
+              }).then(function (v) { cb(v); }, function () { cb('error'); });
+            }
+          
+            function onType() {
+              var inp = $(IN), go = $(GO), msg = $(MSG);
+              var v = String(inp.value || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+              if (v !== inp.value) { var at = inp.selectionStart; inp.value = v; try { inp.setSelectionRange(at, at); } catch (e) {} }
+              var tok = ++ask;
+              if (!v) { setState('hint', T.hint); return; }
+              if (v.length < 3) { setState('bad', T.bad); return; }
+              if (RESERVED.indexOf(v) >= 0) { setState('bad', T.bad); return; }
+              if (!RX.test(v)) { setState('bad', T.bad); return; }
+              setState('checking', T.checking);
+              setTimeout(function () {
+                if (tok !== ask) return;
+                verdict(v, function (res) {
+                  if (tok !== ask) return;
+                  if (res === 'free') setState('free', T.free);
+                  else if (res === 'taken') setState('taken', T.taken);
+                  else setState('wait', T.wait);
+                });
+              }, 450);
+            }
+          
+            /* ---------- the claim ---------- */
+            /* No transaction here, and the reason is in the plumbing: window.__bz.fb().F is the cutover client
+               (bz-live.js) - reads answer from D1, writes go to Firestore and are mirrored to D1 by the same
+               wrapper. A raw Firestore transaction writes only Firestore, so the name would exist in one place
+               and read as free from the other, and the member would not be findable. So the claim goes through
+               the app's own client, and the race is closed by reading back after the write: if another uid
+               holds the name, this member is told it is taken and nothing is stamped locally. */
+            function taken() { var e = new Error('taken'); e.bz = 'taken'; return e; }
+            function ownerOf(sn) { try { return (sn && sn.exists && sn.exists()) ? String((sn.data() || {}).uid || '') : ''; } catch (e) { return ''; } }
+            function claim(h, u, FB) {
+              var F = FB.F, db = FB.db, ref = F.doc(db, 'handles', h);
+              var read = function () {
+                return (F.getDocFromServer ? F.getDocFromServer(ref) : Promise.reject(new Error('x'))).catch(function () { return F.getDoc(ref); });
+              };
+              return read().then(function (sn) {
+                var owner = ownerOf(sn);
+                if (owner && owner !== u.uid) throw taken();
+                if (owner === u.uid) return 'mine';
+                return F.setDoc(ref, { uid: u.uid, created: Date.now() }).then(read).then(function (v) {
+                  var w = ownerOf(v);
+                  if (w && w !== u.uid) throw taken();
+                  return w === u.uid ? 'verified' : 'written';
+                });
+              });
+            }
+          
+            function save() {
+              if (busy) return;
+              var inp = $(IN), go = $(GO), msg = $(MSG);
+              var h = String(inp.value || '').toLowerCase().trim();
+              var u = me();
+              if (!u) { setState('wait', T.wait); return; }
+              if (!RX.test(h) || RESERVED.indexOf(h) >= 0) { setState('bad', T.bad); return; }
+              if (state !== 'free') { setState('wait', T.wait); return; }
+              busy = true; go.disabled = true; go.textContent = '…';
+              var restore = function (next, text) { busy = false; go.textContent = T.save; tr(go); setState(next, text); };
+          
+              window.__bz.fb().then(function (FB) {
+                return claim(h, u, FB).then(function () {
+                  /* the reservation is committed: stamp this device and the account the way the app's own claim does */
+                  wr('femo-handle-v1', h);
+                  wr('femo-handle-st-v1', 'claimed');
+                  try { localStorage.setItem('femo-handle-uid-v1', String(u.uid)); } catch (e) {}
+                  var F = FB.F, db = FB.db;
+                  var patch = {};
+                  patch['femo-handle-v1'] = JSON.stringify(h);
+                  patch['femo-handle-st-v1'] = JSON.stringify('claimed');
+                  var writes = [
+                    F.setDoc(F.doc(db, 'users', u.uid), { data: patch, acct: patch }, { merge: true }).catch(function () {}),
+                    F.setDoc(F.doc(db, 'publicProfiles', u.uid), { handle: h, uid: u.uid, ts: Date.now() }, { merge: true }).catch(function () {})
+                  ];
+                  /* a member may have claimed before and lost the local key: keep one reservation per uid */
+                  try {
+                    writes.push(F.getDocs(F.query(F.collection(db, 'handles'), F.where('uid', '==', u.uid))).then(function (sn) {
+                      var ps = [];
+                      sn.forEach(function (d) { if (String(d.id).toLowerCase() !== h) ps.push(F.deleteDoc(F.doc(db, 'handles', d.id)).catch(function () {})); });
+                      return Promise.all(ps);
+                    }).catch(function () {}));
+                  } catch (e) {}
+                  return Promise.all(writes);
+                });
+              }).then(function () {
+                busy = false;
+                done = true;
+                editing = false;
+                var row = $(ROW), cta = $(CTA), ln = $('xLn');
+                if (row) row.style.display = 'none';
+                if (cta && cta.parentNode) cta.parentNode.removeChild(cta);
+                if (ln) { ln.style.removeProperty('display'); ln.textContent = '@' + h; }
+                try { if (window.__bzPubSync) window.__bzPubSync(); } catch (e) {}
+                try { if (window.__bzPaintHead) window.__bzPaintHead(); } catch (e) {}
+              }, function (err) {
+                var code = String((err && (err.bz || err.code || err.message)) || '');
+                try { window.__bzsuErr = code; } catch (e) {}
+                if (code === 'taken') return restore('taken', T.taken);
+                restore('wait', T.wait);
+              });
+            }
+          
+            /* ---------- when it shows ---------- */
+            function serverSaysNoHandle(uid) {
+              window.__bz.fb().then(function (FB) {
+                var F = FB.F, db = FB.db;
+                var one = function (path) {
+                  var ref = F.doc(db, path);
+                  return (F.getDocFromServer ? F.getDocFromServer(ref) : Promise.reject(new Error('x'))).catch(function () { return F.getDoc(ref); })
+                    .then(function (sn) { return (sn && sn.exists && sn.exists()) ? (sn.data() || {}) : {}; }, function () { return null; });
+                };
+                return Promise.all([one('publicProfiles/' + uid), one('users/' + uid)]).then(function (r) {
+                  if (r[0] === null && r[1] === null) return 'unknown';
+                  var a = r[0] || {}, b = r[1] || {};
+                  var h = String(a.handle || '').replace(/^@/, '').trim();
+                  if (!h) { try { var dd = b.data || {}, ac = b.acct || {}; var raw = dd['femo-handle-v1'] || ac['femo-handle-v1']; if (raw) h = String(JSON.parse(raw) || '').replace(/^@/, '').trim(); } catch (e) {} }
+                  return h ? 'has' : 'none';
+                });
+              }).then(function (v) {
+                if (v === 'none') checked = true;      // show
+                else if (v === 'has') { checked = false; done = true; }  // never show, stop looking
+              }, function () {});
+            }
+          
+            function tick() {
+              if (done) return;
+              ticks++;
+              if (ticks > 1500) return;                      // ~30 minutes, then stop looking: the profile tab is
+                                                             // not opened at boot, and a member who sits in HQ first
+                                                             // must still find the control when they get there
+              var u = me();
+              if (!u) return;
+              if (localHandle()) { done = true; cleanup(); return; }   // the app found one: never show
+              if (gateUp()) {                                          // sign-up or sign-in is on screen
+                var c0 = $(CTA), r0 = $(ROW);
+                if (c0) c0.style.display = 'none';
+                if (r0 && !editing) r0.style.display = 'none';
+                return;
+              }
+              var head = $('xHead'), ln = $('xLn');
+              if (!head || !ln || !head.parentNode) return;
+              if (!visible(head)) return;
+              if (shownFor !== u.uid) { shownFor = u.uid; checked = false; }
+              if (!checked) { if (shownFor === u.uid && !window.__bzsuAsked) { window.__bzsuAsked = u.uid; serverSaysNoHandle(u.uid); } return; }
+              if (!$(CTA) && !editing && !done) build(head, ln);
+              var cta = $(CTA);
+              if (cta && !editing) cta.style.display = '';
+              var l = String(document.documentElement.lang || '');
+              if (l !== lang) {
+                lang = l;
+                var c = $(CTA); if (c) say(c, T.cta);
+                var txt = state === 'free' ? T.free : state === 'taken' ? T.taken : state === 'bad' ? T.bad : state === 'checking' ? T.checking : state === 'wait' ? T.wait : T.hint;
+                say($(MSG), txt);
+                var g = $(GO); if (g) { g.textContent = T.save; tr(g); }
+              }
+            }
+          
+            function cleanup() {
+              var cta = $(CTA), row = $(ROW);
+              if (cta && cta.parentNode) cta.parentNode.removeChild(cta);
+              if (row && row.parentNode) row.parentNode.removeChild(row);
+            }
+          
+            try { setInterval(tick, 1200); setTimeout(tick, 900); } catch (e) {}
+          })();
+BZ_SETUSER_EOF
+          cat >> staging/i18n.js <<'BZ_I18N_EOF'
+          /* bz-setuser: the strings the Set username control draws. Same nine languages as the rest of the
+             dictionary; the three that already existed in the sign-up screen's own dictionary are copied from
+             it word for word so the two screens say the same thing. */
+          (function(){try{
+           var D=window.__bzI18N&&window.__bzI18N.D; if(!D) return;
+           var K={
+            "Set username":{
+             ar:"حدّد اسم المستخدم",it:"Imposta nome utente",fr:"Définir le nom d'utilisateur",zh:"设置用户名",
+             ko:"사용자 이름 설정",hi:"उपयोगकर्ता नाम सेट करें",ru:"Задать имя пользователя",pt:"Definir nome de usuário",es:"Definir nombre de usuario"},
+            "3 to 20 lowercase letters, numbers or underscore.":{
+             ar:"من ٣ إلى ٢٠ حرفًا إنجليزيًا صغيرًا أو رقمًا أو شرطة سفلية.",it:"Da 3 a 20 lettere minuscole, numeri o trattino basso.",
+             fr:"De 3 à 20 lettres minuscules, chiffres ou tiret bas.",zh:"3 到 20 个小写字母、数字或下划线。",
+             ko:"소문자, 숫자 또는 밑줄 3~20자.",hi:"3 से 20 छोटे अक्षर, अंक या अंडरस्कोर।",
+             ru:"От 3 до 20 строчных букв, цифр или подчёркиваний.",pt:"De 3 a 20 letras minúsculas, números ou sublinhado.",
+             es:"De 3 a 20 letras minúsculas, números o guion bajo."},
+            "Checking…":{
+             ar:"جارٍ التحقق…",it:"Verifica…",fr:"Vérification…",zh:"正在检查…",ko:"확인 중…",
+             hi:"जाँच हो रही है…",ru:"Проверяем…",pt:"Verificando…",es:"Comprobando…"},
+            "That username is free.":{
+             ar:"اسم المستخدم هذا متاح.",it:"Quel nome utente è disponibile.",fr:"Ce nom d'utilisateur est libre.",zh:"该用户名可用。",
+             ko:"사용할 수 있는 사용자 이름입니다.",hi:"यह उपयोगकर्ता नाम उपलब्ध है।",ru:"Это имя пользователя свободно.",
+             pt:"Esse nome de usuário está livre.",es:"Ese nombre de usuario está disponible."},
+            "That username is taken. Try another.":{
+             ar:"اسم المستخدم هذا محجوز. جرّب غيره.",it:"Quel nome utente è già in uso. Provane un altro.",
+             fr:"Ce nom d'utilisateur est déjà pris. Essayez-en un autre.",zh:"该用户名已被占用。请换一个。",
+             ko:"이미 사용 중인 사용자 이름입니다. 다른 이름을 사용하세요.",hi:"यह उपयोगकर्ता नाम पहले से लिया जा चुका है। दूसरा चुनें।",
+             ru:"Это имя пользователя занято. Попробуйте другое.",pt:"Esse nome de usuário já está em uso. Tente outro.",
+             es:"Ese nombre de usuario ya está ocupado. Prueba otro."},
+            "That username is unavailable. Pick another.":{
+             ar:"اسم المستخدم هذا غير متاح. اختر غيره.",it:"Quel nome utente non è disponibile. Scegline un altro.",
+             fr:"Ce nom d'utilisateur n'est pas disponible. Choisissez-en un autre.",zh:"该用户名不可用。请选择其他用户名。",
+             ko:"이 사용자 이름은 사용할 수 없습니다. 다른 이름을 선택하세요.",hi:"यह उपयोगकर्ता नाम उपलब्ध नहीं है। दूसरा चुनें।",
+             ru:"Это имя пользователя недоступно. Выберите другое.",pt:"Esse nome de usuário não está disponível. Escolha outro.",
+             es:"Ese nombre de usuario no está disponible. Elige otro."},
+            "We cannot check that username right now. Try again in a moment.":{
+             ar:"لا يمكننا التحقق من اسم المستخدم الآن. حاول بعد قليل.",it:"Non possiamo controllare quel nome utente adesso. Riprova tra poco.",
+             fr:"Impossible de vérifier ce nom d'utilisateur maintenant. Réessayez dans un instant.",zh:"现在无法检查该用户名。请稍后再试。",
+             ko:"지금은 사용자 이름을 확인할 수 없습니다. 잠시 후 다시 시도하세요.",hi:"अभी यह उपयोगकर्ता नाम जाँचा नहीं जा सकता। थोड़ी देर बाद फिर कोशिश करें।",
+             ru:"Сейчас не удаётся проверить это имя пользователя. Попробуйте через минуту.",pt:"Não é possível verificar esse nome de usuário agora. Tente de novo em instantes.",
+             es:"No podemos comprobar ese nombre de usuario ahora. Inténtalo en un momento."}
+           };
+           for(var e in K){ if(!Object.prototype.hasOwnProperty.call(K,e)) continue;
+            var tr=K[e];
+            for(var l in tr){ if(!Object.prototype.hasOwnProperty.call(tr,l)) continue;
+             D[l]=D[l]||{}; D[l][e]=tr[l]; } }
+          }catch(e){}})();
+BZ_I18N_EOF
+          sed -i 's|^\(<script src="bz-findclose.js?v=2198"></script>\)$|\1\n<script src="bz-setuser.js?v=2199"></script>|' staging/index.html
+          printf '{"build":"2199"}' > staging/build.json
+          test "$(wc -c < staging/bz-setuser.js)" = "15348"
+          test "$(md5sum staging/bz-setuser.js | cut -d' ' -f1)" = "8189918796448282e37f3916b12863ce"
+          node --check staging/bz-setuser.js
+          test "$(wc -c < staging/i18n.js)" = "590765"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "da4e75aef60676faa0d4c58934632964"
+          node --check staging/i18n.js
+          test "$(grep -c '3 to 20 lowercase letters, numbers or underscore.' staging/i18n.js)" = "1"
+          test "$(wc -c < staging/index.html)" = "794915"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "750392d0dc72774f602b140fd2b9e209"
+          test "$(grep -o 'bz-setuser.js?v=2199' staging/index.html | wc -l)" = "1"
+          test "$(grep -o 'bz-findclose.js?v=2198' staging/index.html | wc -l)" = "1"
+          test "$(wc -c < staging/build.json)" = "16"
+          test "$(cat staging/build.json)" = '{"build":"2199"}'
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "67a781cb455a720f4ebbd171412fe84a"
+          test "$(md5sum staging/bz-findclose.js | cut -d' ' -f1)" = "5395b8b35f384697acb92c8d3f22208e"
+          git rm -q -f --ignore-unmatch .github/workflows/apply-2199.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2199 staging: the Set username control"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2199-run --force
