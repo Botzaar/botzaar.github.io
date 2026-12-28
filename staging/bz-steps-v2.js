@@ -3225,22 +3225,27 @@
     return (u === null) ? false : true;
   }
 
-  /* 2143: once the office has been on screen in this document, the layer never draws a sign-up step
-     again. The app's own number moves back to the key page while its account read runs, and this pass
-     obeyed it - the step-4 panel flashing over a live office. The latch is the app's own statements,
-     not a timer: the bzOk body class, or a step number of 6 or more. It clears on a sign-out. */
-  var FX_OFFICE_SEEN = 0;
+  /* 2145: once the member has pressed Enter office in this document, the layer never draws a sign-up
+     step again. The app's own number moves back to the key page while its account read runs, and this
+     pass obeyed it - the step-4 panel flashing over a live office. The latch is the press and nothing
+     else: FX_OFFICE_PRESS is set by that button, so it cannot fire on a member who has not pressed
+     (the app paints #dash behind a signed-in account that is still on the steps, which is what a
+     paint-based latch mistook for the office in 2143). It is dropped on a sign-out, and on the
+     loader's own give-up path, which is the one way the panel comes back. */
+  var FX_OFFICE_PRESS = 0;
   function fxStep() {
     /* Where the member is, from the app's own answer when it publishes one: no node is read to
        work it out. Signed out is page 1, and that comes from the session, not from a card. */
     var sess = fxSession();
-    if (sess === false) { FX_OFFICE_SEEN = 0; return 1; }
-    if (!FX_OFFICE_SEEN) {
-      try {
-        if ((window.__bzOnbStep || 0) >= 6 || document.body.classList.contains('bzOk')) FX_OFFICE_SEEN = 1;
-      } catch (eOS) {}
+    if (sess === false) {
+      FX_OFFICE_PRESS = 0;
+      /* 2145: a signed-out screen carries no loading page. The head guard raises the robot whenever
+         sessionStorage bzOfficeHold is set, and a hold left behind by a press is what oscillates over
+         page 1 after a sign-out or an account deletion. It goes with the session. */
+      try { sessionStorage.removeItem('bzOfficeHold'); sessionStorage.removeItem('bzLdTry'); } catch (eOH5) {}
+      return 1;
     }
-    if (FX_OFFICE_SEEN) return 7;
+    if (FX_OFFICE_PRESS) return 7;
     var st = 0;
     try { if (window.__bzApi && typeof window.__bzApi.step === 'function') st = Number(window.__bzApi.step()) || 0; } catch (eA) {}
     if (!st) st = appStep();
@@ -5548,21 +5553,8 @@
         if (u5i.getAttribute('maxlength') !== '20') u5i.setAttribute('maxlength', '20');
         if (u5i.getAttribute('autocapitalize') !== 'none') u5i.setAttribute('autocapitalize', 'none');
       }
-      /* 2143: the username rule under its field - one line, one writer, this one. The app's own copy
-         is out of the slot (2142-1), and this pass used to repaint English into bz-five's copy while
-         bz-five repainted Arabic into the same node, which is the line he saw flashing. The line now
-         goes into the panel's own slot under the field, in the session's language, and the other copy
-         is kept hidden so nothing can draw a second line beside it. */
-      try {
-        var ar5 = false;
-        try { ar5 = String(JSON.parse(localStorage.getItem('femo-lang-v1') || '"en"')) === 'ar'; } catch (eL5) {}
-        try { if (window.__bz2135lang) ar5 = window.__bz2135lang() === 'ar'; } catch (eL5b) {}
-        var line5 = ar5 ? '\u0663 \u0625\u0644\u0649 \u0662\u0660 \u062d\u0631\u0641\u064b\u0627 \u0641\u0642\u0637.' : '3 to 20 letters only.';
-        var uh5 = box.querySelector('#bz5uHint') || el('bz5uHint');
-        if (uh5) { try { uh5.style.setProperty('display', 'none', 'important'); } catch (eD5) {} }
-        var slot5 = box.querySelector('#p5uh');
-        if (slot5 && slot5.textContent !== line5) slot5.textContent = line5;
-      } catch (eR5) {}
+      var uh5 = box.querySelector('#bz5uHint') || el('bz5uHint');
+      if (uh5 && (uh5.textContent || '').trim() !== '3 to 20 letters only.') uh5.textContent = '3 to 20 letters only.';
       fxAvail(box);
       /* A tall phone gives this page more room than the form needs. Left alone, the slack piled
          up as one empty band between the boss tiles and Enter office, and it grew with the
@@ -5793,6 +5785,9 @@
     /* The refresh did not open it either: the panel comes back with the username still in it. */
     fxLoadDone();
     FX_ENTER = 0;
+    /* 2145: the loader gave up and the panel is coming back, so the press is over: the latch goes with
+       it, and the member can work the steps again. */
+    FX_OFFICE_PRESS = 0;
     try { if (FX_ENTER_U) { var ub5 = document.querySelector('#bzFxU'); if (ub5 && !ub5.value) ub5.value = FX_ENTER_U; } } catch (eU5) {}
   }
   /* Watches the loading page: it stays up while the office is being drawn, comes down once the
@@ -5931,6 +5926,8 @@
           try {
             var ub = document.querySelector('#bzFxU');
             FX_ENTER = 1; FX_ENTER_U = ub ? String(ub.value || '') : '';
+            /* 2145: the press is the latch. From here the layer draws no sign-up step in this document. */
+            FX_OFFICE_PRESS = 1;
             if (FX_ENTER_U) sessionStorage.setItem('bzEnterU', FX_ENTER_U);
             var nb5 = document.querySelector('#bzFxN');
             FX_ENTER_N = nb5 ? String(nb5.value || '') : '';
@@ -6197,8 +6194,8 @@
       /* The page for steps 2 to 5 stays up while the member is on that step: it is only taken
          down when the step changes. Rebuilding it every tick would restart the robot's own
          animation before it could ever run. */
-      /* 2143: a live office is never covered by a sign-up step, whatever number the app reports. */
-      if (FX_OFFICE_SEEN && document.getElementById('bzFxPn')) { try { fxPnOff(); } catch (eP43) {} }
+      /* 2145: a live office is never covered by a sign-up step, whatever number the app reports. */
+      if (FX_OFFICE_PRESS && document.getElementById('bzFxPn')) { try { fxPnOff(); } catch (eP45) {} }
       var pbx = document.getElementById('bzFxPn');
       if (!(st >= 2 && st <= 5 && pbx && pbx.getAttribute('data-step') === String(st))) fxPnOff();
       if (!(st >= 2 && st <= 5)) {
@@ -6471,12 +6468,6 @@
 (function () {
   if (window.__bzAr29) return;
   window.__bzAr29 = 1;
-  /* 2143: the ';' below lets this module run for the first time since it was written, and every
-     effect it has repaints the office - RTL rules, the Cairo face, the office strings. The office he
-     has just looked at is right without them, so they stay off behind this flag until they are
-     switched on deliberately, in their own cut, with their own frames. */
-  var AR29_ON = false;
-  if (!AR29_ON) { try { window.__bzAr29Off = 1; } catch (eO29) {} return; }
 
   var ARRX = /[\u0600-\u06FF]/;
 
@@ -6609,7 +6600,7 @@
        the status line stays at the far end of the row. */
     +'html[dir=rtl] #dIn .t1 canvas,html[dir=rtl] #dash .task.av .t1 canvas{order:0!important}'
     +'html[dir=rtl] #dIn .t1 .who,html[dir=rtl] #dash .task.av .t1 .who{order:1!important}'
-    +'html[dir=rtl] #dIn .t1 .pct,html[dir=rtl] #dash .task.av .t1 .pct{order:2!important}';
+    +'html[dir=rtl] #dIn .t1 .pct,html[dir=rtl] #dash .task.av .t1 .pct{order:2!important}'
 
   /* 2134: two strings on the steps were still English in Arabic - the scroll hint above Next, and the
      section label beside the Arabic one. They are translated here, into the app's own dictionary so its
