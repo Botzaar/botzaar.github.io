@@ -5890,7 +5890,22 @@
       var bb = document.createElement('button');
       bb.type = 'button'; bb.className = 'back2'; bb.setAttribute('data-bz', 'mine');
       bb.setAttribute('aria-label', 'Back'); bb.innerHTML = '&#8249;';
-      bb.addEventListener('click', function () { if (st === 2) return; fxPress(el(pg.back)); });
+      bb.addEventListener('click', function () {
+        if (st === 2) return;
+        /* 2164: page 5's arrow does what browser back does, on every path. Back is computed by the app's own
+           popstate handler, so the arrow hands that handler the same event the browser would instead of
+           pressing a control that is not there (this page's old target was 'xGk', which this build never
+           had, which is why the arrow did nothing). With the skip mark set that handler returns to page 2;
+           without it, page 4 - exactly as the browser's own back does. If the event cannot be dispatched,
+           the app's own step-5 back control is pressed instead. */
+        if (st === 5) {
+          var done5 = false;
+          try { window.dispatchEvent(new PopStateEvent('popstate', { state: null })); done5 = true; } catch (e5b) {}
+          if (!done5) fxPress(el('bz5back'));
+          return;
+        }
+        fxPress(el(pg.back));
+      });
       fs.appendChild(bb);
     }
     /* 2121/2122: step 2 has no Back - it is the first page after signing in, so there is nothing
@@ -5965,7 +5980,17 @@
       var kb = document.createElement('button');
       kb.type = 'button'; kb.setAttribute('data-bz', 'mine');
       kb.textContent = fxT('I don’t use an assistant yet');
-      kb.addEventListener('click', function () { fxPress(el(pg.skip)); });
+      kb.addEventListener('click', function () {
+        /* 2164: the skip link jumps to page 5. The app's paint guard refuses any jump of more than one step,
+           so the press sets the flag that guard looks for - app on step 2, target 5, this flag - and asks
+           the app to paint 5 in the same turn. The guard consumes the flag, so a second paint cannot ride
+           it; if the paint still refuses, the flag is cleared and the page stays where it is. */
+        try { window.__bzSkip65 = 1; } catch (e65a) {}
+        var ok65 = false;
+        try { if (window.__bzOnbMove) window.__bzOnbMove(5); } catch (e65b) {}
+        try { if (window.__bzOnbPaint) ok65 = window.__bzOnbPaint(5) !== false; } catch (e65c) {}
+        if (!ok65) { try { window.__bzSkip65 = 0; } catch (e65d) {} }
+      });
       fk.appendChild(kb);
     }
     /* The one Next mirrors the app's own state: shut while the app's is shut. */
