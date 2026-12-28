@@ -39,6 +39,10 @@ jobs:
           test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "33fc25e688a698eeb3b0500123d194f6"
           test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
           test "$(md5sum staging/connect.html | cut -d' ' -f1)" = "d8ef746546f376cc48e479be402a0678"
+          # the editor added one trailing newline; strip it back to the delivered bytes
+          test "$(tail -c1 staging/bz2192-steps.bin | od -An -tx1 | tr -d ' \n')" = "0a"
+          truncate -s -1 staging/bz2192-steps.bin
+          test "$(wc -c < staging/bz2192-steps.bin)" = "398133"
           test "$(md5sum staging/bz2192-steps.bin | cut -d' ' -f1)" = "06ae1b3d6616bd605abfbf4b4d20fe9e"
           cp staging/bz2192-steps.bin staging/bz-steps-v2.js
           rm -f staging/bz2192-steps.bin
