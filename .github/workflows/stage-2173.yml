@@ -1,0 +1,81 @@
+name: apply-2173
+
+# 2173, on the served 2172: fix 8, bz-live.js only. The two connect documents go back on Firestore so a
+# member's key is accepted at the address connect.html documents. 17,119 a3762b36 -> 18,447 655ad208.
+# index.html only gets the hook bump; build.json stamps 2173. Every hash asserted, self-deleting.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2173 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "798523"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "0e207637fbfe3f7c6d2ec895a1999074"
+          test "$(wc -c < staging/bz-live.js)" = "17119"
+          test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "a3762b3664e3abf935ac14459643e74f"
+          test "$(wc -c < staging/bz-five.js)" = "161964"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "236f049e3ea587def421928544ab0e2f"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "c628ab172a6bb91f04dc2e1bdb4060f2"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "2152e44b6fb2464a8e441b257b288c5d"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "49e11a734483df9f4970bef58220e63c"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/connect.html | cut -d' ' -f1)" = "d8ef746546f376cc48e479be402a0678"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "d798de8edd20ca6222277800c82c05bc"
+          rm -f /tmp/2173.b64
+          echo 'LS0tIGEvYnotbGl2ZS5qcworKysgYi9iei1saXZlLmpzCkBAIC04Nyw2ICs4Nyw4IEBACiB9CiAKIGV4cG9ydCBmdW5jdGlvbiBnZXREb2MocmVmKSB7CisgIC8qIHYyMTcyOiB0aGUgc2FtZSB0d28gY29ubmVjdCBkb2N1bWVudHMsIHJlYWQgZnJvbSBGaXJlc3RvcmUgZmlyc3QuIE5vdGhpbmcgZWxzZSBjaGFuZ2VzIHN0b3JlLiAqLworICBpZiAoRklSRV9GSVJTVF9ET0MudGVzdChwYXRoT2YocmVmKSkpIHJldHVybiBGLmdldERvYyhhbHRPZihyZWYpKS5jYXRjaCgoKSA9PiBELmdldERvYyhpbm5lck9mKHJlZikpKTsKICAgLy8gQSBkb2N1bWVudCBEMSBkb2VzIG5vdCBob2xkIGlzIG5vdCBhbiBlcnJvciB0aGVyZSwgYnV0IHRvZGF5J3MgYXBwIHdvdWxkIHN0aWxsIGZpbmQgaXQgaW4KICAgLy8gRmlyZXN0b3JlICh0aGUgZGlyZWN0b3J5J3MgUlREQiBjb3B5IGNhbiBsYWcpLCBzbyBhIG1pc3MgYXNrcyBGaXJlc3RvcmUgdGhlIHNhbWUgd2F5IGEgZmFpbHVyZSBkb2VzLgogICByZXR1cm4gcmVhZEQoJ2dldCAnICsgcGF0aE9mKHJlZiksIGFzeW5jICgpID0+IHsKQEAgLTEwMCw3ICsxMDIsMTAgQEAKIH0KIAogZXhwb3J0IGZ1bmN0aW9uIGdldERv' >> /tmp/2173.b64
+          echo 'Y0Zyb21TZXJ2ZXIocmVmKSB7Ci0gIHJldHVybiByZWFkRCgnZ2V0ICcgKyBwYXRoT2YocmVmKSwgKCkgPT4gKEQuZ2V0RG9jRnJvbVNlcnZlciA/IEQuZ2V0RG9jRnJvbVNlcnZlcihpbm5lck9mKHJlZikpIDogRC5nZXREb2MoaW5uZXJPZihyZWYpKSksICgpID0+IEYuZ2V0RG9jRnJvbVNlcnZlcihhbHRPZihyZWYpKSk7CisgIGNvbnN0IHAgPSBwYXRoT2YocmVmKTsKKyAgLyogdjIxNzI6IEZpcmVzdG9yZSBmaXJzdCBmb3IgdGhlIHR3byBjb25uZWN0IGRvY3VtZW50cywgRDEgb25seSBpZiBGaXJlc3RvcmUgaXRzZWxmIGZhaWxzLiAqLworICBpZiAoRklSRV9GSVJTVF9ET0MudGVzdChwKSkgcmV0dXJuIEYuZ2V0RG9jRnJvbVNlcnZlcihhbHRPZihyZWYpKS5jYXRjaCgoKSA9PiAoRC5nZXREb2NGcm9tU2VydmVyID8gRC5nZXREb2NGcm9tU2VydmVyKGlubmVyT2YocmVmKSkgOiBELmdldERvYyhpbm5lck9mKHJlZikpKSk7CisgIHJldHVybiByZWFkRCgnZ2V0ICcgKyBwLCAoKSA9PiAoRC5nZXREb2NGcm9tU2VydmVyID8gRC5nZXREb2NGcm9tU2VydmVyKGlubmVyT2YocmVmKSkgOiBELmdldERvYyhpbm5lck9mKHJlZikpKSwgKCkgPT4gRi5nZXRE' >> /tmp/2173.b64
+          echo 'b2NGcm9tU2VydmVyKGFsdE9mKHJlZikpKTsKIH0KIAogLyogdjY4MSBTVEFHSU5HOiB0aGUgYXBwIGFza3MgZm9yIGl0cyBjb3VudHMgd2l0aCBnZXRDb3VudEZyb21TZXJ2ZXIsIGFuZCB0aGlzIG1vZHVsZSBuZXZlciBleHBvcnRlZCBpdCwKQEAgLTI0Nyw3ICsyNTIsMTcgQEAKIC8qIDE2OTI6IGFnZW50cy8gYW5kIGluYm94LyBhcmUgbWF0Y2hlZCBhcyBET0NVTUVOVFMgb25seS4gMTY5MSBtYXRjaGVkIHRoZSBwcmVmaXgsIHNvIHRoZSBzdWJjb2xsZWN0aW9uCiAgICBpbmJveC88a2V5Pi9ldmVudHMgLSB0aGUgcGF0aCBhZ2VudHMgcG9zdCB0aGVpciB1cGRhdGVzIHRvIC0gYmVjYW1lIEQxLW5hdGl2ZSB0b28sIGFuZCB0aGUgb2ZmaWNlIHJlYWQKICAgIEQxIGZvciBldmVudHMgdGhhdCBvbmx5IGV4aXN0IGluIEZpcmVzdG9yZS4gVGhlIHR3byBkb2N1bWVudHMgYXJlIG5hdGl2ZTsgdGhlaXIgZXZlbnRzIGFyZSBub3QuICovCi1jb25zdCBEMV9OQVRJVkUgPSAvXig/Oig/OmZvbGxvd3N8aGFuZGxlc3x1c2Vyc3xwb3N0cylcL3woPzphZ2VudHN8aW5ib3gpXC9bXi9dKyQpLzsKKy8qIHYyMTcyOiBhZ2VudHMvPGtleT4gYW5kIGluYm94LzxrZXk+' >> /tmp/2173.b64
+          echo 'IGFyZSB0aGUgdHdvIGRvY3VtZW50cyB0aGUgY29ubmVjdCBmbG93IG5lZWRzLCBhbmQgY29ubmVjdC5odG1sJ3MKKyAgIGRvY3VtZW50ZWQgZW5kcG9pbnQgcmVhZHMgdGhlbSBmcm9tIEZpcmVzdG9yZS4gV2hpbGUgdGhleSB3ZXJlIEQxLW5hdGl2ZSAoMTY5MSkgdGhlIGFwcCB3cm90ZSB0aGVtIHRvCisgICBEMSBvbmx5LCBzbyBldmVyeSBtZW1iZXIncyBrZXkgd2FzIHJlZnVzZWQgYXQgdGhhdCBlbmRwb2ludC4gVGhleSBhcmUgRmlyZXN0b3JlLWZpcnN0IGFnYWluLCBhbmQgdGhlCisgICBub24tbmF0aXZlIGJyYW5jaCBvZiBzZXREb2MvdXBkYXRlRG9jL2RlbGV0ZURvYyBzdGlsbCBtaXJyb3JzIHRoZW0gaW50byBEMSwgc28gdGhlIG9mZmljZSdzIG93bgorICAgcXVlcmllcyBrZWVwIHNlZWluZyB0aGVtLiAqLworY29uc3QgRDFfTkFUSVZFID0gL14oPzooPzpmb2xsb3dzfGhhbmRsZXN8dXNlcnN8cG9zdHMpXC8pLzsKKy8qIHYyMTcyOiBhbmQgdGhlaXIgUkVBRFMgZ28gdG8gRmlyZXN0b3JlIGZpcnN0LiByZWFkRCBhc2tzIEQxIGZpcnN0IGFuZCBmYWxscyBiYWNrIG9ubHkgd2hlbiB0aGUgRDEgY2FsbAorICAgdGhyb3dzLCBhbmQgYSBEMSAi' >> /tmp/2173.b64
+          echo 'bm8gc3VjaCBkb2N1bWVudCIgaXMgYW4gYW5zd2VyLCBub3QgYSB0aHJvdywgc28gcmVtb3ZpbmcgdGhlbSBmcm9tIEQxX05BVElWRSBhYm92ZQorICAgd291bGQgc3RpbGwgaGF2ZSBsZWZ0IGV2ZXJ5IHJlYWQgLSBpbmNsdWRpbmcgdGhlIG1pbnQncyBvd24gY29uZmlybWF0aW9uIC0gYW5zd2VyZWQgYnkgRDEuIFRoaXMgbGlzdCBpcworICAgZXhhY3RseSB0aGUgdHdvIGNvbm5lY3QgZG9jdW1lbnRzIGFuZCBub3RoaW5nIGVsc2UuICovCitjb25zdCBGSVJFX0ZJUlNUX0RPQyA9IC9eKD86YWdlbnRzfGluYm94KVwvW14vXSskLzsKIC8qIFM0IGN1dG92ZXI6IHBvc3RzLCBjb21tZW50cywgbGlrZXMgYW5kIHNoYXJlcyBhcmUgd3JpdHRlbiB0byBEMSBmaXJzdCwgYW5kIGV2ZXJ5IHN1Y2ggd3JpdGUgaXMKICAgIHN0aWxsIG1pcnJvcmVkIGludG8gRmlyZXN0b3JlIGZvciB0aGUgbGVuZ3RoIG9mIHRoZSBjdXRvdmVyIHdpbmRvdywgc28gYSBtZW1iZXIgb24gYSBjYWNoZWQgb2xkCiAgICBjbGllbnQga2VlcHMgd29ya2luZyBhbmQgYSByZXZlcnQgdG8gYSBGaXJlc3RvcmUtcmVhZGluZyBidWlsZCBsb3NlcyBub3RoaW5nLiBUdXJuaW5nIHRoZSB3aW5k' >> /tmp/2173.b64
+          echo 'b3cK' >> /tmp/2173.b64
+          tr -d '\n' < /tmp/2173.b64 | base64 -d > /tmp/2173.patch
+          test "$(wc -c < /tmp/2173.patch)" = "3003"
+          test "$(md5sum /tmp/2173.patch | cut -d' ' -f1)" = "616ff22a362221ed73afea3b3820a821"
+          test "$(grep -c '^@@' /tmp/2173.patch)" = "3"
+          cd staging
+          patch -p1 -F0 --dry-run < /tmp/2173.patch
+          patch -p1 -F0 < /tmp/2173.patch
+          cd ..
+          test "$(wc -c < staging/bz-live.js)" = "18447"
+          test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "655ad20843a6b0fd9ca70badab96c335"
+          node --check staging/bz-live.js
+          sed -i 's/?v=2172/?v=2173/g' staging/index.html
+          printf '{"build":"2173"}' > staging/build.json
+          test "$(wc -c < staging/index.html)" = "798523"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "794ab30be7d01b4d1abb8230d2077d82"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "8333741450c4dd6cc9a47166dabf5c67"
+          test "$(grep -o '?v=2173' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2172' staging/index.html | wc -l)" = "0"
+          test "$(grep -o '?v=776' staging/index.html | wc -l)" = "1"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "236f049e3ea587def421928544ab0e2f"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "c628ab172a6bb91f04dc2e1bdb4060f2"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "2152e44b6fb2464a8e441b257b288c5d"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "49e11a734483df9f4970bef58220e63c"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/connect.html | cut -d' ' -f1)" = "d8ef746546f376cc48e479be402a0678"
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2173.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2173 staging: fix 8, the connect documents on Firestore"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2173-run --force
