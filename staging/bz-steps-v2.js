@@ -3493,8 +3493,7 @@
         return '';
       }
       if (st === 4) {
-        var kt = String(apiCall('key') || '');
-        if (!kt.trim() || /no key yet/i.test(kt)) return 'Make a key to continue.';
+        /* 2161: nothing is owed on this step any more. */
         return '';
       }
       if (st === 5) {
@@ -4827,9 +4826,9 @@
         return !(FX3copied || c3);
       }
       if (st === 4) {
-        var kt = String(apiCall('key') || '');
-        if (!kt) { var kb = document.getElementById('bz5key'); kt = kb ? String(kb.textContent || '') : ''; }
-        return !kt.trim() || /no key yet/i.test(kt);
+        /* 2161: the key is optional - the page says so, and the app's own Next already passes
+           without one (bz-five v1422). The foot waits for nothing on this step. */
+        return false;
       }
       if (st === 5) {
         /* Read from the layer's own two fields: the app's fields are only written so the app's own
