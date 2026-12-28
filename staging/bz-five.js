@@ -749,6 +749,10 @@ function bzSettle(fn) {
     return out;
   }
 
+  /* 2165: the skip link's paint runs this, so a member who skips page 3 and 4 still gets a page 5 that is
+     set up: the two boss figures drawn, body.bzStep5 on, the Enter office tap armed. It is the same
+     routine the key step calls; nothing about its own work changes. */
+  window.__bzPage5=page5;
   function page5() {
     /* v976: take the key at the moment the page opens, not at bind time. */
     /* v1422 STAGING: step 5 does not wait for a key. The key is optional and can be made later from Settings,
