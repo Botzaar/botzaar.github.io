@@ -1,0 +1,79 @@
+name: apply-2154
+
+# 2154, on the served 2153: the wizard's sign-out control. It was a div with no role and no
+# tabindex, and its handler clicked the first matching button in the document - a hidden legacy
+# control - so every tap did nothing. It becomes a real button (role, tabindex, Enter/Space) whose
+# handler picks a candidate actually on screen and falls back to the app's own sign-out path; the
+# node is replaced rather than added to, so no second sign-out can fire. One hunk, one file.
+# Bumps every ?v= hook to 2154, stamps build.json, asserts every hash, deletes itself.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2154 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "789018"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "9a01411ef859452e21036ea540fd310c"
+          test "$(wc -c < staging/bz-steps-v2.js)" = "595385"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "1d5a5ecb2f34a7111a7110b1d9a5dea5"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "f0d07dfb7fe677adf0e25f424e12e850"
+          rm -f /tmp/2154.b64
+          echo 'LS0tIGEvYnotc3RlcHMtdjIuanMKKysrIGIvYnotc3RlcHMtdjIuanMKQEAgLTcwMzgsNSArNzAzOCw1NiBAQAogICB0cnkgeyB3aW5kb3cuX19iekFyQXBwbHkgPSBhcHBseTsgfSBjYXRjaCAoZSkge30KIH0pKCk7CiAKKyAgLyogMjE1MzogdGhlIGxheWVyJ3Mgc2lnbi1vdXQgaXMgYSBESVYgd2l0aCBjdXJzb3I6cG9pbnRlciBhbmQgbm8gcm9sZSBvciB0YWJpbmRleCwgc28gYSBrZXlib2FyZCBvcgorICAgICBzY3JlZW4tcmVhZGVyIG1lbWJlciBjYW5ub3QgcmVhY2ggaXQsIGFuZCBpdHMgY2xpY2sgaGFuZGxlciBwaWNrcyB0aGUgZmlyc3QgbWF0Y2hpbmcgbm9kZSBpbiB0aGUKKyAgICAgZG9jdW1lbnQgLSAjYWNCdG4sIGEgZGlzcGxheTpub25lIGxlZ2FjeSBidXR0b24gLSBzbyBhIHRhcCBkaWQgbm90aGluZy4gTWVhc3VyZWQgb24gdGhlIHNlcnZlZCBidWlsZDoKKyAgICAgZXhhY3RseSB0d28gY2FuZGlkYXRlcywgYWNCdG4gKGRpc3BsYXk6bm9uZSkgZmlyc3QgYW5kIGJ6U2V0T3V0IHNlY29uZCwgYm90aCAweDAgd2hpbGUgdGhlIHNldHRpbmdzCisgICAgIHNlY3Rpb24gaXMgY2xvc2VkLiBUaGUgbm9kZSBpcyByZXBsYWNlZCBieSBhIHJl' >> /tmp/2154.b64
+          echo 'YWwgYnV0dG9uIHdpdGggb25lIGhhbmRsZXIgb2YgaXRzIG93bjogaXQgcHJlZmVycyBhCisgICAgIGNhbmRpZGF0ZSB0aGF0IGlzIGFjdHVhbGx5IG9uIHNjcmVlbiwgYW5kIHdoZW4gdGhlcmUgaXMgbm9uZSBpdCBjYWxscyB0aGUgYXBwJ3Mgb3duIF9fYnpPdXRUaGVuUmVsb2FkLgorICAgICBUaGUgb2xkIG5vZGUgaXMgcmVwbGFjZWQgcmF0aGVyIHRoYW4gYWRkZWQgdG8sIHNvIHRoZSBidWlsZGVyJ3MgbGlzdGVuZXIgZ29lcyB3aXRoIGl0IGFuZCBubyBzZWNvbmQKKyAgICAgc2lnbi1vdXQgY2FuIGZpcmU7IGEgMTUwMG1zIGd1YXJkIGNvdmVycyB0aGUgb25lIHRpY2sgd2hlcmUgdGhlIGJ1aWxkZXIgY291bGQgcmUtYXR0YWNoLiAqLworICAoZnVuY3Rpb24gKCkgeworICAgIGlmICh3aW5kb3cuX19ielNvQnRuMjE1MykgcmV0dXJuOworICAgIHdpbmRvdy5fX2J6U29CdG4yMTUzID0gMTsKKyAgICB2YXIgbGFzdCA9IDA7CisgICAgZnVuY3Rpb24gZ28oKSB7CisgICAgICB2YXIgdCA9IERhdGUubm93KCk7CisgICAgICBpZiAodCAtIGxhc3QgPCAxNTAwKSByZXR1cm47CisgICAgICBsYXN0ID0gdDsKKyAgICAgIHZhciBwaWNrID0gbnVsbDsKKyAg' >> /tmp/2154.b64
+          echo 'ICAgIEFycmF5LnByb3RvdHlwZS5mb3JFYWNoLmNhbGwoZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnYnV0dG9uLGEsW3JvbGU9YnV0dG9uXScpLCBmdW5jdGlvbiAobikgeworICAgICAgICBpZiAocGljayB8fCBuLmlkID09PSAnYnpGeFNpZ25PdXQnKSByZXR1cm47CisgICAgICAgIGlmICghL14oc2lnbiBvdXR82KrYs9is2YrZhCDYp9mE2K7YsdmI2KwpJC9pLnRlc3QoKG4udGV4dENvbnRlbnQgfHwgJycpLnRyaW0oKSkpIHJldHVybjsKKyAgICAgICAgdmFyIHIgPSBuLmdldEJvdW5kaW5nQ2xpZW50UmVjdCgpOworICAgICAgICBpZiAoci53aWR0aCA+IDAgJiYgci5oZWlnaHQgPiAwKSBwaWNrID0gbjsKKyAgICAgIH0pOworICAgICAgaWYgKHBpY2spIHsgd2luZG93Ll9fYnpTb1BhdGggPSAndmlzaWJsZSc7IHRyeSB7IHBpY2suY2xpY2soKTsgfSBjYXRjaCAoZSkge30gcmV0dXJuOyB9CisgICAgICBpZiAodHlwZW9mIHdpbmRvdy5fX2J6T3V0VGhlblJlbG9hZCA9PT0gJ2Z1bmN0aW9uJykgeyB3aW5kb3cuX19ielNvUGF0aCA9ICdyZWxvYWQnOyB0cnkgeyB3aW5kb3cuX19iek91dFRoZW5SZWxvYWQoKTsgfSBjYXRjaCAoZSkge30gcmV0dXJu' >> /tmp/2154.b64
+          echo 'OyB9CisgICAgICB2YXIgc3QgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYnpTZXRPdXQnKTsKKyAgICAgIGlmIChzdCkgeyB3aW5kb3cuX19ielNvUGF0aCA9ICdzZXR0aW5ncyc7IHRyeSB7IHN0LmNsaWNrKCk7IH0gY2F0Y2ggKGUpIHt9IH0KKyAgICB9CisgICAgZnVuY3Rpb24gdXAoKSB7CisgICAgICB2YXIgZWwgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYnpGeFNpZ25PdXQnKTsKKyAgICAgIGlmICghZWwgfHwgZWwuZ2V0QXR0cmlidXRlKCdkYXRhLWJ6c28nKSA9PT0gJzEnKSByZXR1cm47CisgICAgICB2YXIgYiA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2J1dHRvbicpOworICAgICAgYi5pZCA9ICdiekZ4U2lnbk91dCc7CisgICAgICBiLnR5cGUgPSAnYnV0dG9uJzsKKyAgICAgIGIuc2V0QXR0cmlidXRlKCdkYXRhLWJ6c28nLCAnMScpOworICAgICAgYi5zZXRBdHRyaWJ1dGUoJ3JvbGUnLCAnYnV0dG9uJyk7CisgICAgICBiLnNldEF0dHJpYnV0ZSgndGFiaW5kZXgnLCAnMCcpOworICAgICAgYi5zZXRBdHRyaWJ1dGUoJ2FyaWEtbGFiZWwnLCAn2KrYs9is2YrZhCDYp9mE2K7YsdmI2KwnKTsKKyAgICAgIGIudGV4dENvbnRlbnQg' >> /tmp/2154.b64
+          echo 'PSAoZWwudGV4dENvbnRlbnQgfHwgJycpLnRyaW0oKTsKKyAgICAgIGIuc3R5bGUuY3NzVGV4dCA9IChlbC5nZXRBdHRyaWJ1dGUoJ3N0eWxlJykgfHwgJycpICsKKyAgICAgICAgJztiYWNrZ3JvdW5kOm5vbmU7Ym9yZGVyOjA7cGFkZGluZzowO21hcmdpbjowO2ZvbnQ6aW5oZXJpdDtmb250LXNpemU6OXB4O2xldHRlci1zcGFjaW5nOi4xNGVtO2ZvbnQtd2VpZ2h0OjcwMDtjb2xvcjojOGZhMGM4O2N1cnNvcjpwb2ludGVyO3BvaW50ZXItZXZlbnRzOmF1dG8nOworICAgICAgYi5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGdvKTsKKyAgICAgIGIuYWRkRXZlbnRMaXN0ZW5lcigna2V5ZG93bicsIGZ1bmN0aW9uIChlKSB7CisgICAgICAgIGlmIChlLmtleSA9PT0gJ0VudGVyJyB8fCBlLmtleSA9PT0gJyAnIHx8IGUua2V5ID09PSAnU3BhY2ViYXInKSB7IGUucHJldmVudERlZmF1bHQoKTsgZ28oKTsgfQorICAgICAgfSk7CisgICAgICB0cnkgeyBlbC5wYXJlbnROb2RlLnJlcGxhY2VDaGlsZChiLCBlbCk7IH0gY2F0Y2ggKGUpIHt9CisgICAgfQorICAgIHVwKCk7CisgICAgc2V0SW50ZXJ2YWwodXAsIDQwMCk7CisgIH0pKCk7CisKICAgYm9vdCgpOwog' >> /tmp/2154.b64
+          echo 'fSkoKTsK' >> /tmp/2154.b64
+          tr -d '\n' < /tmp/2154.b64 | base64 -d > /tmp/2154.patch
+          test "$(wc -c < /tmp/2154.patch)" = "3006"
+          test "$(md5sum /tmp/2154.patch | cut -d' ' -f1)" = "6879a9d3a1434fd5c0f0078bdc2ba19d"
+          test "$(sha256sum /tmp/2154.patch | cut -d' ' -f1)" = "b856842fbc526d448f7325b12ad78d2a5179c2b72795f3d51db4032153bfd216"
+          test "$(grep -c '^@@' /tmp/2154.patch)" = "1"
+          patch -p1 -F0 --directory=staging < /tmp/2154.patch
+          test "$(wc -c < staging/bz-steps-v2.js)" = "598196"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "ff476ab2b4b685780b42e717759b2f3a"
+          node --check staging/bz-steps-v2.js
+          node --check staging/bz-five.js
+          node --check staging/ext.js
+          node --check staging/bz-signup.js
+          sed -i 's/?v=2153/?v=2154/g' staging/index.html
+          printf '{"build":"2154"}' > staging/build.json
+          test "$(wc -c < staging/index.html)" = "789018"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "bb46a91b7d72e728d265012585692020"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "5d1747737a95b12eae766c1166e8e2e2"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "ff476ab2b4b685780b42e717759b2f3a"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(grep -o '?v=2154' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2153' staging/index.html | wc -l)" = "0"
+          test "$(grep -c 'bz-steps-v2.js?v=2154' staging/index.html)" -ge 1
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2154.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2154 staging: the sign-out control is a real button"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2154-run
