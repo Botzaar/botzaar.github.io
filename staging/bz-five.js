@@ -671,7 +671,10 @@ function bzSettle(fn) {
           gen.textContent = before ? 'Generate again' : 'Generate API key';
           if (_ms.err) { say(String(_ms.err)); return; }
           var k2 = '';
-          try { k2 = readKey(); } catch (e) {}
+          /* v2174: the key on this sheet is the one the confirmation just proved, taken from
+             window.__bzTok itself. readKey() prefers the app's own key boxes, and a stale value
+             in one of them could put a different, dead key on the screen after a good mint. */
+          try { k2 = String(window.__bzTok || ''); } catch (e) {}
           if (k2) { openUp(k2); return; }
           say('The key was made but did not reach this page. Open Settings to see it.');
           return;
