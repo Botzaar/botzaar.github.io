@@ -4460,7 +4460,10 @@
          hint string into that element before the engine translated the parent, which is
          where the English kept coming from; bz-five.js writes the Arabic there itself
          (v2141-1), so one writer is enough. */
-      slots: { p5uh: [], p5nh: ['#bzNameHint'],
+      /* 2162: the username rule sits under the username field. bz-five.js writes it on the
+         username's own group (#bzNameHint, attached to #xGi); it was being slotted under the
+         Botzaar name, so the username field had no rule line at all in Arabic. */
+      slots: { p5uh: ['#bzNameHint'], p5nh: [],
                p5e: ['#bzNameErr'], p5f: ['#xFb', '#xFg'], p5g: ['#xGah'], p5h: ['#xGn'] },
       next: 'xGb', back: 'xGk', nextLabel: 'Enter office' }
   };
@@ -4498,6 +4501,9 @@
     '#bzFxPn #bz5copy{height:38px!important;width:100%!important;border-radius:12px!important;background:#5fd0c4!important;' +
       'border:1px solid #5fd0c4!important;color:#04120f!important;font-size:13px!important;font-weight:700!important}' +
     '#bzFxPn #bz5khint,#bzFxPn #bz5uHint,#bzFxPn #bzNameHint,#bzFxPn #xGe{font-size:9.5px!important;line-height:1.35!important;color:#6f7c9e!important}' +
+    /* 2162: one rule line on this step, and it is the one in the username slot. The duplicate
+       the app keeps inside its own gate is never painted in the layer. */
+    '#bzFxPn #bz5uHint{display:none!important}' +
     '#bzFxPn #bzNameErr{font-size:9.5px!important;line-height:1.35!important;color:#ffb86b!important;margin-top:4px!important}' +
     '#bzFxPn #xGi,#bzFxPn #xGnm{width:100%!important;max-width:100%!important;height:38px!important;border-radius:12px!important;' +
       'background:#0c1120!important;border:1px solid #223050!important;color:#e8ecf4!important;font-size:13.5px!important;padding:0 12px!important}' +
