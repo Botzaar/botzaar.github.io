@@ -1,0 +1,76 @@
+name: apply-2150
+
+# 2150, on the served 2148: the layer's three sign-out proxies looked for a control whose text
+# matches /^sign out$/i, English only. On an Arabic page the control reads "تسجيل الخروج", nothing
+# matched and the handler returned without doing anything, so every tap was inert. The proxies now
+# match both labels. Three hunks, one file. Bumps every ?v= hook to 2150, stamps build.json,
+# asserts every hash, deletes itself.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2150 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "787925"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "0f2eb235aa224fd592ff8e009ce8ee41"
+          test "$(wc -c < staging/bz-steps-v2.js)" = "592328"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "907a9d3c7de9f1a5b7858ef03a1012a3"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "04aa56bf73f36455097555afdc6a74c8"
+          rm -f /tmp/2150.b64
+          echo 'LS0tIGEvYnotc3RlcHMtdjIuanMKKysrIGIvYnotc3RlcHMtdjIuanMKQEAgLTI5NDEsNyArMjk0MSw3IEBACiAgICAgICAgICAgdmFyIGNhbmQgPSBudWxsOwogICAgICAgICAgIEFycmF5LnByb3RvdHlwZS5mb3JFYWNoLmNhbGwoZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnYnV0dG9uLGEsW3JvbGU9YnV0dG9uXScpLCBmdW5jdGlvbiAoYikgewogICAgICAgICAgICAgdmFyIHQgPSAoYi50ZXh0Q29udGVudCB8fCAnJykudHJpbSgpOwotICAgICAgICAgICAgaWYgKCFjYW5kICYmIC9ec2lnbiBvdXQkL2kudGVzdCh0KSkgY2FuZCA9IGI7CisgICAgICAgICAgICBpZiAoIWNhbmQgJiYgL14oc2lnbiBvdXR82KrYs9is2YrZhCDYp9mE2K7YsdmI2KwpJC9pLnRlc3QodCkpIGNhbmQgPSBiOwogICAgICAgICAgIH0pOwogICAgICAgICAgIGlmIChjYW5kKSB7IGNhbmQuY2xpY2soKTsgcmV0dXJuOyB9CiAgICAgICAgICAgaWYgKHdpbmRvdy5iekZsb3cgJiYgdHlwZW9mIHdpbmRvdy5iekZsb3cubW92ZSA9PT0gJ2Z1bmN0aW9uJykgeyB3aW5kb3cuYnpGbG93Lm1vdmUoJ3NpZ25fb3V0Jyk7IH0KQEAgLTM0MzgsMTIgKzM0MzgsMTUgQEAKICAgICAgICAg' >> /tmp/2150.b64
+          echo 'fSk7CiAgICAgICB9KTsKICAgICB9CisgICAgLyogMjE1MDogdGhlIGFwcCdzIG93biBzaWduLW91dCBjb250cm9sIHJlYWRzICJTaWduIG91dCIgaW4gRW5nbGlzaCBhbmQg2KrYs9is2YrZhCDYp9mE2K7YsdmI2KwgaW4gQXJhYmljLCBhbmQgYWxsIHRocmVlIG9mIHRoZXNlCisgICAgICAgcHJveGllcyBvbmx5IGV2ZXIgbWF0Y2hlZCB0aGUgRW5nbGlzaCB3b3Jkcy4gT24gYW4gQXJhYmljIHBhZ2UgdGhleSBmb3VuZCBub3RoaW5nLCBzbyB0aGUgdGFwIGRpZAorICAgICAgIG5vdGhpbmcgYXQgYWxsIC0gdGhlIGRlYWQgc2lnbi1vdXQuIEJvdGggbGFiZWxzIGFyZSBtYXRjaGVkIG5vdywgaW4gYWxsIHRocmVlIHBsYWNlcy4gKi8KICAgICB2YXIgc28gPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYnpGeFNpZ25PdXQnKTsKICAgICBpZiAoc28pIHsKICAgICAgIHNvLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgZnVuY3Rpb24gKCkgewogICAgICAgICB2YXIgYiA9IG51bGw7CiAgICAgICAgIEFycmF5LnByb3RvdHlwZS5mb3JFYWNoLmNhbGwoZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnYnV0dG9uLGEsW3JvbGU9YnV0dG9uXScpLCBmdW5jdGlv' >> /tmp/2150.b64
+          echo 'biAobikgewotICAgICAgICAgIGlmICghYiAmJiAvXnNpZ24gb3V0JC9pLnRlc3QoKG4udGV4dENvbnRlbnQgfHwgJycpLnRyaW0oKSkpIGIgPSBuOworICAgICAgICAgIGlmICghYiAmJiAvXihzaWduIG91dHzYqtiz2KzZitmEINin2YTYrtix2YjYrCkkL2kudGVzdCgobi50ZXh0Q29udGVudCB8fCAnJykudHJpbSgpKSkgYiA9IG47CiAgICAgICAgIH0pOwogICAgICAgICBpZiAoYikgYi5jbGljaygpOwogICAgICAgICAvKiBTaWduaW5nIG91dCBwdXRzIHRoZSBtZW1iZXIgYmFjayBvbiBwYWdlIDEsIGFuZCBwYWdlIDEgY2FycmllcyB0aGUgYXBwJ3Mgb3duIEdvb2dsZQpAQCAtNDczOSw3ICs0NzQyLDcgQEAKICAgICBpZiAoc28pIHNvLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgZnVuY3Rpb24gKCkgewogICAgICAgdmFyIGIgPSBudWxsOwogICAgICAgQXJyYXkucHJvdG90eXBlLmZvckVhY2guY2FsbChkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCdidXR0b24sYSxbcm9sZT1idXR0b25dJyksIGZ1bmN0aW9uIChuKSB7Ci0gICAgICAgIGlmICghYiAmJiAvXnNpZ24gb3V0JC9pLnRlc3QoKG4udGV4dENvbnRlbnQgfHwgJycpLnRyaW0oKSkpIGIg' >> /tmp/2150.b64
+          echo 'PSBuOworICAgICAgICBpZiAoIWIgJiYgL14oc2lnbiBvdXR82KrYs9is2YrZhCDYp9mE2K7YsdmI2KwpJC9pLnRlc3QoKG4udGV4dENvbnRlbnQgfHwgJycpLnRyaW0oKSkpIGIgPSBuOwogICAgICAgfSk7CiAgICAgICBpZiAoYikgYi5jbGljaygpOwogICAgIH0pOwo=' >> /tmp/2150.b64
+          tr -d '\n' < /tmp/2150.b64 | base64 -d > /tmp/2150.patch
+          test "$(wc -c < /tmp/2150.patch)" = "1952"
+          test "$(md5sum /tmp/2150.patch | cut -d' ' -f1)" = "5b53cc42bfee3c2c2b888ee182c6b062"
+          test "$(sha256sum /tmp/2150.patch | cut -d' ' -f1)" = "1d106e882a2767eeffb73961aaa594c76662049d3081ac6f8f991181ad997612"
+          test "$(grep -c '^@@' /tmp/2150.patch)" = "3"
+          patch -p1 --directory=staging < /tmp/2150.patch
+          test "$(wc -c < staging/bz-steps-v2.js)" = "592741"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "3b1c9374637668611db36f9820c65276"
+          node --check staging/bz-steps-v2.js
+          node --check staging/bz-five.js
+          node --check staging/ext.js
+          node --check staging/bz-signup.js
+          sed -i 's/?v=2148/?v=2150/g' staging/index.html
+          printf '{"build":"2150"}' > staging/build.json
+          test "$(wc -c < staging/index.html)" = "787925"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "3cb214b4a7740df9f0b54503bee93f30"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "225437b61d36ed7b1428922d0bf0ab1e"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "3b1c9374637668611db36f9820c65276"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "8d36bffe0a791b8efbe66cab81206bed"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "6527698b480a07558812cbc3702d786b"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(grep -o '?v=2150' staging/index.html | wc -l)" = "18"
+          test "$(grep -o '?v=2148' staging/index.html | wc -l)" = "0"
+          test "$(grep -c 'bz-steps-v2.js?v=2150' staging/index.html)" -ge 1
+          git rm -q -f --ignore-unmatch .github/workflows/stage-2150.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2150 staging: sign-out works on an Arabic page"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2150-run
