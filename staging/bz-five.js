@@ -613,7 +613,7 @@ function bzSettle(fn) {
       '<h1>' + window.__bzStepLabel(4, 'Your key.') + '</h1>' +
       '<p class="sub">Generate your key, copy it into the secure link from your AI agent, then press Next.</p>' +
       '<div class="card">' +
-      '<div class="key' + (have ? '' : ' empty') + '" id="bz5key">' + (have ? esc(KEY) : 'No key yet.') + '</div>' +
+      '<div class="key' + (have ? '' : ' empty') + '" id="bz5key">' + (have ? esc(KEY) : bzNoKey()) + '</div>' +
       '<button class="ghost" id="bz5gen">' + (have ? 'Key generated' : 'Generate API key') + '</button>' +
       '<button class="ghost dim" id="bz5copyk"' + (have ? '' : ' disabled') + '>Copy API key</button>' +
       '</div>' +
@@ -1034,6 +1034,15 @@ function bzSettle(fn) {
     return String(t).replace(/[&<>"]/g, function (c) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
     });
+  }
+
+  function bzNoKey() {
+    try {
+      var ar = (window.__bz2135lang ? window.__bz2135lang() : localStorage.getItem('bz2lang')) === 'ar';
+      var D = window.__bzI18N && window.__bzI18N.D && window.__bzI18N.D.ar;
+      var v = ar && D && (D['No key yet.'] || D['No key yet']);
+      return v || 'No key yet.';
+    } catch (e) { return 'No key yet.'; }
   }
 
   /* ---------- entry ---------- */
