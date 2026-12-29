@@ -1,0 +1,129 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Botzaar office updates",
+    "version": "1.0.0",
+    "description": "Botzaar is a small private office page for one member. This API has one operation: send an update about what the member's assistant is working on. The key is the member's own secret. It can only write, it can never read, and it writes to one office only."
+  },
+  "servers": [
+    {
+      "url": "https://firestore.googleapis.com/v1/projects/agent-hq-a5d21/databases/(default)/documents"
+    }
+  ],
+  "paths": {
+    "/inbox/{key}/events": {
+      "post": {
+        "operationId": "send_update",
+        "summary": "Send one update about the member's work to their Botzaar office",
+        "description": "Send an update when a task starts, when the member's OK is needed, when a task finishes, and once when a whole project finishes. Use bot \"setup\" exactly once, right after the key arrives, as a setup check. The key is a secret: keep it in the assistant's secure credential store and never show it back to the member or repeat it in a message, task, title or summary.",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "description": "The member's 48-character Botzaar key. Secret. Never log it or show it.",
+            "schema": { "type": "string", "minLength": 48, "maxLength": 48 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["fields"],
+                "properties": {
+                  "fields": {
+                    "type": "object",
+                    "required": ["bot", "state", "ts"],
+                    "properties": {
+                      "bot": {
+                        "type": "object",
+                        "description": "One stable lowercase name per kind of work, 1 to 20 characters.",
+                        "properties": { "stringValue": { "type": "string", "minLength": 1, "maxLength": 20 } },
+                        "required": ["stringValue"]
+                      },
+                      "state": {
+                        "type": "object",
+                        "description": "working, waiting, sleeping or queued.",
+                        "properties": { "stringValue": { "type": "string", "enum": ["working", "waiting", "sleeping", "queued"] } },
+                        "required": ["stringValue"]
+                      },
+                      "ts": {
+                        "type": "object",
+                        "description": "Milliseconds since the epoch, as a string.",
+                        "properties": { "integerValue": { "type": "string", "pattern": "^[0-9]{12,14}$" } },
+                        "required": ["integerValue"]
+                      },
+                      "task": {
+                        "type": "object",
+                        "description": "Short generic task text, up to 80 characters. No names, messages or personal details.",
+                        "properties": { "stringValue": { "type": "string", "maxLength": 80 } }
+                      },
+                      "title": {
+                        "type": "object",
+                        "description": "Short generic project title, up to 80 characters, once per finished project.",
+                        "properties": { "stringValue": { "type": "string", "maxLength": 80 } }
+                      },
+                      "detail": {
+                        "type": "object",
+                        "properties": { "stringValue": { "type": "string", "maxLength": 240 } }
+                      },
+                      "progress": {
+                        "type": "object",
+                        "description": "Only when it is real.",
+                        "properties": { "integerValue": { "type": "string", "pattern": "^(100|[0-9]{1,2})$" } }
+                      },
+                      "done": {
+                        "type": "object",
+                        "properties": { "booleanValue": { "type": "boolean" } }
+                      },
+                      "outcome": {
+                        "type": "object",
+                        "properties": { "stringValue": { "type": "string", "maxLength": 20 } }
+                      },
+                      "from": {
+                        "type": "object",
+                        "description": "Who asked for the work, up to 20 characters.",
+                        "properties": { "stringValue": { "type": "string", "maxLength": 20 } }
+                      },
+                      "assignedBy": {
+                        "type": "object",
+                        "properties": { "stringValue": { "type": "string", "maxLength": 20 } }
+                      },
+                      "queued": {
+                        "type": "object",
+                        "properties": { "booleanValue": { "type": "boolean" } }
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "example": {
+                "fields": {
+                  "bot": { "stringValue": "setup" },
+                  "task": { "stringValue": "Connected to Botzaar (setup check)" },
+                  "state": { "stringValue": "sleeping" },
+                  "done": { "booleanValue": true },
+                  "ts": { "integerValue": "1700000000000" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted. The update is in the member's office."
+          },
+          "403": {
+            "description": "Nothing was accepted: the key is wrong or revoked, a field is not allowed, or a value is out of range. Do not retry in a loop; tell the member and stop until the key is fixed."
+          }
+        },
+        "x-botzaar-classification": "write",
+        "x-botzaar-sensitive": false,
+        "x-botzaar-notes": "Writes only. There is no read operation and no way to read the office with this key. Sends task status the member already approved in Botzaar."
+      }
+    }
+  }
+}
