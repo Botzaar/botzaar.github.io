@@ -1,0 +1,60 @@
+name: wall-probe
+on:
+  push:
+    branches: [Cokfemo-patch-27]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: install
+        run: |
+          npm init -y > /dev/null
+          npm i -D @playwright/test > /dev/null 2>&1
+          npx playwright install --with-deps chromium > /dev/null 2>&1
+      - name: probe the wall
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory . > /dev/null 2>&1 &
+          sleep 1
+          cat > probe.mjs <<'JS'
+          import { chromium } from '@playwright/test';
+          const b = await chromium.launch();
+          const p = await b.newPage({ viewport: { width: 414, height: 736 }, isMobile: true, hasTouch: true });
+          const navs = [];
+          p.on('framenavigated', (f) => { if (f === p.mainFrame()) navs.push(f.url()); });
+          const failed = [];
+          p.on('requestfailed', (r) => failed.push(r.url().replace('http://127.0.0.1:8080', '') + ' ' + ((r.failure() && r.failure().errorText) || '')));
+          const errors = [];
+          p.on('pageerror', (e) => errors.push(String(e.message).slice(0, 120)));
+          await p.goto('http://127.0.0.1:8080/', { waitUntil: 'domcontentloaded' });
+          const t0 = p.url();
+          const early = await p.evaluate(() => (document.body.innerText || '').slice(0, 200).replace(/\s+/g, ' '));
+          await p.waitForTimeout(20000);
+          const t1 = p.url();
+          const state = await p.evaluate(() => {
+            const vis = (id) => { const e = document.getElementById(id); if (!e) return null; const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return c.display + '/' + c.opacity + '/' + Math.round(r.width) + 'x' + Math.round(r.height); };
+            return {
+              title: document.title,
+              build: document.documentElement.getAttribute('data-build'),
+              gate: vis('gate'), signinSheet: vis('bzS2'), fxDoor: vis('bzFxS1'), office: vis('dash'),
+              body: (document.body.innerText || '').slice(0, 300).replace(/\s+/g, ' '),
+            };
+          });
+          console.log('PROBE ' + JSON.stringify({ t0, t1, navigated: t0 !== t1, navs, failed, errors, early, state }, null, 1));
+          await p.screenshot({ path: 'wall.png' });
+          await b.close();
+          JS
+          node probe.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wall-probe
+          path: wall.png
+          if-no-files-found: ignore
