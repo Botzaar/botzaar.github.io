@@ -1,0 +1,101 @@
+--- a/staging/index.html
+
++++ b/staging/index.html
+
+@@ -41,4 +41,5 @@
+
+    try{if(window.__bzLdOn&&!window.__bzLdDone)window.__bzLdOn();}catch(x){}
+    ld.style.setProperty('display','flex','important');
++   try{if(window.__bzLdNewRunNow)window.__bzLdNewRunNow();}catch(xN){}
+    say(ld);
+    try{var cov=document.getElementById('bzPpNow');if(cov)cov.style.setProperty('display','none','important');}catch(x){}
+@@ -66,5 +67,5 @@
+
+      hold();
+      try{if(window.__bzLdOn&&!window.__bzLdDone)window.__bzLdOn();}catch(x){}
+-     ld.style.setProperty('display','flex','important');say(ld);
++     ld.style.setProperty('display','flex','important');try{if(window.__bzLdNewRunNow)window.__bzLdNewRunNow();}catch(xN2){}say(ld);
+      var n2=0,iv2=setInterval(function(){n2++;
+       try{
+@@ -1725,5 +1726,11 @@
+
+  window.__bzLdAnyUp=function(){try{return fills().length>0;}catch(e){return false;}};
+  window.__bzLdUnderUp=function(){try{return ldVis('#bzLd')||ldVis('#bzLd2')||ldVis('#bzLdOv');}catch(e){return false;}};
+- window.__bzLdReset=function(){try{_floor=0;_shown=0;_fin=0;paintFill();}catch(e){}};
++ /* 2201: one run per page. Once the number has moved in this document it never goes back to zero: the
++    reset was how a loader that came back after a gap - the next stage, a redraw, a second read - climbed
++    again from the bottom. A real new load is a new document, and starts at zero by itself. */
++ window.__bzLdReset=function(){try{if(_shown>0||_floor>0)return;_floor=0;_shown=0;_fin=0;paintFill();}catch(e){}};
++ /* 2201: the one place a load genuinely begins again inside the same document - a new member's first office
++    after the sign-up sheet. Everything else that used to reset now only ever goes up. */
++ window.__bzLdNewRunNow=function(){try{_floor=0;_shown=0;_fin=0;paintFill();}catch(e){}};
+  /* 2120: a new run means the last one finished (the value reached the top) or nothing has been on screen for
+     a while. A robot taking over mid-climb is a handover, not a new run, and keeps the value. */
+@@ -1732,9 +1739,14 @@
+
+     been appended is painted before the browser draws, so it never shows one empty frame first. */
+  window.__bzLdSync=function(){try{paintFill();}catch(e){}};
+- window.__bzLdFinish=function(){try{if(_fin&&_shown>=100)return;_fin=1;_floor=100;_shown=100;
++ /* 2201: while the boot cover is up the page has not landed - a finish now would paint the robot full
++    under a screen that is still building. The cover's own drop calls this again after it clears the flag. */
++ window.__bzLdFinish=function(){try{if(window.__bzPpBoot)return;if(_fin&&_shown>=100)return;_fin=1;_floor=100;_shown=100;
+   var rs=fills();for(var i=0;i<rs.length;i++){try{rs[i].style.transition='clip-path .06s linear';rs[i].style.webkitTransition='clip-path .06s linear';}catch(e){}}
+   paintFill();}catch(e){}};
+  /* the app reports a real stage: it raises the floor and never moves the robot by itself */
+- window.__bzLdFill=function(v){try{var _v=Math.max(0,Math.min(100,Number(v)||0));if(_v>_floor)_floor=_v;if(_floor>=100)window.__bzLdFinish();}catch(e){}};
++ /* 2201: a stage raises the floor to 99 and no further - 100 is the landing, not a stage. The app
++    reports 100 about three seconds into a returning member's boot, while the profile is still being
++    built, and that is what pinned the robot full under a screen that had not finished. */
++ window.__bzLdFill=function(v){try{var _v=Math.max(0,Math.min(99,Number(v)||0));if(_v>_floor)_floor=_v;}catch(e){}};
+  function fillStep(){
+   try{
+@@ -1749,11 +1761,14 @@
+
+        to the next rung times 0.6, floored so it always moves and capped so it never leaps. Past the last rung
+        it crawls the last few percent, so it is still moving when the load ends instead of sitting full. */
++    /* 2201: the number walks up to the rung or the floor a stage has actually reached, and holds there.
++       It used to sprint (up to 10 a tick) and to creep towards 100 on its own between stages, so it
++       could sit full while the office was still being built. */
+     var nxt=0,i;
+     for(i=0;i<FILL_A.length;i++){if(FILL_A[i]>v+2){nxt=FILL_A[i];break;}}
+-    var tgt=Math.max(nxt,_floor);
+-    if(tgt>v+0.01)step=Math.min(10,Math.max(0.35,(tgt-v)*0.6));
+-    else step=Math.max(0.05,(100-v)*0.02);
++    var tgt=Math.min(99,Math.max(nxt,_floor));
++    if(tgt>v+0.01)step=Math.min(2.4,Math.max(0.3,(tgt-v)*0.4));
++    else step=0;
+    }
+-   v+=step;if(v>100)v=100;if(v>_shown)_shown=v;
++   v+=step;var _cap=_fin?100:99;if(v>_cap)v=_cap;if(v>_shown)_shown=v;
+    paintFill();
+   }catch(e){}
+@@ -7101,5 +7116,6 @@
+
+      set from whatever number a step reported, so a step that reported 100 first and a smaller number after
+      pulled the fill back down - the screen looked full, then emptied and filled again. */
+-  if(pct!==undefined&&pct!==null){var f=d.querySelector('.rbF');if(f){var _v=Math.max(0,Math.min(100,Number(pct)||0));if(_v<fillPct)_v=fillPct;fillPct=_v;f.style.clipPath='inset('+(100-_v)+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}}
++  /* 2201: the page clock is the only writer of the fill. The cover used to write its own number here,
++     which is the second hand that made the robot flicker between full and half on every stage. */
+  }
+  function hookLd(){
+@@ -7128,5 +7144,6 @@
+
+   /* 2118: a show begins where the fill already is. A cover that takes over from the loader in the same run
+      continues that run; only a cover that is the first thing on screen starts empty. */
+-  fillPct=0;try{if(window.__bzLdUnderUp&&window.__bzLdUnderUp()&&window.__bzLdPct){fillPct=window.__bzLdPct();}else if(window.__bzLdReset){window.__bzLdReset();}}catch(e0){}
++  /* 2201: a cover joins the run it is part of. It never starts it again from the bottom. */
++  fillPct=0;try{if(window.__bzLdPct){fillPct=window.__bzLdPct();}}catch(e0){}
+   var f=d.querySelector('.rbF');if(f){f.style.clipPath='inset('+(100-fillPct)+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}
+   d.classList.remove('on');
+@@ -7306,7 +7323,7 @@
+
+  var PROG={pct:0,target:10},PHASE=1;
+  function progApply(){
+-  var d=document.getElementById('bzPpNow');if(!d)return;
+-  var f=d.querySelector('.rbF');if(!f)return;
+-  f.style.clipPath='inset('+(100-Math.round(PROG.pct*10)/10)+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;
++  /* 2201: one fill for the whole page. The cover reports its milestone as the page's floor instead of
++     painting its own robot, so the number he sees is the single page clock. */
++  try{if(window.__bzLdFill)window.__bzLdFill(Math.round(PROG.pct*10)/10,1);}catch(e){}
+  }
+  function progTarget(v){if(v>PROG.target){PROG.target=v;}}
