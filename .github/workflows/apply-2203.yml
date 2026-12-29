@@ -24,11 +24,11 @@ jobs:
         run: |
           set -eux
           test "$(wc -c < staging/index.html)" = "796461"
-          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "ed26501426226f741aa5550b1a23f2bb"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "fb17f35a8f8b7efb5245d420289f7032"
           test "$(wc -c < staging/bz-setuser.js)" = "15348"
           test "$(md5sum staging/bz-setuser.js | cut -d' ' -f1)" = "8189918796448282e37f3916b12863ce"
           test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "8bd3ee13dd905a3f2bdd889cddc4c115"
-          test "$(cat staging/build.json)" = '{"build":"2201"}'
+          test "$(cat staging/build.json)" = '{"build":"2202"}'
           test "$(grep -o 'bz-setuser.js?v=2199' staging/index.html | wc -l)" = "1"
           cat > /tmp/p2203.diff <<'BZ_PATCH2203_EOF'
           diff --git a/staging/bz-setuser.js b/staging/bz-setuser.js
@@ -102,25 +102,25 @@ jobs:
           patch -p1 < /tmp/p2203.diff
           printf '{"build":"2203"}' > staging/build.json
           test "$(wc -c < staging/index.html)" = "796461"
-          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "b7d71baafeff541a79ba890c77b35092"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "31540f6bf8fc059fedee19ca00afc9e0"
           test "$(grep -o 'bz-setuser.js?v=2203' staging/index.html | wc -l)" = "1"
           test "$(grep -o 'bz-setuser.js?v=2199' staging/index.html | wc -l)" = "0"
           test "$(wc -c < staging/bz-setuser.js)" = "15723"
           test "$(md5sum staging/bz-setuser.js | cut -d' ' -f1)" = "9deec5c2a735bbd4df140506c38a3fbb"
           node --check staging/bz-setuser.js
           test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "8bd3ee13dd905a3f2bdd889cddc4c115"
-          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "67a781cb455a720f4ebbd171412fe84a"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "a45e80651a4ab756177c8983b6ed7ab9"
           test "$(md5sum staging/bz-findclose.js | cut -d' ' -f1)" = "5395b8b35f384697acb92c8d3f22208e"
-          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "98f1b4af823eeebf1b66c77bbdc5e7d5"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "24db9cb6292242b8eccfa0ce0cbc052e"
           test "$(md5sum staging/bz-flow.js | cut -d' ' -f1)" = "1f85073aa3fa74f407b64e27698dcbf8"
           test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "09f9a298e777a8070a73a29dbbc2ed1a"
-          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "33fc25e688a698eeb3b0500123d194f6"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "0fb91eb3f71b767696e14babdce77fd4"
           test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
           test "$(md5sum staging/connect.html | cut -d' ' -f1)" = "d8ef746546f376cc48e479be402a0678"
           test "$(wc -c < staging/build.json)" = "16"
           test "$(md5sum staging/build.json | cut -d' ' -f1)" = "61156253d6804f5a2399afc52a142a10"
           test "$(cat staging/build.json)" = '{"build":"2203"}'
-          test "$(grep -o '?v=2192' staging/index.html | wc -l)" = "16"
+          test "$(grep -o '?v=2192' staging/index.html | wc -l)" = "14"
           test "$(grep -o 'i18n.js?v=2200' staging/index.html | wc -l)" = "1"
           git rm -q -f --ignore-unmatch .github/workflows/apply-2203.yml
           git add -A
