@@ -1,12 +1,11 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="425" class="bzBoot">
+<html lang="en" dir="ltr" data-build="2218" class="bzBoot">
 <script id="bzHandoffLd">/* 1695: one loader for the hand-off. Tapping "Enter office" used to close the sheet first and raise
    the loading screen about 300ms later, so the member saw a black gap, and two different screens
    (the boot one and the office cover) played one after the other. The boot screen is now raised in the
    same tick as the tap, before the sheet closes, it says the office is loading, and it stays until the
    office has painted. The office cover is kept off during that window so only one screen is seen. */
 (function(){try{
- var AR=['بحمّل المكتب…','Loading the office…'];
  /* 1698: no text of ours. The loader is production's own (#bzLd): same robot, same wordmark, same
     status line, written by the app's own stage machine. We only fix WHEN it is up. */
  function say(ld){}
@@ -30,17 +29,49 @@
    document.head.appendChild(st);return st;
   }catch(e){return null;}
  }
- function release(){try{var st=document.getElementById('bzHold');if(st)st.parentNode.removeChild(st);var ld=document.getElementById('bzLd');if(ld)ld.style.setProperty('display','none','important');}catch(e){}}
+ /* 2212: keep the loading screen's markup while it is still in the document. The app removes both #bzLd
+    and #bzLdOv when the office opens, so by the time the member taps Enter office the hand-off below had
+    nothing to raise and returned at its own "if(!ld)return" - which is the blank dark page he saw. */
+ function keepLd(){try{var k=document.getElementById('bzLdOv');if(k&&!window.__bzLdOvKeep)window.__bzLdOvKeep=k.outerHTML;}catch(x){}}
+ /* the node is parsed a few milliseconds after this script runs and removed later in the boot, so this
+    takes it the moment it exists rather than trusting one event to land in between. */
+ try{var _kc=0,_kiv=setInterval(function(){_kc++;try{keepLd();}catch(x){}if(window.__bzLdOvKeep||_kc>400)clearInterval(_kiv);},20);keepLd();}catch(x){}
+ function release(){try{var st=document.getElementById('bzHold');if(st)st.parentNode.removeChild(st);var ld=document.getElementById('bzLd');if(ld)ld.style.setProperty('display','none','important');/* 2212: the office drew in this document, so the freeze the tap put on the number is lifted - it only exists for the window in which this document is being replaced. */try{window.__bzLdFreeze=0;}catch(x){}}catch(e){}}
 
 
  document.addEventListener('click',function(e){
   try{
    var t=e.target;if(!t||!t.closest)return;
    if(!t.closest('#xGb'))return;
+   /* 2212: raise the loading screen he actually sees, in this tick, before anything else in the tap. The
+      app throws this document away right after, so the screen has to be up and painted before that - and
+      the number starts again at zero, because the document that is loading starts at zero: one screen,
+      one climb, nothing fully lit while he waits. */
+   try{
+    var ov=document.getElementById('bzLdOv');
+    if(!ov&&window.__bzLdOvKeep){
+     var _w=document.createElement('div');_w.innerHTML=window.__bzLdOvKeep;ov=_w.firstElementChild;
+     if(ov)document.body.insertBefore(ov,document.body.firstChild);
+    }
+    if(ov){
+     ov.style.setProperty('display','flex','important');
+     ov.style.setProperty('visibility','visible','important');
+     try{if(window.__bzLdNewRunNow)window.__bzLdNewRunNow();}catch(x){}
+     try{window.__bzLdFreeze=1;setTimeout(function(){window.__bzLdFreeze=0;},12000);}catch(x){}
+     try{var _m=ov.querySelector('#bzLdOvMs');if(_m)_m.textContent='Opening your office';}catch(x){}
+     try{if(window.__bzLdMsg)window.__bzLdMsg('Opening your office');}catch(x){}
+     try{if(window.__bzLdSync)window.__bzLdSync();}catch(x){}
+     try{var _c=document.getElementById('bzPpNow');if(_c)_c.style.setProperty('display','none','important');}catch(x){}
+    }
+   }catch(x){}
    var ld=document.getElementById('bzLd');if(!ld)return;
    hold();
    try{if(window.__bzLdOn&&!window.__bzLdDone)window.__bzLdOn();}catch(x){}
    ld.style.setProperty('display','flex','important');
+   /* 2206: no reset here. The hand-off raises the same loading screen for the same document, so the number
+       carries on from where it stopped instead of starting a second climb. This was the last caller that
+       could take it back to zero inside a document; a real new load is a new document and starts at zero
+       by itself. */
    say(ld);
    try{var cov=document.getElementById('bzPpNow');if(cov)cov.style.setProperty('display','none','important');}catch(x){}
    window.__bzHandoff=1;
@@ -66,7 +97,7 @@
      var ld=document.getElementById('bzLd');if(!ld)return;
      hold();
      try{if(window.__bzLdOn&&!window.__bzLdDone)window.__bzLdOn();}catch(x){}
-     ld.style.setProperty('display','flex','important');say(ld);
+     ld.style.setProperty('display','flex','important');/* 2206: the same rule on the resumed hand-off (sessionStorage bzHandoff): raise the screen, keep the number. */say(ld);
      var n2=0,iv2=setInterval(function(){n2++;
       try{
        say(ld);
@@ -127,10 +158,52 @@
   var gi=document.getElementById('xGi'); if(!gi||!String(gi.value||'').trim()) return;
   var h=b.onclick; if(typeof h!=='function'||b.__bzTapBusy) return;
   b.__bzTapBusy=1; e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation)e.stopImmediatePropagation();
-  try{h.call(b,e);}finally{setTimeout(function(){b.__bzTapBusy=0;},400);}
+  /* 2212: the app's Enter handler reloads the document, and it used to run in the same task as the tap -
+     before the browser could paint the loading screen the hand-off had just raised. The tap therefore
+     landed on a blank dark page and stayed blank for the whole download of the next document. The
+     handler now runs two frames later: the screen is painted first, and it is what stays on screen
+     until the new document paints its own. */
+  var _go=function(){try{h.call(b,e);}catch(x){}try{setTimeout(function(){b.__bzTapBusy=0;},400);}catch(x){}};
+  try{requestAnimationFrame(function(){requestAnimationFrame(_go);});}catch(x){setTimeout(_go,32);}
  }catch(x){}},true);
 }catch(e){}})();</script>
-<head><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://firestore.googleapis.com wss://firestore.googleapis.com https://botzaar-api-stage.femotest2.workers.dev https://botzaar-errors.femotest1.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://www.googleapis.com https://firebaseappcheck.googleapis.com https://fonts.gstatic.com;">
+<head><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://firestore.googleapis.com wss://firestore.googleapis.com https://botzaar-api-stage.femotest2.workers.dev https://botzaar-errors.femotest1.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://www.googleapis.com https://firebaseappcheck.googleapis.com https://fonts.gstatic.com;"><script id="bzLangMirror">/* 2129: one language store. bz2lang is what the pickers write and what the office reads; the app's own engine and the Settings list read femo-lang-v1, so it is set from bz2lang here, before any other script runs. */try{var _bl=localStorage.getItem("bz2lang");if(_bl)localStorage.setItem("femo-lang-v1",JSON.stringify(_bl));}catch(e){}</script>
+<script id="bzLdTr2">/* 2212: the loader lines speak Arabic from the first frame. bz-steps-v2.js has not loaded when the boot
+   cover writes its first line, so this carries the loader strings itself and prefers the layer's own table
+   once it is there. English is returned untouched. */
+var BZLD_AR = {
+  'Loading your account': 'جارٍ تحميل حسابك', 'Loading your account...': 'جارٍ تحميل حسابك...',
+  'Loading your office': 'جارٍ تحميل مكتبك', 'Loading your office...': 'جارٍ تحميل مكتبك...',
+  'Loading the timeline': 'جارٍ تحميل الخط الزمني', 'Loading the timeline...': 'جارٍ تحميل الخط الزمني...',
+  'Loading your alerts': 'جارٍ تحميل تنبيهاتك', 'Loading your alerts...': 'جارٍ تحميل تنبيهاتك...',
+  'Loading your profile': 'جارٍ تحميل ملفك الشخصي', 'Loading your profile...': 'جارٍ تحميل ملفك الشخصي...',
+  'Loading the map': 'جارٍ تحميل الخريطة', 'Loading the map...': 'جارٍ تحميل الخريطة...',
+  'Loading the office': 'جارٍ تحميل المكتب', 'Loading the office...': 'جارٍ تحميل المكتب...',
+  'Opening your office': 'جارٍ فتح مكتبك', 'Opening your office...': 'جارٍ فتح مكتبك...',
+  'Opening your profile': 'جارٍ فتح ملفك الشخصي', 'Opening your profile...': 'جارٍ فتح ملفك الشخصي...',
+  'Checking your sign-in': 'جارٍ التحقق من تسجيل دخولك', 'Checking your sign-in...': 'جارٍ التحقق من تسجيل دخولك...',
+  'Reading your account': 'جارٍ قراءة حسابك', 'Reading your account...': 'جارٍ قراءة حسابك...',
+  'Signing you out': 'جارٍ تسجيل خروجك', 'Signing you out...': 'جارٍ تسجيل خروجك...',
+  'Still opening your office.': 'ما زلنا نفتح مكتبك.',
+  'Still waiting for your account': 'ما زلنا في انتظار حسابك', 'Still waiting for your account...': 'ما زلنا في انتظار حسابك...',
+  'Starting Botzaar': 'جارٍ تشغيل بوتزار'
+};
+function bzLdTr2(s){
+ try{
+  var v = String(s==null?'':s);
+  var ar = false;
+  try{ if(window.__bz2135lang) ar = (window.__bz2135lang()==='ar'); }catch(e){}
+  if(!ar){ try{ ar = (localStorage.getItem('bz2lang')==='ar'); }catch(e){} }
+  if(!ar){ try{ var de=document.documentElement; ar = (de.lang==='ar')||/(^|\s)(lang-ar|bz-ar)(\s|$)/.test(String(de.className||'')); }catch(e){} }
+  if(!ar) return v;
+  var t = v.replace(/^\s+|\s+$/g,'');
+  var hit = BZLD_AR[t];
+  if(!hit){ try{ var D=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D.ar; hit = D && (D[t] || D[t.replace(/[…\s]+$/,'')]); }catch(e){} }
+  if(!hit) hit = BZLD_AR[t.replace(/[…\s]+$/,'')];
+  return hit ? v.replace(t, hit) : v;
+ }catch(e){ return s; }
+}
+</script>
 <script id="bzBootCovInit">/* 795: the boot screen is on the page from the first frame, before the app's own markup is parsed.
    The app's loader was taken down while the office was still unpainted, and the content area was bare page
    background with only the tab bar on show - the same defect as the profile tap, at boot. This layer covers
@@ -155,7 +228,7 @@
  var h="<div class=\"mark\"><div class=\"rb\"><img class=\"rbB\" alt=\"\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==\"><img class=\"rbF\" alt=\"\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==\"></div><div class=\"wm\"><svg viewBox=\"0 0 6235 1280\" role=\"img\" aria-label=\"BOTZAAR\"><g fill=\"#fff\"><path transform=\"translate(0 1030) scale(1 -1)\" d=\"M125 0V625H625V500H750V125H625V0ZM375 375H495V500H375ZM375 125H495V250H375Z\"/><path transform=\"translate(935 1030) scale(1 -1)\" d=\"M250 0V125H125V500H250V625H625V500H750V125H625V0ZM375 130H500V495H375Z\"/><path transform=\"translate(1870 1030) scale(1 -1)\" d=\"M250 0V500H125V625H625V500H500V0Z\"/></g><g fill=\"#5fd0c4\"><path transform=\"translate(2680 1030) scale(1 -1)\" d=\"M125 0V250H250V375H375V500H125V625H625V375H500V250H375V125H625V0Z\"/><path transform=\"translate(3490 1030) scale(1 -1)\" d=\"M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z\"/><path transform=\"translate(4425 1030) scale(1 -1)\" d=\"M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z\"/><path transform=\"translate(5360 1030) scale(1 -1)\" d=\"M125 0V625H625V500H750V375H625V125H750V0H500V125H375V0ZM375 375H500V500H375Z\"/></g></svg></div><div class=\"ms\"><span class=\"mt\"></span><span class=\"dts\"><i>.</i><i>.</i><i>.</i></span></div></div>";
  var d=document.createElement('div');d.id='bzPpNow';d.className='on';d.innerHTML=h;
  var f=d.querySelector('.rbF');if(f){f.style.clipPath='inset(100% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}   /* the robot starts empty and fills from the bottom */
- var mt=d.querySelector('.ms .mt');if(mt)mt.textContent='Loading your account';
+ var mt=d.querySelector('.ms .mt');if(mt)mt.textContent=bzLdTr2('Loading your account');
  (document.body||document.documentElement).appendChild(d);
  window.__bzBootCovT=Math.round(performance.now());
  var L0=document.getElementById('bzLd');window.__bzBootLd0=L0?getComputedStyle(L0).display:'missing';
@@ -207,7 +280,7 @@ try{
 html:not(.bzdbg) #bzBug,html:not(.bzdbg) #bzRepPanel,html:not(.bzdbg) #bzVer,html:not(.bzdbg) #bzBuildBadge{display:none!important}
 html:not(.bzdbg) #bzBug{pointer-events:none!important}</style><style id="bzFirstPaint">/* v1402: the very first frame is Botzaar's own black page, never the browser's white blank. */
 html,body{background:#0b0e17;color:#e8eefc;margin:0}</style>
-<script src="bz-flow.js?v=2087"></script>
+<script src="bz-flow.js?v=2220"></script>
 <script>/* v1312: the loader is what shows whenever the app is not ready. If nothing is painted, the loader is
 put up and the reason is written to the log. A black screen cannot exist: no painted screen means the loader. */
 (function(){if(window.__bzLoaderRule)return;window.__bzLoaderRule=1;
@@ -240,6 +313,10 @@ function painted(){
    if(_rdy)return 'office';
   }catch(e){return 'office';}
  }
+ /* 2146: the layer's page 1 is a painted screen. The sign-up layer draws its own page 1 over the app's
+    card, and this list only knew the app's own nodes, so the rule saw nothing painted and raised the
+    loader over a page that was already there - the robot that appears and disappears behind step 1. */
+ if(vis(document.getElementById('bzFxS1')))return 'signin';
  if(vis(document.getElementById('bzS2e'))||vis(document.getElementById('bzS2')))return 'signin';
  if(vis(document.getElementById('xGate')))return 'gate';
  /* v1413: a gate that is only waiting is not a painted screen. It counts as one only when it shows a real
@@ -325,7 +402,7 @@ setInterval(function(){try{
     else stage='Checking your sign-in…';
    }catch(e){stage='Checking your sign-in…';}
    var line=(secs>=8?'Still opening your office.':stage);
-   if(t&&t.textContent!==line)t.textContent=line;
+   if(t&&t.textContent!==line)t.textContent=String(line).replace(/[\u2026.\s]+$/,'');
    else if(!t&&window.__bzLdNote)window.__bzLdNote(line);
   }catch(e){}
   var why='nothing was painted ('+(document.body.innerText.trim()?'text only':'blank page')+'), loader shown';
@@ -397,6 +474,25 @@ window.addEventListener('popstate',function(){
  try{
   var n=(typeof window.__bzOnbStep==='number')?window.__bzOnbStep:0;
   if(n<2){pushed=0;return;}
+  /* 2163: page 2 has no Back at all, browser back included. A back press on page 2 used to fall into
+     the target===1 branch, which leaves signup with a real sign-out (__bzOutThenReload) - a member
+     who swiped back out of habit lost their sign-in and landed on the signed-out page 1. On page 2
+     the entry is put back and nothing else happens: no paint, no sign-out, and a second press lands here again. */
+  if(n===2){try{history.pushState({bzStep:2},'');pushed=2;}catch(eB2){}return;}
+  /* 2164: the skip link took this member from page 2 straight to page 5, so page 5's back is page 2, not
+     page 4. The mark is set by the paint the skip press made land and cleared here, so the next back is an
+     ordinary one: on page 2 it does nothing at all, and page 5's ordinary back still goes to page 4. */
+  if(n===5&&window.__bzSkip65back){try{window.__bzSkip65back=0;}catch(eK68){}
+   try{if(window.bzFlow&&F.current()!=='tools')F.claim('tools',{step:2,from:'skip_back'});}catch(eK69){}
+   try{if(window.__bzOnbMove)window.__bzOnbMove(2);}catch(eK70){}
+   var _ok65b=false;try{window.__bzBackTo=2;}catch(eK71){}
+   try{if(window.__bzOnbPaint)_ok65b=window.__bzOnbPaint(2)!==false;}catch(eK72){}
+   try{window.__bzBackTo=null;}catch(eK73){}
+   try{if(window.gateState)window.gateState();}catch(eK74){}
+   try{window.__bzOnbStep=2;}catch(eK75){}
+   if(!_ok65b){try{if(window.rec)window.rec({k:'err',m:'SKIP BACK could not paint step 2'});}catch(eK76){}}
+   v=2;pushed=0;alignHistory(2);return;
+  }
   /* v1330: Back is computed from the step the app is actually on, not from wherever the machine drifted to.
      The machine is moved to the state that comes before this one, and the app is asked to paint that step.
      A transition that ends on signed_out also paints the sign-in page, so Back never leaves a blank screen. */
@@ -496,11 +592,20 @@ html.bzBoot #bzLd{display:flex!important}
 #bzLd .rb img{position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated}
 #bzLd .rbB{opacity:.22}
 #bzLd .rbF{clip-path:inset(100% 0 0 0);transition:clip-path .2s linear}
+#bzLdOv .rbF{clip-path:inset(100% 0 0 0);transition:clip-path .2s linear;-webkit-transition:clip-path .2s linear}
 @keyframes bzFill{0%{clip-path:inset(100% 0 0 0)}65%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 0)}}
 #bzLd .wm{margin:14px 0 0;line-height:0}
 #bzLd .wm svg{height:26px;width:auto;display:block}
 /* a fixed box, so a longer line cannot push anything: 18px tall, one line, never wraps */
-#bzLd .ms{position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:18px;font-size:13px;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 24px}
+#bzLd .ms{position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:1.35;font-size:10.5px;letter-spacing:.01em;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 24px}
+/* 2116: the line's own ellipsis, moving. The three dots are the ellipsis glyph itself, in the line's own
+   font, size, colour and baseline, so their size and spacing are the ones the line always had - nothing
+   is drawn or sized by hand. Only a clip changes: one dot, then two, then three, 500 ms per step. The
+   glyph's advance is unchanged, so the line's width and position are identical. CSS only, no timers. */
+#bzLd .ms::after,#bzLd2 .ms::after,#bzLdOvMs::after,#bzLdEarlyT::after,#bzLdT::after,#bzPpNow .ms .mt::after{content:'\2026';display:inline-block;vertical-align:baseline;font-size:inherit;animation:bzLdDots 1.5s steps(1,end) infinite}
+@keyframes bzLdDots{0%{clip-path:inset(-.3em 66.6% -.3em 0)}33.33%{clip-path:inset(-.3em 33.3% -.3em 0)}66.66%,100%{clip-path:inset(-.3em 0 -.3em 0)}}
+#bzPpNow .ms .dts{display:none!important}
+@media (prefers-reduced-motion:reduce){#bzLd .ms::after,#bzLd2 .ms::after,#bzLdOvMs::after,#bzLdEarlyT::after,#bzLdT::after,#bzPpNow .ms .mt::after{animation:none;clip-path:none}}
 #bzLd .rt{position:absolute;left:0;right:0;top:calc(50% + 96px);text-align:center;display:none}
 #bzLd .rt button{pointer-events:auto}
 /* v1327: the ladybug is reachable while the loader is up: the panel is how a stuck screen is reported. */
@@ -514,8 +619,9 @@ html.bzBoot #bzLd{display:flex!important}
    sign-up page. It lives in the document from the first byte, so a reload cannot outrun it. */
 (function(){
   var h=document.documentElement;
-  var AR=false;try{AR=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
-  var L=AR?{tap:'بنسجّل دخولك…',read:'بقرأ حسابك…',build:'بحمّل المكتب…',out:'بنسجّل خروجك…',slow:'بياخد وقت أطول من اللازم.',retry:''}:{tap:'Signing you in…',read:'Reading your account…',build:'Building your office…',out:'Signing you out…',slow:'This is taking longer than it should.',retry:''};
+  /* 2133: the loading page is English in every language (Femo's rule, 28 Dec). No stored language is
+     read here, so no language can change what this screen says. */
+  var L={tap:'Signing you in…',read:'Reading your account…',build:'Building your office…',out:'Signing you out…',slow:'This is taking longer than it should.',retry:''};
   var tap=false,lockAt=0,iv=null,shown='',finished=0,wasIn=false,outAt=0;
   function log(m){try{if(window.bzLog)window.bzLog('boot',m);}catch(e){}}
   function stored(){try{return !!(localStorage.getItem('femo-owner-uid')||localStorage.getItem('femo-handle-v1'));}catch(e){return false;}}
@@ -549,7 +655,7 @@ html.bzBoot #bzLd{display:flex!important}
     log('screen down: '+why);
     if(iv){clearInterval(iv);iv=null;}
   }
-  function msg(t){try{if(window.__bzLdNote){window.__bzLdNote(t);return;}}catch(e){}var e=document.getElementById('bzLd');if(!e)return;var m=e.querySelector('.ms');if(!m||shown===t)return;shown=t;m.textContent=t;}
+  function msg(t){try{if(window.__bzLdNote){window.__bzLdNote(t);return;}}catch(e){}var e=document.getElementById('bzLd');if(!e)return;var m=e.querySelector('.ms');if(!m||shown===t)return;shown=t;m.textContent=String(t==null?'':t).replace(/[\u2026.\s]+$/,'');}
   function vis(id){var d=document.getElementById(id);if(!d)return false;try{var cs=getComputedStyle(d);return cs.display!=='none'&&cs.visibility!=='hidden'&&d.getBoundingClientRect().height>0;}catch(e){return false;}}
   function authAnswered(){try{return !!(document.body&&document.body.classList.contains('bzAuth'));}catch(e){return false;}}
   function signedOut(){try{return !!(document.body&&document.body.classList.contains('bzOut'));}catch(e){return false;}}
@@ -940,7 +1046,7 @@ function buildDelGate(){
      window.__bzGateEmail=v;
      el('bzGtGo').disabled=true;el('bzGtM').style.color='#c7d2ee';el('bzGtM').textContent='Deleting...';
      window.__bzWipe('delete').then(function(r){
-      if(r&&r.ok){shut('bzGtW');try{localStorage.clear();}catch(e){}/* v953 STAGING: the deleted member is signed out and that sign-out settles before the reload, so the next document cannot land without an answer about who is signed in. */setTimeout(function(){try{if(window.__bzOutThenReload)window.__bzOutThenReload(2500);else location.reload();}catch(e){try{location.reload();}catch(e2){}}},600);return;}
+      if(r&&r.ok){shut('bzGtW');/* 2147: the device language is a device fact, not account data, and the deletion used to take it with the account: localStorage.clear() removed femo-lang-v1, so the next document built page 1 in English on an Arabic phone. The language is carried across the wipe, and the press hold is cleared with it so the head guard cannot raise the robot on the landing page. */var _lg47=null;try{_lg47=localStorage.getItem('femo-lang-v1');}catch(e47a){}try{localStorage.clear();}catch(e47b){}try{if(_lg47!==null)localStorage.setItem('femo-lang-v1',_lg47);}catch(e47c){}try{sessionStorage.clear();}catch(e47d){}/* v953 STAGING: the deleted member is signed out and that sign-out settles before the reload, so the next document cannot land without an answer about who is signed in. */setTimeout(function(){try{if(window.__bzOutThenReload)window.__bzOutThenReload(2500);else location.reload();}catch(e){try{location.reload();}catch(e2){}}},600);return;}
       if(window.__bzDelPending){el('bzGtM').style.color='#c7d2ee';el('bzGtM').textContent=((r&&r.failed&&r.failed.length)?('Your account is closed, but these parts could not be removed: '+r.failed.join(', ')+'.'):'Your account is closed and your data is still being removed. Keep the app open for a moment.');}else{el('bzGtM').style.color='#ff9a9a';el('bzGtM').textContent=(window.__bzDelWords?window.__bzDelWords(r):'Not deleted. Try again.');}
       el('bzGtGo').disabled=false;
      });
@@ -1082,15 +1188,44 @@ if(window.MutationObserver){var mo=new MutationObserver(ready);els.forEach(funct
 }catch(e){}});
 }catch(e){}</script>
 <style>html[data-staging-open="1"] #bzMaint{display:none!important}html[data-staging-open="1"] body{visibility:visible!important}html[data-prof="wait"] #ppCard{visibility:hidden}</style><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><script id="bzLdGuard78">/* 2078: the loading page he asked for. It is up the instant Enter office is pressed, it stays until
+the office is drawn, and a loading page that stops refreshes itself instead of sitting there. This
+runs in the head so it is there in every document, whatever the app does to the rest of the page. */
+(function(){try{
+ var v=parseInt(sessionStorage.getItem('bzOfficeHold')||'0',10)||0;
+ if(!v||Date.now()-v>25000)return;
+ var t0=Date.now(),lastSh=Number(window.__bzLdShown||0),recovered=0;
+ var officeUp=function(){var d=document.getElementById('dash');return !!(d&&d.getBoundingClientRect().height>40);};
+ var iv=setInterval(function(){try{
+  if(officeUp()){clearInterval(iv);try{sessionStorage.removeItem('bzOfficeHold');sessionStorage.removeItem('bzLdTry');}catch(e){}return;}
+  /* 2212: 30 seconds of no progress, not 15 seconds of waiting. The number on screen moving is progress,
+     and it only moves on a milestone now, so this clock only runs while the entry is genuinely stuck. */
+  var sh=Number(window.__bzLdShown||0);
+  if(sh>lastSh+0.4){lastSh=sh;t0=Date.now();return;}
+  if(Date.now()-t0<30000)return;
+  /* 2212: before throwing the document away, try to move the entry in place. The account read and the
+     gate refresh are the two things a stalled boot is waiting on, and either can move it without a
+     reload. The recovery gets its own 30 seconds; only a second dead window reloads, and only once. */
+  if(!recovered){
+   recovered=1;
+   try{if(window.__bzApiLoad)window.__bzApiLoad();if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}
+   t0=Date.now();return;
+  }
+  clearInterval(iv);
+  var n=parseInt(sessionStorage.getItem('bzLdTry')||'0',10)||0;
+  if(n<1){try{sessionStorage.setItem('bzLdTry',String(n+1));}catch(e){}try{location.reload();return;}catch(e){}}
+  try{sessionStorage.removeItem('bzOfficeHold');}catch(e){}
+ }catch(e){}},400);
+}catch(e){}})();
+</script>
 <meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Botzaar">
-<link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preconnect" href="https://apis.google.com" crossorigin><link rel="dns-prefetch" href="https://apis.google.com"><link rel="preconnect" href="https://agent-hq-a5d21.firebaseapp.com" crossorigin><link rel="dns-prefetch" href="https://agent-hq-a5d21.firebaseapp.com"><link rel="apple-touch-icon" href="img/icon180.png?v=107"><link rel="manifest" href="manifest.json?v=107">
-<link rel="icon" type="image/png" sizes="32x32" href="img/icon32.png?v=107">
-<meta property="og:title" content="Botzaar"><meta property="og:description" content="Build your bot office."><meta property="og:type" content="website"><meta property="og:url" content="https://cokfemo.github.io/ai-office/build/"><meta property="og:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=107"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Botzaar"><meta name="twitter:description" content="Build your bot office."><meta name="twitter:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=107">
+<link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preconnect" href="https://apis.google.com" crossorigin><link rel="dns-prefetch" href="https://apis.google.com"><link rel="preconnect" href="https://agent-hq-a5d21.firebaseapp.com" crossorigin><link rel="dns-prefetch" href="https://agent-hq-a5d21.firebaseapp.com"><link rel="apple-touch-icon" href="img/icon180.png?v=2192"><link rel="manifest" href="manifest.json?v=2192">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icon32.png?v=2192">
+<meta property="og:title" content="Botzaar"><meta property="og:description" content="Build your bot office."><meta property="og:type" content="website"><meta property="og:url" content="https://cokfemo.github.io/ai-office/build/"><meta property="og:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2192"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Botzaar"><meta name="twitter:description" content="Build your bot office."><meta name="twitter:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2192">
 <title>Botzaar - Build your office</title>
 <link rel="stylesheet" href="styles/app.css">
-<style>button,.task,.chp,.mr,.ne{touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.22)}button:active,.task:active,.chp:active,.mr:active,.ne:active{opacity:.62}button{transition:opacity .05s linear}#dash .di{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;cursor:pointer}#dash .di .dm{color:#5d6a8c;font-size:10px;flex:none;margin-inline-start:auto}</style><link rel="stylesheet" href="fonts/fonts.css?v=2087">
+<style>button,.task,.chp,.mr,.ne{touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.22)}button:active,.task:active,.chp:active,.mr:active,.ne:active{opacity:.62}button{transition:opacity .05s linear}#dash .di{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;cursor:pointer}#dash .di .dm{color:#5d6a8c;font-size:10px;flex:none;margin-inline-start:auto}</style><link rel="stylesheet" href="fonts/fonts.css?v=2220">
 <style id="bzBootCss">body:not(.bzOk) #gate{display:flex!important}/* v?: a member who has just signed out is not onboarding. The gate's legacy "Step 1 of 5" card was
    painted first and then replaced by the sign-in card, which is the different login page that flashed
    after sign-out. In the signed-out state the gate is never shown. */
@@ -1329,7 +1464,7 @@ member owes has to be visible in the ladybug. Both live here: the office is pull
  }catch(e){}},120);})();</script>
 <style>
 /* v1322: the loader line was too large at phone width; smaller, still readable, same place and colour. */
-#bzLd .ms,#bzLdEarlyT{font-size:10.5px!important;line-height:1.35!important;letter-spacing:.01em!important}
+#bzLd .ms,#bzLd2 .ms,#bzLdOvMs,#bzLdEarlyT,#bzLdT,#bzBootMsg,#bzPpNow .ms,#bzPpNow .ms .mt{direction:ltr!important;unicode-bidi:isolate!important;text-align:center!important;font-size:10.5px!important;line-height:1.35!important;letter-spacing:.01em!important}
 html body #gate #gS2 #xAx:enabled{background:rgba(95,208,196,.16)!important;background-image:none!important;color:#eafffb!important;-webkit-text-fill-color:#eafffb!important;border:1px solid rgba(95,208,196,.62)!important;box-shadow:inset 0 0 0 1px rgba(95,208,196,.22),0 4px 16px rgba(95,208,196,.20)!important;cursor:pointer!important;opacity:1!important}
 html body #gate #gS2 #xAx:enabled:active{background:rgba(95,208,196,.26)!important;box-shadow:inset 0 0 0 1px rgba(95,208,196,.34),0 2px 10px rgba(95,208,196,.26)!important;transform:scale(.985)!important}
 /* v1305: each tool sits centred in its own card: icon, label and the beta/soon mark share one centred column. */
@@ -1380,7 +1515,13 @@ body.bzInfoOpen #xbar{display:none!important}
 body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140px)!important}
 #info #infoDel{margin-bottom:24px!important}
 </style></head>
-<body class="view"><script id="bzStill1610">/* 1610 STAGING: the office's map is cleared and redrawn when he comes back to HQ, which leaves a blank
+<body class="view"><div id="bzLdOv" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483647;background:#0b0e17;display:flex!important;visibility:visible!important;pointer-events:none;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#e8ecf4">
+<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none">
+<div style="width:60px;height:60px;position:relative"><img alt="" style="position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated;opacity:.22" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="><img class="rbF" alt="" style="position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated;clip-path:inset(100% 0 0 0)" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="></div>
+<div style="margin-top:14px;line-height:0"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:block" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div>
+</div>
+<div id="bzLdOvMs" style="position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:1.35;font-size:10.5px;letter-spacing:.01em;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Checking your sign-in</div>
+</div><div id="bzLd" role="status" aria-live="polite"><div class="mark"><div class="rb"><img class="rbB" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="><img class="rbF" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="></div><div class="wm"><svg viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div></div><div class="ms">Starting Botzaar</div><div class="rt"><button type="button" id="bzBootRetry"></button></div></div><script id="bzStill1610">/* 1610 STAGING: the office's map is cleared and redrawn when he comes back to HQ, which leaves a blank
    window. On the way out the canvas is copied into a still image laid exactly over it; on the way back the
    still is already there, and it is removed the moment the live map is drawn again. */
 (function(){try{
@@ -1533,13 +1674,7 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
     if(!t||t===document)return;
     if(t.getAttribute('data-t')==='hq'){paint();guard();}else{stopAv();try{var _dh2=dh();if(_dh2)_dh2.classList.remove('bzHold');}catch(e){}}
   }catch(x){}},true);
-}catch(e){}})();</script><div id="bzLdOv" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483647;background:#0b0e17;display:flex!important;visibility:visible!important;pointer-events:none;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#e8ecf4">
-<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none">
-<div style="width:60px;height:60px;position:relative"><img alt="" style="position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated;opacity:.22" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="><img alt="" style="position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated;clip-path:inset(100% 0 0 0)" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="></div>
-<div style="margin-top:14px;line-height:0"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:block" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div>
-</div>
-<div id="bzLdOvMs" style="position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:18px;font-size:13px;color:#3ddc84;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Checking your sign-in…</div>
-</div><script id="bzSeamless1590">/* 1590 STAGING: the overlay is in the document, first thing in body, so the first painted frame is the
+}catch(e){}})();</script><script id="bzSeamless1590">/* 1590 STAGING: the overlay is in the document, first thing in body, so the first painted frame is the
    app's own loader art. This only keeps it on top, keeps its line in step with the app's, and removes it
    once the office is complete: real counters and a filled employees list. Six seconds is the hard stop. */
 (function(){try{
@@ -1549,8 +1684,33 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
   var iv=setInterval(function(){try{
     var o=document.getElementById('bzLdOv');
     if(!o){clearInterval(iv);return;}
-    try{var m1=document.querySelector('#bzLd .ms'),m2=document.getElementById('bzLdOvMs');if(m1&&m2&&m2.textContent!==m1.textContent)m2.textContent=m1.textContent;}catch(e){}
+    /* 2213: the overlay must not outlive its own visibility. Measured: the office fully painted with no
+       splash on screen while #bzLdOv was still in the document carrying "Checking your sign-in", so anything
+       reading that text was reading a ghost and misfired in both directions. Presence follows the screen. */
+    try{
+     var _cs=getComputedStyle(o),_b=o.getBoundingClientRect();
+     if(_cs.display==='none'||_cs.visibility==='hidden'||Number(_cs.opacity)===0||_b.width<2||_b.height<2){
+      if(o.parentNode)o.parentNode.removeChild(o);
+      clearInterval(iv);return;
+     }
+    }catch(e){}
+    try{var m1=document.querySelector('#bzLd .ms'),m2=document.getElementById('bzLdOvMs');/* 2213: once the overlay has taken over as the message, it keeps its own words. */if(m1&&m2&&!window.__bzOvMsg){var _t1=String(m1.textContent||'').replace(/[\u2026.\s]+$/,'');if(_t1&&m2.textContent!==_t1)m2.textContent=_t1;}}catch(e){}
     var el=Date.now()-t0;
+    /* 2213: is there anything painted behind this overlay? Not the exact pair the overlay waits for - a
+       member with no employees has no roster and is not broken - just a real office with real words in it. */
+    function behind(){
+     try{
+      var d=document.getElementById('dash');
+      if(!d)return 0;
+      var r=d.getBoundingClientRect();
+      if(!(r.height>200&&r.width>200))return 0;
+      if(String(d.innerText||'').replace(/\s+/g,' ').trim().length>40)return 1;
+      var dn=document.getElementById('dIn');if(dn&&dn.children.length)return 1;
+      var cr=document.getElementById('cRun');if(cr&&/^\d/.test(String(cr.textContent||'').trim()))return 1;
+      return 0;
+     }catch(e){return 0;}
+    }
+
     /* a visitor who is not signed in never gets an office: the card is the screen, so the overlay goes as
        soon as the sign-in card is up, rather than sitting on it for six seconds. */
     /* the overlay follows the app's own sign-in decision, not a guess: when the sign-in module says the visitor
@@ -1567,15 +1727,44 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
     var appLd=false;
     try{var _l=document.getElementById('bzLd');appLd=!!_l&&getComputedStyle(_l).display!=='none'&&_l.getBoundingClientRect().height>40;}catch(e){}
     var cardOnly=!!(cardNow&&!appLd&&window.__bzCardAt&&(Date.now()-window.__bzCardAt)>700);
-    if((counters()&&roster())||cardOnly||el>6000){
-      try{o.parentNode.removeChild(o);}catch(e){}
+    /* 2213: the six second stop only uncovers an office that is actually there. When nothing is behind it,
+       the overlay stays and turns into the message - a failed entry ends in words, not in an empty room. */
+    var behindNow=behind();
+    if(!behindNow&&el>12000&&!window.__bzOvMsg){
+     window.__bzOvMsg=1;
+     try{var _m3=document.getElementById('bzLdOvMs');
+      if(_m3)_m3.textContent=(typeof bzLdTr2==='function'?bzLdTr2('Still waiting for your account'):'Still waiting for your account');}catch(e){}
+    }
+    if((counters()&&roster())||cardOnly||(el>6000&&behindNow)){
+      /* 2119: the fill lands on 100 while the overlay is still on screen, before it comes down. */
+      var _fin=0;/* 2204: no finish here. This overlay coming down is not the loader leaving - the app loader
+         can still be up behind it, and finishing here is the 100 he saw at two seconds under a screen
+         that stayed five more. The number lands on 100 where the last loader actually leaves. */
+      if(_fin){setTimeout(function(){try{if(o.parentNode)o.parentNode.removeChild(o);}catch(e){}},140);}
+      else{try{o.parentNode.removeChild(o);}catch(e){}}
       clearInterval(iv);
       try{window.__bzOvRel=Math.round(el);}catch(e){}
     }
   }catch(e){}},100);
+}catch(e){}})();</script><style id="bzNoBuild1565">#bzMaint{display:none!important;visibility:hidden!important}</style><script id="bzNoBuildGuard1565">/* 1566 STAGING: the Building screen is gone. */
+(function(){try{
+  var h=document.documentElement;
+  h.setAttribute('data-maint','0');
+  try{h.removeAttribute('data-maint-pending');}catch(e){}
+  try{if(h.getAttribute('data-mode')==='maintenance')h.setAttribute('data-mode','live');}catch(e){}
+  var fix=function(){
+    try{if(h.getAttribute('data-maint')!=='0')h.setAttribute('data-maint','0');}catch(e){}
+    try{if(h.hasAttribute('data-maint-pending'))h.removeAttribute('data-maint-pending');}catch(e){}
+    try{if(h.getAttribute('data-mode')==='maintenance')h.setAttribute('data-mode','live');}catch(e){}
+    try{var m=document.getElementById('bzMaint');if(m&&m.parentNode)m.parentNode.removeChild(m);}catch(e){}
+  };
+  fix();
+  try{if(window.MutationObserver)new MutationObserver(fix).observe(h,{attributes:true,attributeFilter:['data-mode','data-maint','data-maint-pending'],subtree:false});}catch(e){}
+  try{if(window.MutationObserver)new MutationObserver(fix).observe(document.body||h,{childList:true,subtree:false});}catch(e){}
+  setInterval(fix,400);
 }catch(e){}})();</script>
 <!-- v1313: the first paint is the loader, before any other markup is parsed, so a blank frame cannot happen. -->
-<script>setInterval(function(){try{var e=document.getElementById('bzLd');if(e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>40){;}}catch(err){}},120);</script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="bzLG"><g fill="#fff"><path transform="translate(0 1030) scale(1 -1)" d="M125 0V625H625V500H750V125H625V0ZM375 375H495V500H375ZM375 125H495V250H375Z"/><path transform="translate(935 1030) scale(1 -1)" d="M250 0V125H125V500H250V625H625V500H750V125H625V0ZM375 130H500V495H375Z"/><path transform="translate(1870 1030) scale(1 -1)" d="M250 0V500H125V625H625V500H500V0Z"/></g><g fill="#5fd0c4"><path transform="translate(2680 1030) scale(1 -1)" d="M125 0V250H250V375H375V500H125V625H625V375H500V250H375V125H625V0Z"/><path transform="translate(3490 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(4425 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(5360 1030) scale(1 -1)" d="M125 0V625H625V500H750V375H625V125H750V0H500V125H375V0ZM375 375H500V500H375Z"/></g></g></defs></svg><div id="bzLd" role="status" aria-live="polite"><div class="mark"><div class="rb"><img class="rbB" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="><img class="rbF" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg=="></div><div class="wm"><svg viewBox="0 0 6235 1280" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div></div><div class="ms"></div><div class="rt"><button type="button" id="bzBootRetry"></button></div></div><script>/* v1417: the ladybug is on screen from the first paint, not from the end of the document. He asked
+<script>setInterval(function(){try{var e=document.getElementById('bzLd');if(e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>40){;}}catch(err){}},120);</script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="bzLG"><g fill="#fff"><path transform="translate(0 1030) scale(1 -1)" d="M125 0V625H625V500H750V125H625V0ZM375 375H495V500H375ZM375 125H495V250H375Z"/><path transform="translate(935 1030) scale(1 -1)" d="M250 0V125H125V500H250V625H625V500H750V125H625V0ZM375 130H500V495H375Z"/><path transform="translate(1870 1030) scale(1 -1)" d="M250 0V500H125V625H625V500H500V0Z"/></g><g fill="#5fd0c4"><path transform="translate(2680 1030) scale(1 -1)" d="M125 0V250H250V375H375V500H125V625H625V375H500V250H375V125H625V0Z"/><path transform="translate(3490 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(4425 1030) scale(1 -1)" d="M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z"/><path transform="translate(5360 1030) scale(1 -1)" d="M125 0V625H625V500H750V375H625V125H750V0H500V125H375V0ZM375 375H500V500H375Z"/></g></g></defs></svg><script>/* v1417: the ladybug is on screen from the first paint, not from the end of the document. He asked
 for it to work in every state, and during a slow parse the loading page was up with no way to report it. This
 creates the button early; the panel script later adopts this same element and draws its own artwork in it. */
 (function(){try{
@@ -1586,7 +1775,7 @@ creates the button early; the panel script later adopts this same element and dr
  b.innerHTML='<svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true"><g stroke="#1a1a1a" stroke-width="1.1" stroke-linecap="round"><path d="M6 6L2.5 3.5"/><path d="M14 6L17.5 3.5"/><path d="M5 11H1.5"/><path d="M15 11H18.5"/><path d="M6 15L2.5 17.5"/><path d="M14 15L17.5 17.5"/></g><ellipse cx="10" cy="11.6" rx="6.2" ry="6.6" fill="#e23b3b" stroke="#1a1a1a" stroke-width="1"/><path d="M10 5.4V18" stroke="#1a1a1a" stroke-width="1"/><circle cx="7.2" cy="9.2" r="1.15" fill="#1a1a1a"/><circle cx="12.8" cy="9.2" r="1.15" fill="#1a1a1a"/><circle cx="6.8" cy="13.2" r="1.15" fill="#1a1a1a"/><circle cx="13.2" cy="13.2" r="1.15" fill="#1a1a1a"/><circle cx="10" cy="15.6" r="1.05" fill="#1a1a1a"/><circle cx="10" cy="4.2" r="3" fill="#1a1a1a"/><circle cx="9" cy="4" r="0.7" fill="#fff"/><circle cx="11" cy="4" r="0.7" fill="#fff"/></svg>';
  document.documentElement.appendChild(b);
  var m=document.querySelector('#bzLd .ms');
- if(m&&!m.textContent)m.textContent='Checking your sign-in\u2026';
+ if(m&&!m.textContent)m.textContent=bzLdTr2('Checking your sign-in');
 }catch(e){}})();</script><script>/* v1268 STAGING: the loading page is painted from the first byte (html carries bzBoot), so something
  has to take it down the moment a real screen is on the page - otherwise a cold visitor sits on the
  loader. This watchdog clears it as soon as the sign-in card or the office is actually painted, and
@@ -1622,16 +1811,114 @@ creates the button early; the panel script later adopts this same element and dr
  /* 1730: the boot loader's fill starts empty at the bottom and only ever grows. It used to take whatever
     number a step reported, so a step that reported a big number first and a smaller one after pulled the
     fill back down - the robot looked full, then emptied and filled again. */
- var _floor=0;
- window.__bzLdFill=function(v){try{var _v=Math.max(0,Math.min(100,Number(v)||0));if(_v<_floor)_v=_floor;_floor=_v;if(_v===p)return;p=_v;var f=fEl();if(f){f.style.clipPath='inset('+(100-_v)+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}}catch(e){}};
- /* 1731: the loader can come up more than once in one page load - at boot, at sign-in, after Enter office, at
-    sign out. Each time it appears it starts empty again, so the first frame of every appearance is the robot
-    at the bottom, not wherever the last appearance left it. */
- var _wasUp=false;
- setInterval(function(){try{var up=window.__bzLdUp?window.__bzLdUp():false;if(up&&!_wasUp){_floor=0;p=-1;var f2=fEl();if(f2){f2.style.clipPath='inset(100% 0 0 0)';f2.style.webkitClipPath=f2.style.clipPath;}}_wasUp=up;}catch(e){}},60);
- window.__bzLdMsg=function(t){try{if(t===mtxt)return;mtxt=t;var m=mEl();if(m)m.textContent=t;}catch(e){}};
+ /* 2118: one fill clock for the whole page. The robot starts empty on the first painted frame and only ever
+    moves up: the app's stage numbers raise a floor, they never jump the robot, and between stages a steady
+    step keeps it moving so no wait leaves it still. Every robot on the page reads this one number - #bzLd,
+    the #bzLd2 clone bz-steps-v2 builds, and the #bzPpNow cover - so whichever of them is on screen continues
+    from where the last one was instead of starting again. */
+ var _floor=0,_shown=0,_fin=0,_wasAny=0,_lastAny=0,_runAt=0,_seen=(typeof WeakSet!=='undefined')?new WeakSet():null;
+ var FILL_A=[12,45,70,92];   /* the ladder: the app stage numbers, plus the last rung before the top */
+ function ldVis(sel){try{var e=document.querySelector(sel);if(!e)return false;var c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden';}catch(e){return false;}}
+ function fills(){
+  var out=[];
+  try{if(ldVis('#bzLd')){var a=document.querySelector('#bzLd .rbF');if(a)out.push(a);}}catch(e){}
+  try{if(ldVis('#bzLd2')){var b=document.querySelector('#bzLd2 .rbF');if(b)out.push(b);}}catch(e){}
+  try{if(ldVis('#bzPpNow')){var c=document.querySelector('#bzPpNow .rbF');if(c)out.push(c);}}catch(e){}
+  /* 2119: the overlay first thing in body is the robot the member actually sees on a cold boot. */
+  try{if(ldVis('#bzLdOv')){var d=document.querySelector('#bzLdOv .rbF');if(d)out.push(d);}}catch(e){}
+  return out;
+ }
+ function paintFill(){
+  var v=Math.max(0,Math.min(100,_shown)),cp='inset('+(100-v)+'% 0 0 0)',rs=fills();
+  for(var i=0;i<rs.length;i++){try{
+   var e1=rs[i];
+   /* 2120: a robot painted for the first time takes the value with no transition, so a clone built with a
+      stale clip cannot animate towards the number it inherits - that animation was the visible drain. */
+   if(_seen&&!_seen.has(e1)){
+    _seen.add(e1);
+    e1.style.transition='none';e1.style.webkitTransition='none';
+    e1.style.clipPath=cp;e1.style.webkitClipPath=cp;
+    (function(e2){try{requestAnimationFrame(function(){try{e2.style.transition='';e2.style.webkitTransition='';}catch(x){}});}catch(x){}})(e1);
+   }else{e1.style.clipPath=cp;e1.style.webkitClipPath=cp;}
+  }catch(e){}}
+ }
+ window.__bzLdPct=function(){try{return Math.round(_shown*10)/10;}catch(e){return 0;}};
+ window.__bzLdAnyUp=function(){try{return fills().length>0;}catch(e){return false;}};
+ window.__bzLdUnderUp=function(){try{return ldVis('#bzLd')||ldVis('#bzLd2')||ldVis('#bzLdOv');}catch(e){return false;}};
+ /* 2204: the same question asked by a loader that is about to leave: is anything else still on screen,
+    not counting the one that is going. The boot overlay used to finish the number while the app loader
+    was still up behind it, which is the 100 he saw at two seconds under a screen that stayed five more. */
+ window.__bzLdOthersUp=function(exceptId){try{var ids=['bzLd','bzLd2','bzPpNow','bzLdOv'];for(var i=0;i<ids.length;i++){if(exceptId&&ids[i]===exceptId)continue;if(ldVis('#'+ids[i]))return true;}return false;}catch(e){return false;}};
+ /* 2201: one run per page. Once the number has moved in this document it never goes back to zero: the
+    reset was how a loader that came back after a gap - the next stage, a redraw, a second read - climbed
+    again from the bottom. A real new load is a new document, and starts at zero by itself. */
+ window.__bzLdReset=function(){try{if(_shown>0||_floor>0)return;_floor=0;_shown=0;_fin=0;paintFill();}catch(e){}};
+ /* 2201: the one place a load genuinely begins again inside the same document - a new member's first office
+    after the sign-up sheet. Everything else that used to reset now only ever goes up. */
+ window.__bzLdNewRunNow=function(){try{_floor=0;_shown=0;_fin=0;paintFill();}catch(e){}};
+ /* 2120: a new run means the last one finished (the value reached the top) or nothing has been on screen for
+    a while. A robot taking over mid-climb is a handover, not a new run, and keeps the value. */
+ window.__bzLdNewRun=function(){try{return _shown>=99.5||(Date.now()-(_lastAny||0))>4000;}catch(e){return false;}};
+ /* 2120: paint every robot now, in this frame, instead of waiting for the next tick. A robot that has just
+    been appended is painted before the browser draws, so it never shows one empty frame first. */
+ window.__bzLdSync=function(){try{paintFill();}catch(e){}};
+ /* 2201: while the boot cover is up the page has not landed - a finish now would paint the robot full
+    under a screen that is still building. The cover's own drop calls this again after it clears the flag. */
+ window.__bzLdFinish=function(){try{if(window.__bzPpBoot)return;if(_fin&&_shown>=100)return;_fin=1;_floor=100;_shown=100;
+  try{window.__bzLdFinAt=Date.now();}catch(eT){}
+  var rs=fills();for(var i=0;i<rs.length;i++){try{rs[i].style.transition='clip-path .06s linear';rs[i].style.webkitTransition='clip-path .06s linear';}catch(e){}}
+  paintFill();}catch(e){}};
+
+ /* the app reports a real stage: it raises the floor and never moves the robot by itself */
+ /* 2201: a stage raises the floor to 99 and no further - 100 is the landing, not a stage. The app
+    reports 100 about three seconds into a returning member's boot, while the profile is still being
+    built, and that is what pinned the robot full under a screen that had not finished. */
+ window.__bzLdFill=function(v){try{/* 2212: 100 is the landing, not a stage, so the last rung is 90; and once the hand-off has frozen the run for a document that is being replaced, a late stage report from the old document cannot light the screen the new one is about to show. */if(window.__bzLdFreeze)return;var _v=Math.max(0,Math.min(90,Number(v)||0));if(_v>_floor)_floor=_v;}catch(e){}};
+ function fillStep(){
+  try{
+   /* every robot that is on screen gets the current number every tick, so a robot that has just appeared
+      continues the run instead of waiting for the next change. */
+   if(!fills().length)return;
+   _lastAny=Date.now();
+   /* 2204: the fill is a clock, not a ladder. How far it has climbed is decided by how long this load has
+      been running, on a decelerating curve - quick at first, slower as it goes, still moving when the
+      loader leaves. The app's stage numbers no longer move it: they were the ladder that ran it to the top
+      in the first second and then sat full for the rest of the load. 100 belongs to the landing, not a
+      stage. */
+   if(!_runAt)_runAt=Date.now();
+   var v=_shown;
+   if(_fin){v=Math.min(100,_shown+Math.max(6,(100-_shown)*0.5));}
+   else{
+    /* 2212: the number reports milestones, not time. pct() is the app's own stage machine - 12 sign-in
+       check, 45 sign-in answered, 70 account read, 88 office drawn, 100 office ready - and __bzLdFill
+       holds its last value at 90. The bar climbs to the rung the app has reported and then sits still:
+       a bar that keeps moving over a stalled entry is what made a 15 second reload look like progress.
+       100 is never a rung - it belongs to the loader leaving, and the leave gate lands it. */
+    var tgt=_floor;
+    v=_shown;                      /* no creep: a bar that moves while nothing is happening is the lie */
+    if(tgt>v)v=Math.min(tgt,v+2.4);/* climb to the rung, then hold it */
+    if(v>99)v=99;
+   }
+   if(v>100)v=100;
+   if(v>_shown)_shown=v;
+   paintFill();
+   /* 2212: the value that is on screen, for the guard below: the only honest progress signal is the
+      number itself moving, and it only moves on a milestone now. */
+   try{window.__bzLdShown=_shown;}catch(eSh){}
+  }catch(e){}
+ }
+
+ setInterval(fillStep,120);
+ /* a new appearance starts empty - but only when nothing else is already on screen, so a cover taking over
+    from the loader in the same run continues it instead of starting again. */
+ setInterval(function(){try{var any=fills().length>0;if(any&&!_wasAny&&window.__bzLdNewRun())window.__bzLdReset();_wasAny=any?1:0;}catch(e){}},60);
+ /* 2213: the loader's own line, for the boot cover above it. The cover used to print whatever the app
+    last wrote and freeze there when the app's loader stopped writing, which is how it came to say
+    "Checking your sign-in" twelve seconds into a wait for the server. */
+ window.__bzLdWhy=function(){try{return line();}catch(e){return '';}};
+ window.__bzLdMsg=function(t){try{/* 2117: the line never goes blank. A writer with nothing to say - an empty string, or dots alone - leaves the words that are already there. */var s=String(t==null?'':t).replace(/[\u2026.\s]+$/,'');if(!s)return;if(s===mtxt)return;mtxt=s;var m=mEl();if(m)m.textContent=s;}catch(e){}};
  window.__bzLdUp=function(){try{return !!(el&&el.style.display!=='none');}catch(e){return false;}};
- window.__bzLdOff=function(why){try{if(window.__bzLdWhy663)window.__bzLdWhy663('LdOff why='+String(why));if(!el)return;
+ window.__bzLdOff=function(why){try{if(window.__bzLdWhy663)window.__bzLdWhy663('LdOff why='+String(why));if(!el)return;try{/* 2204: no finish here. The finish belongs to the moment this loader actually leaves, below. */}catch(eF2){}
   /* v1414: the loading page comes down onto a real screen, never onto an empty gate. The gate used to take it
      down and then paint its own robot a second later, which is the second robot screen he saw. */
   try{
@@ -1649,9 +1936,76 @@ creates the button early; the panel script later adopts this same element and dr
       ||solid(document.getElementById('bzMaint'));
     if(!real){if(window.bzLog)window.bzLog('boot','loading page kept up: nothing real to land on ('+(why||'')+')');return;}
    }
-  }catch(e){}window.__bzLdFill(100);el.style.display='none';window.__bzLdDone=1;try{if(window.__bzPut)window.__bzPut('ceil','LOADER down at '+Math.round(performance.now())+'ms by the landing test: '+(why||'ready')+' (from load start)');}catch(e){}if(window.bzLog)window.bzLog('boot','loading page down: '+(why||'ready')+' at '+Math.round(performance.now())+'ms');}catch(e){}};
- /* v1259 STAGING: one loading page per load. Once it has gone down for a real screen it never comes back on
-    the same load - a second paint after the sign-in card was up is the flash he filmed. */
+  }catch(e){}
+  /* 2204: the last step belongs to the loader leaving, not to a guess about readiness. If another loader is
+     still on screen this call is a handover and passes straight through, untouched. If this is the last one,
+     the number lands on 100 and the screen stays up 150ms so he sees it finish, then it goes. */
+  function _bzHide(){try{window.__bzLdFill(100);el.style.display='none';window.__bzLdDone=1;window.__bzLdOffAt=Date.now();try{if(window.__bzPut)window.__bzPut('ceil','LOADER down at '+Math.round(performance.now())+'ms by the landing test: '+(why||'ready')+' (from load start)');}catch(e){}if(window.bzLog)window.bzLog('boot','loading page down: '+(why||'ready')+' at '+Math.round(performance.now())+'ms');}catch(e){}}
+  if(window.__bzLdHolding)return;
+  var _bzOthers=false;try{_bzOthers=!!(window.__bzLdOthersUp&&window.__bzLdOthersUp('bzLd'));}catch(e){}
+  if(_bzOthers){_bzHide();return;}
+  window.__bzLdHolding=1;
+  try{window.__bzLdFinish();}catch(eF4){}
+  setTimeout(function(){try{window.__bzLdHolding=0;_bzHide();}catch(eH){}},150);
+}catch(e){}};
+ /* 2204: the finish belongs to the frame the last loader actually leaves, wherever that hide comes from - the
+    app loader, the boot overlay, the page cover, or a module that takes the cover down before the cover's own
+    drop does. A hide while another loader is still on screen is a handover and is left alone. A hide that
+    leaves nothing on screen is the landing: the number goes to 100 and the screen is held 150ms so the
+    completion is seen. It runs in a mutation callback, before the frame paints, so the member never sees the
+    office for a frame and then the loader again. */
+ (function(){
+  if(typeof MutationObserver!=='function')return;
+  var IDS=['bzLd','bzLd2','bzLdOv','bzPpNow'],holding=0,wasVis={};
+  function anyExcept(id){for(var i=0;i<IDS.length;i++){if(IDS[i]!==id&&ldVis('#'+IDS[i]))return true;}return false;}
+  /* 2205: the gate lands the number itself. It has already established that nothing is on screen, so the
+     __bzPpBoot guard - which exists to stop a landing under a screen that is still building - does not apply
+     here; going through __bzLdFinish let that guard refuse the one landing that mattered, and the number then
+     waited for the cover's own drop, 1.65s after the screen had gone. */
+  function landNow(){
+   try{_fin=1;_floor=100;_shown=100;
+    try{window.__bzLdFinAt=Date.now();}catch(e){}
+    var rs=fills();
+    for(var i=0;i<rs.length;i++){try{rs[i].style.transition='clip-path .06s linear';rs[i].style.webkitTransition='clip-path .06s linear';}catch(e){}}
+    paintFill();
+   }catch(e){}
+  }
+  function onLeave(id,node){
+   try{
+    if(holding)return;
+    if(_shown>=100)return;
+    if(anyExcept(id))return;
+    var el=document.getElementById(id);
+    if(!el&&node&&node.nodeType===1)el=node;
+    if(!el){landNow();return;}
+    holding=1;
+    /* 2205: a loader that was removed outright is put back for the hold, so the completion is actually seen,
+       and taken out again after it. */
+    try{if(!el.parentNode)document.body.appendChild(el);}catch(e){}
+    try{el.style.setProperty('display','flex','important');}catch(e){}
+    landNow();
+    setTimeout(function(){try{holding=0;if(el&&el.style)el.style.setProperty('display','none','important');if(el&&el.parentNode)el.parentNode.removeChild(el);}catch(e){}},150);
+   }catch(e){}
+  }
+  function scan(muts){
+   try{
+    for(var i=0;i<muts.length;i++){
+     var m=muts[i];
+     if(m.type==='attributes'){
+      var t=m.target;
+      if(t&&t.id&&IDS.indexOf(t.id)>=0&&wasVis[t.id]&&!ldVis('#'+t.id))onLeave(t.id);
+     }else if(m.removedNodes){
+      for(var j=0;j<m.removedNodes.length;j++){var n=m.removedNodes[j];
+       if(n&&n.id&&IDS.indexOf(n.id)>=0&&wasVis[n.id])onLeave(n.id,n);}
+     }
+    }
+   }catch(e){}
+   for(var k=0;k<IDS.length;k++){try{wasVis[IDS[k]]=ldVis('#'+IDS[k]);}catch(e){}}
+  }
+  for(var k0=0;k0<IDS.length;k0++){try{wasVis[IDS[k0]]=ldVis('#'+IDS[k0]);}catch(e){}}
+  setInterval(function(){for(var k=0;k<IDS.length;k++){try{wasVis[IDS[k]]=ldVis('#'+IDS[k]);}catch(e){}}},150);
+  try{new MutationObserver(scan).observe(document.documentElement,{attributes:true,attributeFilter:['style','class'],subtree:true,childList:true});}catch(e){}
+ })();
  window.__bzLdOn=function(){try{if(!el||window.__bzLdDone)return;el.style.display='flex';window.__bzLdAt=Date.now();stall=0;window.__bzLdMsg('');start();}catch(e){}};
  function vis(id){var d=document.getElementById(id);if(!d)return false;try{var cs=getComputedStyle(d);if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity||'1')<0.02)return false;var r=d.getBoundingClientRect();return r.height>2&&r.width>2;}catch(e){return false;}}
  function auth(){try{return !!(window.authRes||(document.body&&document.body.classList.contains('bzAuth')));}catch(e){return false;}}
@@ -1723,7 +2077,8 @@ creates the button early; the panel script later adopts this same element and dr
    var secs=Math.round((Date.now()-window.__bzLdAt)/1000);
    var t=line();
    window.__bzLdMsg(t);
-   if(p2>=100){window.__bzLdOff(screen());stop();return;}
+   /* 2118: the fill lands on 100 while the loader is still on screen, then the loader goes. */
+   if(p2>=100){stop();setTimeout(function(){try{window.__bzLdOff(screen());}catch(eF1){}},140);return;}
    /* v1351: the page says nothing technical; the ladybug says exactly what the load is waiting for and has
       not got, with the time. That is how a stuck load is named instead of guessed at. */
    try{
@@ -1754,10 +2109,11 @@ h.setAttribute("data-maint-pending","1");apply(false);var ctl=null;try{ctl=new A
 <div id="gLoad" style="display:none"></div><div id="bzBootMsg" style="display:none"></div><script>(function(){try{
  var root=document.documentElement,body=document.body,g=document.getElementById('gate'),m=document.getElementById('bzBootMsg'),l=document.getElementById('gLoad'),r=document.getElementById('gRbF');
  if(root.getAttribute('data-bznative')!=='1')return;
- var ar=false;try{ar=JSON.parse(localStorage.getItem('femo-lang-v1')||'"en"')==='ar';}catch(e){}
- var labels=ar?['بتوصل بالسيرفر…','بقرأ حسابك…','بحمّل المكتب…','مش قادر أقرأ الحساب دلوقتي.']:['Connecting to the server…','Reading your account…','Loading your office…','Could not read your account just now.'];
+ /* 2133: the loading page is English in every language (Femo's rule, 28 Dec). The captions are the
+    English strings and nothing else: no stored language is read here, so no language can change them. */
+ var labels=['Connecting to the server…','Reading your account…','Loading the office','Could not read your account just now.'];
  var timer,paint=0,seen=0;
- function caption(k){if(m.textContent!==labels[k])m.textContent=labels[k];m.dir=ar?'rtl':'ltr';}
+ function caption(k){if(m.textContent!==labels[k])m.textContent=labels[k];m.dir='ltr';}
  function fill(n){if(n>paint){paint=n;r.style.clipPath='inset('+(100-paint)+'% 0 0 0)';}}
  function boot(){return root.getAttribute('data-bznative')==='1';}
  window.__bzNativeBoot=boot;
@@ -1773,7 +2129,7 @@ h.setAttribute("data-maint-pending","1");apply(false);var ctl=null;try{ctl=new A
   if(rendered){if(++seen>=2)release(true);}else seen=0;
  }
  g.style.setProperty('display','flex','important');caption(0);fill(8);timer=setInterval(step,60);step();
-}catch(e){document.documentElement.removeAttribute('data-bznative');}})();</script><script>(function(){var m=document.getElementById("bzBootMsg");if(!m||document.documentElement.getAttribute("data-bznative")==="1")return;var last="";function lang(){try{var l=JSON.parse(localStorage.getItem("femo-lang-v1")||"\"en\"");if(!l)l="en";return l;}catch(e){return "en";}}var EN=["Preparing the app\u2026","Checking your sign-in\u2026","Opening your account and your office\u2026"];var AR=["\u0628\u062c\u0647\u0632 \u0627\u0644\u062a\u0637\u0628\u064a\u0642\u2026","\u0628\u062a\u0623\u0643\u062f \u0645\u0646 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644\u2026","\u0628\u0641\u062a\u062d \u062d\u0633\u0627\u0628\u0643 \u0648\u0628\u062c\u0647\u0632 \u0627\u0644\u0645\u0643\u062a\u0628\u2026"];function step(){try{var b=document.body;var T=lang()==="ar"?AR:EN;var k=!window.__bz?0:(!b.classList.contains("bzAuth")?1:(!b.classList.contains("bzOk")?2:-1));var t=k<0?"":T[k];if(t!==last){last=t;m.textContent=t;m.dir=lang()==="ar"?"rtl":"ltr";m.style.display=t?"block":"none";}}catch(e){}}var iv=setInterval(step,120);step();setTimeout(function(){clearInterval(iv);},20000);})();</script><script>(function(){var l=document.getElementById("gLoad"),r=document.getElementById("gRb"),rf=document.getElementById("gRbF");if(!l||!r||!rf)return;var sb=document.getElementById("gSub");
+}catch(e){document.documentElement.removeAttribute('data-bznative');}})();</script><script>(function(){var m=document.getElementById("bzBootMsg");if(!m||document.documentElement.getAttribute("data-bznative")==="1")return;var last="";var EN=["Preparing the app\u2026","Checking your sign-in\u2026","Opening your account and your office\u2026"];function step(){try{var b=document.body;var T=EN;var k=!window.__bz?0:(!b.classList.contains("bzAuth")?1:(!b.classList.contains("bzOk")?2:-1));var t=k<0?"":T[k];if(t!==last){last=t;m.textContent=t;m.dir="ltr";m.style.display=t?"block":"none";}}catch(e){}}var iv=setInterval(step,120);step();setTimeout(function(){clearInterval(iv);},20000);})();</script><script>(function(){var l=document.getElementById("gLoad"),r=document.getElementById("gRb"),rf=document.getElementById("gRbF");if(!l||!r||!rf)return;var sb=document.getElementById("gSub");
 var cur=8,target=8,t0=Date.now(),raf=0,wasOn=false;
 function tgt(){if(l.getAttribute("data-done")==="1")return 100;var t=8;try{if(window.authRes)t=45;if(window.authRes&&window.cUser&&window.apiChecked)t=88;if(window.authRes&&!window.cUser)t=96;}catch(e){}
 var creep=Math.min(85,8+(Date.now()-t0)/40);return Math.max(t,creep);}
@@ -1803,9 +2159,9 @@ f();new MutationObserver(f).observe(l,{attributes:true,attributeFilter:["style"]
 </div><div class="ft"><button class="go" id="dgOpen">Open office</button><button class="pl" id="dgPlay">&#9654; Play</button><button id="dgEdit">Edit office</button></div><div class="nav"><button data-t="dash" class="on">Office dashboard</button><button data-t="office">Office</button><button data-t="prof">Profile</button></div></div>
 <div id="start"><div class="box"><h2>How do you want to start?</h2><button class="def" id="stDef">Default office</button><button id="stOwn">Build your own office</button><a href="../" id="stMain" style="display:none;margin-top:10px;font-size:12px;color:#8fa0c8">Open the main office</a></div></div>
 <div id="rp" style="display:none;position:fixed;inset:0;z-index:130;background:#0b0e17;overflow:auto;padding:14px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8ecf4"><div style="max-width:480px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px" id="rpT">Report</b><button id="rpX" style="background:#232c44;color:#fff;border:0;border-radius:8px;padding:8px 14px">Close</button></div><div style="font-size:11px;color:#8fa0c8;margin:6px 0 12px" id="rpNote"></div><div id="rpL"></div></div></div>
-<div id="pp"><div class="box"><h2 class="pg">Profile</h2><div class="av" id="ppAv" style="display:none"></div><div id="ppCard" style="display:flex;align-items:center;gap:14px;background:#131a2c;border:1px solid #232c44;border-radius:14px;padding:12px;margin-bottom:10px"><canvas id="ppFace" width="96" height="96" style="width:84px;height:84px;flex:none"></canvas><div style="min-width:0"><div id="ppNick" style="font-size:18px;font-weight:bold;color:#fff;overflow:hidden;text-overflow:ellipsis">Boss</div><div id="ppSub" style="font-size:12px;color:#8fa0c8;margin-top:3px"></div><div id="ppAbout" style="font-size:12px;color:#c9d3ee;margin-top:6px"></div><div id="ppAcct" style="font-size:11px;color:#5d6a8c;margin-top:6px;overflow:hidden;text-overflow:ellipsis">Not signed in</div></div></div><input id="ppName" maxlength="20" placeholder="Nickname" autocomplete="off"><input id="ppAge" type="number" inputmode="numeric" min="1" max="99" placeholder="Age" autocomplete="off" style="margin-top:8px"><input id="ppBio" maxlength="80" placeholder="About me (short info)" autocomplete="off" style="margin-top:8px"><div class="cs" id="ppCs"></div><div class="bf"><span>Boss figure</span><button id="bfB"></button><button id="bfG"></button></div><button class="ok" id="ppOk">Save</button><div class="sec"><h3>PROJECTS <em>DEMO DATA</em></h3><div id="ppProj"></div><div class="st" style="font-size:11px;color:#8fa0c8;margin-top:6px">Placeholder list for now. It will fill from the projects your agent builds.</div></div><div class="sec"><h3>SETTINGS</h3></div><div class="sec"><h3>HOME MAP</h3><div class="hm"><button id="hmD">Default office</button><button id="hmM">My edited office</button></div><div class="st" style="margin-top:8px;font-size:11px;color:#8fa0c8">Home shows the same office you edit. Choose Default office to show the original instead (your edits stay saved).</div></div><div class="sec" style="display:none"></div><div class="sec"><h3>INSTINCT API <em style="background:#2ee6c822;color:#2ee6c8;border-color:#2ee6c866">FREE</em></h3><div class="acct"><div class="st" id="iaSt">Sign in first to create a connection key.</div><div id="iaRecv" style="display:none;margin-top:8px;font-size:12px;color:#c7d2ee;background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:9px;line-height:1.5"></div><div id="iaKey" style="display:none;word-break:break-all;background:#0b0e17;border:1px solid #5fd0c4;border-radius:8px;padding:8px;font-size:11px;color:#5fd0c4;margin:8px 0"></div><div id="iaCons" style="text-align:left;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;margin:8px 0;font-size:11px;color:#c9d3ee;line-height:1.45">Your Instinct will send this to your Botzaar office when it starts a task, finishes it, or waits for your approval: <b>bot name, task text, state (working, waiting, sleeping), progress, done, time</b>. Nothing else. Do not put private details in task text.<label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;color:#fff;font-size:12px"><input type="checkbox" id="iaChk" aria-label="I allow my AI agent to send my bots' task status to this office automatically" style="margin-top:2px;flex:none;width:18px;height:18px"><span>I allow my AI agent to send my bots' task status to this office automatically. I own this account and asked for this connection. I trust Botzaar (botzaar.github.io) and allow it to receive this data.</span></label></div><div id="iaConsOk" style="display:none;font-size:11px;color:#8fa0c8;margin:6px 0"></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button id="iaGen" disabled>Generate key</button><button id="iaCopy" style="display:none">Copy message for my AI agent</button><button id="iaRev" class="so" style="display:none">Revoke</button></div></div></div><div class="sec"><h3>ACCOUNT <em style="background:#2ee6c822;color:#2ee6c8;border-color:#2ee6c866">FREE</em></h3><div class="acct"><div class="st" id="acSt">Not signed in. New here? Google creates your account automatically the first time you sign in.</div><button id="acBtn">Sign in / Sign up with Google</button></div></div><div id="ver" style="text-align:center;color:#5d6a8c;font-size:10px;margin:14px 0 4px">Botzaar</div><pre id="verdbg" style="text-align:center;color:#5d6a8c;font-size:9px;margin:0 0 8px;white-space:pre-wrap"></pre>
-<div id="bldno" style="text-align:center;color:#5fd0c4;font-size:10px;padding:4px 0"></div><div class="sec" style="display:none"><h3>ACHIEVEMENTS <em>DEMO DATA</em></h3><div class="ach"><div class="ac"><b>First office</b>Built your first office</div><div class="ac"><b>Full team</b>12 employees at work</div><div class="ac"><b>Night owl</b>Bots ran a full night shift</div><div class="ac lk"><b>100 tasks</b>Locked: finish 100 tasks</div><div class="ac lk"><b>Zero backlog</b>Locked: clear every approval in a day</div><div class="ac lk"><b>Streak 7</b>Locked: 7 days in a row</div></div></div>
-<div class="sec"><h3>PROJECTS DONE BY YOUR BOTS <em>DEMO DATA</em></h3><div class="pj"><a href="https://example.com/demo/reel" target="_blank" rel="noopener">Weekly reel edit and publish</a><small>Done by Leo and Mia, demo link</small></div><div class="pj"><a href="https://example.com/demo/numbers" target="_blank" rel="noopener">Daily numbers report</a><small>Done by Finn, demo link</small></div><div class="pj"><a href="https://example.com/demo/inbox" target="_blank" rel="noopener">Inbox triage and replies</a><small>Done by Emma, demo link</small></div><div class="pj"><a href="https://example.com/demo/sound" target="_blank" rel="noopener">Sample sound update</a><small>Done by a bot, demo link</small></div><div class="pj"><a href="https://example.com/demo/characters" target="_blank" rel="noopener">New character sheet</a><small>Done by Ruby, demo link</small></div><div class="em" style="color:#8fa0c8;font-size:10px;margin-top:8px">Sample items and demo links (they go to a placeholder page). Real achievements and projects will come from your bots once it is connected.</div></div>
+<div id="pp"><div class="box"><h2 class="pg">Profile</h2><div class="av" id="ppAv" style="display:none"></div><div id="ppCard" style="display:flex;align-items:center;gap:14px;background:#131a2c;border:1px solid #232c44;border-radius:14px;padding:12px;margin-bottom:10px"><canvas id="ppFace" width="96" height="96" style="width:84px;height:84px;flex:none"></canvas><div style="min-width:0"><div id="ppNick" style="font-size:18px;font-weight:bold;color:#fff;overflow:hidden;text-overflow:ellipsis">Boss</div><div id="ppSub" style="font-size:12px;color:#8fa0c8;margin-top:3px"></div><div id="ppAbout" style="font-size:12px;color:#c9d3ee;margin-top:6px"></div><div id="ppAcct" style="font-size:11px;color:#5d6a8c;margin-top:6px;overflow:hidden;text-overflow:ellipsis">Not signed in</div></div></div><input id="ppName" maxlength="20" placeholder="Nickname" autocomplete="off"><input id="ppAge" type="number" inputmode="numeric" min="1" max="99" placeholder="Age" autocomplete="off" style="margin-top:8px"><input id="ppBio" maxlength="80" placeholder="About me (short info)" autocomplete="off" style="margin-top:8px"><div class="cs" id="ppCs"></div><div class="bf"><span>Boss figure</span><button id="bfB"></button><button id="bfG"></button></div><button class="ok" id="ppOk">Save</button><div class="sec"><h3>SETTINGS</h3></div><div class="sec"><h3>HOME MAP</h3><div class="hm"><button id="hmD">Default office</button><button id="hmM">My edited office</button></div><div class="st" style="margin-top:8px;font-size:11px;color:#8fa0c8">Home shows the same office you edit. Choose Default office to show the original instead (your edits stay saved).</div></div><div class="sec" style="display:none"></div><div class="sec"><h3>INSTINCT API <em style="background:#2ee6c822;color:#2ee6c8;border-color:#2ee6c866">FREE</em></h3><div class="acct"><div class="st" id="iaSt">Sign in first to create a connection key.</div><div id="iaRecv" style="display:none;margin-top:8px;font-size:12px;color:#c7d2ee;background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:9px;line-height:1.5"></div><div id="iaKey" style="display:none;word-break:break-all;background:#0b0e17;border:1px solid #5fd0c4;border-radius:8px;padding:8px;font-size:11px;color:#5fd0c4;margin:8px 0"></div><div id="iaCons" style="text-align:left;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;margin:8px 0;font-size:11px;color:#c9d3ee;line-height:1.45">Your Instinct will send this to your Botzaar office when it starts a task, finishes it, or waits for your approval: <b>bot name, task text, state (working, waiting, sleeping), progress, done, time</b>. Nothing else. Do not put private details in task text.<label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;color:#fff;font-size:12px"><input type="checkbox" id="iaChk" aria-label="I allow my AI agent to send my bots' task status to this office automatically" style="margin-top:2px;flex:none;width:18px;height:18px"><span>I allow my AI agent to send my bots' task status to this office automatically. I own this account and asked for this connection. I trust Botzaar (botzaar.github.io) and allow it to receive this data.</span></label></div><div id="iaConsOk" style="display:none;font-size:11px;color:#8fa0c8;margin:6px 0"></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button id="iaGen" disabled>Generate key</button><button id="iaCopy" style="display:none">Copy message for my AI agent</button><button id="iaRev" class="so" style="display:none">Revoke</button></div></div></div><div class="sec"><h3>ACCOUNT <em style="background:#2ee6c822;color:#2ee6c8;border-color:#2ee6c866">FREE</em></h3><div class="acct"><div class="st" id="acSt">Not signed in. New here? Google creates your account automatically the first time you sign in.</div><button id="acBtn">Sign in / Sign up with Google</button></div></div><div id="ver" style="text-align:center;color:#5d6a8c;font-size:10px;margin:14px 0 4px">Botzaar</div><pre id="verdbg" style="text-align:center;color:#5d6a8c;font-size:9px;margin:0 0 8px;white-space:pre-wrap"></pre>
+<div id="bldno" style="text-align:center;color:#5fd0c4;font-size:10px;padding:4px 0"></div>
+
 <div style="text-align:center;color:#5d6a8c;font-size:10px;padding:18px 0 4px">&copy; Botzaar 2026 &nbsp;&middot;&nbsp; <a href="#" id="lkPriv" style="color:#8fa0c8;text-decoration:underline">Privacy</a> &nbsp;&middot;&nbsp; <a href="#" id="lkConn" style="color:#8fa0c8;text-decoration:underline">How to connect</a></div></div><div id="ppBar">Profile</div><button id="ppBack">&larr; Back</button></div>
 <script>
 var BUILD='2026-12-04 12:45 EET';
@@ -2409,8 +2765,15 @@ if(rooms.length>1){var a=1e9,b=-1e9,c1=1e9,d1=-1e9;rooms.forEach(function(r){var
 var tw=(b-a)+2,th=(d1-c1)+4;TS=Math.max(8,Math.min(30,Math.min(VW/tw,VH/th)));PX=VW/2-((a+b)/2)*TS;PY=VH/2-((c1+d1)/2)*TS+TS*0.4;draw();return;}
 var cx=3*SQ+SQ/2+1.5*SQ/2,cy=cx;var rm=rooms[0];var wc=rm?rm.sc*SQ+SQ/2:W/2,wr=rm?rm.sr*SQ+SQ/2:W/2;TS=Math.max(12,Math.min(30,Math.round(VW/13.5)));PX=VW/2-(wc-wr)*TS;PY=VH/2-(wc+wr)*TS/2;clampView();draw();}
 function size(){
-var st=document.getElementById('stage');VW=st.clientWidth;VH=st.clientHeight;
-dpr=Math.min(window.devicePixelRatio||1,2);MINTS=Math.max(7,VH/W*1.06,VW/(2*W));
+var st=document.getElementById('stage'),_vw=st.clientWidth,_vh=st.clientHeight,_dpr=Math.min(window.devicePixelRatio||1,2);
+/* 2186: a fit that changes nothing does nothing. On an idle office this ran 7.6 times a second, resizing
+   the canvas to the same size and repainting the whole office through clampView(); draw();. The stage
+   size, the device pixel ratio and the backing store are the only things a fit can change, so when all
+   three already match, there is nothing to fit. Rotation, a panel opening, a zoom or a DPR change all
+   still take the long path. */
+if(_vw>0&&_vh>0&&VW===_vw&&VH===_vh&&dpr===_dpr&&cv.width===Math.round(_vw*_dpr)&&cv.height===Math.round(_vh*_dpr))return;
+VW=_vw;VH=_vh;
+dpr=_dpr;MINTS=Math.max(7,VH/W*1.06,VW/(2*W));
 var nw=Math.round(VW*dpr),nh=Math.round(VH*dpr);
 if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh;}
 clampView();draw();
@@ -2421,6 +2784,10 @@ function reFit(){var st=document.getElementById('stage');if(!st||!st.clientWidth
 try{new ResizeObserver(reFit).observe(document.getElementById('stage'));}catch(e){}
 try{if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){setTimeout(reFit,50);});}catch(e){}
 function bzDashVis(){try{if(document.hidden)return false;if(typeof dashOn!=='undefined'&&!dashOn)return false;var _ids=['xPv','xFl','xMem','xTl','xTlC','xTlP','pp','rp','xAdd','xSet'];for(var _i=0;_i<_ids.length;_i++){var _e=document.getElementById(_ids[_i]);if(_e&&(_e.style.display==='block'||_e.style.display==='flex'))return false;}return true;}catch(e){return true;}}
+/* 2183: the office loop only runs while the office itself is on screen. The canvas is the test: the
+   stage is 0 by 0 on the sign-in page, so the loop stops there and starts again the moment the
+   office is laid out. Nothing else about the loop changes. */
+function bzStageOn(){try{var c=document.getElementById('stage');if(!c)return false;var r=c.getBoundingClientRect();return r.width>8&&r.height>8;}catch(e){return true;}}
 var orbTimer=0,raf=0,roomDrag=null,lampT=0,wAnim=null,lastDrawT=0;function draw(){if(raf)return;var nw=performance.now(),dd=42-(nw-lastDrawT);if(dd>6){raf=1;setTimeout(function(){raf=0;draw();},dd);return;}lastDrawT=nw;raf=requestAnimationFrame(render);}
 var drag=null,dragTool=null;
 function drawObjAt(g,it,c,r,rot,alpha,TSv,PXv,PYv,col){
@@ -2478,7 +2845,7 @@ function render0(){
 try{window.__bzPaintN=(window.__bzPaintN||0)+1;var _pw=bzPaintWhy||'evt';bzPaintWhy='';window.__bzPaintSrc=window.__bzPaintSrc||{loop:0,tick:0,evt:0};window.__bzPaintSrc[_pw]=(window.__bzPaintSrc[_pw]||0)+1;}catch(ePN){}/* 618/621: the tester reads paints per second here, and now also which caller drew each one: the orb loop, playTick, or an event. */
 raf=0;capN=0;zN=0;capRects.length=0;tabQ.length=0;var g=mainCtx;ctx=g;ORBP=1+Math.sin(performance.now()/1000*2.2)*0.1;
 /* 618: the timer is free, the 828x1472 redraw is the cost, so the loop keeps its 100ms tick and only the paint moves: 100ms while something animates, a one second safety pass while nothing does, so the office still wakes on its own if a state changed without an event. The wake condition itself (office visible, a lamp on) is unchanged. */
-var _bzAn=bzAnimNow(),_bzZs=(!_bzAn)&&bzZzz();if(bzDashVis()&&!orbTimer&&(_bzAn||_bzZs||objs.some(function(o){return o.id==='lamp'&&o.on!==false;}))){orbTimer=setTimeout(function(){orbTimer=0;bzPaintWhy='loop';draw();},_bzAn?100:(_bzZs?200:1000));}
+var _bzAn=bzAnimNow(),_bzZs=(!_bzAn)&&bzZzz();if(bzStageOn()&&bzDashVis()&&!orbTimer&&(_bzAn||_bzZs||objs.some(function(o){return o.id==='lamp'&&o.on!==false;}))){orbTimer=setTimeout(function(){orbTimer=0;bzPaintWhy='loop';draw();},_bzAn?100:(_bzZs?200:1000));}else if(!bzStageOn()&&!orbTimer){orbTimer=setTimeout(function(){orbTimer=0;if(bzStageOn()){bzPaintWhy='loop';draw();}},600);}
 var nowL=performance.now(),dtL=Math.min(0.08,(nowL-(lampT||nowL))/1000),moving=false;lampT=nowL;
 objs.forEach(function(o){if(o.id!=='lamp')return;var tg=o.on===false?0:1;if(o.lv===undefined)o.lv=tg;if(o.lv!==tg){o.lv+=Math.sign(tg-o.lv)*dtL*4;if(Math.abs(tg-o.lv)<0.03)o.lv=tg;else moving=true;}});
 if(moving)setTimeout(draw,16);
@@ -2888,9 +3255,9 @@ var beds_free=null;
 function playTick(){
 if(!playing)return;
 if(!bzDashVis()){playTimer=setTimeout(playTick,500);return;}
-if(!orbTimer&&(bzAnimNow()||bzZzz())){bzPaintWhy='tick';draw();}/* 619: the same predicate gates this draw. A signature change below still draws on its own, so a bot that arrives, sits or changes state paints immediately. */
+if(bzStageOn()&&!orbTimer&&(bzAnimNow()||bzZzz())){bzPaintWhy='tick';draw();}/* 619: the same predicate gates this draw. A signature change below still draws on its own, so a bot that arrives, sits or changes state paints immediately. */
 var now=performance.now(),dt=Math.min(0.1,(now-lastT)/1000);lastT=now;capMap=stAg();if(celPend.length)celFlush();
-try{var _sg=0;sim.forEach(function(a){try{stepAgent(a,dt);}catch(e){a.path=[];a.st='work';}_sg+=a.x*7.1+a.y*13.3+(a.sit||0)*3+(a.st==='work'?1:0)*5+(a.st==='sleepbed'?2:0)+(a.st==='sleepdesk'?3:0)+a.dir*0.5;});if(_sg!==playSig){playSig=_sg;bzPaintWhy='tick';draw();}}catch(e){}
+try{var _sg=0;sim.forEach(function(a){try{stepAgent(a,dt);}catch(e){a.path=[];a.st='work';}_sg+=a.x*7.1+a.y*13.3+(a.sit||0)*3+(a.st==='work'?1:0)*5+(a.st==='sleepbed'?2:0)+(a.st==='sleepdesk'?3:0)+a.dir*0.5;});if(_sg!==playSig){if(bzStageOn()){playSig=_sg;bzPaintWhy='tick';draw();}}}catch(e){}
 var asleep=0;sim.forEach(function(a){if(a.st==='sleepbed'||a.st==='sleepdesk')asleep++;});
 var dl=Math.max(asleep>sim.length/2?90:50,lastRenderMs*2.5);dl=Math.min(dl,400);
 playTimer=setTimeout(playTick,dl);
@@ -3246,14 +3613,14 @@ window.__bzBootT=window.__bzBootT||Date.now();
 ['cntRow','secWait','secDone','secRep'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display=_FIRST?'none':'';});var _dF=document.getElementById('dFirst'),_dI=document.getElementById('dIn'),_eb2=document.getElementById('empEd');if(_dF)_dF.style.display=_FIRST?'block':'none';if(_dI)_dI.style.display=_FIRST?'none':'';if(_eb2)_eb2.style.display=_FIRST?'none':'';var _lv0=document.getElementById('dLive'),_nr0=document.getElementById('nRun');if(_lv0)_lv0.style.display=_FIRST?'none':'';if(_nr0)_nr0.style.display=_FIRST?'none':'';if(_FIRST&&!_dF.__b){_dF.__b=1;_dF.querySelector('#frBtn').addEventListener('click',function(){try{var t=document.querySelector('[data-t="prof"]');if(t)t.click();setTimeout(function(){var g=document.getElementById('iaGen');if(g&&g.scrollIntoView)g.scrollIntoView({block:'center'});},400);}catch(e){}});}
 document.getElementById('nRun').textContent=_C?(nR+' working of '+ags.length):'';document.getElementById('nWait').textContent=_C?nW:'';document.getElementById('nDone').textContent=_C?nd:'';
 SW('dChips',chips);
-try{document.getElementById('cRun').textContent=_C?nR:'\u2014';document.getElementById('cDone').textContent=_C?nd:'\u2014';document.getElementById('cWait').textContent=_C?nW:'\u2014';}catch(e){}
+try{/* v2135-1: the three counters count what the office already knows. They were gated on the live feed alone, so a slow feed left them on a dash over an office that was drawn and known. The gate now also opens on _KNOWN (the account's own answer arrived, or there is no key), and stays shut until then so nothing is painted as a false zero. */var _CC=(_C||_KNOWN);document.getElementById('cRun').textContent=_CC?nR:'\u2014';document.getElementById('cDone').textContent=_CC?nd:'\u2014';document.getElementById('cWait').textContent=_CC?nW:'\u2014';}catch(e){}
 /* v839: the list paints at once from the office layout the phone already has, so the space is filled from the
    first frame and a status landing only fills text inside a row that does not move. */
 var _empReady=true;
 if(!empDrag&&_empReady){var iv=inp||((_KNOWN&&!window.__bzHadAg)?'<div class="em">No employees yet. Open the office and place some.</div>':'');var die=document.getElementById('dIn');if(iv&&die&&die.__v!==iv){die.__v=iv;die.innerHTML=iv;empDecor();}}
 (LIVE.waits||[]).forEach(function(w){nW++;var _bt='<button type="button" class="bzLater" data-b="'+dEsc(w.b).replace(/"/g,'&quot;')+'" data-t="'+dEsc(w.task).replace(/"/g,'&quot;')+'" data-ts="'+(w.ts||0)+'" style="padding:4px 10px;border-radius:8px;border:1px solid #2b3560;background:#131a2c;color:#c9d3ee;font:inherit;font-size:11px;font-weight:bold;cursor:pointer;touch-action:manipulation">Later</button>';/* v826: the row also carries the action it is asking for. A sentence that asks for a decision gets
    Review; anything else gets Open. Both open that bot's task sheet, which is where the blocked task
-   and its buttons already live. */var _lab=/(needs you|needs your|your ok|needs ok|confirm|approve|your yes|needs his yes|needs her yes|check it)/i.test(String(w.task||''))?'Review':'Open';var _bk=dEsc(w.b).replace(/"/g,'&quot;').replace(/'/g,'&#39;');var _ab='<button type="button" class="bzAct" data-b="'+_bk+'" onclick="try{window.__bzEmpTasks&&window.__bzEmpTasks(this.getAttribute(&quot;data-b&quot;));}catch(e){}" style="padding:4px 10px;border-radius:8px;font:inherit;font-size:11px;font-weight:bold;cursor:pointer;touch-action:manipulation">'+_lab+'</button>';var _r='<div class="wi"><div class="wt"><b>'+dEsc(dispN(w.b))+'</b> '+dEsc(w.task)+tmTag({ts:w.ts})+'</div><div class="wa">'+_ab+_bt+'</div></div>';wt+=_r;if(nW<=3)wt3+=_r;});/* v790: the box stays three rows tall on a phone. Everything that is waiting is one tap away behind More, which says how many rows it is hiding. */if(nW>3)wt=wt3+'<div class="wi bzMore" onclick="window.__bzWaitAll&&window.__bzWaitAll()" style="cursor:pointer;color:#5fd0c4;font-weight:bold">More ('+(nW-3)+' more)<span class="tm"> \u00b7 tap to see all</span></div>';document.getElementById('cWait').textContent=_FEED?nW:'\u2014';document.getElementById('nWait').textContent=_FEED?nW:'\u2014';SW('dWait',wt?'<div class="wi" style="color:#5fd0c4">Hey boss, something needs your OK. Contact your agent.</div>'+wt:'<div class="em">All clear. Nothing needs your OK right now.</div>');document.getElementById('dHn').textContent=_FEED?nd:'\u2014';
+   and its buttons already live. */var _lab=/(needs you|needs your|your ok|needs ok|confirm|approve|your yes|needs his yes|needs her yes|check it)/i.test(String(w.task||''))?'Review':'Open';var _bk=dEsc(w.b).replace(/"/g,'&quot;').replace(/'/g,'&#39;');var _ab='<button type="button" class="bzAct" data-b="'+_bk+'" onclick="try{window.__bzEmpTasks&&window.__bzEmpTasks(this.getAttribute(&quot;data-b&quot;));}catch(e){}" style="padding:4px 10px;border-radius:8px;font:inherit;font-size:11px;font-weight:bold;cursor:pointer;touch-action:manipulation">'+_lab+'</button>';var _r='<div class="wi"><div class="wt"><b>'+dEsc(dispN(w.b))+'</b> '+dEsc(w.task)+tmTag({ts:w.ts})+'</div><div class="wa">'+_ab+_bt+'</div></div>';wt+=_r;if(nW<=3)wt3+=_r;});/* v790: the box stays three rows tall on a phone. Everything that is waiting is one tap away behind More, which says how many rows it is hiding. */if(nW>3)wt=wt3+'<div class="wi bzMore" onclick="window.__bzWaitAll&&window.__bzWaitAll()" style="cursor:pointer;color:#5fd0c4;font-weight:bold">More ('+(nW-3)+' more)<span class="tm"> \u00b7 tap to see all</span></div>';document.getElementById('cWait').textContent=(_FEED||_KNOWN)?nW:'\u2014';document.getElementById('nWait').textContent=(_FEED||_KNOWN)?nW:'\u2014';SW('dWait',wt?'<div class="wi" style="color:#5fd0c4">Hey boss, something needs your OK. Contact your agent.</div>'+wt:'<div class="em">All clear. Nothing needs your OK right now.</div>');document.getElementById('dHn').textContent=(_FEED||_KNOWN)?nd:'\u2014';
 SW('dDone',dn||'<div class="em">Nothing yet.</div>');if(!window.__bzDoneBound){window.__bzDoneBound=1;var _dd=document.getElementById('dDone');if(_dd)_dd.addEventListener('click',function(e){var r=e.target.closest('.di');if(r&&window.__bzDoneSheet)window.__bzDoneSheet(+r.getAttribute('data-i'));});var _dh=document.getElementById('dHist');if(_dh)_dh.addEventListener('click',function(){if(window.__bzDoneSheet)window.__bzDoneSheet(-1);});}
 var pn='';try{pn=(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name)||'';}catch(e){}
 SW('dBr','<svg viewBox="0 0 6235 1280" style="height:22px;width:auto;display:inline-block;vertical-align:-2px" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>');
@@ -3457,7 +3824,7 @@ var now=a?agText(agKind(nm,a,j),nm):'';
 var task=(isLive()?'':f.detail||f.status)||j.task||(isLive()?'No task':'Office work');var pc=rpPct(nm,j);
 h+='<div class="rpb" data-n="'+nm+'" style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+N+'</b><span style="color:#5fd0c4;font-size:11px">'+now+'</span></div><div style="font-size:12px;margin-top:4px"><span style="color:#8fa0c8">Task given by Boss:</span> '+dEsc(task)+tmTag(j)+'</div>'+(a&&a.nodesk?'':(pc===null?'<div style="font-size:11px;margin-top:6px;color:#8fa0c8">No progress reported</div>':'<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px;color:#3ddc84"><span>progress'+(typeof j.progress==='number'?'':' (demo)')+'</span><span class="rpp" data-n="'+nm+'">'+pc+'%</span></div><div style="height:5px;background:#0b0e17;border-radius:3px;margin-top:3px"><i class="rpf" data-n="'+nm+'" style="display:block;height:5px;border-radius:3px;width:'+pc+'%;background:linear-gradient(90deg,#2ee6c8,#5da9ff)"></i></div>'))+'<div class="rpn" style="font-size:12px;color:#9fb0d8;margin-top:4px;display:none">Now: '+dEsc(a&&a.nodesk?'waiting for a desk':(f.status||task))+'</div></div>';});
 document.getElementById('rpL').innerHTML=h||'No employees yet.';
-document.getElementById('rpNote').textContent=isLive()?(isConn()?'Live from your agent. Progress shows only when your agent sends it.':'API offline. Connect your agent in Profile, Instinct API, to see real tasks here.'):(SJ&&SJ.agents)?'Each task has one fixed owner bot. Tap a bot to see what it does now.':'DEMO DATA: tasks are placeholders for now. Each task has one fixed owner bot. Tap a bot to see what it does now.';
+document.getElementById('rpNote').textContent=isLive()?(isConn()?'Live from your agent. Progress shows only when your agent sends it.':'API offline. Connect your agent in Profile, Instinct API, to see real tasks here.'):(SJ&&SJ.agents)?'Each task has one fixed owner bot. Tap a bot to see what it does now.':'No tasks yet. They appear here when your agent sends them.';
 Array.prototype.forEach.call(document.querySelectorAll('#rpL .rpb'),function(e){e.onclick=function(){var n=e.querySelector('.rpn');n.style.display=n.style.display==='none'?'block':'none';};});
 document.getElementById('rp').style.display='block';}
 var rpDet='';
@@ -3505,7 +3872,8 @@ if(hsDay>0&&(LIVE.ev.length||isLive())){var t0=new Date();t0.setHours(0,0,0,0);v
 else if(hsDay===0){var dl=LIVE.done.concat(isLive()?[]:((SJ&&SJ.doneList)||[]));if(hsBot){dl=dl.filter(function(t){return String(t).toLowerCase().indexOf(hsBot)>=0;});}
 h=dl.length?dl.map(function(t){return card('Done',t,'&#10003;');}).join(''):'<div class="em" style="color:#8fa0c8;font-size:12px">'+(hsBot?'Nothing finished today is tagged to this bot yet. The status feed lists finished items without a bot name.':'Nothing finished yet today.')+'</div>';
 note.textContent=isConn()?'Today: real finished items.':'API offline. Nothing to show yet.';}
-else{var list=hsBot?[hsBot]:ags;list.forEach(function(n,k){var hs=0;for(var q=0;q<n.length;q++)hs=(hs*31+n.charCodeAt(q))%97;var c=(hs+hsDay*7)%5;if(c===0&&!hsBot)return;c=c||2;var t=[];for(var z=0;z<Math.min(c,2);z++)t.push(T[(hs+hsDay+z)%T.length]);h+=card(cap(n),t.join('. '),c+' done');});note.textContent='DEMO DATA: past days are placeholders until a real task log exists.';}
+else{/* 2132: this branch used to invent a log for past days from the bot names. A day with no
+events has no log, and it says so. */h='<div class="em" style="color:#8fa0c8;font-size:12px">Nothing recorded for this day.</div>';note.textContent=isConn()?'Only days your agent sent events for have a log.':'API offline. Nothing to show yet.';}
 document.getElementById('rpL').innerHTML=h;}
 document.getElementById('dHist').onclick=null;document.getElementById('dChips').addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.chp');if(!c)return;rpOpen();var r=document.querySelector('#rpL .rpb[data-n="'+c.getAttribute('data-n')+'"]');if(r){r.querySelector('.rpn').style.display='block';r.scrollIntoView({block:'center'});}});
 document.getElementById('dRep').onclick=rpOpen;document.getElementById('rpX').onclick=function(){clearInterval(rpTm);document.getElementById('rp').style.display='none';};
@@ -3520,8 +3888,6 @@ pr.onclick=function(){/* 600: the profile panel is not shown until its card is p
 document.getElementById('ppOk').addEventListener('click',function(){X.age=String(ag.value||'').replace(/\D/g,'').slice(0,2);X.bio=bi.value.slice(0,80);try{localStorage.setItem(XK,JSON.stringify(X));}catch(e){}});
 /* bz-priv-v1: this sample list used to name the owner's own channels and projects. A public page carries
    placeholders only; the real list is the member's own. */
-var P=[['Sample project','Placeholder note','Live'],['Sample project','Placeholder note','Active'],['Sample project','Placeholder note','Waiting'],['Sample project','Placeholder note','Active']];
-if(0)document.getElementById('ppProj').innerHTML=P.map(function(p){return '<div style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:9px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px"><div><b style="font-size:13px">'+p[0]+'</b><div style="font-size:11px;color:#8fa0c8">'+p[1]+'</div></div><span style="font-size:11px;color:'+(p[2]==='Waiting'?'#5fd0c4':'#3ddc84')+'">'+p[2]+'</span></div>';}).join('');
 })();
 document.getElementById('dProf').onclick=function(){try{var b=document.querySelector('#xbar button[data-t="pr"]');if(!b)return;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}));b.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:0}));}catch(e){}};
 [].forEach.call(document.querySelectorAll('.nav button'),function(b){b.onclick=function(){var t=b.getAttribute('data-t'),pp=document.getElementById('pp');
@@ -3580,7 +3946,11 @@ var BZDEV={'bz-i18n-extra':1,'bz-pw-retry':1,'bz-lastvis':1};
          must not cross accounts, so it is not level 2)
    femo-bak-* is kept from a stash only, never from the wipe: a copy of another member's identity is the one
    thing that must not sit on a shared device (v725). */
-var BZKEEP={'femo-lang-v1':3,'femo-proj-del-v1':3,'femo-cloud':2,
+var /* 2153: bz2lang is the key the layer's page 1 reads (langNow() in bz-steps-v2.js) and the key the language
+   row writes. It was in no keep table, so a sign-out's wipe removed it and page 1 came back English on an
+   Arabic phone - and while __bzHold is set its writes were dropped too. It is a device fact like
+   femo-lang-v1, and it is kept at the same level. */
+BZKEEP={'bz2lang':3,'femo-lang-v1':3,'femo-proj-del-v1':3,'femo-cloud':2,
  'femo-consent':1,'femo-pi-v1':1,'femo-reconn':1,'femo-entered':1,'femo-dbg':1,'femo-owner-uid':1,
  'femo-empn-v1':1,'femo-empo-v1':1,'femo-empts-v1':1};
 function bzKeep(k,lv){if(!k)return false;lv=lv||1;if(lv<2){try{if(k.indexOf('femo-bak-')===0)return true;}catch(e){}}return (BZKEEP[k]||0)>=lv;}
@@ -3635,7 +4005,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=2c6a59cf6d')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=2192c6a59cf6d')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 try{(function(){var orig=FB.F.onSnapshot;if(typeof orig!=='function')return;window.__bzSnapCalls=[];
@@ -3674,7 +4044,7 @@ function restoreFrom(tag){var s=localStorage.getItem('femo-bak-'+tag);if(!s)retu
 /* v920: the language choice and the owner door mark are device facts, not account data. Both survive
    the reset, so a member who came in through /femogo is not dropped at a walled root afterwards. */
 function bzHardResetLocal(){var _dv="";try{_dv=sessionStorage.getItem("maint-dev")||"";}catch(e){}
- try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&!bzKeep(k,3))ks.push(k);/* 616: level 3 from the table, so the deleted-project list survives a sign-out with the language. */}ks.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}try{sessionStorage.clear();}catch(e){}try{if(_dv==="1")sessionStorage.setItem("maint-dev","1");}catch(e){}}
+ try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:')!==0&&!bzKeep(k,3))ks.push(k);/* 616: level 3 from the table, so the deleted-project list survives a sign-out with the language. */}ks.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}try{sessionStorage.clear();}catch(e){}try{if(_dv==="1")sessionStorage.setItem("maint-dev","1");}catch(e){}}
 /* v912: the browser storage this app owns is localStorage and sessionStorage. IndexedDB is never
    touched: it is where the sign-in SDK keeps its own state, and deleting it can leave a sign-in
    that never completes. */
@@ -3688,20 +4058,24 @@ window.__bzHOwn=hOwn;window.__bzScrub=scrubRec;
 function sanitize(u,cb){var h=lcH();if(!h){cb(false);return;}hOwn(u,h).then(function(ok){if(ok===false){stashTo('bad');try{localStorage.removeItem('femo-pi-v1');}catch(e){}scrubRec(u);cb(true);}else cb(false);});}
 function ownGate(u,cb){try{var ow=localStorage.getItem('femo-owner-uid');if(ow===u.uid){cb(false);return;}
 var done=function(rl){try{localStorage.setItem('femo-owner-uid',u.uid);}catch(e){}cb(rl);};
-if(ow){bzHardResetLocal();done(true);return;}
+if(ow){bzHardResetLocal();done(false);return;}
 if(!hasIdent()){done(false);return;}
 var lh='';try{lh=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){}
 FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(sn){var rh=sn.exists()?String((sn.data()||{}).handle||'').toLowerCase():'';if(rh&&lh&&rh===lh){done(false);}else{stashTo('legacy');restoreFrom(u.uid);done(true);}}).catch(function(){stashTo('legacy');restoreFrom(u.uid);done(true);});}catch(e){cb(false);}}
 FB.A./* v913: __bzReload refuses after two automatic reloads in a tab. Returning on a refused reload
    left the member with no session and a loading screen that never finished. If the reload does
-   not happen, carry on with the account that just signed in. */onAuthStateChanged(FB.auth,function(u){try{window.__bzAuthReady=1;}catch(eR0){}if(!u){cUser=null;authRes=true;/* v820: auth has answered, so the boot loading state ends and the sign-in step may paint. */try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}try{sessionStorage.removeItem('bzWarm');}catch(e){}/* v819b: a signed-out visitor keeps the office hidden, so a refresh never flashes the HQ. */try{var _d0=document.getElementById('dash');if(_d0)_d0.classList.add('bzWait');var _b0=document.getElementById('xbar');if(_b0)_b0.classList.add('bzWait');}catch(e){}try{localStorage.setItem('femo-cloud','0');}catch(e){}try{/* 766 STAGING: a signed-out decision is not proof that this device holds nothing. If a sign-in record exists in either store, the restore has not settled - keep the device state instead of wiping it. */var _rec=false;try{for(var _ri=0;_ri<localStorage.length;_ri++){var _rk=localStorage.key(_ri);if(_rk&&_rk.indexOf('firebase:authUser')===0)_rec=true;}}catch(e){}try{if(!_rec&&window.__bzDev&&window.__bzDev.authIDB==='present')_rec=true;}catch(e){}if(!_rec){bzWipeLocal();localStorage.removeItem('femo-state-uid');}}catch(e){}try{document.documentElement.classList.remove('bzpLock');}catch(e){}acPaint();return;}
+   not happen, carry on with the account that just signed in. */onAuthStateChanged(FB.auth,function(u){try{window.__bzAuthReady=1;}catch(eR0){}if(!u){cUser=null;authRes=true;/* v820: auth has answered, so the boot loading state ends and the sign-in step may paint. */try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}try{sessionStorage.removeItem('bzWarm');}catch(e){}/* v819b: a signed-out visitor keeps the office hidden, so a refresh never flashes the HQ. */try{var _d0=document.getElementById('dash');if(_d0)_d0.classList.add('bzWait');var _b0=document.getElementById('xbar');if(_b0)_b0.classList.add('bzWait');}catch(e){}/* 2205: the office is being hidden again, so it is no longer ready - a later sign-in must not drop a cover
+   on a flag left over from the previous member. */try{window.__bzOfficeReady=0;}catch(eOR0){}try{localStorage.setItem('femo-cloud','0');}catch(e){}try{/* 766 STAGING: a signed-out decision is not proof that this device holds nothing. If a sign-in record exists in either store, the restore has not settled - keep the device state instead of wiping it. */var _rec=false;try{for(var _ri=0;_ri<localStorage.length;_ri++){var _rk=localStorage.key(_ri);if(_rk&&_rk.indexOf('firebase:authUser')===0)_rec=true;}}catch(e){}try{if(!_rec&&window.__bzDev&&window.__bzDev.authIDB==='present')_rec=true;}catch(e){}if(!_rec){bzWipeLocal();localStorage.removeItem('femo-state-uid');}}catch(e){}try{document.documentElement.classList.remove('bzpLock');}catch(e){}acPaint();return;}
 ownGate(u,function(rl){if(rl&&window.__bzReload('owngate'))return;/* v952 STAGING: the key read needs nothing but the session, so it starts here, at the same instant as the handle check, instead of after it. Its answer is kept for apiLoad, which uses it rather than reading the same document again. The handle check keeps its veto: the account is still only set, and the office only painted, after it clears. */try{apiPrefetch(u);}catch(e){}sanitize(u,function(bad){if(bad&&window.__bzReload('sanitize'))return;try{bzOwnLocal(u.uid);}catch(e){}window.__bzProfDocLoaded=false;cUser=u;authRes=true;/* v820: a member who is already signed in goes loading -> HQ, never through the sign-in step.
    v931: but "office ready" is only claimed when this phone already holds a username. Otherwise the account read
    decides, so a brand-new account gets the six steps instead of an office with no identity, and an existing
    member still goes straight to the office with no flash. */
 try{var _bh='';try{_bh=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e0){}
 document.body.classList.add('bzAuth');/* STAGING 572: a member with a live session but no stored username kept bzOut, and body.bzOut hides the gate (#gate), so a reload painted a blank screen with the tab bar only. The session decides that bzOut goes; whether the office opens is still decided by the handle, as before. */try{document.body.classList.remove('bzOut');}catch(eB){}
-if(_bh&&_bh!=='null'&&_bh!=='undefined'){document.body.classList.add('bzOk');}}catch(e){}try{sessionStorage.setItem('bzWarm','1');}catch(e){}try{var _d1=document.getElementById('dash');if(_d1)_d1.classList.remove('bzWait');var _b1=document.getElementById('xbar');if(_b1)_b1.classList.remove('bzWait');}catch(e){}/* the key read used to run only when the Instinct panel painted, so a member who never opened it had no key. */try{if(window.__bzApiLoad)window.__bzApiLoad();}catch(e){}setTimeout(function(){try{if(window.__bzApiLoad)window.__bzApiLoad();}catch(e){}},1200);try{localStorage.setItem('femo-cloud','1');}catch(e){}acPaint();try{bzProfGate();}catch(e){}cloudSync();});});});
+if(_bh&&_bh!=='null'&&_bh!=='undefined'){document.body.classList.add('bzOk');}}catch(e){}try{sessionStorage.setItem('bzWarm','1');}catch(e){}try{var _d1=document.getElementById('dash');if(_d1)_d1.classList.remove('bzWait');var _b1=document.getElementById('xbar');if(_b1)_b1.classList.remove('bzWait');}catch(e){}/* 2205: this is the moment the office is up and its data is in - bzWait off the office and the roster
+   filled. The boot cover waits for exactly this instead of guessing at it, so the flag is set here and the
+   cover is told at once. Setting a boolean and calling a callback are both safe to repeat: a retry, a
+   re-auth or a tab returning runs this block again, the flag stays 1 and the cover's drop is one-shot. */try{window.__bzOfficeReady=1;}catch(eOR){}try{if(window.__bzOfficeDrop)window.__bzOfficeDrop();}catch(eOD){}/* the key read used to run only when the Instinct panel painted, so a member who never opened it had no key. */try{if(window.__bzApiLoad)window.__bzApiLoad();}catch(e){}setTimeout(function(){try{if(window.__bzApiLoad)window.__bzApiLoad();}catch(e){}},1200);try{localStorage.setItem('femo-cloud','1');}catch(e){}acPaint();try{bzProfGate();}catch(e){}cloudSync();});});});
 return FB;}).catch(function(e){fbLoading=null;try{if(window.bzLog)window.bzLog('sdk','load failed: '+String((e&&(e.code||e.message))||e).slice(0,120));}catch(x){}throw e;});return fbLoading;}
 function cloudCollect(){var o={};CLK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v;}catch(e){}});return o;}
 var IDK=/^femo-(profile-v1|profile-extra|bossfig|photo-v1|handle-v1|handle-st-v1|figchosen-v1|listed-v1)$/;
@@ -3764,7 +4138,9 @@ FB.A.signInWithPopup(FB.auth,pr).then(function(){acPaint();
      A finished member signing in on a new device used to be painted as a new one before the read came back. */
   try{window.__bzAcctReadStarted=0;if(window.__bzAcctRun)window.__bzAcctRun();}catch(eR){}
   try{var _nR=0,_ivR=setInterval(function(){_nR++;var done=!!(window.__bzAcctOnbDone||window.__bzAcctReadFail);if(done||_nR>5){clearInterval(_ivR);try{gateState();}catch(e1){}try{if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e2){}}},250);}catch(e3){try{gateState();}catch(e4){}}}).catch(function(e){window.__bzSigning=0;acPaint();try{gateState();}catch(e0){}var c=e&&e.code||'';try{bzLog('auth-popup',(c||'no-code')+' | '+String((e&&e.message)||'').slice(0,200));}catch(x){}
-if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/web-storage-unsupported'||c==='auth/cancelled-popup-request'){acSet('Opening Google...');FB.A.signInWithRedirect(FB.auth,pr).catch(function(e2){acPaint();acSet('Sign in failed: '+dEsc((e2&&e2.code)||c||'error'),true);});return;}
+/* v1765: no redirect to the handler origin, ever. A blocked or unsupported window is said in plain words
+   on this page and the member stays here. */
+if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/web-storage-unsupported'||c==='auth/cancelled-popup-request'){acPaint();acSet(_sa?'Google cannot open inside the home-screen app. Open Botzaar in Safari and try again.':'The Google window did not open. Allow pop-ups for this site, then tap again - or sign in with your email and password.',true);return;}
 acSet(_sa?('Google cannot finish inside the home-screen app. Open Botzaar once in Safari, sign in, set a password in Settings, then sign in here with your email and password.'):c==='auth/popup-blocked'?'Safari blocked the Google window. Allow pop-ups for this site and tap again.':c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'Sign in cancelled.':c==='auth/unauthorized-domain'?'This site is not allowed yet in Firebase (authorized domains).':c==='auth/operation-not-allowed'?'Google sign-in is not turned on yet in Firebase.':'Sign in failed: '+dEsc(c||'error'),true);});};
 document.getElementById('prof').addEventListener('click',function(){fbLoad().then(acPaint).catch(function(){});});
 try{if(localStorage.getItem('femo-cloud')==='1')setTimeout(function(){fbLoad().catch(function(){});},800);}catch(e){}
@@ -4101,7 +4477,7 @@ window.__bzWipe('delete').then(function(r){if(_bzDlDone)return;_bzDlDone=true;cl
 })();
 var lfO=null;
 function liveFix(){var secs=[].slice.call(document.querySelectorAll('#pp .sec'));function find(t,k){var x=document.querySelector('#pp .sec[data-k="'+k+'"]');if(x)return x;for(var i=0;i<secs.length;i++){var h=secs[i].querySelector('h3');if(h&&h.textContent.replace(/\s+/g,' ').indexOf(t)===0){secs[i].setAttribute('data-k',k);return secs[i];}}return null;}
-var sp=find('PROJECTS DEMO','sp'),sa=find('ACHIEVEMENTS','sa'),sd=find('PROJECTS DONE','sd');
+var sp=find('PROJECTS','sp'),sa=find('ACHIEVEMENTS','sa'),sd=find('PROJECTS DONE','sd');
 if(!lfO){lfO={};[['sp',sp],['sa',sa],['sd',sd]].forEach(function(p){if(p[1])lfO[p[0]]=p[1].innerHTML;});}
 var ev=LIVE.ev,N=ev.length,dn=ev.filter(function(e){return e.done;});
 var em=isConn()?'<em style="background:#2ee6c822;color:#2ee6c8;border-color:#2ee6c866">LIVE</em>':'<em style="background:#ff4d4d22;color:#ff8c8c;border-color:#ff4d4d66">API OFFLINE</em>',nt='style="font-size:10px;color:#8fa0c8;margin-top:8px"';
@@ -4340,7 +4716,7 @@ try{if(!window.__bzAuthReady){s1.style.display='none';s2.style.display='none';ld
 var _rem1=0;try{var _ru1=localStorage.getItem('bzu-uid')||'';var _mo1=(localStorage.getItem('bz-manual-out')==='1');if(!_mo1&&_ru1&&(localStorage.getItem('bz-onboard-done')===_ru1||localStorage.getItem('femo-entered')===_ru1||localStorage.getItem('femo-handle-v1'))) _rem1=1;}catch(e){}if(_rem1){var _gR=document.getElementById('gate');if(_gR&&!(window.__bzNativeBoot&&window.__bzNativeBoot()))_gR.style.display='none';try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e){}clearTimeout(gLT);gLT=setTimeout(gateState,1500);return;}
 /* v784: a cached username means this phone knows the member even if Firebase has not answered yet - do not flash the sign-in form at them. */if(window.__bzOnbFin){var _g0b=document.getElementById('gate');if(_g0b&&!(window.__bzNativeBoot&&window.__bzNativeBoot()))_g0b.style.display='none';clearTimeout(gLT);gLT=setTimeout(gateState,700);return;}var _gv0=document.getElementById('gate');if(_gv0)_gv0.style.display='flex';if(s1)s1.style.display='';if(s2)s2.style.display='none';if(b){b.disabled=false;b.textContent='Sign in / Sign up with Google';}return;}
 var skip=false;try{skip=localStorage.getItem('femo-ia-skip')==='1';}catch(e){}
-if(!apiChecked){/* v722: a signed-in member never sees the sign-in form while the keys check is running. v774: and the gate stays out of the way until we actually know he needs it - no loading screen, no step frame. */s1.style.display='none';s2.style.display='none';clearTimeout(gLT);gLT=setTimeout(gateState,1000);if(cUser){ld.style.display='none';var _gm0=document.getElementById('gate');if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_gm0)_gm0.style.display='none';}return;}ld.style.display='block';b.disabled=true;b.textContent='Opening your office...';return;}
+if(!apiChecked){/* v722: a signed-in member never sees the sign-in form while the keys check is running. v774: and the gate stays out of the way until we actually know he needs it - no loading screen, no step frame. */s1.style.display='none';s2.style.display='none';clearTimeout(gLT);gLT=setTimeout(gateState,1000);if(cUser){ld.style.display='none';var _gm0=document.getElementById('gate');if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_gm0)_gm0.style.display='none';}return;}ld.style.display='block';b.disabled=true;b.textContent=bzLdTr2('Opening your office...');return;}
 window.__bzSigning=0;
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
@@ -4430,6 +4806,14 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
     waits for DOMContentLoaded, so every row the reporter sent before that said build "unknown". */
  var cur='776';
  try{window.__bzBuildNum=cur;}catch(e){}
+ /* 2114-d: data-build on <html> is rewritten further down the head with an ext.js hash, so the page's own
+    build number is captured here, at parse time, while the attribute still carries the number
+    build-stamp.mjs wrote. Reading it later yields a hash and parseInt on a hash is 0. Only the stamping
+    script below ever writes this attribute, and it runs after this line, so MINE cannot be rewritten. */
+ var MINE=(function(){try{var b=document.documentElement.getAttribute('data-build')||'';return /^\d+$/.test(b)?parseInt(b,10):0;}catch(e){return 0;}})();
+ /* 2218: published so the banner compares against the number this document was parsed with, not
+    against a label that put() may have just rewritten to the server's number. */
+ try{window.__bzMine=MINE;}catch(e){}
  function go(){
   try{
    /* v1298 STAGING: this number is what members read as the build. It was hardcoded at 816 while the
@@ -4449,16 +4833,18 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
       query string it found, and runs once per page load, late, with a cheap revalidation instead of a
       no-store download of the whole document. A deploy used to bounce a member mid-tap back to the front door. */
    function busy(){try{return !!(window.__bzFlowBusy||document.body.classList.contains('bz5on')||(document.getElementById('bzS2')&&document.getElementById('bzS2').offsetHeight>0)||(document.getElementById('gate')&&getComputedStyle(document.getElementById('gate')).display!=='none'&&document.getElementById('bzS2')===null));}catch(e){return true;}}
-   function apply(){try{if(window.__bzVerDone)return;window.__bzVerDone=1;if(busy()){window.__bzVerPending=1;return;}
+   function apply(){try{if(window.__bzVerDone)return;window.__bzVerDone=1;if(busy()){try{window.__bzVerChk='skipped busy=1 at '+Date.now();sessionStorage.setItem('bzVerChk',window.__bzVerChk);}catch(e){}return;}
     fetch('index.html?ts='+Date.now(),{cache:'no-cache'}).then(function(r){return r.text();}).then(function(t){
-     var x=/var cur='(\d+)'/.exec(t);if(!x)return;
-     var want=x[1];if(want===cur)return;
-     if(busy()){window.__bzVerPending=want;return;}
-     var k='bzv-'+want;
-     try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}
-     var q=String(location.search||'').replace(/([?&])(v|t)=[^&]*/g,'').replace(/^&/,'').replace(/\?$/,'');
-     var sep=q?((q.charAt(0)==='?')?'&':'?'):'?';
-     location.replace(location.pathname+q+sep+'v='+want+'&t='+Date.now());
+     /* 2114-d: both sides of this compare are the same stamp, taken the same way - the fetched file's
+        data-build number against the page's own, captured at parse time. It used to compare the file's
+        hardcoded literal (var cur='776') with the live number, and those could never agree: five seconds
+        after load the page navigated itself to ?v=776 and threw away the office in use. Forward only, and
+        it moves nothing: no navigation, no prompt, no pending value. A newer build is recorded here and the
+        member picks it up the next time they open the app, as they do today. */
+     var _x=/data-build="(\d+)"/.exec(t);var want=_x?parseInt(_x[1],10)||0:0;
+     var _msg='declined want='+want+' mine='+MINE;
+     if(want&&MINE&&want>MINE)_msg='newer want='+want+' mine='+MINE;
+     try{window.__bzVerChk=_msg+' busy='+(busy()?1:0)+' at '+Date.now();sessionStorage.setItem('bzVerChk',window.__bzVerChk);}catch(e){}
     }).catch(function(){});}catch(e){}}
    setTimeout(apply,5000);
   }catch(e){}
@@ -4469,7 +4855,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
    caches deleted, and nothing is registered, so the bytes on staging are always the bytes on the server.
    Production keeps its worker. Every build also stamps itself: data-build carries the ext.js hash, so any
    screenshot can be tied to a build instead of a guess. */
-(function(){try{var m=(function(){var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var v=/ext\.js\?v=([0-9a-f]+)/.exec(a[i].src||'');if(v)return v[1];}return '';})();
+(function(){try{var m=(function(){var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var v=/ext\.js\?v=2192([0-9a-f]+)/.exec(a[i].src||'');if(v)return v[1];}return '';})();
  m='dbc3510e1411f4bc';if(m)document.documentElement.setAttribute('data-build',m);
  window.__bzBuild=m;/* v1267: the staging site lives at the root of its own host, so a path test alone left it
    registering the production service worker. The host counts too, and on a staging host no worker may stay. */
@@ -4480,14 +4866,14 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){try{
   try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){try{caches.delete(k);}catch(e){}});}).catch(function(){});}catch(e){}
   try{navigator.serviceWorker.register=function(){return Promise.reject(new Error('no worker on staging'));};}catch(e){}
   return;}
- navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){/* v765: browsers strip the ?v= query from scriptURL, so match on the path only */if(!/sw\.js$/.test(String(r.active&&r.active.scriptURL||'').split('?')[0])){try{r.unregister();}catch(e){}}});}).catch(function(){});
- navigator.serviceWorker.register('sw.js?v=5',{scope:'.'}).catch(function(){});
+ navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){/* v765: browsers strip the ?v=2192 query from scriptURL, so match on the path only */if(!/sw\.js$/.test(String(r.active&&r.active.scriptURL||'').split('?')[0])){try{r.unregister();}catch(e){}}});}).catch(function(){});
+ navigator.serviceWorker.register('sw.js?v=2192',{scope:'.'}).catch(function(){});
 }catch(e){}});}</script><style>html.bzpLock #ppCard{visibility:hidden!important}
 /* v730: the consent tick was a 0x0 input that focus() could not reach, so a keyboard or screen-reader
    member had no control to tick and Next stayed disabled. Real box, real focus ring, real name. */
 #gChk,#iaChk{position:static!important;display:inline-block!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;opacity:1!important;visibility:visible!important;appearance:auto!important;-webkit-appearance:checkbox!important;clip:auto!important;clip-path:none!important;transform:none!important;flex:none!important;margin:2px 0 0!important;accent-color:#5fd0c4;cursor:pointer}
 #gChk:focus-visible,#iaChk:focus-visible{outline:2px solid #5fd0c4;outline-offset:2px}</style>
-<script src="i18n.js?v=2087"></script>
+<script src="i18n.js?v=2220"></script>
 <script id="bz-i18n-extra">/* v590: strings for the HQ subscription card, merged into the same dictionary the app uses. */
 (function(){try{var D=window.__bzI18N&&window.__bzI18N.D;if(!D)return;var ar=D.ar||(D.ar={});
 ar['Subscription']='الاشتراك';
@@ -4500,7 +4886,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=2087"></script><script src="pi.js?v=2087"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=2220"></script><script src="pi.js?v=2220"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -4735,6 +5121,20 @@ XX='مقفول';
  // Only the active sheet calls this on an explicit forward/back action, or on resume after the account read.
  window.__bzOnbPaint=function(n){
   var uid=flowAccount();if(!uid||n<2||n>5)return false;
+  /* 2164: the skip link. "I don't use an assistant yet" jumps from page 2 to page 5, a forward jump of three
+     steps, and it is the only forward jump this app allows. It is allowed only while all three of these hold:
+     the app is on step 2, the target is step 5, and the flag the skip press sets for this one attempt is
+     present. The flag is consumed here, so a second paint cannot ride it; the back path clears the sticky
+     mark below when it returns to page 2. Nothing else changes: with no flag, a paint of 5 from 2 is refused
+     by the same three lines it was refused by before. */
+  var _skip65=false;
+  try{_skip65=!!(n===5&&window.__bzSkip65&&((typeof window.__bzOnbStep==='number'&&window.__bzOnbStep===2)||step()===2));}catch(eK65){_skip65=false;}
+  /* 2166: the app's own page-5 routine asks for this same paint on its way in (bz-five.js page5 -> __bzOnbPaint(5)),
+     and it would be refused here for the consent tick and the step-4 marker that a skip member never gave. That
+     second call is the one that draws the boss figures, so it is allowed through under a flag the skip landing
+     sets for the length of that one call only - never from the page, never by anything else. */
+  if(!_skip65){try{_skip65=!!(n===5&&window.__bzSkip65warm&&(window.__bzOnbStep===5||(window.__bzOnbOwned&&window.__bzOnbOwned()===5)));}catch(eK79){_skip65=false;}}
+  if(_skip65){try{window.__bzSkip65=0;}catch(eK66){}}
   /* 656: the paint is a carrier of its own. page4() calls this directly (bz-five.js 560), so the 655 guard in
      step() never saw it and the sheet could paint step 4 for an account that owes step 2. The same rule, one
      layer down, so it does not matter which caller arrives: resume(), page4(), the history path, or a path we
@@ -4774,7 +5174,7 @@ XX='مقفول';
    }else{
     try{var _st666=step()+1;if(_st666>_ceil658)_ceil658=_st666;}catch(eS666){}
    }
-   if(n>_ceil658){
+   if(n>_ceil658&&!_skip65){
     var _L658=JSON.parse(localStorage.getItem('bzRepLog')||'[]');
     _L658.push({k:'err',m:'refused paint of step '+n+' - more than one step ahead of step '+(step()||'?')+', which is what this member is owed',t:new Date().toLocaleTimeString('en-GB'),b:(document.getElementById('bzVer')||{}).textContent||''});
     localStorage.setItem('bzRepLog',JSON.stringify(_L658.slice(-160)));
@@ -4788,10 +5188,16 @@ XX='مقفول';
    var L=JSON.parse(localStorage.getItem('bzRepLog')||'[]');
    L.push({k:'err',m:'refused paint of step '+n+' while step '+_ow+' was on screen',t:new Date().toLocaleTimeString('en-GB'),b:(document.getElementById('bzVer')||{}).textContent||''});
    localStorage.setItem('bzRepLog',JSON.stringify(L.slice(-120)));return false;} }catch(e){}
-  if(n>=3&&!(window.__bzConsentAt&&window.__bzConsentAt()))return false;
-  if(n>=4&&!(ls('femo-step4-v1')==='1'||ls('femo-msg-ack')==='1'))return false;
+  if(n>=3&&!_skip65&&!(window.__bzConsentAt&&window.__bzConsentAt()))return false;
+  if(n>=4&&!_skip65&&!(ls('femo-step4-v1')==='1'||ls('femo-msg-ack')==='1'))return false;
   /* v1423 STAGING: step 5 does not require a key. This line refused the paint that follows the key step,
      which is what emptied the screen after the press. */
+  /* 2164: a skip paint that lands leaves the mark page 5's back reads, so back returns to page 2. */
+  if(_skip65){try{window.__bzSkip65back=1;}catch(eK67){}
+   /* 2166: the sign-out marker the sign-in page left on the body is not part of page 5, and a member who walked
+      here does not carry it. Take it off so the skip page and the walked page are the same page. */
+   try{document.body.classList.remove('bzOut');}catch(eK80){}
+  }
   paintedUid=uid;paintedStep=n;try{window.__bzReached666=Math.max(window.__bzReached666||0,n);}catch(eR666){}
   document.documentElement.setAttribute('data-bz-onb-owner',String(n));
   /* 662: the step-2 panel is not allowed to outlive step 2. Its consent tick #gChk was photographed sitting over the
@@ -4800,6 +5206,17 @@ XX='مقفول';
   if(n>=3){try{var _s2662=document.getElementById('gS2');if(_s2662)_s2662.style.display='none';}catch(eS2662){}}
   if(n>=3){var g=document.getElementById('gate');if(g)g.style.setProperty('display','none','important');}
   window.__bzOnbStep=n;
+  /* 2165: the skip link lands on page 5 without ever passing the key step, and the app's own page-5
+     routine is what draws the two boss figures, adds body.bzStep5 and arms the Enter office tap - all of
+     it hangs off the key step's handler, so none of it had run and the member got two empty tiles. Run it
+     here, on the skip paint only, so page 5 is the page a member who walked to it gets. */
+  /* 2167: page 5 is not set up until this paint has finished: the app's page-5 routine draws the two boss
+     figures only when the step it owns is already 5, and before this line it is still the step the member came
+     from. So the routine runs here, after paintedStep and __bzOnbStep are both 5, and the warm flag lets its
+     own re-entrant paint through the consent and step-4 gates the skip never satisfied. The re-entry guard stops
+     it calling itself again. Without this the member sees two empty tiles - the page 5 he photographed. */
+  if(_skip65){try{if(window.__bzPage5&&!window.__bzPage5Run){window.__bzPage5Run=1;window.__bzSkip65warm=1;
+    try{window.__bzPage5();}finally{window.__bzSkip65warm=0;window.__bzPage5Run=0;}}}catch(eK77){}}
   return true;
  };
  /* 661: the name claim is two Firestore round trips on handles/{name} (ext 968) and the office cannot open
@@ -5221,7 +5638,7 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   /* 776: long tasks are folded into the one digest row per page load instead of one row each. */try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++){try{window.bzLog&&window.bzLog("longtask","blocked "+(es[i].duration|0)+"ms");}catch(e){}}});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=2087"></script>
+<script src="bz-signup.js?v=2220"></script>
 <script id="bzTapGuard761">/* 761: a sheet left over from the five sign-up pages must not eat taps once the office is on screen.
    He signed in, landed on HQ and the Profile tab refused until the page finished building: the step-5
    sheet (#xGate) was still sitting over the bar. While the office is painted that leftover sheet takes no
@@ -5266,7 +5683,7 @@ XX='مقفول';
  document.addEventListener('click',relay,true);
 }catch(e){}})();</script>
 
-<script src="bz-gsi.js?v=2087"></script><script src="bz-five.js?v=2087"></script>
+<script src="bz-gsi.js?v=2220"></script><script src="bz-five.js?v=2220"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 /* -----------------------------------------------------------------------------------------------------------
    19 December 2026 - THE OFFICE HAS NO SINGLE DOOR. Read this before adding a guard around the office.
@@ -5337,7 +5754,7 @@ window.__bzOpenApp=function(){
       'html.bzProfLoad #bzLd{display:flex!important}'+
       'html.bzProfLoad body>*:not(#bzLd){visibility:hidden!important}';
     (document.head||document.documentElement).appendChild(s);}catch(e){}}
-  function msg(t){try{var m=document.querySelector('#bzLd .ms');if(m)m.textContent=t;}catch(e){}}
+  function msg(t){try{var s=String(t==null?'':t).replace(/[\u2026.\s]+$/,'');if(!s)return;var m=document.querySelector('#bzLd .ms');if(m)m.textContent=s;}catch(e){}}
   function start(auto){
     try{
       var e=pp(); if(!e)return;
@@ -5356,7 +5773,7 @@ window.__bzOpenApp=function(){
     var d=Date.now()-st.t0, raised=st.raised, old=st.oldmsg;
     st.live=0;try{clearInterval(st.iv);clearTimeout(st.t);}catch(x){}
     try{h.classList.remove('bzProfWait');h.classList.remove('bzProfLoad');}catch(x){}
-    try{if(old!==null&&old!==undefined){var m=document.querySelector('#bzLd .ms');if(m)m.textContent=old;}}catch(x){}
+    try{if(old!==null&&old!==undefined&&String(old).replace(/\s+/g,'')){var m=document.querySelector('#bzLd .ms');if(m)m.textContent=old;}}catch(x){}
     try{if(window.bzLog)window.bzLog('boot','profile open: '+why+' after '+d+'ms, screen '+(raised?'shown':'not shown')+' name='+(nick()?1:0)+' face='+(faceDrawn()?1:0)+' counters='+(counters()?1:0)+' lock='+(h.classList.contains('bzpLock')?1:0));}catch(x){}
     st=null;
   }
@@ -5489,15 +5906,44 @@ function put(n){try{n=num(n);if(n){window.__bzBuild=n;try{bzShowBuild();}catch(e
 var d=document.createElement('div');d.id='bzVer';d.textContent='v'+n;
 d.style.cssText='position:fixed;right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483020;font:600 10px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.06em;color:rgba(143,160,200,.55);pointer-events:none;-webkit-user-select:none;user-select:none;margin:0;padding:0;background:none;border:0';
 document.body.appendChild(d);}catch(e){}}
-function stale(n){try{var mine=(document.getElementById('bzVer')||{}).textContent||'';if(!mine||('v'+n)===mine.trim())return;
-   if(document.getElementById('bzStale'))return;
-   var d=document.createElement('button');d.id='bzStale';d.type='button';
-   d.textContent='A newer build v'+n+' is on the server - tap to reload';
-   d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:2147483031;padding:9px 13px;border-radius:11px;border:1px solid #7a6a20;background:#241f0c;color:#ffd479;font:600 12px/1.2 Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.5)';
-   d.onclick=function(){try{location.reload(true);}catch(e){location.reload();}};
-   document.body.appendChild(d);}catch(e){}}
+/* 2218: what this document was parsed with. MINE is published by the head script before the app rewrites
+   data-build to the ext.js hash; the label is the fallback for a document that carries it already. */
+var OWN0=(function(){try{var b=document.documentElement.getAttribute('data-build')||'';if(/^\d+$/.test(b))return parseInt(b,10);var v=((document.getElementById('bzVer')||{}).textContent||'').trim();if(/^v\d+$/.test(v))return parseInt(v.slice(1),10);}catch(e){}return 0;})();
+function mineNum(){try{var m=parseInt(window.__bzMine,10);if(m>0)return m;}catch(e){}return OWN0||0;}
+/* 2218: no banner over a field he is typing in, or over a sheet with a field in it. */
+function typing(){try{var a=document.activeElement;
+ if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return 1;
+ var s=document.getElementById('bzS2');if(s&&s.offsetHeight>0&&s.contains(a))return 1;
+ return 0;}catch(e){return 0;}}
+/* 2218: no banner while a submit or a save is in flight, or while the flow owns the screen. */
+function inFlight(){try{
+ if(window.__bzFlowBusy)return 1;
+ if(document.body.classList.contains('bz5on'))return 1;
+ if(document.querySelector('[aria-busy="true"]'))return 1;
+ return 0;}catch(e){return 1;}}
+function stale(n){try{
+ n=parseInt(n,10)||0;var mine=mineNum();
+ if(!n||!mine||n<=mine)return;
+ if(document.getElementById('bzStale'))return;
+ /* 2218: held back, not dropped - the next poll raises it once the field loses focus or the save lands. */
+ if(typing()||inFlight()){window.__bzStalePending=n;return;}
+ window.__bzStalePending=0;
+ var d=document.createElement('button');d.id='bzStale';d.type='button';
+ d.textContent='A newer build v'+n+' is on the server - tap to reload';
+ d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:2147483031;padding:9px 13px;border-radius:11px;border:1px solid #7a6a20;background:#241f0c;color:#ffd479;font:600 12px/1.2 Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.5)';
+ d.onclick=function(){try{location.reload(true);}catch(e){location.reload();}};
+ document.body.appendChild(d);}catch(e){}}
 function go(){try{fetch('build.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){put(j&&j.build);if(j&&j.build)stale(j.build);}).catch(function(){});}catch(e){}}
 if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+/* 2218: the check used to run once and never again, so a page left open could not see a new build. One
+   timer and one listener, armed once: a second arm is refused, so the timers cannot stack. */
+try{
+ if(!window.__bzStaleArm){window.__bzStaleArm=1;
+  setInterval(function(){try{if(document.visibilityState!=='hidden')go();}catch(e){}},60000);
+  document.addEventListener('visibilitychange',function(){try{if(document.visibilityState==='visible')go();}catch(e){}},true);
+ }
+}catch(e){}
+
 }catch(e){}})();</script>
 <script>/* v1205 STAGING: his ladybug, back as it was - the red one from the archive (stage-archive build
 795c8a9), same place on the left, same card, same sections. Adapted only where this build differs: the
@@ -5598,7 +6044,7 @@ actually recorded. My placeholder grip is gone: one control only. */
        blank page with a word and a Retry. It now raises the approved loader, the same robot screen, and the
        real failure is still recorded and still reported. */
     var _ld2=bzApprovedLoader();
-    if(_ld2){try{_ld2.style.setProperty('display','flex','important');var _m2=_ld2.querySelector('.ms');if(_m2)_m2.textContent='Opening your office…';}catch(e){}
+    if(_ld2){try{_ld2.style.setProperty('display','flex','important');var _m2=_ld2.querySelector('.ms');if(_m2)_m2.textContent=bzLdTr2('Opening your office');}catch(e){}
       _recovery=_ld2;}
     rec({k:'err',m:'signup screen not ready; the approved loader was raised again'});
    }
@@ -6203,7 +6649,10 @@ actually recorded. My placeholder grip is gone: one control only. */
    var u='';try{u=String((document.getElementById('xGi')||{}).value||'').trim();}catch(x){}
    var nm='';try{nm=String((document.getElementById('xGnm')||{}).value||'').trim();}catch(x){}
    if(!u||!nm){if(window.rec)window.rec({k:'err',m:'office refused: no username yet (step 5 not finished)'});
-    var ge=document.getElementById('xGe');if(ge){ge.textContent='Pick a username and a name first. The office opens after step 5.';ge.style.display='block';}
+    var ge=document.getElementById('xGe');
+    /* 2218: the letters-only sentence is gone - that refusal happens upstream now, so this path says the one line. */
+    var uok=/^[a-z]{3,20}$/.test(u);
+    if(ge){ge.textContent='Pick a username and a name first. The office opens after step 5.';ge.style.display='block';}
    }}catch(x){}},true);}catch(e){}
 }catch(e){}})();</script><script>/* v1343: one instruction, said once. Any line inside step 5 that repeats an earlier line word for
    word is hidden. No styling is changed: this only removes the repeated lines he asked about. */
@@ -6675,7 +7124,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
    try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e){}
    try{var d=document.getElementById('dash');if(d){d.classList.remove('bzWait');d.style.setProperty('display','flex','important');d.style.setProperty('visibility','visible','important');}}catch(e){}
    try{var xb=document.getElementById('xbar');if(xb){xb.classList.remove('bzWait');xb.style.setProperty('visibility','visible','important');}}catch(e){}
-   try{var u=document.getElementById('dUpd');if(u){u.textContent='Your account did not load. Tap to retry.';u.style.cursor='pointer';u.onclick=function(){try{var u2=document.getElementById('dUpd');if(u2)u2.textContent='Reading your account\u2026';window.__bzAcctReadStarted=0;if(window.__bzAcctRun)window.__bzAcctRun();else location.reload();}catch(e){try{location.reload();}catch(e2){}}};}}catch(e){}
+   try{var u=document.getElementById('dUpd');if(u){u.textContent='Your account did not load. Tap to retry.';u.style.cursor='pointer';u.onclick=function(){try{var u2=document.getElementById('dUpd');if(u2)u2.textContent=bzLdTr2('Reading your account\u2026');window.__bzAcctReadStarted=0;if(window.__bzAcctRun)window.__bzAcctRun();else location.reload();}catch(e){try{location.reload();}catch(e2){}}};}}catch(e){}
    window.__bzCeil608At=Math.round(performance.now());
    try{if(window.__bzPut)window.__bzPut('ceil','CEILING fired at '+window.__bzCeil608At+'ms (deadline 8000ms from load start): loading page and gate taken down');}catch(e){}
    log('ceiling 608: loading page taken down at '+Math.round(performance.now())+'ms with the gate and the read whatever they were doing');
@@ -6850,7 +7299,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
    '#bzPpNow .rb{width:60px;height:60px;position:relative}'+
    '#bzPpNow .rb img{position:absolute;left:0;top:0;width:60px;height:auto;image-rendering:pixelated;display:block}'+
    '#bzPpNow .rbB{opacity:.22}'+
-   '#bzPpNow .rbF{clip-path:inset(100% 0 0 0);-webkit-clip-path:inset(100% 0 0 0)}'+
+   '#bzPpNow .rbF{clip-path:inset(100% 0 0 0);-webkit-clip-path:inset(100% 0 0 0);transition:clip-path .18s linear;-webkit-transition:clip-path .18s linear}'+
    '#bzPpNow .wm{margin:14px 0 0;line-height:0}'+
    '#bzPpNow .wm svg{height:26px;width:auto;display:block}'+
    '#bzPpNow .ms{position:absolute;left:0;right:0;top:calc(50% + 68px);height:18px;line-height:1.35;'+
@@ -6897,17 +7346,19 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
  function setLine(d,v){
   if(!d)return;var ms=d.querySelector('.ms');if(!ms)return;
   var mt=ms.querySelector('.mt');
-  if(!mt){ms.innerHTML='<span class="mt"></span><span class="dts"><i>.</i><i>.</i><i>.</i></span>';mt=ms.querySelector('.mt');}
-  var t=stripDots(v);if(mt.textContent!==t)mt.textContent=t;
+  if(!mt){ms.innerHTML='<span class="mt">Starting Botzaar</span><span class="dts"><i>.</i><i>.</i><i>.</i></span>';mt=ms.querySelector('.mt');}
+  /* 2117: nothing to say is not a reason to say nothing - the label keeps the words it had. */
+  var t=bzLdTr2(stripDots(v));if(t&&mt.textContent!==t)mt.textContent=t;
  }
  function say(t,pct){
-  if(t!==null&&t!==undefined&&t!==''){line=String(t);errLine='';}
+  if(t!==null&&t!==undefined&&t!==''){line=bzLdTr2(String(t).replace(/[\u2026.\s]+$/,''));errLine='';}
   var d=document.getElementById('bzPpNow');if(!d)return;
   setLine(d,errLine||line);
   /* 1730: the fill starts empty at the bottom on the first painted frame and only ever grows. It used to be
      set from whatever number a step reported, so a step that reported 100 first and a smaller number after
      pulled the fill back down - the screen looked full, then emptied and filled again. */
-  if(pct!==undefined&&pct!==null){var f=d.querySelector('.rbF');if(f){var _v=Math.max(0,Math.min(100,Number(pct)||0));if(_v<fillPct)_v=fillPct;fillPct=_v;f.style.clipPath='inset('+(100-_v)+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}}
+  /* 2201: the page clock is the only writer of the fill. The cover used to write its own number here,
+     which is the second hand that made the robot flicker between full and half on every stage. */
  }
  function hookLd(){
   try{
@@ -6932,16 +7383,20 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
   if(!ms){ms=document.createElement('div');ms.className='ms';d.appendChild(ms);}
   line=SAY[tab]||'Opening';errLine='';
   setLine(d,line);
-  /* 1730: a show begins with the robot empty at the bottom, never full. */
-  fillPct=0;
-  var f=d.querySelector('.rbF');if(f){f.style.clipPath='inset(100% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}
+  /* 2118: a show begins where the fill already is. A cover that takes over from the loader in the same run
+     continues that run; only a cover that is the first thing on screen starts empty. */
+  /* 2201: a cover joins the run it is part of. It never starts it again from the bottom. */
+  fillPct=0;try{if(window.__bzLdPct){fillPct=window.__bzLdPct();}}catch(e0){}
+  var f=d.querySelector('.rbF');if(f){f.style.clipPath='inset('+(100-fillPct)+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}
   d.classList.remove('on');
   return 1;
  }
  function show(){try{if(document.body.classList.contains('bzStep5'))return;}catch(e){}var d=document.getElementById('bzPpNow');if(d&&!shown){shown=1;d.classList.add('on');}}
  function drop(){
   var d=document.getElementById('bzPpNow');
-  if(d&&d.parentNode)d.parentNode.removeChild(d);
+  /* 2118: the fill lands on 100 before the cover leaves, not on a rect that is already gone. */
+  var _fin=0;try{if(d&&window.__bzLdFinish&&!(window.__bzLdOthersUp&&window.__bzLdOthersUp('bzPpNow'))){window.__bzLdFinish();_fin=1;}}catch(e9){}
+  if(d&&d.parentNode){if(_fin){setTimeout(function(){try{if(d.parentNode)d.parentNode.removeChild(d);}catch(e8){}},140);}else d.parentNode.removeChild(d);}
   cur='';shown=0;gone=0;
   if(iv){clearInterval(iv);iv=0;}
   try{cover();}catch(e){}
@@ -7109,9 +7564,9 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
     It reaches full only when both pages are ready, on the frame the screen comes down. */
  var PROG={pct:0,target:10},PHASE=1;
  function progApply(){
-  var d=document.getElementById('bzPpNow');if(!d)return;
-  var f=d.querySelector('.rbF');if(!f)return;
-  f.style.clipPath='inset('+(100-Math.round(PROG.pct*10)/10)+'% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;
+  /* 2201: one fill for the whole page. The cover reports its milestone as the page's floor instead of
+     painting its own robot, so the number he sees is the single page clock. */
+  try{if(window.__bzLdFill)window.__bzLdFill(Math.round(PROG.pct*10)/10,1);}catch(e){}
  }
  function progTarget(v){if(v>PROG.target){PROG.target=v;}}
  function progTick(){
@@ -7129,6 +7584,24 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
    try{
     if(!document.getElementById('bzPpNow')){clearInterval(biv);return;}
     var age=Date.now()-bt0;
+    /* 2213: the cover's line must not freeze. If it has not changed for six seconds, it takes the loader's
+       current line - at that age the loader is already naming what it is waiting for. */
+    try{
+     var _mt0=document.querySelector('#bzPpNow .mt');
+     var _now=String(_mt0&&_mt0.textContent||'');
+     if(_now!==window.__bzPpLine){window.__bzPpLine=_now;window.__bzPpLineAt=Date.now();}
+     if(Date.now()-(window.__bzPpLineAt||0)>6000){
+      var _w2=window.__bzLdWhy&&window.__bzLdWhy();
+      if(_w2&&_w2!==_now){setLine(_w2);window.__bzPpLineAt=Date.now();}
+     }
+    }catch(e){}
+
+    /* 21xx: a sign-out has no office to load and no profile to build - the destination is page 1. This boot
+       sequence loads the office, then builds the profile, then lands on HQ, and on a sign-out reload it ran the
+       whole thing before the app fell to the sign-in page: "Signing out...", "Loading your office...",
+       "Loading your profile...", then page 1. With the sign-out mark fresh the sequence stops on its first tick
+       and the cover comes down at once. Nothing else in the sequence changes. */
+    try{var _oSO=(+localStorage.getItem('femo-out-at'))||0;if(_oSO&&Date.now()-_oSO<20000){clearInterval(biv);try{clearInterval(piv);}catch(eSO1){}hideAppLoader();drop();return;}}catch(eSO2){}
     try{
      if(PHASE===1){
       /* step 1: the office. The fill finishes this step before the profile's own reads are allowed to start. */
@@ -7159,7 +7632,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
      var onProf=0;try{var pe=document.getElementById('pp');onProf=!!(pe&&getComputedStyle(pe).display!=='none');}catch(e){}
      if(!lr){
       if(onProf&&line.indexOf('Opening your profile')<0)say('Opening your profile\u2026');
-      else if(!onProf&&age>600&&line.indexOf('Loading your office')<0)say('Loading your office\u2026');
+      else if(!onProf&&age>600&&line.indexOf('Loading your office')<0&&line.indexOf('Loading the office')<0)say('Loading your office\u2026');
      }else if(line.indexOf('Opening your office')<0)say('Opening your office\u2026');
      return;
     }
@@ -7167,20 +7640,45 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
     /* the office is painted; now the profile, under the same screen, then back to HQ, then the screen comes down */
     say('Loading your profile\u2026');
     buildProfile(function(){
-     var t1=Date.now(),landT=0;
-     (function land(){
-      var ok=0;try{ok=panePainted('dash');}catch(e){}
-      /* he lands on HQ: if the app restored him onto the profile, put it back and wait for the office to paint */
-      if(!ok&&Date.now()-t1>350&&landT<5){landT++;tapTab('hq');}
+     /* 2205: the cover comes down on the app's own "the office is up and its data is in" signal, not on a poll
+        and not on a clock. That signal is window.__bzOfficeReady, set in the member-data-loaded path (the same
+        block that takes bzWait off the office), and the page calls window.__bzOfficeDrop the moment it happens.
+        The five retaps are gone. The only tap left is the one that puts the office back on screen if the
+        profile build left the member looking at the profile, and it is issued once, when the signal arrives.
+        The 150ms watchdog exists only for the case where the data landed before this cover had registered -
+        the app can finish its read while the profile is still being built - and the 3000ms ceiling is the last
+        resort for a read that never lands, so a member is never parked on a cover. */
+     var landT=0,landDone=0,landCeil=null;
+     function landFinish(){
+      if(landDone)return;landDone=1;
+      try{window.__bzOfficeDrop=null;}catch(eOD0){}
+      try{if(landCeil)clearTimeout(landCeil);}catch(eLC0){}
+      try{localStorage.setItem('bz-boot-trace',JSON.stringify({init:window.__bzBootCovT||0,gate:gateMs,drop:Math.round(performance.now()),ms:Date.now()-bt0,pfMs:window.__bzPpBuildMs||0,pf:pfDone,sig:window.__bzOfficeReady?1:0}));}catch(e){}
+      try{clearInterval(piv);}catch(e){}
+      window.__bzPpBoot=0;hideAppLoader();drop();
+     }
+     function landTry(){
+      if(landDone)return;
       progTarget(100);
-      if((ok&&PROG.pct>=99.5)||Date.now()-t1>3000){
-       try{localStorage.setItem('bz-boot-trace',JSON.stringify({init:window.__bzBootCovT||0,gate:gateMs,drop:Math.round(performance.now()),ms:Date.now()-bt0,pfMs:window.__bzPpBuildMs||0,pf:pfDone}));}catch(e){}
-       try{clearInterval(piv);}catch(e){}
-       window.__bzPpBoot=0;hideAppLoader();drop();return;
+      if(!window.__bzOfficeReady)return;      /* the app has not said the office data is in yet */
+      var ok=0;try{ok=panePainted('dash');}catch(e){}
+      if(!ok){
+       var _now=Date.now();
+       if(landT<2&&(!window.__bzLandTapAt||_now-window.__bzLandTapAt>400)){window.__bzLandTapAt=_now;landT++;tapTab('hq');}   /* at most two taps, and only to put the office back on screen */
+       return;
       }
+      landFinish();
+     }
+     try{window.__bzOfficeDrop=landTry;}catch(eOD1){}
+     landCeil=setTimeout(function(){try{landFinish();}catch(eLC){}},3000);
+     (function land(){
+      if(landDone)return;
+      landTry();
+      if(landDone)return;
       say('Opening your office\u2026');
-      setTimeout(land,50);
+      setTimeout(land,150);
      })();
+
     });
    }catch(e){}
   },50);
@@ -7219,20 +7717,35 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
      again the moment the last sign-up step hands over to the office, and it closes as soon as the office has
      actually painted (header, stats and the employees list) and the profile tab exists - or after 20 seconds, so
      it can never leave a screen with nothing on it. It never covers the sign-in or the sign-up steps. -->
-<style>@keyframes bzSpin{to{transform:rotate(360deg)}}#bzLoadG{position:fixed;inset:0;z-index:2147483000;background:#0b0f1a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .25s}#bzLoadG .bzS{width:34px;height:34px;border:3px solid #223050;border-top-color:#5fd0c4;border-radius:50%;animation:bzSpin .9s linear infinite}#bzLoadG .bzT{color:#8fa0c8;font:14px/1.5 -apple-system,Inter,sans-serif;text-align:center;padding:0 24px}</style>
-<script>(function(){var T0=0,timer=null,MAX=20000,shown=false;
-var KEY='Preparing your office\u2026';
-function label(){var lang='en';try{var v=localStorage.getItem('femo-lang-v1');if(v){lang=(JSON.parse(v)||'en');}}catch(e){}
-  try{var K=window.__bzI18N;if(K&&K.D&&K.D[lang]&&K.D[lang][KEY])return K.D[lang][KEY];}catch(e){}
-  return KEY;}
-function el(){return document.getElementById('bzLoadG');}
-function authed(){try{for(var i=0;i<localStorage.length;i++){if(localStorage.key(i).indexOf('firebase:authUser')===0)return true;}}catch(e){}return false;}
-function ready(){try{var nav=document.querySelector('[aria-label="Profile"]')||document.querySelector('[aria-label="\u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a"]');var d=document.getElementById('dash');if(!nav||!d)return false;if(getComputedStyle(d).display==='none')return false;if(d.getBoundingClientRect().height<200)return false;var t=(d.innerText||'').replace(/\s+/g,'');return t.length>30;}catch(e){return false;}}
-function show(){if(el()){var t=el().querySelector('.bzT');if(t)t.textContent=label();return;}var d=document.createElement('div');d.id='bzLoadG';d.setAttribute('role','status');d.setAttribute('aria-live','polite');d.innerHTML='<div class="bzS"></div><div class="bzT"></div>';d.querySelector('.bzT').textContent=label();document.body.appendChild(d);}
-function hide(){if(timer){clearInterval(timer);timer=null;}var e=el();if(!e)return;e.style.opacity='0';setTimeout(function(){try{e.remove();}catch(x){}},260);}
-function wait(){T0=Date.now();show();if(timer)clearInterval(timer);timer=setInterval(function(){if(ready()||Date.now()-T0>MAX)hide();},150);}
-if(authed())wait();
-var last=-1;setInterval(function(){try{var s=window.__bzOnbStep||0;if(s!==last){if(last>=5&&s<5)wait();if(s>=1&&s<=5)hide();last=s;}}catch(e){}},250);
+<!-- 2134: the second loading screen is gone. This one - a spinner with one caption, raised on its own
+     whenever a signed-in member's page was rebuilt - showed on top of an in-app navigation, including
+     every open of the profile, so the member saw a loading screen after the app had already drawn the
+     screen he asked for. The only loading page in the app is the Botzaar one (robot, wordmark, English
+     line), which is drawn by bz-five.js and the boot hand-off and is untouched by this removal.
+     Femo, 28 Dec: navigation paints the destination; no intermediate screen. -->
+<script id="bzOneLoader2134">/* 2134: with the spinner screen gone, the Botzaar page is the only screen shown while a
+   returning member's office and profile are drawn. This keeps it up through that window instead of letting it
+   come down early and leaving the member on a bare background, and it never shows anything of its own: it only
+   holds the Botzaar page (robot, wordmark, English line, drawn by bz-five.js) until the office is really on
+   screen. The caption is never touched and is never translated. */
+(function(){var T0=0,timer=null,MAX=20000;
+ function ld(){return document.getElementById('bzLd');}
+ function authed(){try{for(var i=0;i<localStorage.length;i++){if(localStorage.key(i).indexOf('firebase:authUser')===0)return true;}}catch(e){}return false;}
+ function ready(){
+   /* 2148: the layer's page 1 is a finished screen. This hold only ever looked at #dash, so on a page 1 it
+      decided nothing was ready and re-raised the loader every 150ms for up to 20s, while the layer's page-1
+      pass took it down on its own tick - the robot flashing behind step 1 (measured: 127 writes in 10s,
+      flex/none alternating at 100-150ms, 21 of 40 samples up). Page 1 counts as ready here. */
+   try{var s1=document.getElementById('bzFxS1');if(s1&&getComputedStyle(s1).display!=='none'&&s1.getBoundingClientRect().height>20&&(s1.innerText||'').trim().length>0)return true;}catch(e1){}
+   try{var d=document.getElementById('dash');if(!d)return false;if(getComputedStyle(d).display==='none')return false;if(d.getBoundingClientRect().height<200)return false;var t=(d.innerText||'').replace(/\s+/g,'');return t.length>30;}catch(e){return false;}}
+ function up(){var e=ld();if(!e)return;try{if(getComputedStyle(e).display==='none')e.style.setProperty('display','flex','important');}catch(x){}}
+ function down(){var e=ld();if(!e)return;try{e.style.setProperty('display','none','important');}catch(x){}}
+ function wait(){T0=Date.now();if(timer)clearInterval(timer);timer=setInterval(function(){
+   if(ready()||Date.now()-T0>MAX){clearInterval(timer);timer=null;down();return;}
+   up();
+ },150);}
+ if(authed())wait();
+ var last=-1;setInterval(function(){try{var st=window.__bzOnbStep||0;if(st!==last){if(last>=5&&st<5)wait();last=st;}}catch(e){}},250);
 })();</script>
 <script id="bzStep5Keep">
 /* 1729: step 5's sheet is only a sheet while body carries bzStep5. The rule that makes #xGate a full-screen
@@ -7265,5 +7778,574 @@ var last=-1;setInterval(function(){try{var s=window.__bzOnbStep||0;if(s!==last){
  setInterval(keep,300);
 }catch(e){}})();
 </script>
+<script src="bz-steps-v2.js?v=2220" defer></script>
+<!-- v2135: fixes measured on the served 2134 at 414x736, Arabic session -->
+<script>
+/* ===== v2135 =====
+   Fixes measured on build 2134 at 414x736, Arabic session, on the served site.
+   Every rule below is scoped so an English session is untouched: the dictionary
+   entries go into the Arabic table only, and every runtime pass returns
+   immediately when the page language is not Arabic. */
+
+/* v2135-2: English left on Arabic screens.
+   The engine (window.__bzI18N) translates a text node when its whole trimmed
+   string is a key in the table for the current language, and re-applies to
+   nodes added later, so these are dictionary entries rather than DOM edits. */
+(function () {
+  var I = window.__bzI18N;
+  if (!I || !I.D) return;
+  I.D.ar = I.D.ar || {};
+  var add = {
+    "Email search needs a verified email address. Verify your email, then this switch turns on.":
+      "البحث بالإيميل محتاج إيميل متأكد. أكّد إيميلك، وبعدها المفتاح ده يشتغل.",
+    "Email search needs your email saved on your profile first. Save your email above, then this switch works.":
+      "البحث بالإيميل محتاج إيميلك محفوظ في البروفايل الأول. احفظ إيميلك فوق، وبعدها المفتاح يشتغل.",
+    "Email search is tied to your username, and this account has no username yet. Choose your username first, then this switch works.":
+      "البحث بالإيميل مربوط باسم المستخدم، والحساب ده لسه من غير اسم مستخدم. اختار اسم المستخدم الأول، وبعدها المفتاح يشتغل.",
+    "Public. Anyone signed in can see this.":
+      "عام. أي حد مسجّل الدخول يقدر يشوف ده.",
+    "Private. Your name, bio and projects are hidden. Your avatar and counts stay visible.":
+      "خاص. اسمك ونبذتك ومشاريعك مخفيين. صورتك والأرقام بتاعتك بتفضل ظاهرة.",
+    "No progress reported": "مفيش تقدّم مبلَّغ عنه",
+    "No task right now": "مفيش مهمة دلوقتي",
+    "Password for signing in with email": "كلمة المرور لتسجيل الدخول بالإيميل",
+    "API not linked.": "الـ API مش مربوط.",
+    "Generate key": "أنشئ مفتاح",
+    "Copy message for my AI agent": "انسخ الرسالة لوكيلي الذكي",
+    "Delete account": "احذف الحساب",
+    "Deleting removes your account and everything in it. This cannot be undone.":
+      "الحذف بيشيل حسابك وكل اللي فيه. مفيش رجوع بعد كده.",
+    "Removes you from Members search and deletes your public profile, public projects, friend requests and your email lookup (if you turned it on) from the server. Your @username stays yours. Your account, your posts, your follows and the likes and comments you wrote on other projects stay until you delete them there or delete your account in Settings.":
+      "بيشيلك من بحث الأعضاء وبيمسح بروفايلك العام ومشاريعك العامة وطلبات الصداقة، وكمان البحث بالإيميل (لو كنت مشغّله) من السيرفر. اسم المستخدم بتاعك @ بيفضل لك. حسابك وبوستاتك ومتابعاتك واللايكات والتعليقات اللي كتبتها على مشاريع تانية بتفضل لحد ما تمسحها من هناك أو تمسح حسابك من الإعدادات.",
+    "Connecting your agent is part of the Botzaar subscription (1 Pi for 30 days). Subscribe from the HQ screen.":
+      "ربط وكيلك جزء من اشتراك Botzaar (1 Pi لمدة 30 يوم). اشترك من شاشة المقر.",
+    "Office not connected": "المكتب مش متوصل",
+    "Set Botzaar name": "حدّد اسم Botzaar",
+    "Choose your username": "اختار اسم المستخدم",
+    "Linking works inside Pi Browser only. Open Botzaar in Pi Browser, sign in to this account, then tap Link Pi here.":
+      "الربط بيشتغل جوه Pi Browser بس. افتح Botzaar في Pi Browser، سجّل الدخول للحساب ده، وبعدها اضغط ربط Pi هنا.",
+    "\u2190 Back": "\u2192 رجوع"
+  };
+  for (var k in add) I.D.ar[k] = add[k];
+  function lang() {
+    var v = '';
+    try { v = localStorage.getItem('femo-lang-v1') || localStorage.getItem('bz2lang') || 'en'; } catch (e) {}
+    try { v = JSON.parse(v); } catch (e) {}
+    return String(v || 'en');
+  }
+  window.__bz2135lang = lang;
+  try { if (window.__bzApplyLang) window.__bzApplyLang(lang()); } catch (e) {}
+})();
+
+/* v2135-4: Arabic runs keep their own direction inside a left-to-right box.
+   "المقر (HQ)" and "مشروع" inherit the container's left-to-right order, so the
+   bracket, the Latin part and the punctuation land on the wrong side.
+   unicode-bidi:plaintext makes each run follow its own first strong character,
+   which fixes the order without moving any box. */
+
+/* v2135-5: the staff strip is its own scroller. The office screen reads a
+   horizontal drag as a tab swipe, so the strip never scrolled by touch.
+   Stopping the drag at the strip lets it scroll itself and leaves the swipe
+   for the tabs everywhere else. */
+
+/* v2135-6: a separator with nothing after it is not drawn. */
+(function () {
+  function isAr() { return (window.__bz2135lang ? window.__bz2135lang() : 'en') === 'ar'; }
+
+  function bidi() {
+    if (!isAr()) return;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), n;
+    while ((n = w.nextNode())) {
+      var p = n.parentElement, t = n.data;
+      if (!p || !t) continue;
+      var m = t.match(/[\u0600-\u06FF]|[A-Za-z0-9]/);
+      if (!m || !/[\u0600-\u06FF]/.test(m[0])) continue;
+      if (getComputedStyle(p).unicodeBidi === 'plaintext') continue;
+      try { p.style.unicodeBidi = 'plaintext'; } catch (e) {}
+    }
+  }
+
+  function ago() {
+    if (!isAr()) return;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), n;
+    while ((n = w.nextNode())) {
+      var out = window.__bzAgoAr ? window.__bzAgoAr((n.data || '').trim()) : null;
+      if (out !== null && n.data !== out) n.data = out;
+    }
+  }
+
+  function sep() {
+    var els = document.querySelectorAll('div,footer,p,section');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.children.length > 8 || !/\u00a9/.test(el.textContent || '')) continue;
+      var kids = el.childNodes;
+      for (var j = 0; j < kids.length; j++) {
+        var nd = kids[j];
+        if (nd.nodeType !== 3 || !/^[\s\u00b7\u2022]*[\u00b7\u2022][\s\u00b7\u2022]*$/.test(nd.data || '')) continue;
+        var nxt = nd.nextSibling;
+        while (nxt && nxt.nodeType === 3 && !(nxt.data || '').trim()) nxt = nxt.nextSibling;
+        var dead = !nxt || (nxt.nodeType === 1 && (nxt.style.display === 'none' || !(nxt.textContent || '').trim()));
+        if (dead && nd.data !== '') nd.data = '';
+      }
+    }
+  }
+
+  function chips() {
+    var c = document.getElementById('dChips');
+    if (!c || c.__bz2135) return;
+    c.__bz2135 = 1;
+    ['touchstart', 'touchmove', 'pointerdown', 'pointermove', 'mousedown', 'mousemove'].forEach(function (t) {
+      c.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true });
+    });
+  }
+
+  function pass() {
+    try { bidi(); } catch (e) {}
+    try { ago(); } catch (e) {}
+    try { sep(); } catch (e) {}
+    try { chips(); } catch (e) {}
+  }
+  window.__bz2135pass = pass;
+  pass();
+  var t = null;
+  try {
+    new MutationObserver(function () {
+      if (t) return;
+      t = setTimeout(function () { t = null; pass(); }, 120);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  } catch (e) {}
+  setTimeout(pass, 800);
+  setTimeout(pass, 2500);
+})();
+
+/* v2135-7: the five-step flow is English inside an Arabic page.
+   The step panel is built by bz-five.js, whose own label helper returns
+   "Step n of 5. <tail>" in English whatever the language, and whose section
+   labels, "soon" marks and top bar are literals. The app's dictionary already
+   carries the Arabic for most of them, so this pass reads that table and
+   writes the Arabic into the step panel's own text nodes on an Arabic
+   session. Text nodes are rewritten, elements are not replaced, so nothing
+   moves. The step-3 message body is skipped: it stays English in every
+   language, as he ruled. */
+(function () {
+  function isAr() { return (window.__bz2135lang ? window.__bz2135lang() : 'en') === 'ar'; }
+  var EXTRA = {
+    'STEP': 'الخطوة',
+    'SIGN OUT': 'تسجيل الخروج',
+    'API tools': 'أدوات API', 'API TOOLS': 'أدوات API',
+    'MCP tools': 'أدوات MCP', 'MCP TOOLS': 'أدوات MCP',
+    'soon': 'قريبًا', 'beta': 'تجريبي',
+    'Pick the agent that runs your office.': 'اختر الأداة التي تدير مكتبك.',
+    'Pick your assistant': 'اختر مساعدك',
+    'Copy this message.': 'انسخ هذه الرسالة.',
+    'Send it to your AI agent, then press Next.': 'ابعتها لوكيلك الذكي، وبعدها اضغط التالي.',
+    'Copy message for my AI agent': 'انسخ الرسالة لوكيلي الذكي',
+    'Your API key.': 'مفتاح API الخاص بك.',
+    'Make the key your agent uses to reach this office.': 'أنشئ المفتاح الذي يستخدمه وكيلك للوصول إلى هذا المكتب.',
+    'Generate a key': 'أنشئ مفتاح',
+    'Generate API key': 'أنشئ مفتاح API',
+    'No key yet.': 'لا يوجد مفتاح بعد.',
+    'Copy the key': 'انسخ المفتاح',
+    'Name your office.': 'سمِّ مكتبك.',
+    'Pick your username, the name people see, and your boss.': 'اختر اسم المستخدم الذي يراه الآخرون، ومديرك.',
+    'Generate again': 'أنشئ مفتاحًا آخر',
+    'Pick the username people will see.': 'اختار اسم المستخدم اللي الناس هتشوفه.',
+    '3 to 20 letters only.': '٣ إلى ٢٠ حرفًا فقط.',
+    /* v2136-3: bz-five.js writes this longer form into #bz5uHint on step 5, and the
+       table had only the short one, so that copy stayed English under the Arabic line. */
+    '3 to 20 letters only. No numbers, no symbols.': '٣ إلى ٢٠ حرفًا فقط. بدون أرقام أو رموز.',
+    'Sign out': 'تسجيل الخروج',
+    'Skip for now': 'تخطَّ دلوقتي',
+    'Back': 'رجوع',
+    'Next': 'التالي'
+  };
+  function table(t) {
+    var D = window.__bzI18N && window.__bzI18N.D && window.__bzI18N.D.ar;
+    var v = (D && D[t]) || EXTRA[t];
+    return v || null;
+  }
+  function arabicNum(n) {
+    var s = String(n), out = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      out += (c >= 48 && c <= 57) ? String.fromCharCode(c + 1584) : s.charAt(i);
+    }
+    return out;
+  }
+  function pass() {
+    if (!isAr()) return;
+    var p = document.getElementById('bzFxPn');
+    if (!p) return;
+    var keep = p.querySelector('.msgwrap,.msg,[data-msg],#bzFxMsg');
+    var w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null, false), n;
+    while ((n = w.nextNode())) {
+      var t = (n.data || '').trim();
+      if (!t) continue;
+      if (keep && n.parentElement && keep.contains(n.parentElement)) continue;
+      var v = null;
+      var m = t.match(/^Step\s+(\d+)\s+of\s+5\.\s*(.*)$/);
+      if (m) {
+        var tail = m[2] ? (table(m[2]) || m[2]) : '';
+        v = 'الخطوة ' + arabicNum(m[1]) + ' من ٥.' + (tail ? ' ' + tail : '');
+      } else {
+        v = table(t);
+      }
+      if (v && n.data !== v) n.data = v;
+    }
+  }
+  window.__bz2135steps = pass;
+  pass();
+  var t = null;
+  try {
+    new MutationObserver(function () {
+      if (t) return;
+      t = setTimeout(function () { t = null; pass(); }, 100);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  } catch (e) {}
+  setTimeout(pass, 500); setTimeout(pass, 1500); setTimeout(pass, 3000);
+})();
+
+/* v2135-8: the whole assistant tile is a tap target.
+   The tile is a button, but its icon and labels sit on top of it, so a tap
+   that lands on a child can miss the button's own handler. The children stop
+   taking the pointer, so every pixel of the tile selects. */
+(function () {
+  try {
+    var st = document.createElement('style');
+    st.id = 'bz2135tiles';
+    st.textContent = '#p2i .bz2t>*,#p2i .bz2t *{pointer-events:none!important}' +
+      '#p2i .bz2t{position:relative;touch-action:manipulation}';
+    document.head.appendChild(st);
+  } catch (e) {}
+})();
+
+</script>
+<script>
+
+/* ===== v2136 =====
+   Built on 2135, same rule: Arabic only, English untouched. */
+
+/* v2136-1: the relative time on a post is Arabic.
+   2135 turned "7h" into "7 س", which is neither how Arabic says it nor the
+   digits this app uses elsewhere. Arabic counts its hours in words - a dual
+   for two, a plural for three to ten, the singular again from eleven - and the
+   app's Arabic screens already write their numbers in Arabic-Indic digits. */
+(function () {
+  var UNITS = {
+    m: ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة'],
+    h: ['ساعة', 'ساعتين', 'ساعات', 'ساعة'],
+    d: ['يوم', 'يومين', 'أيام', 'يوم'],
+    w: ['أسبوع', 'أسبوعين', 'أسابيع', 'أسبوع'],
+    y: ['سنة', 'سنتين', 'سنوات', 'سنة']
+  };
+  function ar(n) {
+    var s = String(n), out = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      out += (c >= 48 && c <= 57) ? String.fromCharCode(c + 1584) : s.charAt(i);
+    }
+    return out;
+  }
+  window.__bzAgoAr = function (t) {
+    if (!t) return null;
+    if (/^(now|just now)$/i.test(t)) return 'الآن';
+    var m = t.match(/^(\d+)\s*([hdwmy])$/i);
+    if (!m) return null;
+    var n = parseInt(m[1], 10), u = UNITS[m[2].toLowerCase()];
+    if (!u || !n) return null;
+    if (n === 1) return 'قبل ' + u[0];
+    if (n === 2) return 'قبل ' + u[1];
+    if (n <= 10) return 'قبل ' + ar(n) + ' ' + u[2];
+    return 'قبل ' + ar(n) + ' ' + u[3];
+  };
+  try { if (window.__bz2135pass) window.__bz2135pass(); } catch (e) {}
+})();
+
+/* v2136-4: the account-deletion section of the privacy sheet was still English.
+   Five strings on the served 2135, measured on an Arabic session at 414x736:
+   the delete paragraph, the @username line, the "two things" line, the note
+   under the button, and the button itself. The engine translates a text node
+   whose whole trimmed string is a key in the Arabic table, so they are added
+   there - no DOM edits, and an English session is untouched. */
+(function () {
+  var I = window.__bzI18N;
+  if (!I || !I.D) return;
+  I.D.ar = I.D.ar || {};
+  var add = {
+    "Delete your account and everything in it: sign in, then tap the button below. It removes your posts, your public projects, the follows and follower links you have, your friend requests, the notes other people sent you, your connection key and its status events, your Pi link, your email lookup, your account settings, your public profile, your @username and your saved office. Then it deletes your sign-in account and signs you out.":
+      "احذف حسابك وكل ما فيه: سجّل الدخول، ثم اضغط الزر أدناه. يحذف منشوراتك، ومشاريعك العامة، والمتابعات وروابط المتابعين لديك، وطلبات الصداقة، والملاحظات التي أرسلها إليك الآخرون، ومفتاح الاتصال وأحداث حالته، وربط Pi، والبحث بالبريد الإلكتروني، وإعدادات حسابك، وملفك الشخصي العام، واسم المستخدم @، ومكتبك المحفوظ. ثم يحذف حساب تسجيل الدخول ويُخرجك.",
+    "Your @username is released, so anyone can take it afterwards.":
+      "يُتاح اسم المستخدم @ الخاص بك، فيمكن لأي شخص أخذه بعد ذلك.",
+    "Two things this button cannot remove, and does not promise to: notes you wrote to other people (only the person who received one can delete it), and a friend request you sent that was declined.":
+      "هناك أمران لا يحذفهما هذا الزر ولا يتعهد بهما: الملاحظات التي كتبتها إلى الآخرين (لا يستطيع حذفها إلا من استلمها)، وطلب صداقة أرسلته ورُفض.",
+    "If any part cannot be removed, the button says which part survived and your account keeps working, so you can try again. Nothing is signed out until the whole delete has gone through.":
+      "إذا تعذّر حذف أي جزء، يوضّح الزر أي جزء بقي، ويظل حسابك يعمل حتى تستطيع المحاولة مرة أخرى. ولا يتم تسجيل الخروج حتى يكتمل الحذف بالكامل.",
+    "Delete my account and all its data": "احذف حسابي وكل بياناته"
+  };
+  for (var k in add) if (Object.prototype.hasOwnProperty.call(add, k)) I.D.ar[k] = add[k];
+})();
+
+/* v2137-2: four Arabic strings that were still Egyptian colloquial. The rest
+   of the Arabic UI is Modern Standard Arabic, so these four read as a different
+   voice on the same screens. Dictionary overrides, no DOM edits: the engine
+   looks the value up when it translates, so the new wording is what renders. */
+(function () {
+  var I = window.__bzI18N;
+  if (!I || !I.D || !I.D.ar) return;
+  var fix = {
+    "Deleting removes your account and everything in it. This cannot be undone.":
+      "الحذف يزيل حسابك وكل ما فيه. لا يمكن التراجع عن ذلك.",
+    "Removes you from Members search and deletes your public profile, public projects, friend requests and your email lookup (if you turned it on) from the server. Your @username stays yours. Your account, your posts, your follows and the likes and comments you wrote on other projects stay until you delete them there or delete your account in Settings.":
+      "يزيلك من بحث الأعضاء، ويحذف من السيرفر ملفك الشخصي العام، ومشاريعك العامة، وطلبات الصداقة، والبحث بالبريد الإلكتروني (إن كنت قد شغّلته). ويظل اسم المستخدم @ لك. ويبقى حسابك، ومنشوراتك، ومتابعاتك، والإعجابات والتعليقات التي كتبتها على مشاريع الآخرين، حتى تحذفها من هناك أو تحذف حسابك من الإعدادات.",
+    "Public. Anyone signed in can see this.":
+      "عام. أي شخص مسجّل الدخول يستطيع رؤية هذا.",
+    "Pick the username people will see.":
+      "اختر اسم المستخدم الذي سيراه الآخرون."
+  };
+  for (var k in fix) if (Object.prototype.hasOwnProperty.call(fix, k)) I.D.ar[k] = fix[k];
+})();
+
+/* v2137-3: step 5's username rule, one line, whichever copy is there.
+   2136 switched the bz-five duplicate off for good on Arabic pages, and on the
+   served build that removed the rule line altogether: the app's own #p5uh is
+   empty until it has something to say, so the only line left was the one being
+   hidden. Now the duplicate is hidden only while the app's own line actually
+   has text, and the duplicate itself is Arabic (its longer wording is in the
+   table). One line either way, never zero. */
+(function () {
+  function isAr() {
+    if (window.__bz2135lang) return window.__bz2135lang() === 'ar';
+    var v = ''; try { v = localStorage.getItem('femo-lang-v1') || 'en'; } catch (e) {}
+    try { v = JSON.parse(v); } catch (e) {}
+    return String(v || 'en') === 'ar';
+  }
+  function sync() {
+    var h = document.getElementById('bz5uHint');
+    if (!h) return;
+    if (!isAr()) { h.classList.remove('bz2137dup'); return; }
+    var a = document.getElementById('p5uh'), own = false;
+    if (a) {
+      for (var i = 0; i < a.childNodes.length; i++) {
+        var n = a.childNodes[i];
+        if (n.nodeType === 3 && (n.data || '').trim()) { own = true; break; }
+      }
+    }
+    if (own) h.classList.add('bz2137dup'); else h.classList.remove('bz2137dup');
+    /* bz-five.js repaints its own English into this element on every render, so
+       the Arabic is written back here, by id, whenever it drifts. */
+    if ((h.textContent || '').trim() !== '٣ إلى ٢٠ حرفًا فقط.' && /3 to 20 letters only/i.test(h.textContent || '')) {
+      h.textContent = '٣ إلى ٢٠ حرفًا فقط.';
+    }
+  }
+  window.__bz2137hint = sync;
+  sync();
+  var t = null;
+  try {
+    new MutationObserver(function () {
+      if (t) return;
+      t = setTimeout(function () { t = null; sync(); }, 60);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  } catch (e) {}
+  setTimeout(sync, 400); setTimeout(sync, 1200); setTimeout(sync, 2500);
+})();
+
+/* v2137-4: the step panel's English showed for a second or two after each Next.
+   bz-five.js repaints the panel after the pass has run, so the Arabic arrived
+   late. Every tap inside the panel now schedules a short burst of the same
+   pass, so the repaint is translated as soon as it lands. */
+(function () {
+  function burst() {
+    if (!window.__bz2135steps) return;
+    [40, 120, 300, 700, 1400].forEach(function (d) { setTimeout(function () { try { window.__bz2135steps(); } catch (e) {} }, d); });
+  }
+  document.addEventListener('click', function (e) {
+    var p = document.getElementById('bzFxPn');
+    if (p && e.target && p.contains(e.target)) burst();
+  }, true);
+  window.__bz2137burst = burst;
+})();
+
+/* v2142-2: step 5's username rule, one line, one writer.
+   v2138-1 hid the duplicate while the app's own line had text and, when it did not,
+   showed the duplicate AND inserted a text node of our own - which is the moment two
+   lines appeared, and one of them English if the child had just been repainted. The
+   insertion is gone. What is left is a switch with no side effects: while the app's
+   own #p5uh line has text the bz-five copy is hidden, and while it has none the copy
+   is shown. Both are Arabic now - the app's through the table, the copy through
+   v2141-1 - so there is exactly one Arabic line in either state, and nothing writes
+   English into that element any more (v2142-1 took the app's copy out of the slot). */
+(function () {
+  function isAr() {
+    if (window.__bz2135lang) return window.__bz2135lang() === 'ar';
+    var v = ''; try { v = localStorage.getItem('femo-lang-v1') || 'en'; } catch (e) {}
+    try { v = JSON.parse(v); } catch (e) {}
+    return String(v || 'en') === 'ar';
+  }
+  function sync() {
+    var h = document.getElementById('bz5uHint');
+    if (!h) return;
+    if (!isAr()) { h.classList.remove('bz2137dup'); return; }
+    var a = document.getElementById('p5uh'), own = false;
+    if (a) {
+      for (var i = 0; i < a.childNodes.length; i++) {
+        var n = a.childNodes[i];
+        if (n.nodeType === 3 && (n.data || '').trim()) { own = true; break; }
+      }
+    }
+    if (own) h.classList.add('bz2137dup'); else h.classList.remove('bz2137dup');
+  }
+  window.__bz2142hint = sync;
+  sync();
+  var t = null;
+  try {
+    new MutationObserver(function () {
+      if (t) return;
+      t = setTimeout(function () { t = null; sync(); }, 80);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  } catch (e) {}
+  setTimeout(sync, 300); setTimeout(sync, 1000); setTimeout(sync, 2500);
+})();
+
+/* v2138-2: the step-2 tile names clip vertically. The label is 10.5px on a
+   1.0 line-height inside a box that stays 11px tall, so its own 15px of text
+   is cut (scrollHeight 15 against clientHeight 11, overflow hidden). The box
+   is given the height its text needs, and nothing else about the tile moves. */
+(function () {
+  try {
+    var st = document.createElement('style');
+    st.id = 'bz2138tiles';
+    st.textContent = '#bzFxPn .bz2t .nm{height:15px!important;min-height:15px!important;max-height:none!important;line-height:15px!important;font-size:10.5px!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;display:block!important}';
+    document.head.appendChild(st);
+  } catch (e) {}
+})();
+
+/* v2138-3: strings still English or still colloquial on Arabic screens, measured
+   on served 2137. Dictionary entries, Arabic table only. */
+(function () {
+  var I = window.__bzI18N;
+  if (!I || !I.D || !I.D.ar) return;
+  var add = {
+    'Show API key': 'أظهر مفتاح API',
+    'Hide API key': 'أخفِ مفتاح API',
+    'Soon': 'قريبًا',
+    'Email search needs a verified email address. Verify your email, then this switch turns on.':
+      'البحث بالبريد الإلكتروني يتطلب بريدًا موثّقًا. أكّد بريدك، ثم يعمل هذا المفتاح.'
+  };
+  for (var k in add) if (Object.prototype.hasOwnProperty.call(add, k)) I.D.ar[k] = add[k];
+})();
+
+/* v2141-2: the two boss labels, pinned. Femo's iPhone paints them blue on a build
+   whose files compute white: the label is an unclassed SPAN inside BUTTON.xfg#xFb /
+   #xFg and takes its colour by inheritance, and something in iOS is handing it a
+   colour that Chrome does not reproduce. No revision of index.html, ext.js,
+   bz-five.js or bz-steps-v2.js from b2117 through served 2140 contains that blue,
+   so the build stops inheriting instead of chasing the phone. Only the label text
+   colour is set: the selected state (.xfg.on border and background), the canvas
+   artwork and the check badge are untouched. -webkit-text-fill-color is set too,
+   because it is the property iOS paints text with when it wins over color. */
+(function () {
+  try {
+    var st = document.createElement('style');
+    st.id = 'bz2141boss';
+    st.textContent = '#p5f button.xfg>span{color:#fff!important;-webkit-text-fill-color:#fff!important}';
+    document.head.appendChild(st);
+  } catch (e) {}
+})();
+
+/* v2141-3: step 1's progress line still carried Western digits. Measured on served
+   2140, signed out, Arabic: the label reads "الخطوة" with "٠١" under it (that part
+   works), and the sentence under it is ONE text node reading "خطوة 1 من 5 أول مرة
+   هنا؟" - so the earlier pattern, which expected the node to end after "من 5",
+   never matched. The run is now found inside the string and only its digits are
+   converted, leaving the rest of the sentence as it was. */
+(function () {
+  function isAr() {
+    if (window.__bz2135lang) return window.__bz2135lang() === 'ar';
+    var v = ''; try { v = localStorage.getItem('femo-lang-v1') || 'en'; } catch (e) {}
+    try { v = JSON.parse(v); } catch (e) {}
+    return String(v || 'en') === 'ar';
+  }
+  function ar(n) {
+    var s = String(n), o = '';
+    for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); o += (c >= 48 && c <= 57) ? String.fromCharCode(c + 1584) : s.charAt(i); }
+    return o;
+  }
+  function fix() {
+    if (!isAr()) return;
+    var s1 = document.getElementById('bzFxS1');
+    if (!s1) return;
+    var w = document.createTreeWalker(s1, NodeFilter.SHOW_TEXT, null, false), n;
+    while ((n = w.nextNode())) {
+      var t = (n.data || '').trim();
+      if (!t) continue;
+      if (t === 'STEP') { n.data = 'الخطوة'; continue; }
+      var m = n.data.match(/خطوة\s+(\d+)\s+من\s+(\d+)/);
+      if (m) { n.data = n.data.replace(/خطوة\s+(\d+)\s+من\s+(\d+)/, 'خطوة ' + ar(m[1]) + ' من ' + ar(m[2])); continue; }
+      if (/^\d{1,2}$/.test(t) && n.parentElement && s1.contains(n.parentElement)) n.data = ar(t);
+    }
+  }
+  window.__bz2141s1 = fix;
+  fix();
+  var t2 = null;
+  try {
+    new MutationObserver(function () {
+      if (t2) return;
+      t2 = setTimeout(function () { t2 = null; fix(); }, 120);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  } catch (e) {}
+  setTimeout(fix, 600); setTimeout(fix, 1800);
+})();
+
+/* v2136-3: step 5's username hint, one line, by id.
+   The rule is on that screen twice: the app writes its own hint as the text of
+   #p5uh, and bz-five.js writes a longer English copy into #bz5uHint, which it
+   keeps repainting (it resets the element's inline style, so hiding it in the
+   DOM does not hold). In Arabic the app's line is translated by the table below
+   while bz-five's copy stayed English underneath it, which is the English the
+   2135 sweep caught at (18,206,378,13). So on Arabic sessions the duplicate is
+   switched off from the stylesheet, where bz-five cannot reset it, and the one
+   line that stays is the app's own, in Arabic. English is untouched: the rule
+   only applies while the page is Arabic. */
+(function () {
+  function isAr() {
+    if (window.__bz2135lang) return window.__bz2135lang() === 'ar';
+    var v = ''; try { v = localStorage.getItem('femo-lang-v1') || 'en'; } catch (e) {}
+    try { v = JSON.parse(v); } catch (e) {}
+    return String(v || 'en') === 'ar';
+  }
+  function mark() {
+    try { document.documentElement.classList.toggle('bz-ar', isAr()); } catch (e) {}
+  }
+  try {
+    var st = document.createElement('style');
+    st.id = 'bz2136hint';
+    st.textContent = 'html.bz-ar #bz5uHint.bz2137dup{display:none!important}';
+    document.head.appendChild(st);
+  } catch (e) {}
+  mark();
+  setTimeout(mark, 600); setTimeout(mark, 1800); setTimeout(mark, 4000);
+})();
+
+/* v2136-2: the assistant tile name is never clipped.
+   On step 2 the name sits in a box 11px tall with the overflow hidden, while
+   its own line needs 15px, so the bottom of every name was cut. The box now
+   takes its own height and shows its overflow, and the tile keeps its 44px
+   floor, so nothing above it moves. Measured after the rule: name box 15px,
+   the label fully inside the tile. */
+(function () {
+  try {
+    var st = document.createElement('style');
+    st.id = 'bz2136tile';
+    st.textContent =
+      '#p2i .bz2t{height:auto!important;min-height:44px!important}' +
+      '#p2i .bz2t .nm{height:auto!important;max-height:none!important;min-height:15px!important;line-height:15px!important;overflow:visible!important;display:block!important}';
+    document.head.appendChild(st);
+  } catch (e) {}
+})();
+
+</script>
+<script src="bz-findclose.js?v=2220"></script>
+<script src="bz-setuser.js?v=2220"></script>
 </body>
 </html>

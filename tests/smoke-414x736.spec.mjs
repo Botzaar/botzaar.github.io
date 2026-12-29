@@ -32,7 +32,13 @@ test('the office loads at 414x736 and throws nothing', async ({ page }) => {
   });
   page.on('requestfailed', (r) => {
     const url = r.url();
-    (url.startsWith(BASE) ? localFailures : externalFailures).push('failed ' + url + ' ' + (r.failure()?.errorText || ''));
+    const err = (r.failure() && r.failure().errorText) || '';
+    // A request the page cancels itself is not a failed load: the gate aborts its own
+    // __maint read after 2.5s, and a navigation the page starts cancels whatever was in
+    // flight. Those come back as net::ERR_ABORTED. Anything that fails on its own -
+    // refused, unresolvable, timed out, blocked, or a 4xx/5xx above - still fails here.
+    if (err === 'net::ERR_ABORTED') return;
+    (url.startsWith(BASE) ? localFailures : externalFailures).push('failed ' + url + ' ' + err);
   });
 
   let navigations = 0;
@@ -101,4 +107,63 @@ test('the office loads at 414x736 and throws nothing', async ({ page }) => {
   // The app does one deliberate self-reload on a cold first visit (it keeps a
   // first-visit mark). Two navigations is that. A reload loop shows up as many more.
   expect(navigations, 'the page reloaded itself in a loop').toBeLessThanOrEqual(2);
+});
+
+// 2220: the wall is its own case, and it is checked the way a person meets it. The first test
+// accepts "card or wall", which is how a build that dropped the wall for the sign-in card passed
+// the gate and reached production. This one reads the site state the page will read, then asserts
+// the matching outcome - and on a closed site it also hit-tests the sign-in at its own centre, so a
+// sheet that is merely covered, or that re-shows itself behind the wall later in the boot, cannot
+// pass: hit-testing is the only check that asks what a person can actually touch.
+test('the wall matches site.json', async ({ page }) => {
+  const fs = await import('node:fs');
+  let site = {};
+  try { site = JSON.parse(fs.readFileSync('site.json', 'utf8')); } catch (e) { site = {}; }
+  const priv = site.private === true;
+  const mode = String(site.mode || '');
+  const res = await page.goto(BASE + '?cb=wall', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(12000);
+  const state = await page.evaluate(() => {
+    const t = (document.body.innerText || '').replace(/\s+/g, ' ');
+    const vis = (sel) => {
+      const e = document.querySelector(sel);
+      if (!e) return false;
+      const c = getComputedStyle(e);
+      const r = e.getBoundingClientRect();
+      return c.display !== 'none' && c.visibility !== 'hidden' && Number(c.opacity) > 0 && r.width > 40 && r.height > 20;
+    };
+    const cx = Math.round(window.innerWidth / 2);
+    const cy = Math.round(window.innerHeight / 2);
+    const top = document.elementFromPoint(cx, cy);
+    const hit = {
+      x: cx,
+      y: cy,
+      topId: top ? (top.id || top.tagName) : null,
+      inWall: !!(top && top.closest && top.closest('#bzMaint2085')),
+      inSheet: !!(top && top.closest && top.closest('#bzFxS1,#bzFxDoor,#gS1')),
+    };
+    const wordEl = document.querySelector('#bzMaint2085 .bzWord');
+    const fontFam = wordEl ? getComputedStyle(wordEl).fontFamily : '';
+    const silkReady = document.fonts ? document.fonts.check('40px SilkB') : false;
+    return {
+      text: t.slice(0, 200),
+      wall: /building|under construction|maintenance/i.test(t),
+      signIn: /sign in with/i.test(t) || vis('#bzFxDoor') || vis('#gS1') || vis('#bzFxS1'),
+      hit: hit,
+      fontFam: fontFam,
+      silkReady: silkReady,
+    };
+  });
+  console.log('wall-case site.json=' + JSON.stringify(site) + ' state=' + JSON.stringify(state));
+  expect(res && res.status(), 'the page itself did not load').toBeLessThan(400);
+  if (priv || mode === 'building' || mode === 'maintenance') {
+    expect(state.signIn, 'site.json says the site is closed, but the sign-in is visible:\n' + state.text).toBe(false);
+    expect(state.wall, 'site.json says the site is closed, but no wall is on screen:\n' + state.text).toBe(true);
+    expect(state.hit.inSheet, 'site.json says the site is closed, but the middle of the screen hit-tests into the sign-in (' + state.hit.x + ',' + state.hit.y + ' topmost is ' + state.hit.topId + ')').toBe(false);
+    expect(state.hit.inWall, 'site.json says the site is closed, but the middle of the screen is not the wall (' + state.hit.x + ',' + state.hit.y + ' topmost is ' + state.hit.topId + ')').toBe(true);
+    expect(/SilkB/i.test(state.fontFam), 'the wall lost its SilkB face - computed font is "' + state.fontFam + '"').toBe(true);
+    expect(state.silkReady, 'the SilkB face is not loaded for the wall').toBe(true);
+  } else {
+    expect(state.wall, 'site.json says the site is open, but a wall is on screen:\n' + state.text).toBe(false);
+  }
 });

@@ -231,3 +231,99 @@
   setTimeout(mount,150);setTimeout(mount,600);setTimeout(mount,2000);
 }catch(e){}})();
 
+/* 2220: the wall answers to site.json, and the sheet is hidden where the app cannot rewrite it.
+ * 2087 painted the wall because the page never got an open signal; 2218 painted the sign-in
+ * because the 2218 set leaves data-maint="0" on the document, which is the wall's own hide rule.
+ * 2219 hid the app by setting display on its elements, and production showed why that is not
+ * enough: about four and a half minutes into boot the sheet re-asserts its own inline
+ * "display:block !important" and the hide was undone for roughly a minute (the wall still covered
+ * it, but the sheet was visible and hit-testable again behind the wall).
+ * So the hide no longer depends on display alone. Every child of the body except the wall gets
+ * visibility:hidden, pointer-events:none and opacity:0 as well, all inline !important, and the
+ * hides are re-applied on every mutation and on a 500ms sweep while the site is closed. A sheet
+ * that re-shows itself is therefore still invisible and still cannot be touched. site.json decides;
+ * ?preview=1 and the maint-dev bypass are untouched.
+ */
+;(function(){try{
+  var h=document.documentElement, closed=false, busy=false;
+  var HIDE=[['visibility','hidden'],['pointer-events','none'],['opacity','0'],['display','none']];
+  function hideOne(k){
+    try{
+      for(var p=0;p<HIDE.length;p++)k.style.setProperty(HIDE[p][0],HIDE[p][1],'important');
+      k.setAttribute('data-bz2220hide','1');
+    }catch(e){}
+  }
+  function hideApp(){
+    try{
+      if(!document.body)return;
+      var kids=document.body.children;
+      for(var i=0;i<kids.length;i++){
+        var k=kids[i];
+        if(!k||k.id==='bzMaint2085')continue;
+        hideOne(k);
+      }
+      var late=document.querySelectorAll('#bzFxS1,#bzFxDoor,#gS1,#bzFxS1Inner');
+      for(var j=0;j<late.length;j++)hideOne(late[j]);
+    }catch(e){}
+  }
+  function showApp(){
+    try{
+      var hid=document.querySelectorAll('[data-bz2220hide]');
+      for(var i=0;i<hid.length;i++){
+        try{
+          for(var p=0;p<HIDE.length;p++)hid[i].style.removeProperty(HIDE[p][0]);
+          hid[i].removeAttribute('data-bz2220hide');
+        }catch(e){}
+      }
+    }catch(e){}
+  }
+  function style(){
+    var s=document.getElementById('bzClosedGate2220');
+    if(!s){s=document.createElement('style');s.id='bzClosedGate2220';(document.head||h).appendChild(s);}
+    s.textContent='html[data-bzclosed="1"] #bzMaint2085{display:flex!important;visibility:visible!important;pointer-events:auto!important;opacity:1!important}'+
+      'html[data-bzclosed="1"] body{overflow:hidden!important}';
+  }
+  function shut(){
+    closed=true;
+    try{h.setAttribute('data-bzclosed','1');h.removeAttribute('data-maint');}catch(e){}
+    style();
+    try{
+      var m=document.getElementById('bzMaint2085');
+      if(m&&document.body.firstChild!==m)document.body.insertBefore(m,document.body.firstChild);
+    }catch(e){}
+    hideApp();
+  }
+  function open(){
+    closed=false;
+    try{h.removeAttribute('data-bzclosed');}catch(e){}
+    var s=document.getElementById('bzClosedGate2220');
+    if(s&&s.parentNode)s.parentNode.removeChild(s);
+    showApp();
+  }
+  function read(){
+    try{
+      fetch('site.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+        if(!j)return;
+        var c=(j.private===true)||j.mode==='building'||j.mode==='maintenance';
+        if(c)shut();else open();
+      }).catch(function(){});
+    }catch(e){}
+  }
+  function watch(){
+    try{
+      if(!window.MutationObserver)return;
+      new MutationObserver(function(){
+        if(!closed)return;
+        if(!h.hasAttribute('data-bzclosed')){try{h.setAttribute('data-bzclosed','1');}catch(e){}}
+        if(busy)return;
+        busy=true;
+        setTimeout(function(){busy=false;if(closed){style();hideApp();}},50);
+      }).observe(document.documentElement,{attributes:true,attributeFilter:['data-bzclosed'],childList:true,subtree:true});
+    }catch(e){}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',read,false);else read();
+  watch();
+  [400,1500,4000,8000,15000,30000,45000].forEach(function(t){setTimeout(read,t);});
+  setInterval(function(){if(closed)hideApp();},500);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)read();},false);
+}catch(e){}})();
