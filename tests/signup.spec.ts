@@ -170,7 +170,10 @@ async function createAccount(page: Page, c: { email: string; pass: string }) {
 
 // Step 2: pick the assistant tile, tick the consent row, then Next.
 async function step2(page: Page) {
-  const tile = page.getByRole('button', { name: /^Instinct/ }).first();
+  // 2219: the retired #xAs sheet keeps its own "Instinct" button in the document, transparent and
+ // inert, and it sits first in DOM order - an unscoped role lookup measures that ghost. Scoped to
+ // the live step-2 panel, the tile found is the one on screen.
+ const tile = page.locator('#bzFxPn').getByRole('button', { name: /^Instinct/ }).first();
   await usable(page, tile, 'step 2 assistant tile');
   // There is no ".consent" element on this screen. The control is #gChk, an 18x18 checkbox whose
   // centre is its own hit target, and the app toggles it on pointerup - so the test taps the box the
