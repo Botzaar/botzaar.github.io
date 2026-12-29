@@ -34,10 +34,11 @@ jobs:
           test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "98f1b4af823eeebf1b66c77bbdc5e7d5"
           test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "33fc25e688a698eeb3b0500123d194f6"
           test "$(cat staging/build.json)" = '{"build":"2201"}'
-          for f in staging/bz2202-steps.bin staging/bz2202-ext.bin staging/bz2202-five.bin; do
-            test "$(tail -c1 $f | od -An -tx1 | tr -d ' \n')" = "0a"
-            truncate -s -1 $f
-          done
+          # the editor adds a trailing newline only when the source had none; strip one byte only
+          # when the file is exactly one longer than the delivered size
+          if [ "$(wc -c < staging/bz2202-steps.bin)" = "447469" ]; then truncate -s -1 staging/bz2202-steps.bin; fi
+          if [ "$(wc -c < staging/bz2202-ext.bin)" = "606493" ]; then truncate -s -1 staging/bz2202-ext.bin; fi
+          if [ "$(wc -c < staging/bz2202-five.bin)" = "159789" ]; then truncate -s -1 staging/bz2202-five.bin; fi
           test "$(wc -c < staging/bz2202-steps.bin)" = "447468"
           test "$(md5sum staging/bz2202-steps.bin | cut -d' ' -f1)" = "a45e80651a4ab756177c8983b6ed7ab9"
           test "$(wc -c < staging/bz2202-ext.bin)" = "606492"
