@@ -67,6 +67,9 @@ jobs:
           done
           echo "every app script parses"
 
+      - name: Build stamp agrees with build.json
+        run: node tools/build-stamp.mjs --check
+
       - name: Install Playwright
         run: |
           npm init -y > /dev/null
