@@ -139,11 +139,14 @@ async function breakPage(page: Page) {
 }
 
 // Step 1: the email form behind "Sign in with email". The same button makes the account.
+// 2219: step 1's live controls are the #bzFx set (#bzFxDoor opens it, #bzFxE, #bzFxP, #bzFxGo).
+// The old #bzS2 sheet is still in the DOM but is opacity 0 with pointer-events none, so anything
+// measured there is a ghost and its centre can never be its own.
 async function createAccount(page: Page, c: { email: string; pass: string }) {
   // "Sign in with email" is a toggle: it opens the email form and closes it again. Press it until
   // the form is really on screen, measured by the field having a box, not by a timer.
   const door = page.locator('#bzFxDoor');
-  const email = page.locator('input[placeholder="name@example.com"]');
+  const email = page.locator('#bzFxE');
   const open = async () => {
     const box = await email.boundingBox().catch(() => null);
     return !!box && box.width > 40 && box.height > 20;
@@ -158,9 +161,9 @@ async function createAccount(page: Page, c: { email: string; pass: string }) {
   expect(await open(), 'the email field has a real box').toBe(true);
   await usable(page, email, 'step 1 email field');
   await email.fill(c.email);
-  await usable(page, page.locator('input[placeholder="Your password"]'), 'step 1 password field');
-  await page.locator('input[placeholder="Your password"]').fill(c.pass);
-  const go = await usable(page, page.locator('#bzS2go'), 'step 1 Sign in');
+  await usable(page, page.locator('#bzFxP'), 'step 1 password field');
+  await page.locator('#bzFxP').fill(c.pass);
+  const go = await usable(page, page.locator('#bzFxGo'), 'step 1 Sign in');
   await go.click();
   await expect(page.locator('#bzFxPn'), 'step 2 should open after sign-up').toBeVisible({ timeout: 45000 });
 }
