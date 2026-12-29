@@ -851,7 +851,7 @@ function bzSettle(fn) {
           try { _u5 = String((document.getElementById('xGi') || {}).value || '').trim(); } catch (eU5) {}
           try { _n5 = String((document.getElementById('xGnm') || {}).value || '').trim(); } catch (eN5) {}
           var _picked = !!(window.__bzAv || (function () { try { return !!(document.querySelector('#xGate #xFb.on, #xGate #xFg.on')); } catch (e) { return false; } })());
-          var _ok5 = /^[a-z]{3,20}$/.test(_u5) && _n5.length > 0 && _picked;
+          var _ok5 = /^[a-z0-9_]{3,20}$/.test(_u5) && _n5.length > 0 && _picked;
           if (_ok5) {
             try { gb6.classList.remove('bzOff'); gb6.classList.remove('bz5off'); } catch (e) {}
             try { if (typeof gb6.onclick === 'function') { gb6.onclick.call(gb6, ev); return; } } catch (e) {}
@@ -1555,7 +1555,7 @@ function bzSettle(fn) {
           gi0.setAttribute('autocomplete', 'off');
           var hint0 = document.createElement('div');
           hint0.id = 'bzNameHint';
-          hint0.textContent = '3 to 20 letters only. No numbers, no symbols.';
+          hint0.textContent = '3 to 20 lowercase letters, numbers or underscore.';
           hint0.style.cssText = 'font-size:11px;line-height:1.35;color:#8fa0c8;margin:6px 0 0';
           var err0 = document.createElement('div');
           err0.id = 'bzNameErr';
@@ -1568,13 +1568,13 @@ function bzSettle(fn) {
             return Promise.resolve(null);
           }
           function bzSay(t, bad) { err0.textContent = t; err0.style.color = bad ? '#ff8c8c' : '#7ee2a8'; err0.style.display = t ? 'block' : 'none'; }
-          function bzValid(v) { return /^[A-Za-z]{3,20}$/.test(v); }
+          function bzValid(v) { return /^[a-z0-9_]{3,20}$/.test(String(v).toLowerCase()); }
           var bzT = null;
           gi0.addEventListener('input', function () {
             var v = (gi0.value || '').trim();
             bzSay('', false);
             if (!v) return;
-            if (!bzValid(v)) { bzSay('3 to 20 letters only. No numbers, no symbols.', true); return; }
+            if (!bzValid(v)) { bzSay('3 to 20 lowercase letters, numbers or underscore.', true); return; }
             clearTimeout(bzT);
             bzT = setTimeout(function () {
               /* v1280: the worker's allow-list does not include the staging origin, so this GET came back
@@ -1598,7 +1598,7 @@ function bzSettle(fn) {
           });
           gi0.addEventListener('blur', function () {
             var v = (gi0.value || '').trim();
-            if (!bzValid(v)) { if (v) bzSay('3 to 20 letters only. No numbers, no symbols.', true); return; }
+            if (!bzValid(v)) { if (v) bzSay('3 to 20 lowercase letters, numbers or underscore.', true); return; }
             /* v1280: the claim also went to the worker, which the staging origin cannot call. It now writes
                the same handles/{handle} document the app's own claim writes, so the name is reserved for
                this account in the place every other read of it looks. */
@@ -1775,7 +1775,7 @@ function bzSettle(fn) {
                session it now writes the same Arabic line the app's own slot writes, so both
                writers produce the same string and the flip is no longer visible. */
             var _h5ar = (function () { try { var v = localStorage.getItem('femo-lang-v1') || ''; try { v = JSON.parse(v); } catch (e2) {} return String(v) === 'ar'; } catch (e3) { return false; } })();
-            var _h5t = _h5ar ? '\u0663 \u0625\u0644\u0649 \u0662\u0660 \u062d\u0631\u0641\u064b\u0627 \u0641\u0642\u0637.' : '3 to 20 letters only. No numbers, no symbols.';
+            var _h5t = _h5ar ? 'من ٣ إلى ٢٠ حرفًا إنجليزيًا صغيرًا أو رقمًا أو شرطة سفلية.' : '3 to 20 lowercase letters, numbers or underscore.';
             if (_h2.textContent !== _h5t) _h2.textContent = _h5t;
           }
         } catch (e) {}
@@ -1837,7 +1837,7 @@ function bzSettle(fn) {
         var uv5 = gi5 ? String(gi5.value || '').trim() : '';
         var nv5 = gn5 ? String(gn5.value || '').trim() : '';
         var av5 = !!(window.__bzAv || document.querySelector('#xGate #xFb.on, #xGate #xFg.on'));
-        var rdy5 = /^[a-z]{3,20}$/.test(uv5) && nv5.length > 0 && av5;
+        var rdy5 = /^[a-z0-9_]{3,20}$/.test(uv5) && nv5.length > 0 && av5;
         if (rdy5 === _bz5Rdy) return;
         _bz5Rdy = rdy5;
         var gb5b = document.getElementById('xGb');
