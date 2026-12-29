@@ -109,9 +109,12 @@ test('the office loads at 414x736 and throws nothing', async ({ page }) => {
   expect(navigations, 'the page reloaded itself in a loop').toBeLessThanOrEqual(2);
 });
 
-// 2219: the wall is its own case. The first test accepts "card or wall", which is how a build that
-// drops the wall for the sign-in card passed the gate and reached production. This one reads the
-// site state the page will read and asserts the matching outcome, so neither can stand in for the other.
+// 2220: the wall is its own case, and it is checked the way a person meets it. The first test
+// accepts "card or wall", which is how a build that dropped the wall for the sign-in card passed
+// the gate and reached production. This one reads the site state the page will read, then asserts
+// the matching outcome - and on a closed site it also hit-tests the sign-in at its own centre, so a
+// sheet that is merely covered, or that re-shows itself behind the wall later in the boot, cannot
+// pass: hit-testing is the only check that asks what a person can actually touch.
 test('the wall matches site.json', async ({ page }) => {
   const fs = await import('node:fs');
   let site = {};
@@ -129,17 +132,30 @@ test('the wall matches site.json', async ({ page }) => {
       const r = e.getBoundingClientRect();
       return c.display !== 'none' && c.visibility !== 'hidden' && Number(c.opacity) > 0 && r.width > 40 && r.height > 20;
     };
+    const cx = Math.round(window.innerWidth / 2);
+    const cy = Math.round(window.innerHeight / 2);
+    const top = document.elementFromPoint(cx, cy);
+    const hit = {
+      x: cx,
+      y: cy,
+      topId: top ? (top.id || top.tagName) : null,
+      inWall: !!(top && top.closest && top.closest('#bzMaint2085')),
+      inSheet: !!(top && top.closest && top.closest('#bzFxS1,#bzFxDoor,#gS1')),
+    };
     return {
       text: t.slice(0, 200),
       wall: /building|under construction|maintenance/i.test(t),
       signIn: /sign in with/i.test(t) || vis('#bzFxDoor') || vis('#gS1') || vis('#bzFxS1'),
+      hit: hit,
     };
   });
   console.log('wall-case site.json=' + JSON.stringify(site) + ' state=' + JSON.stringify(state));
   expect(res && res.status(), 'the page itself did not load').toBeLessThan(400);
   if (priv || mode === 'building' || mode === 'maintenance') {
-    expect(state.signIn, 'site.json says the site is closed, but the sign-in is reachable:\n' + state.text).toBe(false);
+    expect(state.signIn, 'site.json says the site is closed, but the sign-in is visible:\n' + state.text).toBe(false);
     expect(state.wall, 'site.json says the site is closed, but no wall is on screen:\n' + state.text).toBe(true);
+    expect(state.hit.inSheet, 'site.json says the site is closed, but the middle of the screen hit-tests into the sign-in (' + state.hit.x + ',' + state.hit.y + ' topmost is ' + state.hit.topId + ')').toBe(false);
+    expect(state.hit.inWall, 'site.json says the site is closed, but the middle of the screen is not the wall (' + state.hit.x + ',' + state.hit.y + ' topmost is ' + state.hit.topId + ')').toBe(true);
   } else {
     expect(state.wall, 'site.json says the site is open, but a wall is on screen:\n' + state.text).toBe(false);
   }
