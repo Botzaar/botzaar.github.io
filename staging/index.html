@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="2216" class="bzBoot">
+<html lang="en" dir="ltr" data-build="2217" class="bzBoot">
 <script id="bzHandoffLd">/* 1695: one loader for the hand-off. Tapping "Enter office" used to close the sheet first and raise
    the loading screen about 300ms later, so the member saw a black gap, and two different screens
    (the boot one and the office cover) played one after the other. The boot screen is now raised in the
@@ -6620,7 +6620,7 @@ actually recorded. My placeholder grip is gone: one control only. */
     var ge=document.getElementById('xGe');
     /* v1741: when the username is there but is not 3 to 20 letters, the line says the rule, not the generic one. */
     var uok=/^[a-z]{3,20}$/.test(u);
-    if(ge){ge.textContent=(u&&!uok)?'Use 3 to 20 letters. No numbers, no symbols, no spaces, no capitals.':'Pick a username and a name first. The office opens after step 5.';ge.style.display='block';}
+    if(ge){ge.textContent=(u&&!uok)?'Pick a username and a name first. The office opens after step 5.':'Pick a username and a name first. The office opens after step 5.';ge.style.display='block';}
    }}catch(x){}},true);}catch(e){}
 }catch(e){}})();</script><script>/* v1343: one instruction, said once. Any line inside step 5 that repeats an earlier line word for
    word is hidden. No styling is changed: this only removes the repeated lines he asked about. */
@@ -7746,7 +7746,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
  setInterval(keep,300);
 }catch(e){}})();
 </script>
-<script src="bz-steps-v2.js?v=2215" defer></script>
+<script src="bz-steps-v2.js?v=2217" defer></script>
 <!-- v2135: fixes measured on the served 2134 at 414x736, Arabic session -->
 <script>
 /* ===== v2135 =====
