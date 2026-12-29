@@ -162,8 +162,7 @@
     if (m) { m.style.opacity = '1'; m.style.cursor = 'pointer'; }
     if (m && !m.__bzMusePick) {
       m.__bzMusePick = 1;
-      m.addEventListener('click', function (ev) {
-        try { ev.preventDefault(); ev.stopPropagation(); } catch (e) {}
+      m.addEventListener('click', function () {
         pickMuse();
       }, false);
     }
