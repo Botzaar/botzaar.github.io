@@ -22,12 +22,13 @@
 (function () {
   'use strict';
 
-  var CTA = 'bzsuCta', ROW = 'bzsuRow', IN = 'bzsuIn', GO = 'bzsuGo', MSG = 'bzsuMsg';
+  var CTA = 'bzsuCta', ROW = 'bzsuRow', IN = 'bzsuIn', GO = 'bzsuGo', MSG = 'bzsuMsg', X = 'bzsuX';
   var RX = /^[a-z0-9_]{3,20}$/;
   var RESERVED = ['admin', 'boss', 'botzaar', 'root', 'support', 'instinct', 'system', 'official', 'moderator', 'null', 'undefined'];
   var T = {
     cta: 'Set username',
     save: 'Save',
+    cancel: 'Cancel',
     hint: '3 to 20 lowercase letters, numbers or underscore.',
     free: 'That username is free.',
     taken: 'That username is taken. Try another.',
@@ -93,7 +94,8 @@
           'style="flex:1;min-width:0;background:#0c1120;border:1px solid #223050;color:#e8ecf4;border-radius:10px;padding:9px 10px;font:inherit;font-size:16px" dir="ltr">' +
         '<button type="button" id="' + GO + '" disabled style="padding:9px 14px;border-radius:10px;border:0;background:#2ee6c8;color:#06211d;font:inherit;font-size:13px;font-weight:bold;touch-action:manipulation;opacity:.55">' + T.save + '</button>' +
       '</div>' +
-      '<div id="' + MSG + '" role="status" aria-live="polite" style="font-size:12px;line-height:1.4;color:#8fa0c8;text-align:center;min-height:16px"></div>';
+      '<div id="' + MSG + '" role="status" aria-live="polite" style="font-size:12px;line-height:1.4;color:#8fa0c8;text-align:center;min-height:16px"></div>' +
+      '<button type="button" id="' + X + '" style="background:none;border:0;padding:4px 8px;color:#8fa0c8;font:inherit;font-size:12px;text-decoration:underline;touch-action:manipulation">' + T.cancel + '</button>';
     after.parentNode.insertBefore(row, cta.nextSibling);
 
     var inp = $(IN), go = $(GO), msg = $(MSG);
@@ -101,7 +103,8 @@
     inp.addEventListener('input', onType);
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } });
     go.onclick = save;
-    [row, go].forEach(tr);
+    var x = $(X); if (x) x.onclick = close;
+    [row, go, x].forEach(tr);
   }
 
   function open() {
@@ -117,11 +120,14 @@
   }
 
   function close() {
-    var cta = $(CTA), row = $(ROW), ln = $('xLn');
+    var cta = $(CTA), row = $(ROW), ln = $('xLn'), inp = $(IN);
     editing = false;
+    state = 'hint';
     if (row) row.style.display = 'none';
     if (ln) ln.style.removeProperty('display');
     if (cta) cta.style.display = '';
+    if (inp) inp.value = '';
+    canSave();
     say($(MSG), T.hint);
   }
 
