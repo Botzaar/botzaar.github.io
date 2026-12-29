@@ -70,6 +70,10 @@ jobs:
       - name: Build stamp agrees with build.json
         run: node tools/build-stamp.mjs --check
 
+      - name: Root build stamp agrees with build.json
+        run: |
+          node -e "const fs=require('fs');const b=JSON.parse(fs.readFileSync('build.json','utf8')).build;const m=/data-build=\"(\\d+)\"/.exec(fs.readFileSync('index.html','utf8'));if(!m){console.error('index.html carries no data-build stamp');process.exit(1)}const n=parseInt(m[1],10);if(n!==b){console.error('index.html data-build '+n+' disagrees with build.json '+b+' - bump both together');process.exit(1)}console.log('root stamp agrees: data-build '+n+' = build.json '+b)"
+
       - name: Install Playwright
         run: |
           npm init -y > /dev/null
