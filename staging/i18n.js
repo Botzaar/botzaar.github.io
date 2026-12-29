@@ -843,3 +843,49 @@ try{
   I.P[p]=I.P[p]||[]; I.P[p].push([RX, PAT[p]]); }
 }catch(e){}
 })();
+/* bz-setuser: the strings the Set username control draws. Same nine languages as the rest of the
+   dictionary; the three that already existed in the sign-up screen's own dictionary are copied from
+   it word for word so the two screens say the same thing. */
+(function(){try{
+ var D=window.__bzI18N&&window.__bzI18N.D; if(!D) return;
+ var K={
+  "Set username":{
+   ar:"حدّد اسم المستخدم",it:"Imposta nome utente",fr:"Définir le nom d'utilisateur",zh:"设置用户名",
+   ko:"사용자 이름 설정",hi:"उपयोगकर्ता नाम सेट करें",ru:"Задать имя пользователя",pt:"Definir nome de usuário",es:"Definir nombre de usuario"},
+  "3 to 20 lowercase letters, numbers or underscore.":{
+   ar:"من ٣ إلى ٢٠ حرفًا إنجليزيًا صغيرًا أو رقمًا أو شرطة سفلية.",it:"Da 3 a 20 lettere minuscole, numeri o trattino basso.",
+   fr:"De 3 à 20 lettres minuscules, chiffres ou tiret bas.",zh:"3 到 20 个小写字母、数字或下划线。",
+   ko:"소문자, 숫자 또는 밑줄 3~20자.",hi:"3 से 20 छोटे अक्षर, अंक या अंडरस्कोर।",
+   ru:"От 3 до 20 строчных букв, цифр или подчёркиваний.",pt:"De 3 a 20 letras minúsculas, números ou sublinhado.",
+   es:"De 3 a 20 letras minúsculas, números o guion bajo."},
+  "Checking…":{
+   ar:"جارٍ التحقق…",it:"Verifica…",fr:"Vérification…",zh:"正在检查…",ko:"확인 중…",
+   hi:"जाँच हो रही है…",ru:"Проверяем…",pt:"Verificando…",es:"Comprobando…"},
+  "That username is free.":{
+   ar:"اسم المستخدم هذا متاح.",it:"Quel nome utente è disponibile.",fr:"Ce nom d'utilisateur est libre.",zh:"该用户名可用。",
+   ko:"사용할 수 있는 사용자 이름입니다.",hi:"यह उपयोगकर्ता नाम उपलब्ध है।",ru:"Это имя пользователя свободно.",
+   pt:"Esse nome de usuário está livre.",es:"Ese nombre de usuario está disponible."},
+  "That username is taken. Try another.":{
+   ar:"اسم المستخدم هذا محجوز. جرّب غيره.",it:"Quel nome utente è già in uso. Provane un altro.",
+   fr:"Ce nom d'utilisateur est déjà pris. Essayez-en un autre.",zh:"该用户名已被占用。请换一个。",
+   ko:"이미 사용 중인 사용자 이름입니다. 다른 이름을 사용하세요.",hi:"यह उपयोगकर्ता नाम पहले से लिया जा चुका है। दूसरा चुनें।",
+   ru:"Это имя пользователя занято. Попробуйте другое.",pt:"Esse nome de usuário já está em uso. Tente outro.",
+   es:"Ese nombre de usuario ya está ocupado. Prueba otro."},
+  "That username is unavailable. Pick another.":{
+   ar:"اسم المستخدم هذا غير متاح. اختر غيره.",it:"Quel nome utente non è disponibile. Scegline un altro.",
+   fr:"Ce nom d'utilisateur n'est pas disponible. Choisissez-en un autre.",zh:"该用户名不可用。请选择其他用户名。",
+   ko:"이 사용자 이름은 사용할 수 없습니다. 다른 이름을 선택하세요.",hi:"यह उपयोगकर्ता नाम उपलब्ध नहीं है। दूसरा चुनें।",
+   ru:"Это имя пользователя недоступно. Выберите другое.",pt:"Esse nome de usuário não está disponível. Escolha outro.",
+   es:"Ese nombre de usuario no está disponible. Elige otro."},
+  "We cannot check that username right now. Try again in a moment.":{
+   ar:"لا يمكننا التحقق من اسم المستخدم الآن. حاول بعد قليل.",it:"Non possiamo controllare quel nome utente adesso. Riprova tra poco.",
+   fr:"Impossible de vérifier ce nom d'utilisateur maintenant. Réessayez dans un instant.",zh:"现在无法检查该用户名。请稍后再试。",
+   ko:"지금은 사용자 이름을 확인할 수 없습니다. 잠시 후 다시 시도하세요.",hi:"अभी यह उपयोगकर्ता नाम जाँचा नहीं जा सकता। थोड़ी देर बाद फिर कोशिश करें।",
+   ru:"Сейчас не удаётся проверить это имя пользователя. Попробуйте через минуту.",pt:"Não é possível verificar esse nome de usuário agora. Tente de novo em instantes.",
+   es:"No podemos comprobar ese nombre de usuario ahora. Inténtalo en un momento."}
+ };
+ for(var e in K){ if(!Object.prototype.hasOwnProperty.call(K,e)) continue;
+  var tr=K[e];
+  for(var l in tr){ if(!Object.prototype.hasOwnProperty.call(tr,l)) continue;
+   D[l]=D[l]||{}; D[l][e]=tr[l]; } }
+}catch(e){}})();
