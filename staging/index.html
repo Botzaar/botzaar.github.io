@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="2078" class="bzBoot">
+<html lang="en" dir="ltr" data-build="2216" class="bzBoot">
 <script id="bzHandoffLd">/* 1695: one loader for the hand-off. Tapping "Enter office" used to close the sheet first and raise
    the loading screen about 300ms later, so the member saw a black gap, and two different screens
    (the boot one and the office cover) played one after the other. The boot screen is now raised in the
@@ -185,7 +185,8 @@ var BZLD_AR = {
   'Reading your account': 'جارٍ قراءة حسابك', 'Reading your account...': 'جارٍ قراءة حسابك...',
   'Signing you out': 'جارٍ تسجيل خروجك', 'Signing you out...': 'جارٍ تسجيل خروجك...',
   'Still opening your office.': 'ما زلنا نفتح مكتبك.',
-  'Still waiting for your account': 'ما زلنا في انتظار حسابك', 'Still waiting for your account...': 'ما زلنا في انتظار حسابك...'
+  'Still waiting for your account': 'ما زلنا في انتظار حسابك', 'Still waiting for your account...': 'ما زلنا في انتظار حسابك...',
+  'Starting Botzaar': 'جارٍ تشغيل بوتزار'
 };
 function bzLdTr2(s){
  try{
@@ -1683,8 +1684,33 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
   var iv=setInterval(function(){try{
     var o=document.getElementById('bzLdOv');
     if(!o){clearInterval(iv);return;}
-    try{var m1=document.querySelector('#bzLd .ms'),m2=document.getElementById('bzLdOvMs');if(m1&&m2){var _t1=String(m1.textContent||'').replace(/[\u2026.\s]+$/,'');if(_t1&&m2.textContent!==_t1)m2.textContent=_t1;}}catch(e){}
+    /* 2213: the overlay must not outlive its own visibility. Measured: the office fully painted with no
+       splash on screen while #bzLdOv was still in the document carrying "Checking your sign-in", so anything
+       reading that text was reading a ghost and misfired in both directions. Presence follows the screen. */
+    try{
+     var _cs=getComputedStyle(o),_b=o.getBoundingClientRect();
+     if(_cs.display==='none'||_cs.visibility==='hidden'||Number(_cs.opacity)===0||_b.width<2||_b.height<2){
+      if(o.parentNode)o.parentNode.removeChild(o);
+      clearInterval(iv);return;
+     }
+    }catch(e){}
+    try{var m1=document.querySelector('#bzLd .ms'),m2=document.getElementById('bzLdOvMs');/* 2213: once the overlay has taken over as the message, it keeps its own words. */if(m1&&m2&&!window.__bzOvMsg){var _t1=String(m1.textContent||'').replace(/[\u2026.\s]+$/,'');if(_t1&&m2.textContent!==_t1)m2.textContent=_t1;}}catch(e){}
     var el=Date.now()-t0;
+    /* 2213: is there anything painted behind this overlay? Not the exact pair the overlay waits for - a
+       member with no employees has no roster and is not broken - just a real office with real words in it. */
+    function behind(){
+     try{
+      var d=document.getElementById('dash');
+      if(!d)return 0;
+      var r=d.getBoundingClientRect();
+      if(!(r.height>200&&r.width>200))return 0;
+      if(String(d.innerText||'').replace(/\s+/g,' ').trim().length>40)return 1;
+      var dn=document.getElementById('dIn');if(dn&&dn.children.length)return 1;
+      var cr=document.getElementById('cRun');if(cr&&/^\d/.test(String(cr.textContent||'').trim()))return 1;
+      return 0;
+     }catch(e){return 0;}
+    }
+
     /* a visitor who is not signed in never gets an office: the card is the screen, so the overlay goes as
        soon as the sign-in card is up, rather than sitting on it for six seconds. */
     /* the overlay follows the app's own sign-in decision, not a guess: when the sign-in module says the visitor
@@ -1701,7 +1727,15 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
     var appLd=false;
     try{var _l=document.getElementById('bzLd');appLd=!!_l&&getComputedStyle(_l).display!=='none'&&_l.getBoundingClientRect().height>40;}catch(e){}
     var cardOnly=!!(cardNow&&!appLd&&window.__bzCardAt&&(Date.now()-window.__bzCardAt)>700);
-    if((counters()&&roster())||cardOnly||el>6000){
+    /* 2213: the six second stop only uncovers an office that is actually there. When nothing is behind it,
+       the overlay stays and turns into the message - a failed entry ends in words, not in an empty room. */
+    var behindNow=behind();
+    if(!behindNow&&el>12000&&!window.__bzOvMsg){
+     window.__bzOvMsg=1;
+     try{var _m3=document.getElementById('bzLdOvMs');
+      if(_m3)_m3.textContent=(typeof bzLdTr2==='function'?bzLdTr2('Still waiting for your account'):'Still waiting for your account');}catch(e){}
+    }
+    if((counters()&&roster())||cardOnly||(el>6000&&behindNow)){
       /* 2119: the fill lands on 100 while the overlay is still on screen, before it comes down. */
       var _fin=0;/* 2204: no finish here. This overlay coming down is not the loader leaving - the app loader
          can still be up behind it, and finishing here is the 100 he saw at two seconds under a screen
@@ -1878,6 +1912,10 @@ creates the button early; the panel script later adopts this same element and dr
  /* a new appearance starts empty - but only when nothing else is already on screen, so a cover taking over
     from the loader in the same run continues it instead of starting again. */
  setInterval(function(){try{var any=fills().length>0;if(any&&!_wasAny&&window.__bzLdNewRun())window.__bzLdReset();_wasAny=any?1:0;}catch(e){}},60);
+ /* 2213: the loader's own line, for the boot cover above it. The cover used to print whatever the app
+    last wrote and freeze there when the app's loader stopped writing, which is how it came to say
+    "Checking your sign-in" twelve seconds into a wait for the server. */
+ window.__bzLdWhy=function(){try{return line();}catch(e){return '';}};
  window.__bzLdMsg=function(t){try{/* 2117: the line never goes blank. A writer with nothing to say - an empty string, or dots alone - leaves the words that are already there. */var s=String(t==null?'':t).replace(/[\u2026.\s]+$/,'');if(!s)return;if(s===mtxt)return;mtxt=s;var m=mEl();if(m)m.textContent=s;}catch(e){}};
  window.__bzLdUp=function(){try{return !!(el&&el.style.display!=='none');}catch(e){return false;}};
  window.__bzLdOff=function(why){try{if(window.__bzLdWhy663)window.__bzLdWhy663('LdOff why='+String(why));if(!el)return;try{/* 2204: no finish here. The finish belongs to the moment this loader actually leaves, below. */}catch(eF2){}
@@ -7514,6 +7552,18 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
    try{
     if(!document.getElementById('bzPpNow')){clearInterval(biv);return;}
     var age=Date.now()-bt0;
+    /* 2213: the cover's line must not freeze. If it has not changed for six seconds, it takes the loader's
+       current line - at that age the loader is already naming what it is waiting for. */
+    try{
+     var _mt0=document.querySelector('#bzPpNow .mt');
+     var _now=String(_mt0&&_mt0.textContent||'');
+     if(_now!==window.__bzPpLine){window.__bzPpLine=_now;window.__bzPpLineAt=Date.now();}
+     if(Date.now()-(window.__bzPpLineAt||0)>6000){
+      var _w2=window.__bzLdWhy&&window.__bzLdWhy();
+      if(_w2&&_w2!==_now){setLine(_w2);window.__bzPpLineAt=Date.now();}
+     }
+    }catch(e){}
+
     /* 21xx: a sign-out has no office to load and no profile to build - the destination is page 1. This boot
        sequence loads the office, then builds the profile, then lands on HQ, and on a sign-out reload it ran the
        whole thing before the app fell to the sign-in page: "Signing out...", "Loading your office...",
