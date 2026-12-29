@@ -236,18 +236,37 @@
  * because the 2218 set leaves data-maint="0" on the document, which is the wall's own hide rule.
  * The wall is not allowed to depend on that signal. site.json ships with the build and states the
  * site's own condition, so it is read here, and while it says the site is closed the wall is the
- * only thing on screen: the sheet is shown, every other child of the body is hidden by one rule,
- * and the flag that rule hangs on is re-asserted if anything removes it. A late paint (the
- * dashboard that exposed 2218 painted at 37 seconds) is therefore hidden the moment it lands,
- * without another read. ?preview=1 and the maint-dev bypass are untouched.
+ * only thing on screen: the sheet is shown, every other child of the body is hidden, and the flag
+ * and the hides are re-asserted if anything removes them. The hides are inline !important because
+ * the sign-in sheet carries its own inline display:block !important, which no stylesheet can beat.
+ * A late paint (the dashboard that exposed 2218 painted at 37 seconds) is therefore hidden the
+ * moment it lands, without another read. ?preview=1 and the maint-dev bypass are untouched.
  */
 ;(function(){try{
-  var h=document.documentElement, closed=false, seen=false;
+  var h=document.documentElement, closed=false, busy=false;
+  function hideApp(){
+    try{
+      if(!document.body)return;
+      var kids=document.body.children;
+      for(var i=0;i<kids.length;i++){
+        var k=kids[i];
+        if(!k||k.id==='bzMaint2085')continue;
+        try{k.style.setProperty('display','none','important');k.setAttribute('data-bz2219hide','1');}catch(e){}
+      }
+    }catch(e){}
+  }
+  function showApp(){
+    try{
+      var hid=document.querySelectorAll('[data-bz2219hide]');
+      for(var i=0;i<hid.length;i++){
+        try{hid[i].style.removeProperty('display');hid[i].removeAttribute('data-bz2219hide');}catch(e){}
+      }
+    }catch(e){}
+  }
   function style(){
-    var s=document.getElementById('bzClosedGate');
-    if(!s){s=document.createElement('style');s.id='bzClosedGate';(document.head||h).appendChild(s);}
+    var s=document.getElementById('bzClosedGate2219');
+    if(!s){s=document.createElement('style');s.id='bzClosedGate2219';(document.head||h).appendChild(s);}
     s.textContent='html[data-bzclosed="1"] #bzMaint2085{display:flex!important;visibility:visible!important}'+
-      'html[data-bzclosed="1"] body>*:not(#bzMaint2085){display:none!important}'+
       'html[data-bzclosed="1"] body{overflow:hidden!important}';
   }
   function shut(){
@@ -258,18 +277,19 @@
       var m=document.getElementById('bzMaint2085');
       if(m)document.body.insertBefore(m,document.body.firstChild);
     }catch(e){}
+    hideApp();
   }
   function open(){
     closed=false;
     try{h.removeAttribute('data-bzclosed');}catch(e){}
-    var s=document.getElementById('bzClosedGate');
+    var s=document.getElementById('bzClosedGate2219');
     if(s&&s.parentNode)s.parentNode.removeChild(s);
+    showApp();
   }
   function read(){
     try{
       fetch('site.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
         if(!j)return;
-        seen=true;
         var c=(j.private===true)||j.mode==='building'||j.mode==='maintenance';
         if(c)shut();else open();
       }).catch(function(){});
@@ -279,8 +299,12 @@
     try{
       if(!window.MutationObserver)return;
       new MutationObserver(function(){
-        if(closed&&!h.hasAttribute('data-bzclosed')){try{h.setAttribute('data-bzclosed','1');}catch(e){}}
-      }).observe(h,{attributes:true,attributeFilter:['data-bzclosed']});
+        if(!closed)return;
+        if(!h.hasAttribute('data-bzclosed')){try{h.setAttribute('data-bzclosed','1');}catch(e){}}
+        if(busy)return;
+        busy=true;
+        setTimeout(function(){busy=false;if(closed){style();hideApp();}},60);
+      }).observe(document.documentElement,{attributes:true,attributeFilter:['data-bzclosed'],childList:true,subtree:true});
     }catch(e){}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',read,false);else read();
