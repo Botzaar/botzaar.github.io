@@ -1,0 +1,70 @@
+name: apply-2204
+
+# 2204, on the served 2203: the loading number is driven by a clock instead of the stage ladder.
+# index.html replaced whole; every other file asserted byte-identical. Self-deleting.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply 2204 and assert
+        run: |
+          set -eux
+          test "$(wc -c < staging/index.html)" = "796461"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "31540f6bf8fc059fedee19ca00afc9e0"
+          test "$(cat staging/build.json)" = '{"build":"2203"}'
+          test "$(md5sum staging/bz-setuser.js | cut -d' ' -f1)" = "9deec5c2a735bbd4df140506c38a3fbb"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "a45e80651a4ab756177c8983b6ed7ab9"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "24db9cb6292242b8eccfa0ce0cbc052e"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "0fb91eb3f71b767696e14babdce77fd4"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "8bd3ee13dd905a3f2bdd889cddc4c115"
+          # the editor adds one byte only when the source had no trailing newline
+          if [ "$(wc -c < staging/bz2204-index.bin)" = "799986" ]; then truncate -s -1 staging/bz2204-index.bin; fi
+          test "$(wc -c < staging/bz2204-index.bin)" = "799985"
+          test "$(md5sum staging/bz2204-index.bin | cut -d' ' -f1)" = "43bcb4500fcb12f6ad93e63707fd911b"
+          cp staging/bz2204-index.bin staging/index.html
+          rm -f staging/bz2204-index.bin
+          printf '{"build":"2204"}' > staging/build.json
+          test "$(wc -c < staging/index.html)" = "799985"
+          test "$(md5sum staging/index.html | cut -d' ' -f1)" = "43bcb4500fcb12f6ad93e63707fd911b"
+          test "$(wc -c < staging/build.json)" = "16"
+          test "$(md5sum staging/build.json | cut -d' ' -f1)" = "1ffbefd999bc3324c8101c12659cbc0c"
+          test "$(cat staging/build.json)" = '{"build":"2204"}'
+          test "$(grep -o 'bz-setuser.js?v=2203' staging/index.html | wc -l)" = "1"
+          test "$(grep -o 'bz-steps-v2.js?v=2202' staging/index.html | wc -l)" = "1"
+          test "$(grep -o 'i18n.js?v=2200' staging/index.html | wc -l)" = "1"
+          test "$(grep -o '?v=2192' staging/index.html | wc -l)" = "14"
+          test "$(md5sum staging/bz-setuser.js | cut -d' ' -f1)" = "9deec5c2a735bbd4df140506c38a3fbb"
+          test "$(md5sum staging/bz-steps-v2.js | cut -d' ' -f1)" = "a45e80651a4ab756177c8983b6ed7ab9"
+          test "$(md5sum staging/ext.js | cut -d' ' -f1)" = "24db9cb6292242b8eccfa0ce0cbc052e"
+          test "$(md5sum staging/bz-five.js | cut -d' ' -f1)" = "0fb91eb3f71b767696e14babdce77fd4"
+          test "$(md5sum staging/i18n.js | cut -d' ' -f1)" = "8bd3ee13dd905a3f2bdd889cddc4c115"
+          test "$(md5sum staging/bz-findclose.js | cut -d' ' -f1)" = "5395b8b35f384697acb92c8d3f22208e"
+          test "$(md5sum staging/bz-flow.js | cut -d' ' -f1)" = "1f85073aa3fa74f407b64e27698dcbf8"
+          test "$(md5sum staging/bz-live.js | cut -d' ' -f1)" = "09f9a298e777a8070a73a29dbbc2ed1a"
+          test "$(md5sum staging/bz-signup.js | cut -d' ' -f1)" = "7d438bca39460fab75e933e0c23dabee"
+          test "$(md5sum staging/connect.html | cut -d' ' -f1)" = "d8ef746546f376cc48e479be402a0678"
+          git rm -q -f --ignore-unmatch .github/workflows/apply-2204.yml
+          git add -A
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "botzaar-staging"
+          git config user.email "staging@botzaar.invalid"
+          git commit -m "2204 staging: the loading number follows a clock"
+          git push origin HEAD:main && exit 0
+          echo "main refused the push; pushing a branch instead"
+          git push origin HEAD:refs/heads/2204-run --force
