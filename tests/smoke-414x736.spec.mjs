@@ -142,11 +142,16 @@ test('the wall matches site.json', async ({ page }) => {
       inWall: !!(top && top.closest && top.closest('#bzMaint2085')),
       inSheet: !!(top && top.closest && top.closest('#bzFxS1,#bzFxDoor,#gS1')),
     };
+    const wordEl = document.querySelector('#bzMaint2085 .bzWord');
+    const fontFam = wordEl ? getComputedStyle(wordEl).fontFamily : '';
+    const silkReady = document.fonts ? document.fonts.check('40px SilkB') : false;
     return {
       text: t.slice(0, 200),
       wall: /building|under construction|maintenance/i.test(t),
       signIn: /sign in with/i.test(t) || vis('#bzFxDoor') || vis('#gS1') || vis('#bzFxS1'),
       hit: hit,
+      fontFam: fontFam,
+      silkReady: silkReady,
     };
   });
   console.log('wall-case site.json=' + JSON.stringify(site) + ' state=' + JSON.stringify(state));
@@ -156,6 +161,8 @@ test('the wall matches site.json', async ({ page }) => {
     expect(state.wall, 'site.json says the site is closed, but no wall is on screen:\n' + state.text).toBe(true);
     expect(state.hit.inSheet, 'site.json says the site is closed, but the middle of the screen hit-tests into the sign-in (' + state.hit.x + ',' + state.hit.y + ' topmost is ' + state.hit.topId + ')').toBe(false);
     expect(state.hit.inWall, 'site.json says the site is closed, but the middle of the screen is not the wall (' + state.hit.x + ',' + state.hit.y + ' topmost is ' + state.hit.topId + ')').toBe(true);
+    expect(/SilkB/i.test(state.fontFam), 'the wall lost its SilkB face - computed font is "' + state.fontFam + '"').toBe(true);
+    expect(state.silkReady, 'the SilkB face is not loaded for the wall').toBe(true);
   } else {
     expect(state.wall, 'site.json says the site is open, but a wall is on screen:\n' + state.text).toBe(false);
   }
