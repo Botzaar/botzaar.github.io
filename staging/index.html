@@ -1619,7 +1619,9 @@ body.bzInfoOpen #info{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140p
     var cardOnly=!!(cardNow&&!appLd&&window.__bzCardAt&&(Date.now()-window.__bzCardAt)>700);
     if((counters()&&roster())||cardOnly||el>6000){
       /* 2119: the fill lands on 100 while the overlay is still on screen, before it comes down. */
-      var _fin=0;try{if(window.__bzLdFinish){window.__bzLdFinish();_fin=1;}}catch(eF3){}
+      var _fin=0;/* 2204: no finish here. This overlay coming down is not the loader leaving - the app loader
+         can still be up behind it, and finishing here is the 100 he saw at two seconds under a screen
+         that stayed five more. The number lands on 100 where the last loader actually leaves. */
       if(_fin){setTimeout(function(){try{if(o.parentNode)o.parentNode.removeChild(o);}catch(e){}},140);}
       else{try{o.parentNode.removeChild(o);}catch(e){}}
       clearInterval(iv);
@@ -1696,7 +1698,7 @@ creates the button early; the panel script later adopts this same element and dr
     step keeps it moving so no wait leaves it still. Every robot on the page reads this one number - #bzLd,
     the #bzLd2 clone bz-steps-v2 builds, and the #bzPpNow cover - so whichever of them is on screen continues
     from where the last one was instead of starting again. */
- var _floor=0,_shown=0,_fin=0,_wasAny=0,_lastAny=0,_seen=(typeof WeakSet!=='undefined')?new WeakSet():null;
+ var _floor=0,_shown=0,_fin=0,_wasAny=0,_lastAny=0,_runAt=0,_seen=(typeof WeakSet!=='undefined')?new WeakSet():null;
  var FILL_A=[12,45,70,92];   /* the ladder: the app stage numbers, plus the last rung before the top */
  function ldVis(sel){try{var e=document.querySelector(sel);if(!e)return false;var c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden';}catch(e){return false;}}
  function fills(){
@@ -1725,6 +1727,10 @@ creates the button early; the panel script later adopts this same element and dr
  window.__bzLdPct=function(){try{return Math.round(_shown*10)/10;}catch(e){return 0;}};
  window.__bzLdAnyUp=function(){try{return fills().length>0;}catch(e){return false;}};
  window.__bzLdUnderUp=function(){try{return ldVis('#bzLd')||ldVis('#bzLd2')||ldVis('#bzLdOv');}catch(e){return false;}};
+ /* 2204: the same question asked by a loader that is about to leave: is anything else still on screen,
+    not counting the one that is going. The boot overlay used to finish the number while the app loader
+    was still up behind it, which is the 100 he saw at two seconds under a screen that stayed five more. */
+ window.__bzLdOthersUp=function(exceptId){try{var ids=['bzLd','bzLd2','bzPpNow','bzLdOv'];for(var i=0;i<ids.length;i++){if(exceptId&&ids[i]===exceptId)continue;if(ldVis('#'+ids[i]))return true;}return false;}catch(e){return false;}};
  /* 2201: one run per page. Once the number has moved in this document it never goes back to zero: the
     reset was how a loader that came back after a gap - the next stage, a redraw, a second read - climbed
     again from the bottom. A real new load is a new document, and starts at zero by itself. */
@@ -1741,8 +1747,10 @@ creates the button early; the panel script later adopts this same element and dr
  /* 2201: while the boot cover is up the page has not landed - a finish now would paint the robot full
     under a screen that is still building. The cover's own drop calls this again after it clears the flag. */
  window.__bzLdFinish=function(){try{if(window.__bzPpBoot)return;if(_fin&&_shown>=100)return;_fin=1;_floor=100;_shown=100;
+  try{window.__bzLdFinAt=Date.now();}catch(eT){}
   var rs=fills();for(var i=0;i<rs.length;i++){try{rs[i].style.transition='clip-path .06s linear';rs[i].style.webkitTransition='clip-path .06s linear';}catch(e){}}
   paintFill();}catch(e){}};
+
  /* the app reports a real stage: it raises the floor and never moves the robot by itself */
  /* 2201: a stage raises the floor to 99 and no further - 100 is the landing, not a stage. The app
     reports 100 about three seconds into a returning member's boot, while the profile is still being
@@ -1754,32 +1762,34 @@ creates the button early; the panel script later adopts this same element and dr
       continues the run instead of waiting for the next change. */
    if(!fills().length)return;
    _lastAny=Date.now();
-   var v=_shown,step=0;
-   if(_fin)step=Math.max(6,(100-v)*0.5);
+   /* 2204: the fill is a clock, not a ladder. How far it has climbed is decided by how long this load has
+      been running, on a decelerating curve - quick at first, slower as it goes, still moving when the
+      loader leaves. The app's stage numbers no longer move it: they were the ladder that ran it to the top
+      in the first second and then sat full for the rest of the load. 100 belongs to the landing, not a
+      stage. */
+   if(!_runAt)_runAt=Date.now();
+   var v=_shown;
+   if(_fin){v=Math.min(100,_shown+Math.max(6,(100-_shown)*0.5));}
    else{
-    /* 2118b: stage-seeking. The robot climbs a ladder built from the app stage numbers; the rate is the gap
-       to the next rung times 0.6, floored so it always moves and capped so it never leaps. Past the last rung
-       it crawls the last few percent, so it is still moving when the load ends instead of sitting full. */
-    /* 2201: the number walks up to the rung or the floor a stage has actually reached, and holds there.
-       It used to sprint (up to 10 a tick) and to creep towards 100 on its own between stages, so it
-       could sit full while the office was still being built. */
-    var nxt=0,i;
-    for(i=0;i<FILL_A.length;i++){if(FILL_A[i]>v+2){nxt=FILL_A[i];break;}}
-    var tgt=Math.min(99,Math.max(nxt,_floor));
-    if(tgt>v+0.01)step=Math.min(2.4,Math.max(0.3,(tgt-v)*0.4));
-    else step=0;
+    var age=Math.max(0,(Date.now()-_runAt)/1000);
+    var tgt=99*(1-Math.exp(-age/3));
+    v=_shown+0.05;                 /* the floor: it always moves, even on a long load */
+    if(tgt>v)v=tgt;                /* the curve: what the elapsed time says it should be */
+    if(v>99)v=99;                  /* 100 is the landing, never a stage */
    }
-   v+=step;var _cap=_fin?100:99;if(v>_cap)v=_cap;if(v>_shown)_shown=v;
+   if(v>100)v=100;
+   if(v>_shown)_shown=v;
    paintFill();
   }catch(e){}
  }
+
  setInterval(fillStep,120);
  /* a new appearance starts empty - but only when nothing else is already on screen, so a cover taking over
     from the loader in the same run continues it instead of starting again. */
  setInterval(function(){try{var any=fills().length>0;if(any&&!_wasAny&&window.__bzLdNewRun())window.__bzLdReset();_wasAny=any?1:0;}catch(e){}},60);
  window.__bzLdMsg=function(t){try{/* 2117: the line never goes blank. A writer with nothing to say - an empty string, or dots alone - leaves the words that are already there. */var s=String(t==null?'':t).replace(/[\u2026.\s]+$/,'');if(!s)return;if(s===mtxt)return;mtxt=s;var m=mEl();if(m)m.textContent=s;}catch(e){}};
  window.__bzLdUp=function(){try{return !!(el&&el.style.display!=='none');}catch(e){return false;}};
- window.__bzLdOff=function(why){try{if(window.__bzLdWhy663)window.__bzLdWhy663('LdOff why='+String(why));if(!el)return;try{if(!(ldVis('#bzLd2')||ldVis('#bzLdOv')||ldVis('#bzPpNow')))window.__bzLdFinish();}catch(eF2){}
+ window.__bzLdOff=function(why){try{if(window.__bzLdWhy663)window.__bzLdWhy663('LdOff why='+String(why));if(!el)return;try{/* 2204: no finish here. The finish belongs to the moment this loader actually leaves, below. */}catch(eF2){}
   /* v1414: the loading page comes down onto a real screen, never onto an empty gate. The gate used to take it
      down and then paint its own robot a second later, which is the second robot screen he saw. */
   try{
@@ -1797,9 +1807,60 @@ creates the button early; the panel script later adopts this same element and dr
       ||solid(document.getElementById('bzMaint'));
     if(!real){if(window.bzLog)window.bzLog('boot','loading page kept up: nothing real to land on ('+(why||'')+')');return;}
    }
-  }catch(e){}window.__bzLdFill(100);el.style.display='none';window.__bzLdDone=1;try{if(window.__bzPut)window.__bzPut('ceil','LOADER down at '+Math.round(performance.now())+'ms by the landing test: '+(why||'ready')+' (from load start)');}catch(e){}if(window.bzLog)window.bzLog('boot','loading page down: '+(why||'ready')+' at '+Math.round(performance.now())+'ms');}catch(e){}};
- /* v1259 STAGING: one loading page per load. Once it has gone down for a real screen it never comes back on
-    the same load - a second paint after the sign-in card was up is the flash he filmed. */
+  }catch(e){}
+  /* 2204: the last step belongs to the loader leaving, not to a guess about readiness. If another loader is
+     still on screen this call is a handover and passes straight through, untouched. If this is the last one,
+     the number lands on 100 and the screen stays up 150ms so he sees it finish, then it goes. */
+  function _bzHide(){try{window.__bzLdFill(100);el.style.display='none';window.__bzLdDone=1;window.__bzLdOffAt=Date.now();try{if(window.__bzPut)window.__bzPut('ceil','LOADER down at '+Math.round(performance.now())+'ms by the landing test: '+(why||'ready')+' (from load start)');}catch(e){}if(window.bzLog)window.bzLog('boot','loading page down: '+(why||'ready')+' at '+Math.round(performance.now())+'ms');}catch(e){}}
+  if(window.__bzLdHolding)return;
+  var _bzOthers=false;try{_bzOthers=!!(window.__bzLdOthersUp&&window.__bzLdOthersUp('bzLd'));}catch(e){}
+  if(_bzOthers){_bzHide();return;}
+  window.__bzLdHolding=1;
+  try{window.__bzLdFinish();}catch(eF4){}
+  setTimeout(function(){try{window.__bzLdHolding=0;_bzHide();}catch(eH){}},150);
+}catch(e){}};
+ /* 2204: the finish belongs to the frame the last loader actually leaves, wherever that hide comes from - the
+    app loader, the boot overlay, the page cover, or a module that takes the cover down before the cover's own
+    drop does. A hide while another loader is still on screen is a handover and is left alone. A hide that
+    leaves nothing on screen is the landing: the number goes to 100 and the screen is held 150ms so the
+    completion is seen. It runs in a mutation callback, before the frame paints, so the member never sees the
+    office for a frame and then the loader again. */
+ (function(){
+  if(typeof MutationObserver!=='function')return;
+  var IDS=['bzLd','bzLd2','bzLdOv','bzPpNow'],holding=0,wasVis={};
+  function anyExcept(id){for(var i=0;i<IDS.length;i++){if(IDS[i]!==id&&ldVis('#'+IDS[i]))return true;}return false;}
+  function onLeave(id){
+   try{
+    if(holding)return;
+    if(_shown>=100)return;
+    if(anyExcept(id))return;
+    var el=document.getElementById(id);
+    if(!el){window.__bzLdFinish();return;}
+    holding=1;
+    el.style.setProperty('display','flex','important');
+    window.__bzLdFinish();
+    setTimeout(function(){try{holding=0;if(el&&el.style)el.style.setProperty('display','none','important');}catch(e){}},150);
+   }catch(e){}
+  }
+  function scan(muts){
+   try{
+    for(var i=0;i<muts.length;i++){
+     var m=muts[i];
+     if(m.type==='attributes'){
+      var t=m.target;
+      if(t&&t.id&&IDS.indexOf(t.id)>=0&&wasVis[t.id]&&!ldVis('#'+t.id))onLeave(t.id);
+     }else if(m.removedNodes){
+      for(var j=0;j<m.removedNodes.length;j++){var n=m.removedNodes[j];
+       if(n&&n.id&&IDS.indexOf(n.id)>=0&&wasVis[n.id])onLeave(n.id);}
+     }
+    }
+   }catch(e){}
+   for(var k=0;k<IDS.length;k++){try{wasVis[IDS[k]]=ldVis('#'+IDS[k]);}catch(e){}}
+  }
+  for(var k0=0;k0<IDS.length;k0++){try{wasVis[IDS[k0]]=ldVis('#'+IDS[k0]);}catch(e){}}
+  setInterval(function(){for(var k=0;k<IDS.length;k++){try{wasVis[IDS[k]]=ldVis('#'+IDS[k]);}catch(e){}}},150);
+  try{new MutationObserver(scan).observe(document.documentElement,{attributes:true,attributeFilter:['style','class'],subtree:true,childList:true});}catch(e){}
+ })();
  window.__bzLdOn=function(){try{if(!el||window.__bzLdDone)return;el.style.display='flex';window.__bzLdAt=Date.now();stall=0;window.__bzLdMsg('');start();}catch(e){}};
  function vis(id){var d=document.getElementById(id);if(!d)return false;try{var cs=getComputedStyle(d);if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity||'1')<0.02)return false;var r=d.getBoundingClientRect();return r.height>2&&r.width>2;}catch(e){return false;}}
  function auth(){try{return !!(window.authRes||(document.body&&document.body.classList.contains('bzAuth')));}catch(e){return false;}}
@@ -1872,7 +1933,7 @@ creates the button early; the panel script later adopts this same element and dr
    var t=line();
    window.__bzLdMsg(t);
    /* 2118: the fill lands on 100 while the loader is still on screen, then the loader goes. */
-   if(p2>=100){stop();try{window.__bzLdFinish();}catch(eF0){}setTimeout(function(){try{window.__bzLdOff(screen());}catch(eF1){}},140);return;}
+   if(p2>=100){stop();setTimeout(function(){try{window.__bzLdOff(screen());}catch(eF1){}},140);return;}
    /* v1351: the page says nothing technical; the ladybug says exactly what the load is waiting for and has
       not got, with the time. That is how a stuck load is named instead of guessed at. */
    try{
@@ -7153,7 +7214,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
  function drop(){
   var d=document.getElementById('bzPpNow');
   /* 2118: the fill lands on 100 before the cover leaves, not on a rect that is already gone. */
-  var _fin=0;try{if(d&&window.__bzLdFinish){window.__bzLdFinish();_fin=1;}}catch(e9){}
+  var _fin=0;try{if(d&&window.__bzLdFinish&&!(window.__bzLdOthersUp&&window.__bzLdOthersUp('bzPpNow'))){window.__bzLdFinish();_fin=1;}}catch(e9){}
   if(d&&d.parentNode){if(_fin){setTimeout(function(){try{if(d.parentNode)d.parentNode.removeChild(d);}catch(e8){}},140);}else d.parentNode.removeChild(d);}
   cur='';shown=0;gone=0;
   if(iv){clearInterval(iv);iv=0;}
