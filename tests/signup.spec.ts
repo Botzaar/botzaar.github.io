@@ -175,10 +175,11 @@ async function step2(page: Page) {
  // the live step-2 panel, the tile found is the one on screen.
  const tile = page.locator('#bzFxPn').getByRole('button', { name: /^Instinct/ }).first();
   await usable(page, tile, 'step 2 assistant tile');
-  // There is no ".consent" element on this screen. The control is #gChk, an 18x18 checkbox whose
+  // There is no ".consent" element on this screen. The live control is #bz2chk, an 18x18 checkbox
+ // whose
   // centre is its own hit target, and the app toggles it on pointerup - so the test taps the box the
   // way a thumb does, then holds it to the recorded consent rather than to the tap.
-  const consentBox = page.locator('#gChk');
+  const consentBox = page.locator('#bz2chk');
   await usable(page, consentBox, 'step 2 consent box');
   const cBox = (await consentBox.boundingBox())!;
   await page.mouse.move(cBox.x + cBox.width / 2, cBox.y + cBox.height / 2);
@@ -232,7 +233,10 @@ async function walkAll(page: Page, c: { email: string; pass: string }, handle: s
   await copy3.click();
   await expect(next3, 'step 3 Next is enabled once the message is copied').toBeEnabled({ timeout: 15000 });
   await usable(page, next3, 'step 3 Next');
-  await expect(page.locator('#gChk'), 'step 3 must not show the consent box').toBeHidden();
+  await expect(page.locator('#bz2chk'), 'step 3 must not show the consent box').toBeHidden();
+ // 2219: #gChk is the retired #gCons ghost and is always hidden; kept so the dead markup cannot
+ // quietly become visible again.
+ await expect(page.locator('#gChk'), 'the retired consent ghost stays hidden').toBeHidden();
 
   // Step 4: a real key appears and Copy and Next are usable.
   await next3.click();
