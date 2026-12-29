@@ -1829,17 +1829,33 @@ creates the button early; the panel script later adopts this same element and dr
   if(typeof MutationObserver!=='function')return;
   var IDS=['bzLd','bzLd2','bzLdOv','bzPpNow'],holding=0,wasVis={};
   function anyExcept(id){for(var i=0;i<IDS.length;i++){if(IDS[i]!==id&&ldVis('#'+IDS[i]))return true;}return false;}
-  function onLeave(id){
+  /* 2205: the gate lands the number itself. It has already established that nothing is on screen, so the
+     __bzPpBoot guard - which exists to stop a landing under a screen that is still building - does not apply
+     here; going through __bzLdFinish let that guard refuse the one landing that mattered, and the number then
+     waited for the cover's own drop, 1.65s after the screen had gone. */
+  function landNow(){
+   try{_fin=1;_floor=100;_shown=100;
+    try{window.__bzLdFinAt=Date.now();}catch(e){}
+    var rs=fills();
+    for(var i=0;i<rs.length;i++){try{rs[i].style.transition='clip-path .06s linear';rs[i].style.webkitTransition='clip-path .06s linear';}catch(e){}}
+    paintFill();
+   }catch(e){}
+  }
+  function onLeave(id,node){
    try{
     if(holding)return;
     if(_shown>=100)return;
     if(anyExcept(id))return;
     var el=document.getElementById(id);
-    if(!el){window.__bzLdFinish();return;}
+    if(!el&&node&&node.nodeType===1)el=node;
+    if(!el){landNow();return;}
     holding=1;
-    el.style.setProperty('display','flex','important');
-    window.__bzLdFinish();
-    setTimeout(function(){try{holding=0;if(el&&el.style)el.style.setProperty('display','none','important');}catch(e){}},150);
+    /* 2205: a loader that was removed outright is put back for the hold, so the completion is actually seen,
+       and taken out again after it. */
+    try{if(!el.parentNode)document.body.appendChild(el);}catch(e){}
+    try{el.style.setProperty('display','flex','important');}catch(e){}
+    landNow();
+    setTimeout(function(){try{holding=0;if(el&&el.style)el.style.setProperty('display','none','important');if(el&&el.parentNode)el.parentNode.removeChild(el);}catch(e){}},150);
    }catch(e){}
   }
   function scan(muts){
@@ -1851,7 +1867,7 @@ creates the button early; the panel script later adopts this same element and dr
       if(t&&t.id&&IDS.indexOf(t.id)>=0&&wasVis[t.id]&&!ldVis('#'+t.id))onLeave(t.id);
      }else if(m.removedNodes){
       for(var j=0;j<m.removedNodes.length;j++){var n=m.removedNodes[j];
-       if(n&&n.id&&IDS.indexOf(n.id)>=0&&wasVis[n.id])onLeave(n.id);}
+       if(n&&n.id&&IDS.indexOf(n.id)>=0&&wasVis[n.id])onLeave(n.id,n);}
      }
     }
    }catch(e){}
@@ -3919,14 +3935,18 @@ var lh='';try{lh=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')
 FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(sn){var rh=sn.exists()?String((sn.data()||{}).handle||'').toLowerCase():'';if(rh&&lh&&rh===lh){done(false);}else{stashTo('legacy');restoreFrom(u.uid);done(true);}}).catch(function(){stashTo('legacy');restoreFrom(u.uid);done(true);});}catch(e){cb(false);}}
 FB.A./* v913: __bzReload refuses after two automatic reloads in a tab. Returning on a refused reload
    left the member with no session and a loading screen that never finished. If the reload does
-   not happen, carry on with the account that just signed in. */onAuthStateChanged(FB.auth,function(u){try{window.__bzAuthReady=1;}catch(eR0){}if(!u){cUser=null;authRes=true;/* v820: auth has answered, so the boot loading state ends and the sign-in step may paint. */try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}try{sessionStorage.removeItem('bzWarm');}catch(e){}/* v819b: a signed-out visitor keeps the office hidden, so a refresh never flashes the HQ. */try{var _d0=document.getElementById('dash');if(_d0)_d0.classList.add('bzWait');var _b0=document.getElementById('xbar');if(_b0)_b0.classList.add('bzWait');}catch(e){}try{localStorage.setItem('femo-cloud','0');}catch(e){}try{/* 766 STAGING: a signed-out decision is not proof that this device holds nothing. If a sign-in record exists in either store, the restore has not settled - keep the device state instead of wiping it. */var _rec=false;try{for(var _ri=0;_ri<localStorage.length;_ri++){var _rk=localStorage.key(_ri);if(_rk&&_rk.indexOf('firebase:authUser')===0)_rec=true;}}catch(e){}try{if(!_rec&&window.__bzDev&&window.__bzDev.authIDB==='present')_rec=true;}catch(e){}if(!_rec){bzWipeLocal();localStorage.removeItem('femo-state-uid');}}catch(e){}try{document.documentElement.classList.remove('bzpLock');}catch(e){}acPaint();return;}
+   not happen, carry on with the account that just signed in. */onAuthStateChanged(FB.auth,function(u){try{window.__bzAuthReady=1;}catch(eR0){}if(!u){cUser=null;authRes=true;/* v820: auth has answered, so the boot loading state ends and the sign-in step may paint. */try{document.body.classList.add('bzAuth','bzOut');document.body.classList.remove('bzOk');}catch(e){}try{sessionStorage.removeItem('bzWarm');}catch(e){}/* v819b: a signed-out visitor keeps the office hidden, so a refresh never flashes the HQ. */try{var _d0=document.getElementById('dash');if(_d0)_d0.classList.add('bzWait');var _b0=document.getElementById('xbar');if(_b0)_b0.classList.add('bzWait');}catch(e){}/* 2205: the office is being hidden again, so it is no longer ready - a later sign-in must not drop a cover
+   on a flag left over from the previous member. */try{window.__bzOfficeReady=0;}catch(eOR0){}try{localStorage.setItem('femo-cloud','0');}catch(e){}try{/* 766 STAGING: a signed-out decision is not proof that this device holds nothing. If a sign-in record exists in either store, the restore has not settled - keep the device state instead of wiping it. */var _rec=false;try{for(var _ri=0;_ri<localStorage.length;_ri++){var _rk=localStorage.key(_ri);if(_rk&&_rk.indexOf('firebase:authUser')===0)_rec=true;}}catch(e){}try{if(!_rec&&window.__bzDev&&window.__bzDev.authIDB==='present')_rec=true;}catch(e){}if(!_rec){bzWipeLocal();localStorage.removeItem('femo-state-uid');}}catch(e){}try{document.documentElement.classList.remove('bzpLock');}catch(e){}acPaint();return;}
 ownGate(u,function(rl){if(rl&&window.__bzReload('owngate'))return;/* v952 STAGING: the key read needs nothing but the session, so it starts here, at the same instant as the handle check, instead of after it. Its answer is kept for apiLoad, which uses it rather than reading the same document again. The handle check keeps its veto: the account is still only set, and the office only painted, after it clears. */try{apiPrefetch(u);}catch(e){}sanitize(u,function(bad){if(bad&&window.__bzReload('sanitize'))return;try{bzOwnLocal(u.uid);}catch(e){}window.__bzProfDocLoaded=false;cUser=u;authRes=true;/* v820: a member who is already signed in goes loading -> HQ, never through the sign-in step.
    v931: but "office ready" is only claimed when this phone already holds a username. Otherwise the account read
    decides, so a brand-new account gets the six steps instead of an office with no identity, and an existing
    member still goes straight to the office with no flash. */
 try{var _bh='';try{_bh=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'');}catch(e0){}
 document.body.classList.add('bzAuth');/* STAGING 572: a member with a live session but no stored username kept bzOut, and body.bzOut hides the gate (#gate), so a reload painted a blank screen with the tab bar only. The session decides that bzOut goes; whether the office opens is still decided by the handle, as before. */try{document.body.classList.remove('bzOut');}catch(eB){}
-if(_bh&&_bh!=='null'&&_bh!=='undefined'){document.body.classList.add('bzOk');}}catch(e){}try{sessionStorage.setItem('bzWarm','1');}catch(e){}try{var _d1=document.getElementById('dash');if(_d1)_d1.classList.remove('bzWait');var _b1=document.getElementById('xbar');if(_b1)_b1.classList.remove('bzWait');}catch(e){}/* the key read used to run only when the Instinct panel painted, so a member who never opened it had no key. */try{if(window.__bzApiLoad)window.__bzApiLoad();}catch(e){}setTimeout(function(){try{if(window.__bzApiLoad)window.__bzApiLoad();}catch(e){}},1200);try{localStorage.setItem('femo-cloud','1');}catch(e){}acPaint();try{bzProfGate();}catch(e){}cloudSync();});});});
+if(_bh&&_bh!=='null'&&_bh!=='undefined'){document.body.classList.add('bzOk');}}catch(e){}try{sessionStorage.setItem('bzWarm','1');}catch(e){}try{var _d1=document.getElementById('dash');if(_d1)_d1.classList.remove('bzWait');var _b1=document.getElementById('xbar');if(_b1)_b1.classList.remove('bzWait');}catch(e){}/* 2205: this is the moment the office is up and its data is in - bzWait off the office and the roster
+   filled. The boot cover waits for exactly this instead of guessing at it, so the flag is set here and the
+   cover is told at once. Setting a boolean and calling a callback are both safe to repeat: a retry, a
+   re-auth or a tab returning runs this block again, the flag stays 1 and the cover's drop is one-shot. */try{window.__bzOfficeReady=1;}catch(eOR){}try{if(window.__bzOfficeDrop)window.__bzOfficeDrop();}catch(eOD){}/* the key read used to run only when the Instinct panel painted, so a member who never opened it had no key. */try{if(window.__bzApiLoad)window.__bzApiLoad();}catch(e){}setTimeout(function(){try{if(window.__bzApiLoad)window.__bzApiLoad();}catch(e){}},1200);try{localStorage.setItem('femo-cloud','1');}catch(e){}acPaint();try{bzProfGate();}catch(e){}cloudSync();});});});
 return FB;}).catch(function(e){fbLoading=null;try{if(window.bzLog)window.bzLog('sdk','load failed: '+String((e&&(e.code||e.message))||e).slice(0,120));}catch(x){}throw e;});return fbLoading;}
 function cloudCollect(){var o={};CLK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v;}catch(e){}});return o;}
 var IDK=/^femo-(profile-v1|profile-extra|bossfig|photo-v1|handle-v1|handle-st-v1|figchosen-v1|listed-v1)$/;
@@ -7447,20 +7467,45 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
     /* the office is painted; now the profile, under the same screen, then back to HQ, then the screen comes down */
     say('Loading your profile\u2026');
     buildProfile(function(){
-     var t1=Date.now(),landT=0;
-     (function land(){
-      var ok=0;try{ok=panePainted('dash');}catch(e){}
-      /* he lands on HQ: if the app restored him onto the profile, put it back and wait for the office to paint */
-      if(!ok&&Date.now()-t1>350&&landT<5){landT++;tapTab('hq');}
+     /* 2205: the cover comes down on the app's own "the office is up and its data is in" signal, not on a poll
+        and not on a clock. That signal is window.__bzOfficeReady, set in the member-data-loaded path (the same
+        block that takes bzWait off the office), and the page calls window.__bzOfficeDrop the moment it happens.
+        The five retaps are gone. The only tap left is the one that puts the office back on screen if the
+        profile build left the member looking at the profile, and it is issued once, when the signal arrives.
+        The 150ms watchdog exists only for the case where the data landed before this cover had registered -
+        the app can finish its read while the profile is still being built - and the 3000ms ceiling is the last
+        resort for a read that never lands, so a member is never parked on a cover. */
+     var landT=0,landDone=0,landCeil=null;
+     function landFinish(){
+      if(landDone)return;landDone=1;
+      try{window.__bzOfficeDrop=null;}catch(eOD0){}
+      try{if(landCeil)clearTimeout(landCeil);}catch(eLC0){}
+      try{localStorage.setItem('bz-boot-trace',JSON.stringify({init:window.__bzBootCovT||0,gate:gateMs,drop:Math.round(performance.now()),ms:Date.now()-bt0,pfMs:window.__bzPpBuildMs||0,pf:pfDone,sig:window.__bzOfficeReady?1:0}));}catch(e){}
+      try{clearInterval(piv);}catch(e){}
+      window.__bzPpBoot=0;hideAppLoader();drop();
+     }
+     function landTry(){
+      if(landDone)return;
       progTarget(100);
-      if((ok&&PROG.pct>=99.5)||Date.now()-t1>3000){
-       try{localStorage.setItem('bz-boot-trace',JSON.stringify({init:window.__bzBootCovT||0,gate:gateMs,drop:Math.round(performance.now()),ms:Date.now()-bt0,pfMs:window.__bzPpBuildMs||0,pf:pfDone}));}catch(e){}
-       try{clearInterval(piv);}catch(e){}
-       window.__bzPpBoot=0;hideAppLoader();drop();return;
+      if(!window.__bzOfficeReady)return;      /* the app has not said the office data is in yet */
+      var ok=0;try{ok=panePainted('dash');}catch(e){}
+      if(!ok){
+       var _now=Date.now();
+       if(landT<2&&(!window.__bzLandTapAt||_now-window.__bzLandTapAt>400)){window.__bzLandTapAt=_now;landT++;tapTab('hq');}   /* at most two taps, and only to put the office back on screen */
+       return;
       }
+      landFinish();
+     }
+     try{window.__bzOfficeDrop=landTry;}catch(eOD1){}
+     landCeil=setTimeout(function(){try{landFinish();}catch(eLC){}},3000);
+     (function land(){
+      if(landDone)return;
+      landTry();
+      if(landDone)return;
       say('Opening your office\u2026');
-      setTimeout(land,50);
+      setTimeout(land,150);
      })();
+
     });
    }catch(e){}
   },50);
