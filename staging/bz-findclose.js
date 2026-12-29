@@ -128,18 +128,13 @@
   }
   /* The tap itself selects. One press moves the ring, records the choice and lets Next open; nothing
      re-forces a state afterwards, and the sheet keeps owning every tile it draws itself. */
-  function setOn(id, on) {
+  function tileOn(tool, on) {
     try {
-      var all = document.querySelectorAll('#xAsI button');
-      for (var i = 0; i < all.length; i++) {
-        if (all[i].id === id) { if (on && !all[i].classList.contains('on')) all[i].classList.add('on'); }
-        else if (all[i].classList.contains('on')) all[i].classList.remove('on');
-      }
       var t = document.querySelectorAll('[data-tool]');
       for (var j = 0; j < t.length; j++) {
-        var mine = (id === 'xAs_muse') ? (t[j].getAttribute('data-tool') === 'muse') : (t[j].id === id);
-        if (mine && on) { if (!t[j].classList.contains('on')) t[j].classList.add('on'); }
-        else if (t[j].classList.contains('on')) t[j].classList.remove('on');
+        if (t[j].getAttribute('data-tool') !== tool) continue;
+        if (on && !t[j].classList.contains('on')) t[j].classList.add('on');
+        if (!on && t[j].classList.contains('on')) t[j].classList.remove('on');
       }
     } catch (e) {}
   }
@@ -149,12 +144,12 @@
   }
   function pickMuse() {
     try { localStorage.setItem(AK, 'muse'); localStorage.setItem('femo-asst-v1', 'muse'); } catch (e) {}
-    setOn('xAs_muse', true);
+    tileOn('muse', true);
     nextOn();
   }
   function pickOther() {
     try { localStorage.setItem(AK, 'instinct'); localStorage.setItem('femo-asst-v1', 'instinct'); } catch (e) {}
-    setOn('', false);
+    tileOn('muse', false);
   }
   function arm() {
     /* once, and only for a member whose saved choice is already muse */
