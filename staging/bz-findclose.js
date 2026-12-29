@@ -120,14 +120,18 @@
       if (isMuse && !has) tiles[i].classList.add('on');
       if (!isMuse && has) tiles[i].classList.remove('on');
     }
+    /* only ever ADD the ring to the Muse tile: the sheet owns every other tile's state */
     var all = document.querySelectorAll('#xAsI button');
     for (var j = 0; j < all.length; j++) {
-      var want = all[j].id === 'xAs_muse';
-      if (want !== all[j].classList.contains('on')) all[j].classList.toggle('on', want);
+      if (all[j].id === 'xAs_muse' && !all[j].classList.contains('on')) all[j].classList.add('on');
     }
   }
   function arm() {
-    paintPick();
+    /* once, and only for a member whose saved choice is already muse */
+    if (!window.__bzMusePainted) {
+      window.__bzMusePainted = 1;
+      try { paintPick(); } catch (e) {}
+    }
     var m = document.getElementById('xAs_muse');
     if (m && m.disabled) { m.disabled = false; m.removeAttribute('disabled'); }
     if (m) { m.style.opacity = '1'; m.style.cursor = 'pointer'; }
@@ -154,6 +158,9 @@
       };
     }
   }
-  setInterval(arm, 300);
+  setTimeout(arm, 0);
+  setTimeout(arm, 600);
+  setTimeout(arm, 2000);
+  setTimeout(arm, 4000);
   arm();
 })();
