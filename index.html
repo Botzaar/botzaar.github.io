@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="2218" class="bzBoot">
+<html lang="en" dir="ltr" data-build="2221" class="bzBoot">
 <script id="bzHandoffLd">/* 1695: one loader for the hand-off. Tapping "Enter office" used to close the sheet first and raise
    the loading screen about 300ms later, so the member saw a black gap, and two different screens
    (the boot one and the office cover) played one after the other. The boot screen is now raised in the
@@ -5924,15 +5924,15 @@ function inFlight(){try{
 function stale(n){try{
  n=parseInt(n,10)||0;var mine=mineNum();
  if(!n||!mine||n<=mine)return;
- if(document.getElementById('bzStale'))return;
- /* 2218: held back, not dropped - the next poll raises it once the field loses focus or the save lands. */
+ /* 2221: no banner, ever. A newer build reloads the page once, silently, and only once per
+    session: the flag goes in before the reload, so a second mismatch after the reload is left
+    alone instead of looping. Nothing is shown to the member in any case. */
+ try{if(sessionStorage.getItem('bzSilentReload')==='1')return;}catch(e){return;}
  if(typing()||inFlight()){window.__bzStalePending=n;return;}
  window.__bzStalePending=0;
- var d=document.createElement('button');d.id='bzStale';d.type='button';
- d.textContent='A newer build v'+n+' is on the server - tap to reload';
- d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:2147483031;padding:9px 13px;border-radius:11px;border:1px solid #7a6a20;background:#241f0c;color:#ffd479;font:600 12px/1.2 Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.5)';
- d.onclick=function(){try{location.reload(true);}catch(e){location.reload();}};
- document.body.appendChild(d);}catch(e){}}
+ try{sessionStorage.setItem('bzSilentReload','1');}catch(e){}
+ try{location.reload(true);}catch(e){try{location.reload();}catch(e2){}}
+}catch(e){}}
 function go(){try{fetch('build.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){put(j&&j.build);if(j&&j.build)stale(j.build);}).catch(function(){});}catch(e){}}
 if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
 /* 2218: the check used to run once and never again, so a page left open could not see a new build. One
