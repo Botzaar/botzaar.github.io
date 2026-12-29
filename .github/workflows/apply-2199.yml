@@ -340,7 +340,7 @@ jobs:
           
             try { setInterval(tick, 1200); setTimeout(tick, 900); } catch (e) {}
           })();
-BZ_SETUSER_EOF
+          BZ_SETUSER_EOF
           cat >> staging/i18n.js <<'BZ_I18N_EOF'
           /* bz-setuser: the strings the Set username control draws. Same nine languages as the rest of the
              dictionary; the three that already existed in the sign-up screen's own dictionary are copied from
@@ -388,7 +388,7 @@ BZ_SETUSER_EOF
             for(var l in tr){ if(!Object.prototype.hasOwnProperty.call(tr,l)) continue;
              D[l]=D[l]||{}; D[l][e]=tr[l]; } }
           }catch(e){}})();
-BZ_I18N_EOF
+          BZ_I18N_EOF
           sed -i 's|^\(<script src="bz-findclose.js?v=2198"></script>\)$|\1\n<script src="bz-setuser.js?v=2199"></script>|' staging/index.html
           printf '{"build":"2199"}' > staging/build.json
           test "$(wc -c < staging/bz-setuser.js)" = "15348"
