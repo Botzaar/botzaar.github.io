@@ -300,11 +300,20 @@
     if(s&&s.parentNode)s.parentNode.removeChild(s);
     showApp();
   }
+  /* The door: the same two keys the page's own gate honours (?me=1 and sessionStorage
+   * maint-dev=1) open the site in this tab while it is closed. sessionStorage is per tab, so a
+   * fresh tab at the plain address still meets the wall, and nothing is written to site.json. */
+  function door(){
+    try{if(/[?&]me=1(&|$)/.test(location.search))return true;}catch(e){}
+    try{if(sessionStorage.getItem('maint-dev')==='1')return true;}catch(e){}
+    return false;
+  }
   function read(){
     try{
       fetch('site.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
         if(!j)return;
         var c=(j.private===true)||j.mode==='building'||j.mode==='maintenance';
+        if(c&&door())c=false;
         if(c)shut();else open();
       }).catch(function(){});
     }catch(e){}
