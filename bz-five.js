@@ -613,7 +613,7 @@ function bzSettle(fn) {
       '<h1>' + window.__bzStepLabel(4, 'Your key.') + '</h1>' +
       '<p class="sub">Generate your key, copy it into the secure link from your AI agent, then press Next.</p>' +
       '<div class="card">' +
-      '<div class="key' + (have ? '' : ' empty') + '" id="bz5key">' + (have ? esc(KEY) : 'No key yet.') + '</div>' +
+      '<div class="key' + (have ? '' : ' empty') + '" id="bz5key">' + (have ? esc(KEY) : bzNoKey()) + '</div>' +
       '<button class="ghost" id="bz5gen">' + (have ? 'Key generated' : 'Generate API key') + '</button>' +
       '<button class="ghost dim" id="bz5copyk"' + (have ? '' : ' disabled') + '>Copy API key</button>' +
       '</div>' +
@@ -749,6 +749,10 @@ function bzSettle(fn) {
     return out;
   }
 
+  /* 2165: the skip link's paint runs this, so a member who skips page 3 and 4 still gets a page 5 that is
+     set up: the two boss figures drawn, body.bzStep5 on, the Enter office tap armed. It is the same
+     routine the key step calls; nothing about its own work changes. */
+  window.__bzPage5=page5;
   function page5() {
     /* v976: take the key at the moment the page opens, not at bind time. */
     /* v1422 STAGING: step 5 does not wait for a key. The key is optional and can be made later from Settings,
@@ -843,9 +847,12 @@ function bzSettle(fn) {
              that Enter office needs, so the sheet never closed. The app's own check still refuses an
              unfinished form. */
           /* 1661: if the form is complete, hand the tap to the app's own handler instead of swallowing it. */
-          var _picked = !!window.__bzAv;
-          if (!_picked) { try { _picked = !!(document.querySelector('#xGa button.on, #xFb.on, #xFg.on')); } catch (e) {} }
-          if (_picked) {
+          var _u5 = '', _n5 = '';
+          try { _u5 = String((document.getElementById('xGi') || {}).value || '').trim(); } catch (eU5) {}
+          try { _n5 = String((document.getElementById('xGnm') || {}).value || '').trim(); } catch (eN5) {}
+          var _picked = !!(window.__bzAv || (function () { try { return !!(document.querySelector('#xGate #xFb.on, #xGate #xFg.on')); } catch (e) { return false; } })());
+          var _ok5 = /^[a-z0-9_]{3,20}$/.test(_u5) && _n5.length > 0 && _picked;
+          if (_ok5) {
             try { gb6.classList.remove('bzOff'); gb6.classList.remove('bz5off'); } catch (e) {}
             try { if (typeof gb6.onclick === 'function') { gb6.onclick.call(gb6, ev); return; } } catch (e) {}
             try { gb6.click(); } catch (e) {}
@@ -868,9 +875,16 @@ function bzSettle(fn) {
     function drawNameFigures(){
       if(!window.__bzOnbOwned||window.__bzOnbOwned()!==5)return;
       var draw=window.__bzDrawOnbAvatar,b=$('xFb'),g=$('xFg');
+      /* 2081: a tile is not shown until its figure is drawn on it. The sheet is made visible above,
+         before this runs, so the member used to see two empty boxes for as long as the draw took - the
+         blank boss tiles. The box now holds its space but stays invisible until the canvas has the
+         figure, and is shown regardless after the last attempt so nothing can stay hidden for ever. */
+      try{if(b&&!b.__bzFigShown)b.style.setProperty('visibility','hidden');if(g&&!g.__bzFigShown)g.style.setProperty('visibility','hidden');}catch(eF1){}
       var boy=!!(draw&&b&&draw(b.querySelector('canvas'),'boy'));
       var girl=!!(draw&&g&&draw(g.querySelector('canvas'),'girl'));
-      if(!(boy&&girl)&&++attempts<25)setTimeout(drawNameFigures,200);
+      if(boy&&girl){try{b.style.setProperty('visibility','visible');b.__bzFigShown=1;g.style.setProperty('visibility','visible');g.__bzFigShown=1;}catch(eF2){}}
+      if(!(boy&&girl)&&++attempts<25){setTimeout(drawNameFigures,200);return;}
+      if(!(boy&&girl)){try{b&&b.style.setProperty('visibility','visible');g&&g.style.setProperty('visibility','visible');}catch(eF3){}}
     }
     drawNameFigures();
     if(window.__bzLogStepPaint&&ownGate&&ownGate.getBoundingClientRect().height>0)window.__bzLogStepPaint(5);
@@ -1020,6 +1034,15 @@ function bzSettle(fn) {
     return String(t).replace(/[&<>"]/g, function (c) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
     });
+  }
+
+  function bzNoKey() {
+    try {
+      var ar = (window.__bz2135lang ? window.__bz2135lang() : localStorage.getItem('bz2lang')) === 'ar';
+      var D = window.__bzI18N && window.__bzI18N.D && window.__bzI18N.D.ar;
+      var v = ar && D && (D['No key yet.'] || D['No key yet']);
+      return v || 'No key yet.';
+    } catch (e) { return 'No key yet.'; }
   }
 
   /* ---------- entry ---------- */
@@ -1535,13 +1558,13 @@ function bzSettle(fn) {
         var gi0 = document.getElementById('xGi');
         if (gi0 && !gi0.__bzClaim) {
           gi0.__bzClaim = 1;
-          gi0.setAttribute('pattern', '[A-Za-z0-9_]{3,20}');
+          gi0.setAttribute('pattern', '[A-Za-z]{3,20}');
           gi0.setAttribute('minlength', '3');
           gi0.setAttribute('maxlength', '20');
           gi0.setAttribute('autocomplete', 'off');
           var hint0 = document.createElement('div');
           hint0.id = 'bzNameHint';
-          hint0.textContent = '3 to 20 characters. Letters, numbers and underscore only.';
+          hint0.textContent = '3 to 20 lowercase letters, numbers or underscore.';
           hint0.style.cssText = 'font-size:11px;line-height:1.35;color:#8fa0c8;margin:6px 0 0';
           var err0 = document.createElement('div');
           err0.id = 'bzNameErr';
@@ -1554,13 +1577,13 @@ function bzSettle(fn) {
             return Promise.resolve(null);
           }
           function bzSay(t, bad) { err0.textContent = t; err0.style.color = bad ? '#ff8c8c' : '#7ee2a8'; err0.style.display = t ? 'block' : 'none'; }
-          function bzValid(v) { return /^[A-Za-z0-9_]{3,20}$/.test(v); }
+          function bzValid(v) { return /^[a-z0-9_]{3,20}$/.test(String(v).toLowerCase()); }
           var bzT = null;
           gi0.addEventListener('input', function () {
             var v = (gi0.value || '').trim();
             bzSay('', false);
             if (!v) return;
-            if (!bzValid(v)) { bzSay('3 to 20 characters. Letters, numbers and underscore only.', true); return; }
+            if (!bzValid(v)) { bzSay('3 to 20 lowercase letters, numbers or underscore.', true); return; }
             clearTimeout(bzT);
             bzT = setTimeout(function () {
               /* v1280: the worker's allow-list does not include the staging origin, so this GET came back
@@ -1584,7 +1607,7 @@ function bzSettle(fn) {
           });
           gi0.addEventListener('blur', function () {
             var v = (gi0.value || '').trim();
-            if (!bzValid(v)) { if (v) bzSay('3 to 20 characters. Letters, numbers and underscore only.', true); return; }
+            if (!bzValid(v)) { if (v) bzSay('3 to 20 lowercase letters, numbers or underscore.', true); return; }
             /* v1280: the claim also went to the worker, which the staging origin cannot call. It now writes
                the same handles/{handle} document the app's own claim writes, so the name is reserved for
                this account in the place every other read of it looks. */
@@ -1601,7 +1624,22 @@ function bzSettle(fn) {
                   }
                   var uid = ''; try { uid = (FB.auth && FB.auth.currentUser && FB.auth.currentUser.uid) || ''; } catch (e) {}
                   if (!uid) { bzSay('Sign in again to claim your name.', true); return false; }
-                  return F.setDoc(ref, { uid: uid, created: Date.now() }).then(function () { bzSay('@' + v + ' is yours.', false); return true; });
+                  /* v1742: the stage backend keeps one handles row per member (handles.uid is UNIQUE), so a
+                     member who changes his name was refused every time after the first, and the sheet said
+                     "cannot check that username". His own earlier row is released first, then the new name is
+                     written. Only rows that belong to this member are touched. */
+                  function bzReleaseOwn() {
+                    try {
+                      return F.getDocs(F.query(F.collection(FB.db, 'handles'), F.where('uid', '==', uid))).then(function (sn) {
+                        var ps = [];
+                        try { sn.forEach(function (d) { if (String(d.id).toLowerCase() !== v.toLowerCase()) ps.push(F.deleteDoc(F.doc(FB.db, 'handles', d.id)).catch(function () {})); }); } catch (e) {}
+                        return Promise.all(ps);
+                      }).catch(function () {});
+                    } catch (e) { return Promise.resolve(); }
+                  }
+                  return bzReleaseOwn().then(function () {
+                    return F.setDoc(ref, { uid: uid, created: Date.now() }).then(function () { bzSay('@' + v + ' is yours.', false); return true; });
+                  });
                 });
               }).catch(function () { bzSay('That did not go through. Try again in a moment.', true); });
             } catch (e) { bzSay('That did not go through. Try again in a moment.', true); }
@@ -1742,7 +1780,12 @@ function bzSettle(fn) {
               _h2.style.cssText = 'font-size:11px;color:#8fa0c8;margin:4px 0 2px';
               _u.parentNode.insertBefore(_h2, _u.nextSibling);
             }
-            if (_h2.textContent !== '3 to 20 characters. Letters, numbers and underscore only.') _h2.textContent = '3 to 20 characters. Letters, numbers and underscore only.';
+            /* v2141-1: this writer kept repainting the username rule in English. On an Arabic
+               session it now writes the same Arabic line the app's own slot writes, so both
+               writers produce the same string and the flip is no longer visible. */
+            var _h5ar = (function () { try { var v = localStorage.getItem('femo-lang-v1') || ''; try { v = JSON.parse(v); } catch (e2) {} return String(v) === 'ar'; } catch (e3) { return false; } })();
+            var _h5t = _h5ar ? 'من ٣ إلى ٢٠ حرفًا إنجليزيًا صغيرًا أو رقمًا أو شرطة سفلية.' : '3 to 20 lowercase letters, numbers or underscore.';
+            if (_h2.textContent !== _h5t) _h2.textContent = _h5t;
           }
         } catch (e) {}
         /* the step line and the note at the bottom, as on the approved page */
