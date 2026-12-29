@@ -203,7 +203,12 @@ async function step2(page: Page) {
     )
     .toBe(true);
   await tile.click();
-  await expect(page.locator('#bz5msg'), 'step 3 opens after the tile press').toBeVisible({ timeout: 45000 });
+  // 2219 diagnostic: what is on screen at step 3, printed into the run's own log.
+ console.log('STEP3DOM ' + await page.evaluate(() => [...document.querySelectorAll('[id]')]
+ .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 60 && r.height > 20 && r.y < 736; })
+ .map((e) => e.id + ':' + ((e as HTMLElement).innerText || '').trim().slice(0, 20).replace(/\s+/g, ' '))
+ .join(' | ')));
+ await expect(page.locator('#bz5msg'), 'step 3 opens after the tile press').toBeVisible({ timeout: 45000 });
 }
 
 test.setTimeout(180000);
