@@ -40,7 +40,10 @@
    hold();
    try{if(window.__bzLdOn&&!window.__bzLdDone)window.__bzLdOn();}catch(x){}
    ld.style.setProperty('display','flex','important');
-   try{if(window.__bzLdNewRunNow)window.__bzLdNewRunNow();}catch(xN){}
+   /* 2206: no reset here. The hand-off raises the same loading screen for the same document, so the number
+       carries on from where it stopped instead of starting a second climb. This was the last caller that
+       could take it back to zero inside a document; a real new load is a new document and starts at zero
+       by itself. */
    say(ld);
    try{var cov=document.getElementById('bzPpNow');if(cov)cov.style.setProperty('display','none','important');}catch(x){}
    window.__bzHandoff=1;
@@ -66,7 +69,7 @@
      var ld=document.getElementById('bzLd');if(!ld)return;
      hold();
      try{if(window.__bzLdOn&&!window.__bzLdDone)window.__bzLdOn();}catch(x){}
-     ld.style.setProperty('display','flex','important');try{if(window.__bzLdNewRunNow)window.__bzLdNewRunNow();}catch(xN2){}say(ld);
+     ld.style.setProperty('display','flex','important');/* 2206: the same rule on the resumed hand-off (sessionStorage bzHandoff): raise the screen, keep the number. */say(ld);
      var n2=0,iv2=setInterval(function(){n2++;
       try{
        say(ld);
