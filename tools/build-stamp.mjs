@@ -11,6 +11,17 @@ let jb = 0;
 try { jb = parseInt(JSON.parse(fs.readFileSync(JSONF, 'utf8')).build, 10) || 0; } catch (e) {}
 const pageBuild = parseInt(m[1], 10);
 const arg = process.argv[2];
+if (arg === '--check') {
+  // The gate: a release whose page stamp and build.json disagree is refused here.
+  if (!m) { console.error('no data-build stamp in ' + PAGE); process.exit(1); }
+  if (!jb) { console.error('no usable build number in ' + JSONF); process.exit(1); }
+  if (parseInt(m[1], 10) !== jb) {
+    console.error('data-build ' + m[1] + ' in ' + PAGE + ' disagrees with build.json ' + jb);
+    process.exit(1);
+  }
+  console.log('stamp agrees: data-build ' + m[1] + ' = build.json ' + jb);
+  process.exit(0);
+}
 let next;
 if (arg === '--next') {
   // a number already used on production, or ever used at all, is not free:
