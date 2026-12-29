@@ -32,7 +32,13 @@ test('the office loads at 414x736 and throws nothing', async ({ page }) => {
   });
   page.on('requestfailed', (r) => {
     const url = r.url();
-    (url.startsWith(BASE) ? localFailures : externalFailures).push('failed ' + url + ' ' + (r.failure()?.errorText || ''));
+    const err = (r.failure() && r.failure().errorText) || '';
+    // A request the page cancels itself is not a failed load: the gate aborts its own
+    // __maint read after 2.5s, and a navigation the page starts cancels whatever was in
+    // flight. Those come back as net::ERR_ABORTED. Anything that fails on its own -
+    // refused, unresolvable, timed out, blocked, or a 4xx/5xx above - still fails here.
+    if (err === 'net::ERR_ABORTED') return;
+    (url.startsWith(BASE) ? localFailures : externalFailures).push('failed ' + url + ' ' + err);
   });
 
   let navigations = 0;
