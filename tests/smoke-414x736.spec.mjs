@@ -32,7 +32,13 @@ test('the office loads at 414x736 and throws nothing', async ({ page }) => {
   });
   page.on('requestfailed', (r) => {
     const url = r.url();
-    (url.startsWith(BASE) ? localFailures : externalFailures).push('failed ' + url + ' ' + (r.failure()?.errorText || ''));
+    const err = (r.failure() && r.failure().errorText) || '';
+    // A request the page cancels itself is not a failed load: the gate aborts its own
+    // __maint read after 2.5s, and a navigation the page starts cancels whatever was in
+    // flight. Those come back as net::ERR_ABORTED. Anything that fails on its own -
+    // refused, unresolvable, timed out, blocked, or a 4xx/5xx above - still fails here.
+    if (err === 'net::ERR_ABORTED') return;
+    (url.startsWith(BASE) ? localFailures : externalFailures).push('failed ' + url + ' ' + err);
   });
 
   let navigations = 0;
@@ -101,4 +107,40 @@ test('the office loads at 414x736 and throws nothing', async ({ page }) => {
   // The app does one deliberate self-reload on a cold first visit (it keeps a
   // first-visit mark). Two navigations is that. A reload loop shows up as many more.
   expect(navigations, 'the page reloaded itself in a loop').toBeLessThanOrEqual(2);
+});
+
+// 2219: the wall is its own case. The first test accepts "card or wall", which is how a build that
+// drops the wall for the sign-in card passed the gate and reached production. This one reads the
+// site state the page will read and asserts the matching outcome, so neither can stand in for the other.
+test('the wall matches site.json', async ({ page }) => {
+  const fs = await import('node:fs');
+  let site = {};
+  try { site = JSON.parse(fs.readFileSync('site.json', 'utf8')); } catch (e) { site = {}; }
+  const priv = site.private === true;
+  const mode = String(site.mode || '');
+  const res = await page.goto(BASE + '?cb=wall', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(12000);
+  const state = await page.evaluate(() => {
+    const t = (document.body.innerText || '').replace(/\s+/g, ' ');
+    const vis = (sel) => {
+      const e = document.querySelector(sel);
+      if (!e) return false;
+      const c = getComputedStyle(e);
+      const r = e.getBoundingClientRect();
+      return c.display !== 'none' && c.visibility !== 'hidden' && Number(c.opacity) > 0 && r.width > 40 && r.height > 20;
+    };
+    return {
+      text: t.slice(0, 200),
+      wall: /building|under construction|maintenance/i.test(t),
+      signIn: /sign in with/i.test(t) || vis('#bzFxDoor') || vis('#gS1') || vis('#bzFxS1'),
+    };
+  });
+  console.log('wall-case site.json=' + JSON.stringify(site) + ' state=' + JSON.stringify(state));
+  expect(res && res.status(), 'the page itself did not load').toBeLessThan(400);
+  if (priv || mode === 'building' || mode === 'maintenance') {
+    expect(state.signIn, 'site.json says the site is closed, but the sign-in is reachable:\n' + state.text).toBe(false);
+    expect(state.wall, 'site.json says the site is closed, but no wall is on screen:\n' + state.text).toBe(true);
+  } else {
+    expect(state.wall, 'site.json says the site is open, but a wall is on screen:\n' + state.text).toBe(false);
+  }
 });
