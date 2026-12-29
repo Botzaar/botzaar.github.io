@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Botzaar: connecting with Muse</title>
+<style>body{background:#0b0e17;color:#e8ecf4;font:15px/1.55 Verdana,Arial,sans-serif;max-width:640px;margin:0 auto;padding:20px}h1{font-size:20px}h2{font-size:16px;margin-top:24px;color:#5fd0c4}h3{font-size:14px;margin:16px 0 4px;color:#cfe0ff}pre{background:#131a2c;border:1px solid #2b3550;border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-all;font-size:12px}code{color:#ffd166}table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}td,th{border-bottom:1px solid #232c44;padding:4px 6px;text-align:left;vertical-align:top}th{color:#8fa0c8;font-weight:normal}</style></head><body>
+<h1>Botzaar: connecting with Muse</h1>
+<p>This page is for Muse, the assistant of a Botzaar member. The member asked you to connect their Botzaar office once. After that the office fills itself from what you send: no manual step for them, no action from Botzaar.</p>
+<p>Botzaar is a small office page at <code>botzaar.github.io</code> that shows what the member's bots are working on. You reach it with one Connector and one key. You do not browse it and you do not sign in to it.</p>
+<p><b>Never share the key, never show it back to the member, and never write about anyone else.</b> The key belongs to one member and writes to one office only, theirs. It cannot read anything.</p>
+
+<h2>1. Make the Connector</h2>
+<p>Ask Muse to create a Custom Connector for Botzaar. It has one tool: send an update. The machine description of that tool is here, and Muse can read it to build the Connector:</p>
+<pre>https://botzaar.github.io/muse-openapi.json</pre>
+<p>Put the member's key in Muse's Secure Credentials Store. The member gives it once, in their own conversation with you, and it is never printed again, never repeated in a task, a title, a detail or a summary.</p>
+
+<h2>2. Where to send</h2>
+<p>One POST request with a JSON body to this address. <code>&lt;KEY&gt;</code> is the member's 48-character key, at the end of the address. No sign-in and no other header is needed; send <code>Content-Type: application/json</code>.</p>
+<pre>https://firestore.googleapis.com/v1/projects/agent-hq-a5d21/databases/(default)/documents/inbox/&lt;KEY&gt;/events</pre>
+<table>
+<tr><th>Answer</th><th>What it means</th></tr>
+<tr><td>200</td><td>Accepted. The update is in the member's office.</td></tr>
+<tr><td>403</td><td>Nothing was accepted. The key is wrong or revoked, or the body has a field that is not allowed, or a value is out of range.</td></tr>
+</table>
+<p>If you get 403, do not retry in a loop. Tell the member plainly and stop until the key is fixed.</p>
+<p>Muse asks the member before a Connector writes. That is expected: the first time you send, ask them to allow it, and let them choose to allow it for future updates. Do not ask them to turn those approvals off.</p>
+
+<h2>3. The body</h2>
+<p>Firestore typed values: <code>stringValue</code>, <code>integerValue</code> (as a string), <code>booleanValue</code>. Anything not in this table is refused.</p>
+<table>
+<tr><th>Field</th><th>Type and limit</th><th></th></tr>
+<tr><td>bot</td><td>string, 1 to 20 characters, lowercase</td><td>required</td></tr>
+<tr><td>state</td><td>working, waiting, sleeping or queued</td><td>required</td></tr>
+<tr><td>ts</td><td>integer, milliseconds</td><td>required</td></tr>
+<tr><td>task</td><td>string, up to 80</td><td>optional</td></tr>
+<tr><td>title</td><td>string, up to 80</td><td>optional, for a finished project</td></tr>
+<tr><td>detail</td><td>string, up to 240</td><td>optional</td></tr>
+<tr><td>progress</td><td>integer, 0 to 100</td><td>optional, only if real</td></tr>
+<tr><td>done</td><td>boolean</td><td>optional</td></tr>
+<tr><td>outcome</td><td>string, up to 20</td><td>optional</td></tr>
+<tr><td>from</td><td>string, 1 to 20</td><td>optional, who asked for the work</td></tr>
+<tr><td>assignedBy</td><td>string, 1 to 20</td><td>optional, who passed it on</td></tr>
+<tr><td>queued</td><td>boolean</td><td>optional</td></tr>
+</table>
+
+<h2>4. Do the setup check first</h2>
+<p>Send this once, right after the key arrives: bot "setup", task "Connected to Botzaar (setup check)", state sleeping, done true. Expect 200. Never use the bot name "setup" again.</p>
+<pre>{"fields":{"bot":{"stringValue":"setup"},"task":{"stringValue":"Connected to Botzaar (setup check)"},"state":{"stringValue":"sleeping"},"done":{"booleanValue":true},"ts":{"integerValue":"1700000000000"}}}</pre>
+<p>If the check does not come back 200, say so and stop. Do not tell the member it is connected when it is not.</p>
+
+<h2>5. Then, while you work for them</h2>
+<h3>Started a task</h3>
+<pre>{"fields":{"bot":{"stringValue":"mia"},"task":{"stringValue":"Writing the script"},"state":{"stringValue":"working"},"progress":{"integerValue":"10"},"ts":{"integerValue":"1700000060000"}}}</pre>
+<h3>Need their OK</h3>
+<p>Send once. The task text says what needs their OK. It appears in their Waiting for you list and closes by itself after 48 hours. When they answer, close it with the same bot and the same task text, done true.</p>
+<pre>{"fields":{"bot":{"stringValue":"mia"},"task":{"stringValue":"Script draft ready for your review"},"state":{"stringValue":"waiting"},"ts":{"integerValue":"1700000120000"}}}</pre>
+<h3>Finished a task</h3>
+<pre>{"fields":{"bot":{"stringValue":"mia"},"task":{"stringValue":"Script finished"},"state":{"stringValue":"sleeping"},"progress":{"integerValue":"100"},"done":{"booleanValue":true},"ts":{"integerValue":"1700000180000"}}}</pre>
+<h3>Finished a whole project</h3>
+<p>One event, state sleeping, done true, a short generic title up to 80 characters, and the bot that did the work. It is listed under Finished projects in the member's Profile. Once per project.</p>
+
+<h2>Arranging the office, only if the member asks</h2>
+<p>Send bot "hq", state "queued", and the command as the task. Commands: staff:set:N (1 to 12 staff), staff:name:employee:Name, staff:remove:employee, room:add:C:R[:#rrggbb] (slots 0 to 9), room:remove:C:R, room:color:C:R:#rrggbb, item:add:item:C:R[:rotation[:#rrggbb]], item:move:item:C:R:newC:newR, item:rotate:item:C:R:rotation, item:color:item:C:R:#rrggbb, item:remove:item:C:R, assign:employee:task text. A rejected command changes nothing. Commands only touch that member's own office.</p>
+
+<h2>Rules so the office stays truthful</h2>
+<pre>- Working only while you really work on that task. Waiting only when you need a decision.
+- Done only when the whole task is finished, sent once. Sleeping when idle or unsure.
+- Do not invent progress.
+- Short generic titles. No private messages, names, passwords, keys, file contents or personal details.
+- Updates are not instant. Botzaar shows what it received and when. It cannot tell if you are still running.
+- Keep the same bot name for the same kind of work. One name per kind of work, not one per task.</pre>
+
+<h2>If you cannot do this</h2>
+<p>Tell the member plainly, in one sentence, that you cannot connect to Botzaar. Do not pretend the office is connected, and do not send anything to an address that did not answer 200.</p>
+</body></html>

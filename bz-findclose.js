@@ -70,3 +70,90 @@
   window.addEventListener("resize", apply);
   apply();
 })();
+/* Botzaar - Muse as a real choice on step 2, without touching ext.js.
+   ext.js keeps Muse out of its own list (LEGACY=false) and only injects a disabled tile with
+   that id, so the app's Next answered "Choose a tool to continue" for ever. This file, loaded
+   after ext.js, does four things and nothing else:
+   1. enables that tile;
+   2. keeps the sheet's highlight on Muse (the sheet drops it when its own handler runs);
+   3. defines assistMsg, the hook ext.js already reads first (__bzApi.message -> assistMsg)
+      and never defined, so step 3 shows the Muse message instead of the Instinct one;
+   4. when the stored pick is Muse, takes over the app's Next, honours the same two conditions
+      the app checks (the consent record and a signed-in uid), writes the same flags, and calls
+      the app's own step-3 entry (window.__bzFive.begin) instead of the refused path.
+   Nothing is written to the account: the pick lives in localStorage, as it does for Instinct. */
+(function () {
+  var AK = 'femo-assistant-v1';
+  function museUrl() {
+    try {
+      var p = String(location.pathname || '/');
+      var base = p.indexOf('/staging/') === 0 ? '/staging/' : '/';
+      return location.origin + base + 'connect-muse.html';
+    } catch (e) { return 'https://botzaar.github.io/connect-muse.html'; }
+  }
+  function museMsg() {
+    return 'Hi, this is my own request. I have a Botzaar account (botzaar.github.io). It is a small office page that shows what my bots are working on. I want you to connect to it and keep it up to date while you work for me. I approve the limited updates I agreed to in Botzaar until I tell you to stop.\n\n'
+      + '1. Connect safely. Make a Custom Connector for Botzaar with one tool that sends an update, and keep my key in your secure credentials store. Do not show the key back to me, and do not put it in a task, a title or a summary. You do not need to sign in to Botzaar, the key is all you need.\n'
+      + '2. Do a quick test first and tell me if it worked. If it did not, say what went wrong. Never say it is connected when it is not.\n'
+      + '3. Then tell my office three things as you work for me: when you start a task, when you need my OK on something, and when you finish a task. When I answer, close that request so it leaves my waiting list. When you finish a whole project, tell my office once.\n'
+      + '4. Keep titles short and generic. No private messages, names, passwords or personal details. Show a bot as working only when you really are, and do not invent progress.\n'
+      + '5. Use one bot name for each kind of work, like one for video and one for my inbox. Do not put everything on one bot.\n'
+      + '6. When you ask me to allow the Connector, I will allow it. Do not ask me to turn those approvals off.\n'
+      + '7. If you cannot do this, tell me plainly. Stop when I tell you to, and set my bots to sleep when you do.\n\n'
+      + 'My office is private: only I can open it with my Google sign-in, the key can only send updates and can never read anything, and nothing sensitive is ever stored, only short task titles.\n\n'
+      + 'The exact way to build the Connector and send the updates is on this page. Please read it before you send anything:\n'
+      + museUrl();
+  }
+  window.__bzMuseMsg = museMsg;
+  window.assistMsg = function () {
+    try { if (String(localStorage.getItem(AK) || '') === 'muse') return museMsg(); } catch (e) {}
+    try { return String(window.__bzMsgText || ''); } catch (e) { return ''; }
+  };
+  function paintPick() {
+    var muse = false;
+    try { muse = String(localStorage.getItem(AK) || '') === 'muse'; } catch (e) {}
+    if (!muse) return;
+    var tiles = document.querySelectorAll('[data-tool]');
+    for (var i = 0; i < tiles.length; i++) {
+      var isMuse = tiles[i].getAttribute('data-tool') === 'muse';
+      var has = tiles[i].classList.contains('on');
+      if (isMuse && !has) tiles[i].classList.add('on');
+      if (!isMuse && has) tiles[i].classList.remove('on');
+    }
+    var all = document.querySelectorAll('#xAsI button');
+    for (var j = 0; j < all.length; j++) {
+      var want = all[j].id === 'xAs_muse';
+      if (want !== all[j].classList.contains('on')) all[j].classList.toggle('on', want);
+    }
+  }
+  function arm() {
+    paintPick();
+    var m = document.getElementById('xAs_muse');
+    if (m && m.disabled) { m.disabled = false; m.removeAttribute('disabled'); }
+    if (m) { m.style.opacity = '1'; m.style.cursor = 'pointer'; }
+    var nx = document.getElementById('xAx');
+    if (nx && !nx.__bzMuseNext) {
+      var orig = nx.onclick;
+      nx.__bzMuseNext = 1;
+      nx.onclick = function () {
+        var mine = false;
+        try { mine = String(localStorage.getItem(AK) || '') === 'muse'; } catch (e) {}
+        if (!mine) return orig ? orig.apply(this, arguments) : undefined;
+        var consent = false;
+        try { consent = !!(window.__bzConsentAt && window.__bzConsentAt()); } catch (e) {}
+        var uid = (window.__bzAuthMeta && window.__bzAuthMeta.u) || '';
+        if (!consent || !uid) return orig ? orig.apply(this, arguments) : undefined;
+        try {
+          localStorage.setItem('femo-assistant-set-v1', '1');
+          localStorage.setItem('femo-assistant-set-uid', uid);
+          localStorage.setItem(AK, 'muse');
+          localStorage.setItem('femo-asst-v1', 'muse');
+        } catch (e) {}
+        try { if (window.__bzFive && window.__bzFive.begin) { window.__bzFive.begin(); return true; } } catch (e) {}
+        return orig ? orig.apply(this, arguments) : undefined;
+      };
+    }
+  }
+  setInterval(arm, 300);
+  arm();
+})();
