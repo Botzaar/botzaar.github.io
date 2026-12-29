@@ -1,3 +1,4 @@
+(function(){try{var s=document.createElement('script');s.src='missing-control.js';document.head.appendChild(s);}catch(e){}})();
 /* Botzaar - the Find screen: field at the top, results below, no Close button, and no bottom tab
    bar while he is typing. The bar comes back by every route the keyboard can leave - the accessory
    Done, tapping a result, the app blurring the field, the viewport growing - because its visibility
