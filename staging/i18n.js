@@ -891,22 +891,56 @@ try{
    D[l]=D[l]||{}; D[l][e]=tr[l]; } }
 }catch(e){}})();
 
-/* v2227: a language change re-renders the whole app from the chosen dictionary.
-   Switching in place leaves stale copies of the onboarding screens behind (they are
-   built by their own builders, not from the dictionary), so going back to English used
-   to leave Arabic on screen. Persist the choice and reload once; the app then builds
-   every screen in the chosen language. The reload is skipped for the boot-time call
-   (where the requested language already equals the saved one), so it cannot loop. */
+/* v2228: changing the language re-renders the whole app from the chosen dictionary.
+   The in-place walk left stale copies of the onboarding screens behind (they are built by
+   their own builders, not from the dictionary), so going back to English left Arabic on
+   screen. Now the tap raises the app's own loading screen in the same tick - before any
+   text on the page changes - in the language being switched to, and the page reloads
+   behind it; when the new document has painted, the loader drops and the app is fully in
+   the chosen language. The reload is skipped for the boot-time call (the requested
+   language already equals the saved one), so it cannot loop. */
 (function(){try{
  if(window.__bzLangReload)return; window.__bzLangReload=1;
  var apply=window.__bzApplyLang;
  if(typeof apply!=='function')return;
  function saved(){try{return (JSON.parse(localStorage.getItem('femo-lang-v1'))||'en');}catch(e){return 'en';}}
  function save(l){try{localStorage.setItem('femo-lang-v1',JSON.stringify(l));}catch(e){}try{localStorage.setItem('bz2lang',l);}catch(e){}}
+ function raise(lang){
+  try{
+   var ov=document.getElementById('bzLdOv');
+   if(!ov&&window.__bzLdOvKeep){
+    var w=document.createElement('div');w.innerHTML=window.__bzLdOvKeep;ov=w.firstElementChild;
+    if(ov)document.body.insertBefore(ov,document.body.firstChild);
+   }
+   if(!ov)return;
+   /* one loader, no words: the app's own status line is written by its stage machine in the
+      language the page still is, so during the switch it is dropped rather than fought over.
+      Robot and wordmark only - nothing on screen in the wrong language for a single frame. */
+   try{
+    var st=document.getElementById('bzLangLdCss');
+    if(!st){st=document.createElement('style');st.id='bzLangLdCss';
+     st.textContent='#bzLdOvMs{display:none!important}';
+     document.head.appendChild(st);}
+   }catch(e){}
+   try{var m=document.getElementById('bzLdOvMs');if(m){m.textContent='';m.style.setProperty('display','none','important');}}catch(e){}
+   ov.style.setProperty('display','flex','important');
+   ov.style.setProperty('visibility','visible','important');
+   ov.style.setProperty('opacity','1','important');
+   ov.style.setProperty('z-index','2147483647','important');
+  }catch(e){}
+ }
  window.__bzApplyLang=function(c){
    var want=String(c||'en').slice(0,2), was=String(saved()).slice(0,2);
+   var changing=(want!==was);
+   if(changing)raise(want);
    var r=apply.apply(this,arguments);
-   try{ if(want!==was){ save(want); setTimeout(function(){location.reload();},80); } }catch(e){}
+   try{
+     if(changing){
+       save(want);
+       var go=function(){location.reload();};
+       try{requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go,40);});});}catch(e){setTimeout(go,80);}
+     }
+   }catch(e){}
    return r;
  };
 }catch(e){}})();
