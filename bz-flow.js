@@ -330,6 +330,39 @@
       }).observe(document.documentElement,{attributes:true,attributeFilter:['data-bzclosed'],childList:true,subtree:true});
     }catch(e){}
   }
+  /* 2221: no "newer build" banner, ever, and no visible toast in any state. The banner element the
+   * page builds is removed the moment it appears and hidden by CSS in the meantime, and a newer
+   * build.json reloads the page once, silently, at most once per session - the flag is written
+   * before the reload, so a second mismatch is left alone instead of looping. */
+  function quiet(){
+    try{
+      var st=document.getElementById('bzQuiet2221');
+      if(!st){st=document.createElement('style');st.id='bzQuiet2221';(document.head||h).appendChild(st);}
+      st.textContent='#bzStale{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}';
+    }catch(e){}
+    try{
+      var kill=function(){var e=document.getElementById('bzStale');if(e&&e.parentNode)e.parentNode.removeChild(e);};
+      kill();
+      if(window.MutationObserver)new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true});
+    }catch(e){}
+  }
+  function buildWatch(){
+    try{
+      fetch('build.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+        if(!j||!j.build)return;
+        var n=parseInt(j.build,10)||0;if(!n)return;
+        var mine=0;try{mine=parseInt(window.__bzMine,10)||0;}catch(e){}
+        if(!mine){try{mine=parseInt(document.documentElement.getAttribute('data-build'),10)||0;}catch(e){}}
+        if(!mine||n<=mine)return;
+        try{if(sessionStorage.getItem('bzSilentReload')==='1')return;}catch(e){}
+        try{sessionStorage.setItem('bzSilentReload','1');}catch(e){}
+        try{location.reload();}catch(e){}
+      }).catch(function(){});
+    }catch(e){}
+  }
+  quiet();
+  setTimeout(buildWatch,6000);
+  setInterval(buildWatch,60000);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',read,false);else read();
   watch();
   [400,1500,4000,8000,15000,30000,45000].forEach(function(t){setTimeout(read,t);});
