@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="2217" class="bzBoot">
+<html lang="en" dir="ltr" data-build="2218" class="bzBoot">
 <script id="bzHandoffLd">/* 1695: one loader for the hand-off. Tapping "Enter office" used to close the sheet first and raise
    the loading screen about 300ms later, so the member saw a black gap, and two different screens
    (the boot one and the office cover) played one after the other. The boot screen is now raised in the
@@ -4811,6 +4811,9 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
     build-stamp.mjs wrote. Reading it later yields a hash and parseInt on a hash is 0. Only the stamping
     script below ever writes this attribute, and it runs after this line, so MINE cannot be rewritten. */
  var MINE=(function(){try{var b=document.documentElement.getAttribute('data-build')||'';return /^\d+$/.test(b)?parseInt(b,10):0;}catch(e){return 0;}})();
+ /* 2218: published so the banner compares against the number this document was parsed with, not
+    against a label that put() may have just rewritten to the server's number. */
+ try{window.__bzMine=MINE;}catch(e){}
  function go(){
   try{
    /* v1298 STAGING: this number is what members read as the build. It was hardcoded at 816 while the
@@ -5903,15 +5906,44 @@ function put(n){try{n=num(n);if(n){window.__bzBuild=n;try{bzShowBuild();}catch(e
 var d=document.createElement('div');d.id='bzVer';d.textContent='v'+n;
 d.style.cssText='position:fixed;right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2147483020;font:600 10px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.06em;color:rgba(143,160,200,.55);pointer-events:none;-webkit-user-select:none;user-select:none;margin:0;padding:0;background:none;border:0';
 document.body.appendChild(d);}catch(e){}}
-function stale(n){try{var mine=(document.getElementById('bzVer')||{}).textContent||'';if(!mine||('v'+n)===mine.trim())return;
-   if(document.getElementById('bzStale'))return;
-   var d=document.createElement('button');d.id='bzStale';d.type='button';
-   d.textContent='A newer build v'+n+' is on the server - tap to reload';
-   d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:2147483031;padding:9px 13px;border-radius:11px;border:1px solid #7a6a20;background:#241f0c;color:#ffd479;font:600 12px/1.2 Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.5)';
-   d.onclick=function(){try{location.reload(true);}catch(e){location.reload();}};
-   document.body.appendChild(d);}catch(e){}}
+/* 2218: what this document was parsed with. MINE is published by the head script before the app rewrites
+   data-build to the ext.js hash; the label is the fallback for a document that carries it already. */
+var OWN0=(function(){try{var b=document.documentElement.getAttribute('data-build')||'';if(/^\d+$/.test(b))return parseInt(b,10);var v=((document.getElementById('bzVer')||{}).textContent||'').trim();if(/^v\d+$/.test(v))return parseInt(v.slice(1),10);}catch(e){}return 0;})();
+function mineNum(){try{var m=parseInt(window.__bzMine,10);if(m>0)return m;}catch(e){}return OWN0||0;}
+/* 2218: no banner over a field he is typing in, or over a sheet with a field in it. */
+function typing(){try{var a=document.activeElement;
+ if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return 1;
+ var s=document.getElementById('bzS2');if(s&&s.offsetHeight>0&&s.contains(a))return 1;
+ return 0;}catch(e){return 0;}}
+/* 2218: no banner while a submit or a save is in flight, or while the flow owns the screen. */
+function inFlight(){try{
+ if(window.__bzFlowBusy)return 1;
+ if(document.body.classList.contains('bz5on'))return 1;
+ if(document.querySelector('[aria-busy="true"]'))return 1;
+ return 0;}catch(e){return 1;}}
+function stale(n){try{
+ n=parseInt(n,10)||0;var mine=mineNum();
+ if(!n||!mine||n<=mine)return;
+ if(document.getElementById('bzStale'))return;
+ /* 2218: held back, not dropped - the next poll raises it once the field loses focus or the save lands. */
+ if(typing()||inFlight()){window.__bzStalePending=n;return;}
+ window.__bzStalePending=0;
+ var d=document.createElement('button');d.id='bzStale';d.type='button';
+ d.textContent='A newer build v'+n+' is on the server - tap to reload';
+ d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:2147483031;padding:9px 13px;border-radius:11px;border:1px solid #7a6a20;background:#241f0c;color:#ffd479;font:600 12px/1.2 Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.5)';
+ d.onclick=function(){try{location.reload(true);}catch(e){location.reload();}};
+ document.body.appendChild(d);}catch(e){}}
 function go(){try{fetch('build.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){put(j&&j.build);if(j&&j.build)stale(j.build);}).catch(function(){});}catch(e){}}
 if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+/* 2218: the check used to run once and never again, so a page left open could not see a new build. One
+   timer and one listener, armed once: a second arm is refused, so the timers cannot stack. */
+try{
+ if(!window.__bzStaleArm){window.__bzStaleArm=1;
+  setInterval(function(){try{if(document.visibilityState!=='hidden')go();}catch(e){}},60000);
+  document.addEventListener('visibilitychange',function(){try{if(document.visibilityState==='visible')go();}catch(e){}},true);
+ }
+}catch(e){}
+
 }catch(e){}})();</script>
 <script>/* v1205 STAGING: his ladybug, back as it was - the red one from the archive (stage-archive build
 795c8a9), same place on the left, same card, same sections. Adapted only where this build differs: the
@@ -6618,9 +6650,9 @@ actually recorded. My placeholder grip is gone: one control only. */
    var nm='';try{nm=String((document.getElementById('xGnm')||{}).value||'').trim();}catch(x){}
    if(!u||!nm){if(window.rec)window.rec({k:'err',m:'office refused: no username yet (step 5 not finished)'});
     var ge=document.getElementById('xGe');
-    /* v1741: when the username is there but is not 3 to 20 letters, the line says the rule, not the generic one. */
+    /* 2218: the letters-only sentence is gone - that refusal happens upstream now, so this path says the one line. */
     var uok=/^[a-z]{3,20}$/.test(u);
-    if(ge){ge.textContent=(u&&!uok)?'Pick a username and a name first. The office opens after step 5.':'Pick a username and a name first. The office opens after step 5.';ge.style.display='block';}
+    if(ge){ge.textContent='Pick a username and a name first. The office opens after step 5.';ge.style.display='block';}
    }}catch(x){}},true);}catch(e){}
 }catch(e){}})();</script><script>/* v1343: one instruction, said once. Any line inside step 5 that repeats an earlier line word for
    word is hidden. No styling is changed: this only removes the repeated lines he asked about. */
