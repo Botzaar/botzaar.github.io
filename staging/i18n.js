@@ -4,12 +4,13 @@ var I=window.__bzI18N={"D":{"ar":{"Back":"رجوع","Follow back":"تابعه أ
 (function(){var K="Add a caption (optional)";var T={"ar":"اكتب كابشن (اختياري)","it":"Aggiungi una didascalia (facoltativa)","fr":"Ajouter une légende (facultatif)","zh":"添加说明（可选）","ko":"캡션 추가 (선택 사항)","hi":"कैप्शन जोड़ें (वैकल्पिक)","ru":"Добавить подпись (необязательно)","pt":"Adicionar legenda (opcional)","es":"Añadir un pie (opcional)"};Object.keys(T).forEach(function(l){I.D[l]=I.D[l]||{};I.D[l][K]=T[l];});})();
 (function(){var M={"Not following anyone yet.":{"ar":"لم تتابع أحدًا بعد.","it":"Non segui ancora nessuno.","fr":"Tu ne suis encore personne.","zh":"还没有关注任何人。","ko":"아직 팔로우하는 사람이 없습니다.","hi":"आप अभी किसी को फॉलो नहीं कर रहे।","ru":"Вы пока ни на кого не подписаны.","pt":"Ainda não segues ninguém.","es":"Aún no sigues a nadie."},"No followers yet.":{"ar":"لا متابعين بعد.","it":"Ancora nessun follower.","fr":"Pas encore d'abonnés.","zh":"还没有粉丝。","ko":"아직 팔로워가 없습니다.","hi":"अभी कोई फॉलोअर नहीं।","ru":"Пока нет подписчиков.","pt":"Ainda sem seguidores.","es":"Aún no tienes seguidores."}};Object.keys(M).forEach(function(K){Object.keys(M[K]).forEach(function(l){I.D[l]=I.D[l]||{};I.D[l][K]=M[K][l];});});})();
 I.D.ar['Reset view']='توسيط الخريطة';
-var cur='en',busy=false,TXT=[],ATT=['placeholder','aria-label','title'];
+var cur='en',busy=false,TXT=[],ATT=['placeholder','aria-label','title'],REV={};
 var SKIP=/^(SCRIPT|STYLE|TITLE|CANVAS|TEXTAREA|CODE|PRE)$/;
 function wd(x){return String(x).replace(/[\u0660-\u0669]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-1632+48)}).replace(/[\u06F0-\u06F9]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-1776+48)});}
+function revIndex(l){var m=REV[l];if(m)return m;m={};var d=(I.D&&I.D[l])||{};for(var k in d){var v=d[k];if(typeof v==='string'){var w=wd(v);if(m[w]===undefined)m[w]=k;}}REV[l]=m;return m;}
 function tr(s){if(cur==='en')return s;var d=I.D[cur];if(!d)return s;var m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),k=m[2];if(!k)return s;var v=d[k];if(v!==undefined)return m[1]+wd(v)+m[3];var ps=I.P[cur]||[];for(var i=0;i<ps.length;i++){var r=new RegExp(ps[i][0]);if(r.test(k))return m[1]+wd(k.replace(r,ps[i][1]))+m[3];}return s;}
 function doText(n){var p=n.parentNode;if(!p||SKIP.test(p.tagName))return;try{if(p.closest&&(p.closest('#dBr')||p.closest('.bzW')||p.closest('[data-bzword]')))return;}catch(e){}var v=n.nodeValue;if(n.__bzt!==undefined&&v===n.__bzt){var o=n.__bzo,t=tr(o);if(t!==v){n.__bzt=t;n.nodeValue=t;}return;}
- if(!/[A-Za-z]{2}/.test(v)&&cur!=='en'&&n.__bzo===undefined)return;n.__bzo=v;var t2=tr(v);n.__bzt=t2;if(t2!==v)n.nodeValue=t2;}
+ if(n.__bzo===undefined&&cur!=='en'&&!/[A-Za-z]{2}/.test(v)){var m0=v.match(/^(\s*)([\s\S]*?)(\s*)$/),k0=m0[2],r0=k0?revIndex(cur)[k0]:undefined;if(r0===undefined)return;n.__bzo=m0[1]+r0+m0[3];}else{n.__bzo=v;}var t2=tr(n.__bzo);n.__bzt=t2;if(t2!==v)n.nodeValue=t2;}
 function doEl(e){if(e.nodeType!==1||/^(SCRIPT|STYLE|TITLE|CODE|PRE)$/.test(e.tagName))return;ATT.forEach(function(a){if(!e.hasAttribute(a))return;var v=e.getAttribute(a),k='__bz_'+a,o=e[k];if(o&&o.t===v){var t=tr(o.o);if(t!==v){o.t=t;e.setAttribute(a,t);}return;}var t2=tr(v);e[k]={o:v,t:t2};if(t2!==v)e.setAttribute(a,t2);});}
 function walk(root){if(!root)return;if(root.nodeType===3){doText(root);return;}if(root.nodeType!==1)return;doEl(root);var w=document.createTreeWalker(root,NodeFilter.SHOW_ALL,null),n=w.nextNode();while(n){if(n.nodeType===3)doText(n);else if(n.nodeType===1)doEl(n);n=w.nextNode();}}
 var mo=null;
@@ -888,4 +889,24 @@ try{
   var tr=K[e];
   for(var l in tr){ if(!Object.prototype.hasOwnProperty.call(tr,l)) continue;
    D[l]=D[l]||{}; D[l][e]=tr[l]; } }
+}catch(e){}})();
+
+/* v2227: a language change re-renders the whole app from the chosen dictionary.
+   Switching in place leaves stale copies of the onboarding screens behind (they are
+   built by their own builders, not from the dictionary), so going back to English used
+   to leave Arabic on screen. Persist the choice and reload once; the app then builds
+   every screen in the chosen language. The reload is skipped for the boot-time call
+   (where the requested language already equals the saved one), so it cannot loop. */
+(function(){try{
+ if(window.__bzLangReload)return; window.__bzLangReload=1;
+ var apply=window.__bzApplyLang;
+ if(typeof apply!=='function')return;
+ function saved(){try{return (JSON.parse(localStorage.getItem('femo-lang-v1'))||'en');}catch(e){return 'en';}}
+ function save(l){try{localStorage.setItem('femo-lang-v1',JSON.stringify(l));}catch(e){}try{localStorage.setItem('bz2lang',l);}catch(e){}}
+ window.__bzApplyLang=function(c){
+   var want=String(c||'en').slice(0,2), was=String(saved()).slice(0,2);
+   var r=apply.apply(this,arguments);
+   try{ if(want!==was){ save(want); setTimeout(function(){location.reload();},80); } }catch(e){}
+   return r;
+ };
 }catch(e){}})();
