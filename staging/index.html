@@ -29,13 +29,41 @@
    document.head.appendChild(st);return st;
   }catch(e){return null;}
  }
- function release(){try{var st=document.getElementById('bzHold');if(st)st.parentNode.removeChild(st);var ld=document.getElementById('bzLd');if(ld)ld.style.setProperty('display','none','important');}catch(e){}}
+ /* 2212: keep the loading screen's markup while it is still in the document. The app removes both #bzLd
+    and #bzLdOv when the office opens, so by the time the member taps Enter office the hand-off below had
+    nothing to raise and returned at its own "if(!ld)return" - which is the blank dark page he saw. */
+ function keepLd(){try{var k=document.getElementById('bzLdOv');if(k&&!window.__bzLdOvKeep)window.__bzLdOvKeep=k.outerHTML;}catch(x){}}
+ /* the node is parsed a few milliseconds after this script runs and removed later in the boot, so this
+    takes it the moment it exists rather than trusting one event to land in between. */
+ try{var _kc=0,_kiv=setInterval(function(){_kc++;try{keepLd();}catch(x){}if(window.__bzLdOvKeep||_kc>400)clearInterval(_kiv);},20);keepLd();}catch(x){}
+ function release(){try{var st=document.getElementById('bzHold');if(st)st.parentNode.removeChild(st);var ld=document.getElementById('bzLd');if(ld)ld.style.setProperty('display','none','important');/* 2212: the office drew in this document, so the freeze the tap put on the number is lifted - it only exists for the window in which this document is being replaced. */try{window.__bzLdFreeze=0;}catch(x){}}catch(e){}}
 
 
  document.addEventListener('click',function(e){
   try{
    var t=e.target;if(!t||!t.closest)return;
    if(!t.closest('#xGb'))return;
+   /* 2212: raise the loading screen he actually sees, in this tick, before anything else in the tap. The
+      app throws this document away right after, so the screen has to be up and painted before that - and
+      the number starts again at zero, because the document that is loading starts at zero: one screen,
+      one climb, nothing fully lit while he waits. */
+   try{
+    var ov=document.getElementById('bzLdOv');
+    if(!ov&&window.__bzLdOvKeep){
+     var _w=document.createElement('div');_w.innerHTML=window.__bzLdOvKeep;ov=_w.firstElementChild;
+     if(ov)document.body.insertBefore(ov,document.body.firstChild);
+    }
+    if(ov){
+     ov.style.setProperty('display','flex','important');
+     ov.style.setProperty('visibility','visible','important');
+     try{if(window.__bzLdNewRunNow)window.__bzLdNewRunNow();}catch(x){}
+     try{window.__bzLdFreeze=1;setTimeout(function(){window.__bzLdFreeze=0;},12000);}catch(x){}
+     try{var _m=ov.querySelector('#bzLdOvMs');if(_m)_m.textContent='Opening your office';}catch(x){}
+     try{if(window.__bzLdMsg)window.__bzLdMsg('Opening your office');}catch(x){}
+     try{if(window.__bzLdSync)window.__bzLdSync();}catch(x){}
+     try{var _c=document.getElementById('bzPpNow');if(_c)_c.style.setProperty('display','none','important');}catch(x){}
+    }
+   }catch(x){}
    var ld=document.getElementById('bzLd');if(!ld)return;
    hold();
    try{if(window.__bzLdOn&&!window.__bzLdDone)window.__bzLdOn();}catch(x){}
@@ -130,10 +158,51 @@
   var gi=document.getElementById('xGi'); if(!gi||!String(gi.value||'').trim()) return;
   var h=b.onclick; if(typeof h!=='function'||b.__bzTapBusy) return;
   b.__bzTapBusy=1; e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation)e.stopImmediatePropagation();
-  try{h.call(b,e);}finally{setTimeout(function(){b.__bzTapBusy=0;},400);}
+  /* 2212: the app's Enter handler reloads the document, and it used to run in the same task as the tap -
+     before the browser could paint the loading screen the hand-off had just raised. The tap therefore
+     landed on a blank dark page and stayed blank for the whole download of the next document. The
+     handler now runs two frames later: the screen is painted first, and it is what stays on screen
+     until the new document paints its own. */
+  var _go=function(){try{h.call(b,e);}catch(x){}try{setTimeout(function(){b.__bzTapBusy=0;},400);}catch(x){}};
+  try{requestAnimationFrame(function(){requestAnimationFrame(_go);});}catch(x){setTimeout(_go,32);}
  }catch(x){}},true);
 }catch(e){}})();</script>
 <head><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://firestore.googleapis.com wss://firestore.googleapis.com https://botzaar-api-stage.femotest2.workers.dev https://botzaar-errors.femotest1.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://www.googleapis.com https://firebaseappcheck.googleapis.com https://fonts.gstatic.com;"><script id="bzLangMirror">/* 2129: one language store. bz2lang is what the pickers write and what the office reads; the app's own engine and the Settings list read femo-lang-v1, so it is set from bz2lang here, before any other script runs. */try{var _bl=localStorage.getItem("bz2lang");if(_bl)localStorage.setItem("femo-lang-v1",JSON.stringify(_bl));}catch(e){}</script>
+<script id="bzLdTr2">/* 2212: the loader lines speak Arabic from the first frame. bz-steps-v2.js has not loaded when the boot
+   cover writes its first line, so this carries the loader strings itself and prefers the layer's own table
+   once it is there. English is returned untouched. */
+var BZLD_AR = {
+  'Loading your account': 'جارٍ تحميل حسابك', 'Loading your account...': 'جارٍ تحميل حسابك...',
+  'Loading your office': 'جارٍ تحميل مكتبك', 'Loading your office...': 'جارٍ تحميل مكتبك...',
+  'Loading the timeline': 'جارٍ تحميل الخط الزمني', 'Loading the timeline...': 'جارٍ تحميل الخط الزمني...',
+  'Loading your alerts': 'جارٍ تحميل تنبيهاتك', 'Loading your alerts...': 'جارٍ تحميل تنبيهاتك...',
+  'Loading your profile': 'جارٍ تحميل ملفك الشخصي', 'Loading your profile...': 'جارٍ تحميل ملفك الشخصي...',
+  'Loading the map': 'جارٍ تحميل الخريطة', 'Loading the map...': 'جارٍ تحميل الخريطة...',
+  'Loading the office': 'جارٍ تحميل المكتب', 'Loading the office...': 'جارٍ تحميل المكتب...',
+  'Opening your office': 'جارٍ فتح مكتبك', 'Opening your office...': 'جارٍ فتح مكتبك...',
+  'Opening your profile': 'جارٍ فتح ملفك الشخصي', 'Opening your profile...': 'جارٍ فتح ملفك الشخصي...',
+  'Checking your sign-in': 'جارٍ التحقق من تسجيل دخولك', 'Checking your sign-in...': 'جارٍ التحقق من تسجيل دخولك...',
+  'Reading your account': 'جارٍ قراءة حسابك', 'Reading your account...': 'جارٍ قراءة حسابك...',
+  'Signing you out': 'جارٍ تسجيل خروجك', 'Signing you out...': 'جارٍ تسجيل خروجك...',
+  'Still opening your office.': 'ما زلنا نفتح مكتبك.',
+  'Still waiting for your account': 'ما زلنا في انتظار حسابك', 'Still waiting for your account...': 'ما زلنا في انتظار حسابك...'
+};
+function bzLdTr2(s){
+ try{
+  var v = String(s==null?'':s);
+  var ar = false;
+  try{ if(window.__bz2135lang) ar = (window.__bz2135lang()==='ar'); }catch(e){}
+  if(!ar){ try{ ar = (localStorage.getItem('bz2lang')==='ar'); }catch(e){} }
+  if(!ar){ try{ var de=document.documentElement; ar = (de.lang==='ar')||/(^|\s)(lang-ar|bz-ar)(\s|$)/.test(String(de.className||'')); }catch(e){} }
+  if(!ar) return v;
+  var t = v.replace(/^\s+|\s+$/g,'');
+  var hit = BZLD_AR[t];
+  if(!hit){ try{ var D=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D.ar; hit = D && (D[t] || D[t.replace(/[…\s]+$/,'')]); }catch(e){} }
+  if(!hit) hit = BZLD_AR[t.replace(/[…\s]+$/,'')];
+  return hit ? v.replace(t, hit) : v;
+ }catch(e){ return s; }
+}
+</script>
 <script id="bzBootCovInit">/* 795: the boot screen is on the page from the first frame, before the app's own markup is parsed.
    The app's loader was taken down while the office was still unpainted, and the content area was bare page
    background with only the tab bar on show - the same defect as the profile tap, at boot. This layer covers
@@ -158,7 +227,7 @@
  var h="<div class=\"mark\"><div class=\"rb\"><img class=\"rbB\" alt=\"\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==\"><img class=\"rbF\" alt=\"\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAADMCAYAAADj2zjFAAACC0lEQVR42u3d0akCMRCG0R1Jd7ZjGbZjffHdhyBkYH/COQVc9urHBJYh1nWQOedMeI6qqotWDx8BQgWhIlQQKggVocJ9vO/70fEu1ntUExWhglBBqAgVhApCRaggVBAqQgWhIlQQKggVoUKWlgXflIsfCI2sYZHcRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhAo7ytIzJioIFaGCUEGoCBWECkJFqCBUECpCBaEiVBAqCJXTjY4/0nGjMOfqWM43UXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgn3fGzdfPV8YSuM/DRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqCBUhApCRaggVBAqQgWhglARKggVhIpQQagIFYQKQkWoIFT4W825f7NxVcatxGTqaMxExdEPQkWoIFQQKkIFocJaywt/MFFBqAgVhIpQQaggVIQKQgWhIlQQKggVoYJQESoka7nhxPI1y8gabtIxUXH0g1ARKggVhIpQQaggVIQKQgWhIlQQKkIFocKOkfIgHcu1J/1cZsr/krIUb6Li6AehIlQQKggVoYJQQagIFYQKQkWoIFSECkKFHUfdOJ2y9JzipO/FRMXRD0JFqCBUECpCBaGCUBEqCBWEilBBqAgVhApCRaggVBAqQgWhglARKggVoYJQQagIFYQKQkWoIFRY+AJKQ0GLsa+9awAAAABJRU5ErkJggg==\"></div><div class=\"wm\"><svg viewBox=\"0 0 6235 1280\" role=\"img\" aria-label=\"BOTZAAR\"><g fill=\"#fff\"><path transform=\"translate(0 1030) scale(1 -1)\" d=\"M125 0V625H625V500H750V125H625V0ZM375 375H495V500H375ZM375 125H495V250H375Z\"/><path transform=\"translate(935 1030) scale(1 -1)\" d=\"M250 0V125H125V500H250V625H625V500H750V125H625V0ZM375 130H500V495H375Z\"/><path transform=\"translate(1870 1030) scale(1 -1)\" d=\"M250 0V500H125V625H625V500H500V0Z\"/></g><g fill=\"#5fd0c4\"><path transform=\"translate(2680 1030) scale(1 -1)\" d=\"M125 0V250H250V375H375V500H125V625H625V375H500V250H375V125H625V0Z\"/><path transform=\"translate(3490 1030) scale(1 -1)\" d=\"M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z\"/><path transform=\"translate(4425 1030) scale(1 -1)\" d=\"M125 0V500H250V625H625V500H750V0H500V250H375V0ZM375 375H500V495H375Z\"/><path transform=\"translate(5360 1030) scale(1 -1)\" d=\"M125 0V625H625V500H750V375H625V125H750V0H500V125H375V0ZM375 375H500V500H375Z\"/></g></svg></div><div class=\"ms\"><span class=\"mt\"></span><span class=\"dts\"><i>.</i><i>.</i><i>.</i></span></div></div>";
  var d=document.createElement('div');d.id='bzPpNow';d.className='on';d.innerHTML=h;
  var f=d.querySelector('.rbF');if(f){f.style.clipPath='inset(100% 0 0 0)';f.style.webkitClipPath=f.style.clipPath;}   /* the robot starts empty and fills from the bottom */
- var mt=d.querySelector('.ms .mt');if(mt)mt.textContent='Loading your account';
+ var mt=d.querySelector('.ms .mt');if(mt)mt.textContent=bzLdTr2('Loading your account');
  (document.body||document.documentElement).appendChild(d);
  window.__bzBootCovT=Math.round(performance.now());
  var L0=document.getElementById('bzLd');window.__bzBootLd0=L0?getComputedStyle(L0).display:'missing';
@@ -1124,11 +1193,23 @@ runs in the head so it is there in every document, whatever the app does to the 
 (function(){try{
  var v=parseInt(sessionStorage.getItem('bzOfficeHold')||'0',10)||0;
  if(!v||Date.now()-v>25000)return;
- var t0=Date.now();
+ var t0=Date.now(),lastSh=Number(window.__bzLdShown||0),recovered=0;
  var officeUp=function(){var d=document.getElementById('dash');return !!(d&&d.getBoundingClientRect().height>40);};
  var iv=setInterval(function(){try{
   if(officeUp()){clearInterval(iv);try{sessionStorage.removeItem('bzOfficeHold');sessionStorage.removeItem('bzLdTry');}catch(e){}return;}
-  if(Date.now()-t0<15000)return;
+  /* 2212: 30 seconds of no progress, not 15 seconds of waiting. The number on screen moving is progress,
+     and it only moves on a milestone now, so this clock only runs while the entry is genuinely stuck. */
+  var sh=Number(window.__bzLdShown||0);
+  if(sh>lastSh+0.4){lastSh=sh;t0=Date.now();return;}
+  if(Date.now()-t0<30000)return;
+  /* 2212: before throwing the document away, try to move the entry in place. The account read and the
+     gate refresh are the two things a stalled boot is waiting on, and either can move it without a
+     reload. The recovery gets its own 30 seconds; only a second dead window reloads, and only once. */
+  if(!recovered){
+   recovered=1;
+   try{if(window.__bzApiLoad)window.__bzApiLoad();if(window.__bzGateRefresh)window.__bzGateRefresh();}catch(e){}
+   t0=Date.now();return;
+  }
   clearInterval(iv);
   var n=parseInt(sessionStorage.getItem('bzLdTry')||'0',10)||0;
   if(n<1){try{sessionStorage.setItem('bzLdTry',String(n+1));}catch(e){}try{location.reload();return;}catch(e){}}
@@ -1660,7 +1741,7 @@ creates the button early; the panel script later adopts this same element and dr
  b.innerHTML='<svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true"><g stroke="#1a1a1a" stroke-width="1.1" stroke-linecap="round"><path d="M6 6L2.5 3.5"/><path d="M14 6L17.5 3.5"/><path d="M5 11H1.5"/><path d="M15 11H18.5"/><path d="M6 15L2.5 17.5"/><path d="M14 15L17.5 17.5"/></g><ellipse cx="10" cy="11.6" rx="6.2" ry="6.6" fill="#e23b3b" stroke="#1a1a1a" stroke-width="1"/><path d="M10 5.4V18" stroke="#1a1a1a" stroke-width="1"/><circle cx="7.2" cy="9.2" r="1.15" fill="#1a1a1a"/><circle cx="12.8" cy="9.2" r="1.15" fill="#1a1a1a"/><circle cx="6.8" cy="13.2" r="1.15" fill="#1a1a1a"/><circle cx="13.2" cy="13.2" r="1.15" fill="#1a1a1a"/><circle cx="10" cy="15.6" r="1.05" fill="#1a1a1a"/><circle cx="10" cy="4.2" r="3" fill="#1a1a1a"/><circle cx="9" cy="4" r="0.7" fill="#fff"/><circle cx="11" cy="4" r="0.7" fill="#fff"/></svg>';
  document.documentElement.appendChild(b);
  var m=document.querySelector('#bzLd .ms');
- if(m&&!m.textContent)m.textContent='Checking your sign-in';
+ if(m&&!m.textContent)m.textContent=bzLdTr2('Checking your sign-in');
 }catch(e){}})();</script><script>/* v1268 STAGING: the loading page is painted from the first byte (html carries bzBoot), so something
  has to take it down the moment a real screen is on the page - otherwise a cold visitor sits on the
  loader. This watchdog clears it as soon as the sign-in card or the office is actually painted, and
@@ -1758,7 +1839,7 @@ creates the button early; the panel script later adopts this same element and dr
  /* 2201: a stage raises the floor to 99 and no further - 100 is the landing, not a stage. The app
     reports 100 about three seconds into a returning member's boot, while the profile is still being
     built, and that is what pinned the robot full under a screen that had not finished. */
- window.__bzLdFill=function(v){try{var _v=Math.max(0,Math.min(99,Number(v)||0));if(_v>_floor)_floor=_v;}catch(e){}};
+ window.__bzLdFill=function(v){try{/* 2212: 100 is the landing, not a stage, so the last rung is 90; and once the hand-off has frozen the run for a document that is being replaced, a late stage report from the old document cannot light the screen the new one is about to show. */if(window.__bzLdFreeze)return;var _v=Math.max(0,Math.min(90,Number(v)||0));if(_v>_floor)_floor=_v;}catch(e){}};
  function fillStep(){
   try{
    /* every robot that is on screen gets the current number every tick, so a robot that has just appeared
@@ -1774,15 +1855,22 @@ creates the button early; the panel script later adopts this same element and dr
    var v=_shown;
    if(_fin){v=Math.min(100,_shown+Math.max(6,(100-_shown)*0.5));}
    else{
-    var age=Math.max(0,(Date.now()-_runAt)/1000);
-    var tgt=99*(1-Math.exp(-age/3));
-    v=_shown+0.05;                 /* the floor: it always moves, even on a long load */
-    if(tgt>v)v=tgt;                /* the curve: what the elapsed time says it should be */
-    if(v>99)v=99;                  /* 100 is the landing, never a stage */
+    /* 2212: the number reports milestones, not time. pct() is the app's own stage machine - 12 sign-in
+       check, 45 sign-in answered, 70 account read, 88 office drawn, 100 office ready - and __bzLdFill
+       holds its last value at 90. The bar climbs to the rung the app has reported and then sits still:
+       a bar that keeps moving over a stalled entry is what made a 15 second reload look like progress.
+       100 is never a rung - it belongs to the loader leaving, and the leave gate lands it. */
+    var tgt=_floor;
+    v=_shown;                      /* no creep: a bar that moves while nothing is happening is the lie */
+    if(tgt>v)v=Math.min(tgt,v+2.4);/* climb to the rung, then hold it */
+    if(v>99)v=99;
    }
    if(v>100)v=100;
    if(v>_shown)_shown=v;
    paintFill();
+   /* 2212: the value that is on screen, for the guard below: the only honest progress signal is the
+      number itself moving, and it only moves on a milestone now. */
+   try{window.__bzLdShown=_shown;}catch(eSh){}
   }catch(e){}
  }
 
@@ -4590,7 +4678,7 @@ try{if(!window.__bzAuthReady){s1.style.display='none';s2.style.display='none';ld
 var _rem1=0;try{var _ru1=localStorage.getItem('bzu-uid')||'';var _mo1=(localStorage.getItem('bz-manual-out')==='1');if(!_mo1&&_ru1&&(localStorage.getItem('bz-onboard-done')===_ru1||localStorage.getItem('femo-entered')===_ru1||localStorage.getItem('femo-handle-v1'))) _rem1=1;}catch(e){}if(_rem1){var _gR=document.getElementById('gate');if(_gR&&!(window.__bzNativeBoot&&window.__bzNativeBoot()))_gR.style.display='none';try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e){}clearTimeout(gLT);gLT=setTimeout(gateState,1500);return;}
 /* v784: a cached username means this phone knows the member even if Firebase has not answered yet - do not flash the sign-in form at them. */if(window.__bzOnbFin){var _g0b=document.getElementById('gate');if(_g0b&&!(window.__bzNativeBoot&&window.__bzNativeBoot()))_g0b.style.display='none';clearTimeout(gLT);gLT=setTimeout(gateState,700);return;}var _gv0=document.getElementById('gate');if(_gv0)_gv0.style.display='flex';if(s1)s1.style.display='';if(s2)s2.style.display='none';if(b){b.disabled=false;b.textContent='Sign in / Sign up with Google';}return;}
 var skip=false;try{skip=localStorage.getItem('femo-ia-skip')==='1';}catch(e){}
-if(!apiChecked){/* v722: a signed-in member never sees the sign-in form while the keys check is running. v774: and the gate stays out of the way until we actually know he needs it - no loading screen, no step frame. */s1.style.display='none';s2.style.display='none';clearTimeout(gLT);gLT=setTimeout(gateState,1000);if(cUser){ld.style.display='none';var _gm0=document.getElementById('gate');if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_gm0)_gm0.style.display='none';}return;}ld.style.display='block';b.disabled=true;b.textContent='Opening your office...';return;}
+if(!apiChecked){/* v722: a signed-in member never sees the sign-in form while the keys check is running. v774: and the gate stays out of the way until we actually know he needs it - no loading screen, no step frame. */s1.style.display='none';s2.style.display='none';clearTimeout(gLT);gLT=setTimeout(gateState,1000);if(cUser){ld.style.display='none';var _gm0=document.getElementById('gate');if(!(window.__bzGateFinish&&window.__bzGateFinish())){if(_gm0)_gm0.style.display='none';}return;}ld.style.display='block';b.disabled=true;b.textContent=bzLdTr2('Opening your office...');return;}
 window.__bzSigning=0;
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
@@ -5886,7 +5974,7 @@ actually recorded. My placeholder grip is gone: one control only. */
        blank page with a word and a Retry. It now raises the approved loader, the same robot screen, and the
        real failure is still recorded and still reported. */
     var _ld2=bzApprovedLoader();
-    if(_ld2){try{_ld2.style.setProperty('display','flex','important');var _m2=_ld2.querySelector('.ms');if(_m2)_m2.textContent='Opening your office';}catch(e){}
+    if(_ld2){try{_ld2.style.setProperty('display','flex','important');var _m2=_ld2.querySelector('.ms');if(_m2)_m2.textContent=bzLdTr2('Opening your office');}catch(e){}
       _recovery=_ld2;}
     rec({k:'err',m:'signup screen not ready; the approved loader was raised again'});
    }
@@ -6966,7 +7054,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
    try{if(window.__bzOpenApp)window.__bzOpenApp();}catch(e){}
    try{var d=document.getElementById('dash');if(d){d.classList.remove('bzWait');d.style.setProperty('display','flex','important');d.style.setProperty('visibility','visible','important');}}catch(e){}
    try{var xb=document.getElementById('xbar');if(xb){xb.classList.remove('bzWait');xb.style.setProperty('visibility','visible','important');}}catch(e){}
-   try{var u=document.getElementById('dUpd');if(u){u.textContent='Your account did not load. Tap to retry.';u.style.cursor='pointer';u.onclick=function(){try{var u2=document.getElementById('dUpd');if(u2)u2.textContent='Reading your account\u2026';window.__bzAcctReadStarted=0;if(window.__bzAcctRun)window.__bzAcctRun();else location.reload();}catch(e){try{location.reload();}catch(e2){}}};}}catch(e){}
+   try{var u=document.getElementById('dUpd');if(u){u.textContent='Your account did not load. Tap to retry.';u.style.cursor='pointer';u.onclick=function(){try{var u2=document.getElementById('dUpd');if(u2)u2.textContent=bzLdTr2('Reading your account\u2026');window.__bzAcctReadStarted=0;if(window.__bzAcctRun)window.__bzAcctRun();else location.reload();}catch(e){try{location.reload();}catch(e2){}}};}}catch(e){}
    window.__bzCeil608At=Math.round(performance.now());
    try{if(window.__bzPut)window.__bzPut('ceil','CEILING fired at '+window.__bzCeil608At+'ms (deadline 8000ms from load start): loading page and gate taken down');}catch(e){}
    log('ceiling 608: loading page taken down at '+Math.round(performance.now())+'ms with the gate and the read whatever they were doing');
@@ -7190,10 +7278,10 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
   var mt=ms.querySelector('.mt');
   if(!mt){ms.innerHTML='<span class="mt">Starting Botzaar</span><span class="dts"><i>.</i><i>.</i><i>.</i></span>';mt=ms.querySelector('.mt');}
   /* 2117: nothing to say is not a reason to say nothing - the label keeps the words it had. */
-  var t=stripDots(v);if(t&&mt.textContent!==t)mt.textContent=t;
+  var t=bzLdTr2(stripDots(v));if(t&&mt.textContent!==t)mt.textContent=t;
  }
  function say(t,pct){
-  if(t!==null&&t!==undefined&&t!==''){line=String(t).replace(/[\u2026.\s]+$/,'');errLine='';}
+  if(t!==null&&t!==undefined&&t!==''){line=bzLdTr2(String(t).replace(/[\u2026.\s]+$/,''));errLine='';}
   var d=document.getElementById('bzPpNow');if(!d)return;
   setLine(d,errLine||line);
   /* 1730: the fill starts empty at the bottom on the first painted frame and only ever grows. It used to be
@@ -7608,7 +7696,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
  setInterval(keep,300);
 }catch(e){}})();
 </script>
-<script src="bz-steps-v2.js?v=2212" defer></script>
+<script src="bz-steps-v2.js?v=2213" defer></script>
 <!-- v2135: fixes measured on the served 2134 at 414x736, Arabic session -->
 <script>
 /* ===== v2135 =====
