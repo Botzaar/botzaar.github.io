@@ -27,6 +27,41 @@
   var screen = '';       // 'load' | 'signin' | 'signup' | 'done'
   var decided = false;
   var LOG = [];
+  /* 2268 STAGING: there are two sign-in screens in this page - the newer step-1 overlay
+     (#bzFxS1) and the email card below it - and the overlay's "Sign in with email" door opens
+     the card UNDERNEATH the overlay, where it cannot be seen or tapped. The member taps, the
+     form opens out of sight, and the screen does not change: that is the "Sign in does nothing"
+     report. While the app is signed out and the email card is the screen, the overlay is taken
+     out of the way; the moment the member is signed in the rule is lifted again so the onboarding
+     steps can use it. */
+  (function () {
+    function ownsScreen() {
+      try {
+        if (!document.body || !document.body.classList.contains('bzOut')) return false;
+        var e = document.getElementById('bzS2e');
+        if (!e) return false;
+        var r = e.getBoundingClientRect();
+        return !!(r.height > 0 && getComputedStyle(e).visibility !== 'hidden');
+      } catch (x) { return false; }
+    }
+    function rule(on) {
+      var st = document.getElementById('bzSignInOwns');
+      if (on) {
+        if (st) return;
+        st = document.createElement('style');
+        st.id = 'bzSignInOwns';
+        st.textContent = '#bzFxS1{display:none!important;visibility:hidden!important;pointer-events:none!important}';
+        (document.head || document.documentElement).appendChild(st);
+        try { var b = document.getElementById('bzFxS1'); if (b && b.parentNode) b.parentNode.removeChild(b); } catch (x) {}
+      } else if (st && st.parentNode) {
+        st.parentNode.removeChild(st);
+      }
+    }
+    try {
+      setInterval(function () { rule(ownsScreen()); }, 120);
+    } catch (x) {}
+  })();
+
   function note(m) { try { LOG.push((Date.now() - t0) + 'ms ' + m); } catch (e) {} }
   /* v954 STAGING: a sign-in that has been started owns the screen. The tap raises the loading screen
      and marks the attempt in flight; the app's own boot poll refuses to act on any "signed out"
