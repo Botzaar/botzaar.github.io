@@ -11,6 +11,9 @@ let AUTH_WAIT = null;
 
 export function getFirestore(app) {
   try { AUTH = getAuth(app); } catch (e) { AUTH = null; }
+  /* 2244: mint the token as soon as the app hands us its auth, so the first comments read does not have
+     to wait for sign-in to settle and then for the id token before it can ask the server anything. */
+  try { setTimeout(function () { token().catch(function () {}); }, 600); } catch (e) {}
   return { __bzD1: true, app };
 }
 
@@ -67,6 +70,28 @@ function _tokEmpty(reason, entry, extra) {
     }) + (extra ? (' ' + extra) : ''));
   } catch (e) {}
 }
+/* 2244: the page can hold two copies of this module - ext.js imports it with a build query and the app's
+   own compat path imports it with a content hash - and only the copy that had getFirestore(app) called on
+   it has AUTH. The other copy minted no token, so its reads went out with no credential and the worker
+   answered "sign in required". Ask the app's own signed-in user for the token before giving up. */
+async function tokenFallback() {
+  try {
+    const u = (window.__bz && window.__bz.user && window.__bz.user());
+    if (u && typeof u.getIdToken === 'function') {
+      const t = await u.getIdToken();
+      if (t) return String(t);
+    }
+  } catch (e) {}
+  try {
+    const m = await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');
+    const a2 = m.getAuth();
+    if (a2 && a2.currentUser && typeof a2.currentUser.getIdToken === 'function') {
+      const t = await a2.currentUser.getIdToken();
+      if (t) return String(t);
+    }
+  } catch (e) {}
+  return '';
+}
 function token() {
   if (TOK && (Date.now() - TOK_AT) < TOK_TTL_MS) return Promise.resolve(TOK);
   if (TOK_P) return TOK_P;
@@ -74,13 +99,13 @@ function token() {
   TOK_P = (async function () {
     try {
       const a = await authReady();
-      if (!a) { _tokEmpty('no-auth', _E); return ''; }
+      if (!a) { const _tf = await tokenFallback(); if (_tf) { TOK = _tf; TOK_AT = Date.now(); return _tf; } _tokEmpty('no-auth', _E); return ''; }
       /* STAGING: a read issued in the moment between signing in and the session being restored went out with
          no token, came back refused as unauthenticated, and the app showed that refusal to the member as a
          failed account read. Wait for the session to be decided once, then ask for the token. */
       try { if (a.authStateReady) await a.authStateReady(); } catch (e) {}
       const u = a && a.currentUser;
-      if (!u) { _tokEmpty('no-user', _E); return ''; }
+      if (!u) { const _tf = await tokenFallback(); if (_tf) { TOK = _tf; TOK_AT = Date.now(); return _tf; } _tokEmpty('no-user', _E); return ''; }
       let _timedOut = false;
       try {
         const t = await Promise.race([
@@ -88,6 +113,8 @@ function token() {
           new Promise(function (res) { setTimeout(function () { _timedOut = true; res(''); }, 6000); })
         ]);
         if (t) { TOK = String(t); TOK_AT = Date.now(); return t; }
+        const _tf = await tokenFallback();
+        if (_tf) { TOK = _tf; TOK_AT = Date.now(); return _tf; }
         _tokEmpty(_timedOut ? 'race-timeout' : 'idtoken-empty', _E, 'uid=' + String(u.uid || '').slice(0, 10));
         return '';
       } catch (e) { _tokEmpty('idtoken-threw', _E, 'msg=' + String((e && (e.code || e.message)) || e).slice(0, 60)); return ''; }
@@ -428,6 +455,34 @@ function strip(c) {
   if (c.__type === 'orderBy') return { t: 'orderBy', f: c.f, dir: c.dir };
   if (c.__type === 'limit') return { t: 'limit', n: c.n };
   return { t: 'noop' };
+}
+
+/* 2244: a read that must not wait behind the shared queue. The queue runs chunks in order and one slow
+   chunk (a follows count measured at 13s on staging) held every read behind it, so a comments list sat on
+   "Loading comments..." for as long as that chunk took. This goes straight to the worker with its own
+   token wait and its own deadline, so one caller can always get an answer on time. */
+export async function fastQuery(path, constraints, ms) {
+  const to = ms || 6000;
+  let t = '';
+  try { await authReady(); } catch (e) {}
+  try { await userReady(2500); } catch (e) {}
+  try { t = await token(); } catch (e) {}
+  const headers = { 'content-type': 'application/json' };
+  if (t) headers.authorization = 'Bearer ' + t;
+  let ctl = null;
+  try { ctl = new AbortController(); } catch (e) { ctl = null; }
+  const timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, to) : 0;
+  try {
+    const r = await fetch(API + '/v1/batch', { method: 'POST', headers, body: JSON.stringify({ ops: [{ op: 'query', path: String(path || ''), constraints: constraints || [] }] }), signal: ctl ? ctl.signal : undefined });
+    const j = await r.json();
+    const res = (j && j.results && j.results[0]) || {};
+    if (res.error) { const e = new Error(res.message || res.error); e.code = res.error; throw e; }
+    return res.docs || [];
+  } catch (e) {
+    const err = new Error(ctl && ctl.signal && ctl.signal.aborted ? 'stalled' : String((e && e.message) || 'offline'));
+    err.code = ctl && ctl.signal && ctl.signal.aborted ? 'deadline-exceeded' : ((e && e.code) || 'unavailable');
+    throw err;
+  } finally { if (timer) clearTimeout(timer); }
 }
 
 export async function getDocs(q) {
