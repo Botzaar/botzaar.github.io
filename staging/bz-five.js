@@ -1737,16 +1737,6 @@ function bzSettle(fn) {
     try {
       var g = document.getElementById('xGate');
       if (!g) return;
-      /* 2275 STAGING: the tidy-ups below belong to the step-5 sheet, and they are built only while
-         that sheet is actually on screen. gateTidy is re-run on every settle pass - about twenty-five
-         times a second while the email field has focus - and it used to recreate the step-5 markup
-         inside the hidden #xGate on each pass, which is what flashed step-5 content on a phone.
-         Nothing of step 5 is created before step 5 is reached. */
-      var gateShown = false;
-      try {
-        var gcs = getComputedStyle(g);
-        gateShown = gcs.display !== 'none' && gcs.visibility !== 'hidden' && g.getClientRects().length > 0;
-      } catch (eShown) {}
       if (!document.getElementById('bz5logo')) {
         var d = document.createElement('div');
         d.id = 'bz5logo';
@@ -1762,7 +1752,7 @@ function bzSettle(fn) {
       var ga = document.getElementById('xGa'); if (ga) ga.classList.remove('need');
       /* the step's own rule: the primary is off until a username and an avatar are both there */
       /* v1030 STAGING: every field carries a visible label above it, not only a placeholder. */
-      if (gateShown) try {
+      try {
         /* v1279: the two fields were labelled the wrong way round - the username box read "Botzaar name".
            They now carry the approved page's own labels, and the username keeps its rule underneath. */
         [['xGi', 'Username'], ['xGnm', 'Botzaar name']].forEach(function (pair) {
@@ -1844,18 +1834,6 @@ function bzSettle(fn) {
     } catch (e) {}
   }
   try { css(); shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); bzSettle(function () { shortNames(); pickHint(); skipLine(); compact2(); signInState(); gateTidy(); }); } catch (e) {}
-  /* 2275 STAGING: gateTidy now skips step 5 while the step-5 sheet is hidden, so the sheet is
-     tidied when it opens: this pass runs only while #xGate is on screen, and does nothing before. */
-  try {
-    setInterval(function () {
-      var g5 = document.getElementById('xGate');
-      if (!g5) return;
-      var cs5;
-      try { cs5 = getComputedStyle(g5); } catch (e5a) { return; }
-      if (cs5.display === 'none' || cs5.visibility === 'hidden' || !g5.getClientRects().length) return;
-      gateTidy();
-    }, 250);
-  } catch (e5) {}
   /* STAGING: the off state of Enter office was only re-evaluated when the sheet was rebuilt, so picking a card
      left the button looking dead until a reload. Watch the three things the app's own rule reads - the
      username, the name and the pick - and repaint the button the moment all three are there. */
