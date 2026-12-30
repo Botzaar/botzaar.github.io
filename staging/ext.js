@@ -407,12 +407,13 @@ var BZ_LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
         if (t === keep) continue;
         try { t.classList.remove('on'); } catch (e) {}
         try {
-          if (getComputedStyle(t).borderTopWidth !== '0px') {
-            t.style.setProperty('border-color', 'transparent', 'important');
-            setTimeout(function (el) {
-              return function () { try { el.style.removeProperty('border-color'); } catch (e) {} };
-            }(t), 40);
-          }
+          /* 2274: the chosen look is not only the class - the app also writes an inline
+             background and shadow on the tile it selects, so a tile whose class was cleared kept
+             looking chosen. Strip the inline paint too, so the class is the only thing that shows. */
+          t.style.removeProperty('background');
+          t.style.removeProperty('background-color');
+          t.style.removeProperty('box-shadow');
+          t.style.removeProperty('border-color');
         } catch (e) {}
       }
     }
