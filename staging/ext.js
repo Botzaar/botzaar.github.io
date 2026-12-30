@@ -208,23 +208,23 @@ var BZ_LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
   var SEEN={};
   function uidNow(){try{var a=window.__bz&&window.__bz.user&&window.__bz.user();if(a&&a.uid)return a.uid}catch(e){}try{var b=me();if(b&&b.uid)return b.uid}catch(e){}return ""}
   function paint(pid,n){if(!pid)return;try{var l=document.querySelectorAll('[data-shc="'+pid+'"]');for(var i=0;i<l.length;i++)l[i].textContent=String(n)}catch(e){}}
+  /* the app's own data client is the D1 one (window.__bzD1, set by ext.js when it imports bz-d1.js);
+     the firebase-compat handle answers permission-denied for a path its rules do not know. */
+  function d1mod(){return window.__bzD1?Promise.resolve(window.__bzD1):import("./bz-d1.js?v=2251").then(function(D){try{window.__bzD1=D}catch(e){}return D})}
   window.__bzShareCount=function(pid){
-    if(!pid||!window.__bz||!window.__bz.fb)return;
-    window.__bz.fb().then(function(FB){
-      var F=FB.F,db=FB.db;
-      return F.getDocs(F.collection(db,"publicProjects",pid,"shares")).then(function(sn){
-        var n=0;try{n=sn.size||0}catch(e){try{n=(sn.docs||[]).length}catch(x){}}
-        SEEN[pid]=Date.now();paint(pid,n);
+    if(!pid)return;
+    d1mod().then(function(D){
+      return D.countDocs("publicProjects/"+pid+"/shares",[]).then(function(n){
+        SEEN[pid]=Date.now();paint(pid,Number(n)||0);
       });
     }).catch(function(){});
   };
   window.__bzShareRec=function(pid){
-    if(!pid||!window.__bz||!window.__bz.fb)return;
+    if(!pid)return;
     var u=uidNow();
     if(!u)return;
-    window.__bz.fb().then(function(FB){
-      var F=FB.F,db=FB.db;
-      return F.setDoc(F.doc(db,"publicProjects",pid,"shares",u),{ts:Date.now(),uid:u}).then(function(){
+    d1mod().then(function(D){
+      return D.setDoc(D.doc(null,"publicProjects",pid,"shares",u),{ts:Date.now(),uid:u}).then(function(){
         window.__bzShareCount(pid);
       });
     }).catch(function(){});
