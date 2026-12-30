@@ -33,7 +33,9 @@ if (arg === '--next') {
 }
 else if (arg && /^\d+$/.test(arg)) next = parseInt(arg, 10);
 else { console.error('usage: node tools/build-stamp.mjs <number>|--next'); process.exit(1); }
-const out = page.replace(/data-build="\d+"/, 'data-build="' + next + '"');
+// 2271: the script tags keep their own version, and it has to move with the build or a
+// browser serves the previous ext.js from cache and the member runs old code after a deploy.
+const out = page.replace(/data-build="\d+"/, 'data-build="' + next + '"').replace(/\?v=\d+/g, '?v=' + next);
 if (out !== page) fs.writeFileSync(PAGE, out);
 fs.writeFileSync(JSONF, JSON.stringify({ build: String(next) }) + '\n');
 const after = fs.readFileSync(PAGE, 'utf8').match(/data-build="(\d+)"/)[1];
