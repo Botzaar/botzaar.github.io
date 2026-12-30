@@ -111,3 +111,65 @@ var BZ_CM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 window.__bzShareProj=function(nm){try{window.__tlCompose&&window.__tlCompose()}catch(e){}setTimeout(function(){try{var rows=[].slice.call(document.querySelectorAll(".tlPJ"));var want=String(nm||"").trim(),hit=null;for(var i=0;i<rows.length;i++){var b=rows[i].querySelector("b");if(b&&b.textContent.trim()===want){hit=rows[i];break}}if(!hit&&rows.length===1)hit=rows[0];if(hit){var bt=hit.querySelector("[data-pj]");bt&&bt.click()}}catch(e){}},150)};
 var BZ_SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11H5.6A1.6 1.6 0 0 0 4 12.6v6A1.6 1.6 0 0 0 5.6 20h12.8a1.6 1.6 0 0 0 1.6-1.6v-6A1.6 1.6 0 0 0 18.4 11H16"/><path d="M12 3.5v10.5M8.4 7.1 12 3.5l3.6 3.6"/></svg>';
 var BZ_LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21C7 16.5 3 13 3 8.8 3 5.9 5.2 4 7.5 4c1.7 0 3.4 1 4.5 2.6C13.1 5 14.8 4 16.5 4 18.8 4 21 5.9 21 8.8c0 4.2-4 7.7-9 12.2z"/></svg>';
+
+/* v2240: Posts / Projects tabs on the profile, under Edit profile and Share, with a horizontal
+   swipe between them. One project or one post appears under its own tab only. */
+(function(){
+  function esc2(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function ago2(ts){var s=Math.max(1,Math.floor((Date.now()-(ts||0))/1e3));if(s<60)return"now";var m=Math.floor(s/60);if(m<60)return m+"m";var h=Math.floor(m/60);return h<24?h+"h":Math.floor(h/24)+"d"}
+  var built=false,tab="projects";
+  function build(){
+    if(built)return; var sec=document.getElementById("xProjSec"); if(!sec||!sec.parentNode)return;
+    built=true;
+    var bar=document.createElement("div"); bar.className="bztabs"; bar.id="bzTabs";
+    bar.innerHTML='<button type="button" class="bztab on" data-t="projects">Projects</button><button type="button" class="bztab" data-t="posts">Posts</button>';
+    sec.parentNode.insertBefore(bar,sec);
+    var pbox=document.createElement("div"); pbox.id="bzPosts"; pbox.className="bzposts"; pbox.style.display="none";
+    sec.parentNode.insertBefore(pbox,sec.nextSibling);
+    function show(t){
+      tab=t;
+      var on=bar.querySelectorAll(".bztab");
+      for(var i=0;i<on.length;i++)on[i].classList.toggle("on",on[i].getAttribute("data-t")===t);
+      sec.style.display=(t==="projects")?"":"none";
+      pbox.style.display=(t==="posts")?"":"none";
+      if(t==="posts")load();
+    }
+    bar.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".bztab"); if(b)show(b.getAttribute("data-t"));});
+    var sx=0,sy=0,moved=false;
+    function wrap(){var w=document.getElementById("xPpWrap")||document.getElementById("pp")||document.body; return w;}
+    wrap().addEventListener("touchstart",function(e){if(!e.touches||!e.touches[0])return; sx=e.touches[0].clientX; sy=e.touches[0].clientY; moved=false;},{passive:true});
+    wrap().addEventListener("touchmove",function(e){if(!e.touches||!e.touches[0])return; if(Math.abs(e.touches[0].clientX-sx)>12)moved=true;},{passive:true});
+    wrap().addEventListener("touchend",function(e){
+      if(!e.changedTouches||!e.changedTouches[0])return;
+      var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+      if(!moved||Math.abs(dx)<60||Math.abs(dy)>60)return;
+      if(dx<0&&tab==="projects")show("posts");
+      else if(dx>0&&tab==="posts")show("projects");
+    },{passive:true});
+    show("projects");
+  }
+  var loaded=false;
+  function load(){
+    if(loaded)return; loaded=true;
+    var box=document.getElementById("bzPosts"); if(!box)return;
+    box.innerHTML='<div class="bzpe">Loading posts…</div>';
+    try{
+      var u=(window.__bz&&window.__bz.user)?window.__bz.user():null; if(!u){box.innerHTML='<div class="bzpe">Sign in to see your posts.</div>';return;}
+      window.__bz.fb().then(function(FB){
+        var F=FB.F,db=FB.db;
+        return F.getDocs(F.query(F.collection(db,"posts"),F.orderBy("ts","desc"),F.limit(60))).then(function(sn){
+          var a=[]; sn.forEach(function(d){var x=d.data()||{}; if(String(x.uid||"")===String(u.uid)){x.__id=d.id;a.push(x)}});
+          if(!a.length){box.innerHTML='<div class="bzpe">No posts yet.</div>';return;}
+          box.innerHTML=a.map(function(x){
+            var t=esc2(x.text||x.title||"");
+            var isProj=x.kind==="project";
+            return '<div class="bzp"><div class="bzph"><b>'+ago2(x.ts)+'</b>'+(isProj?'<span class="bzpk">PROJECT</span>':'')+'</div>'+
+              (isProj&&x.title?'<div class="bzpt">'+esc2(x.title)+'</div>':'')+
+              (t?'<div class="bzpx">'+t+'</div>':'')+'</div>';
+          }).join("");
+        });
+      }).catch(function(){box.innerHTML='<div class="bzpe">Could not load posts.</div>';});
+    }catch(e){box.innerHTML='<div class="bzpe">Could not load posts.</div>';}
+  }
+  setInterval(build,800);
+})();
