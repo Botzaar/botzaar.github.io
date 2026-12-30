@@ -252,6 +252,48 @@
     el('bzS2priv').onclick = function () { sheet('Privacy', PRIV); };
     el('bzS2conn').onclick = function () { sheet('How to connect', CONN); };
     el('bzS2p').onkeydown = function (e) { if (e.key === 'Enter') emailSignIn(); };
+    /* 2267 STAGING: a stale onboarding overlay (#bzFxS1, fixed, full screen, z-index above
+       everything) was left mounted over this card, and the card itself was left with
+       pointer-events:none, so every tap on Sign in landed on the overlay and did nothing at all:
+       no spinner, no reason, the sheet just sat there. The card owns the screen when it is shown,
+       so the overlay goes and the card takes taps again. */
+    try {
+      var _fx = document.getElementById('bzFxS1');
+      if (_fx && _fx.parentNode) {
+        try { if (window.fxS1Restore) window.fxS1Restore(); } catch (e) {}
+        _fx.parentNode.removeChild(_fx);
+        note('stale onboarding overlay removed');
+      }
+    } catch (e) {}
+    try {
+      var _ids = ['bzS2e', 'bzS2p', 'bzS2go', 'bzS2g', 'bzS2forgot'];
+      for (var _i = 0; _i < _ids.length; _i++) {
+        var _n = el(_ids[_i]);
+        if (!_n) continue;
+        _n.style.setProperty('pointer-events', 'auto', 'important');
+        if (_n.parentNode) _n.parentNode.style.setProperty('pointer-events', 'auto', 'important');
+      }
+    } catch (e) {}
+    /* the overlay has its own timers and can come back, so the card keeps its ground while it is
+       the screen: nothing may sit on top of the button and swallow the tap */
+    try {
+      if (window.__bzSignInGuard) clearInterval(window.__bzSignInGuard);
+      window.__bzSignInGuard = setInterval(function () {
+        if (screen !== 'signin') { clearInterval(window.__bzSignInGuard); window.__bzSignInGuard = 0; return; }
+        try {
+          var x = document.getElementById('bzFxS1');
+          if (x && x.parentNode) {
+            try { if (window.fxS1Restore) window.fxS1Restore(); } catch (e) {}
+            x.parentNode.removeChild(x);
+          }
+          var c = document.getElementById('bzS2go');
+          if (c && getComputedStyle(c).pointerEvents === 'none') {
+            c.style.setProperty('pointer-events', 'auto', 'important');
+            if (c.parentNode) c.parentNode.style.setProperty('pointer-events', 'auto', 'important');
+          }
+        } catch (e) {}
+      }, 500);
+    } catch (e) {}
     /* one-shot: the line is rendered for this document only. A later sign-in card in this same
        document keeps it (GONE stays true), and the next document starts clean. */
     if (GONE) { try { sessionStorage.removeItem('bz-gone-line'); } catch (e) {} }
@@ -894,6 +936,16 @@
     flightStart();
     busy = true; err('');
     el('bzS2go').textContent = 'Signing in…';
+    /* 2267 STAGING: a sign-in that never answers must never sit there silently. If nothing has
+       settled after twenty seconds the card says so in plain words and takes taps again. */
+    var _wd = setTimeout(function () {
+      if (!busy) return;
+      busy = false;
+      var wb = el('bzS2go'); if (wb) wb.textContent = 'Sign in';
+      err('Sign-in did not answer. Check your connection and try again.');
+      note('sign-in watchdog fired');
+      try { flightEnd('sign-in watchdog'); } catch (e) {}
+    }, 20000);
     fb().then(function (X) {
       var A = X.A, auth = X.auth;
       return A.signInWithEmailAndPassword(auth, email, pass).catch(function (e) {
@@ -939,11 +991,14 @@
       });
     }).then(function (cred) {
       busy = false;
+      try { clearTimeout(_wd); } catch (e) {}
+      err('');
       freshSignIn();
       decided = false;
       decide((cred && cred.user) || { uid: '' }, true);
     }).catch(function (e) {
       busy = false;
+      try { clearTimeout(_wd); } catch (e) {}
       var b = el('bzS2go'); if (b) b.textContent = 'Sign in';
       err(friendly(e));
       flightEnd('sign-in failed');
