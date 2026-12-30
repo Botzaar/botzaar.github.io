@@ -487,7 +487,11 @@ export function onSnapshot(target, next, onError) {
     try { var _ld672 = document.getElementById('bzLd'); if (_ld672 && getComputedStyle(_ld672).display !== 'none' && _ld672.getBoundingClientRect().height > 40) return; } catch (eL672) {}
     busy = true;
     try {
-      const isQuery = target.__type === 'query';
+      /* 2242: a collection ref is not a doc. It used to fall into getDoc and send op 'get' on a
+         three-segment path, which the API refuses as "bad path", so any comments list that
+         subscribed to its collection errored and the count stayed empty. Anything that is not an
+         explicit doc is read as a query. */
+      const isQuery = !target || target.__type !== 'doc';
       const s = isQuery ? await getDocs(target) : await getDoc(target);
       const sig = JSON.stringify(isQuery ? s.docs.map((d) => [d.id, d.data()]) : [s.id, s.data()]);
       if (sig !== last) { last = sig; if (typeof next === 'function') next(s); }
