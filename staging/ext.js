@@ -394,3 +394,32 @@ var BZ_LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
+
+/* 2271 STAGING: step 02 keeps one tool selected. The coming-soon tiles set their own state without
+   clearing the tile that was chosen before, so Muse stayed bordered after Cursor was tapped. After
+   any tile in that list is tapped, every other tile loses its selection mark, whatever painted it. */
+(function () {
+  try {
+    function clearOthers(keep) {
+      var tiles = document.querySelectorAll('[id^="xAs_"]');
+      for (var i = 0; i < tiles.length; i++) {
+        var t = tiles[i];
+        if (t === keep) continue;
+        try { t.classList.remove('on'); } catch (e) {}
+        try {
+          if (getComputedStyle(t).borderTopWidth !== '0px') {
+            t.style.setProperty('border-color', 'transparent', 'important');
+            setTimeout(function (el) {
+              return function () { try { el.style.removeProperty('border-color'); } catch (e) {} };
+            }(t), 40);
+          }
+        } catch (e) {}
+      }
+    }
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('[id^="xAs_"]') : null;
+      if (!t) return;
+      setTimeout(function () { clearOthers(t); }, 0);
+    }, true);
+  } catch (e) {}
+})();
