@@ -26,16 +26,12 @@
      painted at once, while the fresh read goes out behind it and repaints when it lands. */
   var _ck="bzCmCache:"+pid, _cc=null;
   try{_cc=JSON.parse(localStorage.getItem(_ck)||"null")}catch(e){_cc=null}
-  var _src=Promise.race([d1CmList(pid,50),_cmTo]);
-  if(_cc&&_cc.d){try{box.innerHTML='<div class="cmx"><div class="cmxE">Loading comments...</div></div>'}catch(e){}}
-  _src.then(function(sn){
-    var a=cmRows(sn).sort(function(x,y){return(x.ts||0)-(y.ts||0)});
-    return Promise.all(a.map(function(c9){
-      return d1c(function(D){return D.getDocs(D.query(D.collection(null,"publicProjects",pid,"comments",c9.__id,"likes"),D.limit(50)))}).then(function(ls){var ar=[];ls.forEach(function(d9){ar.push(d9.id)}),c9.likes=ar}).catch(function(){})
-    })).then(function(){return a})
-  }).then(function(a){
+  /* 2258: the last answer for this project is painted in the same frame as the tap - no spinner and no
+     wait for the read. The fresh read replaces it silently when it lands. */
+  function paint(a){
+    a=a||[];
+    var _typed="";try{var _ti=box.querySelector(".cmxF input");if(_ti&&_ti.value)_typed=_ti.value}catch(e){}
     box._cm=a;
-    try{if(a&&a.length)localStorage.setItem("bzCmCache:"+pid,JSON.stringify({ts:Date.now(),d:a}))}catch(e){}
     var tops=a.filter(function(c){return!c.replyTo}), reps=a.filter(function(c){return!!c.replyTo});
     function one(c,isRep){
       var mine=c.uid===u.uid, lk=Array.isArray(c.likes)?c.likes:[], liked=lk.indexOf(u.uid)>=0;
@@ -61,7 +57,19 @@
     try{
       var _kb=box.querySelector(".cmxF input");
       if(_kb&&!_kb.__bzKb){_kb.__bzKb=1;_kb.addEventListener("focus",function(){setTimeout(function(){try{_kb.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},300)});}
+      if(_typed){var _ti2=box.querySelector(".cmxF input");if(_ti2)_ti2.value=_typed}
     }catch(e){}
+  }
+  var _src=Promise.race([d1CmList(pid,50),_cmTo]);
+  if(_cc&&_cc.d&&_cc.d.length){try{paint(_cc.d)}catch(e){}}
+  _src.then(function(sn){
+    var a=cmRows(sn).sort(function(x,y){return(x.ts||0)-(y.ts||0)});
+    return Promise.all(a.map(function(c9){
+      return d1c(function(D){return D.getDocs(D.query(D.collection(null,"publicProjects",pid,"comments",c9.__id,"likes"),D.limit(50)))}).then(function(ls){var ar=[];ls.forEach(function(d9){ar.push(d9.id)}),c9.likes=ar}).catch(function(){})
+    })).then(function(){return a})
+  }).then(function(a){
+    try{if(a&&a.length)localStorage.setItem("bzCmCache:"+pid,JSON.stringify({ts:Date.now(),d:a}))}catch(e){}
+    paint(a);
   }).catch(function(err){
     var why=(err&&err.code==="deadline-exceeded")?"the server did not answer in time":String((err&&(err.code||err.message))||"error");
     box.innerHTML='<div class="cmx"><div class="cmxE" style="color:#ff9c9c">Could not load comments ('+esc(why)+'). <button type="button" class="cmxRp" data-k="cmreload">Try again</button></div></div>';
