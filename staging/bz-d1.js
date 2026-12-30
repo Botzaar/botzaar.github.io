@@ -13,7 +13,13 @@ export function getFirestore(app) {
   try { AUTH = getAuth(app); } catch (e) { AUTH = null; }
   /* 2244: mint the token as soon as the app hands us its auth, so the first comments read does not have
      to wait for sign-in to settle and then for the id token before it can ask the server anything. */
-  try { setTimeout(function () { token().catch(function () {}); }, 600); } catch (e) {}
+  try {
+    let _w = 0;
+    const _warm = function () {
+      token().then(function (t) { if (!t && ++_w < 20) setTimeout(_warm, 1500); }, function () { if (++_w < 20) setTimeout(_warm, 1500); });
+    };
+    setTimeout(_warm, 500);
+  } catch (e) {}
   return { __bzD1: true, app };
 }
 
@@ -466,7 +472,13 @@ export async function fastQuery(path, constraints, ms) {
   let t = '';
   try { await authReady(); } catch (e) {}
   try { await userReady(2500); } catch (e) {}
-  try { t = await token(); } catch (e) {}
+  /* The first mint of a session is slow: the token is empty until Firebase finishes restoring the user and
+     then asking for an id token. Ask again a few times rather than sending a request that can only be
+     refused, and rather than failing a read the user is waiting for. */
+  for (let k = 0; k < 4 && !t; k++) {
+    try { t = await token(); } catch (e) {}
+    if (!t) { try { await userReady(1500); } catch (e) {} await new Promise(function (r9) { setTimeout(r9, 900); }); }
+  }
   const headers = { 'content-type': 'application/json' };
   if (t) headers.authorization = 'Bearer ' + t;
   let ctl = null;
