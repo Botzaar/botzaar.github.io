@@ -381,7 +381,7 @@ var BZ_LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
   '.tlSub>*{flex:0 0 auto;white-space:nowrap}',
       '.tlSub .tlT{font-size:14.5px;color:#7b8798}',
       '.tlSub:before{content:"\\00B7";color:#7b8798;margin:0 1px}',
-      '.tlB{margin:3px 0 0 55px;font-size:16px;line-height:1.4;color:#e8ecf4;text-align:left;white-space:pre-wrap}',
+      '.tlB{margin:8px 0 0 55px;font-size:16px;line-height:1.4;color:#e8ecf4;text-align:left;white-space:pre-wrap}',
   '.tlP{padding:14px 0!important}',
       '.tlP{padding:14px 0 12px;border-bottom:0}',
       '.tlA,.tlAct,.tlActs{display:flex;align-items:center;gap:26px;margin:10px 0 0 55px;border:0;background:none}',
