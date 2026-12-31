@@ -423,9 +423,9 @@ window.__bzFrameOwn();
 /* 2351: background treatments behind the avatar and header. Pick with ?bg=dots|glow|lines */
 (function(){try{
 var q=(new URLSearchParams(location.search).get("bg")||"").toLowerCase();
-var M={dots:{img:"radial-gradient(circle, rgba(255,255,255,.10) 1px, transparent 1.4px)",size:"14px 14px"},
-glow:{img:"radial-gradient(340px 240px at 50% 0%, rgba(95,208,196,.22), rgba(95,208,196,.06) 55%, transparent 78%)",size:"auto"},
-lines:{img:"repeating-linear-gradient(135deg, rgba(255,255,255,.055) 0 1px, transparent 1px 11px)",size:"auto"}};
+var M={dots:{img:"radial-gradient(circle, rgba(255,255,255,.17) 1.2px, transparent 1.6px)",size:"16px 16px"},
+glow:{img:"radial-gradient(420px 300px at 50% -6%, rgba(95,208,196,.30), rgba(95,208,196,.10) 52%, transparent 80%)",size:"auto"},
+lines:{img:"repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 1px, transparent 1px 12px)",size:"auto"}};
 var m=M[q];if(!m)return;
 var st=document.createElement("style");st.id="bzProfBg";
 st.textContent="#xHead{position:relative}"
