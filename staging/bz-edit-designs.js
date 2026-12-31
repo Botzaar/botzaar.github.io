@@ -1,4 +1,4 @@
-/* bz-edit-designs.js - 2373 STAGING
+/* bz-edit-designs.js - 2374 STAGING
    The Edit Profile page in the same design language as Settings, behind ?edit=1|2|3, so he can pick
    one. Nothing new is added: the same controls, regrouped and spaced the way the matching Settings
    direction is.
@@ -69,12 +69,24 @@
         'font-size:11px!important}'
   };
 
+  /* 2374: every field is its own soft-black box - a muted near-black lifted off the page, no navy. */
+  var BOX =
+    '#pp .bzEr,#pp .bzECard .bzEr,#pp .bzEr:last-child,#pp .bzECard .bzEr:last-child{' +
+      'background:#15171c!important;border:1px solid #23252b!important;border-radius:14px!important;' +
+      'margin:8px 12px!important;padding:0 14px!important;box-sizing:border-box!important;' +
+      'box-shadow:none!important}' +
+    '#pp .bzECard{background:transparent!important;border:0!important;box-shadow:none!important;' +
+      'padding:0!important;margin:0!important}' +
+    '#pp.bzE2 .bzEr{height:58px!important}' +
+    '#pp.bzE3 .bzEr{height:48px!important}' +
+    '#pp .bzUm{margin:0 12px 10px!important}';
+
   function css() {
     var id = 'bzEditDesignCss';
     if (document.getElementById(id)) return;
     var st = document.createElement('style');
     st.id = id;
-    st.textContent = CSS[v];
+    st.textContent = CSS[v] + BOX;
     document.head.appendChild(st);
   }
 
