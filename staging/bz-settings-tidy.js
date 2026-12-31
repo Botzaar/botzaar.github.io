@@ -47,6 +47,17 @@
         'text-align:center!important;line-height:1.5!important;padding:0 8px!important;' +
         'margin:16px 0 16px!important}' +
       '#xSet #bzSetDel{margin-top:0!important}' +
+      /* 2371: the build line sits a little lower, with air under the header rule */
+      '#xSet #xVerF{margin-top:10px!important}' +
+      /* 2371: the photo sheet keeps the Save photo button clear of the tab bar, and still scrolls */
+      '#xCrop{padding-bottom:104px!important}' +
+      /* 2371: X and Facebook marks under the ACCOUNT block, marks only */
+      '#xSet #bzSocial{display:flex!important;align-items:center!important;justify-content:center!important;' +
+        'gap:26px!important;margin:18px 0 4px!important}' +
+      '#xSet #bzSocial a{display:inline-flex!important;align-items:center!important;justify-content:center!important;' +
+        'width:46px!important;height:46px!important;border-radius:14px!important;background:#161c2e!important;' +
+        'border:1px solid #2b3560!important;text-decoration:none!important}' +
+      '#xSet #bzSocial svg{width:22px!important;height:22px!important;fill:#cfd9f5!important}' +
       '#xSet #bzSetDel{margin-bottom:0!important}' +
       /* the sheet scrolls under a fixed Save bar and the tab bar; without this the last block
          (Delete account) cannot be scrolled clear of them */
@@ -123,11 +134,28 @@
     if (old && old.parentNode) old.parentNode.removeChild(old);
   }
 
+  /* 2371: Botzaar's own X and Facebook, as marks only, under the ACCOUNT block */
+  var X_PATH = 'M18.9 1.2h3.7l-8.1 9.2 9.5 12.4h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.9L0 1.2h7.6l5.2 6.9zM17.6 20.6h2L6.5 3.2H4.3z';
+  var FB_PATH = 'M13.5 21v-8.1h2.7l.4-3.1h-3.1V7.8c0-.9.3-1.5 1.6-1.5h1.7V3.5c-.3 0-1.3-.1-2.5-.1-2.4 0-4 1.5-4 4.2v2.3H7.5v3.1h2.7V21z';
+  function social() {
+    var sec = $('bzSetOutSec');
+    if (!sec || $('bzSocial')) return;
+    var row = document.createElement('div');
+    row.id = 'bzSocial';
+    row.innerHTML =
+      '<a href="https://x.com/botzaar_ai" target="_blank" rel="noopener" aria-label="Botzaar on X">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + X_PATH + '"/></svg></a>' +
+      '<a href="https://www.facebook.com/profile.php?id=61597128274558" target="_blank" rel="noopener" aria-label="Botzaar on Facebook">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + FB_PATH + '"/></svg></a>';
+    sec.appendChild(row);
+  }
+
   function run() {
     var s = $('xSet');
     if (!s) return;
     css();
     dropAggregate();
+    try { social(); } catch (e) {}
     /* 2366: the sheet's padding comes from the app's own rule set, which outranks any stylesheet rule
        here, so the space that lets the last block clear the fixed Save bar and tab bar is written
        inline with priority - inline !important beats every rule */
