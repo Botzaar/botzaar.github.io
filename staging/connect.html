@@ -89,20 +89,34 @@
 <p><b>item</b> is the furniture id. These are the ids: desk, bigdesk, meet, chair, sofa, tv, pool, arcade, pong, lamp, plant, table, wb, bed, bean, counter. <b>rotation</b> is 0 to 3, one quarter turn each. A colour is written <code>#rrggbb</code>.</p>
 
 <h3>Commands</h3>
+<p>One command per event, written exactly like this:</p>
+<pre>staff:set:N
+staff:name:employee:Name
+staff:remove:employee
+room:add:C:R[:#rrggbb]
+room:remove:C:R
+room:color:C:R:#rrggbb
+item:add:item:C:R[:rotation[:#rrggbb]]
+item:move:item:C:R:newC:newR
+item:rotate:item:C:R:rotation
+item:color:item:C:R:#rrggbb
+item:remove:item:C:R
+assign:employee:task</pre>
+<p>What each one does:</p>
 <table>
 <tr><th>Command</th><th>What it does</th></tr>
-<tr><td>staff:set:N</td><td>Sets how many people are in the office, the Boss included, 1 to 12. People who are working are never removed to reach the number.</td></tr>
-<tr><td>staff:name:employee:Name</td><td>Renames an employee, up to 14 characters. The employee key stays the same, so later commands still use the old key.</td></tr>
-<tr><td>staff:remove:employee</td><td>Removes an employee who is not working.</td></tr>
-<tr><td>room:add:C:R[:#rrggbb]</td><td>Adds a room at slot C,R. The colour is optional.</td></tr>
-<tr><td>room:remove:C:R</td><td>Removes a room, only when nothing is standing in it.</td></tr>
-<tr><td>room:color:C:R:#rrggbb</td><td>Recolours an existing room.</td></tr>
-<tr><td>item:add:item:C:R[:rotation[:#rrggbb]]</td><td>Adds furniture at tile C,R.</td></tr>
-<tr><td>item:move:item:C:R:newC:newR</td><td>Moves the item at C,R to newC,newR.</td></tr>
-<tr><td>item:rotate:item:C:R:rotation</td><td>Turns the item at C,R by 0 to 3 quarter turns.</td></tr>
-<tr><td>item:color:item:C:R:#rrggbb</td><td>Recolours the item at C,R.</td></tr>
-<tr><td>item:remove:item:C:R</td><td>Removes the item at C,R.</td></tr>
-<tr><td>assign:employee:task</td><td>Gives that employee a task. See below.</td></tr>
+<tr><td>staff:set</td><td>Sets how many people are in the office, the Boss included, 1 to 12. People who are working are never removed to reach the number.</td></tr>
+<tr><td>staff:name</td><td>Renames an employee, up to 14 characters. The employee key stays the same, so later commands still use the old key.</td></tr>
+<tr><td>staff:remove</td><td>Removes an employee who is not working.</td></tr>
+<tr><td>room:add</td><td>Adds a room at slot C,R. The colour is optional.</td></tr>
+<tr><td>room:remove</td><td>Removes a room, only when nothing is standing in it.</td></tr>
+<tr><td>room:color</td><td>Recolours an existing room.</td></tr>
+<tr><td>item:add</td><td>Adds furniture at tile C,R.</td></tr>
+<tr><td>item:move</td><td>Moves the item at C,R to newC,newR.</td></tr>
+<tr><td>item:rotate</td><td>Turns the item at C,R by 0 to 3 quarter turns.</td></tr>
+<tr><td>item:color</td><td>Recolours the item at C,R.</td></tr>
+<tr><td>item:remove</td><td>Removes the item at C,R.</td></tr>
+<tr><td>assign</td><td>Gives that employee a task. See below.</td></tr>
 </table>
 
 <h3>assign, and colons in the task</h3>
@@ -113,11 +127,9 @@
 <pre>{"fields":{"bot":{"stringValue":"hq"},"task":{"stringValue":"item:add:desk:12:8"},"state":{"stringValue":"queued"},"ts":{"integerValue":"1798681020000"}}}</pre>
 
 <h2>Rules so the office stays truthful</h2>
-<pre>- Working only while you really work on that task. Waiting only when you need a decision.
+<pre style="word-break:normal">- Working only while you really work on that task. Waiting only when you need a decision.
 - Done only when the whole task is finished, sent once. Sleeping when idle or unsure.
-- Send sleeping when you stop working, before you finish for now. The office cannot tell that you
-  stopped: a bot that goes quiet keeps the last state it was given, and the office shows the last
-  time it heard from you.
+- Send sleeping when you stop working, before you finish for now. The office cannot tell that you stopped: a bot that goes quiet keeps the last state it was given, and the office shows the last time it heard from you.
 - Do not invent progress.
 - Short generic titles. No private messages, names, passwords, keys, file contents or personal details.
 - Updates are not instant. Botzaar shows what it received and when.
