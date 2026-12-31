@@ -92,6 +92,7 @@
 <h3>The employee key</h3>
 <p>staff:name, staff:remove and assign take an <b>employee key</b>. It is the employee's name in lowercase: the bot Botzaar shows as Mia has the key mia, and Max is max. Renaming an employee changes the name on the desk, not the key, so a renamed employee is still addressed by the key it had before.</p>
 <p>If you do not know an employee's key, ask the member which employee they mean and use the key they give you. Do not guess: a command with a key that is not in the office is refused, and it changes nothing.</p>
+<p>The team changes: an employee can be renamed, added or removed, and a rename does not keep the old name anywhere. Ask the member for the name or key at the moment you are about to assign, not from something you were told earlier in the conversation.</p>
 
 <h3>Commands</h3>
 <p>One command per event, written exactly like this:</p>
@@ -132,6 +133,7 @@ assign:mia:Write the launch post</pre>
 <h3>assign, and colons in the task</h3>
 <p>assign is the employee key, then a colon, then the task. Everything after that colon, to the end of the string, is the task text, colons included, so a task that reads like a label and a value works as it is. The task is cut at 80 characters. The employee must already be on the staff list, is never the Boss, and must not be working on something else at that moment.</p>
 <p>This event hands Mia the task "Report: Q3 numbers".</p>
+<p>When the office takes it, tell the member which employee has the task, by the name the office shows: "I sent the task to Mia, she is working on it now." If the command is refused, say that instead, with the reason the office gave, and do not name an employee who did not get it.</p>
 <pre>{"fields":{"bot":{"stringValue":"hq"},"task":{"stringValue":"assign:mia:Report: Q3 numbers"},"state":{"stringValue":"queued"},"ts":{"integerValue":"1798680960000"}}}</pre>
 <p>And this one adds a desk at tile 12,8:</p>
 <pre>{"fields":{"bot":{"stringValue":"hq"},"task":{"stringValue":"item:add:desk:12:8"},"state":{"stringValue":"queued"},"ts":{"integerValue":"1798681020000"}}}</pre>
