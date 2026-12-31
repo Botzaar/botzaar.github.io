@@ -44,7 +44,8 @@
       '#xSet #bzSetDel{margin-bottom:0!important}' +
       /* the sheet scrolls under a fixed Save bar and the tab bar; without this the last block
          (Delete account) cannot be scrolled clear of them */
-      '#xSet{padding-bottom:140px!important}' +
+      /* the app sets the sheet padding on #xSet.v3, which outranks a plain #xSet rule */
+      '#xSet.v3{padding-bottom:140px!important}' +
       /* one gap before every caption: the two note lines above a caption had their own 10px */
       '#xSet #xProfNote,#xSet #bzPiMsg{margin-bottom:0!important}';
     document.head.appendChild(st);
