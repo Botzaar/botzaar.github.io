@@ -428,7 +428,7 @@ for(var i=0;i<utf.length;i++){var b=utf.charCodeAt(i).toString(2);while(b.length
 var CW=14,RH=14,W=8*CW,H=rows.length*RH,t="";
 for(var r=0;r<rows.length;r++){var bits=rows[r];for(var c=0;c<8;c++){t+="<text x='"+(3+c*CW)+"' y='"+(13+r*RH)+"'>"+bits.charAt(c)+"</text>"}}
 var svg="<svg xmlns='http://www.w3.org/2000/svg' width='"+W+"' height='"+H+"' viewBox='0 0 "+W+" "+H+"'>"
-+"<g fill='#eaf1ff' fill-opacity='0.16' font-family='Helvetica Neue,Helvetica,Arial,sans-serif' font-size='10'>"+t+"</g></svg>";
++"<g fill='#eaf1ff' fill-opacity='0.10' font-family='Helvetica Neue,Helvetica,Arial,sans-serif' font-size='10'>"+t+"</g></svg>";
 var img='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
 var st=document.createElement("style");st.id="bzProfBg";
 st.textContent="#xHead{position:relative}"
