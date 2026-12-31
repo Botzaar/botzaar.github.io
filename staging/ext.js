@@ -373,7 +373,7 @@ var BZ_LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
       '.tlH{display:flex;align-items:flex-start;gap:11px}',
       '.tlAv{width:44px;height:44px;flex:0 0 44px;border-radius:50%;overflow:hidden}',
       '.tlAv svg,.tlAv img{width:44px;height:44px;border-radius:50%}',
-      '.tlWho{display:flex;flex-wrap:nowrap;align-items:baseline;gap:0 5px;min-width:0;white-space:nowrap;overflow:hidden}',
+      '.tlWho{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:baseline;gap:0 5px;min-width:0;white-space:nowrap;overflow:hidden}',
       '.tlNm{display:inline-flex;align-items:baseline;gap:4px;min-width:0;flex:0 1 auto;overflow:hidden}',
       '.tlN{font-size:15px;font-weight:700;line-height:1.25;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}',
       '.tlHd{font-size:14.5px;color:#7b8798;font-weight:400;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}',
