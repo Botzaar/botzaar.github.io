@@ -14,7 +14,7 @@
   var RX = /^[a-z0-9_]{3,20}$/;
   var RESERVED = ['admin', 'boss', 'botzaar', 'root', 'support', 'instinct', 'system', 'official', 'moderator', 'null', 'undefined'];
   var FIELDS = [
-    { id: 'ppName', label: 'Nickname' },
+    { id: 'ppName', label: 'Botzaar name' },
     { id: 'ppAge', label: 'Age' },
     { id: 'ppBio', label: 'About me' },
     { id: 'ppEmail', label: 'Email address' }
