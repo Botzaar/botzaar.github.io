@@ -67,6 +67,17 @@
      above it, so every block on the page reads the same way. A block that is not on screen (the page
      keeps several hidden sections in the same sheet) gets no caption, and one it already had is
      hidden with it - a caption for a hidden block would float on the page on its own. */
+  /* a section whose own content is all hidden is not a section: nothing is drawn for it */
+  function emptySection(sec) {
+    var kids = sec.children;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].tagName === 'H3') continue;
+      var r = kids[i].getBoundingClientRect();
+      if (r.height > 1 && r.width > 1) return false;
+    }
+    return true;
+  }
+
   function cap(sec) {
     var h3 = sec.querySelector('h3');
     if (!h3) return;
@@ -76,7 +87,7 @@
     if (!label) return;
     var id = 'bzCap' + (sec.id || label.replace(/\W+/g, ''));
     var existing = $(id);
-    var onScreen = sec.getBoundingClientRect().height > 1;
+    var onScreen = sec.getBoundingClientRect().height > 1 && !emptySection(sec);
     if (!onScreen) {
       if (existing) existing.style.display = 'none';
       return;
@@ -95,10 +106,22 @@
     h3.style.display = 'none';
   }
 
+  function dropAggregate() {
+    /* 2368: the public-aggregate block is an owner-only maintenance control the app has hidden since
+       v899. He asked for it gone, so it is removed from the page instead of being captioned or hidden:
+       the caption that kept appearing under it was mine, printed for a block with nothing in it. The
+       mechanism itself stays reachable through window.__bzAggRun(). */
+    var agg = $('bzAggCard');
+    if (agg && agg.parentNode) agg.parentNode.removeChild(agg);
+    var old = $('bzCapbzAggCard');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+  }
+
   function run() {
     var s = $('xSet');
     if (!s) return;
     css();
+    dropAggregate();
     /* 2366: the sheet's padding comes from the app's own rule set, which outranks any stylesheet rule
        here, so the space that lets the last block clear the fixed Save bar and tab bar is written
        inline with priority - inline !important beats every rule */
