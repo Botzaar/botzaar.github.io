@@ -36,14 +36,14 @@
     var st = document.createElement('style');
     st.id = 'bzEditRowsCss';
     st.textContent =
-      '#pp .bzEr{display:flex;align-items:center;gap:10px;margin-top:8px}' +
+      '#pp .bzEr{display:flex;align-items:center;gap:12px;margin-top:10px}' +
       '#pp .bzEr:first-child{margin-top:0}' +
-      '#pp .bzEl{flex:0 0 96px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0c8;font-weight:700;line-height:1.25}' +
+      '#pp .bzEl{flex:0 0 104px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0c8;font-weight:700;line-height:1.25}' +
       '#pp .bzEr input,#pp .bzEr textarea{flex:1 1 auto;min-width:0;margin:0!important}' +
       '#pp .bzEr .bzSet{flex:0 0 auto;height:34px;padding:0 14px;border-radius:10px;border:1px solid #5fd0c4;background:transparent;color:#5fd0c4;font:inherit;font-size:12.5px;font-weight:700}' +
       '#pp .bzEr .bzSet[disabled]{opacity:.5}' +
       '#pp .bzEr .bzSet.on{background:#5fd0c4;color:#06211d}' +
-      '#pp .bzUm{flex:1 1 auto;min-width:0;font-size:12px;color:#7f8db0;line-height:1.35}' +
+      '#pp .bzUm{flex:1 1 auto;min-width:0;font-size:12px;color:#7f8db0;line-height:1.35;padding-inline-start:116px;margin-top:2px}' +
       '#pp .bzUm.err{color:#ffb86b}';
     document.head.appendChild(st);
   }
@@ -147,19 +147,32 @@
         var patch = {};
         patch['femo-handle-v1'] = JSON.stringify(h);
         patch['femo-handle-st-v1'] = JSON.stringify('claimed');
+        var refused = [];
+        var keep = function (label) {
+          return function (e) {
+            refused.push(label + ' (' + String((e && (e.code || e.message)) || 'refused') + ')');
+          };
+        };
         var writes = [
-          F.setDoc(F.doc(db, 'users', u.uid), { data: patch, acct: patch }, { merge: true }).catch(function () {}),
-          F.setDoc(F.doc(db, 'publicProfiles', u.uid), { handle: h, uid: u.uid, ts: Date.now() }, { merge: true }).catch(function () {})
+          F.setDoc(F.doc(db, 'users', u.uid), { data: patch, acct: patch }, { merge: true }).catch(keep('the account record')),
+          F.setDoc(F.doc(db, 'publicProfiles', u.uid), { handle: h, uid: u.uid, ts: Date.now() }, { merge: true }).catch(keep('the public profile record'))
         ];
         /* one reservation per member: the handle he just left is freed */
         try {
           writes.push(F.getDocs(F.query(F.collection(db, 'handles'), F.where('uid', '==', u.uid))).then(function (sn) {
             var ps = [];
-            sn.forEach(function (d) { if (String(d.id).toLowerCase() !== h) ps.push(F.deleteDoc(F.doc(db, 'handles', d.id)).catch(function () {})); });
+            sn.forEach(function (d) { if (String(d.id).toLowerCase() !== h) ps.push(F.deleteDoc(F.doc(db, 'handles', d.id)).catch(keep('freeing the old username'))); });
             return Promise.all(ps);
           }).catch(function () {}));
         } catch (e) {}
-        return Promise.all(writes);
+        return Promise.all(writes).then(function () {
+          if (refused.length) {
+            var err3 = new Error('partial');
+            err3.bz = 'partial';
+            err3.which = refused.join(', ');
+            throw err3;
+          }
+        });
       });
     }).then(function () {
       go.textContent = 'Set'; go.classList.add('on'); go.disabled = false;
@@ -172,6 +185,7 @@
       back();
       var bz = String((err && err.bz) || '');
       if (bz === 'taken') say(msg, 'That username is taken. Try another.', true);
+      else if (bz === 'partial') say(msg, 'Your username was reserved, but the server refused to save ' + String(err && err.which || 'part of it') + '. Tell us and we will fix it.', true);
       else say(msg, 'The server refused that username just now. Try again in a moment.', true);
     });
   }
