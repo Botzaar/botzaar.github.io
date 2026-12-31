@@ -154,7 +154,7 @@
       '#pp .bzEr:first-child{margin-top:0}' +
       '#pp .bzEl{flex:0 0 104px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0c8;font-weight:700;line-height:1.25}' +
       '#pp .bzEr input,#pp .bzEr textarea{flex:1 1 auto;min-width:0;margin:0!important}' +
-      '#pp .bzEr .bzSet{flex:0 0 auto;height:34px;padding:0 14px;border-radius:10px;border:1px solid #5fd0c4;background:transparent;color:#5fd0c4;font:inherit;font-size:12.5px;font-weight:700}' +
+      '#pp .bzEr .bzSet{flex:0 0 auto;height:42px;padding:0 14px;border-radius:12px;border:1px solid #5fd0c4;background:transparent;color:#5fd0c4;font:inherit;font-size:12.5px;font-weight:700}' +
       '#pp .bzEr .bzSet[disabled]{opacity:.5}' +
       '#pp .bzEr .bzSet.on{background:#5fd0c4;color:#06211d}' +
       '#pp .bzUm{flex:1 1 auto;min-width:0;font-size:12px;color:#7f8db0;line-height:1.35;padding-inline-start:116px;margin-top:2px}' +
