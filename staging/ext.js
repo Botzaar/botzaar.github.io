@@ -431,3 +431,11 @@ var _ap=window.__bzFrameApply;if(typeof _ap==="function")window.__bzFrameApply=f
 document.addEventListener("click",function(){setTimeout(function(){try{window.__bzFrameOwn()}catch(e){}},0)},true);
 window.__bzFrameOwn();
 }catch(e){}})();
+
+/* 2345: the old pixel frame ring (.pxR) must not show behind a chosen style; each style is the only thing around the photo. */
+(function(){try{
+var css="#xW[data-fs] .pxR{display:none!important}"
++"#xPv .av2[data-fs] .pxR{display:none!important}"
++"#xW[data-fs]{border:0!important}";
+var st=document.createElement("style");st.id="bzFrameNoOldRing";st.textContent=css;document.head.appendChild(st);
+}catch(e){}})();
