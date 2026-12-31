@@ -420,16 +420,19 @@ document.addEventListener("click",function(){setTimeout(function(){try{window.__
 window.__bzFrameOwn();
 }catch(e){}})();
 
-/* 2353: static columns of 0s and 1s behind the profile header (owner profile and public view) */
+/* 2356: the profile background is a sentence written in binary, one character per row */
 (function(){try{
-var svg="<svg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'>"
-+"<g fill='#eaf1ff' fill-opacity='0.16' font-family='Helvetica Neue,Helvetica,Arial,sans-serif' font-size='10'>"
-+"<text x='3' y='13'>0</text><text x='3' y='27'>1</text><text x='3' y='41'>1</text><text x='3' y='55'>0</text><text x='3' y='69'>1</text><text x='3' y='83'>0</text><text x='17' y='13'>1</text><text x='17' y='27'>0</text><text x='17' y='41'>1</text><text x='17' y='55'>1</text><text x='17' y='69'>0</text><text x='17' y='83'>1</text><text x='31' y='13'>0</text><text x='31' y='27'>0</text><text x='31' y='41'>1</text><text x='31' y='55'>0</text><text x='31' y='69'>1</text><text x='31' y='83'>1</text><text x='45' y='13'>1</text><text x='45' y='27'>1</text><text x='45' y='41'>0</text><text x='45' y='55'>1</text><text x='45' y='69'>0</text><text x='45' y='83'>0</text>"
-+"</g></svg>";
+var TXT="Welcome to the new economy with pi";
+var utf=unescape(encodeURIComponent(TXT)),rows=[];
+for(var i=0;i<utf.length;i++){var b=utf.charCodeAt(i).toString(2);while(b.length<8)b="0"+b;rows.push(b)}
+var CW=14,RH=14,W=8*CW,H=rows.length*RH,t="";
+for(var r=0;r<rows.length;r++){var bits=rows[r];for(var c=0;c<8;c++){t+="<text x='"+(3+c*CW)+"' y='"+(13+r*RH)+"'>"+bits.charAt(c)+"</text>"}}
+var svg="<svg xmlns='http://www.w3.org/2000/svg' width='"+W+"' height='"+H+"' viewBox='0 0 "+W+" "+H+"'>"
++"<g fill='#eaf1ff' fill-opacity='0.16' font-family='Helvetica Neue,Helvetica,Arial,sans-serif' font-size='10'>"+t+"</g></svg>";
 var img='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
 var st=document.createElement("style");st.id="bzProfBg";
 st.textContent="#xHead{position:relative}"
-+"#xHead::before,#xPv .hd2::before{content:\"\";position:absolute;inset:-14px -14px -6px;z-index:0;pointer-events:none;background-image:"+img+";background-size:56px 98px;background-position:0 0;background-repeat:repeat;-webkit-mask-image:linear-gradient(to bottom, #000 0%, #000 44%, rgba(0,0,0,.55) 62%, rgba(0,0,0,.2) 80%, transparent 96%);mask-image:linear-gradient(to bottom, #000 0%, #000 44%, rgba(0,0,0,.55) 62%, rgba(0,0,0,.2) 80%, transparent 96%)}"
++"#xHead::before,#xPv .hd2::before{content:\"\";position:absolute;inset:-14px -14px -6px;z-index:0;pointer-events:none;background-image:"+img+";background-size:"+W+"px "+H+"px;background-position:0 0;background-repeat:repeat;-webkit-mask-image:linear-gradient(to bottom, #000 0%, #000 44%, rgba(0,0,0,.55) 62%, rgba(0,0,0,.2) 80%, transparent 96%);mask-image:linear-gradient(to bottom, #000 0%, #000 44%, rgba(0,0,0,.55) 62%, rgba(0,0,0,.2) 80%, transparent 96%)}"
 +"#xHead>*{position:relative;z-index:1}"
 +"#xPv .hd2{position:relative}#xPv .hd2>*{position:relative;z-index:1}";
 document.head.appendChild(st);
