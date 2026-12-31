@@ -71,6 +71,8 @@
     var h3 = sec.querySelector('h3');
     if (!h3) return;
     var label = labelOf(h3);
+    /* 2365: he renamed this block - the caption reads "AI agent connection", nothing else changes */
+    if (label === 'Instinct connection') label = 'AI agent connection';
     if (!label) return;
     var id = 'bzCap' + (sec.id || label.replace(/\W+/g, ''));
     var existing = $(id);
