@@ -3476,8 +3476,11 @@ function bzTeamPush(){try{
   var sig=bzTeamSig();if(!sig)return;
   var last='';try{last=localStorage.getItem('bz-team-sig')||'';}catch(e){}
   if(sig===last)return;
+  /* v24: claim the signature before the write. A burst of paints in the same second used to send one
+     team event each, because the marker was only set when the first write resolved. */
+  try{localStorage.setItem('bz-team-sig',sig);}catch(e){}
   var doc={bot:'team',state:'sleeping',task:'Team list',detail:sig.slice(0,240),ts:Date.now(),ownerId:cUser.uid};
-  FB.F.addDoc(FB.F.collection(FB.db,'inbox',apiTok,'events'),doc).then(function(){try{localStorage.setItem('bz-team-sig',sig);}catch(e){}}).catch(function(){});
+  FB.F.addDoc(FB.F.collection(FB.db,'inbox',apiTok,'events'),doc).catch(function(){try{localStorage.removeItem('bz-team-sig');}catch(e){}});
 }catch(e){}}
 window.__bzTeamPush=bzTeamPush;
 function empSave(){try{
