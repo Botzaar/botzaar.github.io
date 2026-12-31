@@ -420,6 +420,20 @@ document.addEventListener("click",function(){setTimeout(function(){try{window.__
 window.__bzFrameOwn();
 }catch(e){}})();
 
+/* 2351: background treatments behind the avatar and header. Pick with ?bg=dots|glow|lines */
+(function(){try{
+var q=(new URLSearchParams(location.search).get("bg")||"").toLowerCase();
+var M={dots:{img:"radial-gradient(circle, rgba(255,255,255,.10) 1px, transparent 1.4px)",size:"14px 14px"},
+glow:{img:"radial-gradient(340px 240px at 50% 0%, rgba(95,208,196,.22), rgba(95,208,196,.06) 55%, transparent 78%)",size:"auto"},
+lines:{img:"repeating-linear-gradient(135deg, rgba(255,255,255,.055) 0 1px, transparent 1px 11px)",size:"auto"}};
+var m=M[q];if(!m)return;
+var st=document.createElement("style");st.id="bzProfBg";
+st.textContent="#xHead{position:relative}"
++"#xHead::before{content:\"\";position:absolute;inset:-14px -10px -6px;z-index:0;pointer-events:none;border-radius:24px;background-image:"+m.img+";background-size:"+m.size+";background-position:0 0;background-repeat:repeat;-webkit-mask-image:radial-gradient(118% 104% at 50% 34%, #000 50%, transparent 100%);mask-image:radial-gradient(118% 104% at 50% 34%, #000 50%, transparent 100%)}"
++"#xHead>*{position:relative;z-index:1}";
+document.head.appendChild(st);
+}catch(e){}})();
+
 /* 2345: the old pixel frame ring (.pxR) must not show behind a chosen style; each style is the only thing around the photo. */
 (function(){try{
 var css="#xW[data-fs] .pxR{display:none!important}"
