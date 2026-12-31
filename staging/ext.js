@@ -420,20 +420,20 @@ document.addEventListener("click",function(){setTimeout(function(){try{window.__
 window.__bzFrameOwn();
 }catch(e){}})();
 
-/* 2351: background treatments behind the avatar and header. Pick with ?bg=dots|glow|lines */
+/* 2353: static columns of 0s and 1s behind the profile header (owner profile and public view) */
 (function(){try{
-var q=(new URLSearchParams(location.search).get("bg")||"").toLowerCase();
-var M={dots:{img:"radial-gradient(circle, rgba(255,255,255,.17) 1.2px, transparent 1.6px)",size:"16px 16px"},
-glow:{img:"radial-gradient(420px 300px at 50% -6%, rgba(95,208,196,.30), rgba(95,208,196,.10) 52%, transparent 80%)",size:"auto"},
-lines:{img:"repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 1px, transparent 1px 12px)",size:"auto"}};
-var m=M[q];if(!m)return;
+var svg="<svg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'>"
++"<g fill='#eaf1ff' fill-opacity='0.16' font-family='ui-monospace,SFMono-Regular,Menlo,monospace' font-size='9'>"
++"<text x='3' y='13'>0</text><text x='3' y='27'>1</text><text x='3' y='41'>1</text><text x='3' y='55'>0</text><text x='3' y='69'>1</text><text x='3' y='83'>0</text><text x='17' y='13'>1</text><text x='17' y='27'>0</text><text x='17' y='41'>1</text><text x='17' y='55'>1</text><text x='17' y='69'>0</text><text x='17' y='83'>1</text><text x='31' y='13'>0</text><text x='31' y='27'>0</text><text x='31' y='41'>1</text><text x='31' y='55'>0</text><text x='31' y='69'>1</text><text x='31' y='83'>1</text><text x='45' y='13'>1</text><text x='45' y='27'>1</text><text x='45' y='41'>0</text><text x='45' y='55'>1</text><text x='45' y='69'>0</text><text x='45' y='83'>0</text>"
++"</g></svg>";
+var img='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
 var st=document.createElement("style");st.id="bzProfBg";
 st.textContent="#xHead{position:relative}"
-+"#xHead::before{content:\"\";position:absolute;inset:-14px -10px -6px;z-index:0;pointer-events:none;border-radius:24px;background-image:"+m.img+";background-size:"+m.size+";background-position:0 0;background-repeat:repeat;-webkit-mask-image:radial-gradient(118% 104% at 50% 34%, #000 50%, transparent 100%);mask-image:radial-gradient(118% 104% at 50% 34%, #000 50%, transparent 100%)}"
-+"#xHead>*{position:relative;z-index:1}";
++"#xHead::before,#xPv .hd2::before{content:\"\";position:absolute;inset:-14px -10px -6px;z-index:0;pointer-events:none;border-radius:24px;background-image:"+img+";background-size:56px 98px;background-position:0 0;background-repeat:repeat;-webkit-mask-image:radial-gradient(118% 104% at 50% 34%, #000 52%, transparent 100%);mask-image:radial-gradient(118% 104% at 50% 34%, #000 52%, transparent 100%)}"
++"#xHead>*{position:relative;z-index:1}"
++"#xPv .hd2{position:relative}#xPv .hd2>*{position:relative;z-index:1}";
 document.head.appendChild(st);
 }catch(e){}})();
-
 /* 2345: the old pixel frame ring (.pxR) must not show behind a chosen style; each style is the only thing around the photo. */
 (function(){try{
 var css="#xW[data-fs] .pxR{display:none!important}"
