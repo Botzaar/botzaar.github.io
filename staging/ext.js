@@ -370,8 +370,8 @@ var BZ_LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
     var st = document.createElement('style');
     st.id = 'bzXCard';
     st.textContent = [
-      '.tlH{display:flex;align-items:flex-start;gap:11px}',
-      '.tlAv{width:44px;height:44px;flex:0 0 44px;border-radius:50%;overflow:hidden}',
+      '.tlH{display:flex;align-items:flex-start;gap:11px;height:18px;position:relative}',
+      '.tlAv{width:44px;height:44px;flex:0 0 44px;border-radius:50%;overflow:hidden;position:absolute;left:0;top:0}',
       '.tlAv svg,.tlAv img{width:44px;height:44px;border-radius:50%}',
       '.tlWho{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:baseline;gap:0 5px;min-width:0;white-space:nowrap;overflow:hidden}',
       '.tlNm{display:inline-flex;align-items:baseline;gap:4px;min-width:0;flex:0 1 auto;overflow:hidden}',
@@ -382,6 +382,7 @@ var BZ_LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
       '.tlSub .tlT{font-size:14.5px;color:#7b8798}',
       '.tlSub:before{content:"\\00B7";color:#7b8798;margin:0 1px}',
       '.tlB{margin:3px 0 0 55px;font-size:16px;line-height:1.4;color:#e8ecf4;text-align:left;white-space:pre-wrap}',
+  '.tlP{padding:14px 0!important}',
       '.tlP{padding:14px 0 12px;border-bottom:0}',
       '.tlA,.tlAct,.tlActs{display:flex;align-items:center;gap:26px;margin:10px 0 0 55px;border:0;background:none}',
       '.tlA button,.tlAct button,.tlActs button{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;height:auto!important;min-height:0!important;color:#7b8798!important;font-size:13px!important;font-weight:400!important}',
