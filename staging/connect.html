@@ -93,6 +93,12 @@
 <p>staff:name, staff:remove and assign take an <b>employee key</b>. It is the employee's name in lowercase: the bot Botzaar shows as Mia has the key mia, and Max is max. Renaming an employee changes the name on the desk, not the key, so a renamed employee is still addressed by the key it had before.</p>
 <p>If you do not know an employee's key, ask the member which employee they mean and use the key they give you. Do not guess: a command with a key that is not in the office is refused, and it changes nothing.</p>
 
+<h3>Reading the team</h3>
+<p>The key reads its own office and nothing else. Ask for the newest events and read the newest one whose <b>bot</b> is <b>team</b>: its <b>detail</b> carries the team as key=name pairs separated by semicolons, for example <code>mia=Mia;ruby=Ruby;max=Max</code>. Those are the keys to use in assign.</p>
+<pre>GET https://firestore.googleapis.com/v1/projects/agent-hq-a5d21/databases/(default)/documents/inbox/&lt;KEY&gt;/events?pageSize=20&amp;orderBy=ts%20desc</pre>
+<p>The office writes a new team event whenever an employee is added, renamed or removed, the next time the member opens their office. Read it again before you assign, instead of remembering a name from earlier: a renamed employee is gone from the list under the old name. The same events come back from the read_office tool on the MCP link, and the MCP link also carries assign_task, which sends the assign command for you.</p>
+<p>A wrong or revoked key answers 403 here too, and reads nothing.</p>
+
 <h3>Commands</h3>
 <p>One command per event, written exactly like this:</p>
 <pre>staff:set:N

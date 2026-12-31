@@ -3466,6 +3466,20 @@ var dashOn=false,dashT=0,dashMapT=0,SJ=null,SJload=false;var dashS0='',dashN=0;
 function dEsc(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
 function dashMap(){}
 var EMPN={},EMPO=[],empEdit=false,empDrag=false;/* 719: the staff list is a set of at most twelve names. It is normalised on the way in, so a stored value that grew through the old merge bug cannot be read back into memory and written out again. */function empoNorm(a){var out=[],seen={};if(!Array.isArray(a))return out;for(var i=0;i<a.length;i++){var n=String(a[i]==null?'':a[i]).trim();if(!n||seen[n])continue;if(out.length>=12)break;seen[n]=1;out.push(n);}return out;}window.__bzEmpoNorm=empoNorm;try{EMPN=JSON.parse(localStorage.getItem('femo-empn-v1')||'{}')||{};EMPO=empoNorm(JSON.parse(localStorage.getItem('femo-empo-v1')||'[]')||[]);try{var _es=JSON.stringify(EMPO);if(localStorage.getItem('femo-empo-v1')!==_es)localStorage.setItem('femo-empo-v1',_es);}catch(e2){}}catch(e){}
+/* v23: the office tells the member's agent who is on the team, by key and by the name shown on
+   the desk. One event, rewritten whenever the roster or a name changes, so a rename or a removal is
+   what the agent reads next and an old name is never the answer. The office ignores bot "team" when
+   it draws itself. */
+function bzTeamSig(){try{return hqStaff().map(function(k){return k+'='+String(dispN(k));}).join(';');}catch(e){return '';}}
+function bzTeamPush(){try{
+  if(!(FB&&cUser&&apiTok))return;
+  var sig=bzTeamSig();if(!sig)return;
+  var last='';try{last=localStorage.getItem('bz-team-sig')||'';}catch(e){}
+  if(sig===last)return;
+  var doc={bot:'team',state:'sleeping',task:'Team list',detail:sig.slice(0,240),ts:Date.now(),ownerId:cUser.uid};
+  FB.F.addDoc(FB.F.collection(FB.db,'inbox',apiTok,'events'),doc).then(function(){try{localStorage.setItem('bz-team-sig',sig);}catch(e){}}).catch(function(){});
+}catch(e){}}
+window.__bzTeamPush=bzTeamPush;
 function empSave(){try{
   /* v764: the roster is every employee standing in the office, not only the renamed ones,
      so an employee nobody renamed is never mistaken for an unused slot. */
@@ -3488,7 +3502,8 @@ function empDecor(){var box=document.getElementById('dIn'),ad=document.getElemen
 function empMsg(t){var m=document.getElementById('empMsg');if(!m)return;m.textContent=t;clearTimeout(empMsg.t);empMsg.t=setTimeout(function(){m.textContent='';},4000);}
 function empRename(nm){__bzPrompt('New name for '+dispN(nm)+' (max 14 characters, only in your office):',dispN(nm),function(v){v=v.replace(/[<>&"]/g,'').trim().slice(0,14);if(!v){delete EMPN[nm];}else EMPN[nm]=v;empSave();dashRender();},'Rename employee');}
 function empDelete(nm,st){if(nm==='femo')return;if(st==='working'){empMsg('Employee is working. It can be removed when the work finishes.');return;}
-__bzConfirm('Remove '+dispN(nm)+' from the office? Their desk stays.','Remove',function(){var o=objs.filter(function(q){return q.id==='a_'+nm;})[0];if(!o)return;snapshot();objs.splice(objs.indexOf(o),1);EMPO=EMPO.filter(function(x){return x!==nm;});delete EMPN[nm];empSave();selObj=null;changed();dashRender();});}
+__bzConfirm('Remove '+dispN(nm)+' from the office? Their desk stays.','Remove',function(){var o=objs.filter(function(q){return q.id==='a_'+nm;})[0];if(!o)return;snapshot();objs.splice(objs.indexOf(o),1);EMPO=EMPO.filter(function(x){return x!==nm;});delete EMPN[nm];empSave();selObj=null;changed();dashRender();});
+}
 function empAdd(){var used={};objs.forEach(function(o){if(o.id.indexOf('a_')===0)used[o.id.slice(2)]=1;});var pool=AGN.filter(function(n){return n!=='femo'&&!used[n];});if(!pool.length){empMsg('All 11 characters are already in the office.');return;}
 var nm=pool[0],em=BY.employee,dk=BY.desk;if(!em||!dk){empMsg('Cannot add right now.');return;}
 for(var r=0;r<W-1;r++)for(var c=0;c<W;c++){if(canPlace(em,c,r,0,null)&&canPlace(dk,c,r+1,0,null)){snapshot();objs.push({id:'a_'+nm,c:c,r:r,rot:0});objs.push({id:'desk',c:c,r:r+1,rot:0,col:WOOD[0]});EMPO.push(nm);if(!EMPN[nm])EMPN[nm]=dispN(nm);empSave();selObj=null;changed();dashRender();return;}}
@@ -3549,6 +3564,7 @@ box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
 }if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();})();
 function SW(id,v){var e=document.getElementById(id);if(!e)return;if(e.__v===v)return;e.__v=v;e.innerHTML=v;}
 function dashRender(){
+try{bzTeamPush();}catch(e){}
 if(document.hidden||!dashOn)return;
 if(!bzDashVis())return;
 /* v709: nothing that looks like a dead or contradictory office. Until the first live snapshot has arrived
@@ -3557,7 +3573,7 @@ var _FEED=!!(isConn()&&LIVE.ok);var _CONN=!_FEED;var _PEND=!!(isConn()||(cUser&&
 var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}).filter(function(o){return bzVisible(String(o.id).slice(2));});
 /* v839: the rows are drawn from the snapshot the account already has. The agent links are a second, later
    source; waiting for them left the list empty with the counters already filled. */
-if(!ags.length&&LIVE.ev&&LIVE.ev.length){var _seen={},_l=[];LIVE.ev.forEach(function(x){var b=String(x&&x.bot||'');if(!b||b.toLowerCase()==='hq')return;if(_seen[b])return;_seen[b]=1;_l.push(b);});_l.sort();ags=_l.map(function(n){return {id:'a_'+n};});}
+if(!ags.length&&LIVE.ev&&LIVE.ev.length){var _seen={},_l=[];LIVE.ev.forEach(function(x){var b=String(x&&x.bot||'');if(!b||b.toLowerCase()==='hq'||b.toLowerCase()==='team')return;if(_seen[b])return;_seen[b]=1;_l.push(b);});_l.sort();ags=_l.map(function(n){return {id:'a_'+n};});}
 /* v840: this block used to sit below the row build and below the _FIRST line, so both of those read these
    flags as undefined: the placeholder check at the row build was always falsy, which threw away every real
    row and painted empty placeholders on every render, and _FIRST was always falsy. Computed first now. */
@@ -3584,7 +3600,7 @@ var _hasL=Object.prototype.hasOwnProperty.call(LIVE.a,nm);var stt=_hasL?agKind(n
 /* v853: the member's own line carries his own newest report, and it reads as his own line: his name, then his
    assistant and what it is doing, not a bot name standing where a state belongs. */
 if(nm==='femo'&&stt==='nodata'&&_FEED&&LIVE.ev&&LIVE.ev.length){var _lu=null;
- for(var _k9=0;_k9<LIVE.ev.length;_k9++){var _e9=LIVE.ev[_k9];if(!_lu||validTs(_e9.ts)>validTs(_lu.ts))_lu=_e9;}
+ for(var _k9=0;_k9<LIVE.ev.length;_k9++){var _e9=LIVE.ev[_k9];if(String(_e9&&_e9.bot||'').toLowerCase()==='team')continue;if(!_lu||validTs(_e9.ts)>validTs(_lu.ts))_lu=_e9;}
  if(_lu){var _bn9=window.__bzName?window.__bzName(String(_lu.bot||'')):String(_lu.bot||'');
   var _st9=String(_lu.status||_lu.state||'');if(_lu.done)_st9='done';
   var _wd9=_st9==='done'?'finished':(_st9==='waiting'?'needs your OK':(_st9==='working'?'working':(_st9==='queued'?'queued':'idle')));
@@ -3626,7 +3642,7 @@ var pn='';try{pn=(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name
 SW('dBr','<svg viewBox="0 0 6235 1280" style="height:22px;width:auto;display:inline-block;vertical-align:-2px" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>');
 /* v853: one newest-first list of his own updates, built where the live data is in scope, so the sheet behind
    his row can show every update and not only the last one. */
-try{var _mu9=[];LIVE.ev.forEach(function(x){_mu9.push({bot:String(x.bot||''),text:String(x.text||x.task||''),ts:validTs(x.ts),st:String(x.status||'')});});
+try{var _mu9=[];LIVE.ev.forEach(function(x){if(String(x.bot||'').toLowerCase()==='team')return;_mu9.push({bot:String(x.bot||''),text:String(x.text||x.task||''),ts:validTs(x.ts),st:String(x.status||'')});});
 _mu9.sort(function(p,q){return q.ts-p.ts;});window.__bzMyUpdates=_mu9;}catch(e){}
 var lv=document.getElementById('dLive');lv.className='live'+(playing?'':' off');var on=_LVDATA&&LIVE.ev.length>0,wt=_LVDATA&&!on,lastT=0,quiet=false;LIVE.ev.forEach(function(x){var v=validTs(x.ts);if(v>lastT)lastT=v;});quiet=on&&(!lastT||Date.now()-lastT>LIVE_EXP);lv.className='live'+(on&&!quiet?'':' off');var _pill='';
 if(_KNOWN){
