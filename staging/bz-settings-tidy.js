@@ -40,7 +40,13 @@
       /* the three-button row spans the card, level with the full-width rows above it */
       '#xSet #bzConnRow{width:100%!important;margin-top:10px!important}' +
       /* the note under ACCOUNT sits off the buttons, not against them */
-      '#xSet #bzSetDelNote{margin:16px 2px 8px!important}' +
+      /* 2369: the delete warning sits under Sign out, centred, with room of its own - its second
+         line was being covered by the Delete account button */
+      '#xSet #bzSetDelNote{display:block!important;height:auto!important;max-height:none!important;' +
+        'min-height:0!important;overflow:visible!important;white-space:normal!important;' +
+        'text-align:center!important;line-height:1.5!important;padding:0 8px!important;' +
+        'margin:16px 0 16px!important}' +
+      '#xSet #bzSetDel{margin-top:0!important}' +
       '#xSet #bzSetDel{margin-bottom:0!important}' +
       /* the sheet scrolls under a fixed Save bar and the tab bar; without this the last block
          (Delete account) cannot be scrolled clear of them */

@@ -11,7 +11,7 @@
   if (window.__bzSetVariants) return;
   window.__bzSetVariants = 1;
 
-  var m = /[?&]set=([123])(?:&|$)/.exec(String(location.search || ''));
+  var m = /[?&]set=([1234])(?:&|$)/.exec(String(location.search || ''));
   if (!m) return;
   var v = m[1];
 
@@ -61,7 +61,39 @@
       '#xSet.bzV3 #bzConnRow>button{height:36px!important;border-radius:9px!important;font-size:11px!important}' +
       '#xSet.bzV3 #xLgG{gap:6px!important;padding:6px 0!important}' +
       '#xSet.bzV3 #xLgG button{height:32px!important;border-radius:9px!important;font-size:11px!important}' +
-      '#xSet.bzV3 #bzSetDelNote{margin:10px 2px 6px!important;font-size:11px!important}'
+      '#xSet.bzV3 #bzSetDelNote{margin:10px 2px 6px!important;font-size:11px!important}',
+
+    /* 4 - iOS grouped list: a small grey header above one card per section, one row per setting with
+       an icon chip on the left and its control on the right, and the header collapses its section */
+    '4':
+      '#xSet.bzV4 .cap{display:flex!important;align-items:center!important;justify-content:space-between!important;' +
+        'margin:22px 8px 8px!important;font-size:11px!important;letter-spacing:.2px!important;color:#8fa0c8!important;' +
+        'cursor:pointer!important;user-select:none!important}' +
+      '#xSet.bzV4 .cap::after{content:"\\2304";font-size:14px;line-height:1;color:#6f7d9c}' +
+      '#xSet.bzV4 .cap.bzShut::after{transform:rotate(-90deg)}' +
+      '#xSet.bzV4 #xSetN .card,#xSet.bzV4 .sec{background:#131a2c!important;border:1px solid #232c44!important;' +
+        'border-radius:16px!important;padding:0 16px!important;margin:0!important}' +
+      '#xSet.bzV4 #xSetN .card.bzShut,#xSet.bzV4 .sec.bzShut{display:none!important}' +
+      '#xSet.bzV4 #xSetN .card .row,#xSet.bzV4 .sec .row{height:54px!important;border-bottom:1px solid #1c2437!important;' +
+        'justify-content:space-between!important;gap:12px!important}' +
+      '#xSet.bzV4 #xSetN .card>*:last-child,#xSet.bzV4 .sec>*:last-child{border-bottom:0!important}' +
+      '#xSet.bzV4 .sec>div,#xSet.bzV4 .sec>button{margin:0!important;border-radius:0!important;' +
+        'border:0!important;border-bottom:1px solid #1c2437!important;background:transparent!important;' +
+        'text-align:left!important;padding:0 0 0 40px!important;height:54px!important;font-size:14px!important}' +
+      '#xSet.bzV4 .sec>#bzKeyCard{margin:0!important;border-bottom:1px solid #1c2437!important}' +
+      '#xSet.bzV4 #bzKeyCard>*{margin:0!important;border-radius:0!important;border:0!important;' +
+        'border-bottom:1px solid #1c2437!important;background:transparent!important;padding-left:40px!important}' +
+      '#xSet.bzV4 #bzKeyBox2{padding:12px 0 12px 40px!important;font-size:13px!important}' +
+      '#xSet.bzV4 #bzConnRow{width:100%!important;gap:0!important;margin:0!important;border-bottom:1px solid #1c2437!important}' +
+      '#xSet.bzV4 #bzConnRow>button{height:54px!important;border-radius:0!important;border:0!important;' +
+        'border-left:1px solid #1c2437!important;background:transparent!important;font-size:13px!important}' +
+      '#xSet.bzV4 #bzConnRow>button:first-child{border-left:0!important}' +
+      '#xSet.bzV4 #xLgG{padding:8px 0!important;gap:8px!important}' +
+      '#xSet.bzV4 #xLgG button{height:40px!important;border-radius:10px!important}' +
+      '#xSet.bzV4 .bzChip{flex:0 0 26px!important;width:26px!important;height:26px!important;border-radius:8px!important;' +
+        'background:#1c2437!important;color:#9fb0d4!important;display:inline-flex!important;align-items:center!important;' +
+        'justify-content:center!important;font-size:13px!important;margin-inline-end:10px!important}' +
+      '#xSet.bzV4 .row>span:first-child,#xSet.bzV4 .sec>button{display:flex!important;align-items:center!important}'
   };
 
   function css() {
@@ -73,12 +105,54 @@
     document.head.appendChild(st);
   }
 
+  /* a small glyph per row, picked from what the row says */
+  var GLYPH = [
+    [/profile/i, '\u25C9'], [/photo/i, '\u25C9'], [/email/i, '\u2709'], [/map/i, '\u2316'],
+    [/pi account/i, '\u03C0'], [/password/i, '\u26BF'], [/language/i, 'A'], [/google/i, 'G'],
+    [/api key/i, '\u26BF'], [/copy/i, '\u2398'], [/revoke/i, '\u2715'], [/agent/i, '\u2699'],
+    [/sign out/i, '\u23FB'], [/delete/i, '\u232B'], [/botzaar name/i, '\u25A0'], [/age/i, '#'],
+    [/about/i, '\u2261'], [/username/i, '@']
+  ];
+  function glyphFor(text) {
+    for (var i = 0; i < GLYPH.length; i++) if (GLYPH[i][0].test(text)) return GLYPH[i][1];
+    return '\u2022';
+  }
+  function chips(s) {
+    var rows = s.querySelectorAll('#xSetN .card .row, .sec>button, .sec>div.st');
+    Array.prototype.forEach.call(rows, function (r) {
+      if (r.querySelector('.bzChip')) return;
+      var label = r.querySelector('span') || r;
+      var text = (label.textContent || r.textContent || '').trim();
+      if (!text) return;
+      var c = document.createElement('span');
+      c.className = 'bzChip';
+      c.textContent = glyphFor(text);
+      r.insertBefore(c, r.firstChild);
+    });
+  }
+  function collapse(s) {
+    var caps = s.querySelectorAll('.cap');
+    Array.prototype.forEach.call(caps, function (c) {
+      if (c.getAttribute('data-bzfold')) return;
+      var block = c.nextElementSibling;
+      if (!block) return;
+      c.setAttribute('data-bzfold', '1');
+      c.addEventListener('click', function () {
+        var shut = block.classList.toggle('bzShut');
+        c.classList.toggle('bzShut', shut);
+      });
+    });
+  }
+
   function run() {
     var s = document.getElementById('xSet');
     if (!s) return;
     css();
     var want = 'bzV' + v;
     if (!s.classList.contains(want)) s.classList.add(want);
+    if (v === '4') {
+      try { chips(s); collapse(s); } catch (e) {}
+    }
   }
 
   setInterval(run, 700);
