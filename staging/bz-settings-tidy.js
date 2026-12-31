@@ -99,6 +99,12 @@
     var s = $('xSet');
     if (!s) return;
     css();
+    /* 2366: the sheet's padding comes from the app's own rule set, which outranks any stylesheet rule
+       here, so the space that lets the last block clear the fixed Save bar and tab bar is written
+       inline with priority - inline !important beats every rule */
+    try {
+      if (s.style.getPropertyValue('padding-bottom') !== '140px') s.style.setProperty('padding-bottom', '140px', 'important');
+    } catch (e) {}
     var secs = s.querySelectorAll('.sec');
     for (var i = 0; i < secs.length; i++) cap(secs[i]);
   }
