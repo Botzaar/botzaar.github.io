@@ -1,4 +1,4 @@
-/* bz-edit-designs.js - 2372 STAGING
+/* bz-edit-designs.js - 2373 STAGING
    The Edit Profile page in the same design language as Settings, behind ?edit=1|2|3, so he can pick
    one. Nothing new is added: the same controls, regrouped and spaced the way the matching Settings
    direction is.
@@ -15,7 +15,11 @@
   if (!m) return;
   var v = m[1];
 
-  var CAP = '#pp .bzECap{font-weight:700!important;color:#8fa0c8!important;margin:0!important}';
+  /* 2373: the Edit Profile sheet is painted black exactly like Settings (#0b0e17), with the
+     Settings card fill and hairline, so the two pages read as one system. */
+  var CAP = '#pp .bzECap{font-weight:700!important;color:#8fa0c8!important;margin:0!important}' +
+    '#pp .open{background:#0b0e17!important}' +
+    '#pp{background:#0b0e17!important}';
 
   var CSS = {
     /* the numbers are the ones Settings ?set=1 uses */
@@ -37,10 +41,10 @@
       CAP +
       '#pp.bzE2 .bzECap{margin:30px 6px 12px!important;font-size:11px!important;letter-spacing:1.6px!important;' +
         'color:#93a1c4!important}' +
-      '#pp.bzE2 .bzECard{background:#151d33!important;border:1px solid #26314e!important;border-radius:22px!important;' +
+      '#pp.bzE2 .bzECard{background:#131a2c!important;border:1px solid #232c44!important;border-radius:22px!important;' +
         'padding:10px 20px!important;margin:0!important;box-shadow:0 10px 26px rgba(0,0,0,.28)!important}' +
       '#pp.bzE2 .bzECard .bzEr{display:flex!important;align-items:center!important;margin:0!important;' +
-        'height:64px!important;border-bottom:1px solid #1f2942!important}' +
+        'height:64px!important;border-bottom:1px solid #1c2437!important}' +
       '#pp.bzE2 .bzECard .bzEr:last-child{border-bottom:0!important}' +
       '#pp.bzE2 .bzEl{flex:0 0 120px!important;font-size:10.5px!important;letter-spacing:1.2px!important;' +
         'color:#8fa0c8!important}' +
