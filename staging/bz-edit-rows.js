@@ -69,10 +69,7 @@
 
   /* the label above the email box is the old way of doing this; the row replaces it */
   function dropOldEmailLabel() {
-    var em = $('ppEmail');
-    if (!em) return;
-    var prev = em.previousElementSibling;
-    if (prev && prev.className === 'emL') prev.style.display = 'none';
+    Array.prototype.forEach.call(document.querySelectorAll('#pp .emL'), function (l) { l.style.display = 'none'; });
   }
 
   function usernameRow() {
