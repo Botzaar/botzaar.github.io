@@ -31,7 +31,7 @@
       set(row, 'margin', '12px 12px'); set(row, 'padding', '0');
       set(label, 'display', 'block'); set(label, 'flex', 'none');
       set(label, 'font-size', '9.5px'); set(label, 'letter-spacing', '1.2px');
-      set(label, 'color', '#8b8f9b'); set(label, 'margin', '0 0 6px 3px');
+      set(label, 'color', '#8b8f9b'); set(label, 'margin', '0 0 6px 3px'); set(label, 'text-align', 'left');
       set(input, 'display', 'block'); set(input, 'width', '100%'); set(input, 'box-sizing', 'border-box');
       set(input, 'height', input && input.tagName === 'TEXTAREA' ? '76px' : '46px');
       set(input, 'background', SOFT); set(input, 'border', '1px solid ' + HAIR);
@@ -48,7 +48,7 @@
       set(row, 'margin', '10px 12px'); set(row, 'padding', '9px 14px 8px');
       set(label, 'display', 'block'); set(label, 'flex', 'none');
       set(label, 'font-size', '9px'); set(label, 'letter-spacing', '1.1px');
-      set(label, 'color', '#787c88'); set(label, 'margin', '0 0 1px');
+      set(label, 'color', '#787c88'); set(label, 'margin', '0 0 1px'); set(label, 'text-align', 'left');
       set(input, 'display', 'block'); set(input, 'width', '100%'); set(input, 'box-sizing', 'border-box');
       set(input, 'height', input && input.tagName === 'TEXTAREA' ? '46px' : '26px');
       set(input, 'background', 'transparent'); set(input, 'border', '0'); set(input, 'padding', '0');
@@ -67,7 +67,7 @@
     set(row, 'box-shadow', 'none'); set(row, 'margin', '8px 12px'); set(row, 'padding', '0 14px');
     set(label, 'display', 'block'); set(label, 'flex', '0 0 108px');
     set(label, 'font-size', '9.5px'); set(label, 'letter-spacing', '1.1px');
-    set(label, 'color', '#82868f'); set(label, 'margin', '0');
+    set(label, 'color', '#82868f'); set(label, 'margin', '0'); set(label, 'text-align', 'left');
     set(input, 'flex', '1 1 auto'); set(input, 'width', 'auto'); set(input, 'box-sizing', 'border-box');
     set(input, 'height', input && input.tagName === 'TEXTAREA' ? '40px' : '44px');
     set(input, 'background', 'transparent'); set(input, 'border', '0'); set(input, 'padding', '0');
@@ -80,6 +80,12 @@
     var pp = document.getElementById('pp');
     if (!pp) return false;
     pp.classList.add('bzF' + v);
+    var cards = pp.querySelectorAll('.bzECard');
+    for (var c = 0; c < cards.length; c++) {
+      set(cards[c], 'background', 'transparent'); set(cards[c], 'border', '0');
+      set(cards[c], 'box-shadow', 'none'); set(cards[c], 'padding', '0');
+      set(cards[c], 'margin', '0'); set(cards[c], 'border-radius', '0');
+    }
     var rows = pp.querySelectorAll('.bzEr');
     for (var i = 0; i < rows.length; i++) paint(rows[i]);
     return true;
