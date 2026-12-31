@@ -45,18 +45,38 @@
     document.head.appendChild(st);
   }
 
+  /* the h3 as the label he should read: the text node only, so a help mark or a FREE tag beside it
+     does not end up in the caption */
+  function labelOf(h3) {
+    var t = '';
+    for (var i = 0; i < h3.childNodes.length; i++) {
+      var n = h3.childNodes[i];
+      if (n.nodeType === 3) { var s = (n.nodeValue || '').trim(); if (s) { t = s; break; } }
+    }
+    if (!t) t = (h3.textContent || '').trim();
+    return t.replace(/\s*[?:]+$/, '');
+  }
+
   /* the bottom blocks were built with their heading inside the box; the heading becomes the caption
-     above it, so every block on the page reads the same way */
+     above it, so every block on the page reads the same way. A block that is not on screen (the page
+     keeps several hidden sections in the same sheet) gets no caption, and one it already had is
+     hidden with it - a caption for a hidden block would float on the page on its own. */
   function cap(sec) {
     var h3 = sec.querySelector('h3');
     if (!h3) return;
-    var label = (h3.textContent || '').trim();
+    var label = labelOf(h3);
     if (!label) return;
     var id = 'bzCap' + (sec.id || label.replace(/\W+/g, ''));
     var existing = $(id);
+    var onScreen = sec.getBoundingClientRect().height > 1;
+    if (!onScreen) {
+      if (existing) existing.style.display = 'none';
+      return;
+    }
     if (existing) {
       if ((existing.textContent || '').trim() !== label) existing.textContent = label;
-      if (h3.style.display !== 'none') h3.style.display = 'none';
+      existing.style.display = '';
+      h3.style.display = 'none';
       return;
     }
     var c = document.createElement('div');
