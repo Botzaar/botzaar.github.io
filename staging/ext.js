@@ -404,3 +404,14 @@ var css="#xPv .av2{position:relative}"
 var st=document.createElement("style");st.id="bzFrameStyles";st.textContent=css;document.head.appendChild(st);
 document.addEventListener("click",function(e){try{var b=e.target&&e.target.closest?e.target.closest("#xCol button[data-fs]"):null;if(!b)return;var el=document.querySelector("#xPv .av2");var uid=el?el.getAttribute("data-fuid"):"_";window.__bzFrameSet(uid,b.getAttribute("data-fs"));var row=b.parentNode;if(row)[].forEach.call(row.querySelectorAll("button[data-fs]"),function(x){x.classList.toggle("on",x===b)})}catch(err){}},true);
 }catch(e){}})();
+/* 2338b: the base sheet forces box-shadow:none !important on #xPv .av2; frame styles need to win. */
+(function(){try{
+var css="#xPv .av2[data-fs=ring]{box-shadow:none!important;outline:none!important}"
++"#xPv .av2[data-fs=glow]{box-shadow:0 0 0 2px var(--frc,#38d6f0),0 0 26px 12px var(--frg,rgba(56,214,240,.45)),0 0 70px 32px var(--frg2,rgba(56,214,240,.16))!important}"
++"#xPv .av2[data-fs=glow]::before{content:\"\";position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle,var(--frg,rgba(56,214,240,.45)) 0%,var(--frg2,rgba(56,214,240,.16)) 42%,transparent 72%);filter:blur(6px);z-index:0;pointer-events:none}"
++"#xPv .av2[data-fs=glow] img{position:relative;z-index:1}"
++"#xPv .av2[data-fs=double]{box-shadow:0 0 0 3px var(--frc,#38d6f0),0 0 0 8px #0b0e17,0 0 0 10px var(--frc,#38d6f0)!important}"
++"#xPv .av2[data-fs=dash]{box-shadow:none!important;outline:3px dashed var(--frc,#38d6f0)!important;outline-offset:5px}"
++"#xPv .av2[data-fs=halo]{box-shadow:0 0 0 1px var(--frc,#38d6f0),0 0 0 6px var(--frg2,rgba(56,214,240,.16)),0 0 34px 10px var(--frg,rgba(56,214,240,.45))!important}";
+var st=document.createElement("style");st.id="bzFrameStyles2";st.textContent=css;document.head.appendChild(st);
+}catch(e){}})();
