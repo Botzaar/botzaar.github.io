@@ -7,7 +7,7 @@
 // a D1 reference cannot be handed to the Firestore SDK.
 
 import * as F from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-import * as D from './bz-d1.js?v=e83e6e37ea';
+import * as D from './bz-d1.js?v=dffa3dde36';
 
 let DB = null;
 let FDB = null;
@@ -185,13 +185,13 @@ function mergeEventSnaps(a, b) {
   return { docs: docs, size: docs.length, empty: docs.length === 0, metadata: { fromCache: false, hasPendingWrites: false },
     forEach(fn) { docs.forEach((d) => fn(d)); }, docChanges() { return []; } };
 }
-export function onSnapshot(ref, cb, err) {
+export function onSnapshot(ref, cb, err, opts) {
   const path = pathOf(ref);
   if (/^inbox\/[^/]+\/events$/.test(path)) {
     let d1 = null, fb = null, stopped = false;
     const emit = () => { if (stopped) return; try { if (typeof cb === 'function') cb(mergeEventSnaps(d1, fb)); } catch (e) { try { if (err) err(e); } catch (x) {} } };
     let u1 = function () {}, u2 = function () {};
-    try { u1 = D.onSnapshot(innerOf(ref), (s) => { d1 = s; emit(); }, (e) => { try { window.bzLog && window.bzLog('events', 'D1 listen ' + ((e && e.code) || e)); } catch (x) {} }); } catch (e) {}
+    try { u1 = D.onSnapshot(innerOf(ref), (s) => { d1 = s; emit(); }, (e) => { try { window.bzLog && window.bzLog('events', 'D1 listen ' + ((e && e.code) || e)); } catch (x) {} }, opts); } catch (e) {}
     try { u2 = F.onSnapshot(altOf(ref), (s) => { fb = s; emit(); }, (e) => { try { window.bzLog && window.bzLog('events', 'Firestore listen ' + ((e && e.code) || e)); } catch (x) {} }); } catch (e) {}
     return function () { stopped = true; try { u1 && u1(); } catch (e) {} try { u2 && u2(); } catch (e) {} };
   }
