@@ -439,3 +439,13 @@ var css="#xW[data-fs] .pxR{display:none!important}"
 +"#xW[data-fs]{border:0!important}";
 var st=document.createElement("style");st.id="bzFrameNoOldRing";st.textContent=css;document.head.appendChild(st);
 }catch(e){}})();
+
+/* 2346: the public profile photo must get the style as soon as that view is built, and the old pixel ring must stay hidden there. */
+(function(){try{
+function cuid(){try{var el=document.querySelector("#xPv .av2");var u=el&&el.getAttribute("data-fuid");return u||localStorage.getItem("femo-uid-v1")||localStorage.getItem("femo-state-uid")||"_"}catch(e){return "_"}}
+function hx(h,a){try{h=String(h||"").replace("#","");if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=parseInt(h,16);if(!isFinite(n))return "rgba(56,214,240,"+a+")";return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")"}catch(e){return "rgba(56,214,240,"+a+")"}}
+window.__bzFramePv=function(){try{var a=document.querySelector("#xPv .av2");if(!a)return;var u=a.getAttribute("data-fuid")||cuid();var st=window.__bzFrameStyle?window.__bzFrameStyle(u):"glow";if(a.getAttribute("data-fs")!==st)a.setAttribute("data-fs",st);var c=(window.__bzFrameCol&&window.__bzFrameCol())||"#38d6f0";a.style.setProperty("--frc",c);a.style.setProperty("--frg",hx(c,0.45));a.style.setProperty("--frg2",hx(c,0.16))}catch(e){}};
+var _own=window.__bzFrameOwn;if(typeof _own==="function")window.__bzFrameOwn=function(){var r=_own.apply(this,arguments);try{window.__bzFramePv()}catch(e){}return r};
+try{var pv=document.getElementById("xPv");if(pv)new MutationObserver(function(){try{window.__bzFramePv()}catch(e){}}).observe(pv,{childList:true,subtree:true})}catch(e){}
+document.addEventListener("click",function(){setTimeout(function(){try{window.__bzFramePv()}catch(e){}},0)},true);
+}catch(e){}})();
