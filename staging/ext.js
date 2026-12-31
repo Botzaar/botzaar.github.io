@@ -423,13 +423,13 @@ window.__bzFrameOwn();
 /* 2353: static columns of 0s and 1s behind the profile header (owner profile and public view) */
 (function(){try{
 var svg="<svg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'>"
-+"<g fill='#eaf1ff' fill-opacity='0.16' font-family='ui-monospace,SFMono-Regular,Menlo,monospace' font-size='9'>"
++"<g fill='#eaf1ff' fill-opacity='0.16' font-family='Helvetica Neue,Helvetica,Arial,sans-serif' font-size='10'>"
 +"<text x='3' y='13'>0</text><text x='3' y='27'>1</text><text x='3' y='41'>1</text><text x='3' y='55'>0</text><text x='3' y='69'>1</text><text x='3' y='83'>0</text><text x='17' y='13'>1</text><text x='17' y='27'>0</text><text x='17' y='41'>1</text><text x='17' y='55'>1</text><text x='17' y='69'>0</text><text x='17' y='83'>1</text><text x='31' y='13'>0</text><text x='31' y='27'>0</text><text x='31' y='41'>1</text><text x='31' y='55'>0</text><text x='31' y='69'>1</text><text x='31' y='83'>1</text><text x='45' y='13'>1</text><text x='45' y='27'>1</text><text x='45' y='41'>0</text><text x='45' y='55'>1</text><text x='45' y='69'>0</text><text x='45' y='83'>0</text>"
 +"</g></svg>";
 var img='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
 var st=document.createElement("style");st.id="bzProfBg";
 st.textContent="#xHead{position:relative}"
-+"#xHead::before,#xPv .hd2::before{content:\"\";position:absolute;inset:-14px -10px -6px;z-index:0;pointer-events:none;border-radius:24px;background-image:"+img+";background-size:56px 98px;background-position:0 0;background-repeat:repeat;-webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.30) 0%, #000 18%, #000 50%, rgba(0,0,0,.25) 74%, transparent 94%),radial-gradient(130% 112% at 50% 38%, #000 58%, transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom, rgba(0,0,0,.30) 0%, #000 18%, #000 50%, rgba(0,0,0,.25) 74%, transparent 94%),radial-gradient(130% 112% at 50% 38%, #000 58%, transparent 100%);mask-composite:intersect}"
++"#xHead::before,#xPv .hd2::before{content:\"\";position:absolute;inset:-14px -14px -6px;z-index:0;pointer-events:none;background-image:"+img+";background-size:56px 98px;background-position:0 0;background-repeat:repeat;-webkit-mask-image:linear-gradient(to bottom, #000 0%, #000 44%, rgba(0,0,0,.55) 62%, rgba(0,0,0,.2) 80%, transparent 96%);mask-image:linear-gradient(to bottom, #000 0%, #000 44%, rgba(0,0,0,.55) 62%, rgba(0,0,0,.2) 80%, transparent 96%)}"
 +"#xHead>*{position:relative;z-index:1}"
 +"#xPv .hd2{position:relative}#xPv .hd2>*{position:relative;z-index:1}";
 document.head.appendChild(st);
