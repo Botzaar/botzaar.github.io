@@ -1,10 +1,10 @@
-/* bz-edit-boxes.js - 2375 STAGING
+/* bz-edit-boxes.js - 2378 STAGING
    Puts every Edit Profile field in its own soft-black box. Styles are set on the elements themselves
    (inline, important) so the app's own sheet and the design sheets cannot win over them.
      no flag    soft-black box, label left and value right
      ?fields=1  label above its own soft-black box
      ?fields=2  label inside the box, value under it in the same box
-     ?fields=3  hairline box with a faint fill, label left and value right
+     ?fields=3  underlined field, no box fill, label left and value right
    Pastel black only: #16171b fills, #24262c hairlines. No navy. Every control stays. */
 (function () {
   'use strict';
@@ -26,44 +26,64 @@
     var btn = row.querySelector('.bzSet');
 
     if (v === '1') {
-      set(row, 'display', 'block'); set(row, 'height', 'auto'); set(row, 'background', 'transparent');
+      set(row, 'display', 'flex'); set(row, 'flex-wrap', 'wrap'); set(row, 'align-items', 'center');
+      set(row, 'height', 'auto'); set(row, 'background', 'transparent');
       set(row, 'border', '0'); set(row, 'border-radius', '0'); set(row, 'box-shadow', 'none');
       set(row, 'margin', '12px 12px'); set(row, 'padding', '0');
-      set(label, 'display', 'block'); set(label, 'flex', 'none');
+      set(label, 'display', 'block'); set(label, 'flex', '0 0 100%');
       set(label, 'font-size', '9.5px'); set(label, 'letter-spacing', '1.2px');
       set(label, 'color', '#8b8f9b'); set(label, 'margin', '0 0 6px 3px'); set(label, 'text-align', 'left');
-      set(input, 'display', 'block'); set(input, 'width', '100%'); set(input, 'box-sizing', 'border-box');
+      set(input, 'display', 'block'); set(input, 'width', 'auto'); set(input, 'flex', '1 1 auto'); set(input, 'box-sizing', 'border-box');
       set(input, 'height', input && input.tagName === 'TEXTAREA' ? '76px' : '46px');
       set(input, 'background', SOFT); set(input, 'border', '1px solid ' + HAIR);
       set(input, 'border-radius', '12px'); set(input, 'padding', '0 13px');
       set(input, 'font-size', '14px'); set(input, 'color', '#e9ebef'); set(input, 'text-align', 'left');
-      set(btn, 'margin-top', '9px'); set(btn, 'height', '36px'); set(btn, 'border-radius', '11px');
+      set(btn, 'margin-top', '0'); set(btn, 'flex', '0 0 auto'); set(btn, 'margin-inline-start', '8px');
+      set(btn, 'height', '36px'); set(btn, 'border-radius', '11px');
       return;
     }
 
     if (v === '2') {
-      set(row, 'display', 'block'); set(row, 'height', 'auto');
+      set(row, 'display', 'flex'); set(row, 'flex-wrap', 'wrap'); set(row, 'align-items', 'center'); set(row, 'height', 'auto');
       set(row, 'background', SOFT); set(row, 'border', '1px solid ' + HAIR);
       set(row, 'border-radius', '14px'); set(row, 'box-shadow', 'none');
       set(row, 'margin', '10px 12px'); set(row, 'padding', '9px 14px 8px');
-      set(label, 'display', 'block'); set(label, 'flex', 'none');
+      set(label, 'display', 'block'); set(label, 'flex', '0 0 100%');
       set(label, 'font-size', '9px'); set(label, 'letter-spacing', '1.1px');
       set(label, 'color', '#787c88'); set(label, 'margin', '0 0 1px'); set(label, 'text-align', 'left');
-      set(input, 'display', 'block'); set(input, 'width', '100%'); set(input, 'box-sizing', 'border-box');
+      set(input, 'display', 'block'); set(input, 'width', 'auto'); set(input, 'flex', '1 1 auto'); set(input, 'box-sizing', 'border-box');
       set(input, 'height', input && input.tagName === 'TEXTAREA' ? '46px' : '26px');
       set(input, 'background', 'transparent'); set(input, 'border', '0'); set(input, 'padding', '0');
       set(input, 'font-size', '14.5px'); set(input, 'color', '#eceef2'); set(input, 'text-align', 'left');
-      set(btn, 'margin-top', '6px'); set(btn, 'height', '34px'); set(btn, 'border-radius', '10px');
+      set(btn, 'margin-top', '0'); set(btn, 'flex', '0 0 auto'); set(btn, 'margin-inline-start', '8px');
+      set(btn, 'height', '34px'); set(btn, 'border-radius', '10px');
       return;
     }
 
-    /* v === '0' and v === '3' share the shape: label left, value right, in a box */
-    var fill = v === '3' ? '#111216' : SOFT;
-    var line = v === '3' ? '#2a2d34' : HAIR;
+    if (v === '3') {
+      /* underlined field: no box fill, just a hairline under each row */
+      set(row, 'display', 'flex'); set(row, 'align-items', 'center');
+      set(row, 'height', '54px');
+      set(row, 'background', 'transparent'); set(row, 'border', '0');
+      set(row, 'border-bottom', '1px solid ' + HAIR);
+      set(row, 'border-radius', '0'); set(row, 'box-shadow', 'none');
+      set(row, 'margin', '0 14px'); set(row, 'padding', '0 2px');
+      set(label, 'display', 'block'); set(label, 'flex', '0 0 108px');
+      set(label, 'font-size', '9.5px'); set(label, 'letter-spacing', '1.1px');
+      set(label, 'color', '#82868f'); set(label, 'margin', '0'); set(label, 'text-align', 'left');
+      set(input, 'flex', '1 1 auto'); set(input, 'width', 'auto'); set(input, 'box-sizing', 'border-box');
+      set(input, 'height', input && input.tagName === 'TEXTAREA' ? '40px' : '44px');
+      set(input, 'background', 'transparent'); set(input, 'border', '0'); set(input, 'padding', '0');
+      set(input, 'font-size', '14px'); set(input, 'color', '#e9ebef'); set(input, 'text-align', 'left');
+      set(btn, 'height', '30px'); set(btn, 'border-radius', '9px'); set(btn, 'margin-inline-start', '10px');
+      return;
+    }
+
+    /* v === '0': label left, value right, in a soft-black box */
     set(row, 'display', 'flex'); set(row, 'align-items', 'center');
-    set(row, 'height', v === '3' ? '52px' : '56px');
-    set(row, 'background', fill); set(row, 'border', '1px solid ' + line);
-    set(row, 'border-radius', v === '3' ? '10px' : '14px');
+    set(row, 'height', '56px');
+    set(row, 'background', SOFT); set(row, 'border', '1px solid ' + HAIR);
+    set(row, 'border-radius', '14px');
     set(row, 'box-shadow', 'none'); set(row, 'margin', '8px 12px'); set(row, 'padding', '0 14px');
     set(label, 'display', 'block'); set(label, 'flex', '0 0 108px');
     set(label, 'font-size', '9.5px'); set(label, 'letter-spacing', '1.1px');
@@ -72,7 +92,7 @@
     set(input, 'height', input && input.tagName === 'TEXTAREA' ? '40px' : '44px');
     set(input, 'background', 'transparent'); set(input, 'border', '0'); set(input, 'padding', '0');
     set(input, 'font-size', '14px'); set(input, 'color', '#e9ebef');
-    set(input, 'text-align', v === '3' ? 'right' : 'left');
+    set(input, 'text-align', 'left');
     set(btn, 'height', '30px'); set(btn, 'border-radius', '9px'); set(btn, 'margin-inline-start', '10px');
   }
 
@@ -88,6 +108,22 @@
     }
     var rows = pp.querySelectorAll('.bzEr');
     for (var i = 0; i < rows.length; i++) paint(rows[i]);
+    var setBtn = pp.querySelector('.bzSet');
+    var urow = setBtn ? (setBtn.closest ? setBtn.closest('.bzEr') : null) : null;
+    if (urow && urow.parentNode) {
+      var note = pp.querySelector('#bzUserNote');
+      if (!note) {
+        note = document.createElement('div');
+        note.id = 'bzUserNote';
+        note.textContent = 'You can change your username once every 7 days.';
+        if (urow.nextSibling) urow.parentNode.insertBefore(note, urow.nextSibling);
+        else urow.parentNode.appendChild(note);
+      }
+      set(note, 'font-size', '11px'); set(note, 'line-height', '1.5');
+      set(note, 'color', '#7b7f8b'); set(note, 'text-align', 'left');
+      set(note, 'margin', '7px 16px 0'); set(note, 'font-weight', '400');
+      set(note, 'letter-spacing', '0');
+    }
     return true;
   }
 
