@@ -29,9 +29,19 @@
     return h;
   }
 
+  /* the page renderer asks for a translator by name; outside the sign-up module there is no global
+     one, and without it the renderer throws and the page never draws */
+  function translator() {
+    if (typeof window.fxT === 'function') return window.fxT;
+    var t = function (s) { return s; };
+    window.fxT = t;
+    return t;
+  }
+
   function draw() {
     var h = host();
     var html = '';
+    translator();
     try { html = (window.BZ && window.BZ.render) ? String(window.BZ.render('C', page)) : ''; } catch (e) { html = ''; }
     if (!html) { shut(); return false; }
 
