@@ -429,7 +429,7 @@ var svg="<svg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox=
 var img='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
 var st=document.createElement("style");st.id="bzProfBg";
 st.textContent="#xHead{position:relative}"
-+"#xHead::before,#xPv .hd2::before{content:\"\";position:absolute;inset:-14px -10px -6px;z-index:0;pointer-events:none;border-radius:24px;background-image:"+img+";background-size:56px 98px;background-position:0 0;background-repeat:repeat;-webkit-mask-image:radial-gradient(118% 104% at 50% 34%, #000 52%, transparent 100%);mask-image:radial-gradient(118% 104% at 50% 34%, #000 52%, transparent 100%)}"
++"#xHead::before,#xPv .hd2::before{content:\"\";position:absolute;inset:-14px -10px -6px;z-index:0;pointer-events:none;border-radius:24px;background-image:"+img+";background-size:56px 98px;background-position:0 0;background-repeat:repeat;-webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.30) 0%, #000 18%, #000 50%, rgba(0,0,0,.25) 74%, transparent 94%),radial-gradient(130% 112% at 50% 38%, #000 58%, transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom, rgba(0,0,0,.30) 0%, #000 18%, #000 50%, rgba(0,0,0,.25) 74%, transparent 94%),radial-gradient(130% 112% at 50% 38%, #000 58%, transparent 100%);mask-composite:intersect}"
 +"#xHead>*{position:relative;z-index:1}"
 +"#xPv .hd2{position:relative}#xPv .hd2>*{position:relative;z-index:1}";
 document.head.appendChild(st);
