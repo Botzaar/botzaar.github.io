@@ -544,10 +544,68 @@ let SHARED = null;
 function pollAll() {
   for (let i = 0; i < SUBS.length; i++) { try { SUBS[i](); } catch (e) {} }
 }
-export function onSnapshot(target, next, onError) {
+
+/* 2290: a paced subscription runs on its own clock instead of the shared 15s timer. The office screen
+   wants one refresh every 20s while it is the screen in front of the member, and nothing at all while
+   it is not: no timer while the tab is in the background, no request while another screen is open.
+   A paced tick goes out only when its own gate answers yes, and the timer exists only while some gate
+   is open, so leaving the office or the tab costs no requests. The app opens the gate when it paints
+   the office (it calls window.__bzPaceWake), and the page calls the same hook when it comes back from
+   the background.
+   The page can hold two copies of this module - ext.js imports it with a build query and the app with a
+   content hash - so the wake hook is registered once and reaches every copy's list, not only the last
+   copy loaded. Each copy keeps its own list and its own timers. */
+function makePace() { return { list: [], timers: new Map() }; }
+const PACE = makePace();
+function paceGateOpen(p) { try { return typeof p.gate === 'function' ? !!p.gate() : true; } catch (e) { return false; } }
+function paceOpen(P, ms) {
+  for (let i = 0; i < P.list.length; i++) { if (P.list[i].ms === ms && paceGateOpen(P.list[i])) return true; }
+  return false;
+}
+function paceStop(P, ms) { const t = P.timers.get(ms); if (t) { clearInterval(t); P.timers.delete(ms); } }
+function paceRun(P, ms) {
+  for (let i = 0; i < P.list.length; i++) {
+    const p = P.list[i];
+    if (p.ms !== ms) continue;
+    if (!paceGateOpen(p)) continue;
+    try { p.tick(); } catch (e) {}
+  }
+  if (!paceOpen(P, ms)) paceStop(P, ms);
+}
+function paceArm(P, ms) {
+  if (!paceOpen(P, ms) || P.timers.has(ms)) return;
+  P.timers.set(ms, setInterval(function () { paceRun(P, ms); }, ms));
+}
+function paceWakeOne(P) {
+  const held = Array.from(P.timers.keys());
+  for (let i = 0; i < held.length; i++) { if (!paceOpen(P, held[i])) paceStop(P, held[i]); }
+  const seen = [];
+  for (let i = 0; i < P.list.length; i++) {
+    const ms = P.list[i].ms;
+    if (seen.indexOf(ms) < 0) { seen.push(ms); paceArm(P, ms); }
+  }
+}
+export function paceWake() { paceWakeOne(PACE); }
+try {
+  if (typeof window !== 'undefined') {
+    const REG = window.__bzPaceReg || (window.__bzPaceReg = []);
+    if (REG.indexOf(PACE) < 0) REG.push(PACE);
+    window.__bzPaceWake = function () { for (let i = 0; i < REG.length; i++) { try { paceWakeOne(REG[i]); } catch (e) {} } };
+  }
+} catch (eP0) {}
+try {
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', function () { paceWakeOne(PACE); });
+  }
+} catch (eP1) {}
+export function onSnapshot(target, next, onError, opts) {
   let stopped = false;
   let last = '';
   let busy = false;
+  /* 2290: opts.pace = { ms, gate }. With it the subscription leaves the shared timer and keeps its own
+     clock: one read every ms milliseconds, and only while gate() says the screen is the one in front. */
+  const paceMs = (opts && opts.pace && Number(opts.pace.ms) > 0) ? Math.max(5000, Math.min(600000, Math.round(Number(opts.pace.ms)))) : 0;
+  const gate = (opts && opts.pace && typeof opts.pace.gate === 'function') ? opts.pace.gate : null;
   const tick = async () => {
     if (stopped || busy) return;
     if (typeof document !== 'undefined' && document.hidden) return;
@@ -566,6 +624,17 @@ export function onSnapshot(target, next, onError) {
     finally { busy = false; }
   };
   tick();
+  /* 2290: a paced subscription is not in SUBS, so the shared 15s timer never drives it. */
+  if (paceMs) {
+    const entry = { tick: tick, ms: paceMs, gate: gate };
+    PACE.list.push(entry);
+    paceArm(PACE, paceMs);
+    return () => {
+      stopped = true;
+      var _kp = PACE.list.indexOf(entry); if (_kp >= 0) PACE.list.splice(_kp, 1);
+      if (!paceOpen(PACE, paceMs)) paceStop(PACE, paceMs);
+    };
+  }
   SUBS.push(tick);
   if (!SHARED) SHARED = setInterval(pollAll, POLL_MS);
   return () => {
