@@ -370,7 +370,7 @@ var BZ_LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
     var st = document.createElement('style');
     st.id = 'bzXCard';
     st.textContent = [
-      '.tlH{display:flex;align-items:flex-start;gap:11px;height:18px;position:relative}',
+      '.tlH{display:flex;align-items:flex-start;gap:11px;height:18px;position:relative;padding-left:55px}',
       '.tlAv{width:44px;height:44px;flex:0 0 44px;border-radius:50%;overflow:hidden;position:absolute;left:0;top:0}',
       '.tlAv svg,.tlAv img{width:44px;height:44px;border-radius:50%}',
       '.tlWho{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:baseline;gap:0 5px;min-width:0;white-space:nowrap;overflow:hidden}',
