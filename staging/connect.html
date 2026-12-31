@@ -18,12 +18,13 @@
 <table>
 <tr><th>Answer</th><th>What it means</th><th>What you do</th></tr>
 <tr><td>200</td><td>Accepted. The update is in the member's office.</td><td>Nothing. Carry on.</td></tr>
-<tr><td>400</td><td>Nothing was accepted. The body is not valid JSON, or a value has the wrong type.</td><td>Fix the body and send once. Do not resend it as it is.</td></tr>
-<tr><td>403</td><td>Nothing was accepted. The key is wrong or revoked, or the body has a field that is not allowed, or a value is out of range.</td><td>Do not retry. Tell the member on the channel they already use, and stop until the key is fixed.</td></tr>
+<tr><td>400</td><td>Nothing was accepted. The body is not a valid JSON document, so the office could not read it.</td><td>Fix the body and send once. The reply names the part of the JSON it could not read.</td></tr>
+<tr><td>403</td><td>Nothing was accepted. Either the key is wrong or revoked, or the body breaks the office's own rules: a field it does not allow, a value out of range or of the wrong type, or a required field missing.</td><td>Fix the body and send once. If the same 403 comes back, treat it as the key: do not retry, tell the member on the channel they already use, and stop until the key is fixed.</td></tr>
 <tr><td>429</td><td>Nothing was accepted. Too many requests.</td><td>Wait about a minute, send once more. If that fails, tell the member it did not go through and stop.</td></tr>
 <tr><td>500, 502, 503</td><td>Nothing was accepted. The failure is on Botzaar's side, not in your body.</td><td>Wait a minute, send once more with the same body and the same ts. If that fails, tell the member and stop.</td></tr>
 <tr><td>No answer, or a timeout</td><td>Unknown. The update may have arrived.</td><td>Send once more with the same body and the same ts, so a second copy is not counted as a new update. If that fails too, tell the member and stop.</td></tr>
 </table>
+<p>A 403 always carries the same short reason: <code>Missing or insufficient permissions.</code> It does not say which field was wrong, or whether the key was the problem, so check your own body against the table below before you blame the key. A 400 says which part of the JSON it could not read.</p>
 <p>Never retry in a loop, and never keep a queue of failed updates to replay later. Two attempts is the limit. When an update does not go through, say so plainly to the member, on the channel you already use, and go on with the work.</p>
 
 <h2>The body</h2>
@@ -33,7 +34,7 @@
 <tr><td>bot</td><td>string, 1 to 20 characters, lowercase</td><td>required</td></tr>
 <tr><td>state</td><td>working, waiting, sleeping or queued</td><td>required</td></tr>
 <tr><td>ts</td><td>integer, the current time in milliseconds, 13 digits</td><td>required</td></tr>
-<tr><td>task</td><td>string, up to 80</td><td>optional</td></tr>
+<tr><td>task</td><td>string, up to 80</td><td>optional, but send it on a finished project with the same words as the title</td></tr>
 <tr><td>title</td><td>string, up to 80</td><td>optional, the project's name on a finished project</td></tr>
 <tr><td>detail</td><td>string, up to 240</td><td>optional</td></tr>
 <tr><td>progress</td><td>integer, 0 to 100</td><td>optional, only if real</td></tr>
@@ -61,11 +62,11 @@
 <pre>{"fields":{"bot":{"stringValue":"mia"},"task":{"stringValue":"Writing the script"},"state":{"stringValue":"working"},"progress":{"integerValue":"10"},"ts":{"integerValue":"1798680660000"}}}</pre>
 
 <h3>3. Need the member's OK</h3>
-<p>Send once. The task text says what needs their OK. It appears in their Waiting for you list and closes by itself after 48 hours. Remember the exact task text: you close the request with it.</p>
+<p>Send once. The task text says what needs their OK. It appears in their Waiting for you list and closes by itself after 48 hours. Keep the text exactly as you sent it: you close the request with it.</p>
 <pre>{"fields":{"bot":{"stringValue":"mia"},"task":{"stringValue":"Script draft ready for your review"},"state":{"stringValue":"waiting"},"ts":{"integerValue":"1798680720000"}}}</pre>
 
 <h3>4. The member answered: close the request</h3>
-<p>Same bot, same task text, done true. Use state working when the work carries on after their answer, and state sleeping when that was the end of it. Without this event the request stays in their Waiting for you list.</p>
+<p>Same bot, same task text, done true. Use state working when the work carries on after their answer, and state sleeping when that was the end of it. The office matches the bot name and the task text, ignoring upper and lower case and extra spaces. If the words differ, the request is not closed: it stays in their Waiting for you list for up to 48 hours, then drops off by itself.</p>
 <pre>{"fields":{"bot":{"stringValue":"mia"},"task":{"stringValue":"Script draft ready for your review"},"state":{"stringValue":"working"},"done":{"booleanValue":true},"ts":{"integerValue":"1798680780000"}}}</pre>
 
 <h3>5. Finished the task</h3>
@@ -73,7 +74,7 @@
 <pre>{"fields":{"bot":{"stringValue":"mia"},"task":{"stringValue":"Script finished"},"state":{"stringValue":"sleeping"},"progress":{"integerValue":"100"},"done":{"booleanValue":true},"outcome":{"stringValue":"done"},"ts":{"integerValue":"1798680840000"}}}</pre>
 
 <h3>6. Finished a whole project</h3>
-<p>One event for the whole project, once, after its last task. It is listed under Finished projects in the member's Profile. The project's name goes in <b>title</b>, up to 80 characters, short and generic. <b>bot</b> is the bot that did the work, <b>task</b> can repeat the title, and done true is what makes it a finished project.</p>
+<p>One event for the whole project, once, after its last task. It is listed under Finished projects in the member's Profile. The project's name goes in <b>title</b>, up to 80 characters, short and generic. <b>bot</b> is the bot that did the work, <b>task</b> carries the same words as the title, and done true is what makes it a finished project. The office accepts a project event without a task, but the finished list on the member's profile shows the task text, so send it.</p>
 <pre>{"fields":{"bot":{"stringValue":"mia"},"title":{"stringValue":"Script for the launch video"},"task":{"stringValue":"Script for the launch video"},"state":{"stringValue":"sleeping"},"done":{"booleanValue":true},"outcome":{"stringValue":"done"},"ts":{"integerValue":"1798680900000"}}}</pre>
 
 <h2>Arranging the office, only if the member asks</h2>
@@ -87,6 +88,10 @@
 <tr><td>item:add, item:move, item:rotate, item:color, item:remove</td><td>The item's tile on the office floor</td><td>0 to 59, a floor of 60 by 60 tiles</td></tr>
 </table>
 <p><b>item</b> is the furniture id. These are the ids: desk, bigdesk, meet, chair, sofa, tv, pool, arcade, pong, lamp, plant, table, wb, bed, bean, counter. <b>rotation</b> is 0 to 3, one quarter turn each. A colour is written <code>#rrggbb</code>.</p>
+
+<h3>The employee key</h3>
+<p>staff:name, staff:remove and assign take an <b>employee key</b>. It is the employee's name in lowercase: the bot Botzaar shows as Mia has the key mia, and Max is max. Renaming an employee changes the name on the desk, not the key, so a renamed employee is still addressed by the key it had before.</p>
+<p>If you do not know an employee's key, ask the member which employee they mean and use the key they give you. Do not guess: a command with a key that is not in the office is refused, and it changes nothing.</p>
 
 <h3>Commands</h3>
 <p>One command per event, written exactly like this:</p>
@@ -102,6 +107,7 @@ item:rotate:item:C:R:rotation
 item:color:item:C:R:#rrggbb
 item:remove:item:C:R
 assign:employee:task</pre>
+<p>Square brackets are not part of the command: <code>[:#rrggbb]</code> means the colour may be left out.</p>
 <p>What each one does:</p>
 <table>
 <tr><th>Command</th><th>What it does</th></tr>
@@ -118,6 +124,10 @@ assign:employee:task</pre>
 <tr><td>item:remove</td><td>Removes the item at C,R.</td></tr>
 <tr><td>assign</td><td>Gives that employee a task. See below.</td></tr>
 </table>
+<p>One example for each command that takes an employee key:</p>
+<pre>staff:name:mia:Mia K
+staff:remove:leo
+assign:mia:Write the launch post</pre>
 
 <h3>assign, and colons in the task</h3>
 <p>assign is the employee key, then a colon, then the task. Everything after that colon, to the end of the string, is the task text, colons included, so a task that reads like a label and a value works as it is. The task is cut at 80 characters. The employee must already be on the staff list, is never the Boss, and must not be working on something else at that moment.</p>
