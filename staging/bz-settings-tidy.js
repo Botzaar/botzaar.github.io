@@ -1,0 +1,81 @@
+/* bz-settings-tidy.js - 2362 STAGING
+   The Settings page read as two different pages stacked: PRIVACY / OFFICE / PI NETWORK / LANGUAGE are
+   small captions over one kind of card, and ACCOUNT LINKS / Instinct connection / ACCOUNT were a
+   second style - their own background, their own radius, the heading inside the box, buttons of three
+   different heights. This pass puts all of it on one system: the same caption above the same card, one
+   10px rhythm inside a block, one button height, and the three-button row level with the full-width
+   rows above it. Only layout is set here; nothing is removed and no control changes its job. */
+(function () {
+  'use strict';
+  if (window.__bzSetTidy) return;
+  window.__bzSetTidy = 1;
+
+  function $(id) { return document.getElementById(id); }
+
+  function css() {
+    if ($('bzSetTidyCss')) return;
+    var st = document.createElement('style');
+    st.id = 'bzSetTidyCss';
+    st.textContent =
+      /* one card, the same one the top blocks already use */
+      '#xSet .sec{background:#131a2c!important;border:1px solid #232c44!important;border-radius:16px!important;' +
+        'padding:2px 16px 12px!important;margin:16px 0 0!important}' +
+      '#xSet #bzSetOutSec{margin-bottom:12px!important}' +
+      /* its label moves above the card, as a caption like the others */
+      '#xSet .bzCap{margin:16px 4px 6px!important;font-size:10.5px!important;line-height:1.25!important;' +
+        'letter-spacing:1.2px!important;font-weight:700!important;color:#8fa0c8!important}' +
+      '#xSet .sec>h3{display:none!important}' +
+      /* one rhythm inside a block */
+      '#xSet .sec>div,#xSet .sec>button{margin-top:10px!important}' +
+      '#xSet .sec>.st,#xSet .sec #bzSetDelNote{margin:10px 0 0!important;font-size:12px!important;' +
+        'line-height:1.45!important;color:#8fa0c8!important}' +
+      '#xSet .sec .acct>div{margin-top:10px!important}' +
+      '#xSet .sec #bzKeyCard>*{margin-top:8px!important}' +
+      '#xSet .sec #bzKeyCard>*:first-child{margin-top:0!important}' +
+      /* a card inside a card is not a thing: the Google block sits flat on the card */
+      '#xSet #xGLink{background:transparent!important;border:0!important;border-radius:0!important;padding:10px 0 0!important}' +
+      /* one button height and radius inside every block */
+      '#xSet .sec button{height:45px!important;border-radius:12px!important;font-size:13.5px!important;' +
+        'box-sizing:border-box!important}' +
+      /* the three-button row spans the card, level with the full-width rows above it */
+      '#xSet #bzConnRow{width:100%!important;margin-top:10px!important}' +
+      /* the note under ACCOUNT sits off the buttons, not against them */
+      '#xSet #bzSetDelNote{margin:16px 2px 8px!important}' +
+      '#xSet #bzSetDel{margin-bottom:0!important}';
+    document.head.appendChild(st);
+  }
+
+  /* the bottom blocks were built with their heading inside the box; the heading becomes the caption
+     above it, so every block on the page reads the same way */
+  function cap(sec) {
+    var h3 = sec.querySelector('h3');
+    if (!h3) return;
+    var label = (h3.textContent || '').trim();
+    if (!label) return;
+    var id = 'bzCap' + (sec.id || label.replace(/\W+/g, ''));
+    var existing = $(id);
+    if (existing) {
+      if ((existing.textContent || '').trim() !== label) existing.textContent = label;
+      if (h3.style.display !== 'none') h3.style.display = 'none';
+      return;
+    }
+    var c = document.createElement('div');
+    c.className = 'cap bzCap';
+    c.id = id;
+    c.textContent = label;
+    sec.parentNode.insertBefore(c, sec);
+    h3.style.display = 'none';
+  }
+
+  function run() {
+    var s = $('xSet');
+    if (!s) return;
+    css();
+    var secs = s.querySelectorAll('.sec');
+    for (var i = 0; i < secs.length; i++) cap(secs[i]);
+  }
+
+  setInterval(run, 700);
+  if (document.readyState !== 'loading') setTimeout(run, 300);
+  else document.addEventListener('DOMContentLoaded', run);
+})();
