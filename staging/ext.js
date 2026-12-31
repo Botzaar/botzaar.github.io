@@ -379,7 +379,7 @@ var BZ_LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
       '.tlHd{font-size:14px;color:#7b8798;font-weight:400;line-height:1.25}',
       '.tlSub{display:inline-flex;align-items:baseline;gap:5px;font-size:14px;color:#7b8798}',
       '.tlSub .tlT{font-size:14px;color:#7b8798}',
-      '.tlSub:before{content:"\00B7";color:#7b8798;margin:0 1px}',
+      '.tlSub:before{content:"\\00B7";color:#7b8798;margin:0 1px}',
       '.tlB{margin:2px 0 0;font-size:15px;line-height:1.45;color:#e8ecf4;text-align:left;white-space:pre-wrap}',
       '.tlP{padding:14px 0 12px;border-bottom:1px solid #14171c}',
       '.tlA,.tlAct,.tlActs{display:flex;align-items:center;gap:26px;margin:10px 0 0;border:0;background:none}',
