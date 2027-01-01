@@ -108,21 +108,18 @@
     }
     var rows = pp.querySelectorAll('.bzEr');
     for (var i = 0; i < rows.length; i++) paint(rows[i]);
-    var setBtn = pp.querySelector('.bzSet');
-    var urow = setBtn ? (setBtn.closest ? setBtn.closest('.bzEr') : null) : null;
-    if (urow && urow.parentNode) {
-      var note = pp.querySelector('#bzUserNote');
-      if (!note) {
-        note = document.createElement('div');
-        note.id = 'bzUserNote';
-        note.textContent = 'You can change your username once every 7 days.';
-        if (urow.nextSibling) urow.parentNode.insertBefore(note, urow.nextSibling);
-        else urow.parentNode.appendChild(note);
-      }
-      set(note, 'font-size', '11px'); set(note, 'line-height', '1.5');
-      set(note, 'color', '#7b7f8b'); set(note, 'text-align', 'left');
-      set(note, 'margin', '7px 16px 0'); set(note, 'font-weight', '400');
-      set(note, 'letter-spacing', '0');
+    /* keep the app's own dated line ("you can change your username again on ...") and drop any static copy */
+    var stale = pp.querySelector('#bzUserNote');
+    if (stale && stale.parentNode) stale.parentNode.removeChild(stale);
+    var all = pp.querySelectorAll('div,span,p');
+    for (var k = 0; k < all.length; k++) {
+      var el = all[k];
+      if (el.children.length || el.id === 'bzUserNote') continue;
+      if (!/change your username again on/i.test(el.textContent || '')) continue;
+      set(el, 'font-size', '11px'); set(el, 'line-height', '1.5');
+      set(el, 'color', '#7b7f8b'); set(el, 'text-align', 'left');
+      set(el, 'margin', '7px 16px 0'); set(el, 'font-weight', '400');
+      set(el, 'letter-spacing', '0');
     }
     return true;
   }
