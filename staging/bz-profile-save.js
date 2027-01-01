@@ -57,6 +57,10 @@
          record can be refused by the deployed rules - and a refusal there is silent, which is how
          a save could look successful and then be gone after a reload. */
       var errs = [];
+      /* 2425 DIAGNOSTIC: the toast carries the worker's own words and the names of the keys the
+         payload put on the wire, so one save reports both what was refused and what was sent.
+         Key names only - no values, nothing that is a secret. */
+      var sentKeys = [];
       var users = { updated: now, ownerId: uid, gen: 2 };
       users['data.' + PK] = JSON.stringify(s.pf);
       users['data.' + EK] = JSON.stringify(s.ex);
@@ -73,6 +77,8 @@
         if (photo) merged[PHK] = JSON.stringify(photo);
         if (doc.robotColour) merged[RCK] = doc.robotColour;
         users.data = merged;
+        sentKeys = Object.keys(users);
+        try { window.__bzSaveSent = { keys: sentKeys, at: now }; } catch (e0) {}
         return F.setDoc(F.doc(db, 'users', uid), users, { merge: true });
       });
       var profRef = F.doc(db, 'publicProfiles', uid);
@@ -82,15 +88,15 @@
         if (doc.photo) body.photo = doc.photo;
         if (doc.robotColour) body.robotColour = doc.robotColour;
         return F.setDoc(profRef, body, { merge: true }).catch(function (e) {
-          errs.push('publicProfiles:' + (e && e.code || 'error'));
-          try { console.warn('[bzProfileSave] publicProfiles', e && e.code); } catch (x) {}
+          errs.push('publicProfiles:' + (e && e.code || 'error') + (e && e.message ? ' "' + String(e.message).slice(0, 200) + '"' : ''));
+          try { console.warn('[bzProfileSave] publicProfiles', e && e.code, e && e.message); } catch (x) {}
         });
       });
       return Promise.all([
         profWrite,
         usersWrite.catch(function (e) {
-          errs.push('users:' + (e && e.code || 'error'));
-          try { console.warn('[bzProfileSave] users', e && e.code); } catch (x) {}
+          errs.push('users:' + (e && e.code || 'error') + (e && e.message ? ' "' + String(e.message).slice(0, 200) + '"' : ''));
+          try { console.warn('[bzProfileSave] users', e && e.code, e && e.message); } catch (x) {}
         })
       ]).then(function () {
         wr(SEEN, String(now));
@@ -106,9 +112,9 @@
           busy = false;
           try {
             if (ok) window.__bzToast && window.__bzToast('Saved to your account');
-            else window.__bzToast && window.__bzToast('Saved on this device only - the account did not take it [' + (errs.length ? errs.join(' ') : 'read-back mismatch') + ']');
+            else window.__bzToast && window.__bzToast('Saved on this device only - the account did not take it [' + (errs.length ? errs.join(' ') : 'read-back mismatch') + '] sent: ' + (sentKeys.length ? sentKeys.join(',') : 'none'));
           } catch (e) {}
-          try { window.__bzSaveReport = { ok: ok, errs: errs, doc: { name: d.name || null, rc: d.robotColour || null, photoLen: String(d.photo || '').length } }; } catch (e) {}
+          try { window.__bzSaveReport = { ok: ok, errs: errs, sentKeys: sentKeys, doc: { name: d.name || null, rc: d.robotColour || null, photoLen: String(d.photo || '').length } }; } catch (e) {}
           return ok;
         }).catch(function () {
           busy = false;
@@ -117,7 +123,7 @@
         });
       }).catch(function (e) {
         busy = false;
-        try { window.__bzToast && window.__bzToast('Could not save: ' + (e && e.code || 'error')); } catch (x) {}
+        try { window.__bzToast && window.__bzToast('Could not save: ' + (e && e.code || 'error') + (e && e.message ? ' "' + String(e.message).slice(0, 200) + '"' : '') + ' sent: ' + (sentKeys.length ? sentKeys.join(',') : 'none')); } catch (x) {}
         return false;
       });
     });
