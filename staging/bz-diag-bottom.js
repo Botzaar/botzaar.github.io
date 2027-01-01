@@ -1,9 +1,10 @@
-/* bz-diag-bottom.js - STAGING 2438
+/* bz-diag-bottom.js - STAGING 2439
    A measurement line, nothing else. He has an empty rounded box at the very bottom of Settings, below the X
    and Facebook marks, and the rules written for the box higher up never touched it. This prints, in plain
-   text at the bottom of the sheet, what is actually drawn between the ACCOUNT card and the tab bar: tag, id,
-   class and height for each element, so one screenshot from his phone names the element.
-   It draws nothing else and changes nothing: no card, no border, no background, and no element touched.
+   text at the bottom of the sheet, what is drawn below those marks: tag, id, class and height for each
+   element, so one screenshot from his phone names the element.
+   A box drawn by a border or a background with no height of its own is marked 0*.
+   It draws nothing else and changes nothing: no card, no border, no background, no element touched.
    It comes out in the build after this one. */
 (function () {
   'use strict';
@@ -20,9 +21,12 @@
     return s;
   }
 
-  function shown(el) {
-    var cs = getComputedStyle(el);
-    return cs.display !== 'none' && cs.visibility !== 'hidden';
+  function painted(cs) {
+    var bg = cs.backgroundColor;
+    var hasBg = bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent';
+    var bt = parseFloat(cs.borderTopWidth) || 0;
+    var bb = parseFloat(cs.borderBottomWidth) || 0;
+    return hasBg || bt > 0 || bb > 0;
   }
 
   function render() {
@@ -39,36 +43,36 @@
     }
     if (set.lastElementChild !== node) set.appendChild(node);
 
-    var rows = [], seen = [], after = false;
-    var list = set.querySelectorAll('*');
-    for (var i = 0; i < list.length; i++) {
-      var el = list[i];
-      if (el === node || node.contains(el)) continue;
-      if (el === card) { after = true; continue; }
-      if (!after || !shown(el)) continue;
-      var h = Math.round(el.getBoundingClientRect().height);
-      if (!h) continue;
-      var nested = false;
-      for (var k = 0; k < seen.length; k++) if (seen[k].contains(el)) { nested = true; break; }
-      if (nested) continue;
-      seen.push(el);
-      rows.push(name(el) + ' ' + h);
-      if (rows.length >= 8) break;
-    }
-    var host = set.parentElement;
-    if (host) {
-      for (var j = 0; j < host.children.length; j++) {
-        var s = host.children[j];
-        if (s === set || s.contains(set) || !shown(s)) continue;
-        if (getComputedStyle(s).position === 'fixed') continue;
-        var sh = Math.round(s.getBoundingClientRect().height);
-        if (!sh) continue;
-        rows.push('~' + name(s) + ' ' + sh);
-        if (rows.length >= 10) break;
+    /* the marks he pointed at: the box sits below them */
+    var anchor = document.getElementById('bzSocial') || card;
+    var ar = anchor.getBoundingClientRect();
+    var build = window.__bzBuild || document.documentElement.getAttribute('data-build') || '';
+    if (!ar.height) { node.textContent = 'BOTTOM ' + build + '\n(sheet closed)'; return; }
+
+    var scope = document.getElementById('pp') || set;
+    var rows = [], seen = [], all = scope.querySelectorAll('*');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el === node || node.contains(el) || el === anchor || anchor.contains(el) || el === card) continue;
+      var cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      if (cs.position === 'fixed') continue;
+      var r = el.getBoundingClientRect();
+      if (r.top < ar.bottom - 2) continue;
+      if (r.top > window.innerHeight) continue;
+      if (r.height < 1) {
+        if (!painted(cs)) continue;
+        rows.push(name(el) + ' 0*');
+      } else {
+        var nested = false;
+        for (var k = 0; k < seen.length; k++) if (seen[k].contains(el)) { nested = true; break; }
+        if (nested) continue;
+        seen.push(el);
+        rows.push(name(el) + ' ' + Math.round(r.height));
       }
+      if (rows.length >= 10) break;
     }
-    var b = window.__bzBuild || document.documentElement.getAttribute('data-build') || '';
-    node.textContent = 'BOTTOM ' + b + '\n' + (rows.join('\n') || 'nothing after the card');
+    node.textContent = 'BOTTOM ' + build + '\n' + (rows.join('\n') || 'nothing below the marks');
   }
 
   setInterval(render, 1200);
