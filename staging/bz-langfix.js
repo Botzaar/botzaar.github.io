@@ -18,7 +18,16 @@
       try{localStorage.setItem(KEY,JSON.stringify(c));}catch(e){}
       try{localStorage.setItem(KEY2,c);}catch(e){}
     }
+    function stored(){
+      try{var v=JSON.parse(localStorage.getItem(KEY)||'"en"');if(typeof v==='string'&&v)return v.slice(0,2);}catch(e){}
+      try{var b=localStorage.getItem(KEY2);if(b)return String(b).slice(0,2);}catch(e){}
+      return 'en';
+    }
     var wrapped=function(code){
+      /* in place only when the page was built in English: the walk records the English it replaced, so it
+         can put English back. A page already built in another language has no way back through the walk, so
+         that switch keeps the engine's own reload - no half-translated screen either way. */
+      if(stored()!=='en')return prev.apply(this,arguments);
       try{setStore(code);}catch(e){}
       return prev.apply(this,arguments);
     };
