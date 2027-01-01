@@ -1,4 +1,4 @@
-/* bz-edit-boxes.js - 2379 STAGING
+/* bz-edit-boxes.js - 2380 STAGING
    Puts every Edit Profile field in its own soft-black box. Styles are set on the elements themselves
    (inline, important) so the app's own sheet and the design sheets cannot win over them.
      no flag    design 1: label above its own soft-black box (the chosen default)
@@ -97,6 +97,61 @@
     set(btn, 'height', '30px'); set(btn, 'border-radius', '9px'); set(btn, 'margin-inline-start', '10px');
   }
 
+
+  /* ---------- live availability on the username field (2380) ---------- */
+  var RXU = /^[a-z0-9_]{3,20}$/;
+  var RESERVED = ['admin', 'boss', 'botzaar', 'root', 'support', 'instinct', 'system', 'official', 'moderator', 'null', 'undefined'];
+  function meUser() { try { return (window.__bz && window.__bz.user && window.__bz.user()) || null; } catch (e) { return null; } }
+  function verdict(h, cb) {
+    var u = meUser();
+    if (!u || !window.__bz || !window.__bz.fb) return cb('error');
+    window.__bz.fb().then(function (FB) {
+      var F = FB.F, ref = F.doc(FB.db, 'handles', h);
+      var p = (F.getDocFromServer ? F.getDocFromServer(ref) : Promise.reject(new Error('no server read')))
+        .catch(function () { return F.getDoc(ref); });
+      return p.then(function (sn) {
+        if (!(sn && sn.exists && sn.exists())) return 'free';
+        var owner = ''; try { owner = String((sn.data() || {}).uid || ''); } catch (e) {}
+        return owner && owner === u.uid ? 'free' : 'taken';
+      });
+    }).then(function (v) { cb(v); }, function () { cb('error'); });
+  }
+  function watchUserRow(pp, urow) {
+    var inp = urow.querySelector('input');
+    if (!inp || inp.__bzAvWatch) return;
+    inp.__bzAvWatch = 1;
+    var line = pp.querySelector('#bzUserCheck');
+    if (!line) {
+      line = document.createElement('div');
+      line.id = 'bzUserCheck';
+      line.setAttribute('role', 'status');
+      if (urow.nextSibling) urow.parentNode.insertBefore(line, urow.nextSibling);
+      else urow.parentNode.appendChild(line);
+    }
+    set(line, 'font-size', '11px'); set(line, 'line-height', '1.5'); set(line, 'text-align', 'left');
+    set(line, 'margin', '7px 16px 0'); set(line, 'font-weight', '400'); set(line, 'min-height', '16px');
+    var tok = 0;
+    function say(text, color) { line.textContent = text || ''; set(line, 'color', color || '#7b7f8b'); }
+    inp.addEventListener('input', function () {
+      var v = String(inp.value || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+      if (v !== inp.value) { var at = inp.selectionStart; inp.value = v; try { inp.setSelectionRange(at, at); } catch (e) {} }
+      var t = ++tok;
+      if (!v) { say('', '#7b7f8b'); return; }
+      if (v.length < 3) { say('3 to 20 lowercase letters, numbers or underscore.', '#7b7f8b'); return; }
+      if (RESERVED.indexOf(v) >= 0 || !RXU.test(v)) { say('That username is unavailable. Pick another.', '#ff6b6b'); return; }
+      say('Checking\u2026', '#7b7f8b');
+      setTimeout(function () {
+        if (t !== tok) return;
+        verdict(v, function (res) {
+          if (t !== tok) return;
+          if (res === 'free') say('That username is available.', '#3ddc97');
+          else if (res === 'taken') say('That username is taken. Try another.', '#ff6b6b');
+          else say('Cannot check that right now. Try again in a moment.', '#7b7f8b');
+        });
+      }, 450);
+    });
+  }
+
   function run() {
     var pp = document.getElementById('pp');
     if (!pp) return false;
@@ -112,6 +167,9 @@
     /* keep the app's own dated line ("you can change your username again on ...") and drop any static copy */
     var stale = pp.querySelector('#bzUserNote');
     if (stale && stale.parentNode) stale.parentNode.removeChild(stale);
+    var setBtn = pp.querySelector('.bzSet');
+    var urow = setBtn ? (setBtn.closest ? setBtn.closest('.bzEr') : null) : null;
+    if (urow) watchUserRow(pp, urow);
     var all = pp.querySelectorAll('div,span,p');
     for (var k = 0; k < all.length; k++) {
       var el = all[k];
