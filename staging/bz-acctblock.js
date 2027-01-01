@@ -1,4 +1,4 @@
-/* bz-acctblock.js - STAGING 2436
+/* bz-acctblock.js - STAGING 2437
    The Settings sheet still carries the pre-cutover account block: a .sec whose children are the heading
    ("ACCOUNT FREE") and div.acct with #acSt ("Signed in as ...") and #acBtn ("Sign in / Sign up with
    Google"). The tidy pass hides every .sec heading and the app hides #acBtn for a signed-in member, so
@@ -56,10 +56,16 @@
     }
 
     if (!hasText && !hasControl) {
-      if (sec.getAttribute('data-bznoacct') === '1') return;
-      sec.setAttribute('data-bznoacct', '1');
-      sec.setAttribute('data-bzprevdisp', sec.style.display || '');
-      sec.style.setProperty('display', 'none', 'important');
+      if (sec.getAttribute('data-bznoacct') !== '1') {
+        sec.setAttribute('data-bznoacct', '1');
+        sec.setAttribute('data-bzprevdisp', sec.style.display || '');
+      }
+      /* The app repaints this block when Settings opens, so the hide has to be re-asserted on every
+         pass, not only on the first one. Recording the previous value stays a one-time thing, or the
+         value put back later would be this file's own none. */
+      if (sec.style.getPropertyValue('display') !== 'none' || sec.style.getPropertyPriority('display') !== 'important') {
+        sec.style.setProperty('display', 'none', 'important');
+      }
     } else if (sec.getAttribute('data-bznoacct') === '1') {
       sec.removeAttribute('data-bznoacct');
       var prev = sec.getAttribute('data-bzprevdisp') || '';
