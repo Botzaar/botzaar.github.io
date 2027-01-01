@@ -96,6 +96,24 @@
   }
   window.__bzProfileSave = saveAll;
 
+  /* the colour panel paints its selected swatch from its own state when it opens, so the tick
+     is re-applied from the stored colours whenever the panel is on screen */
+  function syncTicks() {
+    try {
+      var wantFc = rd(FCK, ''), wantRc = rd(RCK, '');
+      if (!wantFc && !wantRc) return;
+      [].slice.call(document.querySelectorAll('#xCol button[aria-label]')).forEach(function (b) {
+        var al = String(b.getAttribute('aria-label') || '');
+        var m = /#([0-9A-Fa-f]{6})/.exec(al);
+        if (!m) return;
+        var hex = '#' + m[1].toLowerCase();
+        if (/^glow/i.test(al) && wantFc && hex === String(wantFc).toLowerCase() && b.className.indexOf('on') < 0) b.click();
+        if (/^robot/i.test(al) && wantRc && hex === String(wantRc).toLowerCase() && b.className.indexOf('on') < 0) b.click();
+      });
+    } catch (e) {}
+  }
+  window.__bzSyncTicks = syncTicks;
+
   /* fill the sheet back from the account, so a refresh or a new phone shows what was saved */
   var hydrated = false;
   function hydrate() {
@@ -133,19 +151,8 @@
         if (ch) {
           try { window.__bzShowPhoto && window.__bzShowPhoto(); } catch (e) {}
           try { window.__bzPaintHead && window.__bzPaintHead(); } catch (e) {}
-          /* the colour panel paints its selected swatch when it opens, so apply the restored
-             colours through the panel's own buttons to put the tick back where it belongs */
-          try {
-            var wantFc = rd(FCK, ''), wantRc = rd(RCK, '');
-            [].slice.call(document.querySelectorAll('#xCol button[aria-label]')).forEach(function (b) {
-              var al = String(b.getAttribute('aria-label') || '');
-              var m = /#([0-9A-Fa-f]{6})/.exec(al);
-              if (!m) return;
-              var hex = '#' + m[1].toLowerCase();
-              if (/^glow/i.test(al) && wantFc && hex === String(wantFc).toLowerCase() && b.className.indexOf('on') < 0) b.click();
-              if (/^robot/i.test(al) && wantRc && hex === String(wantRc).toLowerCase() && b.className.indexOf('on') < 0) b.click();
-            });
-          } catch (e) {}
+          syncTicks();
+
         }
       });
     }).catch(function () {});
@@ -162,4 +169,5 @@
 
   setTimeout(hydrate, 2500);
   setInterval(hydrate, 8000);
+  setInterval(syncTicks, 1500);
 })();
