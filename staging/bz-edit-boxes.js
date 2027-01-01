@@ -1,4 +1,4 @@
-/* bz-edit-boxes.js - 2381 STAGING
+/* bz-edit-boxes.js - 2382 STAGING
    Puts every Edit Profile field in its own soft-black box. Styles are set on the elements themselves
    (inline, important) so the app's own sheet and the design sheets cannot win over them.
      no flag    design 1: label above its own soft-black box (the chosen default)
@@ -153,57 +153,40 @@
   }
 
 
-  /* ---------- 2381: Settings takes design 1's field look ----------
-     Same language as Edit Profile: a small caption above a soft-black box that holds the row's own
-     control. The section card goes away, the rows keep their order and every control stays. */
-  var SKIP = { xVerF: 1, bzSocial: 1, bzSetDelNote: 1, bzCap: 1 };
+  /* ---------- 2381/2382: Settings takes design 1's field look ----------
+     Design 1 is a caption above a soft-black box. On Settings the box is the block itself
+     (PRIVACY, OFFICE, ACCOUNT ...) and the rows keep Settings' own rhythm inside it. */
   function settingsRun() {
     var setEl = document.getElementById('xSet');
     if (!setEl) return false;
-    var secs = setEl.querySelectorAll('.sec');
-    for (var i = 0; i < secs.length; i++) {
-      var sec = secs[i];
-      if (sec.__bzS1) continue;
-      sec.__bzS1 = 1;
-      set(sec, 'background', 'transparent'); set(sec, 'border', '0');
-      set(sec, 'border-radius', '0'); set(sec, 'box-shadow', 'none');
-      set(sec, 'padding', '0'); set(sec, 'margin', '18px 12px 0');
-      var kids = [].slice.call(sec.children);
-      var box = null;
-      for (var k = 0; k < kids.length; k++) {
-        var el = kids[k];
-        if (el.tagName === 'H3') { set(el, 'display', 'none'); continue; }
-        if (SKIP[el.id]) { box = null; continue; }
-        if (el.classList && el.classList.contains('st')) {
-          set(el, 'display', 'block'); set(el, 'font-size', '9.5px');
-          set(el, 'letter-spacing', '1.1px'); set(el, 'line-height', '1.45');
-          set(el, 'color', '#8b8f9b'); set(el, 'margin', '0 0 6px 3px');
-          set(el, 'text-align', 'left'); set(el, 'font-weight', '700');
-          set(el, 'height', 'auto'); set(el, 'max-height', 'none');
-          set(el, 'white-space', 'normal'); set(el, 'overflow', 'visible');
-          box = null; continue;
-        }
-        if (!box) {
-          box = document.createElement('div');
-          box.className = 'bzSBox';
-          sec.insertBefore(box, el);
-        }
-        box.appendChild(el);
-        set(el, 'margin-top', '0');
+    if (setEl.__bzS1) return true;
+    setEl.__bzS1 = 1;
+    var blocks = setEl.querySelectorAll('#xSetN .card, .sec');
+    for (var i = 0; i < blocks.length; i++) {
+      var blk = blocks[i];
+      set(blk, 'background', '#16171b'); set(blk, 'border', '1px solid #24262c');
+      set(blk, 'border-radius', '14px'); set(blk, 'box-shadow', 'none');
+      set(blk, 'padding', '12px 14px'); set(blk, 'margin', '0 12px 16px');
+      var h3 = blk.querySelector('h3'); if (h3) set(h3, 'display', 'none');
+      var rows = blk.querySelectorAll('.row');
+      for (var r = 0; r < rows.length; r++) {
+        set(rows[r], 'border-bottom', '1px solid #202329');
+        set(rows[r], 'padding', '0');
+        set(rows[r], 'height', '56px');
       }
-      var boxes = sec.querySelectorAll('.bzSBox');
-      for (var b = 0; b < boxes.length; b++) {
-        set(boxes[b], 'background', '#16171b'); set(boxes[b], 'border', '1px solid #24262c');
-        set(boxes[b], 'border-radius', '12px'); set(boxes[b], 'padding', '10px 12px');
-        set(boxes[b], 'margin', '0 0 14px');
-      }
-      var caps = sec.querySelectorAll('.bzCap');
-      for (var c = 0; c < caps.length; c++) {
-        set(caps[c], 'display', 'block'); set(caps[c], 'font-size', '9.5px');
-        set(caps[c], 'letter-spacing', '1.1px'); set(caps[c], 'color', '#8b8f9b');
-        set(caps[c], 'margin', '0 0 6px 3px'); set(caps[c], 'text-align', 'left');
-        set(caps[c], 'font-weight', '700');
-      }
+    }
+    var caps = setEl.querySelectorAll('.cap, .bzCap');
+    for (var c = 0; c < caps.length; c++) {
+      set(caps[c], 'display', 'block'); set(caps[c], 'font-size', '9.5px');
+      set(caps[c], 'letter-spacing', '1.1px'); set(caps[c], 'line-height', '1.45');
+      set(caps[c], 'color', '#8b8f9b'); set(caps[c], 'margin', '0 15px 6px');
+      set(caps[c], 'text-align', 'left'); set(caps[c], 'font-weight', '700');
+      set(caps[c], 'text-transform', 'uppercase');
+    }
+    var sts = setEl.querySelectorAll('.st');
+    for (var t = 0; t < sts.length; t++) {
+      set(sts[t], 'font-size', '12px'); set(sts[t], 'color', '#8b8f9b');
+      set(sts[t], 'text-align', 'left');
     }
     return true;
   }
