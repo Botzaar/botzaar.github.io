@@ -59,11 +59,24 @@
       users['data.' + EK] = JSON.stringify(s.ex);
       if (photo) users['data.' + PHK] = JSON.stringify(photo);
       if (doc.robotColour) users['data.' + RCK] = doc.robotColour;
+      /* the app restores from the nested data map, so age has to be in there too; a merge on the
+         map replaces it whole, so read the current map and write it back with our keys added. */
+      var usersWrite = F.getDoc(F.doc(db, 'users', uid)).then(function (sn) {
+        var cur = (sn.exists() && sn.data() && sn.data().data) || {};
+        var merged = {};
+        Object.keys(cur).forEach(function (k) { merged[k] = cur[k]; });
+        merged[PK] = JSON.stringify(s.pf);
+        merged[EK] = JSON.stringify(s.ex);
+        if (photo) merged[PHK] = JSON.stringify(photo);
+        if (doc.robotColour) merged[RCK] = doc.robotColour;
+        users.data = merged;
+        return F.setDoc(F.doc(db, 'users', uid), users, { merge: true });
+      });
       return Promise.all([
         F.setDoc(F.doc(db, 'publicProfiles', uid), doc, { merge: true }).catch(function (e) {
           try { console.warn('[bzProfileSave] publicProfiles', e && e.code); } catch (x) {}
         }),
-        F.setDoc(F.doc(db, 'users', uid), users, { merge: true }).catch(function (e) {
+        usersWrite.catch(function (e) {
           try { console.warn('[bzProfileSave] users', e && e.code); } catch (x) {}
         })
       ]).then(function () {
@@ -95,11 +108,15 @@
         if (!sn.exists()) return;
         var x = sn.data() || {};
         try {
-          var ud = (usn && usn.exists() && usn.data() && usn.data().data) || {};
+          var udoc = (usn && usn.exists() && usn.data()) || {};
+          var ud = udoc.data || {};
           var accExtra = {};
           if (ud[EK]) accExtra = JSON.parse(ud[EK]) || {};
           if (accExtra.age && !x.age) x.age = accExtra.age;
           if (accExtra.bio && !x.bio) x.bio = accExtra.bio;
+          if (!x.photo && ud[PHK]) { try { x.photo = JSON.parse(ud[PHK]); } catch (e2) { x.photo = ud[PHK]; } }
+          if (!x.robotColour && ud[RCK]) x.robotColour = ud[RCK];
+          if (!x.name && ud[PK]) { try { var _p = JSON.parse(ud[PK]); if (_p && _p.name) x.name = _p.name; } catch (e3) {} }
         } catch (e) {}
         hydrated = true;
         var pf = rd(PK, {}) || {}, ex = rd(EK, {}) || {}, ch = false;
