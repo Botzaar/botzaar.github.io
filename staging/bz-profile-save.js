@@ -6,7 +6,7 @@
    revision marker in step, then fills the fields back from the account on load. */
 (function () {
   'use strict';
-  var PK = 'femo-profile-v1', EK = 'femo-profile-extra', PHK = 'femo-photo-v1', RCK = 'femo-robocol-v1', HK = 'femo-handle-v1', SEEN = 'femo-rev-seen';
+  var PK = 'femo-profile-v1', EK = 'femo-profile-extra', PHK = 'femo-photo-v1', RCK = 'femo-robocol-v1', FCK = 'femo-framecol-v1', HK = 'femo-handle-v1', SEEN = 'femo-rev-seen';
   function $(id) { return document.getElementById(id); }
   function rd(k, d) { try { var v = localStorage.getItem(k); if (v === null) return d; try { return JSON.parse(v); } catch (e) { return v; } } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} }
@@ -59,6 +59,8 @@
       users['data.' + EK] = JSON.stringify(s.ex);
       if (photo) users['data.' + PHK] = JSON.stringify(photo);
       if (doc.robotColour) users['data.' + RCK] = doc.robotColour;
+      var fc = rd(FCK, '');
+      if (/^#[0-9A-Fa-f]{6}$/.test(String(fc))) users['data.' + FCK] = String(fc);
       /* the app restores from the nested data map, so age has to be in there too; a merge on the
          map replaces it whole, so read the current map and write it back with our keys added. */
       var usersWrite = F.getDoc(F.doc(db, 'users', uid)).then(function (sn) {
@@ -69,6 +71,7 @@
         merged[EK] = JSON.stringify(s.ex);
         if (photo) merged[PHK] = JSON.stringify(photo);
         if (doc.robotColour) merged[RCK] = doc.robotColour;
+        if (/^#[0-9A-Fa-f]{6}$/.test(String(fc))) merged[FCK] = String(fc);
         users.data = merged;
         return F.setDoc(F.doc(db, 'users', uid), users, { merge: true });
       });
@@ -115,6 +118,7 @@
           if (accExtra.bio && !x.bio) x.bio = accExtra.bio;
           if (!x.photo && ud[PHK]) { try { x.photo = JSON.parse(ud[PHK]); } catch (e2) { x.photo = ud[PHK]; } }
           if (!x.robotColour && ud[RCK]) x.robotColour = ud[RCK];
+          if (!localStorage.getItem(FCK) && ud[FCK]) { wr(FCK, String(ud[FCK])); ch = true; }
           if (!x.name && ud[PK]) { try { var _p = JSON.parse(ud[PK]); if (_p && _p.name) x.name = _p.name; } catch (e3) {} }
         } catch (e) {}
         hydrated = true;
@@ -140,7 +144,7 @@
     if (!t || !t.closest) return;
     if (t.closest('#ppOk')) { setTimeout(saveAll, 80); return; }
     if (t.closest('#xCrS')) { setTimeout(saveAll, 300); return; }
-    if (t.closest('#xCol') && t.closest('button[data-c],button[data-r]')) setTimeout(saveAll, 300);
+    if (t.closest('#xCol') && t.closest('button')) setTimeout(saveAll, 300);
   }, true);
 
   setTimeout(hydrate, 2500);
