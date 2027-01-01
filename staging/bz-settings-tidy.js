@@ -95,6 +95,23 @@
     return true;
   }
 
+  /* 2428: a section whose content is all hidden still draws its own card - that is the empty pill
+     under Delete account. The same test the captions already use decides it: if nothing inside the
+     block has any size, the block is hidden too, and it comes back the moment it has content. The
+     ACCOUNT card is never touched. */
+  function hideIfEmpty(sec) {
+    if (!sec || sec.id === 'bzSetOutSec') return;
+    if (emptySection(sec)) {
+      if (!sec.getAttribute('data-bzempty')) {
+        sec.setAttribute('data-bzempty', '1');
+        sec.style.setProperty('display', 'none', 'important');
+      }
+    } else if (sec.getAttribute('data-bzempty')) {
+      sec.removeAttribute('data-bzempty');
+      sec.style.removeProperty('display');
+    }
+  }
+
   function cap(sec) {
     var h3 = sec.querySelector('h3');
     if (!h3) return;
@@ -163,7 +180,7 @@
       if (s.style.getPropertyValue('padding-bottom') !== '140px') s.style.setProperty('padding-bottom', '140px', 'important');
     } catch (e) {}
     var secs = s.querySelectorAll('.sec');
-    for (var i = 0; i < secs.length; i++) cap(secs[i]);
+    for (var i = 0; i < secs.length; i++) { cap(secs[i]); hideIfEmpty(secs[i]); }
   }
 
   setInterval(run, 700);
