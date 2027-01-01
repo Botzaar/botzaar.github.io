@@ -21,7 +21,7 @@ function creds(tag: string) {
 
 // The site can sit behind the Building screen; the owner door opens it for this browser only.
 async function openDoor(page: Page) {
-  const app = page.locator('#gS1, #gS2').first();
+  const app = page.locator('#gS1, #gS2, #gSp').first();
   // The app's own owner door: ?me=1 marks the document as the owner's, which is what
   // lifts the maintenance wall for this browser. The app also honours maint-dev in
   // sessionStorage, so that is the fallback.
