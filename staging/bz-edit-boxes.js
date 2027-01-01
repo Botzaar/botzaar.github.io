@@ -1,4 +1,4 @@
-/* bz-edit-boxes.js - 2382 STAGING
+/* bz-edit-boxes.js - 2383 STAGING
    Puts every Edit Profile field in its own soft-black box. Styles are set on the elements themselves
    (inline, important) so the app's own sheet and the design sheets cannot win over them.
      no flag    design 1: label above its own soft-black box (the chosen default)
@@ -159,9 +159,7 @@
   function settingsRun() {
     var setEl = document.getElementById('xSet');
     if (!setEl) return false;
-    if (setEl.__bzS1) return true;
-    setEl.__bzS1 = 1;
-    var blocks = setEl.querySelectorAll('#xSetN .card, .sec');
+    var blocks = document.querySelectorAll('#xSetN .card, #xSet .card, #xSet .sec');
     for (var i = 0; i < blocks.length; i++) {
       var blk = blocks[i];
       set(blk, 'background', '#16171b'); set(blk, 'border', '1px solid #24262c');
@@ -209,15 +207,28 @@
     var setBtn = pp.querySelector('.bzSet');
     var urow = setBtn ? (setBtn.closest ? setBtn.closest('.bzEr') : null) : null;
     if (urow) watchUserRow(pp, urow);
+    var foundDated = false;
     var all = pp.querySelectorAll('div,span,p');
     for (var k = 0; k < all.length; k++) {
       var el = all[k];
       if (el.children.length || el.id === 'bzUserNote') continue;
       if (!/change your username again on/i.test(el.textContent || '')) continue;
+      foundDated = true;
       set(el, 'font-size', '11px'); set(el, 'line-height', '1.5');
       set(el, 'color', '#7b7f8b'); set(el, 'text-align', 'left');
       set(el, 'margin', '7px 16px 0'); set(el, 'font-weight', '400');
       set(el, 'letter-spacing', '0');
+    }
+    if (!foundDated && urow && urow.parentNode) {
+      var note = document.createElement('div');
+      note.id = 'bzUserNote';
+      note.textContent = 'You can change your username once every 7 days.';
+      if (urow.nextSibling) urow.parentNode.insertBefore(note, urow.nextSibling);
+      else urow.parentNode.appendChild(note);
+      set(note, 'font-size', '11px'); set(note, 'line-height', '1.5');
+      set(note, 'color', '#7b7f8b'); set(note, 'text-align', 'left');
+      set(note, 'margin', '7px 16px 0'); set(note, 'font-weight', '400');
+      set(note, 'letter-spacing', '0');
     }
     return true;
   }
