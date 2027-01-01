@@ -17,14 +17,16 @@
   ].join('\n');
   (document.head || document.documentElement).appendChild(css);
 
+  /* the app already renders its own Copy (#bzKeyCopy2) inside the key box; only fall back to a
+     visible Copy in the button row, and never move a hidden one */
   function copyBtn() {
     var row = document.getElementById('bzConnRow');
     if (!row) return null;
-    var b = row.querySelector('#iaCopyK');
-    if (b) return b;
+    var own = row.querySelector('#bzKeyCopy2');
+    if (own && own.offsetParent) return own;
     for (var i = 0; i < row.children.length; i++) {
       var e = row.children[i];
-      if (e.tagName === 'BUTTON' && /^copy$/i.test((e.textContent || '').trim())) return e;
+      if (e.tagName === 'BUTTON' && e.offsetParent && /^copy$/i.test((e.textContent || '').trim())) return e;
     }
     return null;
   }
