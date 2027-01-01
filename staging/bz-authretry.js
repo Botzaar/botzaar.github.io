@@ -63,6 +63,9 @@
     if(officeUp()){done=true;clearInterval(iv);var d=document.getElementById('bzAuthRetry');if(d)d.remove();return;}
     if(Date.now()-T0>=CEIL){clearInterval(iv);show();}
   },400);
-  /* a healthy boot clears the screen if it lands late */
-  setInterval(function(){ if(done&&document.getElementById('bzAuthRetry')){var d=document.getElementById('bzAuthRetry');d.remove();} },2000);
+  /* the office can land late, under the screen: the moment it is usable the screen goes, without a tap */
+  setInterval(function(){
+    if(!document.getElementById('bzAuthRetry'))return;
+    if(officeUp()){var d=document.getElementById('bzAuthRetry');if(d)d.remove();done=true;}
+  },1000);
 })();
