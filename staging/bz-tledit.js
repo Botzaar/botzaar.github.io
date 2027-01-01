@@ -1,24 +1,15 @@
 /* bz-tledit.js - STAGING
-   He edits one of his own posts, taps Save, and the post stays as it was. On staging a
-   plain text post saves fine, so the failing case is a post the app cannot write that
-   way: the Save handler only writes `text` on posts/{id}, and a project post renders
-   its caption from the project record instead. This watches the app's own Save, checks
-   whether the edit actually landed, and rescues it: write the post (creating the field
-   if the document shape is different), write the project caption for a project post,
-   then re-draw the timeline from the server so the new text shows without a reload. */
+   He taps Save on a post edit and the button freezes: the app disables it, then either the
+   write hangs or it fails, and the edit box never closes. This takes the Save over: it
+   writes the post itself (creating the field if the document shape differs), writes the
+   project caption for a project post, then closes the edit box and puts the new text on the
+   post. On failure it always re-enables the button and says so - it never leaves a frozen
+   button. A watchdog also re-enables any Save left disabled for too long. */
 (function () {
   'use strict';
   function toast(m) { try { window.__bzToast && window.__bzToast(m); } catch (e) {} }
-  function tabs() { return document.querySelectorAll('#xbar button[aria-label]'); }
-  function goTimelineAgain() {
-    var hq = document.querySelector('#xbar button[aria-label=HQ]');
-    var tl = document.querySelector('#xbar button[aria-label=Timeline]');
-    if (hq) hq.click();
-    setTimeout(function () { if (tl) tl.click(); }, 700);
-  }
-  function fb() {
-    return window.__bz && window.__bz.fb ? window.__bz.fb() : Promise.reject(new Error('no fb'));
-  }
+  function fb() { return window.__bz && window.__bz.fb ? window.__bz.fb() : Promise.reject(new Error('nofb')); }
+
   function writePost(p, text) {
     return fb().then(function (FB) {
       var F = FB.F, db = FB.db, ref = F.doc(db, 'posts', String(p.__id));
@@ -36,40 +27,73 @@
         .catch(function () {});
     });
   }
-  function checkPost(p, text) {
-    return fb().then(function (FB) {
-      var F = FB.F, db = FB.db;
-      return F.getDoc(F.doc(db, 'posts', String(p.__id))).then(function (sn) {
-        var cur = sn.exists() ? (sn.data() || {}) : null;
-        return !cur || String(cur.text || '') !== text;
-      });
-    }).catch(function () { return true; });
+
+  function closeEditor(card, ed, p, text) {
+    try { if (ed && ed.parentNode) ed.parentNode.removeChild(ed); } catch (e) {}
+    try {
+      if (p.kind === 'text') {
+        var body = card.querySelector('.tlB') || card.querySelector('.tlJ');
+        if (body) { body.style.display = ''; body.textContent = text; }
+      } else {
+        var b2 = card.querySelector('.tlB');
+        if (b2) b2.style.display = '';
+      }
+      var sub = card.querySelector('.tlSub');
+      if (sub && !card.querySelector('.tlE2')) {
+        var s = document.createElement('span');
+        s.className = 'tlE2';
+        s.textContent = ' edited';
+        sub.appendChild(s);
+      }
+    } catch (e) {}
   }
 
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('[data-a="ps"]') : null;
     if (!b) return;
     var card = b.closest('.tlP');
-    if (!card || !card._p) return;
-    var p = card._p;
-    var ta = card.querySelector('.tlEd textarea');
+    var p = card && card._p;
+    if (!card || !p) return;                     /* not our post: leave the app alone */
+    var ed = card.querySelector('.tlEd');
+    var ta = ed && ed.querySelector('textarea');
     if (!ta) return;
     var nt = String(ta.value || '').trim();
-    if (!nt) return;
-    setTimeout(function () {
-      checkPost(p, nt).then(function (stale) {
-        if (!stale) return;                       /* the app's own save worked */
-        writePost(p, nt)
-          .then(function () { return writeProjectCaption(p, nt); })
-          .then(function () {
-            p.text = nt; p.edited = true;
-            toast('Saved');
-            goTimelineAgain();
-          })
-          .catch(function (err) {
-            toast('Not saved: ' + ((err && err.code) || 'error'));
-          });
-      });
-    }, 1400);
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    if (!nt && p.kind !== 'project') { toast('Write something first.'); return; }
+
+    b.disabled = true;
+    var done = false;
+    function fail(msg) {
+      if (done) return;
+      done = true;
+      b.disabled = false;                        /* the button always comes back */
+      toast('Not saved: ' + msg);
+    }
+    var timer = setTimeout(function () { fail('timed out'); }, 8000);
+
+    writePost(p, nt)
+      .then(function () { return writeProjectCaption(p, nt); })
+      .then(function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        p.text = nt; p.edited = true;
+        closeEditor(card, ed, p, nt);
+        toast('Saved');
+      })
+      .catch(function (err) { clearTimeout(timer); fail((err && err.code) || 'error'); });
   }, true);
+
+  /* watchdog: nothing stays disabled for long */
+  setInterval(function () {
+    [].slice.call(document.querySelectorAll('[data-a="ps"]')).forEach(function (b) {
+      if (b.disabled) {
+        b.__bzD = (b.__bzD || 0) + 1;
+        if (b.__bzD > 6) { b.disabled = false; b.__bzD = 0; }
+      } else b.__bzD = 0;
+    });
+  }, 1000);
 })();
