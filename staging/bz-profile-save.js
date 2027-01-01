@@ -106,7 +106,7 @@
           busy = false;
           try {
             if (ok) window.__bzToast && window.__bzToast('Saved to your account');
-            else window.__bzToast && window.__bzToast('Saved on this device only - the account did not take it');
+            else window.__bzToast && window.__bzToast('Saved on this device only - the account did not take it [' + (errs.length ? errs.join(' ') : 'read-back mismatch') + ']');
           } catch (e) {}
           try { window.__bzSaveReport = { ok: ok, errs: errs, doc: { name: d.name || null, rc: d.robotColour || null, photoLen: String(d.photo || '').length } }; } catch (e) {}
           return ok;
