@@ -99,6 +99,23 @@
     }
   }
 
+  /* A screen that is drawn a moment ago must not sit in English waiting for the next tick: the row
+     that says when the username opens again is built when the sheet opens, and the 900ms interval
+     left it in English long enough to see. New nodes are translated as they land, debounced so a
+     busy screen does not run the pass on every insertion. The interval stays as the safety net for
+     text the app rewrites in place. */
+  var queued = 0;
+  function soon() {
+    if (queued) return;
+    queued = setTimeout(function () { queued = 0; run(); }, 80);
+  }
+  try {
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        if (muts[i].addedNodes && muts[i].addedNodes.length) { soon(); return; }
+      }
+    }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
   setInterval(run, 900);
   if (document.readyState !== 'loading') setTimeout(run, 400);
   else document.addEventListener('DOMContentLoaded', run);
