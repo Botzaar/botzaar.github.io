@@ -85,7 +85,6 @@
       ]).then(function () {
         wr(SEEN, String(now));
         busy = false;
-        try { window.__bzToast && window.__bzToast('Saved to your account'); } catch (e) {}
         return true;
       }).catch(function (e) {
         busy = false;
