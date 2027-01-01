@@ -1,4 +1,4 @@
-/* bz-acctblock.js - STAGING 2435
+/* bz-acctblock.js - STAGING 2436
    The Settings sheet still carries the pre-cutover account block: a .sec whose children are the heading
    ("ACCOUNT FREE") and div.acct with #acSt ("Signed in as ...") and #acBtn ("Sign in / Sign up with
    Google"). The tidy pass hides every .sec heading and the app hides #acBtn for a signed-in member, so
@@ -10,6 +10,10 @@
    div.acct - it puts a Sign out button there on some accounts - the block is left exactly as it is and
    whatever the app set on it is restored, so nothing is taken away. Only that block is ever touched,
    and only inside Settings.
+   2436: the block is found by #acSt, not by which sheet it is sitting in. The app builds it inside the
+   Settings list on his page and inside the profile sheet on another session, so keying on the Settings
+   container left the rule blind to the copy it was actually meant for. The scope is now the overlay the
+   app builds both sheets in, and the block itself is still the one element that holds #acSt.
    2435: a control painted into div.acct AFTER the block was hidden has to bring the block back. The
    first cut asked whether a control was visible, and a control inside a block we had hidden has no
    layout, so it always answered no - the block stayed hidden with a Sign in button inside it, and that
@@ -36,11 +40,12 @@
   }
 
   function check() {
-    var set = document.getElementById('xSet');
     var acc = document.getElementById('acSt');
-    if (!set || !acc) return;
+    if (!acc) return;
     var sec = acc.closest ? acc.closest('.sec') : null;
-    if (!sec || !set.contains(sec)) return;
+    if (!sec) return;
+    var host = sec.closest ? sec.closest('#pp') : null;
+    if (!host) return;
 
     var hasText = (acc.textContent || '').trim().length > 0;
     var acct = sec.querySelector('.acct');
