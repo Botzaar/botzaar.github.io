@@ -1,7 +1,7 @@
-/* bz-edit-boxes.js - 2378 STAGING
+/* bz-edit-boxes.js - 2379 STAGING
    Puts every Edit Profile field in its own soft-black box. Styles are set on the elements themselves
    (inline, important) so the app's own sheet and the design sheets cannot win over them.
-     no flag    soft-black box, label left and value right
+     no flag    design 1: label above its own soft-black box (the chosen default)
      ?fields=1  label above its own soft-black box
      ?fields=2  label inside the box, value under it in the same box
      ?fields=3  underlined field, no box fill, label left and value right
@@ -12,7 +12,8 @@
   window.__bzEditBoxes = 1;
 
   var m = /[?&]fields=([123])(?:&|$)/.exec(String(location.search || ''));
-  var v = m ? m[1] : '0';
+  /* 2379: design 1 (label above its own box) is now the default; ?fields=2 and ?fields=3 stay as alternates */
+  var v = m ? m[1] : '1';
 
   var SOFT = '#16171b';
   var HAIR = '#24262c';
