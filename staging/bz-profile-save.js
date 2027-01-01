@@ -61,11 +61,20 @@
          payload put on the wire, so one save reports both what was refused and what was sent.
          Key names only - no values, nothing that is a secret. */
       var sentKeys = [];
+      /* 2430: the ring colour was written to this device only - the colour buttons call
+         wr('femo-framecol-v1') and nothing ever sent it - so it was right until the page reloaded
+         and then came back as the default. It goes into the account with the rest of the profile
+         now, under its own key, exactly as the robot colour does. */
+      var FRK = 'femo-framecol-v1';
+      var frameCol = '';
+      try { frameCol = String(localStorage.getItem(FRK) || '').replace(/^"|"$/g, ''); } catch (e0) {}
+      var frameOk = /^#[0-9A-Fa-f]{6}$/.test(frameCol);
       var users = { updated: now, ownerId: uid, gen: 2 };
       users['data.' + PK] = JSON.stringify(s.pf);
       users['data.' + EK] = JSON.stringify(s.ex);
       if (photo) users['data.' + PHK] = JSON.stringify(photo);
       if (doc.robotColour) users['data.' + RCK] = doc.robotColour;
+      if (frameOk) users['data.' + FRK] = frameCol;
       /* the app restores from the nested data map, so age has to be in there too; a merge on the
          map replaces it whole, so read the current map and write it back with our keys added. */
       var usersWrite = F.getDoc(F.doc(db, 'users', uid)).then(function (sn) {
@@ -76,6 +85,7 @@
         merged[EK] = JSON.stringify(s.ex);
         if (photo) merged[PHK] = JSON.stringify(photo);
         if (doc.robotColour) merged[RCK] = doc.robotColour;
+        if (frameOk) merged[FRK] = frameCol;
         users.data = merged;
         sentKeys = Object.keys(users);
         try { window.__bzSaveSent = { keys: sentKeys, at: now }; } catch (e0) {}

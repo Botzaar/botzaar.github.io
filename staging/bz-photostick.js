@@ -28,15 +28,26 @@
       var im = new Image();
       im.onload = function () {
         try {
+          /* 2430: the circle draws at 280px inside a 320 box, which is 560px on a 2x phone, so the
+             account copy is published at 560 instead of 112. The deployed publicProfiles rule still
+             caps the photo at 60,000 characters, so the encode steps down in quality and then in size
+             until it fits well under that - never a refusal, and never a silent drop. */
           var m = Math.min(im.width, im.height);
+          var side = 560;
           var c = document.createElement('canvas');
-          c.width = c.height = 112;
-          var g = c.getContext('2d');
-          g.imageSmoothingEnabled = true;
-          g.imageSmoothingQuality = 'high';
-          g.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, 112, 112);
-          var out = c.toDataURL('image/jpeg', 0.72);
-          if (out.length > 40000) out = c.toDataURL('image/jpeg', 0.5);
+          var g, out;
+          function draw(px) {
+            c.width = c.height = px;
+            g = c.getContext('2d');
+            g.imageSmoothingEnabled = true;
+            g.imageSmoothingQuality = 'high';
+            g.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, px, px);
+          }
+          draw(side);
+          out = c.toDataURL('image/jpeg', 0.82);
+          if (out.length > 58000) out = c.toDataURL('image/jpeg', 0.62);
+          if (out.length > 58000) { draw(480); out = c.toDataURL('image/jpeg', 0.7); }
+          if (out.length > 58000) { draw(384); out = c.toDataURL('image/jpeg', 0.66); }
           res(out);
         } catch (e) { res(null); }
       };
