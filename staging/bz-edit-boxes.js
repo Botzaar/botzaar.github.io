@@ -201,9 +201,11 @@
     }
     var rows = pp.querySelectorAll('.bzEr');
     for (var i = 0; i < rows.length; i++) paint(rows[i]);
-    /* keep the app's own dated line ("you can change your username again on ...") and drop any static copy */
+    /* keep the app's own dated line ("you can change your username again on ...") and drop any static copy.
+       The static note is left alone here: removing and rebuilding it on every pass left it flipping
+       between English and the reader's language, because the pass had just translated the node this
+       code then threw away. It is dropped below, and only when the app's own dated line is present. */
     var stale = pp.querySelector('#bzUserNote');
-    if (stale && stale.parentNode) stale.parentNode.removeChild(stale);
     var setBtn = pp.querySelector('.bzSet');
     var urow = setBtn ? (setBtn.closest ? setBtn.closest('.bzEr') : null) : null;
     if (urow) watchUserRow(pp, urow);
@@ -219,10 +221,13 @@
       set(el, 'margin', '7px 16px 0'); set(el, 'font-weight', '400');
       set(el, 'letter-spacing', '0');
     }
-    if (!foundDated && urow && urow.parentNode) {
+    if (foundDated && stale && stale.parentNode) stale.parentNode.removeChild(stale);
+    if (!foundDated && urow && urow.parentNode && !document.getElementById('bzUserNote')) {
       var note = document.createElement('div');
       note.id = 'bzUserNote';
-      note.textContent = 'You can change your username once every 7 days.';
+      var NOTE = 'You can change your username once every 7 days.';
+      note.setAttribute('data-bzi18n', NOTE);
+      note.textContent = (window.__bzTr ? window.__bzTr(NOTE) : NOTE);
       if (urow.nextSibling) urow.parentNode.insertBefore(note, urow.nextSibling);
       else urow.parentNode.appendChild(note);
       set(note, 'font-size', '11px'); set(note, 'line-height', '1.5');

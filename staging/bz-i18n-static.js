@@ -70,6 +70,15 @@
     } catch (e) { return 'en'; }
   }
 
+  /* the app can ask for a string in the reader's language instead of writing English and waiting for
+     the pass. Used where a row is rebuilt on a timer, so the text never sits in the wrong language. */
+  window.__bzTr = function (en) {
+    var l = lang();
+    if (l === 'en') return en;
+    var e = D[en];
+    return (e && e[l]) || en;
+  };
+
   function textOf(el) {
     if (el.children.length) return '';
     return (el.textContent || '').trim();
