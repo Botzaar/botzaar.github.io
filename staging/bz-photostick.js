@@ -1,96 +1,86 @@
 /* bz-photostick.js - STAGING
-   His report: he sets a new photo, it paints, and after a refresh the header goes back to
-   the previous one. Cause, measured on 2419: the crop sheet writes the new photo to this
-   device's storage (a 256px JPEG, tens of KB), but the publish path refuses any photo whose
-   data URL is longer than 12,000 characters, so the account keeps the OLD photo. A fresh
-   load paints the account copy, so the old photo comes back.
-   This publishes the newest photo in a size the account always accepts: the same 112px
-   JPEG the app itself uses elsewhere (a few KB), written to publicProfiles/{uid}.photo and
-   to the users document. It runs after the crop sheet's Save, and once on load when this
-   device holds a photo the account does not - so a device that is already stuck converges
-   on the next load. It writes only photo and ts, the two fields the deployed rules allow,
-   and never touches the local copy or any other field. */
+   His report: he sets a new photo, it paints, and after a refresh the header goes back to the
+   previous one. Cause, measured on 2419: the crop sheet writes the new photo to this device
+   (a 256px JPEG, tens of KB), but the publish path refuses any photo whose data URL is longer
+   than 12,000 characters, so the account keeps the OLD photo. A fresh load paints the account
+   copy, so the old photo comes back. Measured: a 46,909-character local photo left the
+   account at its previous 2,635 characters.
+   This publishes the newest photo in a size the account always accepts - the same 112px JPEG
+   the app itself uses elsewhere, about 4 KB - to publicProfiles/{uid}.photo with ts. It watches
+   this device's copy and publishes when it changes, and once per load when the account does not
+   already hold that photo, so a device that is already stuck converges without the member
+   doing anything. It writes only photo and ts, the fields the deployed rules allow, and never
+   touches the local copy or any other field. At most two writes per load. */
 (function () {
   'use strict';
   var PHK = 'femo-photo-v1';
 
-  function rd(k) {
+  function rd() {
     try {
-      var v = localStorage.getItem(k);
+      var v = localStorage.getItem(PHK);
       if (v === null) return '';
       try { return JSON.parse(v); } catch (e) { return v; }
     } catch (e) { return ''; }
   }
 
-  function small(url, cb) {
-    var im = new Image();
-    im.onload = function () {
-      try {
-        var m = Math.min(im.width, im.height);
-        var c = document.createElement('canvas');
-        c.width = c.height = 112;
-        var g = c.getContext('2d');
-        g.imageSmoothingEnabled = true;
-        g.imageSmoothingQuality = 'high';
-        g.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, 112, 112);
-        var out = c.toDataURL('image/jpeg', 0.72);
-        if (out.length > 40000) out = c.toDataURL('image/jpeg', 0.5);
-        cb(out);
-      } catch (e) { cb(null); }
-    };
-    im.onerror = function () { cb(null); };
-    im.src = url;
-  }
-
-  function publish(photo) {
-    var Z = window.__bz;
-    if (!Z || !Z.fb || !Z.user) return Promise.resolve('no-ctx');
-    var u = Z.user();
-    if (!u || !u.uid) return Promise.resolve('no-user');
+  function encode(url) {
     return new Promise(function (res) {
-      small(photo, function (out) {
-        if (!out || out.indexOf('data:image/') !== 0) return res('encode-failed');
-        Z.fb().then(function (FB) {
-          var F = FB.F, db = FB.db || FB.DB;
-          F.setDoc(F.doc(db, 'publicProfiles', u.uid), { photo: out, ts: Date.now() }, { merge: true })
-            .then(function () { res('published:' + out.length); })
-            .catch(function (e) { res('error:' + (e && e.code)); });
-        }).catch(function () { res('no-fb'); });
-      });
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var m = Math.min(im.width, im.height);
+          var c = document.createElement('canvas');
+          c.width = c.height = 112;
+          var g = c.getContext('2d');
+          g.imageSmoothingEnabled = true;
+          g.imageSmoothingQuality = 'high';
+          g.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, 112, 112);
+          var out = c.toDataURL('image/jpeg', 0.72);
+          if (out.length > 40000) out = c.toDataURL('image/jpeg', 0.5);
+          res(out);
+        } catch (e) { res(null); }
+      };
+      im.onerror = function () { res(null); };
+      im.src = url;
     });
   }
 
-  /* after the crop sheet's own Save, publish the photo it just wrote */
-  document.addEventListener('click', function (e) {
-    var t = e.target;
-    if (!t || !t.closest || !t.closest('#xCrS')) return;
-    setTimeout(function () {
-      var ph = rd(PHK);
-      if (typeof ph === 'string' && ph.indexOf('data:image/') === 0) publish(ph);
-    }, 400);
-  }, true);
-
-  /* a device already holding a newer photo than the account converges on load */
-  var done = false;
-  function converge() {
-    if (done) return;
-    var ph = rd(PHK);
-    if (typeof ph !== 'string' || ph.indexOf('data:image/') !== 0) return;
+  function ctx() {
     var Z = window.__bz;
-    if (!Z || !Z.fb || !Z.user || !Z.user()) return;
+    if (!Z || !Z.fb || !Z.user) return null;
     var u = Z.user();
-    Z.fb().then(function (FB) {
-      var F = FB.F, db = FB.db || FB.DB;
-      F.getDoc(F.doc(db, 'publicProfiles', u.uid)).then(function (sn) {
-        var cur = sn.exists() ? String((sn.data() || {}).photo || '') : '';
-        if (cur === ph) { done = true; return; }
-        publish(ph).then(function (r) {
-          try { console.log('[bzPhotostick] converge', r); } catch (e) {}
-          done = true;
-        });
-      }).catch(function () {});
-    }).catch(function () {});
+    if (!u || !u.uid) return null;
+    return u.uid;
   }
-  setTimeout(converge, 4000);
-  setTimeout(converge, 9000);
+
+  var seen = null, writes = 0, busy = false;
+  function tick() {
+    if (busy || writes >= 2) return;
+    var uid = ctx();
+    if (!uid) return;
+    var ph = rd();
+    if (typeof ph !== 'string' || ph.indexOf('data:image/') !== 0) return;
+    if (ph === seen) return;
+    seen = ph;
+    busy = true;
+    encode(ph).then(function (out) {
+      if (!out || out.indexOf('data:image/') !== 0) { busy = false; return; }
+      window.__bz.fb().then(function (FB) {
+        var F = FB.F, db = FB.db || FB.DB;
+        var ref = F.doc(db, 'publicProfiles', uid);
+        F.getDoc(ref).then(function (sn) {
+          var cur = sn.exists() ? String((sn.data() || {}).photo || '') : '';
+          if (cur === out) { busy = false; return; }
+          writes++;
+          F.setDoc(ref, { photo: out, ts: Date.now() }, { merge: true })
+            .then(function () { try { console.log('[bzPhotostick] published', out.length); } catch (e) {} busy = false; })
+            .catch(function (e) { try { console.warn('[bzPhotostick]', e && e.code); } catch (x) {} busy = false; });
+        }).catch(function () { busy = false; });
+      }).catch(function () { busy = false; });
+    });
+  }
+
+  setInterval(tick, 3000);
+  setTimeout(tick, 3500);
+  setTimeout(tick, 8000);
 })();
