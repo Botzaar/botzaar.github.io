@@ -1,4 +1,4 @@
-/* bz-acctblock.js - STAGING 2434
+/* bz-acctblock.js - STAGING 2435
    The Settings sheet still carries the pre-cutover account block: a .sec whose children are the heading
    ("ACCOUNT FREE") and div.acct with #acSt ("Signed in as ...") and #acBtn ("Sign in / Sign up with
    Google"). The tidy pass hides every .sec heading and the app hides #acBtn for a signed-in member, so
@@ -9,17 +9,30 @@
    div.acct holds no visible control, the block is not rendered. If the app does paint a control into
    div.acct - it puts a Sign out button there on some accounts - the block is left exactly as it is and
    whatever the app set on it is restored, so nothing is taken away. Only that block is ever touched,
-   and only inside Settings. */
+   and only inside Settings.
+   2435: a control painted into div.acct AFTER the block was hidden has to bring the block back. The
+   first cut asked whether a control was visible, and a control inside a block we had hidden has no
+   layout, so it always answered no - the block stayed hidden with a Sign in button inside it, and that
+   is the loss this file exists to prevent. The control is now judged on its own display chain, with
+   this file's own hide on the block left out of the question. */
 (function () {
   'use strict';
   if (window.__bzAcctBlock) return;
   window.__bzAcctBlock = 1;
 
-  function visible(el) {
-    if (!el) return false;
-    if (el.offsetParent !== null) return true;
-    var cs = getComputedStyle(el);
-    return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0;
+  /* Would the member see this control if this file's own hide were not in the way? Everything from the
+     control up to the block has to be shown in its own right; the block's display is this file's to
+     decide and is not part of the answer. */
+  function shown(el, stop) {
+    if (!el || !el.hasAttribute) return false;
+    if (el.hasAttribute('hidden')) return false;
+    var n = el;
+    while (n && n !== stop) {
+      var cs = getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+      n = n.parentElement;
+    }
+    return n === stop;
   }
 
   function check() {
@@ -34,7 +47,7 @@
     var hasControl = false;
     if (acct) {
       var ctrls = acct.querySelectorAll('button,a,input,select,textarea');
-      for (var i = 0; i < ctrls.length; i++) if (visible(ctrls[i])) { hasControl = true; break; }
+      for (var i = 0; i < ctrls.length; i++) if (shown(ctrls[i], sec)) { hasControl = true; break; }
     }
 
     if (!hasText && !hasControl) {
