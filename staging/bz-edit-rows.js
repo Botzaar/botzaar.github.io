@@ -39,9 +39,35 @@
   var WEEK = 7 * 24 * 60 * 60 * 1000;
   var CHANGED_KEY = 'femo-handle-changed-v1';
 
+  /* the date in the reader's own language and format: the sentence that carries it is translated too,
+     so a Russian reader gets a Russian date, not an English one inside a Russian sentence. */
+  var LOC = { en: 'en-GB', ar: 'ar-EG-u-nu-latn', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', pt: 'pt-BR', ru: 'ru-RU', hi: 'hi-IN', zh: 'zh-CN', ko: 'ko-KR' };
+  var AGAIN = {
+    en: 'You can change your username again on {d}.',
+    ar: 'يمكنك تغيير اسم المستخدم مرة أخرى في {d}.',
+    it: 'Puoi cambiare di nuovo nome utente il {d}.',
+    fr: "Vous pourrez changer de nom d'utilisateur à nouveau le {d}.",
+    zh: '你可以在 {d} 再次更改用户名。',
+    ko: '{d}에 사용자 이름을 다시 변경할 수 있습니다.',
+    hi: 'आप {d} को फिर से उपयोगकर्ता नाम बदल सकते हैं।',
+    ru: 'Снова сменить имя пользователя можно {d}.',
+    pt: 'Você poderá alterar o nome de usuário novamente em {d}.',
+    es: 'Podrás cambiar tu nombre de usuario de nuevo el {d}.'
+  };
+  function lang() {
+    try {
+      var l = localStorage.getItem('bz2lang') || localStorage.getItem('femo-lang-v1') || 'en';
+      l = String(l).replace(/^"|"$/g, '');
+      return LOC[l] ? l : 'en';
+    } catch (e) { return 'en'; }
+  }
   function fmtDay(ts) {
-    try { return new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+    try { return new Date(ts).toLocaleDateString(LOC[lang()], { day: 'numeric', month: 'short', year: 'numeric' }); }
     catch (e) { return new Date(ts).toDateString(); }
+  }
+  function againOn(ts) {
+    var t = AGAIN[lang()] || AGAIN.en;
+    return t.replace('{d}', fmtDay(ts));
   }
 
   function numOf(raw) {
@@ -75,7 +101,7 @@
     go.disabled = true;
     go.textContent = 'Set';
     go.classList.remove('on');
-    say(msg, 'You can change your username again on ' + fmtDay(ts + WEEK) + '.', false);
+    say(msg, againOn(ts + WEEK), false);
   }
 
   /* the app's own claim path, in the app's own order: a name owned by someone else is refused, a name
@@ -257,7 +283,7 @@
       go.textContent = 'Set';
       go.classList.add('on');
       go.disabled = true;
-      var again = ' You can change it again on ' + fmtDay(out.ts + WEEK) + '.';
+      var again = ' ' + againOn(out.ts + WEEK);
       if (out.refused.length) say(msg, 'Your username is @' + h + ' now, but the server refused to save ' + out.refused.join(' and ') + '.' + again, true);
       else say(msg, 'Saved. You are @' + h + ' now.' + again, false);
       try { var ln = $('xLn'); if (ln) ln.textContent = '@' + h; } catch (e) {}
