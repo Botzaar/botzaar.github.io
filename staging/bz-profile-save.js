@@ -133,6 +133,19 @@
         if (ch) {
           try { window.__bzShowPhoto && window.__bzShowPhoto(); } catch (e) {}
           try { window.__bzPaintHead && window.__bzPaintHead(); } catch (e) {}
+          /* the colour panel paints its selected swatch when it opens, so apply the restored
+             colours through the panel's own buttons to put the tick back where it belongs */
+          try {
+            var wantFc = rd(FCK, ''), wantRc = rd(RCK, '');
+            [].slice.call(document.querySelectorAll('#xCol button[aria-label]')).forEach(function (b) {
+              var al = String(b.getAttribute('aria-label') || '');
+              var m = /#([0-9A-Fa-f]{6})/.exec(al);
+              if (!m) return;
+              var hex = '#' + m[1].toLowerCase();
+              if (/^glow/i.test(al) && wantFc && hex === String(wantFc).toLowerCase() && b.className.indexOf('on') < 0) b.click();
+              if (/^robot/i.test(al) && wantRc && hex === String(wantRc).toLowerCase() && b.className.indexOf('on') < 0) b.click();
+            });
+          } catch (e) {}
         }
       });
     }).catch(function () {});
