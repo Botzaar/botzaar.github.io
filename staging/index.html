@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-build="2441" class="bzBoot">
+<html lang="en" dir="ltr" data-build="2442" class="bzBoot">
 <script id="bzHandoffLd">/* 1695: one loader for the hand-off. Tapping "Enter office" used to close the sheet first and raise
    the loading screen about 300ms later, so the member saw a black gap, and two different screens
    (the boot one and the office cover) played one after the other. The boot screen is now raised in the
@@ -280,7 +280,7 @@ try{
 html:not(.bzdbg) #bzBug,html:not(.bzdbg) #bzRepPanel,html:not(.bzdbg) #bzVer,html:not(.bzdbg) #bzBuildBadge{display:none!important}
 html:not(.bzdbg) #bzBug{pointer-events:none!important}</style><style id="bzFirstPaint">/* v1402: the very first frame is Botzaar's own black page, never the browser's white blank. */
 html,body{background:#0b0e17;color:#e8eefc;margin:0}</style>
-<script src="bz-flow.js?v=2441"></script>
+<script src="bz-flow.js?v=2442"></script>
 <script>/* v1312: the loader is what shows whenever the app is not ready. If nothing is painted, the loader is
 put up and the reason is written to the log. A black screen cannot exist: no painted screen means the loader. */
 (function(){if(window.__bzLoaderRule)return;window.__bzLoaderRule=1;
@@ -1220,12 +1220,12 @@ runs in the head so it is there in every document, whatever the app does to the 
 </script>
 <meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Botzaar">
-<link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preconnect" href="https://apis.google.com" crossorigin><link rel="dns-prefetch" href="https://apis.google.com"><link rel="preconnect" href="https://agent-hq-a5d21.firebaseapp.com" crossorigin><link rel="dns-prefetch" href="https://agent-hq-a5d21.firebaseapp.com"><link rel="apple-touch-icon" href="img/icon180.png?v=2441"><link rel="manifest" href="manifest.json?v=2441">
-<link rel="icon" type="image/png" sizes="32x32" href="img/icon32.png?v=2441">
-<meta property="og:title" content="Botzaar"><meta property="og:description" content="Build your bot office."><meta property="og:type" content="website"><meta property="og:url" content="https://cokfemo.github.io/ai-office/build/"><meta property="og:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2441"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Botzaar"><meta name="twitter:description" content="Build your bot office."><meta name="twitter:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2441">
+<link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preconnect" href="https://apis.google.com" crossorigin><link rel="dns-prefetch" href="https://apis.google.com"><link rel="preconnect" href="https://agent-hq-a5d21.firebaseapp.com" crossorigin><link rel="dns-prefetch" href="https://agent-hq-a5d21.firebaseapp.com"><link rel="apple-touch-icon" href="img/icon180.png?v=2442"><link rel="manifest" href="manifest.json?v=2442">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icon32.png?v=2442">
+<meta property="og:title" content="Botzaar"><meta property="og:description" content="Build your bot office."><meta property="og:type" content="website"><meta property="og:url" content="https://cokfemo.github.io/ai-office/build/"><meta property="og:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2442"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Botzaar"><meta name="twitter:description" content="Build your bot office."><meta name="twitter:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=2442">
 <title>Botzaar - Build your office</title>
 <link rel="stylesheet" href="styles/app.css">
-<style>button,.task,.chp,.mr,.ne{touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.22)}button:active,.task:active,.chp:active,.mr:active,.ne:active{opacity:.62}button{transition:opacity .05s linear}#dash .di{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;cursor:pointer}#dash .di .dm{color:#5d6a8c;font-size:10px;flex:none;margin-inline-start:auto}</style><link rel="stylesheet" href="fonts/fonts.css?v=2441">
+<style>button,.task,.chp,.mr,.ne{touch-action:manipulation;-webkit-tap-highlight-color:rgba(95,208,196,.22)}button:active,.task:active,.chp:active,.mr:active,.ne:active{opacity:.62}button{transition:opacity .05s linear}#dash .di{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;cursor:pointer}#dash .di .dm{color:#5d6a8c;font-size:10px;flex:none;margin-inline-start:auto}</style><link rel="stylesheet" href="fonts/fonts.css?v=2442">
 <style id="bzBootCss">body:not(.bzOk) #gate{display:flex!important}/* v?: a member who has just signed out is not onboarding. The gate's legacy "Step 1 of 5" card was
    painted first and then replaced by the sign-in card, which is the different login page that flashed
    after sign-out. In the signed-out state the gate is never shown. */
@@ -4024,7 +4024,7 @@ function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/f
    silence: no auth answer, nothing downstream, and a loading screen with no way forward. It has a
    deadline now, and a stalled load is a named failure the retry below can act on. */
 var _sdkDeadline=new Promise(function(_,rej){setTimeout(function(){var e=new Error('sign-in service did not load');e.code='bz/sdk-timeout';rej(e);},12000);});
-fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=2441c6a59cf6d')]),_sdkDeadline]).then(function(m){
+fbLoading=Promise.race([Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import('./bz-live.js?v=2442c6a59cf6d')]),_sdkDeadline]).then(function(m){
 var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
 try{window.__bzFbReady=1;window.__bzFbReadyAt=Date.now();}catch(e){}
 try{(function(){var orig=FB.F.onSnapshot;if(typeof orig!=='function')return;window.__bzSnapCalls=[];
@@ -4861,7 +4861,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
      /* 2114-d: both sides of this compare are the same stamp, taken the same way - the fetched file's
         data-build number against the page's own, captured at parse time. It used to compare the file's
         hardcoded literal (var cur='776') with the live number, and those could never agree: five seconds
-        after load the page navigated itself to ?v=2441 and threw away the office in use. Forward only, and
+        after load the page navigated itself to ?v=2442 and threw away the office in use. Forward only, and
         it moves nothing: no navigation, no prompt, no pending value. A newer build is recorded here and the
         member picks it up the next time they open the app, as they do today. */
      var _x=/data-build="(\d+)"/.exec(t);var want=_x?parseInt(_x[1],10)||0:0;
@@ -4878,7 +4878,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
    caches deleted, and nothing is registered, so the bytes on staging are always the bytes on the server.
    Production keeps its worker. Every build also stamps itself: data-build carries the ext.js hash, so any
    screenshot can be tied to a build instead of a guess. */
-(function(){try{var m=(function(){var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var v=/ext\.js\?v=2441([0-9a-f]+)/.exec(a[i].src||'');if(v)return v[1];}return '';})();
+(function(){try{var m=(function(){var a=[].slice.call(document.scripts);for(var i=0;i<a.length;i++){var v=/ext\.js\?v=2442([0-9a-f]+)/.exec(a[i].src||'');if(v)return v[1];}return '';})();
  m='dbc3510e1411f4bc';if(m)document.documentElement.setAttribute('data-build',m);
  window.__bzBuild=m;/* v1267: the staging site lives at the root of its own host, so a path test alone left it
    registering the production service worker. The host counts too, and on a staging host no worker may stay. */
@@ -4889,14 +4889,14 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){try{
   try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){try{caches.delete(k);}catch(e){}});}).catch(function(){});}catch(e){}
   try{navigator.serviceWorker.register=function(){return Promise.reject(new Error('no worker on staging'));};}catch(e){}
   return;}
- navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){/* v765: browsers strip the ?v=2441 query from scriptURL, so match on the path only */if(!/sw\.js$/.test(String(r.active&&r.active.scriptURL||'').split('?')[0])){try{r.unregister();}catch(e){}}});}).catch(function(){});
- navigator.serviceWorker.register('sw.js?v=2441',{scope:'.'}).catch(function(){});
+ navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){/* v765: browsers strip the ?v=2442 query from scriptURL, so match on the path only */if(!/sw\.js$/.test(String(r.active&&r.active.scriptURL||'').split('?')[0])){try{r.unregister();}catch(e){}}});}).catch(function(){});
+ navigator.serviceWorker.register('sw.js?v=2442',{scope:'.'}).catch(function(){});
 }catch(e){}});}</script><style>html.bzpLock #ppCard{visibility:hidden!important}
 /* v730: the consent tick was a 0x0 input that focus() could not reach, so a keyboard or screen-reader
    member had no control to tick and Next stayed disabled. Real box, real focus ring, real name. */
 #gChk,#iaChk{position:static!important;display:inline-block!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;opacity:1!important;visibility:visible!important;appearance:auto!important;-webkit-appearance:checkbox!important;clip:auto!important;clip-path:none!important;transform:none!important;flex:none!important;margin:2px 0 0!important;accent-color:#5fd0c4;cursor:pointer}
 #gChk:focus-visible,#iaChk:focus-visible{outline:2px solid #5fd0c4;outline-offset:2px}</style>
-<script src="i18n.js?v=2441"></script>
+<script src="i18n.js?v=2442"></script>
 <script id="bz-i18n-extra">/* v590: strings for the HQ subscription card, merged into the same dictionary the app uses. */
 (function(){try{var D=window.__bzI18N&&window.__bzI18N.D;if(!D)return;var ar=D.ar||(D.ar={});
 ar['Subscription']='الاشتراك';
@@ -4909,7 +4909,7 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=2441"></script><script src="pi.js?v=2441"></script><script>
+</script><style id="bzMaintCSS">html:not([data-maint="0"]) body{visibility:hidden}html:not([data-maint="0"]) #bzMaint{visibility:visible}html[data-maint="0"] #bzMaint{display:none!important}@keyframes bzspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.bzg{animation:bzspin 28s linear infinite;transform-origin:50% 50%}.bzg.rev{animation-direction:reverse;animation-duration:38s}.bzg.slow{animation-duration:46s}@media (prefers-reduced-motion: reduce){.bzg{animation:none!important}}</style><script>(function(){try{if(/[?&]me=1(&|$)/.test(location.search)){try{localStorage.setItem("maint-dev","1");}catch(e){}document.documentElement.setAttribute("data-maint","0");}}catch(e){}})();</script><script src="ext.js?v=2442"></script><script src="pi.js?v=2442"></script><script>
 /* v843: nothing inside the app opens until all six onboarding steps are done, and the member's place
    is stored so a reload, a back button or a typed URL cannot skip a step. A member who has finished is
    never touched. It stays out of the way when the account read has not answered (__bzApiState is not
@@ -5661,7 +5661,7 @@ XX='مقفول';
   setTimeout(function(){try{clearInterval(t);}catch(e){}},120000);
   /* 776: long tasks are folded into the one digest row per page load instead of one row each. */try{if(window.PerformanceObserver){var po=new PerformanceObserver(function(list){var es=list.getEntries();for(var i=0;i<es.length;i++){try{window.bzLog&&window.bzLog("longtask","blocked "+(es[i].duration|0)+"ms");}catch(e){}}});po.observe({entryTypes:["longtask"]});}}catch(e){}
 }catch(e){}})();</script>
-<script src="bz-signup.js?v=2441"></script>
+<script src="bz-signup.js?v=2442"></script>
 <script id="bzTapGuard761">/* 761: a sheet left over from the five sign-up pages must not eat taps once the office is on screen.
    He signed in, landed on HQ and the Profile tab refused until the page finished building: the step-5
    sheet (#xGate) was still sitting over the bar. While the office is painted that leftover sheet takes no
@@ -5706,7 +5706,7 @@ XX='مقفول';
  document.addEventListener('click',relay,true);
 }catch(e){}})();</script>
 
-<script src="bz-gsi.js?v=2441"></script><script src="bz-five.js?v=2441"></script>
+<script src="bz-gsi.js?v=2442"></script><script src="bz-five.js?v=2442"></script>
 <script>/* the entry point: bz-signup.js decides who comes in, this draws the office for them. */
 /* -----------------------------------------------------------------------------------------------------------
    19 December 2026 - THE OFFICE HAS NO SINGLE DOOR. Read this before adding a guard around the office.
@@ -7848,25 +7848,25 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
  setInterval(keep,300);
 }catch(e){}})();
 </script>
-<script src="bz-steps-v2.js?v=2441" defer></script>
-<script src="bz-agent-review.js?v=2441" defer></script><script src="bz-agent-review.js?v=2441" defer></script>
-<script src="bz-edit-rows.js?v=2441" defer></script>
-<script src="bz-settings-tidy.js?v=2441" defer></script>
-<script src="bz-settings-variants.js?v=2441" defer></script>
-<script src="bz-edit-designs.js?v=2441" defer></script>
-<script src="bz-edit-fields.js?v=2441" defer></script>
-<script src="bz-edit-boxes.js?v=2441" defer></script>
-<script src="bz-acctblock.js?v=2441" defer></script>
-<script src="bz-i18n-static.js?v=2441" defer></script>
-<script src="bz-profile-save.js?v=2441" defer></script>
-<script src="bz-noage.js?v=2441" defer></script>
-<script src="bz-sheetbar.js?v=2441" defer></script>
-<script src="bz-softblack.js?v=2441" defer></script>
-<script src="bz-setrow.js?v=2441" defer></script>
-<script src="bz-hq.js?v=2441" defer></script>
-<script src="bz-tledit.js?v=2441" defer></script>
-<script src="bz-photostick.js?v=2441" defer></script>
-<script src="bz-langfix.js?v=2441" defer></script>
+<script src="bz-steps-v2.js?v=2442" defer></script>
+<script src="bz-agent-review.js?v=2442" defer></script><script src="bz-agent-review.js?v=2442" defer></script>
+<script src="bz-edit-rows.js?v=2442" defer></script>
+<script src="bz-settings-tidy.js?v=2442" defer></script>
+<script src="bz-settings-variants.js?v=2442" defer></script>
+<script src="bz-edit-designs.js?v=2442" defer></script>
+<script src="bz-edit-fields.js?v=2442" defer></script>
+<script src="bz-edit-boxes.js?v=2442" defer></script>
+<script src="bz-acctblock.js?v=2442" defer></script>
+<script src="bz-i18n-static.js?v=2442" defer></script>
+<script src="bz-profile-save.js?v=2442" defer></script>
+<script src="bz-noage.js?v=2442" defer></script>
+<script src="bz-sheetbar.js?v=2442" defer></script>
+<script src="bz-softblack.js?v=2442" defer></script>
+<script src="bz-setrow.js?v=2442" defer></script>
+<script src="bz-hq.js?v=2442" defer></script>
+<script src="bz-tledit.js?v=2442" defer></script>
+<script src="bz-photostick.js?v=2442" defer></script>
+<script src="bz-langfix.js?v=2442" defer></script>
 <!-- v2135: fixes measured on the served 2134 at 414x736, Arabic session -->
 <script>
 /* ===== v2135 =====
@@ -8433,7 +8433,7 @@ setInterval(function(){try{var t=performance.now(),K=window.__bzK;if(K){if(K.las
 })();
 
 </script>
-<script src="bz-findclose.js?v=2441"></script>
-<script src="bz-setuser.js?v=2441"></script>
+<script src="bz-findclose.js?v=2442"></script>
+<script src="bz-setuser.js?v=2442"></script>
 </body>
 </html>

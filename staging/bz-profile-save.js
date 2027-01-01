@@ -6,7 +6,7 @@
    revision marker in step, then fills the fields back from the account on load. */
 (function () {
   'use strict';
-  var PK = 'femo-profile-v1', EK = 'femo-profile-extra', PHK = 'femo-photo-v1', RCK = 'femo-robocol-v1', HK = 'femo-handle-v1', SEEN = 'femo-rev-seen';
+  var PK = 'femo-profile-v1', EK = 'femo-profile-extra', PHK = 'femo-photo-v1', RCK = 'femo-robocol-v1', HK = 'femo-handle-v1', SEEN = 'femo-rev-seen', FRK = 'femo-framecol-v1';
   function $(id) { return document.getElementById(id); }
   function rd(k, d) { try { var v = localStorage.getItem(k); if (v === null) return d; try { return JSON.parse(v); } catch (e) { return v; } } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} }
@@ -65,7 +65,6 @@
          wr('femo-framecol-v1') and nothing ever sent it - so it was right until the page reloaded
          and then came back as the default. It goes into the account with the rest of the profile
          now, under its own key, exactly as the robot colour does. */
-      var FRK = 'femo-framecol-v1';
       var frameCol = '';
       try { frameCol = String(localStorage.getItem(FRK) || '').replace(/^"|"$/g, ''); } catch (e0) {}
       var frameOk = /^#[0-9A-Fa-f]{6}$/.test(frameCol);
@@ -152,8 +151,10 @@
         F.getDoc(F.doc(R.db, 'users', R.uid)).catch(function () { return null; })
       ]).then(function (both) {
         var sn = both[0], usn = both[1];
-        if (!sn.exists()) return;
-        var x = sn.data() || {};
+        /* the frame colour lives on the users document, so this half has to run even when the
+           public profile document is not there; before, a missing one returned here and the colour
+           was never read back. */
+        var x = (sn && sn.exists() && sn.data()) || {};
         try {
           var udoc = (usn && usn.exists() && usn.data()) || {};
           var ud = udoc.data || {};
@@ -171,11 +172,18 @@
         if (ch) { wr(PK, pf); wr(EK, ex); }
         if (x.photo && !localStorage.getItem(PHK)) { wr(PHK, JSON.stringify(String(x.photo))); ch = true; }
         if (x.robotColour && !localStorage.getItem(RCK)) { wr(RCK, String(x.robotColour)); ch = true; }
+        /* 2442: the ring colour was written to the account but never read back from it, so a device
+           without the local copy (a new phone, or a browser that cleared its storage) showed the
+           default ring again after a reload. It comes back from the account now, like the photo. */
+        if (ud[FRK] && /^#[0-9A-Fa-f]{6}$/.test(String(ud[FRK])) && !localStorage.getItem(FRK)) {
+          wr(FRK, String(ud[FRK])); ch = true;
+        }
         var n = $('ppName'); if (n && !String(n.value || '').trim() && x.name) { n.value = x.name; n.dispatchEvent(new Event('input', { bubbles: true })); ch = true; }
         var b = $('ppBio'); if (b && !String(b.value || '').trim() && x.bio) { b.value = x.bio; b.dispatchEvent(new Event('input', { bubbles: true })); ch = true; }
         if (ch) {
           try { window.__bzShowPhoto && window.__bzShowPhoto(); } catch (e) {}
           try { window.__bzPaintHead && window.__bzPaintHead(); } catch (e) {}
+          try { window.__bzAvRefresh && window.__bzAvRefresh(); } catch (e) {}
         }
       });
     }).catch(function () {});
