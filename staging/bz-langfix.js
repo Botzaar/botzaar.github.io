@@ -23,11 +23,20 @@
       try{var b=localStorage.getItem(KEY2);if(b)return String(b).slice(0,2);}catch(e){}
       return 'en';
     }
+    var BACK='bz-lang-back-v1';
+    function mark(code){
+      /* the engine is about to reload. Leave the sheet and its place behind, short-lived, so the boot can come
+         back to Settings instead of running the whole office and profile build in front of him. */
+      try{
+        var s=document.getElementById('xSet');
+        localStorage.setItem(BACK,JSON.stringify({at:Date.now(),lang:String(code||'').slice(0,2),scroll:s?Math.round(s.scrollTop||0):0}));
+      }catch(e){}
+    }
     var wrapped=function(code){
       /* in place only when the page was built in English: the walk records the English it replaced, so it
          can put English back. A page already built in another language has no way back through the walk, so
          that switch keeps the engine's own reload - no half-translated screen either way. */
-      if(stored()!=='en')return prev.apply(this,arguments);
+      if(stored()!=='en'){mark(code);return prev.apply(this,arguments);}
       try{setStore(code);}catch(e){}
       return prev.apply(this,arguments);
     };
