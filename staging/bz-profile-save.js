@@ -1,0 +1,134 @@
+/* bz-profile-save.js - STAGING
+   Edit Profile (name, age, about), the photo and the robot colour were only ever
+   held in this browser's localStorage. A load on a device without the revision
+   marker adopts the account copy and overwrites them, so a save looked like it
+   vanished. This writes every field to the account record on Save and keeps the
+   revision marker in step, then fills the fields back from the account on load. */
+(function () {
+  'use strict';
+  var PK = 'femo-profile-v1', EK = 'femo-profile-extra', PHK = 'femo-photo-v1', RCK = 'femo-robocol-v1', HK = 'femo-handle-v1', SEEN = 'femo-rev-seen';
+  function $(id) { return document.getElementById(id); }
+  function rd(k, d) { try { var v = localStorage.getItem(k); if (v === null) return d; try { return JSON.parse(v); } catch (e) { return v; } } catch (e) { return d; } }
+  function wr(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} }
+
+  function ctx() {
+    return new Promise(function (res) {
+      var Z = window.__bz;
+      if (!Z || !Z.fb || !Z.user) return res(null);
+      var u = Z.user();
+      if (!u || !u.uid) return res(null);
+      Z.fb().then(function (FB) { res({ F: FB.F, db: FB.db || FB.DB, uid: u.uid }); }).catch(function () { res(null); });
+    });
+  }
+
+  /* what the member sees in the Edit Profile sheet right now, mirrored into local storage */
+  function snapshot() {
+    var pf = rd(PK, {}) || {}, ex = rd(EK, {}) || {};
+    var n = $('ppName'), a = $('ppAge'), b = $('ppBio');
+    if (n && String(n.value || '').trim()) pf.name = String(n.value).trim().slice(0, 20);
+    if (a) ex.age = String(a.value || '').trim().slice(0, 3);
+    if (b) ex.bio = String(b.value || '').trim().slice(0, 80);
+    wr(PK, pf); wr(EK, ex);
+    return { pf: pf, ex: ex };
+  }
+
+  function photoValue() {
+    var ph = rd(PHK, '');
+    return (typeof ph === 'string' && /^data:image\//.test(ph)) ? ph : '';
+  }
+
+  var busy = false;
+  function saveAll() {
+    if (busy) return Promise.resolve(false);
+    busy = true;
+    var s = snapshot();
+    var photo = photoValue(), rc = rd(RCK, '');
+    return ctx().then(function (R) {
+      if (!R) { busy = false; return false; }
+      var F = R.F, db = R.db, uid = R.uid, now = Date.now();
+      var handle = rd(HK, '') || '';
+      var doc = { uid: uid, ts: now, name: s.pf.name || '', age: s.ex.age || '', bio: s.ex.bio || '' };
+      if (handle) doc.handle = handle;
+      if (photo) doc.photo = photo;
+      if (/^#[0-9A-Fa-f]{6}$/.test(String(rc))) doc.robotColour = String(rc);
+      var users = { updated: now, ownerId: uid, gen: 2 };
+      users['data.' + PK] = JSON.stringify(s.pf);
+      users['data.' + EK] = JSON.stringify(s.ex);
+      if (photo) users['data.' + PHK] = JSON.stringify(photo);
+      if (doc.robotColour) users['data.' + RCK] = doc.robotColour;
+      return Promise.all([
+        F.setDoc(F.doc(db, 'publicProfiles', uid), doc, { merge: true }),
+        F.setDoc(F.doc(db, 'users', uid), users, { merge: true })
+      ]).then(function () {
+        wr(SEEN, String(now));
+        busy = false;
+        try { window.__bzToast && window.__bzToast('Saved to your account'); } catch (e) {}
+        return true;
+      }).catch(function (e) {
+        busy = false;
+        try { window.__bzToast && window.__bzToast('Could not save: ' + (e && e.code || 'error')); } catch (x) {}
+        return false;
+      });
+    });
+  }
+  window.__bzProfileSave = saveAll;
+
+  /* fill the sheet back from the account, so a refresh or a new phone shows what was saved */
+  var hydrated = false;
+  function hydrate() {
+    if (hydrated) return;
+    ctx().then(function (R) {
+      if (!R) return;
+      var F = R.F;
+      return F.getDoc(F.doc(R.db, 'publicProfiles', R.uid)).then(function (sn) {
+        if (!sn.exists()) return;
+        var x = sn.data() || {};
+        hydrated = true;
+        var pf = rd(PK, {}) || {}, ex = rd(EK, {}) || {}, ch = false;
+        if (x.name && !String(pf.name || '').trim()) { pf.name = String(x.name).slice(0, 20); ch = true; }
+        if (x.age !== undefined && !String(ex.age || '').trim()) { ex.age = String(x.age).slice(0, 3); ch = true; }
+        if (x.bio !== undefined && !String(ex.bio || '').trim()) { ex.bio = String(x.bio).slice(0, 80); ch = true; }
+        if (ch) { wr(PK, pf); wr(EK, ex); }
+        if (x.photo && !localStorage.getItem(PHK)) { wr(PHK, JSON.stringify(String(x.photo))); ch = true; }
+        if (x.robotColour && !localStorage.getItem(RCK)) { wr(RCK, String(x.robotColour)); ch = true; }
+        var n = $('ppName'); if (n && !String(n.value || '').trim() && x.name) { n.value = x.name; n.dispatchEvent(new Event('input', { bubbles: true })); ch = true; }
+        var a = $('ppAge'); if (a && !String(a.value || '').trim() && x.age) { a.value = x.age; a.dispatchEvent(new Event('input', { bubbles: true })); ch = true; }
+        var b = $('ppBio'); if (b && !String(b.value || '').trim() && x.bio) { b.value = x.bio; b.dispatchEvent(new Event('input', { bubbles: true })); ch = true; }
+        if (ch) {
+          try { window.__bzShowPhoto && window.__bzShowPhoto(); } catch (e) {}
+          try { window.__bzPaintHead && window.__bzPaintHead(); } catch (e) {}
+        }
+      });
+    }).catch(function () {});
+  }
+
+  function wire() {
+    var ok = $('ppOk');
+    if (ok && !ok.__bzSaveWired) {
+      ok.__bzSaveWired = 1;
+      ok.addEventListener('click', function () { setTimeout(saveAll, 60); }, true);
+    }
+    var cs = $('xCrS');
+    if (cs && !cs.__bzSaveWired) {
+      cs.__bzSaveWired = 1;
+      cs.addEventListener('click', function () { setTimeout(saveAll, 250); }, true);
+    }
+    var col = $('xCol');
+    if (col && !col.__bzSaveWired) {
+      col.__bzSaveWired = 1;
+      col.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target.closest('button[data-c],button[data-r]') : null;
+        if (t) setTimeout(saveAll, 250);
+      }, true);
+    }
+  }
+
+  var tries = 0;
+  var iv = setInterval(function () {
+    wire();
+    if (++tries > 40) clearInterval(iv);
+  }, 500);
+  document.addEventListener('DOMContentLoaded', wire);
+  setTimeout(wire, 1500);
+  setTimeout(hydrate, 2500);
+})();
