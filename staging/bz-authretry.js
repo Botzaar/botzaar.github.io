@@ -7,10 +7,18 @@
 (function(){
   var CEIL=8000, T0=Date.now(), done=false;
   function lang(){try{return String(document.documentElement.getAttribute('lang')||'en').slice(0,2);}catch(e){return 'en';}}
+  function splashUp(){
+    try{
+      var ids=['bzPpNow','bzLd','bzLd2'];
+      for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&getComputedStyle(e).display!=='none')return true;}
+    }catch(e){}
+    return false;
+  }
+  /* healthy means the member can actually use the page: the tab bar is drawn AND the splash is down.
+     __bzOfficeReady alone is not enough - it can be set while the splash still covers the screen. */
   function officeUp(){
     try{
-      if(window.__bzOfficeReady)return true;
-      return document.querySelectorAll('#xbar button').length>0;
+      return document.querySelectorAll('#xbar button').length>0 && !splashUp();
     }catch(e){return false;}
   }
   function hideSplash(){
