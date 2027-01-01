@@ -30,6 +30,25 @@
       ar: 'مكتبي', it: 'Il mio ufficio', fr: 'Mon bureau', zh: '我的办公室', ko: '내 사무실',
       hi: 'मेरा ऑफ़िस', ru: 'Мой офис', pt: 'Meu escritório', es: 'Mi oficina'
     },
+    'About me': {
+      ar: 'نبذة عني', it: 'Su di me', fr: 'À propos de moi', zh: '关于我', ko: '내 소개',
+      hi: 'मेरे बारे में', ru: 'Обо мне', pt: 'Sobre mim', es: 'Sobre mí'
+    },
+    'Change username': {
+      ar: 'تغيير اسم المستخدم', it: 'Cambia nome utente', fr: "Changer de nom d'utilisateur", zh: '更改用户名', ko: '사용자 이름 변경',
+      hi: 'उपयोगकर्ता नाम बदलें', ru: 'Сменить имя пользователя', pt: 'Alterar nome de usuário', es: 'Cambiar nombre de usuario'
+    },
+    'You can change your username once every 7 days.': {
+      ar: 'يمكنك تغيير اسم المستخدم مرة كل 7 أيام.',
+      it: 'Puoi cambiare nome utente una volta ogni 7 giorni.',
+      fr: "Vous pouvez changer de nom d'utilisateur une fois tous les 7 jours.",
+      zh: '用户名每 7 天可以更改一次。',
+      ko: '사용자 이름은 7일마다 한 번 변경할 수 있습니다.',
+      hi: 'आप उपयोगकर्ता नाम हर 7 दिन में एक बार बदल सकते हैं।',
+      ru: 'Имя пользователя можно менять раз в 7 дней.',
+      pt: 'Você pode alterar o nome de usuário uma vez a cada 7 dias.',
+      es: 'Puedes cambiar tu nombre de usuario una vez cada 7 días.'
+    },
     'Choose which office Home shows.': {
       ar: 'اختر المكتب الذي تظهره الصفحة الرئيسية.',
       it: 'Scegli quale ufficio mostra la Home.',
@@ -58,7 +77,7 @@
 
   function run() {
     var L = lang();
-    var roots = ['xSet', 'xSetN', 'pp'];
+    var roots = ['xSet', 'xSetN', 'pp', 'xEdit'];
     for (var r = 0; r < roots.length; r++) {
       var root = document.getElementById(roots[r]);
       if (!root) continue;
