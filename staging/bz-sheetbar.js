@@ -7,7 +7,7 @@
   var css = document.createElement('style');
   css.id = 'bzSheetBarCss';
   css.textContent = [
-    '#xCrop{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;padding-bottom:14px!important}',
+    '#xCrop{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;padding-bottom:14px!important;box-shadow:0 calc(64px + env(safe-area-inset-bottom,0px)) 0 0 #0b0e17!important}',
     '#xCrop .crSave{position:sticky;bottom:0;z-index:2;margin-bottom:0!important}'
   ].join('\n');
   (document.head || document.documentElement).appendChild(css);
