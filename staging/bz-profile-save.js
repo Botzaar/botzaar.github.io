@@ -50,10 +50,13 @@
       /* the deployed publicProfiles rules accept only handle, uid, name, bio, ts, fig, photo, pub,
          robotColour, pc - an age key is rejected and takes the whole write down with it. Age goes
          in the users document, which the app restores from on load. */
-      var doc = { uid: uid, ts: now, name: s.pf.name || '', bio: s.ex.bio || '' };
-      if (handle) doc.handle = handle;
+      var doc = { ts: now, name: s.pf.name || '', bio: s.ex.bio || '' };
       if (photo) doc.photo = photo;
       if (/^#[0-9A-Fa-f]{6}$/.test(String(rc))) doc.robotColour = String(rc);
+      /* uid and handle are set only when the record is created. Writing them back on an existing
+         record can be refused by the deployed rules - and a refusal there is silent, which is how
+         a save could look successful and then be gone after a reload. */
+      var errs = [];
       var users = { updated: now, ownerId: uid, gen: 2 };
       users['data.' + PK] = JSON.stringify(s.pf);
       users['data.' + EK] = JSON.stringify(s.ex);
@@ -72,18 +75,46 @@
         users.data = merged;
         return F.setDoc(F.doc(db, 'users', uid), users, { merge: true });
       });
-      return Promise.all([
-        F.setDoc(F.doc(db, 'publicProfiles', uid), doc, { merge: true }).catch(function (e) {
+      var profRef = F.doc(db, 'publicProfiles', uid);
+      var profWrite = F.getDoc(profRef).then(function (sn) {
+        var body = { ts: doc.ts, name: doc.name, bio: doc.bio };
+        if (!sn.exists()) { body.uid = uid; if (handle) body.handle = handle; }
+        if (doc.photo) body.photo = doc.photo;
+        if (doc.robotColour) body.robotColour = doc.robotColour;
+        return F.setDoc(profRef, body, { merge: true }).catch(function (e) {
+          errs.push('publicProfiles:' + (e && e.code || 'error'));
           try { console.warn('[bzProfileSave] publicProfiles', e && e.code); } catch (x) {}
-        }),
+        });
+      });
+      return Promise.all([
+        profWrite,
         usersWrite.catch(function (e) {
+          errs.push('users:' + (e && e.code || 'error'));
           try { console.warn('[bzProfileSave] users', e && e.code); } catch (x) {}
         })
       ]).then(function () {
         wr(SEEN, String(now));
-        busy = false;
-        try { window.__bzToast && window.__bzToast('Saved to your account'); } catch (e) {}
-        return true;
+        /* the toast tells the truth: success only when the account is read back holding what we
+           wrote. A refused write is reported as such instead of claiming it was saved. */
+        return F.getDoc(profRef).then(function (sn) {
+          var d = (sn.exists() && sn.data()) || {};
+          var okName = !doc.name || String(d.name || '') === String(doc.name);
+          var okBio = !doc.bio || String(d.bio || '') === String(doc.bio);
+          var okRc = !doc.robotColour || String(d.robotColour || '') === String(doc.robotColour);
+          var okPhoto = !doc.photo || String(d.photo || '').length > 0;
+          var ok = !errs.length && okName && okBio && okRc && okPhoto;
+          busy = false;
+          try {
+            if (ok) window.__bzToast && window.__bzToast('Saved to your account');
+            else window.__bzToast && window.__bzToast('Saved on this device only - the account did not take it');
+          } catch (e) {}
+          try { window.__bzSaveReport = { ok: ok, errs: errs, doc: { name: d.name || null, rc: d.robotColour || null, photoLen: String(d.photo || '').length } }; } catch (e) {}
+          return ok;
+        }).catch(function () {
+          busy = false;
+          try { window.__bzToast && window.__bzToast('Saved on this device only - could not read the account back'); } catch (e) {}
+          return false;
+        });
       }).catch(function (e) {
         busy = false;
         try { window.__bzToast && window.__bzToast('Could not save: ' + (e && e.code || 'error')); } catch (x) {}
