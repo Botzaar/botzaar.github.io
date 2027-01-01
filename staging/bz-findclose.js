@@ -1,13 +1,4 @@
-/* Botzaar - the Find screen: field at the top, results below, no Close button, and no bottom tab
-   bar while he is typing. The bar comes back by every route the keyboard can leave - the accessory
-   Done, tapping a result, the app blurring the field, the viewport growing - because its visibility
-   is tied to both conditions at once: the field is not focused AND the visual viewport is at full
-   height. Show it only when both hold; hide it when either says the keyboard is there.
-   The app itself forces the bar back to display:flex on every tick (want = ... || find-open ||
-   signed ? "flex" : "none", and a signed-in user is always "flex"), so an inline hide loses within
-   about 400ms. A stylesheet rule with !important beats the inline style it writes, and the class on
-   <html> is the switch. The Close button is hidden the same way; with the bar as the exit it had
-   nothing left to do. */
+/* Keep the existing Find header Close control and the bottom tab bar available while the Find query has focus. The app handles closing Find and restores the tab that was active before Find opened. */
 (function () {
   function q(id) { return document.getElementById(id); }
   function shown(e) { return !!e && getComputedStyle(e).display !== "none"; }
@@ -41,7 +32,7 @@
       else if (Math.abs(vv.height - vvBase) > 40) vvMoved = true;
     } catch (e) {}
   }
-  var CSS = "html.bzFindKb #xbar{display:none!important}html.bzFindKb #xTlSP{padding-bottom:16px!important}#xTlSPX{display:none!important}";
+  var CSS = "html.bzFindKb #xbar{display:flex!important;visibility:visible!important;pointer-events:auto!important}";
   function styleOnce() {
     var st = document.getElementById("bzFindCss");
     if (!st) { st = document.createElement("style"); st.id = "bzFindCss"; document.head.appendChild(st); }
