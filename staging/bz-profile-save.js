@@ -112,7 +112,6 @@
           var ud = udoc.data || {};
           var accExtra = {};
           if (ud[EK]) accExtra = JSON.parse(ud[EK]) || {};
-          if (accExtra.age && !x.age) x.age = accExtra.age;
           if (accExtra.bio && !x.bio) x.bio = accExtra.bio;
           if (!x.photo && ud[PHK]) { try { x.photo = JSON.parse(ud[PHK]); } catch (e2) { x.photo = ud[PHK]; } }
           if (!x.robotColour && ud[RCK]) x.robotColour = ud[RCK];
@@ -121,13 +120,11 @@
         hydrated = true;
         var pf = rd(PK, {}) || {}, ex = rd(EK, {}) || {}, ch = false;
         if (x.name && !String(pf.name || '').trim()) { pf.name = String(x.name).slice(0, 20); ch = true; }
-        if (x.age !== undefined && !String(ex.age || '').trim()) { ex.age = String(x.age).slice(0, 3); ch = true; }
         if (x.bio !== undefined && !String(ex.bio || '').trim()) { ex.bio = String(x.bio).slice(0, 80); ch = true; }
         if (ch) { wr(PK, pf); wr(EK, ex); }
         if (x.photo && !localStorage.getItem(PHK)) { wr(PHK, JSON.stringify(String(x.photo))); ch = true; }
         if (x.robotColour && !localStorage.getItem(RCK)) { wr(RCK, String(x.robotColour)); ch = true; }
         var n = $('ppName'); if (n && !String(n.value || '').trim() && x.name) { n.value = x.name; n.dispatchEvent(new Event('input', { bubbles: true })); ch = true; }
-        var a = $('ppAge'); if (a && !String(a.value || '').trim() && x.age) { a.value = x.age; a.dispatchEvent(new Event('input', { bubbles: true })); ch = true; }
         var b = $('ppBio'); if (b && !String(b.value || '').trim() && x.bio) { b.value = x.bio; b.dispatchEvent(new Event('input', { bubbles: true })); ch = true; }
         if (ch) {
           try { window.__bzShowPhoto && window.__bzShowPhoto(); } catch (e) {}
