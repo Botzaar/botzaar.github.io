@@ -47,7 +47,10 @@
       if (!R) { busy = false; return false; }
       var F = R.F, db = R.db, uid = R.uid, now = Date.now();
       var handle = rd(HK, '') || '';
-      var doc = { uid: uid, ts: now, name: s.pf.name || '', age: s.ex.age || '', bio: s.ex.bio || '' };
+      /* the deployed publicProfiles rules accept only handle, uid, name, bio, ts, fig, photo, pub,
+         robotColour, pc - an age key is rejected and takes the whole write down with it. Age goes
+         in the users document, which the app restores from on load. */
+      var doc = { uid: uid, ts: now, name: s.pf.name || '', bio: s.ex.bio || '' };
       if (handle) doc.handle = handle;
       if (photo) doc.photo = photo;
       if (/^#[0-9A-Fa-f]{6}$/.test(String(rc))) doc.robotColour = String(rc);
@@ -57,8 +60,12 @@
       if (photo) users['data.' + PHK] = JSON.stringify(photo);
       if (doc.robotColour) users['data.' + RCK] = doc.robotColour;
       return Promise.all([
-        F.setDoc(F.doc(db, 'publicProfiles', uid), doc, { merge: true }),
-        F.setDoc(F.doc(db, 'users', uid), users, { merge: true })
+        F.setDoc(F.doc(db, 'publicProfiles', uid), doc, { merge: true }).catch(function (e) {
+          try { console.warn('[bzProfileSave] publicProfiles', e && e.code); } catch (x) {}
+        }),
+        F.setDoc(F.doc(db, 'users', uid), users, { merge: true }).catch(function (e) {
+          try { console.warn('[bzProfileSave] users', e && e.code); } catch (x) {}
+        })
       ]).then(function () {
         wr(SEEN, String(now));
         busy = false;
@@ -80,9 +87,20 @@
     ctx().then(function (R) {
       if (!R) return;
       var F = R.F;
-      return F.getDoc(F.doc(R.db, 'publicProfiles', R.uid)).then(function (sn) {
+      return Promise.all([
+        F.getDoc(F.doc(R.db, 'publicProfiles', R.uid)),
+        F.getDoc(F.doc(R.db, 'users', R.uid)).catch(function () { return null; })
+      ]).then(function (both) {
+        var sn = both[0], usn = both[1];
         if (!sn.exists()) return;
         var x = sn.data() || {};
+        try {
+          var ud = (usn && usn.exists() && usn.data() && usn.data().data) || {};
+          var accExtra = {};
+          if (ud[EK]) accExtra = JSON.parse(ud[EK]) || {};
+          if (accExtra.age && !x.age) x.age = accExtra.age;
+          if (accExtra.bio && !x.bio) x.bio = accExtra.bio;
+        } catch (e) {}
         hydrated = true;
         var pf = rd(PK, {}) || {}, ex = rd(EK, {}) || {}, ch = false;
         if (x.name && !String(pf.name || '').trim()) { pf.name = String(x.name).slice(0, 20); ch = true; }
