@@ -120,33 +120,15 @@
     }).catch(function () {});
   }
 
-  function wire() {
-    var ok = $('ppOk');
-    if (ok && !ok.__bzSaveWired) {
-      ok.__bzSaveWired = 1;
-      ok.addEventListener('click', function () { setTimeout(saveAll, 60); }, true);
-    }
-    var cs = $('xCrS');
-    if (cs && !cs.__bzSaveWired) {
-      cs.__bzSaveWired = 1;
-      cs.addEventListener('click', function () { setTimeout(saveAll, 250); }, true);
-    }
-    var col = $('xCol');
-    if (col && !col.__bzSaveWired) {
-      col.__bzSaveWired = 1;
-      col.addEventListener('click', function (e) {
-        var t = e.target && e.target.closest ? e.target.closest('button[data-c],button[data-r]') : null;
-        if (t) setTimeout(saveAll, 250);
-      }, true);
-    }
-  }
+  /* the sheet is rebuilt every time it opens, so listen on the document instead of the nodes */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#ppOk')) { setTimeout(saveAll, 80); return; }
+    if (t.closest('#xCrS')) { setTimeout(saveAll, 300); return; }
+    if (t.closest('#xCol') && t.closest('button[data-c],button[data-r]')) setTimeout(saveAll, 300);
+  }, true);
 
-  var tries = 0;
-  var iv = setInterval(function () {
-    wire();
-    if (++tries > 40) clearInterval(iv);
-  }, 500);
-  document.addEventListener('DOMContentLoaded', wire);
-  setTimeout(wire, 1500);
   setTimeout(hydrate, 2500);
+  setInterval(hydrate, 8000);
 })();
