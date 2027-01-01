@@ -95,36 +95,6 @@
     return true;
   }
 
-  /* 2428: a section whose content is all hidden still draws its own card - that is the empty pill
-     under Delete account. The captions already had the test for it (emptySection); this uses the
-     same answer on the block itself, but it never hides the block. Hiding it would be a trap: a
-     display:none block measures its own content as zero for ever, so it could never come back.
-     Instead the card's paint is neutralised - background, border, padding, margin, shadow - and the
-     block keeps its place and its children. The moment anything inside it has size, its own inline
-     style is put back exactly as it was. The ACCOUNT card is never touched. */
-  var BZ_PAINT = ['background', 'border', 'padding', 'margin', 'box-shadow'];
-  var BZ_SAVED = {};
-  function neutralIfEmpty(sec, i) {
-    if (!sec || sec.id === 'bzSetOutSec') return;
-    var on = !!sec.getAttribute('data-bzempty');
-    if (emptySection(sec)) {
-      if (on) return;
-      BZ_SAVED[i] = sec.getAttribute('style') || '';
-      sec.setAttribute('data-bzempty', '1');
-      sec.style.setProperty('background', 'transparent', 'important');
-      sec.style.setProperty('border', '0', 'important');
-      sec.style.setProperty('padding', '0', 'important');
-      sec.style.setProperty('margin', '0', 'important');
-      sec.style.setProperty('box-shadow', 'none', 'important');
-    } else if (on) {
-      sec.removeAttribute('data-bzempty');
-      var keep = BZ_SAVED[i];
-      for (var p = 0; p < BZ_PAINT.length; p++) sec.style.removeProperty(BZ_PAINT[p]);
-      if (keep) sec.setAttribute('style', keep);
-      delete BZ_SAVED[i];
-    }
-  }
-
   function cap(sec) {
     var h3 = sec.querySelector('h3');
     if (!h3) return;
@@ -193,7 +163,7 @@
       if (s.style.getPropertyValue('padding-bottom') !== '140px') s.style.setProperty('padding-bottom', '140px', 'important');
     } catch (e) {}
     var secs = s.querySelectorAll('.sec');
-    for (var i = 0; i < secs.length; i++) { cap(secs[i]); neutralIfEmpty(secs[i], i); }
+    for (var i = 0; i < secs.length; i++) cap(secs[i]);
   }
 
   setInterval(run, 700);
