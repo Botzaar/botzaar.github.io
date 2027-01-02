@@ -14,14 +14,23 @@
   }
   var owner = null;
   function release() {
-    if (owner) { try { owner.style.zIndex = ""; } catch (e) {} owner = null; }
+    if (owner) { try { owner.style.zIndex = ""; owner.style.contain = owner.__bzCont || ""; } catch (e) {} owner = null; }
   }
   function raise(card) {
     if (owner === card) return;
     release();
     if (!card) return;
     owner = card;
-    try { card.style.position = "relative"; card.style.zIndex = "40"; } catch (e) {}
+    try {
+      card.style.position = "relative";
+      card.style.zIndex = "40";
+      /* the cards carry contain:content, and paint containment clips the menu to the card's own box:
+         the part of the menu that hangs below the card was never painted there and hit-tested as the
+         next card. Dropping paint containment for the card that owns the open menu is what makes the
+         Delete item the element under the tap. */
+      if (!card.__bzCont) card.__bzCont = getComputedStyle(card).contain || "";
+      card.style.contain = "layout style";
+    } catch (e) {}
   }
   document.addEventListener("click", function (e) {
     var t = e.target;
