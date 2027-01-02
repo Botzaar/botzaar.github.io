@@ -34,8 +34,22 @@
     var k = s.trim();
     if (!k) return null;
     if (AR[k]) return s.replace(k, AR[k]);
+    /* a "status · status · time" line: every segment must be a status word or a clock time, so a
+       task name that happens to contain one of these words is never touched */
+    if (s.indexOf("\u00b7") >= 0) {
+      var segs = s.split("\u00b7");
+      var ok = true, any = false, out = [];
+      for (var i = 0; i < segs.length; i++) {
+        var raw = segs[i], t = raw.trim();
+        if (!t) { out.push(raw); continue; }
+        if (AR[t]) { out.push(raw.replace(t, AR[t])); any = true; continue; }
+        if (/^\d{1,2}:\d{2}$/.test(t)) { out.push(raw); continue; }
+        ok = false; break;
+      }
+      if (ok && any) return out.join("\u00b7");
+    }
     /* a leading status word in a "status · task · time" line */
-    var m = /^(\s*)([^·]+?)(\s*·\s*)/.exec(s);
+    var m = /^(\s*)([^\u00b7]+?)(\s*\u00b7\s*)/.exec(s);
     if (m) {
       var w = m[2].trim();
       if (AR[w]) return m[1] + AR[w] + m[3] + s.slice(m[0].length);
