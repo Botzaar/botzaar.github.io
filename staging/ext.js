@@ -1,22 +1,27 @@
 var BZ_UNK="\u2013";
-/* 2494: the same publicProfiles document was being fetched three times per cold boot. Identical
-   read-only batch bodies now share one request. Any body carrying a write op is never coalesced. */
+/* 2496: the same publicProfiles document is fetched three times per cold boot, one after another,
+   so an in-flight collapse cannot catch it. Identical read-only batch bodies now share one response
+   for 15s. Any body that carries a write clears the whole cache first and always goes to the server. */
 (function(){try{
   var of=window.fetch;
-  if(!of||window.__bzFetchMemo)return;
-  window.__bzFetchMemo=1;
-  var inflight={};
+  if(!of||window.__bzFetchCache)return;
+  window.__bzFetchCache=1;
+  var cache={},WRITE=/"op":"(update|create|delete|set|add|remove|increment)"/;
   window.fetch=function(u,o){
     try{
       var url=String((u&&u.url)||u||"");
       var body=(o&&o.body)?String(o.body):"";
-      if(url.indexOf("/v1/batch")>=0&&body&&!/"op":"(update|create|delete|set|add|remove|increment)"/.test(body)){
-        if(inflight[body])return inflight[body];
-        var pr=of.apply(this,arguments);
-        inflight[body]=pr;
-        var done=function(){delete inflight[body]};
-        pr.then(done,done);
-        return pr;
+      if(url.indexOf("/v1/batch")>=0&&body){
+        if(WRITE.test(body)){cache={};return of.apply(this,arguments)}
+        var hit=cache[body];
+        if(hit&&Date.now()-hit.t<15000)return hit.p.then(function(rec){return new Response(rec.txt,{status:rec.status,statusText:rec.statusText,headers:rec.headers})});
+        var p=of.apply(this,arguments).then(function(r){
+          var st=r.status,stt=r.statusText,hd=r.headers;
+          return r.text().then(function(txt){return {txt:txt,status:st,statusText:stt,headers:hd}});
+        });
+        cache[body]={t:Date.now(),p:p};
+        p.catch(function(){delete cache[body]});
+        return p.then(function(rec){return new Response(rec.txt,{status:rec.status,statusText:rec.statusText,headers:rec.headers})});
       }
     }catch(e){}
     return of.apply(this,arguments);
