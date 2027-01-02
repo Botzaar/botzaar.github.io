@@ -17,26 +17,38 @@
     'OFFICE': {
       ar: 'المكتب', it: 'UFFICIO', fr: 'BUREAU', zh: '办公室', ko: '사무실',
       hi: 'ऑफ़िस', ru: 'ОФИС', pt: 'ESCRITÓRIO', es: 'OFICINA'
+    ,
+      vi: 'VĂN PHÒNG'
     },
     'Home map': {
       ar: 'خريطة المكتب', it: 'Mappa ufficio', fr: 'Carte du bureau', zh: '办公室地图', ko: '사무실 지도',
       hi: 'होम मैप', ru: 'Карта офиса', pt: 'Mapa do escritório', es: 'Mapa de la oficina'
+    ,
+      vi: 'Bản đồ văn phòng'
     },
     'Default': {
       ar: 'الافتراضي', it: 'Predefinito', fr: 'Par défaut', zh: '默认', ko: '기본',
       hi: 'डिफ़ॉल्ट', ru: 'По умолчанию', pt: 'Padrão', es: 'Predeterminada'
+    ,
+      vi: 'Mặc định'
     },
     'My office': {
       ar: 'مكتبي', it: 'Il mio ufficio', fr: 'Mon bureau', zh: '我的办公室', ko: '내 사무실',
       hi: 'मेरा ऑफ़िस', ru: 'Мой офис', pt: 'Meu escritório', es: 'Mi oficina'
+    ,
+      vi: 'Văn phòng của tôi'
     },
     'About me': {
       ar: 'نبذة عني', it: 'Su di me', fr: 'À propos de moi', zh: '关于我', ko: '내 소개',
       hi: 'मेरे बारे में', ru: 'Обо мне', pt: 'Sobre mim', es: 'Sobre mí'
+    ,
+      vi: 'Về tôi'
     },
     'Change username': {
       ar: 'تغيير اسم المستخدم', it: 'Cambia nome utente', fr: "Changer de nom d'utilisateur", zh: '更改用户名', ko: '사용자 이름 변경',
       hi: 'उपयोगकर्ता नाम बदलें', ru: 'Сменить имя пользователя', pt: 'Alterar nome de usuário', es: 'Cambiar nombre de usuario'
+    ,
+      vi: 'Đổi tên người dùng'
     },
     'You can change your username once every 7 days.': {
       ar: 'يمكنك تغيير اسم المستخدم مرة كل 7 أيام.',
@@ -48,6 +60,8 @@
       ru: 'Имя пользователя можно менять раз в 7 дней.',
       pt: 'Você pode alterar o nome de usuário uma vez a cada 7 dias.',
       es: 'Puedes cambiar tu nombre de usuario una vez cada 7 días.'
+    ,
+      vi: 'Bạn có thể đổi tên người dùng 7 ngày một lần.'
     },
     'Choose which office Home shows.': {
       ar: 'اختر المكتب الذي تظهره الصفحة الرئيسية.',
@@ -59,6 +73,8 @@
       ru: 'Выберите, какой офис показывать на главной.',
       pt: 'Escolha qual escritório a Home mostra.',
       es: 'Elige qué oficina muestra el inicio.'
+    ,
+      vi: 'Chọn văn phòng mà trang chính hiển thị.'
     }
   };
 
