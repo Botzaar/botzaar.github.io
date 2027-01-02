@@ -51,7 +51,10 @@
     try {
       styleOnce();
       noteVV();
-      var hide = findOn() && (!vvFull() || (typing() && !vvMoved));
+      /* one rule for every screen that has the bar: the keyboard up means the bar goes, the keyboard
+         gone means it is back, in the same frame. It used to be gated on Find being open, which is
+         why the composer, comments and the Add project sheet kept the bar over the keyboard. */
+      var hide = (!vvFull() || (typing() && !vvMoved));
       var root = document.documentElement;
       if (hide !== root.classList.contains("bzFindKb")) root.classList.toggle("bzFindKb", hide);
     } catch (e) {}
