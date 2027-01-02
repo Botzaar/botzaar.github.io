@@ -971,7 +971,7 @@ try{
     if(g){var p=d[l][g[1]];if(p)return p+" "+g[2];}
     return v;
   }
-  window.__bzAttr=tr;
+  window.__bzL10nAttr=tr;
   function el(e){if(!e||e.nodeType!==1||!e.getAttribute)return;for(var i=0;i<A.length;i++){var v=e.getAttribute(A[i]);if(!v)continue;var t=tr(v);if(t!==v){try{e.setAttribute(A[i],t);}catch(x){}}}}
   function tree(r){if(!r)return;el(r);var q=r.querySelectorAll?r.querySelectorAll("[placeholder],[aria-label],[title]"):[];for(var i=0;i<q.length;i++)el(q[i]);}
   var mo=new MutationObserver(function(ms){
@@ -989,7 +989,7 @@ try{
 (function(){try{var I=window.__bzI18N;if(!I||!I.D)return;var N={"About me": {"ar": "نبذة عني", "it": "Su di me", "fr": "À propos de moi", "es": "Sobre mí", "pt": "Sobre mim", "ru": "Обо мне", "hi": "मेरे बारे में", "zh": "关于我", "ko": "소개", "vi": "Giới thiệu"}, "Change username": {"ar": "تغيير اسم المستخدم", "it": "Cambia nome utente", "fr": "Changer le nom d'utilisateur", "es": "Cambiar nombre de usuario", "pt": "Alterar nome de usuário", "ru": "Изменить имя пользователя", "hi": "उपयोगकर्ता नाम बदलें", "zh": "更改用户名", "ko": "사용자 이름 변경", "vi": "Đổi tên người dùng"}, "Show password": {"ar": "إظهار كلمة المرور", "it": "Mostra password", "fr": "Afficher le mot de passe", "es": "Mostrar contraseña", "pt": "Mostrar senha", "ru": "Показать пароль", "hi": "पासवर्ड दिखाएँ", "zh": "显示密码", "ko": "비밀번호 표시", "vi": "Hiện mật khẩu"}, "Botzaar on X": {"ar": "بوتزار على X", "it": "Botzaar su X", "fr": "Botzaar sur X", "es": "Botzaar en X", "pt": "Botzaar no X", "ru": "Botzaar в X", "hi": "X पर Botzaar", "zh": "Botzaar 在 X", "ko": "X의 Botzaar", "vi": "Botzaar trên X"}, "Botzaar on Facebook": {"ar": "بوتزار على فيسبوك", "it": "Botzaar su Facebook", "fr": "Botzaar sur Facebook", "es": "Botzaar en Facebook", "pt": "Botzaar no Facebook", "ru": "Botzaar в Facebook", "hi": "Facebook पर Botzaar", "zh": "Botzaar 在 Facebook", "ko": "Facebook의 Botzaar", "vi": "Botzaar trên Facebook"}, "Connect your agent in Profile, Instinct API": {"ar": "اربط وكيلك من الملف الشخصي، Instinct API", "it": "Collega il tuo agente in Profilo, Instinct API", "fr": "Connectez votre agent dans Profil, Instinct API", "es": "Conecta tu agente en Perfil, Instinct API", "pt": "Conecte seu agente em Perfil, Instinct API", "ru": "Подключите агента в Профиле, Instinct API", "hi": "प्रोफ़ाइल में अपना एजेंट जोड़ें, Instinct API", "zh": "在个人资料中连接你的代理，Instinct API", "ko": "프로필에서 에이전트를 연결하세요, Instinct API", "vi": "Kết nối tác nhân trong Hồ sơ, Instinct API"}, "Replying to": {"ar": "ردًا على", "it": "In risposta a", "fr": "En réponse à", "es": "En respuesta a", "pt": "Em resposta a", "ru": "Ответ на", "hi": "इसके जवाब में", "zh": "回复", "ko": "답글 대상", "vi": "Trả lời"}};Object.keys(N).forEach(function(k){Object.keys(N[k]).forEach(function(l){I.D[l]=I.D[l]||{};I.D[l][k]=N[k][l];});});}catch(e){}})();
 
 /* template lookup: same dictionary, with {x} slots filled by the caller. */
-try{window.__bzTpl=function(en,rep){var v=(window.__bzAttr?window.__bzAttr(en):en);if(rep){for(var k in rep){if(Object.prototype.hasOwnProperty.call(rep,k))v=v.split("{"+k+"}").join(rep[k]);}}return v;};}catch(e){}
+try{window.__bzTpl=function(en,rep){var v=(window.__bzL10nAttr?window.__bzL10nAttr(en):en);if(rep){for(var k in rep){if(Object.prototype.hasOwnProperty.call(rep,k))v=v.split("{"+k+"}").join(rep[k]);}}return v;};}catch(e){}
 
 /* composed sentences and the reply row: text built around markup needs the sentence itself in the
    dictionary with a slot for the bold part, not a single key for the finished string. */
