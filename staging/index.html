@@ -2774,7 +2774,15 @@ function clampView(){var q=clampPair(PX,PY);PX=q[0];PY=q[1];}
 function setZoom(z,mx,my){z=Math.max(MINTS,Math.min(MAXTS,z));var w=toWorld(mx,my);TS=z;PX=mx-(w[0]-w[1])*TS;PY=my-(w[0]+w[1])*TS/2;clampView();draw();}
 function home0(){
 if(rooms.length>1){var a=1e9,b=-1e9,c1=1e9,d1=-1e9;rooms.forEach(function(r){var x0=r.sc*SQ,y0=r.sr*SQ;[[x0,y0],[x0+SQ,y0],[x0,y0+SQ],[x0+SQ,y0+SQ]].forEach(function(p){var sx=p[0]-p[1],sy=(p[0]+p[1])/2;a=Math.min(a,sx);b=Math.max(b,sx);c1=Math.min(c1,sy);d1=Math.max(d1,sy);});});
-var tw=(b-a)+2,th=(d1-c1)+4;TS=Math.max(8,Math.min(30,Math.min(VW/tw,VH/th)));PX=VW/2-((a+b)/2)*TS;PY=VH/2-((c1+d1)/2)*TS+TS*1.86;draw();return;}
+var tw=(b-a)+2,th=(d1-c1)+4;
+/* 2532: the fit is taken from the stage's own measured rect at paint time, in both axes, rather than from
+   VW/VH captured by an earlier size(). His iPhone gets a smaller office pinned to one corner, which is what
+   a fit against a box other than the one being drawn into looks like. */
+var _st=document.getElementById('stage'),_r=_st?_st.getBoundingClientRect():null;
+var BW=_r&&_r.width?Math.round(_r.width):VW,BH=_r&&_r.height?Math.round(_r.height):VH;
+TS=Math.max(8,Math.min(30,Math.min(BW/tw,BH/th)));PX=BW/2-((a+b)/2)*TS;PY=BH/2-((c1+d1)/2)*TS+TS*1.86;
+try{window.__bzFitDbg={bw:BW,bh:BH,tw:tw,th:th,ts:Math.round(TS*100)/100,px:Math.round(PX),py:Math.round(PY),vw:VW,vh:VH,dpr:window.devicePixelRatio,cvW:(document.getElementById('grid')||{}).width,cvH:(document.getElementById('grid')||{}).height};}catch(e){}
+draw();return;}
 var cx=3*SQ+SQ/2+1.5*SQ/2,cy=cx;var rm=rooms[0];var wc=rm?rm.sc*SQ+SQ/2:W/2,wr=rm?rm.sr*SQ+SQ/2:W/2;TS=Math.max(12,Math.min(30,Math.round(VW/13.5)));PX=VW/2-(wc-wr)*TS;PY=VH/2-(wc+wr)*TS/2;clampView();draw();}
 function size(){
 var st=document.getElementById('stage'),_vw=st.clientWidth,_vh=st.clientHeight,_dpr=Math.min(window.devicePixelRatio||1,2);
