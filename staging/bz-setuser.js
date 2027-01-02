@@ -48,6 +48,11 @@
   var lang = '';
 
   function $(id) { return document.getElementById(id); }
+  function hintText() {
+    try { if (String(document.documentElement.lang || '').slice(0, 2) === 'ar') return 'من ٣ إلى ٢٠ حرفًا إنجليزيًا صغيرًا أو رقمًا أو شرطة سفلية.'; } catch (e) {}
+    return T.hint;
+  }
+
   function me() { try { return (window.__bz && window.__bz.user && window.__bz.user()) || null; } catch (e) { return null; } }
   function rd(k) {
     try {
@@ -99,7 +104,7 @@
     after.parentNode.insertBefore(row, cta.nextSibling);
 
     var inp = $(IN), go = $(GO), msg = $(MSG);
-    say(msg, T.hint);
+    say(msg, hintText());
     inp.addEventListener('input', onType);
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } });
     go.onclick = save;
@@ -114,7 +119,7 @@
     cta.style.display = 'none';
     row.style.display = 'flex';
     if (ln) ln.style.setProperty('display', 'none', 'important');
-    say($(MSG), T.hint);
+    say($(MSG), hintText());
     $(GO).disabled = true;
     try { inp.focus(); } catch (e) {}
   }
@@ -128,7 +133,7 @@
     if (cta) cta.style.display = '';
     if (inp) inp.value = '';
     canSave();
-    say($(MSG), T.hint);
+    say($(MSG), hintText());
   }
 
   /* ---------- availability ---------- */
@@ -151,7 +156,7 @@
     var v = String(inp.value || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
     if (v !== inp.value) { var at = inp.selectionStart; inp.value = v; try { inp.setSelectionRange(at, at); } catch (e) {} }
     var tok = ++ask;
-    if (!v) { setState('hint', T.hint); return; }
+    if (!v) { setState('hint', hintText()); return; }
     if (v.length < 3) { setState('bad', T.bad); return; }
     if (RESERVED.indexOf(v) >= 0) { setState('bad', T.bad); return; }
     if (!RX.test(v)) { setState('bad', T.bad); return; }
@@ -295,7 +300,7 @@
     if (l !== lang) {
       lang = l;
       var c = $(CTA); if (c) say(c, T.cta);
-      var txt = state === 'free' ? T.free : state === 'taken' ? T.taken : state === 'bad' ? T.bad : state === 'checking' ? T.checking : state === 'wait' ? T.wait : T.hint;
+      var txt = state === 'free' ? T.free : state === 'taken' ? T.taken : state === 'bad' ? T.bad : state === 'checking' ? T.checking : state === 'wait' ? T.wait : hintText();
       say($(MSG), txt);
       var g = $(GO); if (g) { g.textContent = T.save; tr(g); }
     }
