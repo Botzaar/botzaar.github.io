@@ -359,7 +359,7 @@ var BZ_LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
       '.tlWho{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:baseline;gap:0 5px;min-width:0;white-space:nowrap;overflow:hidden}',
       '.tlNm{display:inline-flex;align-items:baseline;gap:4px;min-width:0;flex:0 1 auto;overflow:hidden}',
       '.tlN{font-size:15px;font-weight:700;line-height:1.25;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}',
-      '.tlHd{font-size:14.5px;color:#7b8798;font-weight:400;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 3 auto;min-width:0}',
+      '.tlHd{font-size:14.5px;color:#7b8798;font-weight:400;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto;min-width:0}',
       '.tlSub{display:inline-flex;align-items:baseline;gap:5px;font-size:14.5px;color:#7b8798;flex:0 0 auto;min-width:max-content;white-space:nowrap}',
   '.tlSub>*{flex:0 0 auto;white-space:nowrap}',
       '.tlSub .tlT{font-size:14.5px;color:#7b8798}',
