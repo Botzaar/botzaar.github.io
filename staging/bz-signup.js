@@ -822,6 +822,11 @@
     /* the app's own auth listener repaints the signed-out look when it answers late, so the module
        keeps asserting the office it decided on for a few seconds after entry */
     function settle() {
+      /* 2542: the signup settle loop asserts the office for a while after entry - on six timers and then a
+         1s interval up to 120 ticks. It ran on a finished account too, and it raised #dash over the office
+         editor about a fifth of a second after the hammer's tap, which is the whole of the 'hammer does
+         nothing' report from 2523 onward. It leaves the screen alone while the editor is open. */
+      if (window.__bzEditing) return;
       if (screen !== 'done') return;
       if (appIncomplete()) { toGate(); return; }
       try { document.body.classList.remove('bzOut'); document.body.classList.add('bzAuth', 'bzOk'); } catch (e) {}
