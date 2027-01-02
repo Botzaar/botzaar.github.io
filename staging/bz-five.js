@@ -2385,6 +2385,10 @@ function bzSettle(fn) {
       window.__bzRevealWrapped = 1;
       window.__bzOpenApp = function () {
         var self = this, args = arguments;
+        /* 2541: while the office editor is open the app must not be re-revealed at all. A tick in ext.js calls
+           this on a finished account: it removes bzStep5/bzOut, adds bzAuth/bzOk, runs __bzSave5 and then the
+           office-open, which raised #dash and re-entered play about 220ms after the hammer's tap. */
+        if (window.__bzEditing) { return; }
         if (window.__bzRevealOk) { return orig.apply(self, args); }
         window.__bzSave5('', function () { window.__bzRevealOk = 1; orig.apply(self, args); }, function () {});
       };

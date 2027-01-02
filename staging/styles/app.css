@@ -40,6 +40,9 @@ html,body{overscroll-behavior:none}
 body.play #tools,body.play #sw,body.play #acts,body.play #undo,body.play #save,body.play #clear,body.play #tEdit{display:none!important}
 body.fs #top,body.fs #tools,body.fs #bot,body.fs #zb,body.fs #prof,body.fs #sw{display:none!important}
 body.fs #main{position:fixed;left:0;top:0;right:0;bottom:0;height:auto}
+/* 2541: the maximise control is not drawn while the maximised state is on, so it cannot stick out
+   from under Close in the same corner. */
+body.fs #dFs{display:none!important}
 #fsx{display:none;position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;height:30px;padding:0 12px;border-radius:15px;border:1px solid #3a4468;background:rgba(5,7,12,.7);color:#e6ecff;font-size:12px;font-weight:700;font-family:inherit;touch-action:manipulation}
 body.fs #fsx{display:block}
 #fsn{display:none;position:fixed;z-index:61;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:360px;margin:0 auto;background:rgba(11,14,23,.95);border:1px solid #2b3560;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.4;color:#c9d4f2}
