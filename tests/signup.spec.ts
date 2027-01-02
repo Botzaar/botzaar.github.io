@@ -39,14 +39,13 @@ function creds(tag: string) {
 
 async function openDoor(page: Page) {
   await page.goto(new URL('?me=1', BASE).href, { waitUntil: 'domcontentloaded' });
-  const door = page.locator('#bzFxDoor, #bzFxGbtn, #bzS2go').first();
-  const text = page.getByText(/Sign in to open your office/i).first();
+  const door = page.locator('#bzFxS1');
+  const fallback = page.locator('#bzS2');
   await expect
-    .poll(
-      async () =>
-        (await door.isVisible().catch(() => false)) || (await text.isVisible().catch(() => false)),
-      { timeout: 30000, message: 'the app should open through the owner door (?me=1)' }
-    )
+    .poll(async () => (await door.isVisible().catch(() => false)) || (await fallback.isVisible().catch(() => false)), {
+      timeout: 30000,
+      message: 'the app should open through the owner door (?me=1)',
+    })
     .toBe(true);
 }
 

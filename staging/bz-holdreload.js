@@ -24,19 +24,5 @@
       return String(a.value || a.textContent || "").length > 0;
     } catch (e) { return false; }
   }
-  /* 2482: a build must not reload a page the member is working in, ever.
-     The first version waited for blur and reloaded after it, which is the same interruption one
-     beat later. Once the member has touched this page at all, the watcher stands down for the life
-     of the page: the new build arrives on his next real navigation, which reloads anyway. */
-  var touched = false;
-  try {
-    ["pointerdown", "keydown", "touchstart", "focusin"].forEach(function (ev) {
-      window.addEventListener(ev, function () { touched = true; }, true);
-    });
-  } catch (e) {}
-  function hold() {
-    if (touched) return true;
-    return typing();
-  }
-  window.__bzHoldReload = hold;
+  window.__bzHoldReload = typing;
 })();
