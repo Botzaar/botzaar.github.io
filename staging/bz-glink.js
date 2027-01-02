@@ -62,16 +62,23 @@
       var A = FB.A, auth = FB.auth, cu = auth && auth.currentUser;
       if (!cu) { say("Sign in first."); if (b) { b.disabled = false; b.__busy = false; } return; }
       var prov = new A.GoogleAuthProvider();
-      A.linkWithPopup(auth, cu, prov).then(function () {
+      A.linkWithPopup(cu, prov).then(function () {
         var email = ""; try { (auth.currentUser.providerData || []).forEach(function (p) { if (p && p.providerId === "google.com" && p.email) email = p.email; }); } catch (e) {}
         done(email);
       }).catch(function (e) {
         var k = String((e && e.code) || "");
-        if (/popup-blocked|operation-not-supported|popup-closed-by-user|cancelled-popup-request|web-storage-unsupported/.test(k)) {
+        if (/popup-closed-by-user|cancelled-popup-request/.test(k)) {
+          /* the member closed the Google window: that is an answer, not a failure */
+          say("Google was closed before it finished. Nothing was changed.");
+          if (b) { b.disabled = false; b.__busy = false; }
+          return;
+        }
+        var meaningful = /provider-already-linked|credential-already-in-use|email-already-in-use|requires-recent-login/.test(k);
+        if (!meaningful) {
           /* a popup cannot open here: take the full page round trip instead, and say so first */
           say("Google cannot open in a popup here. Opening Google in this page...");
           try {
-            A.linkWithRedirect(auth, cu, prov).then(function () {
+            A.linkWithRedirect(cu, prov).then(function () {
               say("Finish signing in with Google, then come back to Botzaar.");
             }).catch(function (e2) {
               say("Google did not open here (" + (String((e2 && e2.code) || "").replace("auth/", "") || "blocked") + "). Open Botzaar in Safari and link Google there.");
