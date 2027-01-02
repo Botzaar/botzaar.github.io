@@ -110,10 +110,12 @@ function row(p,a){var all=[],el=$("xTlF"),pb=document.getElementById("bzPosts");
   /* 2483: the count and the heart are drawn from what this phone already knows, before any round
      trip. The caches below are written every time the real numbers arrive, so a card that has been
      seen once paints instantly and is corrected quietly if the server disagrees. */
-  var _lk="number"==typeof p.nLk?p.nLk:(window.__bzLkCache?window.__bzLkCache(p.__id):null);
-  var _cm="number"==typeof p.nCm?p.nCm:(window.__bzCmCache?window.__bzCmCache(p.__id):null);
-  var _sh="number"==typeof p.nSh?p.nSh:0;
-  p._c={lk:_lk==null?0:_lk,cm:_cm==null?0:_cm,sh:_sh,mineLk:!!(p._c&&p._c.mineLk),mineSh:!!(p._c&&p._c.mineSh)},paintRow(p);
+  var _lk="number"==typeof p.nLk?p.nLk:(p._lk?p._lk.length:(window.__bzLkCache?window.__bzLkCache(p.__id):null));
+  var _cm="number"==typeof p.nCm?p.nCm:(p._cm?p._cm.length:(window.__bzCmCache?window.__bzCmCache(p.__id):null));
+  var _sh="number"==typeof p.nSh?p.nSh:(p._sh?p._sh.length:null);
+  /* 2483: never invent a zero. A card whose row carries no counts and has never been seen paints
+     without numbers and is filled by the batch; a card seen before paints its cached numbers at once. */
+  if(_lk!=null||_cm!=null||_sh!=null){p._c={lk:_lk==null?(p._c&&p._c.lk)||0:_lk,cm:_cm==null?(p._c&&p._c.cm)||0:_cm,sh:_sh==null?(p._c&&p._c.sh)||0:_sh,mineLk:!!(p._c&&p._c.mineLk),mineSh:!!(p._c&&p._c.mineSh)},paintRow(p);}
   var u0=me();
   if(u0)try{fbq(function(F,db){return F.getDoc(F.doc(db,"posts",p.__id,"likes",u0.uid))}).then(function(d){var had=!!(p._c&&p._c.mineLk),now=!!(d&&d.exists&&d.exists());if(had!==now){p._c.mineLk=now,paintRow(p)}}).catch(function(){})}catch(e){}
   if("number"==typeof p.nLk&&window.__bzLkSet)try{window.__bzLkSet(p.__id,p.nLk)}catch(e){}
