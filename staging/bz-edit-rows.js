@@ -41,7 +41,7 @@
 
   /* the date in the reader's own language and format: the sentence that carries it is translated too,
      so a Russian reader gets a Russian date, not an English one inside a Russian sentence. */
-  var LOC = { en: 'en-GB', ar: 'ar-EG-u-nu-latn', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', pt: 'pt-BR', ru: 'ru-RU', hi: 'hi-IN', zh: 'zh-CN', ko: 'ko-KR' };
+  var LOC = { en: 'en-GB', ar: 'ar-EG-u-nu-latn', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', pt: 'pt-BR', ru: 'ru-RU', hi: 'hi-IN', zh: 'zh-CN', ko: 'ko-KR', vi: 'vi-VN' };
   var AGAIN = {
     en: 'You can change your username again on {d}.',
     ar: 'يمكنك تغيير اسم المستخدم مرة أخرى في {d}.',
