@@ -304,7 +304,7 @@
      each taking a full-width row. Show API key and the masked key line stay full width above them.
      Only layout is set here: display is left alone, so a button the app hides stays hidden. */
   function connRow() {
-    var copy = $('bzKeyCopy2'), rev = $('iaRev'), conn = $('iaConn');
+    var copy = $('bzKeyCopy2') || $('bzKeyCopy'), rev = $('iaRev'), conn = $('iaConn');
     if (!copy || !rev || !conn) return;
     var row = $('bzConnRow');
     if (!row) {
