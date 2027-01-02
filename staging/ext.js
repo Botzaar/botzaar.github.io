@@ -51,7 +51,7 @@ function bzTyping(){try{var a=document.activeElement;return !!(a&&/^(INPUT|TEXTA
     }
     var _rp={},_lg={};reps.forEach(function(r){for(var q=0;q<tops.length;q++){if(tops[q].__id&&tops[q].__id===r.replyTo){_rp[r.__id]=q;return;}}for(var q2=0;q2<tops.length;q2++){if(tops[q2].handle===r.replyTo&&!_lg[r.replyTo]){_lg[r.replyTo]=1;_rp[r.__id]=q2;return;}}_rp[r.__id]=-1;});var body=tops.length?tops.map(function(c,ci){var rs=reps.filter(function(r){return _rp[r.__id]===ci});return one(c,false)+(rs.length?'<div class="cmxRs">'+rs.map(function(r){return one(r,true)}).join("")+'</div>':'');}).join(""):'<div class="cmxE">No comments yet. Be the first.</div>';
     box.innerHTML='<div class="cmx"><div class="cmxH"><b>Comments</b><span class="cmxN">'+a.length+'</span></div><div class="cmxL">'+body+'</div>'+
-      '<div class="cmxBar" style="display:'+(box._reply?"flex":"none")+'"><span class="cmxChip">Replying to <b dir="ltr">@'+esc(box._reply||"")+'</b><button type="button" data-k="cx" aria-label="Cancel reply">&#10005;</button></span></div>'+
+      '<div class="cmxBar" style="display:'+(box._reply?"flex":"none")+'"><span class="cmxChip">'+(window.__bzAttr?window.__bzAttr("Replying to"):"Replying to")+' <b dir="ltr">@'+esc(box._reply||"")+'</b><button type="button" data-k="cx" aria-label="Cancel reply">&#10005;</button></span></div>'+
       '<div class="cmxF"><input maxlength="140" placeholder="'+(box._reply?"Write a reply…":"Write a comment…")+'" aria-label="Comment"><button type="button" class="cmxS" data-k="send" aria-label="Send">&#9654;</button></div><div class="er"></div></div>';
     try{
       var _kb=box.querySelector(".cmxF input");
