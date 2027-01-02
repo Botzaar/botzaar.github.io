@@ -51,7 +51,10 @@
     try {
       styleOnce();
       noteVV();
-      var hide = findOn() && (!vvFull() || (typing() && !vvMoved));
+      /* one rule for every screen that has the bar: the keyboard up means the bar goes, the keyboard
+         gone means it is back, in the same frame. It used to be gated on Find being open, which is
+         why the composer, comments and the Add project sheet kept the bar over the keyboard. */
+      var hide = (!vvFull() || (typing() && !vvMoved));
       var root = document.documentElement;
       if (hide !== root.classList.contains("bzFindKb")) root.classList.toggle("bzFindKb", hide);
     } catch (e) {}
@@ -120,17 +123,57 @@
       if (isMuse && !has) tiles[i].classList.add('on');
       if (!isMuse && has) tiles[i].classList.remove('on');
     }
+    /* only ever ADD the ring to the Muse tile: the sheet owns every other tile's state */
     var all = document.querySelectorAll('#xAsI button');
     for (var j = 0; j < all.length; j++) {
-      var want = all[j].id === 'xAs_muse';
-      if (want !== all[j].classList.contains('on')) all[j].classList.toggle('on', want);
+      if (all[j].id === 'xAs_muse' && !all[j].classList.contains('on')) all[j].classList.add('on');
     }
   }
+  /* The tap itself selects. One press moves the ring, records the choice and lets Next open; nothing
+     re-forces a state afterwards, and the sheet keeps owning every tile it draws itself. */
+  function tileOn(tool, on) {
+    try {
+      var t = document.querySelectorAll('[data-tool]');
+      for (var j = 0; j < t.length; j++) {
+        if (t[j].getAttribute('data-tool') !== tool) continue;
+        if (on && !t[j].classList.contains('on')) t[j].classList.add('on');
+        if (!on && t[j].classList.contains('on')) t[j].classList.remove('on');
+      }
+    } catch (e) {}
+  }
+  function nextOn() {
+    var nx = document.getElementById('xAx');
+    if (nx && nx.disabled) { nx.disabled = false; nx.removeAttribute('disabled'); }
+  }
+  function pickMuse() {
+    try { localStorage.setItem(AK, 'muse'); localStorage.setItem('femo-asst-v1', 'muse'); } catch (e) {}
+    tileOn('muse', true);
+    nextOn();
+  }
+  function pickOther() {
+    try { localStorage.setItem(AK, 'instinct'); localStorage.setItem('femo-asst-v1', 'instinct'); } catch (e) {}
+    tileOn('muse', false);
+  }
   function arm() {
-    paintPick();
+    /* once, and only for a member whose saved choice is already muse */
+    if (!window.__bzMusePainted) {
+      window.__bzMusePainted = 1;
+      try { paintPick(); } catch (e) {}
+    }
     var m = document.getElementById('xAs_muse');
     if (m && m.disabled) { m.disabled = false; m.removeAttribute('disabled'); }
     if (m) { m.style.opacity = '1'; m.style.cursor = 'pointer'; }
+    if (m && !m.__bzMusePick) {
+      m.__bzMusePick = 1;
+      m.addEventListener('click', function () {
+        pickMuse();
+      }, false);
+    }
+    var inst = document.getElementById('xAs_instinct');
+    if (inst && !inst.__bzInstPick) {
+      inst.__bzInstPick = 1;
+      inst.addEventListener('click', function () { pickOther(); }, false);
+    }
     var nx = document.getElementById('xAx');
     if (nx && !nx.__bzMuseNext) {
       var orig = nx.onclick;
@@ -154,6 +197,10 @@
       };
     }
   }
-  setInterval(arm, 300);
+  setTimeout(arm, 0);
+  setTimeout(arm, 600);
+  setTimeout(arm, 2000);
+  setTimeout(arm, 4000);
   arm();
 })();
+

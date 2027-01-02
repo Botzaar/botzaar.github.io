@@ -11,6 +11,15 @@ let AUTH_WAIT = null;
 
 export function getFirestore(app) {
   try { AUTH = getAuth(app); } catch (e) { AUTH = null; }
+  /* 2244: mint the token as soon as the app hands us its auth, so the first comments read does not have
+     to wait for sign-in to settle and then for the id token before it can ask the server anything. */
+  try {
+    let _w = 0;
+    const _warm = function () {
+      token().then(function (t) { if (!t && ++_w < 20) setTimeout(_warm, 1500); }, function () { if (++_w < 20) setTimeout(_warm, 1500); });
+    };
+    setTimeout(_warm, 500);
+  } catch (e) {}
   return { __bzD1: true, app };
 }
 
@@ -67,6 +76,28 @@ function _tokEmpty(reason, entry, extra) {
     }) + (extra ? (' ' + extra) : ''));
   } catch (e) {}
 }
+/* 2244: the page can hold two copies of this module - ext.js imports it with a build query and the app's
+   own compat path imports it with a content hash - and only the copy that had getFirestore(app) called on
+   it has AUTH. The other copy minted no token, so its reads went out with no credential and the worker
+   answered "sign in required". Ask the app's own signed-in user for the token before giving up. */
+async function tokenFallback() {
+  try {
+    const u = (window.__bz && window.__bz.user && window.__bz.user());
+    if (u && typeof u.getIdToken === 'function') {
+      const t = await u.getIdToken();
+      if (t) return String(t);
+    }
+  } catch (e) {}
+  try {
+    const m = await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');
+    const a2 = m.getAuth();
+    if (a2 && a2.currentUser && typeof a2.currentUser.getIdToken === 'function') {
+      const t = await a2.currentUser.getIdToken();
+      if (t) return String(t);
+    }
+  } catch (e) {}
+  return '';
+}
 function token() {
   if (TOK && (Date.now() - TOK_AT) < TOK_TTL_MS) return Promise.resolve(TOK);
   if (TOK_P) return TOK_P;
@@ -74,13 +105,13 @@ function token() {
   TOK_P = (async function () {
     try {
       const a = await authReady();
-      if (!a) { _tokEmpty('no-auth', _E); return ''; }
+      if (!a) { const _tf = await tokenFallback(); if (_tf) { TOK = _tf; TOK_AT = Date.now(); return _tf; } _tokEmpty('no-auth', _E); return ''; }
       /* STAGING: a read issued in the moment between signing in and the session being restored went out with
          no token, came back refused as unauthenticated, and the app showed that refusal to the member as a
          failed account read. Wait for the session to be decided once, then ask for the token. */
       try { if (a.authStateReady) await a.authStateReady(); } catch (e) {}
       const u = a && a.currentUser;
-      if (!u) { _tokEmpty('no-user', _E); return ''; }
+      if (!u) { const _tf = await tokenFallback(); if (_tf) { TOK = _tf; TOK_AT = Date.now(); return _tf; } _tokEmpty('no-user', _E); return ''; }
       let _timedOut = false;
       try {
         const t = await Promise.race([
@@ -88,6 +119,8 @@ function token() {
           new Promise(function (res) { setTimeout(function () { _timedOut = true; res(''); }, 6000); })
         ]);
         if (t) { TOK = String(t); TOK_AT = Date.now(); return t; }
+        const _tf = await tokenFallback();
+        if (_tf) { TOK = _tf; TOK_AT = Date.now(); return _tf; }
         _tokEmpty(_timedOut ? 'race-timeout' : 'idtoken-empty', _E, 'uid=' + String(u.uid || '').slice(0, 10));
         return '';
       } catch (e) { _tokEmpty('idtoken-threw', _E, 'msg=' + String((e && (e.code || e.message)) || e).slice(0, 60)); return ''; }
@@ -430,6 +463,40 @@ function strip(c) {
   return { t: 'noop' };
 }
 
+/* 2244: a read that must not wait behind the shared queue. The queue runs chunks in order and one slow
+   chunk (a follows count measured at 13s on staging) held every read behind it, so a comments list sat on
+   "Loading comments..." for as long as that chunk took. This goes straight to the worker with its own
+   token wait and its own deadline, so one caller can always get an answer on time. */
+export async function fastQuery(path, constraints, ms) {
+  const to = ms || 6000;
+  let t = '';
+  try { await authReady(); } catch (e) {}
+  try { await userReady(2500); } catch (e) {}
+  /* The first mint of a session is slow: the token is empty until Firebase finishes restoring the user and
+     then asking for an id token. Ask again a few times rather than sending a request that can only be
+     refused, and rather than failing a read the user is waiting for. */
+  for (let k = 0; k < 4 && !t; k++) {
+    try { t = await token(); } catch (e) {}
+    if (!t) { try { await userReady(1500); } catch (e) {} await new Promise(function (r9) { setTimeout(r9, 900); }); }
+  }
+  const headers = { 'content-type': 'application/json' };
+  if (t) headers.authorization = 'Bearer ' + t;
+  let ctl = null;
+  try { ctl = new AbortController(); } catch (e) { ctl = null; }
+  const timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, to) : 0;
+  try {
+    const r = await fetch(API + '/v1/batch', { method: 'POST', headers, body: JSON.stringify({ ops: [{ op: 'query', path: String(path || ''), constraints: constraints || [] }] }), signal: ctl ? ctl.signal : undefined });
+    const j = await r.json();
+    const res = (j && j.results && j.results[0]) || {};
+    if (res.error) { const e = new Error(res.message || res.error); e.code = res.error; throw e; }
+    return res.docs || [];
+  } catch (e) {
+    const err = new Error(ctl && ctl.signal && ctl.signal.aborted ? 'stalled' : String((e && e.message) || 'offline'));
+    err.code = ctl && ctl.signal && ctl.signal.aborted ? 'deadline-exceeded' : ((e && e.code) || 'unavailable');
+    throw err;
+  } finally { if (timer) clearTimeout(timer); }
+}
+
 export async function getDocs(q) {
   const ref = q.__type === 'query' ? q : { __path: q.__path, cs: [] };
   const r = await one({ op: 'query', path: ref.__path, constraints: (ref.cs || []).map(strip) });
@@ -477,17 +544,79 @@ let SHARED = null;
 function pollAll() {
   for (let i = 0; i < SUBS.length; i++) { try { SUBS[i](); } catch (e) {} }
 }
-export function onSnapshot(target, next, onError) {
+
+/* 2290: a paced subscription runs on its own clock instead of the shared 15s timer. The office screen
+   wants one refresh every 20s while it is the screen in front of the member, and nothing at all while
+   it is not: no timer while the tab is in the background, no request while another screen is open.
+   A paced tick goes out only when its own gate answers yes, and the timer exists only while some gate
+   is open, so leaving the office or the tab costs no requests. The app opens the gate when it paints
+   the office (it calls window.__bzPaceWake), and the page calls the same hook when it comes back from
+   the background.
+   The page can hold two copies of this module - ext.js imports it with a build query and the app with a
+   content hash - so the wake hook is registered once and reaches every copy's list, not only the last
+   copy loaded. Each copy keeps its own list and its own timers. */
+function makePace() { return { list: [], timers: new Map() }; }
+const PACE = makePace();
+function paceGateOpen(p) { try { return typeof p.gate === 'function' ? !!p.gate() : true; } catch (e) { return false; } }
+function paceOpen(P, ms) {
+  for (let i = 0; i < P.list.length; i++) { if (P.list[i].ms === ms && paceGateOpen(P.list[i])) return true; }
+  return false;
+}
+function paceStop(P, ms) { const t = P.timers.get(ms); if (t) { clearInterval(t); P.timers.delete(ms); } }
+function paceRun(P, ms) {
+  for (let i = 0; i < P.list.length; i++) {
+    const p = P.list[i];
+    if (p.ms !== ms) continue;
+    if (!paceGateOpen(p)) continue;
+    try { p.tick(); } catch (e) {}
+  }
+  if (!paceOpen(P, ms)) paceStop(P, ms);
+}
+function paceArm(P, ms) {
+  if (!paceOpen(P, ms) || P.timers.has(ms)) return;
+  P.timers.set(ms, setInterval(function () { paceRun(P, ms); }, ms));
+}
+function paceWakeOne(P) {
+  const held = Array.from(P.timers.keys());
+  for (let i = 0; i < held.length; i++) { if (!paceOpen(P, held[i])) paceStop(P, held[i]); }
+  const seen = [];
+  for (let i = 0; i < P.list.length; i++) {
+    const ms = P.list[i].ms;
+    if (seen.indexOf(ms) < 0) { seen.push(ms); paceArm(P, ms); }
+  }
+}
+export function paceWake() { paceWakeOne(PACE); }
+try {
+  if (typeof window !== 'undefined') {
+    const REG = window.__bzPaceReg || (window.__bzPaceReg = []);
+    if (REG.indexOf(PACE) < 0) REG.push(PACE);
+    window.__bzPaceWake = function () { for (let i = 0; i < REG.length; i++) { try { paceWakeOne(REG[i]); } catch (e) {} } };
+  }
+} catch (eP0) {}
+try {
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', function () { paceWakeOne(PACE); });
+  }
+} catch (eP1) {}
+export function onSnapshot(target, next, onError, opts) {
   let stopped = false;
   let last = '';
   let busy = false;
+  /* 2290: opts.pace = { ms, gate }. With it the subscription leaves the shared timer and keeps its own
+     clock: one read every ms milliseconds, and only while gate() says the screen is the one in front. */
+  const paceMs = (opts && opts.pace && Number(opts.pace.ms) > 0) ? Math.max(5000, Math.min(600000, Math.round(Number(opts.pace.ms)))) : 0;
+  const gate = (opts && opts.pace && typeof opts.pace.gate === 'function') ? opts.pace.gate : null;
   const tick = async () => {
     if (stopped || busy) return;
     if (typeof document !== 'undefined' && document.hidden) return;
     try { var _ld672 = document.getElementById('bzLd'); if (_ld672 && getComputedStyle(_ld672).display !== 'none' && _ld672.getBoundingClientRect().height > 40) return; } catch (eL672) {}
     busy = true;
     try {
-      const isQuery = target.__type === 'query';
+      /* 2242: a collection ref is not a doc. It used to fall into getDoc and send op 'get' on a
+         three-segment path, which the API refuses as "bad path", so any comments list that
+         subscribed to its collection errored and the count stayed empty. Anything that is not an
+         explicit doc is read as a query. */
+      const isQuery = !target || target.__type !== 'doc';
       const s = isQuery ? await getDocs(target) : await getDoc(target);
       const sig = JSON.stringify(isQuery ? s.docs.map((d) => [d.id, d.data()]) : [s.id, s.data()]);
       if (sig !== last) { last = sig; if (typeof next === 'function') next(s); }
@@ -495,6 +624,17 @@ export function onSnapshot(target, next, onError) {
     finally { busy = false; }
   };
   tick();
+  /* 2290: a paced subscription is not in SUBS, so the shared 15s timer never drives it. */
+  if (paceMs) {
+    const entry = { tick: tick, ms: paceMs, gate: gate };
+    PACE.list.push(entry);
+    paceArm(PACE, paceMs);
+    return () => {
+      stopped = true;
+      var _kp = PACE.list.indexOf(entry); if (_kp >= 0) PACE.list.splice(_kp, 1);
+      if (!paceOpen(PACE, paceMs)) paceStop(PACE, paceMs);
+    };
+  }
   SUBS.push(tick);
   if (!SHARED) SHARED = setInterval(pollAll, POLL_MS);
   return () => {
